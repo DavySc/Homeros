@@ -52,22 +52,26 @@ msvc() {
 # the console debugger, for front and the steps after it
 hdbg() { [ -f "$b/hdbg.exe" ] || $CC -static -pthread $lib $E/engine.c $E/session.c $E/eval.c $E/view.c $E/ask.c $E/target.c $E/queue.c $C/hdbg.c -o "$b/hdbg.exe" || exit 2; }
 run() { (cd "$b" && timeout "$1" "${WINE:-wine}" "${@:2}" 2>/dev/null | tr -d '\r'); }   # on Windows git may give files CR LF ends
+# each COMMAND...: COMMAND on every file named on stdin, one a processor; after one that fails no other starts, and none runs on when
+# each returns (xargs leaves them running at a 255): under planted.sh they would slow the next plant's check
+each() { rm -f "$b/failed"; xargs -d '\n' -P "$(nproc)" -n 1 sh -c '[ -e "$0" ] || "$@" || { touch "$0"; exit 1; }' "$b/failed" "$@"; }
 
 if on oracle; then
 	bash $C/make_pdbs.sh "$b/pdb" || exit 2
-	gcc $FLAGS $lib $C/rdiq.c -o "$b/rdiq" && gcc $FLAGS $lib $C/msfq.c -o "$b/msfq" && gcc $FLAGS $lib $C/pdbq.c -o "$b/pdbq" && gcc $FLAGS $lib $C/pdb2rdi.c -o "$b/pdb2rdi" || exit 2
-	for f in "$D"/rdi/*.rdi; do python3 -I $C/oracle_rdi.py "$b/rdiq" "$f" "$f.dump.txt.gz" || fail "the reader differs from RAD's dump of $f"; done
-	bash $C/oracle_msf.sh "$b/msfq" "$b"/pdb/*.pdb "$D"/rdi/*.pdb || fail "the container reader differs from llvm-pdbutil"
-	python3 -I $C/oracle_pdb.py "$b/pdbq" "$b"/pdb/*.pdb "$D"/rdi/*.pdb || fail "the PDB reader differs from llvm-pdbutil"
-	python3 -I $C/oracle_conv.py "$b/pdb2rdi" "$b/rdiq" "$b"/pdb/*.pdb "$D"/rdi/*.pdb || fail "the converter differs from llvm-pdbutil"
+	printf '%s\n' rdiq msfq pdbq pdb2rdi | xargs -P "$(nproc)" -I{} gcc $FLAGS $lib $C/{}.c -o "$b/{}" || exit 2
 	# two files llvm-pdbutil cannot read: a pointer to a later record is a pointer to no type, and type ids that do
 	# not start at 0x1000 are no types (what is left is "none", the `int` of the locals and the file's two typedefs, names on no type)
 	timeout 120 "$b/pdb2rdi" "$b/pdb/bad/later.pdb" "$b/odd.rdi" && [ "$(echo T 8 | timeout 60 "$b/rdiq" "$b/odd.rdi")" = "1001.0[0]:8 none" ] || fail "a pointer to a later record"
 	timeout 120 "$b/pdb2rdi" "$b/pdb/bad/firstid.pdb" "$b/odd.rdi" && [ "$(printf 'N 19 T 1 T 2 T 3 T 4' | timeout 60 "$b/rdiq" "$b/odd.rdi" | tr '\n' ' ')" = "5 S32:4 2004 int:4 on S32:4 2004 Pair:0 2004 Op:0 " ] || fail "type ids that do not start at 0x1000"
+	# what most plants break goes first, and the smallest files
+	python3 -I $C/oracle_pdb.py "$b/pdbq" "$b"/pdb/*.pdb "$D"/rdi/*.pdb || fail "the PDB reader differs from llvm-pdbutil"
+	{ python3 -I $C/oracle_conv.py "$b/pdb2rdi" "$b/rdiq" "$b"/pdb/*.pdb && ls -Sr "$D"/rdi/*.pdb | each python3 -I $C/oracle_conv.py "$b/pdb2rdi" "$b/rdiq"; } || fail "the converter differs from llvm-pdbutil"
+	ls -Sr "$D"/rdi/*.rdi | each python3 -I $C/oracle_rdi.py "$b/rdiq" || fail "the reader differs from RAD's dump"
+	ls -Sr "$b"/pdb/*.pdb "$D"/rdi/*.pdb | each bash $C/oracle_msf.sh "$b/msfq" || fail "the container reader differs from llvm-pdbutil"
 fi
 if on x64; then
 	gcc $FLAGS $E/x64.c $C/x64q.c -o "$b/x64q" || exit 2
-	python3 -I $C/oracle_x64.py "$b/x64q" "$D"/rdi/*.exe sweep random:1:100 || fail "the instruction decoder differs from llvm-objdump"
+	{ echo sweep; echo random:1:100; ls -Sr "$D"/rdi/*.exe; } | each python3 -I $C/oracle_x64.py "$b/x64q" || fail "the instruction decoder differs from llvm-objdump"
 fi
 if on win || on windows; then
 	$CC $C/spin.c -o "$b/spin.exe" && $CC $E/target.c $C/stress_target.c -o "$b/stress_target.exe" -ldbghelp &&
