@@ -45,15 +45,24 @@ jobs:
       # gcc 14 for mcdc's condition coverage; clang then links gcc 14's
       # C++ library (libFuzzer), so that comes too.  The 710 MB of packages are
       # kept, as one runner once got them at 141 kB/s, 85 of its 240 minutes
-      # (run 51773982677): apt uses a kept file whose name, version
-      # and size are its index's, and fetches what Ubuntu has updated since
-      - uses: actions/cache@v4
-        with: { path: ~/apt/*.deb, key: "apt-${{ hashFiles('.github/workflows/check.yml') }}", restore-keys: apt- }
+      # (run 51773982677): apt uses a kept file whose name, version and size
+      # are its index's, and fetches what Ubuntu has updated since.  Main
+      # saves them anew each week, for every pull request to read: one that
+      # saved its own would fill the repository's 10 GB
+      - run: echo "WEEK=$(date +%G-%V)" >> "$GITHUB_ENV"
+      - id: apt
+        uses: actions/cache/restore@v4
+        with: { path: ~/apt/*.deb, key: "apt-${{ hashFiles('.github/workflows/check.yml') }}-${{ env.WEEK }}", restore-keys: apt- }
       - run: >
-          mkdir -p ~/apt/partial && sudo apt-get update && sudo apt-get install -o Dir::Cache::archives=$HOME/apt -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev pkg-config libssl-dev
+          mkdir -p ~/apt/partial && sudo apt-get update &&
+          sudo apt-get install -o Dir::Cache::archives=$HOME/apt -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev pkg-config libssl-dev
           libfreetype-dev libharfbuzz-dev libstb-dev libnanosvg-dev libfontconfig-dev ripgrep lld llvm mingw-w64
           libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme racket
-          fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core
+          fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core &&
+          sudo apt-get autoclean -o Dir::Cache::archives=$HOME/apt
+      - if: github.event_name == 'push' && steps.apt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with: { path: ~/apt/*.deb, key: "${{ steps.apt.outputs.cache-primary-key }}" }
       # the SQL client's tests talk to real servers and fail without them
       # (package 22, agreed): passwords made per run, kept in the
       # environment, never in a file; Postgres with SSL (Debian's snake-oil
