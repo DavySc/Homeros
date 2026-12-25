@@ -64,10 +64,14 @@ static void offer(void *ctx, const char *w, const char *kind, const char *menu, 
 }
 static int offers(const char *q, const char *want)
 {
+	static const char *last = "";
 	size_t n = strcspn(q, "|");
-	core_edit(&e, 0, text_len(e.buf->text), q, n), *got = 0;
-	if (q[n]) core_edit(&e, n, 0, q + n + 1, strlen(q + n + 1));
-	scope_index(e.buf), scope_names(&e, n, n, offer, NULL);
+	if (strcmp(q, last)) {   /* the same text again keeps its index, as in use */
+		core_edit(&e, 0, text_len(e.buf->text), q, n);
+		if (q[n]) core_edit(&e, n, 0, q + n + 1, strlen(q + n + 1));
+		scope_index(e.buf);
+	}
+	last = q, *got = 0, scope_names(&e, n, n, offer, NULL);
 	if (!strstr(got, want)) fprintf(stderr, "%s: \"%s\"\n   without \"%s\"\n", q, got, want);
 	return strstr(got, want) != NULL;
 }
