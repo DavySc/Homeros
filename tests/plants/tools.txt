@@ -267,7 +267,7 @@ dotnet: a .cs file outside a project is compiled alone~test TESTS=tools_cmake~~s
 dotnet: the build's end runs the program as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ cur = runp; net = P[cur].cs;~{ cur = runp;
 dotnet: SPC m T is not :CMake test~test TESTS=tools_cmake~~src/tools/cmake.c~ key == 'T' ? "test" :~
 dotnet: a C# buffer is not .NET's~test TESTS=tools_cmake~~src/tools/cmake.c~	net = ft && !strcmp(ft, "cs");~	net = ft && !strcmp(ft, "c#");
-dotnet: a test method's filter only contains its name~test TESTS=tools_cmake~~src/tools/cmake.c~FullyQualifiedName%s%s%s", meth ? "=" : "~"~FullyQualifiedName%s%s%s", "~"
+dotnet: a test method's filter only contains its name~test TESTS=tools_cmake~~src/tools/cmake.c~FullyQualifiedName%s%s%s", meth ? "=" :~FullyQualifiedName%s%s%s", 0 ? "=" :
 dotnet: a nested class after '.', not '+'~test TESTS=tools_cmake~~src/tools/cmake.c~!f.n ? "" : cl && k ? "+" : "."~!f.n ? "" : "."
 dotnet: a symbol's range ends after its end line~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].a || nline > v[i].z
 dotnet: a symbol starts where its name does~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].line || nline >= v[i].z
@@ -324,3 +324,10 @@ dotnet: the props' IsTestProject ignored~test TESTS=tools_cmake~~src/tools/cmake
 dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") ||
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+dotnet: SPC m n says the server's error as a format~test TESTS=tools_cmake~~src/tools/cmake.c~	} else core_msg(e, "%s", n < 0 && v ? v->text~	} else core_msg(e, n < 0 && v ? v->text
+dotnet: a name outside ASCII ends at its first letter's first byte~test TESTS=tools_cmake~~src/tools/cmake.c~ || (unsigned char)w[j] >= 0x80)) j++;~)) j++;
+dotnet: a generic class's filter without its arity~test TESTS=tools_cmake~~src/tools/cmake.c~		if (g) str_addf(&f, "`%zu", g);¶~¶
+dotnet: a generic class's arity counts one too few~test TESTS=tools_cmake~~src/tools/cmake.c~g += w[q] == '<' || w[q] == ',';~g += w[q] == ',';
+dotnet: a class in an interface is no level~test TESTS=tools_cmake~~src/tools/cmake.c~ || !strncmp(t, "[Interface] ", 12);~;
+dotnet: SPC m n's filter not quoted, so a generic class's ` reaches the shell~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, "test --filter"), quote(&c, q.s);~str_addf(&c, "test --filter %s", q.s);
+dotnet: SPC m n asks about the cursor's line when the answer comes~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~e->win->line < v[i].a || e->win->line >= v[i].z

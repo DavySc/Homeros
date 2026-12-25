@@ -1263,7 +1263,9 @@ static void decompiled(void *ctx, const char *m, size_t n)
 	char *as = str(m, json_get(m, tk, r, "assemblyName")), *sy = str(m, json_get(m, tk, r, "symbolName")), *src = str(m, json_get(m, tk, r, "source"));
 	char f[PATH_MAX] = "", name[600];
 	FILE *o = NULL;
-	if (as && sy && src && snprintf(name, sizeof name, "/csharp/%.250s/%.250s.cs", as, sy) > 0) {
+	/* the names come from an assembly's metadata, a package's too: one holding a separator, or an assembly named "..", would be
+	   a file outside the folder (a symbol's ".." is the file "...cs") */
+	if (as && sy && src && !strpbrk(as, "/\\") && !strpbrk(sy, "/\\") && strcmp(as, "..") && snprintf(name, sizeof name, "/csharp/%.250s/%.250s.cs", as, sy) > 0) {
 		file_stdpath(f, sizeof f, 1, name);
 		file_mkdirs(f);
 		o = fopen(f, "wb");
@@ -1347,7 +1349,9 @@ static void located(void *ctx, const char *m, size_t n)
 			for (int k = 0; k < nhits; k++) free(hits[k].uri), free(hits[k].text);
 			q.n = 0;
 			str_lit(&q, "{\"textDocument\":{\"uri\":\""); str_addq(&q, w->meta, strlen(w->meta)); str_lit(&q, "\"}}");
-			if (asked("csharp/metadata", decompiled, w)) w->loc(w->ctx, NULL, -1);   /* the server is gone */
+			LspLocFn fn = w->loc;
+			void *c = w->ctx;
+			if (asked("csharp/metadata", decompiled, w)) fn(c, NULL, -1);   /* the server is gone, and asked() freed w */
 			return;
 		}
 		v = calloc((size_t)nhits + 1, sizeof *v);

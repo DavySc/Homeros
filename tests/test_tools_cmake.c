@@ -736,6 +736,55 @@ int main(void)
 		CHECK(!strcmp(got[j++], w));
 		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);
 	}
+	/* after PR 335's review: a generic class is dotnet's Gen`2, a name outside ASCII is whole, a class in an
+	   interface is a level; the line asked about is the one at the key, though the cursor moves before the
+	   answer (the stand-in answers U.cs late) */
+	put("s/tests/U.cs",
+	    "namespace Shop.Tests;\n"
+	    "\n"
+	    "public class Gen<T, U>\n"
+	    "{\n"
+	    "    [Fact] public void InGeneric() { }\n"
+	    "}\n"
+	    "public class \303\234berpr\303\274fung\n"
+	    "{\n"
+	    "    [Fact] public void Pr\303\274ft() { }\n"
+	    "}\n"
+	    "public interface I\n"
+	    "{\n"
+	    "    public class Deep\n"
+	    "    {\n"
+	    "        [Fact] public void T3() { }\n"
+	    "    }\n"
+	    "}\n");
+	CHECK(!core_edit_file(&e, "s/tests/U.cs", 0) && e.buf->lsp);
+	static const struct { size_t line; const char *want; } un[] = {
+		{ 4, "FullyQualifiedName=Shop.Tests.Gen`2.InGeneric" },
+		{ 8, "FullyQualifiedName=Shop.Tests.\303\234berpr\303\274fung.Pr\303\274ft" },
+		{ 14, "FullyQualifiedName=Shop.Tests.I+Deep.T3" },
+	};
+	for (size_t i = 0; i < sizeof un / sizeof *un; i++) {
+		core_goto(&e, un[i].line, 0);
+		feed(" mn");
+		core_goto(&e, 0, 0);   /* before the answer */
+		char w[600];
+		snprintf(w, sizeof w, "$T/s|dotnet test $T/s/S.sln -c Release --filter %s", un[i].want);
+		for (int k = 0; k < 500 && logged(got, 64) <= j; k++) loop_once(10);
+		if (logged(got, 64) <= j) printf("SPC m n at U.cs:%zu: nothing, said %s\n", un[i].line, e.msg);
+		CHECK(logged(got, 64) > j);
+		if (strcmp(got[j], w)) printf("SPC m n at U.cs:%zu: %s\n   not %s\n", un[i].line, got[j], w);
+		CHECK(!strcmp(got[j++], w));
+		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);
+	}
+	/* the server's error is said as it is: a % in it is no format */
+	put("s/tests/E.cs", "namespace Shop.Tests;\n");
+	CHECK(!core_edit_file(&e, "s/tests/E.cs", 0) && e.buf->lsp);
+	e.msg[0] = 0;
+	feed(" mn");
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	if (!strstr(e.msg, ": -32603: bad %s%s%s%s%n")) printf("SPC m n, the server's error: said %s\n", e.msg);
+	CHECK(strstr(e.msg, ": -32603: bad %s%s%s%s%n"));
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0));
 	e.msg[0] = 0;
 	core_goto(&e, 7, 0);
 	feed(" mn:e x/a/A.cs\r");   /* the answer comes to another buffer: not its symbols */
@@ -752,10 +801,32 @@ int main(void)
 	for (int k = 0; k < 500 && strcmp(e.buf->full, path); k++) loop_once(10);
 	if (strcmp(e.buf->full, path)) printf("gd: in %s, said %s\n", e.buf->full, e.msg);
 	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp);
+	/* a decompiled file whose names would put it out of the state folder is not written: no place */
+	put("s/tests/V.cs", "namespace Shop.Tests;\nclass V { string s; }\n");
+	CHECK(!core_edit_file(&e, "s/tests/V.cs", 0) && e.buf->lsp);
+	core_goto(&e, 1, 10);
+	e.msg[0] = 0;
+	feed("gd");
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	snprintf(path, sizeof path, "%s/pwned.cs", T);
+	if (!access(path, F_OK) || !strstr(e.buf->full, "/V.cs")) printf("gd to a name out of the folder: in %s, said %s\n", e.buf->full, e.msg);
+	CHECK(access(path, F_OK) && strstr(e.buf->full, "/V.cs"));
+	/* two places in two framework files: the first's source (by URI, as sorted: Int32's), the other none, so gd goes to the one place */
+	put("s/tests/W.cs", "namespace Shop.Tests;\nclass W { string s; }\n");
+	CHECK(!core_edit_file(&e, "s/tests/W.cs", 0) && e.buf->lsp);
+	core_goto(&e, 1, 10);
+	e.msg[0] = 0;
+	feed("gd");
+	snprintf(path, sizeof path, "%s/homeros/csharp/System.Runtime/System.Int32.cs", T);
+	for (int k = 0; k < 500 && strcmp(e.buf->full, path); k++) loop_once(10);
+	if (strcmp(e.buf->full, path) || e.win->line != 12 || e.win->col != 28) printf("gd to two framework files: in %s %zu:%zu, said %s\n", e.buf->full, e.win->line, e.win->col, e.msg);
+	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28);
 	e.msg[0] = 0;
 	feed(":e p/src/deep/x.cpp\r:CMake nearest\r");   /* SPC m n is not mapped in a C++ buffer */
 	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
 	CHECK(!strcmp(e.msg, "cmake: test at the cursor is C#'s"));
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0));
+	feed(":CMake info\r");   /* a C# key last, which runs nothing: Zig's keys below must turn dotnet's runs off, dotnet installed or not */
 	for (int i = 0; i < 10; i++) loop_once(10);
 	CHECK(logged(got, 64) == j);   /* nothing more ran: no file compiled alone */
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
