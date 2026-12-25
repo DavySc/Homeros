@@ -1,0 +1,9 @@
+with c as (select 1 a) select 1;¶select * from c where c.|
+with c as (select 1 a) select 1;¶select * from c x where x.|
+with c as (select 1 a) select 1¶go¶select * from c x where x.|
+with c as (select top 5 * from (select 1 a, 2 b) z) select c.| from c
+with c as (select top 5 z.* from (select 1 a, 2 b) z) select * from c where c.|
+with c as (select top 5 a = 1, b from t) select * from c where c.|
+select * from (select top 5 a + 1 from t) c where c.|
+select * from (select top (5) a from t) c where c.|
+select * from c where c.|

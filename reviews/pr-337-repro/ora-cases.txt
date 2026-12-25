@@ -1,0 +1,16 @@
+select * from rvt t where t.|
+SELECT * FROM RVT T WHERE T.|
+select * from "rv Mixed" t where t.|
+select * from rvsyn s where s.|
+select * from rvv where |
+select rvseq.|
+select rvpk.|
+begin rvpk.|
+select * from system.|
+select * from rvt t join rvv v on v.id = t.id where |
+merge into rvt x using rvv y on (x.id = y.id) when matched then update set x.|
+select * from user_tables u where u.|
+select t.*, (select max(id) from rvv v where v.id = t.|) m from rvt t
+with c as (select id as k from rvt) select | from c
+select * from rvt t, lateral (select | from dual) x
+insert into rvt (|
