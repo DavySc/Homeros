@@ -1,0 +1,7 @@
+head fd7e88a5, the Lean file in a project:
+probe: $T/lp|env lean --run $T/lp/A/B.lean / $T/it's|build-exe $T/it's/b.zig -femit-bin=OUT (msg: cmake: cannot start /tmp/tools_cmake6A9PRb/homeros/lean/B-eef5d96d)
+head fd7e88a5, RV_ALONE=1 (the Lean file outside a project):
+probe: $T/it's|lean --run $T/it's/c.lean / $T/it's|build-exe $T/it's/b.zig -femit-bin=OUT (msg: cmake: cannot start /tmp/tools_cmake6AVuLS/homeros/lean/c-2cb58520)
+with fix-root.patch, both:
+probe: $T/lp|env lean --run $T/lp/A/B.lean / $T/it's|build-exe $T/it's/b.zig -femit-bin=OUT / $T/it's|ran (msg: "lp/A/B.lean" 2L, 35B written)
+probe: $T/it's|lean --run $T/it's/c.lean / $T/it's|build-exe $T/it's/b.zig -femit-bin=OUT / $T/it's|ran (msg: "lp/A/B.lean" 2L, 35B written)

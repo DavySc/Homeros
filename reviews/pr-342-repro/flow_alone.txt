@@ -1,0 +1,18 @@
+# review: a Lean file outside a project, real lean: SPC m m refuses, SPC m r
+# writes the buffer first and runs lean --run in the file's folder
+$ printf 'def main : IO Unit := do\n  IO.println s!"got {1 + 1}"\n  IO.sleep 300\n' > one.lean
+start one.lean
+see NORMAL
+keys <Space>mm
+see lake: no lakefile above this buffer
+keys <Space>mc
+see lake: no lakefile above this buffer
+keys /1 + 1<CR>cwx<Esc>0
+keys /got<CR>
+keys :s/x + 1/20 + 22/<CR>
+keys <Space>mr
+see got 42
+$ sleep 1
+$ grep -q '20 + 22' one.lean
+keys :q!<CR>:q!<CR>:q!<CR>
+end
