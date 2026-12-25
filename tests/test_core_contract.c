@@ -470,7 +470,7 @@ int main(void)
 	snprintf(many, sizeof many, "%s/n", dir[0]);
 	CHECK((f = fopen(many, "w")) && !fclose(f));
 	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
-	CHECK(!core_edit_file(&e, many, 0));
+	CHECK(!core_edit_file(&e, many, 0) && wb->changed);   /* seen at once: any later event in the shared /tmp would show it too */
 	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(wb->text) != 2; ) loop_once(10);
 	CHECK(text_len(wb->text) == 2);
 	unlink(many);
