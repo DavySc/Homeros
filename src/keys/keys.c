@@ -172,8 +172,10 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " i", "+insert" }, { " is", "Snippet" },
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
-	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" },
+	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" }, { " mT", "C++: run tests" },
 	{ " m", "+Zig" }, { " mm", "Zig: build" }, { " mn", "Zig: test under cursor" }, { " mr", "Zig: run" }, { " mt", "Zig: test" },
+	{ " m", "+.NET" }, { " mb", ".NET: select configuration" }, { " mg", ".NET: restore" }, { " mm", ".NET: build" },
+	{ " mr", ".NET: run" }, { " mt", ".NET: select startup project" }, { " mT", ".NET: run tests" },
 	{ " m", "+Odin" }, { " mm", "Odin: build" }, { " mr", "Odin: run" }, { " mt", "Odin: test" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
@@ -197,13 +199,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig, Odin: the first letter of the description after a +); in
+   (C or C++, Zig, .NET, Odin: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC\0O"[fmt_kind()])
+	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 

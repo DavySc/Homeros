@@ -195,6 +195,42 @@ static void journal(void)
 	puts("  :e takes the file's format as it is now");
 }
 
+/* file_text reads by blocks and must give what file_load and file_eol give:
+   files of one, two or three blocks, give or take a few bytes, plain but for
+   the line ends, with random ends, CRs and LFs around each block's edge */
+static void by_blocks(void)
+{
+	enum { BLOCK = 1 << 16, N = 600 };
+	static char a[3 * BLOCK + 8], b[sizeof a];
+	int dos[2] = { 0 };
+	for (int i = 0; i < N; i++) {
+		size_t len = (1 + rnd(3)) * BLOCK - 4 + rnd(9), n, m;
+		int mode = (int)rnd(4);   /* no line end but at the edges, LF, CR LF, both */
+		memset(a, 'x', len);
+		for (size_t p = 90; mode && p < len; p += 100) {
+			a[p] = '\n';
+			if (mode == 2 || (mode == 3 && p < len / 2)) a[p - 1] = '\r';
+		}
+		for (size_t e = BLOCK; e <= len + 4; e += BLOCK)
+			for (size_t p = e - 4; p < e + 4 && p < len; p++) a[p] = "x\r\r\n"[rnd(mode == 2 ? 3 : 4)];
+		if (mode == 2) for (size_t e = BLOCK; e < len; e += BLOCK) if (rnd(2)) memcpy(a + e - 1, "\r\n", 2);
+		put(path, a, len);
+		char *d;
+		FileId x, y;
+		int f, g;
+		CHECK(!file_load(path, &d, &n, &x) && n == len);
+		f = file_eol(d, &n);
+		Text *t = file_text(path, &g, &m, &y);
+		CHECK(t && m == len && g == f && text_len(t) == n && text_read(t, 0, b, n) == n && !memcmp(b, d, n));
+		CHECK(x.exists == y.exists && x.ino == y.ino && x.size == y.size && x.mtime_ns == y.mtime_ns);
+		dos[f]++;
+		text_free(t);
+		free(d);
+	}
+	CHECK(dos[0] > N / 10 && dos[1] > N / 10);
+	printf("  %d files (%d dos) read by blocks into a text: the bytes and the format of a whole read\n", N, dos[1]);
+}
+
 int main(void)
 {
 	char st[300], cmd[400];
@@ -212,6 +248,7 @@ int main(void)
 	memcpy(b, "a\r\nb\r\n", 6);
 	CHECK(file_eol(b, &n) == 1 && n == 4 && !memcmp(b, "a\nb\n", 4));
 	free(b);
+	by_blocks();
 	against_nvim();
 	journal();
 	snprintf(cmd, sizeof cmd, "rm -rf %s", dir);

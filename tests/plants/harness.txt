@@ -86,3 +86,11 @@ main: a title sent with every frame (test_frames_main)~test TESTS=frames_main~~s
 main: the title is not sent again after Ctrl-Z (test_tty_render)~test TESTS=tty_render~~src/main.c~				fr[0].title[0] = 0;¶~
 str: base64 drops the bits left at the end (test_str)~test TESTS=str~~src/str/str.c~i < n || bits; i++~i < n; i++
 dupes: base64's digits written again~dupes~~src/tty/tty.c~static void tty_none(~static const char again[] = "xyz0123456789+/";¶static void tty_none(
+main: a failed poll exits as :qa does, every journal removed~test TESTS=exit_main~~src/main.c~draw ? 0 : due)) { lost = 1; break; }~draw ? 0 : due)) break;
+main: a resize without memory exits as :qa does~test TESTS=exit_main~~src/main.c~return lost |= grid_resize~return grid_resize
+main: only the current buffer's journal is synced~test TESTS=exit_main~~src/main.c~f; f = f->next) {¶		int d~f; f = NULL) {¶		int d
+debug-dirs: the engine's thread calls an editor function through a prototype of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶long long loop_now(void);¶long long planted(void); long long planted(void) { return loop_now(); }
+dupes: the debugger's engine reads the clock itself, not loop_now~dupes~~src/debug/engine/pdb.c~#include "pdb.h"~#include "pdb.h"¶struct timespec; int clock_gettime(int, struct timespec *); int planted(void); int planted(void) { return clock_gettime(1, 0); }
+unused: main.c no longer tells the tools the cursor moved, so nothing calls them~unused~~src/main.c~				tools_moved(&e);¶~
+debug-dirs: the engine's thread sets an editor variable through a declaration of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶extern int core_changed;¶void planted(void);¶void planted(void) { core_changed = 1; }
+debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed;~int core_changed;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }

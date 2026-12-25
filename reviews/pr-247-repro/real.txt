@@ -1,0 +1,14 @@
+$ cp -r /tmp/rv/cs/sol sol
+start sol/Lib/Class1.cs
+see class Class1
+keys <Space>mT
+see Compilation exited abnormally
+keys ]q
+see (1 of 2)
+see Assert.Equal(1, 2);
+keys ]q
+see (2 of 2)
+keys <Space>mt
+see Startup project
+see zzz
+end

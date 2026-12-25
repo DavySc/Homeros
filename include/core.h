@@ -302,6 +302,10 @@ int  core_buf_goto(Editor *e, int nr);        /* :b N */
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);
 Buf *core_buf_find(Editor *e, int nr);        /* listed buffer nr, NULL if none */
+/* b's file is at path now (the file manager moved it): its name, journal,
+   watch, language server and grammar, the text and its undo kept.  0, or -1
+   b as it was: out of memory, or another buffer has that name. */
+int  core_buf_rename(Editor *e, Buf *b, const char *path);
 Buf *core_buf_path(Editor *e, const char *path);   /* buflist_findname(): the buffer of file path (by full name, unlisted too), NULL if none */
 int  core_buf_next(Editor *e, long n);        /* :bn ]b (n > 0), :bp [b (n < 0) */
 /* CTRL-^: the alternate buffer, E23 if none.  Not core_buf_goto: a buffer

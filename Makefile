@@ -65,6 +65,8 @@ $(eval $(call objects,fuzz,clang,FUZZ))
 $(eval $(call objects,tsan,gcc,TSAN))
 STACK = -O2 -fcallgraph-info=su
 $(eval $(call objects,stack,gcc,STACK))
+UNUSED = -O0 -ffunction-sections
+$(eval $(call objects,unused,gcc,UNUSED))
 MCDC = -O0 -g --coverage -fcondition-coverage
 $(eval $(call objects,mcdc,gcc-14,MCDC))
 # in parallel, as they are independent; the checks that use them stay in order
@@ -180,16 +182,22 @@ tsan: $(OBJS) tsan-objs | build/tsan
 # file is compiled ($(CC), into build/debug-dirs) and nm -u lists what it
 # calls: the engine's readers (all but the files that drive a target) call
 # no target_, engine_, eval_, view_ or ask_ function, and debug.c none of
-# those and no reader (rdi_, pdb_, ...): it has queue_* and session_start
+# those and no reader (rdi_, pdb_, ...): it has queue_* and session_start.
+# And no engine file, the targeters too, uses a function or a variable of
+# the editor's, nor the editor one of the engine's but queue_*, session_*
+# and ask_*
 DEBUG_TARGETERS = $(patsubst %,src/debug/engine/%.c,engine session eval view ask target)
-debug-dirs: | build/debug-dirs
-	@bad=$$( (grep -Ho '#include "[^"]*"' src/debug/engine/*.[ch] | while IFS='"' read -r f h _; do \
+debug-dirs: $(OBJS) san-objs | build/debug-dirs
+	@bad=$$( (grep -HoE '# *include *"[^"]*"' src/debug/engine/*.[ch] | while IFS='"' read -r f h _; do \
 	  case $$h in */*) echo "$$f$$h";; *) [ -e src/debug/engine/$$h ] || echo "$$f$$h";; esac; done; \
 	  grep -Ho '#include "engine/[^"]*"' src/debug/*.[ch] | grep -v -E '"engine/(queue|session|ask)\.h"'; \
 	  for f in $(filter-out $(DEBUG_TARGETERS),$(wildcard src/debug/engine/*.c)) src/debug/debug.c; do \
 	    p='target|engine|eval|view|ask'; [ $$f = src/debug/debug.c ] && p="$$p|rdi|pdb|msf|conv|unwind|x64|load"; \
 	    $(CC) $(WARN) $(CPPFLAGS) -c -o build/debug-dirs/o.o $$f || echo "$$f: does not compile"; \
-	    nm -u build/debug-dirs/o.o | grep -o -E "U ($$p)_[a-z_0-9]+$$" | sed "s|^U |$$f: |"; done) 2>/dev/null); \
+	    nm -u build/debug-dirs/o.o | grep -o -E "U ($$p)_[a-z_0-9]+$$" | sed "s|^U |$$f: |"; done; \
+	  u() { nm -u $$@ | sed -n 's/^ *U //p' | sort -u; }; d() { nm -g --defined-only $$@ | sed -n 's/.* [A-Z] //p' | sort -u; }; \
+	  eng="$(filter build/san/o/src/debug/engine/%,$(call o,san,$(SRCS)))"; ed="$(filter-out build/san/o/src/debug/engine/%,$(call o,san,$(SRCS)))"; \
+	  comm -12 <(u $$eng) <(d $$ed); comm -12 <(u $$ed) <(d $$eng) | grep -v -E '^(queue|session|ask)_') 2>/dev/null); \
 	[ -z "$$bad" ] || { echo "FAIL debug-dirs: across the engine thread's wall: $$bad"; exit 1; }
 
 # every TLA+ configuration; each .cfg's first line says pass or fail
@@ -204,7 +212,7 @@ lean: | build
 # kernels with result contracts: every goal must prove.  mcdc exempts
 # PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
-PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_line_start,text_line_of
+PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_chunk,text_line_start,text_line_of
 frama: | build
 	why3 config detect >/dev/null
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 \
@@ -242,12 +250,21 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test flows tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes stack mcdc trace
+check: compilers test flows tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes unused stack mcdc trace
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
 dupes:
 	@python3 tools/dupes.py
+
+# a function no path from main reaches, though its own tests pass: finished
+# work nobody wired in, or dead code.  The linker finds them (a function
+# whose address is in a file's data counts as reached when anything of that
+# data is, since -fdata-sections is off); tests/unused-known.txt lists them exactly
+unused: $(OBJS)
+	@$(MAKE) -s -j$(J) $(call o,unused,$(SRCS) src/main.c)
+	@LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/homeros $(call o,unused,$(SRCS) src/main.c) $(OBJS) $(LIBS) 2>build/unused/log || { cat build/unused/log; exit 1; }
+	@python3 tools/unused.py $(call o,unused,$(SRCS))
 
 # every requirement in design/FEATURES.md has a test that names its id, or
 # is on tests/trace-known.txt, which only shrinks (DO-178C's traceability)
@@ -264,8 +281,8 @@ trace:
 # gap in 6 runs) and no random fuzz run (libFuzzer's mutations follow
 # addresses: 400 unrelated functions linked in moved json.c's gaps, review
 # of PR 194, measured); tests run with SEED=1
-LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
-MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
+LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/load.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
+MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_eol file_journal file_core uni uni_nvim lsp
 MCDC_FUZZ = sql_tds sql_pg
 # (umask 0 and a writable build/mcdc: under root test_file_save's child
 # runs as nobody, and its counters count too)
@@ -308,4 +325,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean

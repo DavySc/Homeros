@@ -1,0 +1,37 @@
+diff --git a/src/core/core.c b/src/core/core.c
+index 20299493..cc53ac1b 100644
+--- a/src/core/core.c
++++ b/src/core/core.c
+@@ -972,6 +972,7 @@ static long long buf_reload(Editor *e, Buf *b, int follow)
+ 	size_t n, len = text_len(b->text), lines = buf_lines(b), at = 0;
+ 	FileId id;
+ 	if (file_load(b->path, &data, &n, &id)) return -1;
++	if (follow && !id.exists) return -3;   /* deleted: file_load gave no data */
+ 	size_t bytes = n;
+ 	int dos = file_eol(data, &n), noeol = n == 0 || data[n - 1] != '\n';
+ 	char *d = noeol ? realloc(data, n + 1) : data;
+@@ -1768,9 +1769,8 @@ static void settle(void *e)
+ 			/* a deleted file: its text stays, perhaps the last copy (Neovim's
+ 			   buf_check_timestamp()), and a plain :w makes it again; one made
+ 			   in its place later is a change again, and read */
+-			FileId id;
+-			if (file_id(b->path, &id) || id.exists) { buf_reload(e, b, 1); continue; }
+-			b->id = id;
++			if (buf_reload(e, b, 1) != -3) continue;
++			b->id = (FileId){ 0 };
+ 			b->changed = 0;
+ 			core_msg(e, "E211: File \"%s\" no longer available", b->path);
+ 			core_changed = 1;
+diff --git a/src/main.c b/src/main.c
+index d09db80f..f9ba361c 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -196,7 +196,7 @@ int main(int argc, char **argv)
+ 	if (!tty && remote_open(file)) return 0;   /* the editor already open took it */
+ 	if (shada_read()) { fprintf(stderr, "homeros: out of memory\n"); return 1; }
+ 	if (core_open(&e, file)) { fprintf(stderr, "homeros: %s\n", e.msg); return 1; }
+-	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); core_free(&e); return 1; }
++	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); return 1; }   /* not core_free: a journal recovered just now stays */
+ 	e.clip_set = b->clip_set;
+ 	e.clip_get = b->clip_get;
+ 	e.tabline = b == &backend_tty;

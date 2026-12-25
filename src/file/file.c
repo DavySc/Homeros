@@ -35,35 +35,30 @@ int file_id(const char *path, FileId *id)
 	return 0;
 }
 
-int file_load(const char *path, char **data, size_t *n, FileId *id)
+int file_open(const char *path, FileId *id)
 {
 	struct stat st;
-	*data = NULL; *n = 0;
 	memset(id, 0, sizeof *id);
 	int fd = open(path, O_RDONLY | O_CLOEXEC);
-	if (fd < 0) return errno == ENOENT ? 0 : -1;
+	if (fd < 0) return -1;
 	if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
 		int e = S_ISREG(st.st_mode) ? errno : EINVAL;
 		close(fd);
 		errno = e;
 		return -1;
 	}
-	/* the identity before the first read: a write during the read then shows
-	   as a change at save time instead of being folded into "ours" */
 	ident(&st, id);
-	size_t cap = (size_t)st.st_size + 1, len = 0;
-	char *b = malloc(cap);
-	for (ssize_t r = 1; b && r > 0;) {   /* read to EOF: the size may have changed */
-		if (len == cap) { char *nb = realloc(b, cap *= 2); if (!nb) { free(b); b = NULL; break; } b = nb; }
-		r = read(fd, b + len, cap - len);
-		if (r < 0 && errno == EINTR) r = 1;
-		else if (r < 0) { free(b); b = NULL; }
-		else len += (size_t)r;
-	}
-	close(fd);
-	if (!b) { memset(id, 0, sizeof *id); return -1; }
-	*data = b; *n = len;
-	return 0;
+	return fd;
+}
+
+int file_move(const char *from, const char *to)
+{
+	struct stat st;
+	if (!renameat2(AT_FDCWD, from, AT_FDCWD, to, RENAME_NOREPLACE)) return 0;
+	if (errno != EINVAL && errno != ENOSYS) return -1;
+	/* a file system without the flag (NFS): Save.tla's check-then-rename */
+	if (!lstat(to, &st)) { errno = EEXIST; return -1; }
+	return rename(from, to);
 }
 
 int file_write_all(int fd, const char *b, size_t n)
@@ -238,7 +233,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 			if (file_same(&out, &now)) file_remove(tmp);
 			else { r = SAVE_KEPT; snprintf(kept, keptsz, "%s", tmp); }
 		}
-	} else if (force ? rename(tmp, real) : renameat2(AT_FDCWD, tmp, AT_FDCWD, real, RENAME_NOREPLACE)) {
+	} else if (force ? rename(tmp, real) : file_move(tmp, real)) {
 		int e = errno;
 		file_remove(tmp);
 		errno = e;

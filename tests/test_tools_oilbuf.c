@@ -352,6 +352,52 @@ int main(void)
 	CHECK(strstr(e.msg, "E37") && core_modified(e.buf));
 	type(":e!\r");
 	CHECK(!core_modified(e.buf) && !strcmp(line(0), "select 1"));
+
+	/* an open file with unsaved text goes with its renames: its new name
+	   and grammar, the text and undo kept, its new journal with the text in
+	   it, and :w writes there (update_moved_buffers) */
+	Buf *mv = e.buf;
+	type("ccunsaved\x1b");
+	CHECK(mv->syn && !tools_oil(&e, NULL));
+	at("brand.sql");
+	type("Cbrand.txt\x1b:w\ry");
+	CHECK(exists("brand.txt") && !exists("brand.sql"));
+	CHECK(!strcmp(mv->full + strlen(cwd), "/brand.txt") && !mv->syn && core_modified(mv));
+	CHECK(!system("grep -qs unsaved \"${XDG_STATE_HOME:-$HOME/.local/state}\"/homeros/journal/*sub%brand.txt"));
+	/* its directory too, the file manager's buffer on it following */
+	type("-");
+	at("sub/");
+	type("Cmoved/\x1b:w\ry");
+	CHECK(exists("../moved/brand.txt"));
+	CHECK(strstr(mv->full, "/moved/brand.txt"));
+	int moved = 0;
+	for (Buf *x = e.bufs; x; x = x->next) {
+		const char *u = x->path ? x->path : "";
+		CHECK(!strstr(u, "/sub/"));
+		moved += !strncmp(u, "oil://", 6) && strstr(u, "/moved/");
+	}
+	CHECK(moved);
+	/* two renames onto names made meanwhile: the first error ends the run,
+	   so it is the one shown, and both files and their targets stay.  The
+	   actions run in the order the names were first listed, and readdir's
+	   differs per file system: r1 is listed before r2 exists */
+	CHECK(!system("echo 1 >../r1"));
+	type(":e\r");
+	CHECK(!system("echo 2 >../r2"));
+	type(":e\r");
+	at("r1");
+	type("Cs1\x1b");
+	at("r2");
+	type("Cs2\x1b:w\r");
+	CHECK(!system("echo 3 >../s1; echo 4 >../s2"));
+	type("y");
+	CHECK(strstr(e.msg, "EEXIST") && strstr(e.msg, "/r1 -> "));
+	CHECK(!system("cat ../r1 ../r2 ../s1 ../s2 | tr -d '\\n' | grep -qx 1234"));
+	CHECK(!core_buf_enter(&e, mv));
+	type(":w\r");
+	CHECK(!core_modified(mv) && !strstr(e.msg, "E13"));
+	type("u");
+	CHECK(!strcmp(line(0), "select 1"));
 	(void)a;
 	return 0;
 }

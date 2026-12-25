@@ -1,0 +1,9 @@
+rv11b: C#'s program runs with the configuration of the first build~test TESTS=tools_cmake~~src/tools/cmake.c~net ? (char *)configs[P[cur].type & 1] : NULL~net ? (char *)configs[0] : NULL
+rv15: after build output the list's window stays the current one~test TESTS=tools_make~~src/tools/make.c~	M.e->buf = ob, M.e->win = ow;~	(void)ob, (void)ow;
+rv16: after build output the list's buffer stays the current one~test TESTS=tools_make~~src/tools/make.c~	M.e->buf = ob, M.e->win = ow;~	M.e->win = ow; (void)ob;
+rv17: a C# project and a CMake project in one root are one~test TESTS=tools_cmake~~src/tools/cmake.c~(strcmp(P[cur].root, r) || P[cur].cs != net)~strcmp(P[cur].root, r)
+rv18: a file alone's end keeps the kind looked at last~test TESTS=tools_cmake~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ exec(e, singledir, single); }
+rv19: the build's end takes the kind looked at last~test TESTS=tools_cmake~~src/tools/cmake.c~net = P[cur].cs; running = 1;~running = 1;
+rv20: a project with a test mark is a program~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<istestproject>true<")) return 0;¶~
+rv21: a Web SDK library is a program~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<outputtype>")) return~	if (strstr(p, "<outputtype>exe")) return
+rv22: no sort of the targets~test TESTS=tools_cmake~~src/tools/cmake.c~	if (nx) qsort(X, nx, sizeof *X, byname);~
