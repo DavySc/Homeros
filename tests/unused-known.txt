@@ -1,0 +1,92 @@
+# extern functions main never reaches on Linux (tools/unused.py), exactly:
+# wiring one in, or deleting it, takes it off.  Outside the Windows section
+# the list only shrinks: a review flags an added line, as for dupes-known.txt.
+# Reached only on Windows:
+src/debug/engine/conv.c rdi_from_pdb
+src/debug/engine/msf.c msf_close
+src/debug/engine/msf.c msf_open
+src/debug/engine/msf.c msf_stream
+src/debug/engine/pdb.c pdb_close
+src/debug/engine/pdb.c pdb_contrib
+src/debug/engine/pdb.c pdb_file
+src/debug/engine/pdb.c pdb_globals
+src/debug/engine/pdb.c pdb_inlinee
+src/debug/engine/pdb.c pdb_leaves
+src/debug/engine/pdb.c pdb_line_block
+src/debug/engine/pdb.c pdb_module
+src/debug/engine/pdb.c pdb_module_stream
+src/debug/engine/pdb.c pdb_open
+src/debug/engine/pdb.c pdb_section
+src/debug/engine/pdb.c pdb_string
+src/debug/engine/pdb.c pdb_symbol
+src/debug/engine/pdb.c pdb_type_firsts
+src/debug/engine/pdb.c pdb_voff
+src/debug/engine/rdimake.c rm_type
+# built and tested, but nothing in the editor opens it: the Lean infoview
+src/infoview/infoview.c bridge_open
+src/infoview/scan.c j_copy
+src/infoview/scan.c j_elem
+src/infoview/scan.c j_hex4
+src/infoview/scan.c j_is
+src/infoview/scan.c j_len
+src/infoview/scan.c j_member
+src/infoview/scan.c j_next
+src/infoview/scan.c j_quote
+src/infoview/scan.c j_skip
+src/infoview/scan.c j_str
+src/infoview/scan.c j_ws
+src/loop/timer.c proc_spawn_ov
+# the same: inline images and LaTeX previews
+src/image/image.c image_load
+src/image/image.c image_put
+src/image/image.c image_size
+src/image/latex.c image_latex
+# the same: Org link following, clocks, priorities, tags
+src/org/org.c org_agenda_ts
+src/org/org.c org_bk_head
+src/org/org.c org_clock
+src/org/org.c org_open
+src/org/org.c org_prio
+src/org/org.c org_tags
+# the same: undo kept across restarts, :earlier and g- (design/status.txt P2)
+src/undo/undo.c undo_read
+src/undo/undo.c undo_saved
+src/undo/undo.c undo_step
+src/undo/undo.c undo_time
+src/undo/undo.c undo_write
+# the same: an open buffer follows its file's rename in the file manager;
+# Lean's progress; wrap's switch (F1.3)
+src/core/core.c core_set_wrap
+src/lsp/lsp.c lsp_progress
+# called by tests, benches, fuzzers or the sanitizer build's own checks only
+src/core/move.c win_botline
+src/core/move.c win_update
+src/debug/engine/engine.c engine_entry
+src/fold/fold.c fold_level
+src/font/font.c font_stats
+src/font/font.c font_style
+src/git/keys.c git_prompt
+src/git/sec.c build_untracked
+src/keys/edit.c edit_reset
+src/keys/motion.c motion_reset
+src/keys/mouse.c mouse_reset
+src/keys/normal.c normal_reset
+src/keys/normal.c redo_add_keys
+src/keys/ops.c block_prep
+src/keys/ops.c ops_reset
+src/keys/search.c keys_hl_late
+src/keys/search.c search_reset
+src/keys/sub.c sub_reset
+src/lsp/lsp.c lsp_init
+src/tools/oil.c oil_reset
+# the part of GitHub's and Azure DevOps' screens that the inbox does not use:
+# the screens of PRs 315, 317 and 319 call these, and each takes off its own
+src/git/forge.c page_git
+src/git/forge.c page_raw
+src/git/forge.c page_text_ask
+src/git/keys.c page_diff
+src/git/page.c page_again
+src/git/page.c page_draft_done
+src/git/page.c page_redraw
+src/git/page.c page_send
+src/git/page.c page_write
