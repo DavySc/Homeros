@@ -199,6 +199,8 @@ const char *proc_shell_path(void)
 	return sh && *sh ? sh : "sh";
 }
 
+const char *proc_self(void) { return "/proc/self/exe"; }
+
 /* and 'shellcmdflag' */
 int proc_shell(const char *cmd, const char *dir, ProcFn fn, void *ctx)
 {

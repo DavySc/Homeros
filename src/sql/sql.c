@@ -1002,12 +1002,7 @@ static void look(const Spec *p)   /* a buffer on p is shown: its names read, onc
 	struct Look *l = c && !c->st ? malloc(sizeof *l) : NULL;
 	if (!l) return;
 	*l = (struct Look){ c, *p }, c->look = l, c->st = 4;
-#ifdef _WIN32
-	char *self = _pgmptr;
-#else
-	char self[] = "/proc/self/exe";
-#endif
-	if (proc_spawn((char *[]){ self, "--sql-host", l->p.host, l->p.inst, NULL }, NULL, looked, l) < 0) c->st = -1, free(l);
+	if (proc_spawn((char *[]){ (char *)proc_self(), "--sql-host", l->p.host, l->p.inst, NULL }, NULL, looked, l) < 0) c->st = -1, free(l);
 }
 
 static void next(Sess *s);
