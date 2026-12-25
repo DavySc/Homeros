@@ -115,7 +115,7 @@ end
 start q.sql
 see q.sql  pg 
 $ sleep 2
-keys oselect * from hkf
+keys ccselect * from hkf
 see hkfv
 keys <Esc>:q!<CR>
 end

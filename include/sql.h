@@ -121,9 +121,10 @@ typedef struct { char kind, pkind; const char *schema, *name, *part, *type; } Sq
 int  sql_catalog(struct Editor *e, const struct Buf *b, const char *db, const char *name, void (*fn)(void *ctx, const SqlName *n), void *ctx);
 /* main's first call.  "PROGRAM --sql-host HOST INSTANCE", the child
    sql_catalog's login waits for: 0 when the server's name, and the named
-   instance's port ("" none), are found, else 1 and why not on stdout; it waits in place, as the
-   editor must not.  Any other command line: -1, and only a program that got
-   it here starts that child (another would start itself without end). */
+   instance's port ("" none), are found, else 1 and why not on stdout; it
+   waits in place, as the editor must not.  Any other command line: -1, and
+   only a program that got it here starts that child (another would start
+   itself without end). */
 int  sql_host(int argc, char **argv);
 /* :Declare @name type = value: the current SQL buffer's value for @name,
    put as "DECLARE @name type = value;" before every run that uses @name
