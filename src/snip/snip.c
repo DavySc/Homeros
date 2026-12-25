@@ -17,33 +17,11 @@
 #include "lsp.h"
 #include "file.h"
 #include "match.h"
+#include "scope.h"
 #include "snip.h"
 #include "sql.h"
-#include "sqlfmt.h"
 #include "str.h"
-#include "tsql.h"
 #include "uni.h"
-#include "../src/words.h"   /* Bombus's words, from beside its include folder */
-
-/* the words each dialect reserves: 1 SQL Server (Oracle and Db2 too),
-   2 Oracle and Db2 alone; pg: Postgres (Bombus's columns) */
-static const struct Word { const char *w; char any, pg; } res[] = {   /* sorted */
-#define R 1
-#define N 0
-#define D 2
-#define X 0
-#define P 1
-#define _ 0
-#define W(w, r, p) { #w, r, p },
-	WORDS
-#undef R
-#undef N
-#undef D
-#undef X
-#undef P
-#undef _
-#undef W
-};
 
 /* head: the catalogue's "## " heading above it, the snippet's group */
 typedef struct { char *name, *desc, *body; const char *head; } Snip;
@@ -144,33 +122,24 @@ static void splice(Mark_ *k, size_t pos, size_t ndel, size_t nins)
 	else if (k->at >= pos) k->at = k->right ? pos + nins : pos;
 }
 
-/* The file's index: its names (the facts up to I.nf, in the pool up to
-   I.np) and its statements (I.u, sqlfmt_units as start and end marks),
-   from one walk over it.  It is made when a word starts in a buffer
+/* The file's index (scope.h) is made when a word starts in a buffer
    without one, and again when typing pauses (HOLD ms after the last
-   change, Neovim's CursorHold with a shorter 'updatetime'), so the walk
-   (26 to 43 ms at 700 KB) stays off the keys: keys while typing come
-   faster than HOLD, and one after a pause rarely lands in the walk.
-   Until then snip_edit moves its statements as extmarks, and a word's
-   statement is walked again when the word starts. */
+   change, Neovim's CursorHold with a shorter 'updatetime'), so the reading
+   stays off the keys: keys while typing come faster than HOLD, and one
+   after a pause rarely lands in it.  Until then snip_edit moves its
+   statements as extmarks, and a word's statement is read again when the
+   word starts. */
 #define HOLD 1000
-static struct { const Buf *b; int nr, stale; size_t len, np; int nf; Str u; unsigned char seen[2048]; } I;   /* seen: T-SQL's words the file uses, by id */
 static Editor *E;   /* snip_key's, for the timer (one, as main.c's) */
 static void idle(void *ctx);
-#define NU ((size_t)(I.u.n / sizeof(Mark_[2])))
 
 static void track(const Buf *b, const Text *t, size_t p, size_t l, const char *s, size_t m);
 
 void snip_edit(const Buf *b, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
 	track(b, t, pos, ndel, ins, nins);
-	if (b == I.b) {   /* the index's statements move as extmarks */
-		Mark_ (*u)[2] = (Mark_ (*)[2])I.u.s;
-		for (size_t i = 0; i < NU; i++) splice(&u[i][0], pos, ndel, nins), splice(&u[i][1], pos, ndel, nins);
-		I.len += nins - ndel;
-		I.stale = 1;
-	}
-	if (E && ext(b, ".sql")) loop_timer(idle, NULL, b == I.b ? HOLD : 0);   /* a buffer without it: at once, off the key */
+	int had = scope_edit(b, pos, ndel, nins);
+	if (E && ext(b, ".sql")) loop_timer(idle, NULL, had ? HOLD : 0);   /* a buffer without it: at once, off the key */
 	if (!S.b || b != S.b) return;
 	/* a join reaches the core as its lines rewritten (keys' do_join());
 	   Neovim splices extmarks over the line break it takes out alone.  A
@@ -530,15 +499,13 @@ static int heading_has(const char *h, const char *w)
 	return 0;
 }
 
-/* A candidate of the popup, its word and the table it belongs to (a
-   column's, an alias's; a table's schema; -1 none) as offsets into pool,
-   and that table's schema (sc; -1 not known).  pri: the lower
-   first, before the score: in the popup T-SQL's words that are neither
+/* A candidate of the popup, its word as an offset into pool (of: an LSP
+   item's index).  pri: the lower first, before the score: in the popup T-SQL's words that are neither
    reserved nor functions at 1, snippets after the rest (3), as
    blink.cmp's score_offset puts them after the server's items, and a
    snippet of the file's group (Davy's file names) before the others. */
-typedef struct { size_t w, of, sc; const char *kind, *menu; int pri; } Cand;
-static Str pool, cands, facts;   /* facts: the file's names, as Cands */
+typedef struct { size_t w, of; const char *kind, *menu; int pri; } Cand;
+static Str pool, cands;
 static int *pick, *score, npick, pickcap;
 static struct { Buf *b; int nr, ok; size_t line, col; } W;   /* the word cands are for, ok: a popup */
 #define CAND(v, i) (((Cand *)(v).s)[i])
@@ -572,7 +539,7 @@ static size_t intern(const char *w, size_t n)
 
 static void cand(Str *to, const char *w, size_t n, size_t of, const char *kind, const char *menu, int pri)
 {
-	Cand c = { intern(w, n), of, (size_t)-1, kind, menu, pri };
+	Cand c = { intern(w, n), of, kind, menu, pri };
 	if (c.w != (size_t)-1) str_add(to, (const char *)&c, sizeof c);
 }
 
@@ -594,6 +561,7 @@ static int parts(const char *q, size_t n, const char *w)
 
 static const char *qs;           /* the query rank() sorts for */
 static size_t nqs;
+static int given;               /* the popup with nothing typed */
 
 /* [x] and "x" match as x does */
 static const char *inner(const char *w) { return w + (*w == '[' || *w == '"'); }
@@ -612,6 +580,7 @@ static int by_rank(const void *x, const void *y)
 	int ea = exact(pool.s + a->w), eb = exact(pool.s + b->w);
 	if (ea != eb) return eb - ea;
 	if (a->pri != b->pri) return a->pri - b->pri;
+	if (given) return i - j;   /* nothing typed: the given order, a table's columns in theirs */
 	if (score[i] != score[j]) return score[j] > score[i] ? 1 : -1;
 	size_t la = strlen(pool.s + a->w), lb = strlen(pool.s + b->w);
 	return la != lb ? la < lb ? -1 : 1 : i - j;
@@ -639,7 +608,7 @@ static int rank(const char *q, size_t nq, int cmp)
 		score[i] = nq ? !cmp || parts(q, nq, w) ? match_score(&m, w, strlen(w), NULL, 0) : 0 : 1;
 		if (score[i] > 0) pick[npick++] = i;
 	}
-	qs = q, nqs = cmp ? nq : 0;   /* the picker keeps snip_get's order */
+	qs = q, nqs = cmp ? nq : 0, given = cmp && !nq;   /* the picker keeps snip_get's order */
 	if (npick) qsort(pick, npick, sizeof *pick, by_rank);
 	for (int i = 0; i < npick; i++) {
 		const Cand *c = &CAND(cands, pick[i]);
@@ -670,7 +639,7 @@ const char *snip_get(Editor *e, const char *q, size_t nq, int i, const char **de
 {
 	static int n;
 	if (!i) {
-		W.b = NULL, pool.n = I.np, cands.n = 0;
+		W.b = NULL, pool.n = cands.n = 0;
 		snippets(e, 0);
 		n = rank(q, nq, 0);
 	}
@@ -680,316 +649,27 @@ const char *snip_get(Editor *e, const char *q, size_t nq, int i, const char **de
 	return items[i].word;
 }
 
-/* ---- the file's names, by the formatter's statements (sqlfmt_units) ---- */
-
-/* a token of the walk: kind, what it is to the walk (f), start, and its
-   text without [] or "" */
-enum { NAME = 1, FROM = 2, JOIN = 4, AS = 8, TABLE = 16, TABLES = 32, OR_WORD = 64, COLUMN = 128, SELECT = 256 };
-typedef struct { int k, f; size_t s; char b[128]; } Tok;
-static int sym(const Tok *t, char c) { return t->k == TQ_PUNCT && *t->b == c; }
-/* c is of table (or schema) w, in schema sc where both say theirs */
-static int is_of(const Cand *c, const char *w, size_t sc)
-{
-	return c->of != (size_t)-1 && !strcasecmp(pool.s + c->of, w) && (sc == (size_t)-1 || c->sc == (size_t)-1 || !strcasecmp(pool.s + c->sc, pool.s + sc));
-}
-
-static int dia;   /* the buffer's dialect (sql_dialect) */
-
-/* [x] or "x" as x, its doubled closing marks single; w itself without them */
-static const char *bare(char o[128], const char *w)
-{
-	size_t n = strlen(w), k = 0;
-	char z = *w == '[' ? ']' : '"';
-	if (n < 2 || (*w != '[' && *w != '"') || w[n - 1] != z) return w;
-	for (size_t i = 1; i + 1 < n && k < 127; i++) o[k++] = w[i], i += w[i] == z && w[i + 1] == z;
-	o[k] = 0;
-	return o;
-}
-
-static int by_res(const void *w, const void *r) { return strcasecmp(w, ((const struct Word *)r)->w); }
-
-/* the name w as a query must write it: in [] or, outside T-SQL, "" when it
-   is reserved, has a character no bare name has, or has letters the server
-   would fold (Postgres to small ones, Oracle and Db2 to capitals) */
-static const char *name(char o[128], const char *w)
-{
-	size_t k = 0;
-	const struct Word *r = bsearch(w, res, sizeof res / sizeof *res, sizeof *res, by_res);
-	int ok = !digit(*w) && *w != '@' && *w != '$' && !(r && (dia == 'p' ? r->pg : dia ? r->any : r->any == 1));
-	for (const char *p = w; *p; p++)
-		ok &= (alpha(*p) || digit(*p) || (unsigned char)*p > 127 || (!dia && strchr("#@$", *p))) && !(dia == 'p' ? *p >= 'A' && *p <= 'Z' : dia && *p >= 'a' && *p <= 'z');
-	if (ok) return w;
-	o[k++] = dia ? '"' : '[';
-	for (char z = dia ? '"' : ']'; *w && k < 125; w++) if ((o[k++] = *w) == z) o[k++] = z;
-	o[k++] = dia ? '"' : ']', o[k] = 0;
-	return o;
-}
-
-/* facts by name, then kind, table and schema, any case: sorted, a run of equal
-   ones is one fact */
-static int by_fact(const void *x, const void *y)
-{
-	const Cand *a = x, *b = y;
-	int c = strcasecmp(pool.s + a->w, pool.s + b->w);
-	if (!c) c = strcmp(a->kind, b->kind);
-	if (!c) c = strcasecmp(a->of == (size_t)-1 ? "" : pool.s + a->of, b->of == (size_t)-1 ? "" : pool.s + b->of);
-	return c ? c : strcasecmp(a->sc == (size_t)-1 ? "" : pool.s + a->sc, b->sc == (size_t)-1 ? "" : pool.s + b->sc);
-}
-static void sort_facts(int from)
-{
-	int n = NCAND(facts) - from, k = 0;
-	if (n < 1) return;
-	Cand *f = (Cand *)facts.s + from;
-	qsort(f, (size_t)n, sizeof *f, by_fact);
-	for (int i = 0; i < n; i++) if (!k || by_fact(&f[k - 1], &f[i])) f[k++] = f[i];
-	facts.n = (size_t)(from + k) * sizeof *f;
-}
-/* a cand of a table in schema sc */
-static void add_of(Str *to, const char *w, size_t n, size_t of, size_t sc, const char *kind)
-{
-	size_t k = to->n;
-	cand(to, w, n, of, kind, NULL, 0);
-	if (to->n > k) CAND(*to, NCAND(*to) - 1).sc = sc;
-}
-static void fact(const char *w0, const char *of0, size_t sc, const char *kind)
-{
-	char w[128], of[128];   /* w0 and of0 may be in the pool, which intern moves */
-	strncpy(w, w0, sizeof w - 1)[sizeof w - 1] = 0, strncpy(of, of0, sizeof of - 1)[sizeof of - 1] = 0;
-	size_t o = *of ? intern(of, strlen(of)) : (size_t)-1;
-	if (o != (size_t)-1 || !*of) add_of(&facts, w, strlen(w), o, sc, kind);
-}
-
-/* a statement's end: each Q.name of it (pairs: name, then Q) becomes a
-   column of Q's table (Q an alias in refs) or of Q, and a bare name (no
-   Q) a column of its one table, if it has one table (SQL's own rule: an
-   unqualified column needs no qualifier only then); its refs go to here */
-static void flush(Str *refs, Str *pairs, Str *here)
-{
-	size_t one = 0, sone = 0;   /* offsets: fact() moves the pool */
-	int ntab = 0;
-	for (int j = 0; j < NCAND(*refs); j++)
-		if (*CAND(*refs, j).kind == 'T') ntab++, one = CAND(*refs, j).of, sone = CAND(*refs, j).sc;
-	if (here && refs->n) str_add(here, refs->s, refs->n);
-	for (int i = 0; i < NCAND(*pairs); i++) {
-		const char *w = pool.s + CAND(*pairs, i).w, *q = CAND(*pairs, i).of == (size_t)-1 ? ntab == 1 ? pool.s + one : NULL : pool.s + CAND(*pairs, i).of;
-		size_t sc = CAND(*pairs, i).of == (size_t)-1 ? sone : (size_t)-1;
-		for (int j = 0; q && j < NCAND(*refs); j++)
-			if (!strcasecmp(pool.s + CAND(*refs, j).w, q)) q = pool.s + CAND(*refs, j).of, sc = CAND(*refs, j).sc;
-		if (q) fact(w, q, sc, "Column");
-	}
-	refs->n = pairs->n = 0;
-}
-
-/* One walk over the tokens of [p, end) of t, statement by statement (u):
-   a table after FROM, JOIN, INTO, UPDATE, DELETE, MERGE or TABLE or a FROM
-   list's comma (schema.table: the table, of the schema), or a CTE (x AS
-   (); its alias after it (or AS alias); a column list after it (CREATE
-   TABLE, DECLARE @t TABLE, INSERT INTO t (...)) gives columns, as Q.name
-   does; @ and # names.  The word at [a, z) is skipped and ctx gets the two
-   tokens before it; the last statement's tables and aliases go to here.
-   0: a is in a comment or a string. */
-static int walk(const Text *t, size_t p, size_t end, const Mark_ (*u)[2], size_t nu, size_t a, size_t z, Tok ctx[2], Str *here)
-{
-	/* the words the walk looks for, by tsql_word's id: then the words a
-	   table follows, then those a column follows */
-	static const char *const w[] = { "from", "join", "as", "table", "into", "update", "delete", "merge",
-	                                 "select", "where", "and", "or", "on", "by", "set", "having", "then", "else" };
-	enum { NW = sizeof w / sizeof *w };
-	static size_t id[NW];
-	if (!id[0])
-		for (int i = 0; i < NW; i++) tsql_word(w[i], strlen(w[i]), &id[i]);
-	size_t ui = 0, n, tab = (size_t)-1, tsc = (size_t)-1, d;   /* tsc: tab's schema */
-	Tok r[3] = { 0 };   /* the last three tokens (a ring) */
-	Str refs = { 0 }, pairs = { 0 };
-	int k, from = 0, list = 0, got = 0, i = 0;
-	TsqlRd rd = { .t = t };
-	for (; p < end; p += n) {
-		size_t e = tsql_token(&rd, p, &k);
-		if (e <= p) break;
-		n = e - p;
-		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < e) break;
-		if (k == TQ_SPACE || k == TQ_COMMENT || (e > a && p < z)) continue;
-		if (p >= a && !got) got = 1, ctx[0] = r[i], ctx[1] = r[(i + 2) % 3];
-		for (; ui < nu && u[ui][1].at <= p; ui++) flush(&refs, &pairs, NULL);
-		i = (i + 1) % 3;
-		Tok *h0 = &r[i], *h1 = &r[(i + 2) % 3], *h2 = &r[(i + 1) % 3];
-		char *b = h0->b;
-		d = n < 127 ? n : 127;
-		text_read(t, p, b, d);
-		b[d] = 0;
-		/* [x] and "x" are x, unless x needs them */
-		char x[128], y[128];
-		const char *in = bare(x, b);
-		if (in != b) d = (size_t)snprintf(b, sizeof h0->b, "%s", name(y, in));
-		size_t wid = 0;
-		int c = k == TQ_WORD ? tsql_word(b, d, &wid) : 0;
-		h0->k = k, h0->s = p, h0->f = k == TQ_IDENT || k == TQ_VAR || (k == TQ_WORD && !(c & TQ_RECASE));
-		if (wid < sizeof I.seen) I.seen[wid] = 1;
-		for (int j = 0; wid && j < NW; j++) if (wid == id[j]) h0->f |= j < 4 ? FROM << j : j < 6 ? TABLES : j < 8 ? TABLES | OR_WORD : j == 8 ? COLUMN | SELECT : COLUMN;
-		if (h0->f & TABLE) h0->f |= TABLES;
-		if (k == TQ_VAR && b[1] != '@') fact(b, "", (size_t)-1, *b == '@' ? "Variable" : "Table");
-		if (list) {   /* a column list: a name after its '(' or a ',' */
-			list += sym(h0, '(') - sym(h0, ')');
-			if (list == 1 && (h0->f & NAME) && (sym(h1, '(') || sym(h1, ','))) fact(b, pool.s + tab, tsc, "Column");
-			continue;
-		}
-		if ((sym(h0, '.') || sym(h0, '(') || (h0->k == TQ_OP && !strcmp(b, "=") && (h2->f & SELECT))) && NCAND(pairs) && CAND(pairs, NCAND(pairs) - 1).of == (size_t)-1 && !strcasecmp(pool.s + CAND(pairs, NCAND(pairs) - 1).w, h1->b))
-			pairs.n -= sizeof(Cand);   /* Q. or f( or SELECT y = x: no bare name (not after a comma: SET a = 1, b = 2) */
-		if (h0->f & FROM) from = 1;
-		else if (k == TQ_WORD && !(h0->f & (NAME | JOIN | AS))) from = 0;
-		int isname = h0->f & NAME, attab = tab != (size_t)-1;
-		if (isname && attab && sym(h1, '.') && !strcasecmp(h2->b, pool.s + tab)) {
-			/* schema.table: the table before was its schema */
-			if (facts.n && !strcasecmp(pool.s + CAND(facts, NCAND(facts) - 1).w, h2->b)) facts.n -= sizeof(Cand);
-			refs.n -= sizeof(Cand);
-			fact(b, h2->b, (size_t)-1, "Table");
-			tab = intern(b, d), tsc = intern(h2->b, strlen(h2->b));
-			add_of(&refs, b, d, tab, tsc, "Table");
-		} else if (isname && ((h1->f & (TABLES | FROM | JOIN)) || (from && sym(h1, ',')))) {
-			fact(b, "", (size_t)-1, "Table");   /* a table */
-			tab = intern(b, d), tsc = (size_t)-1;
-			if (tab != (size_t)-1) add_of(&refs, b, d, tab, tsc, "Table");
-		} else if (isname && attab && (!strcasecmp(h1->b, pool.s + tab) || ((h1->f & AS) && !strcasecmp(h2->b, pool.s + tab)))) {
-			add_of(&refs, b, d, tab, tsc, "Alias");   /* its alias */
-		} else if (sym(h0, '(') && (h1->f & AS) && (h2->f & NAME)) {
-			fact(h2->b, "", (size_t)-1, "Table");   /* a CTE */
-		} else if (sym(h0, '(') && attab && ((h1->f & TABLE) || !strcasecmp(h1->b, pool.s + tab))) {
-			list = 1;
-		} else if ((h0->f & TABLE) && h1->k == TQ_VAR) {
-			fact(h1->b, "", (size_t)-1, "Table");   /* DECLARE @t TABLE */
-			tab = intern(h1->b, strlen(h1->b)), tsc = (size_t)-1;
-		} else if (isname && sym(h1, '.') && (h2->f & NAME)) {
-			size_t q = intern(h2->b, strlen(h2->b));
-			if (q != (size_t)-1) cand(&pairs, b, d, q, "Column", NULL, 0);
-		} else if (isname && k != TQ_VAR && !(h1->f & (AS | NAME)) && !sym(h1, ')') && (!wid || sym(h1, ',') || h1->k == TQ_OP || (h1->f & COLUMN))) {
-			/* bare: a column of the statement's one table; no alias (x AS y,
-			   x y, f() y), and a T-SQL word only where a column goes (after
-			   a comma, an operator, SELECT, WHERE, BY...): not NOLOCK in
-			   WITH (NOLOCK), int in CONVERT(int, NEXT in FETCH NEXT, OFFSET
-			   after DESC or MATCHED in MERGE's WHEN MATCHED */
-			cand(&pairs, b, d, (size_t)-1, "Column", NULL, 0);
-		}
-		if (!isname && !sym(h0, '.') && !(h0->f & (AS | TABLE)) && !sym(h0, '(')) tab = (size_t)-1;
-	}
-	if (!got) ctx[0] = r[i], ctx[1] = r[(i + 2) % 3];
-	flush(&refs, &pairs, here);
-	str_free(&refs), str_free(&pairs);
-	return p >= end;
-}
-
-
-/* a column or a table of the buffer's connection (sql_catalog), as the
-   file's */
-static void column(void *ctx, const char *schema, const char *table, const char *col)
-{
-	char s[128], t[128], c[128];
-	(void)ctx;
-	schema = name(s, schema), table = name(t, table);
-	if (col) fact(name(c, col), table, intern(schema, strlen(schema)), "Column");
-	else fact(table, schema, (size_t)-1, "Table");
-}
-
-static void scan(Editor *e, size_t a, size_t z)
-{
-	const Text *t = e->buf->text;
-	size_t (*u)[2], nu = sqlfmt_units(t, &u);
-	Tok ctx[2];
-	dia = sql_dialect(t);
-	pool.n = facts.n = I.u.n = I.np = 0, I.nf = 0, I.b = NULL;
-	memset(I.seen, 0, sizeof I.seen);
-	for (size_t i = 0; i < nu; i++) {
-		Mark_ m[2] = { { u[i][0], 0 }, { u[i][1], 1 } };
-		if (str_add(&I.u, (const char *)m, sizeof m)) { I.u.n = 0; return; }
-	}
-	walk(t, 0, text_len(t), (const Mark_ (*)[2])I.u.s, NU, a, z, ctx, NULL);
-	sort_facts(0);
-	I.b = e->buf, I.nr = e->buf->nr, I.len = text_len(t), I.np = pool.n, I.nf = NCAND(facts), I.stale = 0;
-}
-
 static void idle(void *ctx)
 {
 	Editor *e = E;
 	(void)ctx;
-	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);   /* the popup's words are in the pool */
-	else if (ext(e->buf, ".sql") && (I.stale || I.b != e->buf || I.nr != e->buf->nr || I.len != text_len(e->buf->text)))
-		scan(e, (size_t)-1, (size_t)-1), W.b = NULL;
+	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);   /* not under an open popup */
+	else if (ext(e->buf, ".sql") && !scope_indexed(e->buf)) scope_index(e->buf), W.b = NULL;
 }
 
-/* The cands for the word at [a, z) of e's buffer, by where it is in its
-   statement (SSMS's IntelliSense): after Q. the columns of Q's table, or
-   the tables of schema Q; after FROM, JOIN, INTO, UPDATE, DELETE, MERGE or
-   TABLE the tables; @ the variables; elsewhere T-SQL's words, the
-   statement's tables and aliases and their columns, and the snippets after
-   them.  The file's names come from its index, the statement's from a walk
-   over it, the connection's from sql_catalog.  0: no popup (in a comment
-   or a string). */
+static void again(void *ctx);
+static void fits(void *ctx, const char *w, const char *kind, const char *menu, int pri) { (void)ctx, cand(&cands, w, strlen(w), (size_t)-1, kind, menu, pri); }
+
+/* The cands for the word at [a, z) of e's buffer: the names and words that
+   fit there (scope.h), and with words the snippets after them.  0: no
+   popup (in a comment or a string). */
 static int collect(Editor *e, size_t a, size_t z)
 {
-	const Text *t = e->buf->text;
-	int d = dia;
-	dia = sql_dialect(t);
-	if (I.b != e->buf || I.nr != e->buf->nr || I.len != text_len(t) || d != dia) scan(e, a, z);
-	pool.n = I.np, facts.n = (size_t)I.nf * sizeof(Cand), cands.n = 0;
-	/* the word's statement, with the gap after it: a word typed there
-	   grows it (its end mark moves right), so a pause that makes the
-	   index again changes nothing ("where |", a pause, then c) */
-	const Mark_ (*u)[2] = (const Mark_ (*)[2])I.u.s;
-	size_t j = 0, nu = NU;
-	while (j < nu && u[j][0].at <= a) j++;
-	Mark_ s[1][2] = { { { 0, 0 }, { text_len(t), 1 } } };
-	if (j) s[0][0] = u[j - 1][0];
-	if (j < nu) s[0][1].at = u[j][0].at;
-	Tok ctx[2] = { 0 };
-	Str here = { 0 };
-	if (!walk(t, s[0][0].at, s[0][1].at, s, 1, a, z, ctx, &here)) { str_free(&here); return 0; }
-	char c0 = 0, q[128], bq[128];   /* q: the qualifier, out of the pool (fact() moves it) */
-	size_t sc = (size_t)-1;   /* its schema */
-	text_read(t, a, &c0, a < z);
-	int dot = sym(&ctx[0], '.') && ctx[0].s + 1 == a, at = c0 == '@', tabs = !dot && (ctx[0].f & (TABLES | FROM | JOIN));
-	int words = !dot && (!tabs || (ctx[0].f & OR_WORD));   /* DELETE FROM, MERGE INTO */
-	snprintf(q, sizeof q, "%s", ctx[1].b);
-	for (int i = 0; dot && i < NCAND(here); i++)
-		if (!strcasecmp(pool.s + CAND(here, i).w, ctx[1].b)) snprintf(q, sizeof q, "%s", pool.s + CAND(here, i).of), sc = CAND(here, i).sc;
-	/* the connection's names the place takes, asked for here (a call costs
-	   its table count and the columns it gives), so a switch or :Connect
-	   needs no copy made again: Q.'s columns, or schema Q's tables; the
-	   tables; the columns of the statement's tables */
-	if (dot ? !sql_catalog(e, e->buf, bare(bq, q), column, NULL) : tabs) sql_catalog(e, e->buf, NULL, column, NULL);
-	for (int i = 0; !dot && !tabs && !at && i < NCAND(here); i++)
-		if (*CAND(here, i).kind == 'T') snprintf(q, sizeof q, "%s", pool.s + CAND(here, i).of), sql_catalog(e, e->buf, bare(bq, q), column, NULL);
-	sort_facts(I.nf);
-	/* the index's facts and the statement's, merged by name, a word of a
-	   kind once */
-	const Cand *last[2] = { 0 };   /* taken last: a bare name, one with its schema */
-	for (int x = 0, y = I.nf, nf = NCAND(facts); x < I.nf || y < nf;) {
-		const Cand *c = &CAND(facts, y == nf || (x < I.nf && by_fact(&CAND(facts, x), &CAND(facts, y)) <= 0) ? x++ : y++);
-		int scope = 0;
-		for (int i = 0; i < NCAND(here); i++) scope |= is_of(c, pool.s + CAND(here, i).of, CAND(here, i).sc);
-		if (!(dot ? (c->kind[0] == 'C' || c->kind[0] == 'T') && is_of(c, q, sc) : tabs ? c->kind[0] == 'T' : at ? c->kind[0] == 'V' : scope)) continue;
-		/* after FROM a table with its schema, unless a bare name finds it
-		   (Db2's list is the default schema's alone) */
-		char w[260];
-		int full = tabs && c->of != (size_t)-1 && dia != 'd' && !is_of(c, dia == 'p' ? "public" : "dbo", (size_t)-1);
-		const Cand *l = last[full];
-		if (l && !strcmp(l->kind, c->kind) && !strcasecmp(pool.s + l->w, pool.s + c->w) && (!full || is_of(c, pool.s + l->of, (size_t)-1))) continue;
-		last[full] = c;
-		if (full) snprintf(w, sizeof w, "%s.%s", pool.s + c->of, pool.s + c->w), cand(&cands, w, strlen(w), c->of, c->kind, NULL, 0);
-		else str_add(&cands, (const char *)c, sizeof *c);
-	}
-	if (words) {
-		if (!tabs && here.n) str_add(&cands, here.s, here.n);
-		for (size_t i = 1; i <= tsql_nwords; i++) {
-			const char *kwd = tsql_name(i);
-			int c = tsql_word(kwd, strlen(kwd), NULL);
-			/* SQL Server's reserved words, the functions and the words the
-			   file uses before the rest (sel: select before self; int
-			   where the file declares one) */
-			if (c && (*kwd == '@') == at) cand(&cands, kwd, strlen(kwd), (size_t)-1, c & TQ_FUNCTION ? "Function" : "Keyword", NULL, at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));
-		}
-		if (!at && !tabs) snippets(e, 3);
-	}
-	str_free(&here);
-	return 1;
+	pool.n = cands.n = 0;
+	int r = scope_names(e, a, z, fits, NULL);
+	if (r & SCOPE_WORDS) snippets(e, 3);
+	if (r & SCOPE_WAIT) loop_timer(again, NULL, 50);
+	return r;
 }
 
 /* The popup for the word before the cursor (cmp's keyword pattern
@@ -1008,6 +688,16 @@ static void popup(Editor *e)
 		if (W.ok) n = rank((const char *)l + a, col - a, 1);
 	} else W.b = NULL;
 	core_pum(e, items, n, -1, a);
+}
+
+/* The server's names were on their way: the word's list again */
+static void again(void *ctx)
+{
+	Editor *e = E;
+	(void)ctx;
+	if (W.b != e->buf || e->mode != MODE_INSERT) return;
+	if (e->pum == items && e->pumsel >= 0) loop_timer(again, NULL, 50);   /* one is picked */
+	else W.b = NULL, popup(e), core_changed = 1;
 }
 
 static void close_pum(Editor *e)
@@ -1037,7 +727,7 @@ static void lsp_show(Editor *e)
 static void lsp_got(void *ctx, const LspItem *v, int n, int inc)
 {
 	Editor *e = ctx;
-	pool.n = I.np, cands.n = 0;   /* the SQL index's names stay */
+	pool.n = cands.n = 0;
 	for (int i = 0; i < n; i++) cand(&cands, v[i].word, strlen(v[i].word), (size_t)i, v[i].kind ? v[i].kind : "Text", v[i].menu, 0);
 	lv = v, linc = inc, W.ok = n > 0;
 	if (e->mode == MODE_INSERT && W.b == e->buf) lsp_show(e), core_changed = 1;
@@ -1123,7 +813,7 @@ static int accept(Editor *e, int s)
 		big |= t[i] >= 'A' && t[i] <= 'Z', small |= t[i] >= 'a' && t[i] <= 'z';
 	/* a " or T-SQL's [ typed before a name goes with it, and what closes it */
 	char q, y;
-	if ((*c.kind == 'C' || *c.kind == 'T') && a && text_read(e->buf->text, a - 1, &q, 1) && (q == '"' || (q == '[' && !dia)))
+	if (*c.kind != 'K' && *c.kind != 'F' && a && text_read(e->buf->text, a - 1, &q, 1) && (q == '"' || (q == '[' && !sql_dialect(e->buf->text))))
 		a--, z += text_read(e->buf->text, z, &y, 1) && y == (q == '[' ? ']' : q);
 	if (big && !small && (*c.kind == 'K' || *c.kind == 'F'))
 		for (char *p = w; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
@@ -1152,7 +842,7 @@ static int pum_key(Editor *e, int k)
 static int key(Editor *e, int k, int pending)
 {
 	E = e;
-	if ((I.b != e->buf || I.nr != e->buf->nr) && ext(e->buf, ".sql")) loop_timer(idle, NULL, 0);   /* index it before a word starts */
+	if (ext(e->buf, ".sql") && !scope_indexed(e->buf)) loop_timer(idle, NULL, 0);   /* index it before a word starts */
 	if (S.b && (S.b != e->buf || S.nr != e->buf->nr)) stop();   /* BufLeave */
 	/* in a snippet Tab and S-Tab jump, or are themselves, popup or not
 	   (blink.cmp's default keys, snippet_forward and fallback): a word

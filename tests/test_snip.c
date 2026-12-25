@@ -219,6 +219,13 @@ static const char *shown(Editor *e)
 	return b;
 }
 
+/* the popup's words are want */
+static void offers(Editor *e, const char *want)
+{
+	if (strcmp(shown(e), want)) fprintf(stderr, "\"%s\"\n   not \"%s\"\n", shown(e), want);
+	CHECK(!strcmp(shown(e), want));
+}
+
 /* What the popup offers by where the cursor is in its statement (the
    formatter's statement tree), as SSMS's IntelliSense does, matched by
    word parts as nvim-cmp does */
@@ -233,20 +240,20 @@ static void complete(void)
 	/* after Q. the columns of Q's table, wherever the alias is given */
 	snprintf(t, sizeof t, "%sselect c|, o.cust from customers c join orders o on 1 = 1", file);
 	Editor *e = at(t, ".");
-	CHECK(!strcmp(shown(e), "id city"));
+	offers(e, "city id");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect #t|", file);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "id name"));
+	offers(e, "id name");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect l| from log l", file);
 	e = at(t, ".m");
-	CHECK(!strcmp(shown(e), "msg"));
+	offers(e, "msg");
 	feed(e, KEY_ESC), core_free(e);
 	/* in an IF's condition (a leaf of the statement tree too) */
 	snprintf(t, sizeof t, "%sif exists (select 1 from log l where l| = 1) print 1", file);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "at msg"));
+	offers(e, "at msg");
 	feed(e, KEY_ESC), core_free(e);
 	/* an alias of no table: nothing */
 	snprintf(t, sizeof t, "%sselect x|", file);
@@ -256,11 +263,11 @@ static void complete(void)
 	/* after FROM the file's tables only, a CTE too */
 	snprintf(t, sizeof t, "%swith recent as (select 1 x) select * from |", file);
 	e = at(t, "r");
-	CHECK(!strcmp(shown(e), "recent"));
+	offers(e, "recent");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect * from |", file);
 	e = at(t, "o");
-	CHECK(!strcmp(shown(e), "orders"));
+	offers(e, "orders openjson");
 	feed(e, 25);
 	size_t len;
 	const unsigned char *l = core_line(e, e->win->line, &len);
@@ -277,13 +284,13 @@ static void complete(void)
 	e = at(t, "c");
 	CHECK(strstr(shown(e), "cust") && !strstr(shown(e), "city"));
 	feed(e, 'a'), feed(e, 's');
-	CHECK(!strcmp(shown(e), "case cast cascade"));
+	offers(e, "case cast cascade");
 	feed(e, KEY_ESC), core_free(e);
 	e = typed("p.sql", "a");   /* the shorter first, reserved words and functions before the rest */
 	CHECK(!strncmp(shown(e), "as abs ", 7));
 	feed(e, KEY_ESC), core_free(e);
 	e = typed("p.sql", "sel");
-	CHECK(!strcmp(shown(e), "select self selective"));
+	offers(e, "select self selective");
 	feed(e, KEY_ESC), core_free(e);
 	e = typed("p.sql", "in");
 	CHECK(!strcmp(e->pum[0].word, "in") && !strcmp(e->pum[0].kind, "Keyword"));
@@ -337,7 +344,7 @@ static void complete(void)
 	CHECK(n > 15 && !memcmp(line, "select [My Col] ", 16));
 	feed(e, KEY_ESC), core_free(e);
 	e = at(t, "tota");
-	CHECK(!strcmp(shown(e), "total"));
+	offers(e, "a.total b.total");
 	feed(e, KEY_ESC), core_free(e);
 	/* a reserved word keeps its brackets; a table comes with its schema,
 	   dbo's without; two tables of one name keep their own columns */
@@ -345,24 +352,24 @@ static void complete(void)
 	                                "create table sales.who (mine int)\ncreate table dbo.who (theirs int)\n";
 	snprintf(t, sizeof t, "%sselect * from |", shop);
 	e = at(t, "or");
-	CHECK(!strcmp(shown(e), "sales.[Order]"));
+	offers(e, "sales.[Order]");
 	feed(e, KEY_BS), feed(e, KEY_BS), feed(e, 'w');
-	CHECK(!strcmp(shown(e), "who sales.who"));
+	offers(e, "who sales.who");
 	feed(e, KEY_BS), feed(e, 'i');
-	CHECK(!strcmp(shown(e), "item"));
+	offers(e, "item");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect * from sales|", shop);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "who [Order]"));
+	offers(e, "[Order] who");
 	feed(e, KEY_ESC), core_free(e);
 	/* a table the file names twice, once */
 	e = at("create table sales.who (mine int)\nselect * from sales.who a join |", "w");
-	CHECK(!strcmp(shown(e), "sales.who"));
+	offers(e, "sales.who");
 	feed(e, KEY_ESC), core_free(e);
 	/* and one that needs brackets ranks as if it had none, also when the
 	   [ is typed */
 	e = at("create table s.[Order] (id int)\ncreate table s.orders (id int)\nselect * from s.|", "order");
-	CHECK(!strcmp(shown(e), "[Order] orders"));
+	offers(e, "[Order] orders");
 	feed(e, KEY_ESC), core_free(e);
 	e = at("create table item ([Qty Left] int)\nselect * from item where |", "[qt");
 	CHECK(!strcmp(e->pum[0].word, "[Qty Left]"));
@@ -380,15 +387,15 @@ static void complete(void)
 	feed(e, KEY_ESC), core_free(e);
 	/* what a name's characters ask of it: a digit first, a ], none for # */
 	e = at("create table u ([1a] int, [a]]b] int, a# int, [_b] int, [@c] int)\nselect u| from u", ".");
-	CHECK(!strcmp(shown(e), "_b a# [1a] [@c] [a]]b]"));
+	offers(e, "[1a] [a]]b] a# _b [@c]");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect o| from sales.[Order] o", shop);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "id [Group]"));
+	offers(e, "id [Group]");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect w| from sales.who w", shop);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "mine"));
+	offers(e, "mine");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect | from dbo.who", shop);
 	e = at(t, "t");
@@ -398,17 +405,17 @@ static void complete(void)
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect * from |", file);
 	e = at(t, "@");
-	CHECK(!strcmp(shown(e), "@w"));
+	offers(e, "@w");
 	feed(e, KEY_ESC), core_free(e);
 	e = at(t, "dbo");
 	CHECK(!e->pum);
 	feed(e, '.');
-	CHECK(!strcmp(shown(e), "customers"));
+	offers(e, "customers");
 	feed(e, KEY_ESC), core_free(e);
 	/* names typed a moment ago: the word's statement is read when it
 	   starts */
 	e = at("create table orders (id int, total int)\n |", "select * from orders o where o.");
-	CHECK(!strcmp(shown(e), "id total"));
+	offers(e, "id total");
 	feed(e, KEY_ESC), core_free(e);
 	/* a word's list is the one made when it started */
 	e = at("select * from |\n", "g");
@@ -419,7 +426,7 @@ static void complete(void)
 	/* the file's names come from its index, made again once typing pauses
 	   (HOLD): until then a name deleted elsewhere still shows */
 	e = at("create table gone (id int)\nselect * from |", "g");
-	CHECK(!strcmp(shown(e), "gone"));
+	offers(e, "gone generate_series");
 	feed(e, KEY_ESC);
 	typing_pause();   /* the timer armed before the first word */
 	CHECK(!core_edit(e, 0, 27, "", 0));
@@ -447,12 +454,12 @@ static void complete(void)
 	   a list made again after Esc */
 	snprintf(t, sizeof t, "%sselect * from log l where l|", file);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "at msg"));
+	offers(e, "at msg");
 	feed(e, KEY_ESC), core_free(e);
 	e = at("select 1 from t\nselect a, zz\nselect * from orders\nselect * from orders\nselect * from |\n", "z");
 	CHECK(!e->pum);
 	feed(e, KEY_BS), feed(e, 'o');
-	CHECK(!strcmp(shown(e), "orders"));
+	offers(e, "orders openjson");
 	feed(e, KEY_ESC), core_free(e);
 	e = at("declare @a_long_variable_name int, @count int\nselect @@rowcount\nset |\n", "@");
 	CHECK(!strcmp(e->pum[0].kind, "Variable") && !strcmp(e->pum[1].kind, "Variable") && !strcmp(e->pum[2].kind, "Function"));
@@ -460,14 +467,14 @@ static void complete(void)
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect @w|", file);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "a"));
+	offers(e, "a");
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect #T|", file);
 	e = at(t, ".");
-	CHECK(!strcmp(shown(e), "id name"));
+	offers(e, "id name");
 	feed(e, KEY_ESC), core_free(e);
 	e = at("create table b (k int)\nselect * from a, b x where x|\n", ".");
-	CHECK(!strcmp(shown(e), "k"));
+	offers(e, "k");
 	feed(e, KEY_ESC), core_free(e);
 	e = at("update t set x = 1 where t.y = 2\nselect * from |\n", "y");
 	CHECK(!e->pum);
@@ -480,7 +487,7 @@ static void complete(void)
 	feed(e, KEY_ESC);
 	CHECK(!core_edit(e, 15, 0, " join qq x", 10));
 	feed(e, 'a'), feed(e, 'q');
-	CHECK(!strcmp(shown(e), "qq"));
+	offers(e, "qq");
 	feed(e, KEY_ESC), core_free(e);
 	/* the index's statements move with the text: a statement moved back
 	   still holds its aliases */
@@ -489,7 +496,7 @@ static void complete(void)
 	CHECK(!core_edit(e, 0, 27, "", 0));
 	feed(e, 'g'), feed(e, 'g'), feed(e, 'A');
 	for (const char *k = " x."; *k; k++) feed(e, *k);
-	CHECK(!strcmp(shown(e), "z id"));   /* z: a bare name of a statement with one table, its column */
+	offers(e, "id");   /* not z: what CREATE TABLE says goes before what a query uses */
 	feed(e, KEY_ESC), core_free(e);
 	/* a bare name is a column of its statement's one table (Davy: d. after
 	   join dom d showed nothing); not an alias, a variable, a function, Q
@@ -499,7 +506,7 @@ static void complete(void)
 	       "select n from app, dom\nupdate dom set a = 1, b = 2\nselect v = u from dom\n"
 	       "select id, status from dom where kind = value order by id desc offset 10 rows\n"
 	       "merge dom using app on 1 = 1 when matched then delete\nselect * from app a join dom d on d|\n", ".");
-	CHECK(!strcmp(shown(e), "a b t u w x y id kind name value status"));
+	offers(e, "name x y w t kind a b u id status value");
 	feed(e, KEY_ESC), core_free(e);
 	/* T-SQL's words the file uses rank with the reserved ones */
 	e = at("declare @x int\nselect |\n", "in");
@@ -516,7 +523,7 @@ static void complete(void)
 	/* the index is not made again under an open popup, whose words are
 	   in its pool */
 	e = at("create table orders (id int)\nselect * from |\n", "or");
-	CHECK(!strcmp(shown(e), "orders"));
+	offers(e, "orders");
 	CHECK(!core_edit(e, 13, 0, "aaaa_", 5));   /* orders' place in the pool moves */
 	typing_pause();
 	feed(e, 25);

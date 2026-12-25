@@ -22,8 +22,8 @@ static void put(const char *path, const char *s)
 	FILE *f = fopen(path, "w");
 	CHECK(f && fputs(s, f) >= 0 && !fclose(f) && !chmod(path, 0600));
 }
-static void one(void *ctx, const char *schema, const char *table, const char *column) { (void)ctx, (void)schema, (void)table, (void)column; }
-static int tables(void) { return sql_catalog(&e, e.buf, NULL, one, NULL); }
+static void one(void *ctx, const SqlName *n) { (void)ctx, (void)n; }
+static int tables(void) { return sql_catalog(&e, e.buf, "", NULL, one, NULL); }
 static void turns(int ms) { for (long long t = loop_now() + ms * 1000000LL; loop_now() < t;) loop_once(5); }
 static int mute;
 /* logins the mute server has seen since the last call; each is ended */
@@ -64,11 +64,11 @@ int main(int argc, char **argv)
 		"dir %s/ms ms\ndir %s/dead dead\ndir %s/sl sl\ndir %s/no no\n";
 	snprintf(f, sizeof f, conf, sa, ntohs(a.sin_port), "slow", sa, ntohs(a.sin_port), dir, dir, dir, dir);
 	put("homeros/sql", f), put("ms/a.sql", "select 1\n");
-	CHECK(!core_open(&e, "ms/a.sql") && !tables());
+	CHECK(!core_open(&e, "ms/a.sql") && tables() < 0);
 
 	/* no F5: the tables come, with no message, the buffer not logged in */
 	show("ms/a.sql");
-	for (int i = 0; i < 1000 && !tables(); i++) loop_once(10);
+	for (int i = 0; i < 1000 && tables() < 1; i++) loop_once(10);
 	CHECK(tables() > 0 && !strcmp(sql_status(&e, e.buf), "ms") && !*e.msg);
 
 	/* a login that fails is not tried again by another file, nor by a
@@ -98,7 +98,7 @@ int main(int argc, char **argv)
 	put("homeros/sql", f);
 	CHECK(!access("asked", F_OK) && !sql_connect(&e, "sl"));
 	show("sl/a.sql");
-	for (int i = 0; i < 1000 && !tables(); i++) loop_once(10);
+	for (int i = 0; i < 1000 && tables() < 1; i++) loop_once(10);
 	CHECK(tables() > 0);
 	puts("test_sql_open: the names come when the file shows, one login each");
 	return 0;

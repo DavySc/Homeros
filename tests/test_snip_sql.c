@@ -80,7 +80,7 @@ int main(int argc, char **argv)
 	   schema public's tables do without; one name in two schemas, two tables */
 	CHECK(!strcmp(after("r.sql", "\nfrom ord"), "sc2.\"Order\" "));
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.ord"), "\"Order\" "));
-	CHECK(!strcmp(after(NULL, "\nfrom sc2.\"Order\" as o where o."), "plain \"Group\" \"MiXed\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.\"Order\" as o where o."), "\"Group\" \"MiXed\" plain "));
 	CHECK(!strcmp(after(NULL, "\nfrom twi"), "twin sc2.twin "));
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.twin as t where t."), "theirs "));
 	CHECK(!strcmp(after(NULL, "\nfrom public.twin as t where t."), "mine "));
@@ -97,8 +97,8 @@ int main(int argc, char **argv)
 	   "", capitals none (from the file: neither server is there) */
 	static const char low[] = "create table t1 (PLAIN int, \"Mixed\" int, \"ORDER\" int);\nselect * from t1 o where o";
 	put("ora/q.sql", low), put("db2/q.sql", low);
-	CHECK(!strcmp(after("ora/q.sql", "."), "PLAIN \"Mixed\" \"ORDER\" "));
-	CHECK(!strcmp(after("db2/q.sql", "."), "PLAIN \"Mixed\" \"ORDER\" "));
+	CHECK(!strcmp(after("ora/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
+	CHECK(!strcmp(after("db2/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
 	CHECK(!core_edit_file(&e, "q.sql", 0));
 	/* :Connect to a connection with no login yet: none of pg's columns */
 	CHECK(!sql_connect(&e, "pg2"));

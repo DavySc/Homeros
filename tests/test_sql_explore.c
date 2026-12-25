@@ -162,7 +162,7 @@ static void run(const char *path, const char *c, const char *s)
 	CHECK(!sql_disconnect(&e));
 }
 
-static void counted(void *n, const char *schema, const char *table, const char *column) { (void)schema, (void)table, (void)column, ++*(int *)n; }
+static void counted(void *n, const SqlName *o) { (void)o, ++*(int *)n; }
 
 /* s run on a connection of the test's own, to its end, without the
    loop: an answer the explorer has not read waits in its socket */
@@ -377,10 +377,10 @@ int main(int argc, char **argv)
 	for (long long t = loop_now(); loop_now() - t < 1000000000;) loop_once(10);
 	aside(0, "create table master.dbo.zcomp (a int)");
 	for (int k = 0; k < 2; k++) {
-		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "zcomp", counted, &new[k]);
+		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "", "zcomp", counted, &new[k]);
 		CHECK(!core_buf_goto(&e, k ? q->nr : xb->nr) && (k || (on("dbo.t1") && key('R') == 1)));
 	}
-	CHECK(!new[0] && new[1] == 1 && !sql_disconnect(&e));
+	CHECK(!new[0] && new[1] == 2 && !sql_disconnect(&e));
 	aside(0, "drop table master.dbo.zcomp");
 	/* R on an object reads its folder; R on a database keeps open what was */
 	run("ms4.sql", "ms", "use zexp\ngo\ncreate table dbo.t6 (a int)\n");
