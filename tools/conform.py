@@ -40,18 +40,19 @@ WORDS = ['foo', 'bar_1', 'x', '(', ').', ',', 'é', 'λx', 'ა', '𐐀x', '--',
 # the characters f, t, r and the text objects look for
 CHARS = list('ox(). ,"\'{}[]-é') + ['λ', '∀', '𝓝']
 INS = list('abc xy,.(0^') + ['é', 'ა', '𐐀', '∀', '<CR>', '<CR>', '<BS>', '<BS>', '<Tab>', '  ',
-      '<Del>', '<C-w>', '<C-u>', '<C-t>', '<C-d>', '<Left>', '<Right>', '<Up>', '<Down>']
+      '<Del>', '<C-w>', '<C-u>', '<C-t>', '<C-d>', '<Left>', '<Right>', '<Up>', '<Down>', '<Home>', '<End>', '<PageUp>', '<PageDown>']
 REGS = ['a', 'b', 'A', '"', '0', '1', '2', '-', '_']
 MOTIONS = ['h', 'j', 'k', 'l', '0', '^', '$', 'w', 'b', 'e', 'W', 'B', 'E', 'ge', 'gE', 'gg', 'go', 'G', '|',
            '_', '+', '-', '<CR>', '<BS>', ' ', 'gj', 'gk', 'g_', '(', ')', '{', '}', '[[', ']]', '[]', '][',
-           '[(', '[{', '])', ']}', ';', ',', '%']
+           '[(', '[{', '])', ']}', ';', ',', '%', '<Home>', '<End>']
 FIND = ['f', 'F', 't', 'T']
-OBJECTS = [a + o for a in 'ia' for o in 'wWsp([{<b)B"\'`']
+OBJECTS = [a + o for a in 'ia' for o in 'wWsp([{<b)B"\'`'] + ['gn', 'gN']
 OPS = ['d', 'c', 'y', '<', '>', 'g~', 'gu', 'gU', 'gq']
 # Normal-mode Y is Neovim's default map to y$; after a beep Neovim drops the
 # next mapped key (as for go), so it is sent as y$ (recorded traces keep Y)
 SIMPLE = ['x', 'X', 'D', 'C', 's', 'S', 'y$', 'J', 'gJ', '~', 'p', 'P', 'gp', 'gP', 'u', '<C-r>', 'g-', 'g+', '.', '.',
-          '<C-a>', '<C-x>', 'dd', 'cc', 'yy', '>>', '<<', 'g~~', 'guu', 'gUU', 'gqq', 'gv', '<Del>']
+          '<C-a>', '<C-x>', 'dd', 'cc', 'yy', '>>', '<<', 'g~~', 'guu', 'gUU', 'gqq', 'gv', '<Del>',
+          'g;', 'g;', 'g,', ']p', '[p', ']P', 'gn', 'gN', '<PageUp>', '<PageDown>']
 VOPS = ['d', 'c', 'y', '<', '>', '~', 'u', 'U', 'J', 'gJ', 'I', 'A', 'p', 'P', 'x', 'X', 'D', 'C', 'S', 'Y',
         'R', 's', '<C-a>', '<C-x>', 'g<C-a>', 'o', 'O', '$', 'gv', '<Esc>', 'r', 'gq']
 NORM = MOTIONS + SIMPLE   # the keys whose count is generated
@@ -69,6 +70,7 @@ RKT = False   # the case being generated is a Racket one
 CODES = {'<Esc>': 27, '<CR>': 13, '<BS>': 127, '<Tab>': 9, '<C-r>': 18, '<C-w>': 23, '<C-u>': 21,
          '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009,
+         '<Home>': 0x110016, '<End>': 0x110017, '<PageUp>': 0x110018, '<PageDown>': 0x110019,
          '<S-Tab>': 0x11000a}
 
 def gen_text(r):
@@ -96,7 +98,7 @@ def motion(r, keys, objects=True):
 
 def insert(r, keys, cmd=True, sure=True):
     if cmd:
-        keys.append(r.choice(['i', 'a', 'I', 'A', 'o', 'O', 'gI', 'R', 's', 'S', 'C']))
+        keys.append(r.choice(['i', 'a', 'I', 'A', 'o', 'O', 'gI', 'gi', 'R', 's', 'S', 'C']))
         # 3S and 3C fail past the last line
         if keys[-1] in ('S', 'C') and len(keys) > 1 and keys[-2].isdigit(): sure = False
     for _ in range(r.randint(0, 5)):
@@ -252,7 +254,7 @@ def gen_case(r):
     return c
 
 def gen_keys(r):
-    keys = []
+    keys = ['/', r.choice(['o', 'x', 'fo*', '^', '\\s\\+', '$']), '<CR>'] if r.random() < .3 else []   # for gn
     for _ in range(r.randint(1, 14)):
         command(r, keys)
     return keys
@@ -296,13 +298,18 @@ for i, c in ipairs(cases) do
   if ns then vim.on_key(nil, ns) end
   local cur = vim.api.nvim_win_get_cursor(0)
   out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = cur}
+  if c.view then   -- tools/commands.py's
+    vim.cmd('redraw')
+    out[#out].view = {vim.fn.line('w0'), vim.fn.winsaveview().leftcol, vim.fn.winnr('$'), vim.fn.winnr(), vim.fn.tabpagenr('$')}
+  end
 end
 io.open(OUT, 'w'):write(vim.json.encode(out))
 vim.cmd('qa!')
 '''
 SETUP = ('set noswapfile nomore expandtab shiftwidth=4 softtabstop=4 autoindent smarttab '
          'nostartofline backspace=indent,eol,start tabstop=8 virtualedit=block nowrap shortmess+=I'
-         ' splitbelow splitright ignorecase smartcase'
+         ' splitbelow splitright'
+         ' ignorecase smartcase'   # for tools/commands.py; no random case searches
          ' scrolloff=6')   # FEATURES.md's scrolloff, which the core keeps
 
 MOUSE_KEY = re.compile(r'<Left(Mouse|Drag|Release):(\d+),(\d+)>$')
@@ -431,4 +438,4 @@ def main():
         json.dump(keep, open(path, 'w'), ensure_ascii=False, indent=0)
     sys.exit(1 if bad else 0)
 
-main()
+if __name__ == '__main__': main()

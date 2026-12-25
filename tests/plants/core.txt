@@ -158,7 +158,7 @@ core: the '>' filler on the cursor line's background (test_core_markdown)~test T
 core: the '<' filler off the cursor line's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~if (z) z->bg = from < v && vis ? vis : sb;~if (z) z->bg = from < v && vis ? vis : 0;
 core: the cursor line's background under skipcol's "<<<" (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~for (int c = k || cover < nw ? nw : cover;~for (int c = nw;
 core: the status line's backgrounds written past a shrunk grid (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~Cell *z = wcell(g, w, w->h, x + k);~Cell *z = &g->c[r * g->cols + w->x + x + k];
-core: a read file not handed to git, so no branch (test_core_status)~test TESTS=core_status~~src/core/core.c~	git_attach(b);¶~
+core: a read file not handed to git, so no branch (test_core_status)~test TESTS=core_status~~src/core/core.c~	git_attach(b);¶	if (j < 0) core_msg(e, "E303~	if (j < 0) core_msg(e, "E303
 core: a new buffer numbered after its load, so git looks up the wrong one (test_core_status)~test TESTS=core_status~~src/core/core.c~	b->nr = top_file_num + 1;¶	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	top_file_num++;~	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	b->nr = ++top_file_num;
 core: the file type not drawn (test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (ft) {¶		stl_add(&t, " ", c, 0);~	if (ft && 0) {¶		stl_add(&t, " ", c, 0);
 core: no separator between the file type and the encoding (test_core_status)~test TESTS=core_status~~src/core/draw.c~ft ? "\xc2\xb7 utf-8 " : " utf-8 "~" utf-8 "
@@ -228,7 +228,7 @@ core: buf_load watches the shared fd again for every file (test_core_contract)~t
 core: the message's "\r" is drawn, not dropped (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~size_t n = strcspn(m, "\r\n\t");~size_t n = strcspn(m, "\n\t");
 core: Buf.faces not drawn (the goals window's colours, Lean's tokens)~test TESTS=lsp~~src/core/draw.c~			if (w->buf->faces) w->buf->faces(w->buf, ls + f0, fz, fc);¶			else syntax_faces(syn, ls + f0, fz, fc);~			syntax_faces(syn, ls + f0, fz, fc);
 core: core_free frees a buffer still in the list (a later one's close reads it: test_lsp's goals at quit)~test TESTS=lsp~~src/core/core.c~for (Buf **h = k ? &unlisted : &e->bufs, *b; (b = *h); ) { *h = b->next; buf_free(b); }~for (Buf *b = k ? unlisted : e->bufs, *nx; b; b = nx) { nx = b->next; buf_free(b); }
-core: a buffer with a server not given lsp_faces~test TESTS=lsp~~src/core/core.c~	b->faces = b->lsp ? lsp_faces : NULL;~	b->faces = NULL;
+core: a buffer with a server not given lsp_faces~test TESTS=lsp~~src/core/core.c~	b->faces = b->lsp ? lsp_faces : NULL;   /* the~	b->faces = NULL;   /* the
 core: a new tab page ignores the command line's height (recorded traces)~test TESTS=core_screens~~src/core/win.c~	layout_init(e, w, ch);~	layout_init(e, w, 1 + 0 * ch);
 core: closing a tab page enters the first one, not alt_tabpage() (test_keys_map)~test TESTS=keys_map~~src/core/win.c~	if (e->tab->next) return e->tab->next;~	if (e->tab->next) return e->tab == e->tabs ? e->tab->next : e->tabs;
 core: a new tab page skips the status line's win_new_height() (test_keys_map)~test TESTS=keys_map~~src/core/win.c~	w->h += STATUS;¶	win_new_height(e, w, w->h - STATUS);~
@@ -363,6 +363,14 @@ core: a server's start failure not shown when a file opens (test_lsp missing)~te
 core: a server's start failure hides the journal's E303 (test_lsp missing; review of PR 264, B1)~test TESTS=lsp~~src/core/core.c~	if (j < 0) core_msg(e,~	if (lsp_failed) core_msg(e, "%s", lsp_failed);¶	else if (j < 0) core_msg(e,
 core: a server's start failure hides "recovered from the crash journal" (test_lsp missing; review of PR 264, second pass)~test TESTS=lsp~~src/core/core.c~	else if (core_modified(b))~	else if (!lsp_failed && core_modified(b))
 core: the connection on its colour's pill (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, conn, c, 0);
+core: a moved buffer takes another buffer's name~test TESTS=core_rename~~src/core/core.c~*name = core_buf_path(e, path) ? NULL : buf_name(path, &full);~*name = buf_name(path, &full);
+core: a moved buffer keeps the old file's identity, so :w refuses a copy~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	if (0) file_id(path, &b->id);
+core: a moved buffer's journal keeps another file's unsaved text~test TESTS=core_rename~~src/core/core.c~&id) == 1) journal_saved(b->journal);~&id) == 1) {}
+core: a moved buffer without changes leaves text to recover~test TESTS=core_rename~~src/core/core.c~(core_modified(b) && journal_base~(journal_base
+core: a moved buffer's watch stays on the old name~test TESTS=core_rename~~src/core/core.c~	buf_unwatch(b);¶	core_buf_watch(e, b, path);¶	lsp_close~	lsp_close
+core: a moved buffer stays with the old name's language server~test TESTS=core_rename~~src/core/core.c~	lsp_close(b->lsp);¶	b->lsp = lsp_open(path, b->text);¶~
+core: a moved buffer keeps the old grammar's folds~test TESTS=core_rename~~src/core/core.c~		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_folds(w, NULL);¶~
+core: a moved buffer's branch is not looked up~test TESTS=core_rename~~src/core/core.c~	git_attach(b);¶	return 0;~	return 0;
 core: the line memo keys a line without its text (the memo's full-draw check, test_core_screens)~test TESTS=core_screens~~src/core/draw.c~	text_read(w->buf->text, ls, (char *)m->k[1] + m->kn[1] - n, n);~	memset(m->k[1] + m->kn[1] - n, 0, n);
 core: the line memo keys a line without its colours (the memo's full-draw check, test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if ((!w->buf->syn && !w->buf->faces) || n == 1) return 0;~	return 0;
 core: the line memo keeps the number column it copied (the memo's full-draw check, test_core_screens)~test TESTS=core_screens~~src/core/draw.c~				put_number(g, w, r, l, 0);¶~¶
@@ -373,3 +381,11 @@ core: the line memo copies the virtual text's line (the cursor line: its cursor 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
+core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
+core: the change list never grows (recorded traces)~test TESTS=~~src/core/core.c~	b->change_new = 1;¶~
+core: the full change list drops its newest entry (recorded traces)~test TESTS=~~src/core/core.c~if (full) memmove(~if (0) memmove(
+core: another window's place in the change list is not moved (recorded traces)~test TESTS=~~src/core/core.c~w->changeidx += (w->changeidx == b->nchange) - (full && w->changeidx);~w->changeidx += 0;
+core: an operator's every edit counts for g; (recorded traces)~test TESTS=~~src/core/core.c~!reloading && !core_changing~!reloading
+core: u leaves `. where the change was (recorded traces)~test TESTS=~~src/core/core.c~	change_mark(e, b, (Mark){ first, 0, 1 });¶~
+core: a change 80 columns left of the last one is no new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 79 < m.col
+core: 79 columns off is already a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 78 < m.col || m.col + 78 < z->col

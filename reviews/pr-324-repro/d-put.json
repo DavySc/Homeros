@@ -1,0 +1,3757 @@
+[
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"6jy2jgggg<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"op",
+"   four",
+"   ",
+"#def",
+"           twelve",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+2
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"",
+"#def",
+"        twelve",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2j\"ayjggGk<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"eight",
+"Tab"
+],
+"cursor": [
+11,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           eight",
+"           Tab"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"yGgg4j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+7,
+1
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+" top",
+"     four",
+"         eight",
+"         Tab",
+"",
+"   two",
+"     ",
+" #def",
+"             twelve",
+" end",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"top",
+"    four",
+"        eight",
+"        Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jy5jgg8j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+11,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"",
+"two",
+"  ",
+"#def",
+"          twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"",
+"           two",
+"             ",
+"         #def",
+"                     twelve",
+"         end"
+],
+"cursor": [
+11,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2jy4jgg8j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+11,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"eight",
+"Tab",
+"",
+"two",
+""
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           eight",
+"           Tab",
+"",
+"     two",
+"       "
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"6jyyggGk<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+11,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+""
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           "
+],
+"cursor": [
+11,
+10
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"yGggj<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"       top",
+"           four",
+"               eight",
+"               Tab",
+"",
+"         two",
+"           ",
+"       #def",
+"                   twelve",
+"       end",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"   top",
+"       four",
+"           eight",
+"           Tab",
+"",
+"     two",
+"       ",
+"   #def",
+"               twelve",
+"   end",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"5jy3jgg8j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+11,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"two",
+"  ",
+"#def",
+"          twelve"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           two",
+"             ",
+"         #def",
+"                     twelve"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jv$yggjw[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+3,
+3
+],
+"lines": [
+"top",
+"        four",
+"   Xfour",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"        four",
+"X   four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jygg2j$]P`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+3,
+11
+],
+"lines": [
+"top",
+"    four",
+"        eigX",
+"XXXXXXXXXXX",
+"XXXXXXXt",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eigX",
+"XXXXXXXXXXX",
+"X      t",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jy5jggGk<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"",
+"two",
+"  ",
+"#def",
+"          twelve",
+"end"
+],
+"cursor": [
+11,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"",
+"           two",
+"             ",
+"         #def",
+"                     twelve",
+"         end"
+],
+"cursor": [
+11,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg5j$3[p`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+6,
+4
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  twXXXX",
+"XXXXXXXXXXXXX",
+"XXXXXXXXXXXXX",
+"XXX",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  twXXXX",
+"XXXXXXXXXXXXX",
+"XXXXXXXXXXXXX",
+"X o",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+6,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"8jykkggjw<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    our",
+"       eight",
+"       #def",
+"                   twelve",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"    our",
+"       eight",
+"    #def",
+"                twelve",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"5jyygg6j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"two",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"   two",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"5jy3jgg4j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+7,
+1
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+" two",
+"   ",
+"#def",
+"           twelve",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"two",
+"  ",
+"#def",
+"          twelve",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2j\"ayjgg5j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+"   eight",
+"   Tab",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+8,
+3
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+" eight",
+" Tab",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+8,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg2j]p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+4,
+7
+],
+"lines": [
+"top",
+"    four",
+"        \tTab",
+"       Xeight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        \tTab",
+"X       eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jygg3jl3[p`[v`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"X",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"XXXXXXXTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"X",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"X      Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jv$yggjw]P`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"top",
+"    XXXXXXXX",
+"XXXXfour",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    XXXXXXXX",
+"X   four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+2,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"8jykkggGk<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+11,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"#def",
+"            twelve"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           #def",
+"                       twelve"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg3jl]P`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+4,
+1
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tXXXX",
+"XXXXXXXXTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tXXXX",
+"X       Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jvjygg3j[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+5,
+6
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"    four",
+"      X Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"    four",
+"X       Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jyggjw]p`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    f",
+"    two",
+"  Xour",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+2
+]
+},
+"ours": {
+"lines": [
+"top",
+"    f",
+"    two",
+"X  our",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$yggjw[p`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        \tTab",
+"       Xeight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        \tTab",
+"X       eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jv$ygg3j[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+5,
+6
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"    four",
+"      X Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"    four",
+"X       Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"yyggGk<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+11,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"top"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           top"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$yggGk[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+10,
+6
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"       \tTab",
+"      X     twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"       \tTab",
+"X           twelve",
+"end"
+],
+"cursor": [
+10,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jyggjw]P`[v`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"   X",
+"XXXXXXX",
+"XXXfour",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+2,
+3
+]
+},
+"ours": {
+"lines": [
+"top",
+"   X",
+"XXXXXXX",
+"X  four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+2,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$yggj[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+3,
+3
+],
+"lines": [
+"top",
+"    fou\tTab",
+"   Xr",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    fou\tTab",
+"X   r",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg3j3[p`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"XXXX",
+"XXXXXXXXXXX",
+"XXXXXXXXXXX",
+"XXXXXXX Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"XXXX",
+"XXXXXXXXXXX",
+"XXXXXXXXXXX",
+"X       Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2j\"ayjgggg<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"op",
+"   four",
+"   eight",
+"   Tab",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+3
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"eight",
+"Tab",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2j\"ayjggjw<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+4,
+7
+],
+"lines": [
+"top",
+"    our",
+"       eight",
+"       eight",
+"       Tab",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    our",
+"       eight",
+"    eight",
+"    Tab",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"5jyyggj<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"       two",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"   two",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jy5jgg6j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"",
+"two",
+"  ",
+"#def",
+"          twelve",
+"end",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"",
+"   two",
+"     ",
+" #def",
+"             twelve",
+" end",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"y3jgg<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+3,
+3
+],
+"lines": [
+"op",
+"   four",
+"   top",
+"       four",
+"           eight",
+"           Tab",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"top",
+"    four",
+"        eight",
+"        Tab",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"yGgggg<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+3,
+3
+],
+"lines": [
+"op",
+"   four",
+"   top",
+"       four",
+"           eight",
+"           Tab",
+"",
+"     two",
+"       ",
+"   #def",
+"               twelve",
+"   end",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"top",
+"    four",
+"        eight",
+"        Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jv$ygg2j$3[p`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+3,
+12
+],
+"lines": [
+"top",
+"    four",
+"        eighXXXXXXXX",
+"XXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXX",
+"XXXXXXXXt",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eighXXXXXXXX",
+"XXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXX",
+"X       t",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+12
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"8jykkggj<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"       #def",
+"                   twelve",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"   #def",
+"               twelve",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jyyggj<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    fou",
+"       eight",
+"       Tab",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"    fou",
+"       eight",
+"    Tab",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"y3jgg6j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"top",
+"    four",
+"        eight",
+"        Tab",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"   top",
+"       four",
+"           eight",
+"           Tab",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg5j$]P`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+6,
+4
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  twXXXX",
+"XXo",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  twXXXX",
+"X o",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+6,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"7jyyggGk<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+11,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"#def"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           #def"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2j\"ayjggj<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"       eight",
+"       Tab",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"   eight",
+"   Tab",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"7jyygggg<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"op",
+"   four",
+"   #def",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+3
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"#def",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg3jl[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+5,
+7
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\t\tTab",
+"       XTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\t\tTab",
+"X       Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"yygg8j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"top"
+],
+"cursor": [
+11,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           top"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jwvj$ygg3j]P`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"XXXX",
+"XXXXXXXXXXXXX",
+"XXXXXXX Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"XXXX",
+"XXXXXXXXXXXXX",
+"X       Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"5jy3jgg5j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+8,
+3
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+"   two",
+"     ",
+" #def",
+"             twelve",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+" two",
+"   ",
+"#def",
+"           twelve",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+8,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg5j]P`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+6,
+4
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  twXXXX",
+"XXo",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  twXXXX",
+"X o",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+6,
+4
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"5jyygg<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"op",
+"   four",
+"   two",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+3
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"two",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg2j[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+4,
+6
+],
+"lines": [
+"top",
+"    four",
+"       \tTab",
+"      X eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"       \tTab",
+"X       eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jwvj$ygg8j]p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+11,
+3
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"     four",
+"            eight",
+"   X       twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"     four",
+"            eight",
+"X          twelve",
+"end"
+],
+"cursor": [
+11,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jyjggj<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+4,
+7
+],
+"lines": [
+"top",
+"   four",
+"       eight",
+"       four",
+"           eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"   four",
+"       eight",
+"   four",
+"       eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jykgg<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"op",
+"   four",
+"   eight",
+"   Tab",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+3
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"eight",
+"Tab",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$yggjw]p`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        e\tTab",
+"       Xight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+7
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        e\tTab",
+"X       ight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"\"ayyj\"byjgg6j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+9,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"four",
+"    eight",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"   four",
+"       eight",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"3jv$ygg2j$3[p`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+3,
+12
+],
+"lines": [
+"top",
+"    four",
+"        eighXXXX",
+"XXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXX",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eighXXXX",
+"XXXXXXXXXXXXXXXXXXX",
+"XXXXXXXXXXXXXXXXXXX",
+"X       t",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+12
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jyygg4j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+" four",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+7,
+1
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"four",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"6jyygg4j<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+7,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+" ",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jygg3j]P`[v`]rX"
+]
+},
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"",
+"XXXXXXXXXXX",
+"XXXXXXXXXXXXX Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"",
+"XXXXXXXXXXX",
+"X             Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jyjgg8j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"four",
+"    eight"
+],
+"cursor": [
+11,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           four",
+"               eight"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"7jyygg7j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"def",
+"           twelve",
+"           #def",
+"end"
+],
+"cursor": [
+10,
+11
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"def",
+"           twelve",
+"#def",
+"end"
+],
+"cursor": [
+10,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jygg3j]p`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\t",
+"        two",
+"      XTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+6,
+6
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\t",
+"        two",
+"X      Tab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+6,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2jy4jgg6j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"eight",
+"Tab",
+"",
+"two",
+"",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"   ",
+"def",
+"   eight",
+"   Tab",
+"",
+"two",
+"",
+"            twelve",
+"end"
+],
+"cursor": [
+9,
+3
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"2jy4jgg5j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+"   eight",
+"   Tab",
+"",
+"two",
+"",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+8,
+3
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+" eight",
+" Tab",
+"",
+"two",
+"",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+8,
+1
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jvjyggjw[p`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"        four",
+"   Xfour",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+3
+]
+},
+"ours": {
+"lines": [
+"top",
+"        four",
+"X   four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jygg2j]P`[v`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"",
+"XXXXXXXXXXX",
+"XXXXXXX        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"",
+"XXXXXXXXXXX",
+"X              eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jyggGk[p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+11,
+10
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"",
+"            two",
+"          X            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"",
+"            two",
+"X                      twelve",
+"end"
+],
+"cursor": [
+11,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"8jykkgg8j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"#def",
+"            twelve"
+],
+"cursor": [
+11,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           #def",
+"                       twelve"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"6jyygg5j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+"   ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+8,
+2
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+" two",
+"   ",
+" ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+8,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"5jy3jgggg<C-v>j]p"
+]
+},
+"nvim": {
+"cursor": [
+3,
+3
+],
+"lines": [
+"op",
+"   four",
+"   two",
+"     ",
+" #def",
+"             twelve",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"op",
+"   four",
+"two",
+"  ",
+"#def",
+"          twelve",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"jyygg8j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"four"
+],
+"cursor": [
+11,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           four"
+],
+"cursor": [
+11,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jygg2j$3[p`[v`]rX"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eigX",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"XXXXXXXt",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+11
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eigX",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"XXXXXXX",
+"XXXXXXXXXXX",
+"X      t",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"            twelve",
+"end"
+],
+"cursor": [
+3,
+11
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"4jv2jygg8j]p`]rX"
+]
+},
+"nvim": {
+"cursor": [
+11,
+10
+],
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+" ",
+"            two",
+"          X           twelve",
+"end"
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+" ",
+"            two",
+"X                     twelve",
+"end"
+],
+"cursor": [
+11,
+0
+]
+}
+},
+{
+"drv": "./drv-pr",
+"case": {
+"text": "top\n    four\n        eight\n\tTab\n\n  two\n    \n#def\n            twelve\nend\n",
+"keys": [
+"7jyygg8j<C-v>j]p"
+]
+},
+"nvim": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"#def"
+],
+"cursor": [
+11,
+0
+]
+},
+"ours": {
+"lines": [
+"top",
+"    four",
+"        eight",
+"\tTab",
+"",
+"  two",
+"    ",
+"#def",
+"           twelve",
+"nd",
+"           #def"
+],
+"cursor": [
+11,
+11
+]
+}
+}
+]

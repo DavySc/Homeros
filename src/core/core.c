@@ -650,21 +650,29 @@ int core_buf_watch(Editor *e, Buf *b, const char *path)
 	return 0;
 }
 
+/* the name as typed and Neovim's full name (b_sfname, b_ffname, at *fullp)
+   in one block, freed with b->path; NULL out of memory */
+static char *buf_name(const char *path, char **fullp)
+{
+	char full[PATH_MAX];
+	size_t pl = strlen(path) + 1;
+	full_name(path, full);
+	char *name = malloc(pl + strlen(full) + 1);
+	if (!name) return NULL;
+	*fullp = strcpy(name + pl, full);
+	return memcpy(name, path, pl);
+}
+
 static int buf_load(Editor *e, Buf *b, const char *path)
 {
-	char *name = NULL, full[PATH_MAX], last;
-	size_t n, bytes = 0, pl = path ? strlen(path) + 1 : 0;
+	char *name = NULL, *full = NULL, last;
+	size_t n, bytes = 0;
 	FileId id = { 0 };
 	Text *t;
 	Undo *u;
 	int dos = DOS_FIRST;
 	if (path) {
-		/* the name as typed and Neovim's full name (b_sfname, b_ffname) in
-		   one block, freed with b->path */
-		full_name(path, full);
-		if (!(name = malloc(pl + strlen(full) + 1))) goto oom;
-		memcpy(name, path, pl);
-		strcpy(name + pl, full);
+		if (!(name = buf_name(path, &full))) goto oom;
 		if (!(t = file_text(path, &dos, &bytes, &id))) {
 			core_msg(e, "\"%s\": cannot read", path);
 			free(name);
@@ -683,7 +691,7 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	b->text = t;
 	b->undo = u;
 	b->path = name;
-	b->full = name ? name + pl : NULL;
+	b->full = full;
 	b->id = id;
 	b->noeol = noeol;
 	b->dos = dos;
@@ -823,6 +831,7 @@ static Buf *join_next;
 static void umarks_new(Buf *b, unsigned long seq, const Mark *m)
 {
 	if (undo_seq(b->undo) == seq) return;
+	b->change_new = 1;
 	umarks_put(b, undo_seq(b->undo), m, 0);
 	if (undo_seq(b->undo) % UMARKS_TRIM == 0) umarks_trim(b);
 }
@@ -990,6 +999,7 @@ void core_wininfo_set(Buf *b, Win *w, int close)
 	i->win = w;
 	if (!close || w->line) { i->line = w->line; i->col = w->col; }
 	i->wrap = w->wrap;
+	i->changeidx = w->changeidx;
 	fold_free(i->fold);
 	i->fold = w->fold ? fold_dup(w->fold, w) : NULL;   /* cloneFoldGrowArray(); out of memory: the folds start over */
 	i->next = b->wi;
@@ -1096,6 +1106,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	else if (i && i->wrap >= 0) w->wrap = i->wrap, f = i->fold;
 	else w->wrap = w->frame->s.allwrap;
 	win_folds(w, f);
+	if (i) w->changeidx = i->changeidx;
 	i = wininfo_find(b, w, 0);
 	w->line = w->col = 0;
 	/* didset_window_options(): one of leftcol and skipcol goes, as for :set wrap */
@@ -1126,7 +1137,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	return 0;
 }
 
-int core_changed;
+int core_changed, core_changing;
 int core_error;
 
 /* setpcmark(): the cursor becomes the '' mark and joins the window's jump
@@ -1173,6 +1184,40 @@ Buf *core_buf_path(Editor *e, const char *path)
 	return NULL;
 }
 
+int core_buf_rename(Editor *e, Buf *b, const char *path)
+{
+	char *full, *name = core_buf_path(e, path) ? NULL : buf_name(path, &full);
+	if (!name) return -1;
+	const char *was = syntax_filetype(b->path, b->text), *ft = syntax_filetype(path, b->text);
+	free(b->path);
+	b->path = name;
+	b->full = full;
+	if (!b->changed) file_id(path, &b->id);   /* a copy to another file system is another file */
+	/* the unsaved text is in the new journal before the old one goes; what
+	   an earlier file of this name left in its journal is not this text */
+	Journal *old = b->journal;
+	Text *t = NULL;
+	unsigned st;
+	FileId id;
+	b->journal = NULL;
+	if (journal_open(path, &b->journal, &t, &st, &id) == 1) journal_saved(b->journal);
+	text_free(t);
+	if (!b->journal || (core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))) b->jerr = 1;
+	journal_close(old);
+	buf_unwatch(b);
+	core_buf_watch(e, b, path);
+	lsp_close(b->lsp);
+	b->lsp = lsp_open(path, b->text);
+	b->faces = b->lsp ? lsp_faces : NULL;
+	if (!was != !ft || (ft && strcmp(was, ft))) {
+		syntax_free(b->syn);
+		b->syn = syntax_open(path, b->text);
+		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_folds(w, NULL);
+	}
+	git_attach(b);
+	return 0;
+}
+
 /* changed_common(): a change at or before a window's cursor makes its
    view be looked at again; the windows on b (core_buf_fill changes a
    buffer no window may be current on) */
@@ -1189,8 +1234,6 @@ static void changed_lines(Buf *b, Editor *e, size_t L, size_t col, long xtra)
 		ws->bv = ws->bot < L ? bv : xtra < 0 ? 0 : bv & ~BOT_EXACT;
 	}
 }
-
-void core_changed_lines(Editor *e, size_t L, size_t col, long xtra) { changed_lines(e->buf, e, L, col, xtra); }
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
    non-blank only in a buffer it loads now; a loaded buffer gets its last
@@ -1549,6 +1592,32 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
 		}
 }
 
+/* changed_common(): `. and the change list's newest entry are where text
+   changed last; a new entry only once an undo step began, away from
+   the last one's line or 79 columns ('textwidth' 0) off it */
+static void change_mark(Editor *e, Buf *b, Mark m)
+{
+	Mark *z = b->change + b->nchange - 1;
+	b->mark[MARK_DOT] = m;
+	if (!b->nchange || (b->change_new && (z->line != m.line || z->col + 79 < m.col || m.col + 79 < z->col))) {
+		b->change_new = 0;
+		int full = b->nchange == JUMPLIST_SIZE;
+		if (full) memmove(b->change, b->change + 1, (JUMPLIST_SIZE - 1) * sizeof m);
+		FOR_ALL_TAB_WINDOWS(e, w)   /* one at the end stays there */
+			if (w->buf == b) w->changeidx += (w->changeidx == b->nchange) - (full && w->changeidx);
+		b->nchange += !full;
+	}
+	b->change[b->nchange - 1] = m;
+	e->win->changeidx = b->nchange;
+}
+
+void core_changed_lines(Editor *e, size_t L, size_t col, long xtra)
+{
+	changed_lines(e->buf, e, L, col, xtra);
+	core_changing = 0;
+	change_mark(e, e->buf, (Mark){ L, col, 1 });
+}
+
 static size_t newlines(const char *s, size_t n)
 {
 	size_t k = 0;
@@ -1644,6 +1713,12 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
 	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
+	if (!r && !reloading && !core_changing) {
+		size_t c = pos - text_line_start(b->text, L);
+		int join = newlines(del, ndel) && !whole;   /* do_join(): where the line it keeps ended, then del_lines() of the next */
+		change_mark(e, b, (Mark){ L, c + (join && nins ? (size_t)((char *)memchr(del, '\n', ndel) - del) : 0), 1 });
+		if (join) change_mark(e, b, (Mark){ L + 1, 0, 1 });
+	}
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
 	if (!r) core_folds(e, b, L, L + newlines(ins, nins) + 1);
@@ -1762,6 +1837,7 @@ int core_undo(Editor *e, int redo)
 	core_clamp(e);
 	core_msg(e, "");
 	jdone(e, b, js);
+	change_mark(e, b, (Mark){ first, 0, 1 });
 	/* u_undoredo() deletes the old lines, check_cursor_lnum(), inserts the
 	   new ones, then changed_lines(): that invalidates the cached cursor
 	   column only if the clamped cursor is at or below the first changed

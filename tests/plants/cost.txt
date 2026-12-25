@@ -1,0 +1,4 @@
+# tools/cost.py: what a key costs, and allocations while drawing
+the terminal sends every cell again each frame~cost~:~src/tty/tty.c~if (grid_cell_eq(x, y)) continue;~if (r < 0 && grid_cell_eq(x, y)) continue;
+a frame allocates~cost~:~src/paint/paint.c~	font_cell(&cw, &ch, &cb);¶	bw = stride;~	font_cell(&cw, &ch, &cb);¶	extern void *malloc(size_t);¶	extern void free(void *);¶	void *volatile tmp = malloc((size_t)stride);¶	free(tmp);¶	bw = stride;
+a limit far above what its step costs~cost~:~tests/cost-limits.txt~c_line 7.3~c_line 15
