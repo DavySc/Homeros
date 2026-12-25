@@ -554,7 +554,7 @@ static void curs_columns(Editor *e, Win *w, int may_scroll)
 	size_t vcol = b.folded ? (start = end = w->left) : win_vcol(e, w, &start, &end);
 	if (b.folded) {   /* VALID_VIRTCOL, which keys' validate_virtcol() reads */
 		w->vc.line = w->line, w->vc.col = w->col, w->vc.v = vcol;
-		w->vc.mode = e->mode, w->vc.ok = 1;
+		w->vc.mode = e->mode, w->vc.ok = 3;
 	}
 	int extra = win_numw(w);
 	long wcol = (long)vcol + extra, endcol = (long)end + extra;

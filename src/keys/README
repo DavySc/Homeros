@@ -89,6 +89,7 @@ Not built (FEATURES.md section 2), part two of package 5:
 - folds, spell, snippet jumps, CTRL-S: with their packages.
 - U (undo line) is not in FEATURES.md, so not built; Visual gUU reaches it
   (gU on the selection, then U).
+- [ Tab and ] Tab ([ CTRL-I, a jump to a keyword's definition) are not built.
 - CTRL-W Tab (CTRL-W CTRL-I) needs windows; a C whose motion
   fails sends the insert's C-w and Tab to Normal mode.
 
@@ -107,8 +108,6 @@ Waits for package 4, still differing with PR 20's core:
   finding 4; needs a core.h change from thread 0).
 
 Not traced to a fix yet (owner package 5):
-- gg, then C-v < on a line that is only a Tab ("\t\n\tfoo", gg C-v <):
-  Neovim shifts it to 4 spaces, ours to 7; without gg Neovim gives 7 too.
 - a counted insert, Left, then Tab ("\tFoo", 2 a Left Tab Esc): Neovim
   inserts one space, ours four; like s Tab below, Neovim's softtabstop
   counts from a stale cached w_virtcol.
@@ -153,8 +152,11 @@ Neovim's own oddities, not copied:
   the default engine, whose program does not say it can match a line
   break; ours and the other join the lines).  Measured by the review of
   PR 90 against 'regexpengine' 1.
-- r, then R and CTRL-U or BS back over the replaced character ("  0", r 3 l R
-  C-u): Neovim's replace stack still holds what r replaced and puts it back.
+- r, then R and CTRL-U, CTRL-W or BS back past where R began ("  0", r 3 l R
+  C-u; "abcdef", r x l l R BS): Neovim's replace stack still holds what r
+  replaced and puts it over another character.
+- v $ and an operator, then . away from column 0 ("a\nab cd ab", j w v $ ~ 0
+  w .): Neovim adds the column to MAXCOL past an int and starts at column 0.
 - Redo of a step of several changes (:%s, a block I, a counted macro), then
   `. or g;: Neovim marks the last change it makes again, ours the first
   changed line.
@@ -164,12 +166,13 @@ Neovim's own oddities, not copied:
 - block > over blanks that end in a combining mark ("    \u0301", C-v >):
   Neovim drops the mark.
 - an operator with v over a sentence that ends the buffer in a multibyte
-  character ("a b\nx \u10d0", gU v as; d v as leaves one byte of it):
+  character ("a b\nx \u10d0", gU v as; d v as leaves one byte of it), or typed before it:
   Neovim ends the motion inside the character.
 - Visual A over a 3-byte character ("∀" vAx), V A over a 2-byte one ("λ"
   V A 𐐀) or a cluster ("x" with U+0300 U+0301, V A .) and C-v $ ~ over a
   4-byte one ("-3 𐐀x"): Neovim writes a split character. Also when the
-  character was typed, not in the text ("    ", s 𐐀 Esc v A 0).
+  character was typed, not in the text ("    ", s 𐐀 Esc v A 0), and when a
+  block's sentence ends before one (";;;;;\né \t" in Racket, C-v is A).
 - C-v on a Tab then ~ u U over a multibyte character ("\té ab cd", C-v w ~;
   "\t𐐀X", C-v w u):
   Neovim moves the character to the end of the line (" ab cd É").  The Tab can be on another line of the block ("\t0x1f\n  ẞß", C-v ]] U).

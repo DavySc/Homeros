@@ -1,0 +1,20 @@
+seed 81201: 720 cases, 2 differ, 0 not known
+seed 81202: 720 cases, 1 differ, 0 not known
+   new list only: <Del>.*gq | "<z>  ). ∀ [y]\n  x𝓝 ა -3  --\n\tx ( \"a b\" 🇳🇱\nx ∀ --\n  e | / ^ <CR> $ o <Del> ^ <Esc> 1 g; 3 w 4 o <Del> <C-t> <Esc> O <C-d>    c <C-r> - <Esc> 3 gqq 3 S c c <BS> <C-w> <Esc> q W gg 3 S <Del> <Up> b ∀ <Esc> | q 
+seed 81203: 720 cases, 2 differ, 0 not known
+   new list only: r.{1,20}R([^<]|<C-r>.|<(?!Esc)[^>]*>){0, | "    éa é éa\nfoo λx bar_1\n" | r [ 1 ~ R <PageUp> <C-u> <BS> <Esc> v gg 1 - " 1 o <Esc> gi 0 <Esc> , 
+seed 81204: 720 cases, 2 differ, 0 not known
+   new list only: (?<!<)(?<!<[BCDER])(?<!<Es)(?<!C-)[iaoIA | ")) ';' x\n" | 1 s <C-w> <C-r> 0 <Tab> <Esc> O q W , 2 < 2 h r λ q ]p <C-v> Y <C-a> 4 yy = [] { < go .rkt
+seed 81205: 720 cases, 1 differ, 0 not known
+seed 81206: 720 cases, 0 differ, 0 not known
+seed 81207: 720 cases, 1 differ, 0 not known
+   new list only: <C-v>[^<]{0,3}[ai]s[^<]{0,20}A | "#'f `(,x `(,x \"a b\"\n\t#| )x\"\na\tb `(,x [\n\"\\\" #\\(  | gk <C-v> is % T ∀ A <CR> <CR> <CR> é <Esc> 4 O <C-o> l ( <BS> <Esc> ge .rkt
+seed 81208: 720 cases, 1 differ, 0 not known
+ok lean
+ok frama
+NOT CAUGHT  mine 9: coladvance takes VALID_WCOL alone as a known column
+caught      mine 10: coladvance clears both flags when the column is not reached: 2551 sequences: 5 differ from Neovim
+caught      mine 11: a join sets the column but not through setcur: 2551 sequences: 3 differ from Neovim
+PLANTS-END
+
+[exited with code 0]

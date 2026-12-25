@@ -2089,7 +2089,7 @@ void core_set_want(Editor *e)
 	size_t a, z;
 	if (w->fold && fold_closed(w->fold, w->line, &a, &z)) { w->want = w->left; return; }
 	/* w_virtcol kept while VALID_VIRTCOL holds (see core.h) */
-	if (w->vc.ok && w->vc.line == w->line && w->vc.col == w->col && w->vc.mode == e->mode) {
+	if (w->vc.ok & 1 && w->vc.line == w->line && w->vc.col == w->col && w->vc.mode == e->mode) {
 		w->want = w->vc.v;
 		return;
 	}
@@ -2099,7 +2099,7 @@ void core_set_want(Editor *e)
 	size_t s;
 	w->want = win_vcols(w, w->line, w->col, &s, &w->want) && e->mode != MODE_INSERT ? w->want : s;
 	w->vc.line = w->line; w->vc.col = w->col; w->vc.v = w->want;
-	w->vc.mode = e->mode; w->vc.ok = 1;
+	w->vc.mode = e->mode; w->vc.ok = 3;
 }
 
 /* :set wrap / nowrap: did_set_wrap() drops one of leftcol and skipcol;
