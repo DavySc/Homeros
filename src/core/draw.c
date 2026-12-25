@@ -447,6 +447,33 @@ static unsigned char visual(Editor *e, Win *w, size_t l, size_t *from, size_t *t
 	return FACE_VISUAL;
 }
 
+/* The extra cursors (Buf.mc) on the line of bytes [ls, le], le its line
+   break, where one draws in the cell past the line's end (mcursor.lua's
+   display_win()); a buffer that only grows, to the most a line had */
+static size_t mc_line(const Buf *b, size_t ls, size_t le, const size_t **v)
+{
+	static size_t *on, cap;
+	const MCursor *a = (const MCursor *)b->mc.s;
+	size_t n = 0;
+	for (size_t i = 0; i < b->mc.n / sizeof *a; i++) {
+		if (a[i].at < ls || a[i].at > le) continue;
+		if (n == cap) {
+			size_t *p = realloc(on, (cap * 2 + 16) * sizeof *on);
+			if (!p) break;
+			on = p, cap = cap * 2 + 16;
+		}
+		on[n++] = a[i].at;
+	}
+	*v = on;
+	return n;
+}
+
+static int mc_on(const size_t *v, size_t n, size_t at)
+{
+	while (n--) if (v[n] == at) return 1;
+	return 0;
+}
+
 /* What line l shows besides its text and colours, worked out before it
    is drawn: the line memo (draw_win) compares it to tell whether a line
    would draw as it did. */
@@ -481,6 +508,9 @@ typedef struct {
 	   more at one place its B-tree's order, not copied, see
 	   tests/test_core_diag.py).  Kept: the last 64 */
 	struct { size_t a, z; unsigned char f; } us[64];
+	/* the extra cursors on the line (mc_line()) */
+	size_t nmc;
+	const size_t *mv;
 } LineIn;
 
 /* rm: render-markdown draws the line (2), or only what its anti_conceal
@@ -506,6 +536,7 @@ static int line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 	const LspDiag *dv = lsp_diags(w->buf->lsp, &nd);
 	/* (one past the last line is on it: diag_span()) */
 	size_t ls = in->ls = text_line_start(t, l), le = in->le = text_line_start(t, l + 1), lim = l + 1 < text_lines(t) ? le : (size_t)-1;
+	in->nmc = w->buf->mc.n ? mc_line(w->buf, ls, le - 1, &in->mv) : 0;
 	/* the Lean abbreviation being typed (snip.c), VS Code's underline */
 	if (e->under.b == w->buf && e->under.a < le && e->under.z > ls)
 		in->us[in->nu].a = e->under.a, in->us[in->nu].z = e->under.z, in->us[in->nu++].f = FACE_MARKUP_UNDERLINE;
@@ -590,6 +621,10 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 	   back (fix_for_boguscols()) */
 	const Conceal *cs = in->cs;
 	size_t nc = in->nc, ci = 0, off = 0;
+	/* the extra cursors in MCursor (CurSearch), over every other face
+	   (priority 4097) */
+	const size_t *mv = in->mv;
+	size_t mn = in->nmc;
 	/* win_line()'s did_wcol: on a concealed cursor line the cursor goes
 	   to the first cell at or past its column vcur (w_virtcol: a Tab's
 	   last cell in Normal mode) */
@@ -649,6 +684,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */
 			unsigned char vis = (v >= from || (wide && v + 1 == from)) && v < to && (v < xf || v > xt) && !(flash && im) ? area : 0;
+			if (mn && mc_on(mv, mn, ls + i)) vis = FACE_CUR_SEARCH;
 			/* the span's character in its first byte's first cell.  The
 			   Org syntax conceals no double-width character (measured:
 			   test_core_conceal.py), so Neovim's fillers around a
@@ -728,6 +764,10 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 		/* CurSearch only for a match with a character on this line, so
 		   never on an empty one (get_search_match_hl(): measured) */
 		if (z && z->bg != FACE_VISUAL) z->bg = mh == 2 && ms < i ? FACE_CUR_SEARCH : FACE_SEARCH;
+	}
+	if (mn && drawn == 1 && mc_on(mv, mn, ls + i)) {
+		Cell *z = eol_cell(g, w, r, vs - skip, tw, nw);
+		if (z) z->bg = FACE_CUR_SEARCH;
 	}
 	/* a code block's empty or short row: its background from the block's
 	   column (padding() pads it) */
@@ -916,6 +956,9 @@ static int line_key(struct Memo *m, const Win *w, int rows, const LineIn *in)
 		size_t k = strlen(in->cs[i].s);
 		if (memo_putz(m, in->cs[i].a) || memo_putz(m, in->cs[i].z) || memo_putz(m, k) || memo_put(m, in->cs[i].s, k)) return -1;
 	}
+	if (memo_putz(m, in->nmc)) return -1;
+	for (size_t i = 0; i < in->nmc; i++)
+		if (memo_putz(m, in->mv[i] - ls)) return -1;
 	for (int i = 0; i < in->nu; i++)
 		if (memo_putz(m, in->us[i].a - ls) || memo_putz(m, in->us[i].z - ls) || memo_putz(m, in->us[i].f)) return -1;
 	if (memo_put(m, NULL, n)) return -1;

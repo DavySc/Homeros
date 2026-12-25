@@ -97,6 +97,16 @@ int gchar(Pos p)
    the cells past it, which only a Visual block uses */
 static long coladd;
 Pos cur(void) { return (Pos){ (long)W->line, (long)W->col, coladd }; }
+
+/* byte a of the text as a line and column, the last line for one past them */
+Pos pos_at(size_t a)
+{
+	long l = (long)text_line_of(B->text, a);
+	Pos p = { l < nlines() ? l : nlines() - 1, (long)(a - text_line_start(B->text, (size_t)l)), 0 };
+	return p;
+}
+
+size_t pos_byte(Pos p) { return text_line_start(B->text, (size_t)p.lnum) + (size_t)p.col; }
 void setcur(Pos p) { W->line = (size_t)p.lnum; W->col = (size_t)p.col; coladd = p.coladd; }
 
 /* virtual_active(): 'virtualedit' is "block" (FEATURES.md), so only in a

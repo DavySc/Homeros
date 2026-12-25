@@ -1,0 +1,4 @@
+review 289 pass 2: a year 0 always read as 1 (test_sql)~test TESTS=sql~~src/sql/ora.c~y = y ? y : off < 0 ? -1 : 1~y = y ? y : 1
+review 289 pass 2: the warning after a cancelled statement too (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && warned && str_addz~if (warned && str_addz
+review 289 pass 2: the warning for every DDL (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && warned && str_addz~if (on && !o->dml && !o->query && !o->plsql && str_addz
+review 289 pass 2: the session key's hex one byte short (test_sql)~test TESTS=sql~~src/sql/ora.c~OPENSSL_buf2hexstr_ex(t, sizeof t, NULL, x, 2 * kn, 0);~OPENSSL_buf2hexstr_ex(t, sizeof t, NULL, x, 2 * kn - 1, 0);

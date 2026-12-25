@@ -99,7 +99,7 @@ static long long ms(void)
 	return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
 }
 
-#define FAIL(...) do { printf("test_debug_target: round %u: ", round), printf(__VA_ARGS__), printf("\n"); return 1; } while (0)
+#define FAIL(...) do { printf("test_debug_target: round %u: ", round), printf(__VA_ARGS__), printf("\n"), fflush(stdout); return 1; } while (0)   /* flushed: the sanitizer's leak report ends the process before exit() does */
 
 static int stress(const char *exe, const char *where, uint32_t rounds, int attach)
 {
@@ -175,8 +175,11 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
 		}
 		if (!target_read(t, fn[0], now, 1) || !target_read(t, fn[1], now + 1, 1) || !target_read(t, fn[2], now + 2, 1) || !target_read(t, counts, before, sizeof before)) FAIL("cannot read the target");
 		if (!known) {
+			/* base is read on a signal of the program's: only main raises them, one after the other, so every
+			   earlier one is handled; at any other stop one may be in its handler, not yet counted */
+			if (e.kind != TARGET_EXCEPTION) continue;
 			if (!target_read(t, handled, &base, sizeof base)) FAIL("cannot read the target");
-			memcpy(own, now, 3), memcpy(first, before, sizeof first), known = 1, raised = e.kind == TARGET_EXCEPTION;
+			memcpy(own, now, 3), memcpy(first, before, sizeof first), known = 1, raised = 1;
 		}
 		if (memcmp(own, now, 3) != 0) FAIL("a trap byte is in memory while stopped");
 		for (int i = 0; step && i < 5; i += 1)
