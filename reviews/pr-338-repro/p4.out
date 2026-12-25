@@ -1,0 +1,23 @@
+caught  core: :q! in a split deletes a buffer without changes too (test_core_contract)  : tests/test_core_contract.c:218: CHECK(!core_close(&e, 1) && kept->text) failed
+caught  core: :wa does not write the file manager's buffer (test_tools_oilbuf)  : tests/test_tools_oilbuf.c:255: CHECK(strstr(s, "CREATE f00") && !strstr(s, "CREATE f29") && strstr(s, "of 30, j k")) failed
+caught  keys: multiple cursors: an error at one cursor drops the next one's macro (test_keys_mc)  : tests/test_keys_mc.c:257: CHECK(is("cd\nbcd\nbcd\nbcd\n", 0, 2)) failed
+caught  core: a write skips the BufWritePre (test_keys_gq's format on :w)  : tests/test_keys_gq.c:435: CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1))) failed
+caught  core: a moved buffer forgets a change from outside, so :w overwrites it  : tests/test_core_rename.c:91: CHECK(core_write(&e, b, 0)) failed
+caught  core: :wa stops at the first buffer that fails (test_keys_gq)  : tests/test_keys_gq.c:465: CHECK(e.buf == cur && e.win->buf == cur && !core_modified(cur) && !strcmp(disk(txt), "")) failed
+caught  core: :wa hides a failed write behind the next message (test_keys_gq)  : tests/test_keys_gq.c:467: CHECK(!strcmp(disk(old), "other\n") && strstr(e.msg, "E13") && strstr(e.msg, "0.txt")) failed
+caught  core: :wa formats the current buffer, not the one it writes (test_keys_gq)  : tests/test_keys_gq.c:466: CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1))) failed
+caught  core: :wa leaves the buffer it wrote current (test_keys_gq)  : ==10683==ERROR: AddressSanitizer: stack-use-after-return on address 0x7f729d588030 at pc 0x556f5b5b1b8d bp 0x7ffe6f3a2350 sp 0x7ffe6f3a2340
+caught  core: :wa tells only the first failure (test_keys_gq)  : tests/test_keys_gq.c:473: CHECK(e.pop && (told[text_read(e.pop->buf->text, 0, told, sizeof told - 1)] = 0, 1) && strstr(told, "E13: ") && strstr(told, "0.txt\" changed") && strstr(told, "\nE141: No fi
+caught  core: :wa does not say which buffer has no name (test_keys_gq)  : tests/test_keys_gq.c:473: CHECK(e.pop && (told[text_read(e.pop->buf->text, 0, told, sizeof told - 1)] = 0, 1) && strstr(told, "E13: ") && strstr(told, "0.txt\" changed") && strstr(told, "\nE141: No fi
+caught  core: followers hear of an edit before its memory is there  : tests/test_core_nomem.c:66: CHECK(WEXITSTATUS(st) == 5 ? is(t, "ab int x;\n") : text_len(t) == sizeof big - 1 + 8) failed
+caught  core: written hides what the formatter said  : tests/test_keys_gq.c:256: CHECK(!strcmp(disk(cf), C) && strstr(e.msg, "clang-format failed; ") && strstr(e.msg, " written")) failed
+caught  core: an undo back to no changes reads a file its writer has only truncated  : tests/test_file_core.c:202: CHECK(core_lines(&e) == 4) failed
+caught  core: :wa puts one file's message before the next one's  : tests/test_keys_gq.c:482: CHECK(strstr(e.msg, "written") && !strstr(e.msg, "; ")) failed
+caught  core: :wa formats a hidden file with another file's cursor  : tests/test_keys_gq.c:517: CHECK(at[0] == at[1]) failed
+caught  core: :wa formats a file apart from the window that shows it, whose cursor slips  : tests/test_keys_gq.c:517: CHECK(at[0] == at[1]) failed
+caught  core: :wa does not tell where another program's version is kept  : tests/test_keys_gq.c:492: CHECK(!race && !core_modified(un) && !strcmp(disk(old), "yxxold\n") && strstr(e.msg, "another program replaced the file first")) failed
+caught  core: :wa leaves an unlisted buffer unsaved  : tests/test_keys_gq.c:492: CHECK(!race && !core_modified(un) && !strcmp(disk(old), "yxxold\n") && strstr(e.msg, "another program replaced the file first")) failed
+caught  core wiring: an undo back to no changes leaves the file it missed unread  : tests/test_file_core.c:160: CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed) failed
+caught  core wiring: a file that only grew read with an undo step  : tests/test_file_core.c:244: CHECK(core_lines(&e) == 10003 && core_modified(e.buf)) failed
+caught  core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it  : tests/test_file_core.c:266: CHECK(!*e.msg) failed
+end
