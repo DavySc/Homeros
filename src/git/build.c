@@ -593,8 +593,9 @@ static void step_line(Page *p, View *v, const Step *x, int deep, int w)
 	long end = b->to ? b->to : p->now, all = end - b->from, to = x->to ? x->to : p->now;
 	for (int i = 0; i <= deep; i++) putz(&p->r, FACE_NONE, "  ");
 	put_mark(&p->r, x->mark);
-	size_t k = sec_fit(s, strlen(s), (size_t)(name > 1 ? name : 1));
-	while (k && grid_width(s, k) > name) k = sec_fit(s, k, sec_cols(s, k) - 1);
+	c = name > 1 ? name : 1;
+	size_t k = sec_fit(s, strlen(s), (size_t)c);
+	while (k && grid_width(s, k) > name) k = sec_fit(s, k, (size_t)--c);
 	put(&p->r, x->mark == M_NONE || x->mark == M_WAIT ? FACE_COMMENT : FACE_NONE, s, k);
 	if (x->from && x->mark != M_NONE && to >= x->from) {
 		char t[32];
