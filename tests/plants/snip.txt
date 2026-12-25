@@ -197,3 +197,7 @@ scope: Q of an outer block unknown~test TESTS=snip_scope~~src/snip/scope.c~	} wh
 scope: Oracle's unquoted names as the file writes them~test TESTS=snip_scope~~src/snip/scope.c~dia ? toupper((unsigned char)*c) : *c);~*c);
 scope: Oracle's names in capitals among small ones~test TESTS=snip_scope~~src/snip/scope.c~	low = small && (dia == 'o' || dia == 'd');¶~
 scope: a common table expression of Postgres's reads itself without RECURSIVE~test TESTS=snip_scope~~src/snip/scope.c~f->rec = dia != 'p' || kw~f->rec = 1 || kw
+scope: T-SQL's words in the other dialects~test TESTS=snip_sql~~src/snip/scope.c~for (size_t i = 1; !dia && i <= tsql_nwords~for (size_t i = 1; i <= tsql_nwords
+scope: Db2's words in Oracle's files~test TESTS=snip_sql~~src/snip/scope.c~dia == 'o' ? ora_words : db2_words~dia == 'o' && 0 ? ora_words : db2_words
+scope: Oracle's functions no catalog lists not offered~test TESTS=snip_sql~~src/snip/scope.c~	else list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);~	else if (dia == 'd') list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);
+scope: Postgres's common words among the rest~test TESTS=snip_sql~~src/snip/scope.c~list(pg_more, "Keyword", 1);~list(pg_more, "Keyword", -1);

@@ -53,7 +53,7 @@ static const char *const pg[] = {
 	"SELECT s, t, k, p, c, d FROM (" PG_REL("IN") ") x ORDER BY s, t, k, o, i",
 	/* the functions a query calls: not those behind an operator, a type, a
 	   cast, an index or an aggregate, nor on internal types */
-	"SELECT DISTINCT '', p.proname::text, CASE WHEN p.proretset THEN 'f' ELSE 'B' END, '', '', '' FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'pg_catalog'::regnamespace AND p.proname !~ '^(pg_stat_get|binary_upgrade|RI_FKey|_)'"
+	"SELECT DISTINCT '', p.proname::text, CASE WHEN p.proretset THEN 'f' ELSE 'B' END, '', '', '' FROM pg_catalog.pg_proc p WHERE p.pronamespace = 'pg_catalog'::regnamespace AND p.proname !~ '^(pg_stat_get|binary_upgrade|RI_FKey|_)|(_send|_recv|typmodin|typmodout)$'"
 	" AND NOT (p.prorettype::regtype::text ~ '^(internal|cstring|trigger|event_trigger|.*_handler)$' OR 'internal'::regtype = ANY (p.proargtypes) OR 'cstring'::regtype = ANY (p.proargtypes))"
 	" AND p.oid NOT IN (SELECT oprcode FROM pg_operator) AND p.oid NOT IN (SELECT amproc FROM pg_amproc) AND p.oid NOT IN (SELECT castfunc FROM pg_cast)"
 	" AND p.oid NOT IN (SELECT aggtransfn FROM pg_aggregate) AND p.oid NOT IN (SELECT aggfinalfn FROM pg_aggregate) AND p.oid NOT IN (SELECT oprrest FROM pg_operator) AND p.oid NOT IN (SELECT oprjoin FROM pg_operator) ORDER BY 2",
@@ -61,7 +61,7 @@ static const char *const pg[] = {
 
 /* Oracle: the login's schema and those Oracle does not maintain; a
    package's routine is an object of the "schema" the package's name is,
-   as a query writes it */
+   as a query writes it; of Oracle's own packages the ones people call */
 #define ORA_OWN(o) "(" o " = USER OR " o " NOT IN (SELECT username FROM all_users WHERE oracle_maintained = 'Y'))"
 #define ORA_TYPE "CASE WHEN data_type IN ('VARCHAR2', 'NVARCHAR2', 'CHAR', 'NCHAR') THEN data_type || '(' || char_length || ')' WHEN data_type = 'RAW' THEN 'RAW(' || data_length || ')'" \
 	" WHEN data_type = 'NUMBER' AND data_precision IS NOT NULL THEN 'NUMBER(' || data_precision || CASE WHEN data_scale <> 0 THEN ',' || data_scale END || ')' ELSE data_type END"
@@ -71,7 +71,9 @@ static const char *const ora[] = {
 	"SELECT s, t, k, p, c, d FROM (SELECT NVL2(p.procedure_name, p.object_name, p.owner) s, NVL(p.procedure_name, p.object_name) t, CASE WHEN p.object_type = 'PACKAGE' AND p.procedure_name IS NULL THEN 'G'"
 	" WHEN MIN(a.position) OVER (PARTITION BY p.object_id, p.subprogram_id) = 0 THEN 'S' ELSE 'P' END k, CASE WHEN a.position = 0 THEN 'r' WHEN a.argument_name IS NULL THEN ' ' ELSE 'p' END p,"
 	" NVL(a.argument_name, ' ') c, NVL(a.data_type, ' ') d, p.subprogram_id v, a.sequence n FROM all_procedures p LEFT JOIN all_arguments a ON a.object_id = p.object_id AND a.subprogram_id = p.subprogram_id AND a.data_level = 0"
-	" WHERE p.object_type IN ('PROCEDURE', 'FUNCTION', 'PACKAGE') AND " ORA_OWN("p.owner")
+	" WHERE p.object_type IN ('PROCEDURE', 'FUNCTION', 'PACKAGE') AND (" ORA_OWN("p.owner")
+	" OR p.owner = 'SYS' AND p.object_name IN ('DBMS_APPLICATION_INFO', 'DBMS_CRYPTO', 'DBMS_JOB', 'DBMS_LOB', 'DBMS_LOCK', 'DBMS_METADATA', 'DBMS_OUTPUT', 'DBMS_RANDOM', 'DBMS_SCHEDULER', 'DBMS_SESSION',"
+	" 'DBMS_SQL', 'DBMS_STATS', 'DBMS_UTILITY', 'DBMS_XPLAN', 'UTL_FILE', 'UTL_HTTP', 'UTL_MATCH', 'UTL_RAW'))"
 	" UNION ALL SELECT owner, synonym_name, 'Y', 'r', ' ', CASE WHEN table_owner IS NULL THEN '' ELSE table_owner || '.' END || table_name, 0, 0 FROM all_synonyms WHERE " ORA_OWN("owner") " AND owner <> 'PUBLIC'"
 	" UNION ALL SELECT owner, type_name, 'U', ' ', ' ', ' ', 0, 0 FROM all_types WHERE owner IS NOT NULL AND " ORA_OWN("owner")
 	" UNION ALL SELECT sequence_owner, sequence_name, 'Q', ' ', ' ', ' ', 0, 0 FROM all_sequences WHERE " ORA_OWN("sequence_owner") ") ORDER BY s, t, k, v, n",

@@ -99,6 +99,10 @@ int main(int argc, char **argv)
 	put("ora/q.sql", low), put("db2/q.sql", low);
 	CHECK(!strcmp(after("ora/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
 	CHECK(!strcmp(after("db2/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
+	/* each server's own words, the common first, none of T-SQL's; its functions */
+	CHECK(!strcmp(after("ora/q.sql", " rowt"), "rowtype ") && !strcmp(after(NULL, " nolock"), "") && strstr(after(NULL, " varc"), "varchar2 ") && !strcmp(after(NULL, " lista"), "listagg "));
+	CHECK(!strcmp(after("db2/q.sql", " varchar_f"), "varchar_format varchar_format_binary ") && !strcmp(after(NULL, " signa"), "signal ") && !strcmp(after(NULL, " varchar2"), ""));
+	CHECK(!strncmp(after("q.sql", " val"), "values valid value ", 19) && !strcmp(after(NULL, " timestampt"), "timestamptz ") && !strcmp(after(NULL, " nolock"), ""));
 	CHECK(!core_edit_file(&e, "q.sql", 0));
 	/* :Connect to a connection with no login yet: none of pg's columns */
 	CHECK(!sql_connect(&e, "pg2"));

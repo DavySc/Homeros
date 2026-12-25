@@ -125,6 +125,7 @@ int main(int argc, char **argv)
 	is("nmsyn", "|Y SYSTEM.NMSYN:SYSTEM.NMT"), is("nmtype", "|U SYSTEM.NMTYPE:"), is("nmseq", "|Q SYSTEM.NMSEQ:"), is("system", "|H .SYSTEM:");
 	for (int i = 0; i < 1000 && !*names("", "upper"); i++) loop_once(10);
 	is("upper", "|B .UPPER:"), is("user_tables", "|V SYS.USER_TABLES:");
+	is("dbms_output", "|G SYS.DBMS_OUTPUT:"), is("put_line", "|P DBMS_OUTPUT.PUT_LINE: p A:VARCHAR2|P UTL_FILE.PUT_LINE: p FILE:PL/SQL RECORD p BUFFER:VARCHAR2 p AUTOFLUSH:BOOLEAN");
 	is("obj$", "");   /* a table of the server's own */
 	printf("test_sql_names: each kind of name with its parts, three servers\n");
 	core_free(&e);

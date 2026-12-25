@@ -15,6 +15,7 @@
 #include "sqlfmt.h"
 #include "str.h"
 #include "tsql.h"
+#include "words.h"
 #include "../src/words.h"   /* Bombus's words, from beside its include folder */
 
 #define NONE ((size_t)-1)
@@ -109,7 +110,7 @@ const char *scope_quote(char o[128], const char *w, int d)
 
 /* ---- a statement read ---- */
 
-typedef struct { int k, kw, m; size_t s, w; } Tk;   /* kind (tsql.h), word, a parenthesis's other one (-1 none), start, text without its quotes (in nm) */
+typedef struct { int k, kw, m, res; size_t s, w; } Tk;   /* kind (tsql.h), word, reserved, a parenthesis's other one (-1 none), start, text without its quotes (in nm) */
 /* A query block: a SELECT (S), or an INSERT, UPDATE, DELETE or MERGE (its
    first letter).  up, pos, item: the block around it, where in it, and
    which of its tables it sees from there (Lvl). */
@@ -152,7 +153,7 @@ static int isname(const Q *q, int i)
 {
 	if (i < 0 || i >= q->n) return 0;
 	const Tk *t = TK(q, i);
-	return t->k == TQ_IDENT || t->k == TQ_VAR || (t->k == TQ_WORD && (is(q, i - 1, '.') || ((!t->kw || t->kw > K_SOFT) && !reserved(NM(q, t->w), dia))));
+	return t->k == TQ_IDENT || t->k == TQ_VAR || (t->k == TQ_WORD && (is(q, i - 1, '.') || ((!t->kw || t->kw > K_SOFT) && !t->res)));
 }
 
 /* the tokens of [p, z) but the word at [a, e): 0 when a is in a comment or
@@ -172,7 +173,7 @@ static int lex(Q *q, const Text *t, size_t p, size_t z, size_t a, size_t e)
 		/* a name as its server keeps it: Postgres in small letters, Oracle and Db2 in capitals, but in "" */
 		for (char *c = b; k == TQ_WORD && *c; c++) small |= *c >= 'a' && *c <= 'z', *c = (char)(dia == 'p' ? tolower((unsigned char)*c) : dia ? toupper((unsigned char)*c) : *c);
 		const char *w = k == TQ_IDENT ? bare(x, b) : b;
-		Tk y = { k, kw && (!kw->in || (kw->in == 't') == !dia) ? kw->k : K_NO, -1, p, intern(&q->nm, w, strlen(w)) };
+		Tk y = { k, kw && (!kw->in || (kw->in == 't') == !dia) ? kw->k : K_NO, -1, k == TQ_WORD && reserved(b, dia), p, intern(&q->nm, w, strlen(w)) };
 		int i = COUNT(Tk, q->t);
 		if (y.w == NONE || push(&q->t, &y, sizeof y) < 0) break;
 		q->n = i + 1;
@@ -1051,17 +1052,25 @@ static void bare_columns(Q *q, Lvl l, int clause, int own, int pri)
 	}
 }
 
-/* the dialect's words, the reserved, the functions and those the file uses
-   before the rest (sel: select before self; int where the file declares
-   one); outside T-SQL a server that names its functions says them */
+/* the dialect's words, the common ones and those the file uses before the
+   rest (sel: select before self; int where the file declares one); a
+   server's functions come with its names, but those it does not list */
+static void list(const char *w, const char *kind, int pri)
+{
+	char b[64];
+	for (size_t n; *w; w += n + (w[n] == ' ')) n = strcspn(w, " "), snprintf(b, sizeof b, "%.*s", (int)n, w), name(b, kind, NULL, pri);
+}
 static void words(int at)
 {
-	for (size_t i = 1; i <= tsql_nwords; i++) {
+	for (size_t i = 1; !dia && i <= tsql_nwords; i++) {
 		const char *w = tsql_name(i);
 		int c = tsql_word(w, strlen(w), NULL);
-		if (c && (*w == '@') == at && !(dia && (at || (c & TQ_FUNCTION)))) name(w, c & TQ_FUNCTION ? "Function" : "Keyword", NULL, at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));
+		if (c && (*w == '@') == at) name(w, c & TQ_FUNCTION ? "Function" : "Keyword", NULL, at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));
 	}
-	for (size_t i = 0; dia && !at && i < sizeof res / sizeof *res; i++) if (dia == 'p' ? res[i].pg || !res[i].any : res[i].any != 1) name(res[i].w, "Keyword", NULL, 0);
+	if (at || !dia) return;
+	list(dia == 'p' ? pg_words : dia == 'o' ? ora_words : db2_words, "Keyword", 0);
+	if (dia == 'p') list(pg_more, "Keyword", 1);
+	else list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);
 }
 
 static int by_name(const void *x, const void *y)
@@ -1166,7 +1175,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 		if (np == 1 && f->clause == C_BACK && g >= 0 && (!strcasecmp(p[0], "inserted") || !strcasecmp(p[0], "deleted") || !strcasecmp(p[0], "excluded"))) s = g;
 		if (np == 1 && f->clause == C_SET && dia == 'p' && !strcasecmp(p[0], "excluded")) s = g;
 		if (s >= 0) columns(q, s, column, &no, 0);
-		else if (np < 3) objects(q, dia == 'o' || dia == 'd' ? "SQ" : "S", np > 1 ? p[1] : "", p[0]);
+		else if (np < 3) objects(q, dia == 'o' && f->own < 0 ? "SPQ" : dia == 'o' || dia == 'd' ? "SQ" : "S", np > 1 ? p[1] : "", p[0]);
 		if (!names.n && !COUNT(Src, q->s)) table_columns(q, db, np > 1 ? *p[1] ? p[1] : NULL : NULL, p[0], column, &no, 0);
 	} else {
 		/* a column goes after an operator or a word that takes one; after
@@ -1185,14 +1194,14 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 			chain(q, f->open - 1, part);
 			look("", part[1] == NONE ? NULL : NM(q, part[1]), NM(q, part[0]), "PSF", 'p', parameter, NULL, 0);
 		}
-		if (f->own >= 0 || f->clause == C_EXPR) objects(q, dia ? "SBf" : "S", "", NULL);
+		if (f->own >= 0 || f->clause == C_EXPR || dia == 'o') objects(q, dia == 'o' ? f->own < 0 ? "SBGP" : "SBG" : dia ? "SBf" : "S", "", NULL);   /* PL/SQL calls a procedure by its name */
 		words(0), r |= SCOPE_WORDS;
 	}
-	/* each name once, the first of it */
+	/* each name once, the first of it (a function that is a keyword too, once) */
 	int n = COUNT(Name, names), m = 0;
 	Name *v = (Name *)(void *)names.s;
 	if (n) qsort(v, (size_t)n, sizeof *v, by_name);
-	for (int i = 0; i < n; i++) if (!m || strcasecmp(nn.s + v[m - 1].w, nn.s + v[i].w) || strcmp(v[m - 1].kind, v[i].kind)) v[m++] = v[i];
+	for (int i = 0; i < n; i++) if (!m || strcasecmp(nn.s + v[m - 1].w, nn.s + v[i].w) || (strcmp(v[m - 1].kind, v[i].kind) && !(!strcmp(v[m - 1].kind, "Function") && *v[i].kind == 'K'))) v[m++] = v[i];
 	if (m) qsort(v, (size_t)m, sizeof *v, by_i);
 	for (int i = 0; i < m; i++) fn(ctx, nn.s + v[i].w, v[i].kind, v[i].menu == NONE ? NULL : nn.s + v[i].menu, v[i].pri);
 	return r | (wait ? SCOPE_WAIT : 0);
