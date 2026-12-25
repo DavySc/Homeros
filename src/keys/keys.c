@@ -108,6 +108,27 @@ static int next(int *k)
 }
 
 static void cmdline_key(int k);
+static void key(int k, int pending);
+
+/* k, then the keys it stuffed; around each key, typed or stuffed (a
+   repeat, a macro): Lean's abbreviations (snip.h), which may change the
+   text between keys */
+static void run(int k, int pending)
+{
+	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);
+	while (next(&k));
+}
+
+/* a cascade's replay (mc.c), as feedkeys(…, "x") runs keys: stuffed (a
+   beep drops the rest), or typed, each on its own (a beep drops only what
+   a register stuffed); then Esc while Insert or Visual mode or a command
+   is left open */
+void keys_run(const int *k, long n, int typed)
+{
+	if (typed) for (long i = 0; i < n; i++) run(k[i], 0);
+	else if (n) stuff(k + 1, n - 1), run(*k, 0);
+	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);
+}
 
 static void key(int k, int pending)
 {
@@ -157,12 +178,14 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ "-", "Open parent directory (oil)" },
 	/* lean.nvim's <LocalLeader> maps (\), buffer-local to .lean */
 	{ "\\\\", "Show abbreviations for symbol under cursor" }, { "\\i", "Toggle the infoview" },
-	{ "\\r", "Restart Lean in this file" },
+	{ "\\r", "Restart Lean in this file" }, { "\\x", "Place an infoview pin" }, { "\\c", "Clear all current infoview pins" },
+	{ "\\p", "Pause the current infoview" },
 	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
 	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gra", "vim.lsp.buf.code_action()" }, { "gri", "vim.lsp.buf.implementation()" },
 	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
 	{ "grn", "vim.lsp.buf.rename()" }, { "grr", "vim.lsp.buf.references()" }, { "grt", "vim.lsp.buf.type_definition()" },
 	{ "cit", "org next todo state" }, { "ciT", "org prev todo state" },  /* nvim-orgmode's, buffer-local to .org */
+	{ "\x0e", "Multicursor: add at word, go to next match" },   /* my-nvim multicursor.lua's <C-n> */
 };
 enum { NMAPS = sizeof maps / sizeof *maps };
 static int lead[3], nlead;   /* the keys typed of a map not yet complete */
@@ -610,10 +633,12 @@ static int map(Editor *e, int k)
 		if (*m == '\\') {
 			if (m[1] == 'i') lsp_goals_toggle(e);
 			else if (m[1] == 'r') lsp_restart(e->buf->lsp);
+			else if (m[1] != '\\') lsp_pin(e, m[1]);
 			else snip_lookup(e);
 			return 1;
 		}
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
+		if (*m == 14) { if (mc_next()) keys_feed(e, 'n', 0); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || !strcmp(m, " ma")) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
@@ -763,12 +788,12 @@ void keys_feed(Editor *e, int k, int pending)
 	/* :s with the c flag is one undo step, however many keys answer it */
 	if (!sub_asking && ((E->mode != MODE_INSERT && E->mode != MODE_CMDLINE) || arrow_used)) undo_close(B->undo);
 	if (reg_recording) record_key(k);
+	mc_typed(k, E->mode == MODE_NORMAL && !E->ks.pending && !VIsual_active && !sub_asking);
 	key_stuffed = 0, key_typed = 1;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
-	/* around each key, typed or stuffed (a repeat, a macro): Lean's
-	   abbreviations (snip.h), which may change the text between keys */
-	do snip_before(e, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(e);
-	while (next(&k));
+	run(k, pending);
+	/* the command again at every cursor, once it is over (mc.c) */
+	mc_clock_edge();
 	if (B == op_buf) opmarks(0);   /* not into a buffer the key went to */
 	visual_sync();
 	E->ks.pending = E->mode == MODE_CMDLINE || sub_asking || (E->mode != MODE_INSERT && normal_pending());

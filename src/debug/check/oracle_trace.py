@@ -8,7 +8,8 @@ Visual Studio is followed (knowledge base 03, "A second reference"): each of its
 (<traces dir>-vs, steps into and over, by address) must be ours to the end of the shorter, or part from it at the
 step the list names.
 """
-import re, subprocess, sys
+import os, re, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))   # -I leaves it out
 import compare_cdb
@@ -22,13 +23,22 @@ for l in (Path(__file__).parent / 'trace_known.txt').read_text().splitlines():
     if l.strip() and l.split()[1] == 'vs': known['vs ' + l.split()[0]] = int(l.split()[2])
 steps = bad = 0
 files = [t for t in sorted(traces.glob('*.txt')) if not t.name.endswith('.eval.txt')]   # those are RAD's values, not steps (check/zoo_check.c)
-for t in files:
+def replay(t):
     name, script = t.name.split('.')[:2]
+    with tempfile.TemporaryFile('w+') as out:   # no pipe: the first Wine programs start its services, which keep one open while other traces run
+        try: subprocess.run(wine + [driver, name + '.exe', script, '600'], cwd=programs, stdout=out, stderr=subprocess.DEVNULL, timeout=120)
+        except subprocess.TimeoutExpired: return None
+        out.seek(0)
+        return out.read()
+pool = ThreadPoolExecutor(os.cpu_count() if wine else 1)   # Windows' runner is not known to step alike with its processors busy
+for t, text in zip(files, pool.map(replay, files)):
+    if bad: break   # a trace that differs settles it
+    if text is None: bad += 1; print(f'{t.name}: no end in 120 s'); continue
+    script = t.name.split('.')[1]
     want = [kind(l) for l in t.read_text().splitlines()]
     # RAD stops on the "never step into" rows of MSVC's "just my code" and goes into their call; cdb and we do neither
     # (knowledge base 03, "A second reference"). Where every step is of one kind, the trace less those stops is ours.
     if script in ('into', 'over'): want = [l for l in want if ':15732480 ' not in l and '__CheckForDebuggerJustMyCode' not in l]
-    text = subprocess.run(wine + [driver, name + '.exe', script, '600'], cwd=programs, capture_output=True, text=True, timeout=120).stdout
     got = text.splitlines()
     other = traces.parent / (traces.name + '-vs') / t.name
     if other.exists():
@@ -44,5 +54,6 @@ for t in files:
     if differ:
         i = differ[0]; bad += 1
         print(f'{t.name}: {len(differ)} of {len(want)} lines differ, first at line {i + 1}:\n  RAD:  {want[i] if i < len(want) else "(no line)"}\n  ours: {got[i] if i < len(got) else "(no line)"}')
+pool.shutdown(cancel_futures=True)
 print(f'traces: {steps} steps in {len(files)} traces, {bad} traces differ')
 sys.exit(1 if bad or not steps else 0)
