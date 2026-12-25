@@ -46,3 +46,6 @@ wl: Ctrl+F10 sends F10~test TESTS=wl~~src/wl/wl.c~return !held(XKB_MOD_NAME_CTRL
 wl: Ctrl+= bigger text but no resize, so the grid keeps its old size~test TESTS=wl~~src/wl/wl.c~w->px = font_px(w->scale); resize(w);~w->px = font_px(w->scale);
 wl: Ctrl+0 leaves the text at its zoomed size~test TESTS=wl~~src/wl/wl.c~int z = d ? zoom + d : 0;~int z = d ? zoom + d : zoom;
 wl: F8 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F8: return KEY_F8;¶~
+wl: Ctrl+Shift+F9 sends F9~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9 : KEY_F9~0 ? KEY_CS_F9 : KEY_F9
+wl: F9 with Control or Shift deletes all (PR 307's review R9)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_CTRL) || held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9
+wl: F9 with Shift alone deletes all (PR 307's review R10)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9

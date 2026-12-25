@@ -315,15 +315,21 @@ int main(void)
 	feed(&e, "u0v ");                          /* Visual: SPC i s only */
 	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	feed(&e, "\033\033");
-	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig */
-	char *p0 = e.buf->path, cpp[] = "w.cpp", zig[] = "w.zig";
-	for (int z = 0; z < 2; z++) {
-		e.buf->path = z ? zig : cpp;
+	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig, .NET's
+	   in a .cs; SPC m d is C++'s only */
+	char *p0 = e.buf->path, *files[] = { "w.cpp", "w.zig", "w.cs" }, *heads[] = { "+C/C++ ", "+Zig ", "+.NET " }, *rows[] = { "C++: ", "Zig: ", ".NET: " };
+	for (int z = 0; z < 3; z++) {
+		char head[32];
+		e.buf->path = files[z];
+		snprintf(head, sizeof head, " SPC \xc2\xbb %s", heads[z]);
 		feed(&e, " m");
-		CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, z ? " SPC \xc2\xbb +Zig " : " SPC \xc2\xbb +C/C++ "));
-		int zs = 0, cs = 0;
-		for (int r = 0; r < 22; r++) zs += row_has(&g, r, "Zig: "), cs += row_has(&g, r, "C++: ");
-		CHECK(z ? zs && !cs : cs && !zs);
+		CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head));
+		int n[3] = { 0 }, d = 0;
+		for (int r = 0; r < 22; r++) {
+			for (int l = 0; l < 3; l++) n[l] += row_has(&g, r, rows[l]);
+			d += row_has(&g, r, "d \xe2\x9e\x9c");
+		}
+		CHECK(n[z] && n[0] + n[1] + n[2] == n[z] && !d == (z > 0));
 		feed(&e, "\033");
 	}
 	e.buf->path = p0;
