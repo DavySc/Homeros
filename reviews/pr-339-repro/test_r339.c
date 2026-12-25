@@ -54,6 +54,8 @@ static const struct { const char *text, *before, *keys; } T[] = {
 	{ "aa b\n", "", "Vrx" }, { "aa b\n", "", "VGrx" }, { "aa b\n", "", "\x16jlrx" }, { "aa b\n", "", "vr\r" },
 	{ "aa b\n", "qa~0qu", "5@a" }, { "aa b\n", "qaylpq", "50@a" }, { "aa b\n", "qaylPjq", "50@a" }, { "aa b\n", "qaJq", "50@a" }, { "aa b\n", "qa>>jq", "50@a" },
 	{ "aa b\n", "qagUlq", "50@a" }, { "aa b\n", "qayyp3Jq", "50@a" }, { "aa b\n", "qagqqjq", "50@a" }, { "aa b\n", "qavrxjq", "50@a" },
+	{ "aa b\n", "", "l" }, { "aa b\n", "", "5l" }, { "aa b\n", "", "dl" }, { "aa b\n", "", "\x16" "9lx" }, { "aa b\n", "", "1\x16x" }, { "aa b\n", "", "v3 d" },
+	{ "aa b\n", "\x16jy", "3p" }, { "aa b\n", "\x16jy", "50P" }, { "aa b\n", "qa\x16jyPq", "20@a" }, { "aa b\n", "", "3rx" }, { "aa b\n", "qa5lq", "50@a" },
 	{ "aa b\n", "ix\x1bu", "50." }, { "aa b\n", "", "50ix\x1b" }, { "aa b\n", "", "50ox\x1b" }, { "aa b\n", "", "\x16jI50\x1b" },
 };
 
@@ -61,6 +63,7 @@ static int one(size_t i, int j)
 {
 	Editor e;
 	int fd[2], bad = 0;
+	if (getenv("R339_V")) fprintf(stderr, "case %zu j=%d\n", i, j);
 	text(path, T[i].text, 400, "end\n");
 	CHECK(!core_open(&e, path) && !pipe(fd));
 	feed(&e, T[i].before);
@@ -118,7 +121,8 @@ int main(void)
 	int bad = 0;
 	if (!getenv("R339")) {
 		for (size_t i = 0; i < sizeof T / sizeof *T; i++)
-			for (int j = 0; j <= 32; j++) bad += one(i, j);
+			for (int j = 0; j <= 32; j++)
+				if (getenv("R339_FROM") ? (size_t)atoi(getenv("R339_FROM")) <= i && i <= (size_t)atoi(getenv("R339_TO")) : !getenv("R339_CASE") || ((size_t)atoi(getenv("R339_CASE")) == i && atoi(getenv("R339_J")) == j)) bad += one(i, j);
 		printf("test_r339: %zu commands, Ctrl-C at 33 points each: %d bad\n", sizeof T / sizeof *T, bad);
 		unlink(path);
 		return bad != 0;
