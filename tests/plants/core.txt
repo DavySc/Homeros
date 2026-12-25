@@ -418,3 +418,5 @@ core: :wa formats a hidden file with another file's cursor~test TESTS=keys_gq~~s
 core: :wa formats a file apart from the window that shows it, whose cursor slips~test TESTS=keys_gq~~src/core/core.c~*bw = e->wins;~*bw = NULL;
 core: :wa does not tell where another program's version is kept~test TESTS=keys_gq~~src/core/core.c~	return r == SAVE_KEPT;~	return 0;
 core: :wa leaves an unlisted buffer unsaved~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;
+core: :q! in a split deletes a buffer without changes too (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force || !core_modified(b)) return 0;~	if (!force) return 0;
+core: :wa does not write the file manager's buffer (test_tools_oilbuf)~test TESTS=tools_oilbuf~~src/core/core.c~	if (oil) core_write(e, oil, force);¶~	if (0 && oil) core_write(e, oil, force);¶
