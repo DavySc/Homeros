@@ -1,0 +1,3 @@
+caught  flows: a build window that is not current does not scroll to its new output (test_flows, flow_cs) :: tests/flow_cs.txt:15: FAIL see Compilation exited abnormally with code 1
+caught  flows: C#'s SPC m r does not run the program :: tests/flow_cs.txt:23: FAIL see sum 3
+DONE
