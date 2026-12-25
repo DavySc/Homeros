@@ -105,7 +105,7 @@ static int next(int *k)
 {
 	/* emsg() or got_int, as vgetorpeek() looks for: the rest of a macro is
 	   not run; a Ctrl-C itself comes as the next typed key */
-	if (core_error || ((tb.n || !stuff_empty()) && loop_breakcheck())) flush();
+	if (core_error || loop_breakcheck()) flush();
 	/* check_end_reg_executing(): a read with none of the register's keys
 	   left in the typeahead ends its execution */
 	if (!tb.n) E->ks.executing = 0;

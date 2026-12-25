@@ -1287,7 +1287,7 @@ void do_put(int regname, int dir, long count, int flags)
 			if (spaces < 0) spaces = 0;
 			Sbuf b = { 0 };
 			bspaces(&b, startspaces);
-			for (long r = 0; r < count; r++) {
+			for (long r = 0; r < count && !loop_breakcheck(); r++) {
 				bput(&b, ys, yl);
 				if ((r < count - 1 || !shortline) && spaces > 0) bspaces(&b, spaces);
 			}

@@ -355,15 +355,15 @@ static void text(const char *path, const char *s, size_t n, const char *t)
 static void ctrl_c(void *ctx, int fd) { (void)ctx, (void)fd; loop_int = 1; }
 
 /* Ctrl-C arrives while each long command runs (Break.tla): it stops, what
-   it did stays (the first two only copied keys by then), and one u takes
-   that back */
-static void breaks(void)
+   it did stays (the first three change no text), and one u takes
+   that back.  early: Ctrl-C was seen just before the command */
+static void breaks(int early)
 {
 	static const char path[] = "/tmp/test_keys_ex.rkt";   /* = is Racket's */
 	static const struct { const char *text, *before, *keys; } T[] = {
-		{ "aa b\n", "qa~0qu", "2000000000@a" }, { "aa b\n", "qa~0qu", "2000000000Q" },
-		{ "aa b\n", "qq~0@qqu", "@q" }, { "aa b\n", "", "2000000000ix\x1b" }, { "aa b\n", "ix\x1bu", "2000000000." }, { "aa b\n", "yy", "2000000000p" },
-		{ "aa b\n", "yl", "2000000000p" }, { "aa b\n", "", ">G" }, { "aa b\n", "", "gUG" }, { "aa b\n", "", "\x16GlgU" },
+		{ "aa b\n", "qa~0qu", "2000000000@a" }, { "aa b\n", "qa~0qu", "2000000000Q" }, { "aa b\n", "", "2000000000\x16" },
+		{ "aa b\n", "qqqqq~0@qqu", "@q" }, { "aa b\n", "", "2000000000ix\x1b" }, { "aa b\n", "ix\x1bu", "2000000000." }, { "aa b\n", "yy", "2000000000p" },
+		{ "aa b\n", "yl", "2000000000p" }, { "aa b\n", "\x16jy", "2000000000p" }, { "aa b\n", "", ">G" }, { "aa b\n", "", "gUG" }, { "aa b\n", "", "\x16GlgU" },
 		{ "aa b\n", "", "gqG" }, { "aa b\n", "", "VGJ" }, { "aa b\n", "", "VGrx" }, { "(a\n", "", "=G" },
 	};
 	int fd[2];
@@ -376,12 +376,16 @@ static void breaks(void)
 		feed(&e, T[i].before);
 		size_t len = text_len(e.buf->text);
 		CHECK(!loop_watch(fd[0], ctrl_c, NULL));
-		feed(&e, T[i].keys);
+		for (const char *k = T[i].keys; *k; k++) {
+			if (early && !k[1]) loop_int = 1;
+			keys_feed(&e, *k, k[1] != 0);
+		}
 		loop_unwatch(fd[0]);
 		loop_int = 0;
 		keys_feed(&e, KEY_CTRL_C, 0);   /* main.c's: the key itself is next */
+		if (i == 7 && !early) CHECK(e.win->col && e.win->col == core_line_start(&e, 1) - 5);   /* on the last one put, before "a b\n" */
 		size_t end = core_line_start(&e, core_lines(&e) - 2);
-		if ((i > 1 && !core_modified(e.buf)) || text_len(e.buf->text) > 10000 || !text_has(e.buf->text, end, T[i].text, strlen(T[i].text)) || e.mode != MODE_NORMAL)
+		if ((i > 2 && !early && !core_modified(e.buf)) || text_len(e.buf->text) > 10000 || !text_has(e.buf->text, end, T[i].text, strlen(T[i].text)) || e.mode != MODE_NORMAL)
 			CHECK(!fprintf(stderr, "%s not stopped, or nothing done\n", T[i].keys));
 		feed(&e, "u");
 		CHECK(text_len(e.buf->text) == len && text_has(e.buf->text, 0, T[i].text, strlen(T[i].text)) && !core_modified(e.buf));
@@ -392,7 +396,7 @@ static void breaks(void)
 	   run once each); from a macro it is a plain Esc */
 	static const char *const I[][2] = {
 		{ "3ix\x03", "xaa b\naa b\n" }, { "3Rx\x03", "xa b\naa b\n" }, { "\x16jIx\x03", "xaa b\naa b\n" }, { "\x16" "jcx\x03", "xa b\na b\n" },
-		{ "qa3ix\x03qu@a", "xxxaa b\naa b\n" },
+		{ "qa3ix\x03qu@a", "xxxaa b\naa b\n" }, { "3r\x03", "aa b\naa b\n" },
 	};
 	for (size_t i = 0; i < sizeof I / sizeof *I; i++) {
 		Editor e;
@@ -410,7 +414,7 @@ int main(void)
 {
 	if (getenv("SEED")) rng += strtoull(getenv("SEED"), NULL, 10);
 	CHECK(__sanitizer_install_malloc_and_free_hooks(on_malloc, on_free));
-	breaks();
+	breaks(0), breaks(1);
 	static const char TEXT[] = "abcdef\n  xy\nhello world\n\tq\nlast line\nz\n";
 	CHECK(!check(TEXT, range));   /* each phase stops the test, so a caught plant does not run the rest */
 	CHECK(!check("abc. def foo\n  xy (o)\n\nhello world. Two\n\tq a\nlast line\n\n  z o\n", marks));
