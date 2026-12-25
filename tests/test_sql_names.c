@@ -72,7 +72,8 @@ static int offers(const char *q, const char *want)
 
 int main(int argc, char **argv)
 {
-	if (argc == 4) return sql_host(argv[2], argv[3]);   /* the names' child is this program */
+	int host = sql_host(argc, argv);   /* the names' child is this program */
+	if (host >= 0) return host;
 	const char *pw[] = { getenv("SQL_SA_PASSWORD"), getenv("SQL_PG_PASSWORD"), getenv("SQL_ORA_PASSWORD") };
 	if (!pw[0] || !pw[1] || !pw[2]) { fprintf(stderr, "test_sql_names: SQL_SA_PASSWORD, SQL_PG_PASSWORD, SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[] = "/tmp/sql_namesXXXXXX", f[2048];

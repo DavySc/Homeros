@@ -980,8 +980,11 @@ static void reread(const char *name)
    the same questions take no time (hypothesis: the system keeps the
    answer).  l is c's, unless c was let go meanwhile (uncat). */
 struct Look { Cat *c; Spec p; };
-int sql_host(const char *host, const char *inst)
+static int childs;   /* sql_host answers for this program's child */
+int sql_host(int argc, char **argv)
 {
+	if (argc != 4 || strcmp(argv[1], "--sql-host")) return childs = 1, -1;
+	const char *host = argv[2], *inst = argv[3];
 	char err[300];
 	return *inst ? net_browse(host, 1434, inst, err, sizeof err) < 0 : net_known(host, err, sizeof err) != 0;
 }
@@ -999,7 +1002,7 @@ static void looked(void *ctx, int stream, const char *b, size_t n)
 static void look(const Spec *p)   /* a buffer on p is shown: its names read, once */
 {
 	Cat *c = cat(p->name, 1);
-	struct Look *l = c && !c->st ? malloc(sizeof *l) : NULL;
+	struct Look *l = childs && c && !c->st ? malloc(sizeof *l) : NULL;
 	if (!l) return;
 	*l = (struct Look){ c, *p }, c->look = l, c->st = 4;
 	if (proc_spawn((char *[]){ (char *)proc_self(), "--sql-host", l->p.host, l->p.inst, NULL }, NULL, looked, l) < 0) c->st = -1, free(l);

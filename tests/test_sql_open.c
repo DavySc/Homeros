@@ -41,17 +41,18 @@ static void show(const char *path)
 }
 
 /* the child: "slow" is not found after 0.5 s, 127.0.0.2 at once, "localhost" is after 1.5 s */
-static int child(const char *host, const char *inst)
+static int child(int argc, char **argv)
 {
+	const char *host = argv[2];
 	int slow = !strcmp(host, "slow"), late = !strcmp(host, "localhost");
 	if (slow) put("asked", "");
 	usleep(slow ? 500000 : late ? 1500000 : 0);
-	return slow || !strcmp(host, "127.0.0.2") || sql_host(host, inst);
+	return slow || !strcmp(host, "127.0.0.2") || sql_host(argc, argv);
 }
 
 int main(int argc, char **argv)
 {
-	if (argc == 4 && !strcmp(argv[1], "--sql-host")) return child(argv[2], argv[3]);
+	if (argc == 4 && !strcmp(argv[1], "--sql-host")) return child(argc, argv);
 	const char *sa = getenv("SQL_SA_PASSWORD");
 	if (!sa) { fprintf(stderr, "test_sql_open: SQL_SA_PASSWORD: start the test server as src/sql/README.md says\n"); return 1; }
 	char dir[] = "/tmp/sql_openXXXXXX", f[1024];
@@ -64,10 +65,16 @@ int main(int argc, char **argv)
 		"dir %s/ms ms\ndir %s/dead dead\ndir %s/sl sl\ndir %s/no no\n";
 	snprintf(f, sizeof f, conf, sa, ntohs(a.sin_port), "slow", sa, ntohs(a.sin_port), dir, dir, dir, dir);
 	put("homeros/sql", f), put("ms/a.sql", "select 1\n");
-	CHECK(!core_open(&e, "ms/a.sql") && tables() < 0);
+	CHECK(!core_open(&e, "ms/a.sql") && !tables());
+
+	/* a program whose main never asked sql_host starts no child, which
+	   would be that program again */
+	show("sl/z.sql"), turns(500);
+	CHECK(access("asked", F_OK) && sql_host(argc, argv) == -1);
 
 	/* no F5: the tables come, with no message, the buffer not logged in */
 	show("ms/a.sql");
+	CHECK(tables() < 0);   /* on their way */
 	for (int i = 0; i < 1000 && tables() < 1; i++) loop_once(10);
 	CHECK(tables() > 0 && !strcmp(sql_status(&e, e.buf), "ms") && !*e.msg);
 
