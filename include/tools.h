@@ -28,6 +28,8 @@ int  tools_key(struct Editor *e, int key);
 /* 1 while the terminal (Ctrl+.) is open: it takes every key, Ctrl+Z too,
    so main.c does not suspend the editor (Neovim's :terminal, Ghostty). */
 int  tools_term(void);
+/* 1 while a picker or the terminal is open: tools_key takes every key. */
+int  tools_open(void);
 /* The open picker over the windows, right after core_draw.  No allocation. */
 void tools_draw(struct Editor *e, Grid *g);
 /* Opens buffer "oil:///abs/dir/" (oil's name); dir NULL is the current

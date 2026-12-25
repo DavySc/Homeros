@@ -16,7 +16,7 @@ file: read-only directory refused~test TESTS=file_save~~src/file/file.c~(errno =
 file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~? dir : dirname(dir),~? dir : real,
 file: watch never reports~test TESTS=file_save~~src/file/file.c~	return file_id(path, &now) ? -1 : !file_same(id, &now);~	return file_id(path, &now) ? -1 : 0 && !file_same(id, &now);
 journal: record sum not checked~test TESTS=file_journal~~src/file/journal.c~		if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;~		if (!r.ok || (s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at)) && 0)) return 0;
-journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)j->len)) {}   /* drop~	/* drop
+journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~!ftruncate(j->fd, (off_t)j->len) && *t;~*t != NULL;
 journal: no lock~test TESTS=file_journal~~src/file/state.c~	if (flock(fd, LOCK_EX | LOCK_NB)) return -1;~
 journal: no new base after a save~test TESTS=file_journal~~src/file/journal.c~	j->len = j->durable = 0;¶	j->based = 0;¶}~	j->len = 0;¶}
 journal: due counted from the last record~test TESTS=file_journal~~src/file/journal.c~	if (!j->dirty) { j->dirty = 1; j->first_ms = loop_now() / 1000000; }~	j->dirty = 1; j->first_ms = loop_now() / 1000000;
@@ -146,3 +146,6 @@ load: the second read of a mixed file starts at its end~test TESTS=file_eol~~src
 load: a read cut short by a signal fails the load~test TESTS=file_save~~src/file/load.c~while (r < 0 && errno == EINTR);~while (0);
 load: a failed read taken as a text's end~test TESTS=file_save~~src/file/load.c~== (size_t)-1) return -1;~== (size_t)-1) return 0;
 load: a failed read taken as the file's end~test TESTS=file_save~~src/file/load.c~	if (b && k) { free(b); b = NULL; }~
+journal: a torn second base takes the text before it along~test TESTS=file_journal~~src/file/journal.c~			if (k <= 0) return k;~			if (!k) text_free(*t), *t = NULL;¶			if (k <= 0) return k;
+journal: a refused sync cuts off what a crash left~test TESTS=file_journal~~src/file/journal.c~	if (*t && !fdatasync(j->fd)) j->durable = j->len;¶~
+journal: records go behind a torn tail that could not be cut off~test TESTS=file_journal~~src/file/journal.c~j->based = !ftruncate(j->fd, (off_t)j->len) && *t;~j->based = *t != NULL;¶	if (ftruncate(j->fd, (off_t)j->len)) {}

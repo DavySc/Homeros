@@ -1,0 +1,23 @@
+R1 :q! with the current buffer counted among the others~test TESTS=core_contract~~src/core/win.c~			if (core_modified(b) && b != was) {~			if (core_modified(b)) {
+R2 :wa leaves out unlisted buffers~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;
+R3 :wa does not write the file manager's buffer~test TESTS="keys_gq tools_oilbuf tools_oil"~~src/core/core.c~	if (oil) core_write(e, oil, force);¶~
+R4 a write repeats an older message as the formatter's~test TESTS=keys_gq~~src/core/core.c~	*e->msg = 0;¶	keys_write_pre(e);~	keys_write_pre(e);
+R5 :wa formats a hidden buffer at the current window's cursor~test TESTS=keys_gq~~src/core/core.c~		w.buf = b, w.line = w.col = 0;~		w.buf = b;
+R6 :wa formats a buffer shown in another window through a window of its own~test TESTS=keys_gq~~src/core/core.c~		while (bw && bw->buf != b) bw = bw->next;~		bw = NULL;
+R7 :wa does not tell of another program's version kept~test TESTS=keys_gq~~src/core/core.c~	return r == SAVE_KEPT;~	return 0;
+R8 an undo writes no journal base first~test TESTS="file_core core_nomem file_journal core_rename"~~src/core/core.c~	based(b);¶	int r = (redo > 1~	int r = (redo > 1
+R9 a failed undo takes back the wrong edits~test TESTS=core_nomem~~src/undo/undo.c~			while (k--) step(u, t, &h->e[undo ? h->n - 1 - k : k], !undo);~			while (k--) step(u, t, &h->e[undo ? k : h->n - 1 - k], !undo);
+R10 an edit without memory for its undo record takes out the wrong bytes~test TESTS=core_nomem~~src/core/core.c~c, after)) text_delete(b->text, pos + ndel, nins);~c, after)) text_delete(b->text, pos, nins);
+R11 a file manager buffer whose edits u took back is read as a file~test TESTS=tools_oilbuf~~src/core/core.c~			if (!strncmp(b->path, "oil://", 6)) { tools_watch(e, b->watch); continue; }¶~
+R12 an edit's journal base is not written~test TESTS="file_core core_nomem file_journal"~~src/core/core.c~	based(b);¶	/* all that needs memory~	/* all that needs memory
+R13 the loop spins while the Git window holds a key~flows FLOWS=tests/flow_git.txt~~src/main.c~if (loop_once(ready() || syn || draw ? 0 : due))~if (loop_once(qn || syn || draw ? 0 : due))
+R14 a reopened file does not count as changed for a rename~test TESTS="lsp lsp_locs"~~src/lsp/lsp.c~	d->ver++, d->at = ++tick;¶	d->floor~	d->ver++;¶	d->floor
+R15 a rename edits its first files before it opens the last~test TESTS=lsp_locs~~src/keys/keys.c~			r = core_buf_path(E, v[i].path) != B && (away = 1, core_edit_file(E, v[i].path, 0));¶~
+R16 keys wait for a refresh that is not our command's~test TESTS=git~~src/git/git.c~	r->own = r->qn > 0;¶~
+R17 keys do not wait while a diff buffer's own command runs~test TESTS=git~~src/git/keys.c~	if (f.a && f.a->busy) return 1;¶~
+R18 keys do not wait for the refresh after our command~test TESTS=git~~src/git/keys.c~!(r->busy || r->dirty || r->qn)) return 0;~!(r->busy || r->qn)) return 0;
+R19 Ctrl-C does not stop a diff buffer's hanging git~test TESTS=git~~src/git/keys.c~		if (f.a && f.a->busy) proc_kill(f.a->pid);¶~
+R3b :wa does not write the file manager's buffer~test TESTS="keys_gq tools_oilbuf tools_oil"~~src/core/core.c~	if (oil) core_write(e, oil, force);¶~	if (0 && oil) core_write(e, oil, force);¶
+R20 no key waits for git unless Normal mode~test TESTS=git~~src/git/keys.c~	if (P.kind || k == KEY_CTRL_C || !focus(e, &f)) return 0;~	if (P.kind || k == KEY_CTRL_C || !focus(e, &f) || e->mode != MODE_NORMAL) return 0;
+R21 control: with the old :q! the Lean flow passes~flows FLOWS=tests/flow_lean.txt~~src/core/win.c~	if (!force && core_modified(was)) {~	if (force) return 0;¶	if (core_modified(was)) {
+R22 control: with the 0 ms wait of 1de84a6e the file manager test passes~test TESTS=tools_oilbuf~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);

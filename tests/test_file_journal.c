@@ -4,8 +4,9 @@
       back exactly the text, flags and file identity of the last edit that
       returned, or of the one being written; nothing after a save but no
       edit.
-   2. Cut at every byte of its tail: the whole records come back, the torn
-      one is dropped, and an edit appended after it is found again.
+   2. Cut at every byte of its tail, a second base in it: the whole records
+      come back, the torn one is dropped, and an edit appended after it is
+      found again.
    3. A changed byte in any record, or garbage after the end: that record and
       everything after it are dropped, nothing before.
    4. A second editor on the same file (also by a symlink) is kept out while
@@ -157,8 +158,9 @@ static void killed(void)
 	printf("  killed 300 times: each recovered the last edit that returned (%d the one being written, %d had nothing left after a save)\n", mid, nothing);
 }
 
-/* a session in a child that then dies: base, then n records; snap[i] is
-   the model after i records and end[i] the journal's size then */
+/* a session in a child that then dies: base, then n records, a new base
+   behind the first half (after a refused sync); snap[i] is the model after
+   i records and end[i] the journal's size then */
 enum { NREC = 12 };
 static Model snap[NREC + 1];
 static off_t end[NREC + 1];
@@ -178,6 +180,12 @@ static void session(void)
 		end[0] = sb.st_size;
 		for (int i = 1; i <= NREC; i++) {
 			snap[i] = snap[i - 1];
+			if (i == NREC / 2) {
+				CHECK(!journal_sync(j) && !journal_edit(j, 0, 0, "x", 1, 0));
+				nosync = 1;
+				CHECK(journal_sync(j) == -1);
+				nosync = 0;
+			}
 			step(j, &t, &snap[i], 0);
 			CHECK(!stat(jname, &sb));
 			end[i] = sb.st_size;
@@ -535,6 +543,22 @@ static void durable(void)
 	CHECK(n > 0 && write(fd, copy, (size_t)n) == n);
 	close(fd);
 	CHECK(journal_open(path, &j, &x, &st, &id) == 1 && st == 7 && text_len(x) == text_len(t));
+	/* a refused sync keeps what was recovered */
+	CHECK(!stat(jname, &sb) && !journal_edit(j, 0, 0, "x", 1, 3));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1);
+	nosync = 0;
+	jf = open(jname, O_RDONLY);
+	CHECK(!journal_base(j, x, 0, &id) && pread(jf, m, 7, sb.st_size) == 7 && !strcmp(m, "homeros") && !close(jf));
+	text_free(x);
+	journal_close(j);
+	/* a torn tail that cannot be cut off when recovered: the next change
+	   needs a base, not a record behind it that no replay reaches */
+	put(copy, (size_t)n);
+	nocut = 1;
+	CHECK(journal_open(path, &j, &x, &st, &id) == 1 && journal_edit(j, 0, 0, "x", 1, 3) == -1);
+	nocut = 0;
+	CHECK(!journal_base(j, x, 0, &id) && !journal_edit(j, 0, 0, "x", 1, 3));
 	text_free(x);
 	journal_close(j);
 	text_free(t);

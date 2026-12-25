@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include "check.h"
@@ -34,6 +35,18 @@
 
 static const char SRC[] = "select a,b from t where x=1\nSELECT  c   from u\nselect d from v\n";
 static char dir[] = "/tmp/keys_gqXXXXXX", sub[128], file[160];
+
+/* another program's version comes to the path just before our rename */
+static const char *race;
+int renameat2(int a, const char *p, int b, const char *q, unsigned fl)
+{
+	if (race && !strcmp(race, q)) {
+		FILE *f = fopen("other", "w");
+		CHECK(f && fputs("theirs\n", f) >= 0 && !fclose(f) && !rename("other", q));
+		race = NULL;
+	}
+	return (int)syscall(SYS_renameat2, a, p, b, q, fl);
+}
 
 static void keys(Editor *e, const char *s)
 {
@@ -462,7 +475,47 @@ int main(void)
 	CHECK(!core_edit_file(&e, txt, 1));
 	keys(&e, ":wa!\n");
 	CHECK(!strcmp(disk(old), "xold\n"));
+	/* each file's message its own, not the one before's in front */
+	keys(&e, "ix\033");
+	CHECK(!core_edit_file(&e, old, 1));
+	keys(&e, "ix\033:wa\n");
+	CHECK(strstr(e.msg, "written") && !strstr(e.msg, "; "));
+	/* another program's version is kept and told of, an unlisted buffer
+	   (:bd, then :b) saved too */
+	Buf *un = e.buf;
+	CHECK(!core_edit_file(&e, txt, 1) && !core_buf_delete(&e, un->nr, 0) && !core_buf_enter(&e, un));
+	keys(&e, "iy\033");
+	CHECK(!core_edit_file(&e, txt, 1) && core_modified(un));
+	keys(&e, "iz\033");
+	race = txt;
+	keys(&e, ":wa\n");
+	CHECK(!race && !core_modified(un) && !strcmp(disk(old), "yxxold\n") && strstr(e.msg, "another program replaced the file first"));
 	core_free(&e);
+
+	/* a .sql file formatted by :wa: as by its own :w, where a window shows
+	   it the cursor stays on its text; hidden, u puts the cursor in it */
+	for (int i = 0; i < 2; i++) {
+		size_t at[2];
+		for (int all = 0; all < 2; all++) {
+			FILE *g = fopen(file, "w");
+			CHECK(g && fputs("select 1\n\n\n\n\n\n\n\nSELECT   2,   3 FROM t\n", g) >= 0 && !fclose(g));
+			CHECK(!core_open(&e, file));
+			Buf *q = e.buf;
+			keys(&e, "ix\033u\022");
+			if (!i) keys(&e, "G$");
+			if (!i && all) CHECK(!core_split(&e, 0, 0));
+			if (all) { CHECK(!core_edit_file(&e, txt, 1)); keys(&e, "ggdG9oxxxxxxxxxx\0339G$"); }
+			keys(&e, all ? ":wa\n" : ":w\n");
+			if (all) CHECK(!core_modified(q));
+			if (!i && all) keys(&e, "\027\027");
+			else if (all) CHECK(!core_buf_enter(&e, q));
+			if (i) keys(&e, "u");
+			CHECK(e.buf == q && e.win->line < core_lines(&e));
+			at[all] = e.win->line * 1000 + e.win->col;
+			core_free(&e);
+		}
+		CHECK(at[0] == at[1]);
+	}
 
 	/* the cursor after sqlfmt's edit stays inside the buffer and on its
 	   text: below the edit it moves with it, inside it keeps its offset

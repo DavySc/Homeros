@@ -414,8 +414,9 @@ void core_tab_enter(Editor *e, Tab *t);
 int  core_win_to_tab(Editor *e, int n);
 /* :q, :close, CTRL-W c and q: close the current window.  Closing the last
    one quits (quit set), unless its buffer is modified and !force (E37), or
-   another is (E162): that one is shown, and force drops only the current
-   one's changes.  0 ok, -1 not (msg set). */
+   another is (E162): that one is shown.  force drops the changes of the
+   current buffer, unless another window shows it, and no other's.  0 ok,
+   -1 not (msg set). */
 int  core_close(Editor *e, int force);
 int  core_only(Editor *e);                    /* :only, CTRL-W o */
 /* CTRL-W h j k l (count windows away), w W (count: to window count),

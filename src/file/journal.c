@@ -187,8 +187,12 @@ int journal_open(const char *path, Journal **jp, Text **t, unsigned *state, File
 	/* two paths can share a name ('%' in a path); leave the other's alone */
 	if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
 	free(buf);
-	if (ftruncate(j->fd, (off_t)j->len)) {}   /* drop a torn tail before appending */
-	j->based = *t != NULL;
+	/* a torn tail goes before anything is appended; one that stays makes the
+	   next change write a base, which tries again */
+	j->based = !ftruncate(j->fd, (off_t)j->len) && *t;
+	/* what a crash left is all there is of it: a refused sync later must not
+	   cut it off (Journal.tla "safe") */
+	if (*t && !fdatasync(j->fd)) j->durable = j->len;
 	*jp = j;
 	return *t != NULL;
 fail_fd:

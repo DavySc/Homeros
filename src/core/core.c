@@ -1439,7 +1439,7 @@ int core_buf_delete(Editor *e, int nr, int force)
 	}
 	/* the windows on b close while they are not the last (last_window():
 	   the last of a tab page closes the tab page) */
-	while (e->win->buf == b && (e->wins->next || e->tabs->next)) core_close(e, 1);
+	while (e->win->buf == b && (e->wins->next || e->tabs->next)) core_close(e, 0);
 	if (e->win->buf != b) {
 		jump_forget(e->win, b);
 		for (Win *w = e->wins, *nx; w; w = nx) {

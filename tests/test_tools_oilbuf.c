@@ -195,7 +195,7 @@ int main(void)
 	CHECK(find("aac") < 0);
 	type("u");
 	core_changed = 0;
-	loop_once(0);
+	for (int i = 0; i < 300 && find("aac") < 0; i++) loop_once(10);   /* once the directory is quiet (settle) */
 	CHECK(find("aac") >= 0 && !core_modified(top) && core_changed && !remove("aac"));
 	core_watch(&e, top->watch);
 	CHECK(find("aac") < 0);
