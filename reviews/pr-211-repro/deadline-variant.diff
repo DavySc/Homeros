@@ -1,0 +1,25 @@
+diff --git a/tests/test_racket.c b/tests/test_racket.c
+index 85cd78db..123de67b 100644
+--- a/tests/test_racket.c
++++ b/tests/test_racket.c
+@@ -44,18 +44,13 @@ static const char *shown(void)
+    have not changed for 120 s, a racket that died or hangs. */
+ static void until(const char *s)
+ {
+-	static char last[4096];
+-	long long quiet = loop_now();
+-	for (;;) {
++	for (long long t0 = loop_now(); loop_now() - t0 < 120000000000LL; loop_once(100)) {
+ 		const char *t = shown();
+ 		size_t n = strlen(t), k = strlen(s);
+ 		if (n >= k && !strcmp(t + n - k, s)) return;
+-		if (strcmp(t, last)) strcpy(last, t), quiet = loop_now();
+-		else if (loop_now() - quiet > 120000000000LL) break;
+-		loop_once(100);
+ 	}
+ 	fprintf(stderr, "interactions: [%s], wanted the end [%s]\n", shown(), s);
+-	CHECK(!"the interactions stopped changing before they ended as expected");
++	CHECK(!"the interactions never ended as expected");
+ }
+ 
+ static void type(const char *s)

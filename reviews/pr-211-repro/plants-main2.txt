@@ -1,0 +1,18 @@
+main2 1 rc=1 1.6s | test_racket.c:108: CHECK(!racket_key(&e, KEY_CTRL_C)) failed | racket: an idle report is not heard, so Ctrl-C after a break is still 
+main2 2 rc=1 1.8s | test_racket.c:166: CHECK(e.buf == bad && e.win->line == 2 && e.win->col == 14) failed | racket: a location is filed one line high, so Enter on it does nothing
+main2 3 rc=1 0.8s | test_racket.c:93: CHECK(strstr(shown(), "\n> (define (f x)\n  (* x 3))\n> \n")) failed | racket: Enter's blank line stays above the output (test_racket)
+main2 4 rc=1 2.0s | test_racket.c:160: CHECK(fc[0] == FACE_DIAG_UNDER_ERROR && fc[6] == FACE_DIAG_UNDER_ERROR && fc[7] != FACE_DIA | racket: the error's offset counts characters, not bytes (test_racket)
+main2 5 rc=1 3.7s | test_racket.c:198: CHECK(!strstr(shown(), "late") && !strncmp(shown(), "car:", 4)) failed | racket: a new Run leaves the last program running (test_racket)
+main2 6 rc=1 31.2s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: an unfinished expression is dropped, not kept for the next Ent
+main2 7 rc=1 31.5s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: Enter while a program runs is evaluated, not the program's inp
+main2 8 rc=1 31.9s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: a string's quote is sent unescaped (test_racket)
+main2 9 rc=1 31.9s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: a NUL in the program's output starts a record (test_racket)
+main2 10 rc=1 32.0s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: input the program left unread is dropped (test_racket)
+main2 11 rc=1 2.1s | test_racket.c:184: CHECK(uf[i] != FACE_DIAG_UNDER_ERROR) failed | racket: an error in another file is drawn in the Run's file (test_rack
+main2 12 rc=1 32.0s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: the input starts after the prompt's blank, so Esc there loses 
+main2 13 rc=1 32.0s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: u past the prompt leaves the input start past the text, so Ent
+main2 14 rc=1 5.3s | test_racket.c:226: CHECK(strstr(shown(), "tick 9\n> (+ 40 2)\n") && e.win->line + 1 == core_lines(&e) && e.win | racket: output while the user types lands in the input (test_racket)
+main2 15 rc=1 5.4s | test_racket.c:226: CHECK(strstr(shown(), "tick 9\n> (+ 40 2)\n") && e.win->line + 1 == core_lines(&e) && e.win | racket: output before the input moves the cursor out of it (test_racke
+main2 16 rc=1 33.9s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: a new Run shows what the last program printed before its shutd
+main2 17 rc=1 30.5s | test_racket.c:50: CHECK(!"the interactions never ended as expected") failed | racket: a Run's start is not reported, so its output never shows (test
+main2 restored: 0 changed files

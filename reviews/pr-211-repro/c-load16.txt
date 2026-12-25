@@ -1,0 +1,10 @@
+c-load16 run 1 rc=0 11.4s 
+c-load16 run 2 rc=0 11.9s 
+c-load16 run 3 rc=0 11.6s 
+c-load16 run 4 rc=0 11.2s 
+c-load16 run 5 rc=0 11.7s 
+c-load16 run 6 rc=0 12.0s 
+c-load16 run 7 rc=0 12.4s 
+c-load16 run 8 rc=0 12.8s 
+c-load16 run 9 rc=0 12.3s 
+c-load16 run 10 rc=0 12.3s 
