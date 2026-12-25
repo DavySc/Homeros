@@ -38,6 +38,7 @@ typedef struct { char op; int fd; } Op;
 static Op logv[MAXLOG];
 static int steps, crash_at, inject_at, quiet;
 static void (*inject)(void);
+static int bad_read, bad_errno;   /* the read that fails, counted down */
 
 /* ops: w write, s fsync, f fstat, t stat, l lstat, x renameat2, r rename,
    u unlink, c ftruncate, R read */
@@ -50,7 +51,7 @@ static void hook(char op, int fd)
 	if (steps == inject_at && inject) { quiet = 1; inject(); quiet = 0; }
 }
 ssize_t write(int fd, const void *b, size_t n) { hook('w', fd); return syscall(SYS_write, fd, b, n); }
-ssize_t read(int fd, void *b, size_t n) { hook('R', fd); return syscall(SYS_read, fd, b, n); }
+ssize_t read(int fd, void *b, size_t n) { hook('R', fd); if (bad_read && !--bad_read) { errno = bad_errno; return -1; } return syscall(SYS_read, fd, b, n); }
 int fsync(int fd) { hook('s', fd); return (int)syscall(SYS_fsync, fd); }
 int fstat(int fd, struct stat *st) { hook('f', fd); return (int)syscall(SYS_newfstatat, fd, "", st, AT_EMPTY_PATH); }
 int stat(const char *restrict p, struct stat *restrict st) { hook('t', -1); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, 0); }
@@ -233,26 +234,30 @@ static int outsiders(int (*setup)(void), Text *t, void (*w)(void), int lost[])
 	return nl;
 }
 
-/* an outside writer before each step of file_load: either the buffer has
+/* an outside writer before each step of file_load and file_text: either the buffer has
    its version, or the next plain save refuses (the identity is taken before
    the first read, so a write during the read is never folded into ours) */
 static void loads(void)
 {
 	void (*writers[])(void) = { in_place, same_size };
 	int n = 0;
-	for (int i = 0; i < 2; i++)
+	for (int i = 0; i < 4; i++)
 		for (int k = 1;; k++) {
 			FileId id;
-			char *d, kept[512];
+			char *d = NULL, b[512], kept[512];
 			size_t len;
+			int dos;
+			Text *t = NULL;
 			plain();
-			steps = 0; inject_at = k; inject = writers[i]; outside[0] = 0;
-			CHECK(!file_load(path, &d, &len, &id));
+			steps = 0; inject_at = k; inject = writers[i % 2]; outside[0] = 0;
+			CHECK(i < 2 ? !file_load(path, &d, &len, &id) : (t = file_text(path, &dos, &len, &id)) != NULL);
 			inject_at = 0;
-			if (!outside[0]) { free(d); break; }   /* past the last step */
-			int has = len == strlen(outside) && !memcmp(d, outside, len);
+			if (t) CHECK(len < sizeof b && text_read(t, 0, b, len) == len);
+			int has = len == strlen(outside) && !memcmp(t ? b : d, outside, len);
 			free(d);
-			Text *t = text_new(NEW, strlen(NEW));
+			text_free(t);
+			if (!outside[0]) break;   /* past the last step */
+			t = text_new(NEW, strlen(NEW));
 			CHECK(has || save(t, &id, kept) == SAVE_CHANGED);
 			text_free(t);
 			n++;
@@ -280,6 +285,41 @@ static void deleted(void)
 	}
 	text_free(t);
 	printf("  a deleted file made again; one that appears before each of %d steps stays\n", n);
+}
+
+/* file_load, then file_text: a read cut short by a signal goes on, a failed
+   one is an error and no empty or half file, and so is what is no file */
+static void bad_loads(void)
+{
+	char *d, b[64], under[300];
+	size_t n;
+	FileId id;
+	int dos;
+	Text *t = NULL;
+	snprintf(under, sizeof under, "%s/x", path);
+	for (int i = 0; i < 2; i++) {
+		for (int k = 1; k <= 2; k++) {
+			plain();
+			bad_read = k, bad_errno = EINTR;
+			CHECK(i ? (t = file_text(path, &dos, &n, &id)) != NULL : !file_load(path, &d, &n, &id));
+			CHECK(!bad_read && n == strlen(OLD) && id.exists);
+			if (i) { CHECK(text_len(t) == n && text_read(t, 0, b, n) == n && !memcmp(b, OLD, n)); text_free(t); }
+			else { CHECK(!memcmp(d, OLD, n)); free(d); }
+			bad_read = k, bad_errno = EIO;
+			CHECK(i ? !file_text(path, &dos, &n, &id) : file_load(path, &d, &n, &id) == -1 && !d);
+			CHECK(!bad_read && !id.exists);
+		}
+		snprintf(b, sizeof b, "%s/none", dir);
+		CHECK(i ? (t = file_text(b, &dos, &n, &id)) != NULL : !file_load(b, &d, &n, &id) && !d);
+		CHECK(!n && !id.exists);
+		if (i) { CHECK(!text_len(t)); text_free(t); }
+		const char *no[] = { dir, under };   /* a directory; a name under a file: ENOTDIR */
+		for (int k = 0; k < 2; k++) {
+			CHECK(i ? !file_text(no[k], &dos, &n, &id) : file_load(no[k], &d, &n, &id) == -1 && !d);
+			CHECK(!id.exists && errno == (k ? ENOTDIR : EINVAL));
+		}
+	}
+	puts("  a load goes on after EINTR; a missing file is empty; a failed read, a directory and a name under a file are errors");
 }
 
 static void order(void)
@@ -486,6 +526,7 @@ int main(void)
 	order();
 	loads();
 	deleted();
+	bad_loads();
 	crashes(plain, t, 0);
 	crashes(linked, t, 1);
 	Text *shorter = text_new("x\n", 2);   /* torn in place: new text, then the old one's tail */

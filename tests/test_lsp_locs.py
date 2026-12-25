@@ -693,6 +693,8 @@ def serve(path, log, nvim):
         elif m.get('id') == 'apply' and 'method' not in m:   # the client's answer to applyEdit, then the command's
             with open(log, 'a') as f: f.write(json.dumps(['applyEdit answered', m.get('result')], sort_keys=True) + '\n')
             send({'jsonrpc': '2.0', 'id': run, 'result': None})
+        elif m.get('method') == '$/cancelRequest':   # what the client cancels, apart (test_lsp_locs.c's SPC s s guards; PR 222's review, M27)
+            with open(log + '.cancel', 'a') as f: f.write(json.dumps(p['id']) + '\n')
         elif m.get('method') == 'workspace/executeCommand':
             c, root = case(p['arguments'][0])
             with open(log, 'a') as f: f.write(json.dumps([m['method'], p], sort_keys=True).replace(root, 'ROOT/') + '\n')

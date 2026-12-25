@@ -112,3 +112,4 @@ git: Ctrl-C waits like any key (hold_check)~test TESTS=git~~src/git/keys.c~P.kin
 git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)~test TESTS=git~~src/git/keys.c~		f.r->own = 0;¶~
 git: a commit's end holds every key (hold_check)~test TESTS=git~~src/git/keys.c~	W.commit = editor;¶	W.slow = 1;~	W.commit = editor;
 git: a third key after an outside change waits and acts on a list not seen (hold_check)~test TESTS=git~~src/git/write.c~	if (stale(r, w)) return -1;¶~
+git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os.c~{ file_remove(info); return -1; }~{ remove(info); return -1; }

@@ -4,16 +4,8 @@ src/file/file.c copy_fd: condition 0 never true alone: if (r < 0 && errno == EIN
 src/file/file.c copy_fd: condition 1 never false alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c copy_fd: condition 1 never true alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c file_id: condition 0 never false alone: if (stat(path, &st)) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_load: condition 0 never false alone: for (ssize_t r = 1; b && r > 0;) { /* read to EOF: the size may have changed */
-src/file/file.c file_load: condition 0 never false alone: if (fd < 0) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_load: condition 0 never true alone: else if (r < 0) { free(b); b = NULL; }
-src/file/file.c file_load: condition 0 never true alone: if (!b) { memset(id, 0, sizeof *id); return -1; }
-src/file/file.c file_load: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
-src/file/file.c file_load: condition 0 never true alone: if (len == cap) { char *nb = realloc(b, cap *= 2); if (!nb) { free(b); b = NULL; break; } b = nb; }
-src/file/file.c file_load: condition 0 never true alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
-src/file/file.c file_load: condition 1 never false alone: if (r < 0 && errno == EINTR) r = 1;
-src/file/file.c file_load: condition 1 never true alone: if (r < 0 && errno == EINTR) r = 1;
+src/file/file.c file_open: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
+src/file/file.c file_open: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
 src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) ident(&st, &out);
 src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
 src/file/file.c file_save: condition 0 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
@@ -117,14 +109,17 @@ src/file/journal.c journal_open: not run: close(j->fd);
 src/file/journal.c replay: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
 src/file/journal.c replay: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
 src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
-src/file/journal.c replay: condition 1 never true alone: if (!r.ok || memcmp(m, MAGIC, 8) || pl > r.n) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;
-src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, b, (size_t)(r.p - 4 - b))) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
 src/file/journal.c replay: not run: *t = NULL;
 src/file/journal.c replay: not run: return -1;
 src/file/journal.c replay: not run: text_free(*t);
+src/file/load.c blocks: condition 0 never true alone: if (text_insert(t, text_len(t), b, k)) return -1;
+src/file/load.c file_load: condition 0 never false alone: if (b && k) { free(b); b = NULL; }
+src/file/load.c file_load: condition 0 never false alone: while (b && (k = file_read(fd, b + len, cap - len)) && k != (size_t)-1) /* to EOF: the size may have changed */
+src/file/load.c file_load: condition 0 never true alone: if ((len += k) == cap) { char *nb = realloc(b, cap *= 2); if (!nb) free(b); b = nb; }
+src/file/load.c file_text: condition 0 never false alone: r = t ? blocks(fd, t, again, dos, n) : -1;
 src/lsp/json.c hex: condition 0 never true alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
 src/lsp/json.c hex: condition 1 never false alone: static int hex(int c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
@@ -535,8 +530,6 @@ src/sql/tds.c put_char: condition 1 never false alone: if (net_esc(b, (const cha
 src/sql/tds.c put_char: condition 1 never true alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
 src/sql/tds.c put_char: not run: a = i + 1;
 src/sql/tds.c put_char: not run: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
-src/sql/tds.c put_dbl: condition 0 never false alone: for (int p = single ? 6 : 15; p <= 17; p++) {
-src/sql/tds.c put_dbl: condition 0 never false alone: if (single ? strtof(s, NULL) == (float)v : strtod(s, NULL) == v) break;
 src/sql/tds.c put_dec: condition 0 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
 src/sql/tds.c put_dec: condition 0 never true alone: if (neg && ch(b, '-')) return -1;
 src/sql/tds.c put_dec: condition 0 never true alone: while (nd <= scale) d[nd++] = '0';
@@ -549,24 +542,12 @@ src/sql/tds.c put_dec: condition 2 never true alone: if (ch(b, d[i]) || (i == sc
 src/sql/tds.c put_dec: condition 2 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
 src/sql/tds.c put_dec: condition 3 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
 src/sql/tds.c put_dec: condition 3 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
-src/sql/tds.c put_hex: condition 1 never false alone: for (size_t i = 0; i < n && !r; i += 256) {
 src/sql/tds.c put_le: condition 0 never false alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
 src/sql/tds.c put_le: condition 0 never true alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
 src/sql/tds.c put_le: not run: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
 src/sql/tds.c put_le: not run: return str_add(b, s, n);
 src/sql/tds.c put_le: not run: static int put_le(Str *b, uint64_t v, size_t n)
 src/sql/tds.c put_time: condition 0 never true alone: if (str_addf(b, "%02u:%02u:%02u", (unsigned)(s / 3600), (unsigned)(s / 60 % 60), (unsigned)(s % 60))) return -1;
-src/sql/tds.c put_u16: condition 0 never true alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
-src/sql/tds.c put_u16: condition 0 never true alone: if (net_cp(b, u, raw)) return -1;
-src/sql/tds.c put_u16: condition 0 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-src/sql/tds.c put_u16: condition 1 never false alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
-src/sql/tds.c put_u16: condition 1 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-src/sql/tds.c put_u16: condition 1 never true alone: else if (u >= 0xD800 && u < 0xE000) u = 0xFFFD;
-src/sql/tds.c put_u16: condition 1 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-src/sql/tds.c put_u16: condition 2 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-src/sql/tds.c put_u16: condition 2 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-src/sql/tds.c put_u16: condition 3 never false alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
-src/sql/tds.c put_u16: condition 3 never true alone: if (u >= 0xD800 && u < 0xDC00 && v >= 0xDC00 && v < 0xE000) u = 0x10000 + (u - 0xD800) * 1024 + (v - 0xDC00), i += 2;
 src/sql/tds.c put_utf16: condition 0 never false alone: for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
 src/sql/tds.c put_utf16: condition 0 never false alone: for (size_t i = 0; i < n; i += uni_len(s, n, i))
 src/sql/tds.c put_utf16: condition 0 never false alone: if (put_le(b, w[x], 2)) return -1;
@@ -835,7 +816,7 @@ src/sql/tds.c token: condition 1 never false alone: int r = p && (net_sspi(&t->n
 src/sql/tds.c token: condition 1 never false alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
-src/sql/tds.c token: condition 0 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: condition 0 never true alone: if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 1 never true alone: if (n && !col) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
@@ -846,7 +827,7 @@ src/sql/tds.c token: condition 1 never true alone: int r = p && (net_sspi(&t->ne
 src/sql/tds.c token: condition 1 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 2 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 2 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
-src/sql/tds.c token: condition 1 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: condition 1 never true alone: if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 2 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 2 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 2 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
@@ -855,9 +836,9 @@ src/sql/tds.c token: condition 3 never false alone: int r = p && (net_sspi(&t->n
 src/sql/tds.c token: condition 3 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 3 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 4 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
-src/sql/tds.c token: condition 3 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: condition 3 never true alone: if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 4 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
-src/sql/tds.c token: condition 4 never true alone: if (r || put_u16(&t->out, tx, tn, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
+src/sql/tds.c token: condition 4 never true alone: if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: not run: Str o = {0};
 src/sql/tds.c token: not run: case 0x79: take(c, 4); return 0; /* RETURNSTATUS */
 src/sql/tds.c token: not run: case 0xAE: /* FEATUREEXTACK */

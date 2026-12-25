@@ -18,7 +18,7 @@ enum {
 	KEY_CTRL_DOT,        /* Ctrl+.: opens and closes the terminal (tools_key) */
 	KEY_F5,              /* runs the SQL buffer or its selection (sql_key; SSMS), else the debugger's */
 	KEY_F8,              /* opens and closes the SQL object explorer (sql_key; SSMS) */
-	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10,   /* the debugger's (debug_key; Visual Studio) */
+	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9,   /* the debugger's (debug_key; Visual Studio) */
 	/* the Pause/Break key, alone or with Alt (SSMS's Alt+Break): cancels the
 	   SQL run (sql_key), as Ctrl-C does while one runs.  Ctrl+Break is
 	   Windows' Ctrl-C, and a terminal sends no key for it */
@@ -119,6 +119,12 @@ void keys_write_pre(struct Editor *e);
    line copies grow, to the longest line drawn, then stay
    (tests/test_keys_ex.c). */
 int  keys_hl(struct Editor *e, const struct Win *w, size_t line, size_t col, size_t *s, size_t *z);
+/* 1 if a keys_hl() since the last call gave up at 'redrawtime' (its
+   window's frame ran out of time, so later lines lose their matches, but
+   a short one, matched before the clock is read, keeps its own), then
+   0 until one gives up again: the line memo's check (draw.c) compares
+   no frame whose two draws ran out at different lines. */
+int  keys_hl_late(void);
 /* Visual mode set from outside keys (git's views, magit's region): mode 0
    ends it as Esc does (end_visual_mode), with no key recorded; 'v', 'V'
    or 22 keeps or starts that mode with its other end at line `line`,

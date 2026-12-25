@@ -182,13 +182,6 @@ int main(int argc, char **argv)
 	struct timespec t0;
 	timespec_get(&t0, TIME_UTC);   /* for the dashboard's "loaded in" */
 	int fds[2], tty = argc > 1 && !strcmp(argv[1], "-t");
-#if defined _WIN32
-	/* a GUI-subsystem program has no console: borrow the one it was started
-	   from, if any, so usage and error messages still reach the terminal
-	   (only a stream not already redirected: "2> file" and pipes keep theirs) */
-	int out = !GetStdHandle(STD_OUTPUT_HANDLE), err = !GetStdHandle(STD_ERROR_HANDLE);
-	if (AttachConsole(ATTACH_PARENT_PROCESS)) { if (out) freopen("CONOUT$", "w", stdout); if (err) freopen("CONOUT$", "w", stderr); }
-#endif
 	if (argc > 2 + tty) { fprintf(stderr, "usage: homeros [-t] [FILE]\n"); return 2; }
 #if defined _WIN32
 	if (!tty) b = &backend_win;
@@ -198,6 +191,19 @@ int main(int argc, char **argv)
 	/* no file: an empty buffer without a name, under the dashboard */
 	const char *file = argc > 1 + tty ? argv[1 + tty] : NULL;
 	if (!tty && remote_open(file)) return 0;   /* the editor already open took it */
+#if defined _WIN32
+	/* homeros.exe is a console program, so a shell waits for -t, and its
+	   manifest's consoleAllocationPolicy "detached" (Windows 11 24H2) gives
+	   it no console from Explorer.  A window started from a shell runs again
+	   without the console and gives the shell back at once, as the window
+	   program it was before -t (loop.h's child gets a hidden console of its
+	   own, and its job does not end it when this one exits; no function
+	   is called back, as no loop runs here); an older Windows' console
+	   from Explorer, ours alone, closes. */
+	DWORD pid;
+	if (!tty && GetConsoleProcessList(&pid, 1) > 1 && proc_spawn(argv, NULL, NULL, NULL) >= 0) return 0;
+	if (!tty) FreeConsole();
+#endif
 	if (shada_read()) { fprintf(stderr, "homeros: out of memory\n"); return 1; }
 	if (core_open(&e, file)) { fprintf(stderr, "homeros: %s\n", e.msg); return 1; }
 	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); return 1; }   /* no core_free: it removes the journal core_open recovered */
