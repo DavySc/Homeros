@@ -206,7 +206,7 @@ specs:
 
 # a proof with sorry only warns, so look for it
 lean: | build
-	lean design/proofs/Undo.lean 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
+	for f in design/proofs/*.lean; do lean $$f || exit 1; done 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
 # kernels with result contracts: every goal must prove.  mcdc exempts
