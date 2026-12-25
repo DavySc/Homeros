@@ -277,7 +277,7 @@ static void pipes(void)
 	memset(&g, 0, sizeof g);
 	CHECK(proc_spawn((char *[]){ "build\\win\\\xe4\xb8\xad\xc3\xbc\\t.exe", "self", NULL }, NULL, on_proc, &g) >= 0);
 	run(&g, 5000);
-	CHECK(g.code == 0 && g.nout > 15 && !memcmp(g.out + g.nout - 12, "\xe4\xb8\xad\xc3\xbc\\t.exe", 12));
+	CHECK(g.code == 0 && g.nout > 15 && !memcmp(g.out + g.nout - 11, "\xe4\xb8\xad\xc3\xbc\\t.exe", 11));
 	free(g.out);
 
 	CHECK((id = spawn(&g, "cat", NULL)) >= 0 && proc_write(id, NULL, 0) == 0);
