@@ -41,6 +41,11 @@ static void one(const char *exe)
 	Engine e;
 	uint32_t thread;
 	CHECK(engine_open(&e, exe, 0, &thread) && e.module_count == 1);
+	/* at its first instruction a program has no frame above: Step Out stays (and does not run) */
+	TargetRegs start;
+	CHECK(target_regs(e.target, thread, &start));
+	TargetEvent stay = engine_run(&e, ENGINE_STEP_OUT, thread, NULL, 0);
+	CHECK(stay.kind == TARGET_STEP && stay.addr == start.rip);
 	const EngineModule *m = &e.modules[0];
 	/* the program's add (Zig's library has functions of that name too): the one whose first line is in the program's file */
 	uint32_t file = 0;
@@ -69,15 +74,29 @@ static void one(const char *exe)
 		if (hits++ == 0) {   /* a line step from there: the next line */
 			TargetEvent s = engine_run(&e, ENGINE_STEP_OVER_LINE, ev.thread, NULL, 0);
 			CHECK(s.kind == TARGET_STEP && rdi_row(&m->rdi, s.addr - m->image.base).line.line == 4);
-		} else if (hits == 2) {   /* Step Out with no frame above (no unwinding here yet): it stays, and writes nothing */
+		} else if (hits == 3) {   /* the call stack as the view walks it: add, main, and on; a frame no module holds (the C
+		                             library of a dynamic build: shared libraries are not modules yet) is the last, as gdb
+		                             has no rule there either; a static build goes on to its start (rip 0) */
 			TargetRegs r;
-			TargetEvent s = engine_run(&e, ENGINE_STEP_OUT, ev.thread, at, (uint32_t)places.n);
-			CHECK(s.kind == TARGET_STEP && s.addr == ev.addr && target_regs(e.target, ev.thread, &r) && !engine_unwind(&e, &r));
+			uint32_t in = 0, out = 0;
+			CHECK(target_regs(e.target, ev.thread, &r));
+			for (bool called = false; in + out < 64; called = true) {
+				if (engine_module(&e, r.rip - called)) in += !out;
+				else out += 1;
+				if (!engine_unwind(&e, &r, called) || !r.rip) break;
+			}
+			if (in < 2 || out > 1) printf("test_debug_engine: %s: the call stack has %u frames in the program, then %u outside\n", exe, in, out), exit(1);
+		} else if (hits == 2) {   /* Step Out (the frame above from .eh_frame): back in main, on the loop's line; out of each
+		                             block first, as RAD (Zig's own backend makes a block of each expression) */
+			TargetEvent s;
+			for (int k = 0; k < 4 && rdi_row(&m->rdi, (s = engine_run(&e, ENGINE_STEP_OUT, ev.thread, at, (uint32_t)places.n)).addr - m->image.base).line.line != 9; k += 1)
+				CHECK(s.kind == TARGET_STEP || s.kind == TARGET_TRAP);
+			if (rdi_row(&m->rdi, s.addr - m->image.base).line.line != 9) printf("test_debug_engine: %s: Step Out: event %d at %llx line %u\n", exe, s.kind, (unsigned long long)s.addr, rdi_row(&m->rdi, s.addr - m->image.base).line.line), exit(1);
 		}
 	}
 	if (!(ev.kind == TARGET_EXIT && ev.code == 0 && hits == 3)) printf("test_debug_engine: %s: event %d code %llu at %llx after %u stops\n", exe, ev.kind, (unsigned long long)ev.code, (unsigned long long)ev.addr, hits), exit(1);
 	engine_close(&e);
-	printf("test_debug_engine: %s: 3 stops on line 3, a step to line 4, the end\n", exe);
+	printf("test_debug_engine: %s: 3 stops on line 3, a step to line 4, a Step Out to line 9, the end\n", exe);
 }
 
 int main(void)
@@ -88,7 +107,7 @@ int main(void)
 	snprintf(src, sizeof src, "%s/p.c", dir);
 	FILE *f = fopen(src, "w");
 	CHECK(f && fputs(c_program, f) >= 0 && fclose(f) == 0);
-	static const char *const builds[] = {"gcc -O0 -g", "gcc -O0 -g -no-pie", "clang -O0 -gdwarf-4"};
+	static const char *const builds[] = {"gcc -O0 -g", "gcc -O0 -g -no-pie", "clang -O0 -gdwarf-4", "gcc -O0 -g -static"};   /* -static: no .eh_frame_hdr */
 	for (unsigned i = 0; i < sizeof builds / sizeof *builds; i += 1) {
 		snprintf(exe, sizeof exe, "%s/p%u", dir, i);
 		snprintf(cmd, sizeof cmd, "%s -o '%s' '%s'", builds[i], exe, src);

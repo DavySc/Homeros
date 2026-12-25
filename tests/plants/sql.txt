@@ -799,3 +799,11 @@ sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TES
 sql: a second read of the names that fails empties completion (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (st < 0) c->cols.n = c->tabs.n = 0;
 sql: an error for an answer counts as names read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *v = failure(o);   /* a timeout~const char *v = NULL;   /* a timeout
 specs: SqlCat keeping a read whose query is out when a run changes names~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "skipreading"
+sql: Db2 for i: a CALL's result sets never opened (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶~
+sql: Db2 for i: only a CALL's first result set shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~return next(d);
+sql: Db2 for i: a cancel still opens a CALL's result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->left > 0 && d->state != DB2_CANCEL)~if (d->left > 0)
+sql: Db2 for i: a cancel while a set is read opens the next (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->state == DB2_CANCEL ? 0 : d->left - (d->left > 0)~d->left - (d->left > 0)
+sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left = 0, (err &&~return (err &&
+sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
+sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
+sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p
