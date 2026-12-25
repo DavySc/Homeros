@@ -224,6 +224,16 @@ static void outside(void)
 	core_watch(&e, e.buf->watch);
 	settle();
 	CHECK(core_lines(&e) == 10003 && e.buf->changed && !rmdir(path));
+	/* deleted: the text stays (Neovim's E211), also past 10000 lines, where
+	   the history would go with it, and a plain :w makes the file again */
+	CHECK(poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_lines(&e) == 10003 && strstr(e.msg, "E211") && !e.buf->changed && !core_write(&e, e.buf, 0) && !access(path, F_OK));
+	/* deleted, then made again by its writer: read */
+	CHECK(!unlink(path) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
 	/* a file that grew from what is shown: its end appended, its noeol
 	   too; one that only starts the same but for a byte: read with an undo
 	   step (review of PR 275) */

@@ -1,0 +1,2 @@
+caught        own2: file_crlf keeps the last CR LF: tests/test_file.c:49: CHECK(is(path, s, n)) failed FAIL test_file 
+caught        own2: file_eol forgets the new length: tests/test_file.c:49: CHECK(is(path, s, n)) failed FAIL test_file 
