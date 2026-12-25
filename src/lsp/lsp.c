@@ -123,6 +123,7 @@ struct LspDoc {
 	long floor;             /* the oldest version the log can map from */
 	long seen;              /* a Lean file: when last in a window (lsp_goals' count) */
 	int parked;             /* a Lean file closed to its server, not shown (lsp_goals) */
+	Str sess;               /* Lean's RPC session (lean.nvim's rpc.open), its JSON token as Lean sent it */
 	LspDoc *link;
 };
 
@@ -140,21 +141,35 @@ static int ntk;
 /* Text and one FACE_* per byte. */
 typedef struct { Str t, f; } Out;
 
-/* What it shows: the cursor (pos) of the last current window on a Lean
-   document d, at d's version ver.  One question at a time goes to Lean;
-   want: what is shown is owed a new one.  sess is Lean's RPC session for d
-   (lean.nvim's rpc.open), its JSON token as Lean sent it.  The last
-   answers: ng goals (-1: none at all), drawn in goals, and the expected
-   type in term; all is what the window holds, next the text that may
-   replace it.  again: the session was renewed once for this question. */
-static struct {
-	Editor *e;
-	int nr, off, busy, want, again, shown, ng;
+/* What one part of the window shows: what Lean says at pos in d, asked
+   at d's version ver; want: owed a new answer; again: its session was
+   renewed once for this question.  The last answers: ng goals (-1: none
+   at all), drawn in goals, and the expected type in term; body is all of
+   it as drawn.  d NULL: the cursor's file was closed. */
+typedef struct {
 	LspDoc *d;
 	size_t pos;
 	long ver;
-	Str sess;
-	Out goals, term, all, next;
+	int want, again, shown, ng;
+	Out goals, term, body;
+} View;
+
+static void vfree(View *v)
+{
+	Str *s[] = { &v->goals.t, &v->goals.f, &v->term.t, &v->term.f, &v->body.t, &v->body.f };
+	for (int k = 0; k < 6; k++) str_free(s[k]);
+}
+
+/* The window: v[0] follows the cursor of the last current window on a
+   Lean document (but while paused, \p), v[1..nv) are the pins (\x), as
+   VS Code's infoview shows them.  One question at a time goes to Lean,
+   about v[ask].  all is what the window holds, next the text that may
+   replace it. */
+static struct {
+	Editor *e;
+	int nr, off, busy, paused, nv, ask;
+	View *v;
+	Out all, next;
 } G;
 static Str q;                   /* a question's params */
 
@@ -358,7 +373,8 @@ static void forget(LspDoc *d)
 	clear(&d->tok);
 	d->tokid = 0;
 	d->prog.ver = -1;                   /* elaborated anew: no word on it yet */
-	if (d == G.d) G.shown = 0, G.sess.n = 0;    /* a new server: its own RPC sessions */
+	d->sess.n = 0;                      /* a new server: its own RPC sessions */
+	for (int k = 0; k < G.nv; k++) G.v[k].shown &= G.v[k].d != d;
 	core_changed = 1;
 	gpoke(d);
 }
@@ -389,9 +405,16 @@ static size_t shift_end(size_t z, size_t pos, size_t ndel, size_t nins)
 	return z <= pos ? z : z <= pos + ndel ? pos : z - ndel + nins;
 }
 
+/* where a goes: past what is inserted at it, as a mark that does not
+   stay left (Neovim's extmark, right_gravity) */
+static size_t shift_start(size_t a, size_t pos, size_t ndel, size_t nins)
+{
+	return a < pos ? a : (a > pos + ndel ? a : pos + ndel) - ndel + nins;
+}
+
 static int shift(LspDiag *g, size_t pos, size_t ndel, size_t nins)
 {
-	size_t a = g->a < pos ? g->a : (g->a > pos + ndel ? g->a : pos + ndel) - ndel + nins;
+	size_t a = shift_start(g->a, pos, ndel, nins);
 	size_t z = shift_end(g->z, pos, ndel, nins), fz = shift_end(g->fz, pos, ndel, nins);
 	if (g->a == g->z) z = a;
 	else if (a >= z) return 0;
@@ -477,8 +500,14 @@ void lsp_close(LspDoc *d)
 	while (*p != d) p = &(*p)->link;
 	*p = d->link;
 	forget(d);
-	if (G.d == d) G.d = NULL;
-	free(d->diag.v); free(d->prog.v); free(d->done.v); free(d->tok.v); free(d->chg.s); free(d->log); free(d->uri); free(d);
+	for (int k = G.nv; k-- > 1; )         /* VS Code drops its pins too */
+		if (G.v[k].d == d) {
+			vfree(&G.v[k]);
+			memmove(G.v + k, G.v + k + 1, (size_t)(--G.nv - k) * sizeof *G.v);
+			G.ask = G.ask == k ? -1 : G.ask - (G.ask > k);
+		}
+	if (G.nv && G.v->d == d) G.v->d = NULL, G.paused = 0;   /* nothing left to pause */
+	free(d->sess.s); free(d->diag.v); free(d->prog.v); free(d->done.v); free(d->tok.v); free(d->chg.s); free(d->log); free(d->uri); free(d);
 	if (s->docs) return;
 	/* the last file of the project: the server goes (it is freed once it
 	   has exited, since the loop still calls lsp_out until then) */
@@ -506,6 +535,8 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 	shift_set(&d->prog, pos, ndel, nins);
 	shift_set(&d->done, pos, ndel, nins);
 	shift_set(&d->tok, pos, ndel, nins);
+	for (int k = 0; k < G.nv; k++)          /* a part moves as lean.nvim's pin's extmark does */
+		if (G.v[k].d == d) G.v[k].pos = shift_start(G.v[k].pos, pos, ndel, nins);
 	if (builtin(d->s)) return;
 	Ed e = { d->ver, { 0, 0 }, { 0, 0 }, { 0, 0 } };
 	where(t, pos, &e.s.l, &e.s.c);
@@ -1705,11 +1736,11 @@ static void putj(Out *o, const char *m, int i, unsigned char f)
 /* blocks are one blank line apart (lean.nvim's Element:concat) */
 static void block(Out *o) { if (o->t.n) put(o, "\n\n", 2, FACE_NONE); }
 
-static void range(Out *o, size_t a, size_t z, const char *fmt, unsigned char f)
+static void range(Out *o, const Text *t, size_t a, size_t z, const char *fmt, unsigned char f)
 {
 	size_t l, c, k, d;
-	where(G.d->t, a, &l, &c);
-	where(G.d->t, z, &k, &d);
+	where(t, a, &l, &c);
+	where(t, z, &k, &d);
 	q.n = 0;
 	str_addf(&q, fmt, l + 1, c + 1, k + 1, d + 1);    /* std.lsp's range_to_string */
 	put(o, q.s, q.n, f);
@@ -1770,48 +1801,72 @@ static void gfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 	for (size_t i = a; i < z; i++) f[i - a] = i < G.all.f.n ? (unsigned char)G.all.f.s[i] : FACE_NONE;
 }
 
-static void cat(Out *o, const Out *p) { block(o); str_add(&o->t, p->t.s, p->t.n); str_add(&o->f, p->f.s, p->f.n); }
+static void cat(Out *o, const Out *p) { str_add(&o->t, p->t.s, p->t.n); str_add(&o->f, p->f.s, p->f.n); }
 
-/* Whether set v has a range over the cursor's line (lean.nvim's
+/* Whether set s has a range over the line of v's position (lean.nvim's
    progress.at and goals_accomplished_at). */
-static int over(const Set *v)
+static int over(const View *v, const Set *s)
 {
-	size_t line = text_line_of(G.d->t, G.pos);
-	for (int k = 0; k < v->n; k++)
-		if (text_line_of(G.d->t, v->v[k].a) <= line && line <= text_line_of(G.d->t, v->v[k].z)) return 1;
+	size_t line = text_line_of(v->d->t, v->pos);
+	for (int k = 0; k < s->n; k++)
+		if (text_line_of(v->d->t, s->v[k].a) <= line && line <= text_line_of(v->d->t, s->v[k].z)) return 1;
 	return 0;
 }
 
-/* The window gets what lean.nvim's components draw, in its order: the
-   goals (wrap_goals' title), the expected type, the messages that start
-   on the cursor line (diagnostics_at) with their full range; or its words
-   while Lean has said nothing here yet, or once the server is dead. */
-static void commit(void)
+/* What lean.nvim's components draw for v, in its order: the goals
+   (wrap_goals' title), the expected type, the messages that start on its
+   line (diagnostics_at) with their full range; or its words while Lean has
+   said nothing there yet, or once the server is dead. */
+static void body(View *v)
 {
 	static const char *const sev[] = { "error", "warning", "information", "hint" };
-	Buf *b = gbuf();
-	if (!b || !G.d) return;
-	Out *o = &G.next;
+	Out *o = &v->body;
 	o->t.n = o->f.n = 0;
-	if (G.d->s->proc < 0) putz(o, "\xF0\x9F\xAA\xA6 The Lean language server is dead.", FACE_NONE);   /* 🪦 */
-	else if (!G.shown) putz(o, "Processing file...", FACE_NONE);
+	if (v->d->s->proc < 0) putz(o, "\xF0\x9F\xAA\xA6 The Lean language server is dead.", FACE_NONE);   /* 🪦 */
+	else if (!v->shown) putz(o, "Processing file...", FACE_NONE);
 	else {
-		if (over(&G.d->done)) putz(o, "Goals accomplished \xF0\x9F\x8E\x89", FACE_MARKUP_HEADING);   /* 🎉 */
-		else if (!G.ng) putz(o, "No goals.", FACE_MARKUP_HEADING);
-		if (G.goals.t.n) cat(o, &G.goals);
-		if (G.term.t.n) cat(o, &G.term);
-		size_t line = text_line_of(G.d->t, G.pos);
-		for (int k = 0; k < G.d->diag.n; k++) {
-			const LspDiag *g = &G.d->diag.v[k];
+		if (over(v, &v->d->done)) putz(o, "Goals accomplished \xF0\x9F\x8E\x89", FACE_MARKUP_HEADING);   /* 🎉 */
+		else if (!v->ng) putz(o, "No goals.", FACE_MARKUP_HEADING);
+		if (v->goals.t.n) block(o), cat(o, &v->goals);
+		if (v->term.t.n) block(o), cat(o, &v->term);
+		size_t line = text_line_of(v->d->t, v->pos);
+		for (int k = 0; k < v->d->diag.n; k++) {
+			const LspDiag *g = &v->d->diag.v[k];
 			unsigned char f = (unsigned char)(FACE_DIAG_ERROR + g->sev - 1);
-			if (text_line_of(G.d->t, g->a) != line) continue;
+			if (text_line_of(v->d->t, g->a) != line) continue;
 			block(o);
 			putz(o, "\xE2\x96\xBC ", f);                  /* ▼ */
-			range(o, g->a, g->fz, "%zu:%zu-%zu:%zu: ", f);
+			range(o, v->d->t, g->a, g->fz, "%zu:%zu-%zu:%zu: ", f);
 			putz(o, sev[g->sev - 1], f);
 			putz(o, ":\n", f);
 			if (g->msg) putz(o, g->msg, FACE_NONE);
 		}
+	}
+}
+
+/* The window gets the pins, then the cursor's part (VS Code's order),
+   with pins or paused each under VS Code's InfoStatusBar line (lean.nvim
+   draws none: it has a window for each) */
+static void commit(void)
+{
+	Buf *b = gbuf();
+	if (!b) return;
+	Out *o = &G.next;
+	o->t.n = o->f.n = 0;
+	for (int k = 1; k <= G.nv; k++) {
+		View *v = &G.v[k % G.nv];
+		if (!v->d) continue;
+		if (k < G.nv || !G.paused) body(v);
+		block(o);
+		if (G.nv > 1 || G.paused) {          /* basename(pos.uri), as it is in the URI */
+			size_t l, c;
+			where(v->d->t, v->pos, &l, &c);
+			q.n = 0;
+			str_addf(&q, "\xE2\x96\xBC %s:%zu:%zu%s\n", strrchr(v->d->uri, '/') + 1, l + 1, c,   /* ▼ */
+			         k < G.nv ? " (pinned)" : G.paused ? " (paused)" : "");
+			put(o, q.s, q.n, FACE_PUNCTUATION_SPECIAL);
+		}
+		cat(o, &v->body);
 	}
 	put(o, "\n", 1, FACE_NONE);              /* core's lines end in one: the last is drawn */
 	if (o->t.n == G.all.t.n && !memcmp(o->t.s, G.all.t.s, o->t.n) && !memcmp(o->f.s, G.all.f.s, o->f.n)) return;
@@ -1825,106 +1880,124 @@ static void on_sess(void *ctx, const char *m, size_t n);
 static void on_goals(void *ctx, const char *m, size_t n);
 static void on_term(void *ctx, const char *m, size_t n);
 
-/* Asks fn's question about the cursor: Lean's RPC session, or a call in it */
-static void gsend(const char *method, LspRawFn fn)
+/* Asks fn's question about v: Lean's RPC session, or a call in it */
+static void gsend(const View *v, const char *method, LspRawFn fn)
 {
+	LspDoc *d = v->d;
 	q.n = 0;
-	if (fn == on_sess) str_addf(&q, "{\"uri\":\"%s\"}", G.d->uri);
+	if (fn == on_sess) str_addf(&q, "{\"uri\":\"%s\"}", d->uri);
 	else {
 		str_lit(&q, "{\"sessionId\":");
-		str_add(&q, G.sess.s, G.sess.n);
+		str_add(&q, d->sess.s, d->sess.n);
 		str_addf(&q, ",\"method\":\"%s\",", method);
 		for (int k = 0; k < 2; k++) {       /* Lean wants both: the call's and its method's */
-			str_addf(&q, "\"textDocument\":{\"uri\":\"%s\"},\"position\":", G.d->uri);
-			putpos(&q, G.d->t, G.pos);
+			str_addf(&q, "\"textDocument\":{\"uri\":\"%s\"},\"position\":", d->uri);
+			putpos(&q, d->t, v->pos);
 			str_addz(&q, k ? "}}" : ",\"params\":{");
 		}
 	}
-	G.busy = !lsp_send(G.d->uri, fn == on_sess ? "$/lean/rpc/connect" : "$/lean/rpc/call", q.s, q.n, fn, G.d);
+	G.busy = !lsp_send(d->uri, fn == on_sess ? "$/lean/rpc/connect" : "$/lean/rpc/call", q.s, q.n, fn, d);
 }
 
+/* Asks about the first part owed an answer whose file Lean has done with
+   there, the cursor's first */
 static void gask(void)
 {
-	if (!G.d || !G.want || G.busy || !gbuf()) return;
-	if (G.d->s->proc < 0) { commit(); return; }
-	if (over(&G.d->prog) || G.d->prog.ver < 0) { if (!G.shown) commit(); return; }   /* elaborating here (or no word yet) */
-	G.want = 0;
-	if (!G.sess.n) gsend(NULL, on_sess);
-	else gsend("Lean.Widget.getInteractiveGoals", on_goals);
+	if (G.busy || !gbuf()) return;
+	for (int k = 0; k < G.nv; k++) {
+		View *v = &G.v[k];
+		if (!v->d || !v->want || v->d->parked) continue;
+		if (v->d->s->proc < 0) { commit(); continue; }
+		if (over(v, &v->d->prog) || v->d->prog.ver < 0) { if (!v->shown) commit(); continue; }   /* elaborating there (or no word yet) */
+		v->want = 0;
+		G.ask = k;
+		if (!v->d->sess.n) gsend(v, NULL, on_sess);
+		else gsend(v, "Lean.Widget.getInteractiveGoals", on_goals);
+		return;
+	}
 }
 
 /* What d's server said changed: shown again. */
 static void gpoke(const LspDoc *d)
 {
-	if (d == G.d) { commit(); gask(); }
+	for (int k = 0; k < G.nv; k++)
+		if (G.v[k].d == d) { commit(); gask(); return; }
 }
 
-/* Lean gave no answer here: what was shown for elsewhere goes (the
-   expected type alone when the goals here were answered) */
-static void none(int term)
+/* Lean gave no answer there: what was shown for elsewhere goes (the
+   expected type alone when the goals there were answered) */
+static void none(View *v, int term)
 {
-	if (G.want || !G.d) return;
-	G.term.t.n = G.term.f.n = 0;
-	if (!term) G.goals.t.n = G.goals.f.n = 0, G.ng = -1;
-	G.shown = 1;
+	if (v->want) return;
+	v->term.t.n = v->term.f.n = 0;
+	if (!term) v->goals.t.n = v->goals.f.n = 0, v->ng = -1;
+	v->shown = 1;
 	commit();
 }
 
-/* An answer that came too late (the cursor or the text moved, the server
-   died) or from an outdated session (Lean's -32900, after it elaborated the
-   file anew): ask again, after -32900 once a question, so a server that
-   keeps refusing is not asked in a loop. */
-static int late(const char *m, int term)
+/* The part the answer is for, or NULL for an answer that came too late
+   (the cursor or the text moved, the server died, the pin went) or from an
+   outdated session (Lean's -32900, after it elaborated the file anew): ask
+   again, after -32900 once a question, so a server that keeps refusing is
+   not asked in a loop. */
+static View *asking(const void *ctx) { return G.ask >= 0 && G.ask < G.nv && G.v[G.ask].d == ctx ? &G.v[G.ask] : NULL; }
+
+static View *late(const void *ctx, const char *m, int term)
 {
-	G.busy = 0;
+	View *v = asking(ctx);
 	int e = m ? json_get(m, tk, 0, "error") : 0;   /* no answer at all: none */
-	if (!m || is(m, json_get(m, tk, e, "code"), "-32900")) { G.sess.n = 0; G.want |= !G.again; G.again = 1; }
-	if (e >= 0) none(term);
-	if (G.want || !G.d || e >= 0) { gask(); return 1; }
-	return 0;
+	G.busy = 0;
+	if (v && (!m || is(m, json_get(m, tk, e, "code"), "-32900"))) { v->d->sess.n = 0; v->want |= !v->again; v->again = 1; }
+	if (v && e >= 0) none(v, term);
+	if (!v || v->want || e >= 0) { gask(); return NULL; }
+	return v;
 }
 
 static void on_sess(void *ctx, const char *m, size_t n)
 {
 	(void)n;
+	View *v = asking(ctx);
 	int x = m ? json_get(m, tk, json_get(m, tk, 0, "result"), "sessionId") : -1;
 	G.busy = 0;
 	/* refused: asked again only once the cursor or the text moves */
-	if (x >= 0 && ctx == G.d) { G.sess.n = 0; putraw(&G.sess, m, x); G.want = 1; }
-	else if (m && ctx == G.d) none(0);
+	if (v && x >= 0) { v->d->sess.n = 0; putraw(&v->d->sess, m, x); v->want = 1; }
+	else if (v && m) none(v, 0);
 	gask();
 }
 
 /* lean.nvim's components.goal_at and its wrap_goals */
 static void on_goals(void *ctx, const char *m, size_t n)
 {
-	(void)ctx; (void)n;
-	if (late(m, 0)) return;
+	(void)n;
+	View *v = late(ctx, m, 0);
+	if (!v) return;
 	int gs = json_get(m, tk, json_get(m, tk, 0, "result"), "goals");
-	Out *o = &G.goals;
+	Out *o = &v->goals;
 	o->t.n = o->f.n = 0;
-	G.ng = gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : -1;
-	if (G.ng > 1) { q.n = 0; str_addf(&q, "\xE2\x96\xBC %d goals\n", G.ng); put(o, q.s, q.n, FACE_DIAG_HINT); }
-	for (int k = 0; k < G.ng; k++) { if (k) put(o, "\n\n", 2, FACE_NONE); goal(o, m, json_at(tk, gs, k)); }
-	gsend("Lean.Widget.getInteractiveTermGoal", on_term);
+	v->ng = gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : -1;
+	if (v->ng > 1) { q.n = 0; str_addf(&q, "\xE2\x96\xBC %d goals\n", v->ng); put(o, q.s, q.n, FACE_DIAG_HINT); }
+	for (int k = 0; k < v->ng; k++) { if (k) put(o, "\n\n", 2, FACE_NONE); goal(o, m, json_at(tk, gs, k)); }
+	gsend(v, "Lean.Widget.getInteractiveTermGoal", on_term);
 }
 
 /* lean.nvim's interactive_term_goal */
 static void on_term(void *ctx, const char *m, size_t n)
 {
-	(void)ctx; (void)n;
-	if (late(m, 1)) return;
+	(void)n;
+	View *v = late(ctx, m, 1);
+	if (!v) return;
 	int r = json_get(m, tk, 0, "result"), x = json_get(m, tk, r, "range");
-	G.term.t.n = G.term.f.n = 0;
+	v->term.t.n = v->term.f.n = 0;
 	if (x >= 0) {
 		Pos a = pos(m, json_get(m, tk, x, "start")), z = pos(m, json_get(m, tk, x, "end"));
 		q.n = 0;
 		str_addf(&q, "\xE2\x96\xBC expected type (%zu:%zu-%zu:%zu)\n", a.l + 1, a.c + 1, z.l + 1, z.c + 1);
-		put(&G.term, q.s, q.n, FACE_PUNCTUATION_SPECIAL);
-		goal(&G.term, m, r);
+		put(&v->term, q.s, q.n, FACE_PUNCTUATION_SPECIAL);
+		goal(&v->term, m, r);
 	}
-	G.shown = 1;
+	v->shown = 1;
 	commit();
+	gask();                                  /* the next part owed one */
 }
 
 /* Davy, 2026-12-19 (a card): a Lean file's worker holds its imports
@@ -1965,7 +2038,8 @@ void lsp_goals(Editor *e)
 	park(e);
 	G.e = e;
 	LspDoc *d = e->buf->lsp;
-	if (!d || !d->s->def->lean) return;
+	if (!G.nv && (G.v = calloc(1, sizeof *G.v))) G.nv = 1;
+	if (!d || !d->s->def->lean || !G.nv) return;
 	int fresh = !G.off && !gbuf();
 	if (fresh) {
 		int v = 2 * e->cols > 5 * e->rows;      /* lean.nvim: wider than 2.5 times as tall */
@@ -1977,8 +2051,10 @@ void lsp_goals(Editor *e)
 		core_win_goto(e, 'p', 1);
 	}
 	size_t pos = core_line_start(e, e->win->line) + e->win->col;
-	if (d != G.d) G.sess.n = G.shown = 0;
-	if (d != G.d || pos != G.pos || d->ver != G.ver) { G.d = d; G.pos = pos; G.ver = d->ver; G.want = 1; G.again = 0; }
+	View *c = G.v;
+	if (!G.paused && (d != c->d || pos != c->pos)) { c->shown &= d == c->d; c->d = d; c->pos = pos; c->ver = -1; }
+	for (View *v = G.v + G.paused; v < G.v + G.nv; v++)
+		if (v->d && v->ver != v->d->ver) { v->ver = v->d->ver; v->want = 1; v->again = 0; }
 	if (fresh) { G.all.t.n = 0; commit(); }   /* the new buffer holds nothing yet */
 	gask();
 }
@@ -1993,4 +2069,27 @@ void lsp_goals_toggle(Editor *e)
 	if (b) core_buf_delete(e, b->nr, 1);
 	G.nr = 0;
 	if (!G.off) lsp_goals(e);
+}
+
+/* lean.nvim's \\x, \\c and \\p: the cursor's part is pinned where it is
+   (it keeps what it shows) and a new one follows the cursor; the pins go;
+   the cursor's part stops following and asking, or goes on. */
+void lsp_pin(Editor *e, int c)
+{
+	View *p;
+	if (!G.nv) return;
+	if (c == 'p') G.paused = !G.paused;
+	else if (c == 'c') {
+		for (View *v = G.v + 1; v < G.v + G.nv; v++) vfree(v);
+		G.nv = 1;
+		G.ask = G.ask ? -1 : 0;         /* an answer on its way for a pin is no one's */
+	} else if (c == 'x' && G.v->d && (p = realloc(G.v, (size_t)(G.nv + 1) * sizeof *p))) {
+		G.v = p;
+		p[G.nv++] = p[0];               /* its strings go with it */
+		p[0] = (View){ 0 };
+		G.paused = 0;
+		if (G.ask == 0) G.ask = G.nv - 1;   /* an answer on its way is the pin's */
+	}
+	lsp_goals(e);
+	commit();
 }
