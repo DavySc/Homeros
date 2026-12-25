@@ -341,7 +341,9 @@ local function run(i)
   f:write(c.text)
   f:close()
   local old = vim.api.nvim_get_current_buf()
-  vim.cmd('silent edit! ' .. vim.fn.fnameescape(F))
+  -- keepalt: :edit reusing the empty buffer would make it its own
+  -- alternate file, where `nvim file` has none (CTRL-W ^ then splits)
+  vim.cmd('silent keepalt edit! ' .. vim.fn.fnameescape(F))
   os.remove(F)
   local b = vim.api.nvim_get_current_buf()
   -- an empty unnamed buffer is reused by :edit

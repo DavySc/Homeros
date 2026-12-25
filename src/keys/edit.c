@@ -176,8 +176,9 @@ static void start_arrow(Pos end)
 }
 
 /* ins_mouse(), ins_mousescroll(): a click or wheel that moved the cursor ends the insert as a cursor
-   key does, in the window the insert was in.  Neovim passes no end there
-   when the window changed; tpos is the same here, as that window's cursor
+   key does, in the window the insert was in (the wheel: at the scrolled
+   window's cursor, do_mousescroll()).  Neovim passes no end there after
+   a click into another window; tpos is the same here, as that window's cursor
    stays on its line, so no autoindent goes, and the marks it sets are set
    again before they can be read (measured: 33 cases with `[ `] '] after,
    also through CTRL-O) */
@@ -185,7 +186,7 @@ static void ins_mouse(int c)
 {
 	Win *old = W, *w;
 	Pos tpos = cur();
-	if (!(is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c))) return;
+	if (!(is_wheel(c) ? do_mousescroll(NULL, c, &tpos) : do_mouse(NULL, c))) return;
 	w = W;
 	E->win = old, E->buf = old->buf;
 	start_arrow(tpos);

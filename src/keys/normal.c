@@ -544,12 +544,16 @@ static void nv_csearch(Cmdarg *cap)
 	int t_cmd = cap->cmdchar == 't' || cap->cmdchar == 'T';
 	cap->oap->motion_type = MCHAR;
 	int dir = cap->cmdchar == ';' || cap->cmdchar == ',' ? 0 : cap->arg;
-	if (cap->nchar >= KEY_UP
-	    || !searchc(cap->nchar, dir, t_cmd, cap->count1, cap->cmdchar == ';' ? 1 : cap->cmdchar == ',' ? -1 : 0)) {
+	/* searchc() sets oap->inclusive before it searches, so a failed f or
+	   t leaves it for the next motion that sets none (the wheel sideways) */
+	searchc_inclusive = cap->oap->inclusive;
+	int ok = cap->nchar < KEY_UP
+	    && searchc(cap->nchar, dir, t_cmd, cap->count1, cap->cmdchar == ';' ? 1 : cap->cmdchar == ',' ? -1 : 0);
+	cap->oap->inclusive = searchc_inclusive;
+	if (!ok) {
 		clearopbeep(cap->oap);
 		return;
 	}
-	cap->oap->inclusive = searchc_inclusive;
 	set_curswant = 1;
 	/* a Tab is included whole by "tx" and "dfx" in a Visual block; Neovim
 	   tests cap->arg == FORWARD, which "," (arg true) also passes */
@@ -1849,7 +1853,7 @@ static void execute(Cmdarg *cap)
 	case 15: cap->count1 = -cap->count1; nv_pcmark(cap); break;   /* nv_ctrlo() */
 	default:
 		if (c < KEY_MOUSE) break;
-		if (is_wheel(c)) do_mousescroll(cap->oap, c);   /* nv_mousescroll() */
+		if (is_wheel(c)) do_mousescroll(cap->oap, c, NULL);   /* nv_mousescroll() */
 		else do_mouse(cap->oap, c);   /* nv_mouse() */
 	}
 }

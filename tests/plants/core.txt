@@ -365,7 +365,7 @@ core: a drag below the text moves the top back to fill the window, as Neovim doe
 core: the wheel sideways past the cursor line's end leaves the cursor there, not on the longest line in view (recorded traces)~test TESTS=~~src/core/move.c~if (e->ks.visual != 22 && left > scroll_line_len(e, w, w->line)) {~if (0) {
 core: the wheel sideways in a Visual block moves the cursor to the longest line too (recorded traces)~test TESTS=~~src/core/move.c~if (e->ks.visual != 22 && left > scroll_line_len~if (left > scroll_line_len
 core: the longest line in view taken as the first, not the nearest the cursor (recorded traces)~test TESTS=~~src/core/move.c~(n > max || (n == max && labs(l - cur) < labs(best - cur)))~(n > max)
-core: the wheel sideways leaves the window's first line as it was, where Neovim's update_topline() looks again (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = 0;   /* changed_cline_bef_curs()~	(void)0;   /* changed_cline_bef_curs()
+core: the wheel sideways leaves the window's first line as it was, where Neovim's update_topline() looks again (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = w->vc.ok = 0;~	w->vc.ok = 0;
 core: the wheel over another window scrolls it as the current one, through its scrolloff (recorded traces)~test TESTS=~~src/core/move.c~else if (w != ow) scroll_redraw(~else if (0) scroll_redraw(
 core: the wheel sideways keeps the window's left column where the cursor's character starts left of it (recorded traces)~test TESTS=~~src/core/move.c~if (!advance(e, w, (long)x + 1)) w->left = s;~advance(e, w, (long)x + 1);
 core: the wheel sideways leaves a character that ends past the window's right edge under the cursor (recorded traces)~test TESTS=~~src/core/move.c~if ((long)x > last) moved = 1, advance(e, w, (long)s - 1);~if (0) moved = 1, advance(e, w, (long)s - 1);
@@ -412,3 +412,4 @@ core: the status line held is not lit (test_core_drag)~test TESTS=core_drag~~src
 core: the last status line looks movable (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (line && r < g->rows)~	if (r < g->rows)
 core: the pointer over a separator is the text's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~3, 1, ATTR_COL_LINE)~3, 1, ATTR_NONE)
 specs: Drag with a line kept through a change of the layout~specs~find design/specs -name '*.cfg' ! -name Drag_ok.cfg -delete~design/specs/Drag_ok.cfg~ Variant = "ok"~ Variant = "keep"
+core: the wheel sideways keeps the cursor's cached column, so a Visual block's Tab start is lost by Esc then j (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = w->vc.ok = 0;~	w->frame->s.topvalid = 0;

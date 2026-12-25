@@ -245,7 +245,11 @@ Choices:
   press is held), 5 are not yet explained.
   The wheel (nv_mousescroll(), ins_mousescroll(), 'mousescroll'
   ver:3,hor:6) scrolls the window under the pointer, which stays as
-  current as it was, in every mode; sideways only with 'nowrap'; a
+  current as it was, in every mode; in Insert mode over another window
+  the insert ends at that window's cursor, as ins_mousescroll() does,
+  which drops the indent of a line the insert never touched (Neovim's own,
+  copied: live seeds 46, 81 and 1000 showed it wherever the current
+  window was not the one :split or :vsplit made); sideways only with 'nowrap'; a
   pending operator ends on the wheel up or down, the wheel sideways is its
   motion.  conform.py's mouse cases mix it in and compare each window's
   first line, left column and cursor: measured 2026-12-20, seeds 1, 11 to
@@ -253,10 +257,7 @@ Choices:
   but Neovim's split characters and older bugs the wheel only reaches
   (the same with j, or on main).  Known: in a Visual block Neovim's
   'virtualedit' block keeps the cursor inside a Tab or past a line's end
-  (coladd), which ours lacks; in Insert mode the wheel over another window
-  makes Neovim's ins_mousescroll() call start_arrow() with that window's
-  cursor, dropping the indent of a line the insert never touched (not
-  copied); after the wheel sideways over another window, a click into it
+  (coladd), which ours lacks; after the wheel sideways over another window, a click into it
   lands where Neovim has worked out its first line again (hypothesis: the
   changed_cline_bef_curs() left pending).  Not built: Shift or Ctrl with
   the wheel (a page), the middle and right

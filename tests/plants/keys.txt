@@ -389,7 +389,7 @@ keys: a change while Visual mode is on (a drag in Insert mode) leaves its start 
 keys: a status line dragged into the text and let go selects up to there (recorded traces)~test TESTS=~~src/keys/mouse.c~		did_drag |= by;~		(void)did_drag;
 keys: a click on another window's status line in Visual mode takes that window's cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~			if (VIsual_active) setcur(oc);~			(void)oc;
 keys: a later click on the same cell is a double click however long after (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
-keys: the wheel taken as a click, not a scroll, so it acts as the release of a held button (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~		if (is_wheel(c)) do_mousescroll(cap->oap, c);   /* nv_mousescroll() */¶		else do_mouse~		do_mouse
+keys: the wheel taken as a click, not a scroll, so it acts as the release of a held button (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~		if (is_wheel(c)) do_mousescroll(cap->oap, c, NULL);   /* nv_mousescroll() */¶		else do_mouse~		do_mouse
 keys: letting go of the button copies nothing (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();¶~
 keys: the copy on letting go ends Visual mode (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	VIsual_active = 1, VIsual = v, VIsual_mode = mode,~	VIsual = v, VIsual_mode = mode,
 keys: the copy on letting go leaves the cursor where the yank put it (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	setcur(c);¶	W->want = want;¶}~	(void)c;¶	W->want = want;¶}
@@ -503,10 +503,10 @@ keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (te
 keys: the wheel up or down leaves an operator pending, so d then the wheel then j deletes lines (recorded traces)~test TESTS=~~src/keys/mouse.c~if (!oap || !checkclearop(oap)) core_wheel~if (1) core_wheel
 keys: the wheel scrolls 2 lines, not 'mousescroll' ver:3 (recorded traces)~test TESTS=~~src/keys/mouse.c~what == KEY_WHEEL_DOWN ? 3 : -3~what == KEY_WHEEL_DOWN ? 2 : -3
 keys: the wheel scrolls 5 columns sideways, not 'mousescroll' hor:6 (recorded traces)~test TESTS=~~src/keys/mouse.c~(what == KEY_WHEEL_RIGHT ? 6 : -6)~(what == KEY_WHEEL_RIGHT ? 5 : -6)
-keys: the wheel scrolls the current window, not the one under the pointer (recorded traces)~test TESTS=~~src/keys/mouse.c~	Win *w = core_mouse_win(E, &row, &col);¶	Pos p~	Win *w = core_mouse_win(E, &row, &col) ? W : NULL;¶	Pos p
+keys: the wheel scrolls the current window, not the one under the pointer (recorded traces)~test TESTS=~~src/keys/mouse.c~	Win *w = core_mouse_win(E, &row, &col);¶	/* Insert~	Win *w = core_mouse_win(E, &row, &col) ? W : NULL;¶	/* Insert
 keys: a sideways wheel over another window leaves its wanted column, so j there after entering it lands elsewhere (recorded traces)~test TESTS=~~src/keys/mouse.c~		else w->set_want = 1;~		else {}
 keys: a window entered keeps the wanted column the wheel left stale (recorded traces)~test TESTS=~~src/keys/buf.c~	set_curswant |= W->set_want;~	set_curswant |= 0;
-keys: the wheel in Insert mode taken as a click (recorded traces)~test TESTS=~~src/keys/edit.c~is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c)~do_mouse(NULL, c)
+keys: the wheel in Insert mode taken as a click (recorded traces)~test TESTS=~~src/keys/edit.c~is_wheel(c) ? do_mousescroll(NULL, c, &tpos) : do_mouse(NULL, c)~do_mouse(NULL, c)
 keys: < and > leave the window's first line valid, as no line changed (recorded traces)~test TESTS=~~src/keys/ops.c~	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);~
 keys: the wheel scrolls the current window under Insert mode's completion popup (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~if (!w || (!oap && w == W && E->npum)) return 0;~if (!w) return 0;
 keys: * finds the word inside other words, without \< \> (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (!g && cls_of(gchar((Pos){ l, col, 0 })) >= 2) p +=~if (!g && cls_of(gchar((Pos){ l, col, 0 })) >= 2 && 0) p +=
@@ -579,3 +579,6 @@ keys: a press where a quick drag ended is a double click (test_core_drag)~test T
 keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)
 keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		E->drag = NULL;¶~
 keys: the window losing the focus lets go of the line (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~k < KEY_MOUSE && k != KEY_FOCUS)~k < KEY_MOUSE)
+keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's searchc() sets it first, so d then a failed t then d and the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {~	if (ok) cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {
+keys: Insert mode and the wheel over another window ends the insert at the current window's cursor, not that window's, as ins_mousescroll() does (recorded traces)~test TESTS=~~src/keys/mouse.c~Pos p = w == W ? cur() : (Pos){ (long)w->line, (long)w->col, 0 };~Pos p = cur();
+keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)

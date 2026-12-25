@@ -233,8 +233,8 @@ void clearop(Oparg *oap);
 /* the left button (mouse.c): 1 when the cursor moved */
 int  do_mouse(Oparg *oap, int k);
 /* the wheel (mouse.c): oap NULL in Insert mode; 1 when the current
-   window's cursor moved */
-int  do_mousescroll(Oparg *oap, int k);
+   window's cursor is not where the scrolled window's was, kept in *was */
+int  do_mousescroll(Oparg *oap, int k, Pos *was);
 static inline int is_wheel(int k) { int w = mouse_what(k); return w == KEY_WHEEL_UP || w == KEY_WHEEL_DOWN || w == KEY_WHEEL_LEFT || w == KEY_WHEEL_RIGHT; }
 int  checkclearop(Oparg *oap);
 long visual_last_line(void);
