@@ -515,6 +515,10 @@ keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys
 keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+keys: a formatter that prints nothing empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim~	bad |= 0 && match_trim
+keys: a formatter that prints only a line end empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) ||~((!match_trim(&now, vout.n) && !vout.n) ||
+keys: a formatter's output that stops in a line is taken~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');~!match_trim(&now, vout.n);
+keys: a file of blanks that a formatter empties is refused~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim(&was, len) &&~	bad |= match_trim(&was, len) + 1 &&
 keys: a search passes by a line whose only k is a Kelvin sign (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~		odd |= ic && (c == 'i' || c == 'k');~		odd = 0;
 keys: a search passes by a match that lies across two pieces of the text (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~k == (size_t)nneed || i + k == n ||~k == (size_t)nneed ||
 keys: a search passes by an ASCII character written too long (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	return (c == 0xc0) | (c == 0xc1) | (c == 0xe0) | (c == 0xf0) | (odd~	return (odd
