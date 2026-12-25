@@ -91,6 +91,29 @@ int main(void)
 	for (int x = 0; x < g.cols; x++)
 		if (g.c[x].bg == FACE_CUR_SEARCH) cs++, at = x;
 	CHECK(cs == 1 && at > 0 && *grid_text(&g.c[at - 1]) == 'o');
+	/* nor in a cell another character's cursor takes: one on the first
+	   character past the window's right edge, which a line drawn no
+	   further than that edge (nowrap) does not show */
+	feed("\x0c");
+	static char lng[301];
+	static int cell[300];
+	memset(lng, 'a', 300);
+	fresh(lng);
+	for (m.at = 0; m.at < 300; m.at++) {
+		e.buf->mc.n = 0;
+		CHECK(!str_add(&e.buf->mc, (const char *)&m, sizeof m));
+		grid_clear(&g);
+		core_draw(&e, NULL, &g);
+		cell[m.at] = -1;
+		for (int x = 0; x < g.rows * g.cols; x++)
+			if (g.c[x].bg == FACE_CUR_SEARCH) {
+				CHECK(cell[m.at] < 0);
+				cell[m.at] = x;
+			}
+		for (size_t j = 0; j < m.at; j++) CHECK(cell[m.at] < 0 || cell[j] != cell[m.at]);
+	}
+	CHECK(cell[0] >= 0 && cell[299] < 0);
+	e.buf->mc.n = 0;
 	grid_free(&g);
 
 	/* what Neovim 0.13 does, measured with tools/conform.py's harness (one
