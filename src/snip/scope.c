@@ -42,6 +42,15 @@ static const struct Word { const char *w; char any, pg; } res[] = {   /* sorted 
 #undef W
 };
 
+/* what Bombus's table has not and Oracle 23 and Postgres 16 refuse as a
+   bare column (every word tried, tests/snip_words.txt); sorted */
+static const char *const ora_too[] = {
+	"access", "audit", "char", "cluster", "comment", "compress", "date", "decimal", "exclusive", "float", "identified", "immediate", "increment",
+	"initial", "integer", "level", "localtimestamp", "lock", "long", "maxextents", "minus", "mlslabel", "mode", "modify", "noaudit", "nocompress",
+	"nowait", "number", "offline", "online", "pctfree", "prior", "raw", "rename", "resource", "row", "rownum", "rows", "session", "share", "size",
+	"smallint", "start", "successful", "synonym", "sysdate", "uid", "validate", "varchar", "varchar2", "whenever"
+}, *const pg_too[] = { "binary", "isnull", "notnull" };
+
 /* the words the reading stops at; those before K_SOFT are never names */
 enum {
 	K_NO, K_ALL, K_ALTER, K_APPLY, K_AS, K_BEGIN, K_BY, K_CASE, K_CREATE, K_DECLARE, K_DISTINCT, K_DROP, K_ELSE, K_END, K_EXEC, K_FOR, K_FROM,
@@ -77,7 +86,8 @@ static int by_word(const void *w, const void *r) { return strcasecmp(w, *(const 
 static int reserved(const char *w, int d)
 {
 	const struct Word *r = bsearch(w, res, sizeof res / sizeof *res, sizeof *res, by_word);
-	return r && (d == 'p' ? r->pg : d ? r->any : r->any == 1);
+	if (r && (d == 'p' ? r->pg : d ? r->any : r->any == 1)) return 1;
+	return d == 'p' ? !!bsearch(w, pg_too, sizeof pg_too / sizeof *pg_too, sizeof *pg_too, by_word) : d == 'o' && bsearch(w, ora_too, sizeof ora_too / sizeof *ora_too, sizeof *ora_too, by_word);
 }
 
 /* [x] or "x" as x, its doubled closing marks single; w itself without them */
@@ -793,7 +803,8 @@ static void once(void *ctx, const char *name, const char *type)
 
 /* the file's facts of kind k about table name: declared columns not in o
    yet, the query that makes it (the last), or used columns.  how: 0 of the
-   schema said or a bare name's, 1 any; how many */
+   schema said, a table with none being in the home schema, 1 also where one
+   of the two has none; how many */
 static int facts(Q *q, char k, const char *schema, const char *name, int how, Once *o, int depth)
 {
 	int n = 0;
@@ -804,7 +815,7 @@ static int facts(Q *q, char k, const char *schema, const char *name, int how, On
 			const Fact *x = &AT(Fact, *f, i);
 			const char *p = part ? q->nm.s : I.nm.s, *sc = x->sc == NONE ? NULL : p + x->sc;
 			size_t of = k == 'I' || k == 'R' ? x->w : x->of;
-			if (x->kind != k || of == NONE || strcasecmp(p + of, name) || !(schema ? !sc || !strcasecmp(sc, schema) : how || !sc || at_home(sc))) continue;
+			if (x->kind != k || of == NONE || strcasecmp(p + of, name) || !(schema && sc ? !strcasecmp(sc, schema) : how || (sc || schema ? at_home(sc ? sc : schema) : 1))) continue;
 			n++;
 			if (k == 'I') { last = *x; continue; }
 			int had = 0;

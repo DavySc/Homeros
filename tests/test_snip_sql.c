@@ -52,7 +52,7 @@ int main(int argc, char **argv)
 	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\ndir %s/ora o\ndir %s/db2 i\n", pg, pg, pg, dir, dir, dir);
 	put("homeros/sql", f);
 	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); "
-	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); commit; begin\n");
+	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); create schema if not exists \"Sc 3\"; create table if not exists \"Sc 3\".solo (i int); commit; begin\n");
 	put("q.sql", "select * from app a join scat d on d");
 	put("r.sql", "select * from scat where");
 	CHECK(!core_open(&e, "q.sql"));
@@ -82,6 +82,7 @@ int main(int argc, char **argv)
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.ord"), "\"Order\" "));
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.\"Order\" as o where o."), "\"Group\" \"MiXed\" plain "));
 	CHECK(!strcmp(after(NULL, "\nfrom twi"), "twin sc2.twin "));
+	CHECK(!strcmp(after(NULL, "\nfrom sol"), "\"Sc 3\".solo "));
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.twin as t where t."), "theirs "));
 	CHECK(!strcmp(after(NULL, "\nfrom public.twin as t where t."), "mine "));
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));

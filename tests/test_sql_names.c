@@ -148,6 +148,10 @@ int main(int argc, char **argv)
 	CHECK(offers("begin nmpk.", "nmfun nmone nmtwo ") && offers("begin ", "nmpk ") && offers("begin ", "dbms_output ") && offers("begin dbms_output.", "put_line "));
 	CHECK(offers("select nmpk.", "nmfun ") && !strstr(got, "nmtwo") && offers("begin nmpk.nmtwo(", "z =>  b =>  "));
 	CHECK(offers("select ", "nmseq ") && offers("select nmseq.", "nextval currval ") && offers("select 1 from nmsyn s where s.", "z a b "));
+	/* a buffer moved to another server: its names in that one's quotes */
+	put("ms/c.sql", "select 1\n"), core_edit_file(&e, "ms/c.sql", 1), sql_status(&e, e.buf);
+	CHECK(offers("create table \"a b\" (i int);\nselect * from ", "[a b] ") && !sql_connect(&e, "pg") && sql_status(&e, e.buf));
+	CHECK(offers("create table \"a b\" (i int);\nselect * from ", "\"a b\" "));
 	printf("test_sql_names: each kind of name with its parts, three servers\n");
 	core_free(&e);
 	return 0;

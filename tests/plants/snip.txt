@@ -167,7 +167,6 @@ snip: Postgres's capitals without quotes~test TESTS=snip_sql~~src/snip/scope.c~!
 snip: a table after FROM without its schema~test TESTS=snip~~src/snip/scope.c~			else snprintf(full, sizeof full, "%s.%s", scope_quote(s, sc, dia), scope_quote(o, w, dia))~			else snprintf(full, sizeof full, "%s", ((void)s, scope_quote(o, w, dia)))
 snip: dbo's tables with their schema~test TESTS=snip~~src/snip/scope.c~strcpy(home[nhome++], "dbo")~strcpy(home[nhome++], "none")
 snip: public's tables with their schema~test TESTS=snip_sql~~src/snip/scope.c~snprintf(home[nhome++], sizeof *home, "%s", o->name)~snprintf(home[nhome++], sizeof *home, "%sx", o->name)
-snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/scope.c~!(schema ? !sc || !strcasecmp(sc, schema) :~!(schema ? 1 || !strcasecmp(sc, schema) :
 snip: a name in brackets ranks by its bracket~test TESTS=snip~~src/snip/snip.c~{ return w + (*w == '[' || *w == '"'); }~{ return w; }
 snip: a [ typed before a picked name doubled~test TESTS=snip~~src/snip/snip.c~		a--, z += text_read(~		z += text_read(
 snip: a [ of Postgres's arrays taken for a quote~test TESTS=snip_sql~~src/snip/snip.c~(q == '[' && !sql_dialect(e->buf->text))~(q == '[')
@@ -210,3 +209,14 @@ scope: a sequence of Oracle's without NEXTVAL~test TESTS=sql_names~~src/snip/sco
 snip: a table with its schema not found by its own name~test TESTS=snip~~src/snip/snip.c~ || (d && parts(q, nq, d + 1)) ?~ || (d && 0) ?
 scope: a star of stars read without end~test TESTS=snip~~src/snip/scope.c~if (depth > 40 || !left) return;~if (depth > 40) return;
 scope: the tokens before the first read (fuzz)~fuzz FUZZERS=snip_scope FUZZ_SECONDS=30~~src/snip/scope.c~(op(q, h - 1, '=') && kw(q, h - 3) == K_EXEC && TK(q, h - 2)->k == TQ_VAR)~(TK(q, h - 2)->k == TQ_VAR && op(q, h - 1, '=') && kw(q, h - 3) == K_EXEC)
+scope: a word Oracle and Db2 alone reserve quoted in T-SQL~test TESTS=snip~~src/snip/scope.c~d ? r->any : r->any == 1)) return 1;~d ? r->any : r->any)) return 1;
+scope: Oracle's words Bombus has not without quotes~test TESTS=snip_scope~~src/snip/scope.c~d == 'o' && bsearch(w, ora_too~0 && bsearch(w, ora_too
+scope: Postgres's words Bombus has not without quotes~test TESTS=snip_scope~~src/snip/scope.c~return d == 'p' ? !!bsearch~return d == 'p' ? 0 && !!bsearch
+snip: a table's [ left before its own~test TESTS=snip~~src/snip/snip.c~*c.kind != 'K' && *c.kind != 'F' && a &&~*c.kind == 'C' && a &&
+snip: a [ before a word goes~test TESTS=snip~~src/snip/snip.c~*c.kind != 'K' && *c.kind != 'F' && a &&~a &&
+scope: a plain table is every schema's~test TESTS=snip~~src/snip/scope.c~how || (sc || schema ? at_home(sc ? sc : schema) : 1)~how || 1
+scope: a schema's table by its case~test TESTS=snip~~src/snip/scope.c~? !strcasecmp(sc, schema) : how~? !strcmp(sc, schema) : how
+scope: another server's quotes after :Connect~test TESTS=sql_names~~src/snip/scope.c~if (!fits(e->buf) || I.dia != sql_dialect(t))~if (!fits(e->buf))
+scope: a server's schema without its quotes~test TESTS=snip_sql~~src/snip/scope.c~scope_quote(s, o->schema, dia), scope_quote(w, o->name, dia)~(*s = 0, o->schema), scope_quote(w, o->name, dia)
+scope: a quoted name one byte too long~test TESTS=snip_scope~~src/snip/scope.c~*w && k < 125; w++~*w && k < 126; w++
+snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/scope.c~schema && sc ? !strcasecmp(sc, schema)~schema && sc ? 1

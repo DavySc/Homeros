@@ -3,6 +3,7 @@
    name in many tables) with a place, and every column name and alias.column the
    server took there (src/snip/conform/scope.py).  Offered but refused is a
    wrong name; accepted but not offered a missing one. */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -42,7 +43,7 @@ static void ask(Editor *e, const char *head, const char *q, const char *pre)
 
 int main(void)
 {
-	FILE *f = fopen("tests/snip_scope.txt", "r"), *c;
+	FILE *f = fopen("tests/snip_scope.txt", "r"), *w = fopen("tests/snip_words.txt", "r"), *c;
 	char dir[] = "/tmp/snip_scopeXXXXXX", *line = NULL;
 	CHECK(f && mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ms", 0700) && !mkdir("pg", 0700) && !mkdir("ora", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
@@ -121,6 +122,28 @@ int main(void)
 			nq++;
 		}
 	}
+	/* a name too long for o is no name, one that fits is whole */
+	for (size_t i = 100; i < 140; i++) {
+		char n[141], o[128];
+		memset(n, 'a', i), n[i - 1] = ']', n[i] = 0;
+		const char *q = scope_quote(o, n, 0);
+		CHECK(i > 124 ? !*q : strlen(q) == i + 3);
+	}
+	/* the words each server refused as a bare column are quoted
+	   (reviews/pr-331-repro/kw.py tries every one) */
+	for (int k = 0; k < 3; k++) {
+		char b[32], o[128];
+		int nw = 0;
+		CHECK(w && fscanf(w, "%31s", b) == 1 && !strcmp(b, dirs[k]));
+		while (fscanf(w, "%31s", b) == 1) {
+			for (char *p = b; k == 2 && *p; p++) *p = (char)toupper((unsigned char)*p);
+			if (scope_quote(o, b, "\0po"[k]) == b) wrong("\nnot quoted: ", b);
+			nw++;
+			if (fgetc(w) == '\n') break;
+		}
+		CHECK(nw > 100);
+	}
+	fclose(w);
 	CHECK(!*bad || (fprintf(stderr, "%s\n", bad), 0));
 	fprintf(stderr, "test_snip_scope: %d names in quotes read back\n", nq);
 	free(line), fclose(f), core_free(&e);

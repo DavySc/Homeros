@@ -296,6 +296,32 @@ static void complete(void)
 	CHECK(loop_now() - t0 < 2000000000LL);
 	offers(e, "one");
 	feed(e, KEY_ESC), core_free(e);
+	/* tables of one name: each schema's own, in any case; the plain one, and
+	   a variable's, after them not theirs */
+	static const char *const two = "create table s1.t (a1 int)\ncreate table t (a0 int)\ncreate table s2.t (a2 int)\ndeclare @w table (q int)\n";
+	static const char *const ask[][2] = { { "s1.t", "a1" }, { "S2.T", "a2" }, { "t", "a0" }, { "@w", "q" } };
+	for (int i = 0; i < 4; i++) {
+		snprintf(t, sizeof t, "%sselect * from %s as x where x|", two, ask[i][0]);
+		e = at(t, ".");
+		offers(e, ask[i][1]);
+		feed(e, KEY_ESC), core_free(e);
+	}
+	/* a word Oracle and Db2 alone reserve is a plain name in T-SQL */
+	e = at("create table w (leave int)\nselect w| from w", ".");
+	offers(e, "leave");
+	feed(e, KEY_ESC), core_free(e);
+	/* a [ goes with the table picked, and stays before a word */
+	e = at("create table [my tab] (id int)\nselect * from [|", "my");
+	feed(e, 25);
+	size_t ln;
+	const unsigned char *lp = core_line(e, e->win->line, &ln);
+	CHECK(ln == 22 && !memcmp(lp, "select * from [my tab]", 22));
+	feed(e, KEY_ESC), core_free(e);
+	e = at("select * from t [|", "wher");
+	feed(e, 25);
+	lp = core_line(e, e->win->line, &ln);
+	CHECK(ln == 22 && !memcmp(lp, "select * from t [where", 22));
+	feed(e, KEY_ESC), core_free(e);
 	/* a table with its schema by its own name, though the schema starts it */
 	e = at("create table ab.abc (id int)\nselect * from |", "abc");
 	offers(e, "ab.abc");
