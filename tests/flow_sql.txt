@@ -92,7 +92,7 @@ not ▾ 󰝰 Views (
 keys :e q.sql<CR>
 # completion as it is typed: a view's columns from the server, a common
 # table expression's from its query; Tab and Enter take one
-keys ccwith t as (select 1 as alpha, 2 as beta) select v.one, t.
+keys ccwith t as (select 1 as alpha, 2 as beta) select t.
 see beta  Column
 keys <Tab><Tab><CR> as took from t join hkfv as v on v.
 see one Column
