@@ -75,8 +75,6 @@ static bool member_value(const Engine *e, const EvalFrame *frame, const char *ex
 	return v.kind && eval_shape(v.type).form == EVAL_INT && (*value = v.at, true);
 }
 
-static bool is(RdiSpan x, const char *word) { return x.n == strlen(word) && !memcmp(x.p, word, x.n); }
-
 static int zig(const Engine *e, const EvalFrame *frame, const char *expression, EvalShape s, uint64_t *count, const char **part)
 {
 	static const char *const words[] = {"ptr", "len", "payload", "some", "has_value", "error", "value"};
@@ -88,7 +86,7 @@ static int zig(const Engine *e, const EvalFrame *frame, const char *expression, 
 	for (unsigned k = 0; k < sizeof words / sizeof *words; k += 1) m |= (unsigned)eval_has(s, words[k]) << k;
 	uint64_t v = 0;
 	if (name.n > 2 && !memcmp(name.p, "[]", 2) && (m & (PTR | LEN)) == (PTR | LEN) && member_value(e, frame, expression, "len", count))
-		return *part = "%s.ptr[%llu]", is(name, "[]u8") || is(name, "[]const u8") ? ZIG_TEXT : ZIG_SLICE;
+		return *part = "%s.ptr[%llu]", (name.n == 4 && !memcmp(name.p, "[]u8", 4)) || (name.n == 10 && !memcmp(name.p, "[]const u8", 10)) ? ZIG_TEXT : ZIG_SLICE;
 	if (name.n > 1 && *(const char *)name.p == '?' && m & (SOME | HAS_VALUE) && member_value(e, frame, expression, m & SOME ? "some" : "has_value", &v))
 		return *part = "%s.?", *count = v != 0, ZIG_OPTIONAL;
 	if (memchr(name.p, '!', name.n) && m & ERROR && m & (PAYLOAD | VALUE) && member_value(e, frame, expression, "error", &v))

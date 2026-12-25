@@ -1487,7 +1487,7 @@ debug view linux 5: DW_OP_deref after a place left out~test TESTS=debug_view_lin
 debug view linux 6: DWARF 5 location list kinds read as range list kinds~test TESTS=debug_dwarf~~src/debug/engine/dwarf.c~		else if (places && kind > 5) kind -= 1;~		else if (places && kind > 5) kind -= 0;
 debug view linux 7: a DWARF 4 bit field counted from the low end~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~if (high.cls == DW_CONSTANT) bit.u = 8 * size - high.u - bits;~if (high.cls == DW_CONSTANT) bit.u = high.u;
 debug view linux 8: a DWARF 5 bit field's first bit lost~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~.first = (uint32_t)(bit.u % 8),~.first = 0,
-debug view linux 9: []const u8 shown as numbers~test TESTS=debug_view_linux~~src/debug/engine/view.c~is(name, "[]const u8") ? ZIG_TEXT~is(name, "[]const") ? ZIG_TEXT
+debug view linux 9: []const u8 shown as numbers~test TESTS=debug_view_linux~~src/debug/engine/view.c~(name.n == 10 && !memcmp(name.p, "[]const u8", 10)) ? ZIG_TEXT~(name.n == 9 && !memcmp(name.p, "[]const u8", 10)) ? ZIG_TEXT
 debug view linux 10: a null optional shown as its value~test TESTS=debug_view_linux~~src/debug/engine/view.c~		return *part = "%s.?", *count = v != 0, ZIG_OPTIONAL;~		return *part = "%s.?", *count = 1, ZIG_OPTIONAL;
 debug view linux 11: an error union holding an error shows its value~test TESTS=debug_view_linux~~src/debug/engine/view.c~*part = v ? "%s.error" : m & PAYLOAD~*part = 0 ? "%s.error" : m & PAYLOAD
 debug view linux 12: s[i] on a Zig slice refused~test TESTS=debug_view_linux~~src/debug/engine/eval.c~			if (eval_shape(v.type).form == EVAL_RECORD) v = member(P, v, (RdiSpan){"ptr", 3});~			if (0) v = member(P, v, (RdiSpan){"ptr", 3});
