@@ -404,3 +404,10 @@ core: an operator's every edit counts for g; (recorded traces)~test TESTS=~~src/
 core: u leaves `. where the change was (recorded traces)~test TESTS=~~src/core/core.c~	change_mark(e, b, (Mark){ first, 0, 1 });¶~
 core: a change 80 columns left of the last one is no new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 79 < m.col
 core: 79 columns off is already a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 78 < m.col || m.col + 78 < z->col
+core: :q! in a split keeps what it should drop, so the last :q! says E162 (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	return core_buf_delete(e, b->nr, 1);¶~	return 0;¶
+core: :q! drops a buffer another window shows (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) return 0;¶~
+core: :wa puts one file's message before the next one's~test TESTS=keys_gq~~src/core/core.c~	*e->msg = 0;¶	keys_write_pre(e);~	keys_write_pre(e);
+core: :wa formats a hidden file with another file's cursor~test TESTS=keys_gq~~src/core/core.c~w.buf = b, w.line = w.col = 0;~w.buf = b;
+core: :wa formats a file apart from the window that shows it, whose cursor slips~test TESTS=keys_gq~~src/core/core.c~*bw = e->wins;~*bw = NULL;
+core: :wa does not tell where another program's version is kept~test TESTS=keys_gq~~src/core/core.c~	return r == SAVE_KEPT;~	return 0;
+core: :wa leaves an unlisted buffer unsaved~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;

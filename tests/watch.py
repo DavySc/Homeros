@@ -6,9 +6,10 @@ start and for one opened from the start screen (Find File), which buf_load
 watches the same way; one with changes keeps them and the first edit after
 warns W11.  The loss this catches (no fd
 watched, so nothing reads the change) passed every other check.  The file
-manager's buffer shows a file made in its directory.
+manager's buffer shows a file made in its directory.  A key the git window
+holds costs no processor time.
 usage: watch.py HOMEROS_BINARY; exit 1 on failure"""
-import os, signal, sys, tempfile
+import os, signal, subprocess, sys, tempfile
 from ptyrun import spawn, drain
 binary = os.path.abspath(sys.argv[1])
 d = tempfile.mkdtemp()
@@ -49,5 +50,23 @@ os.kill(pid, signal.SIGKILL)
 os.waitpid(pid, 0)
 ok = b"zqnew.txt" in out
 print("watch: a file made in the file manager's directory while idle %s" % ("shows" if ok else "does NOT show"))
+bad += not ok
+# s during a fetch waits for its end (git_hold), and the loop sleeps
+subprocess.run("""git init -q . && git config protocol.ext.allow always && git config remote.origin.url 'ext::sh -c sleep% 5'
+    git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'""", shell=True, check=True)
+pid, fd = spawn([binary, "-t", "zqnew.txt"])
+for k in [b" gs", b"/zqnew\r", b"fa", b"s"]:
+    os.write(fd, k)
+    drain(fd, 0.5)
+def ticks(): return sum(map(int, open("/proc/%d/stat" % pid).read().rsplit(")", 1)[1].split()[11:13]))
+def staged(): return subprocess.run(["git", "diff", "--cached", "--name-only"], capture_output=True).stdout == b"zqnew.txt\n"
+was = ticks()
+drain(fd, 1.5)
+used, early = ticks() - was, staged()
+drain(fd, 5)
+ok = used < 10 and not early and staged()
+os.kill(pid, signal.SIGKILL)
+os.waitpid(pid, 0)
+print("watch: a key the git window holds during a fetch %s" % ("sleeps with it, then acts" if ok else "SPINS (%d ticks), or acts early or never" % used))
 bad += not ok
 sys.exit(1 if bad else 0)

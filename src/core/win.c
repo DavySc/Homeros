@@ -632,14 +632,17 @@ void win_close(Editor *e, Win *w)
 
 int core_close(Editor *e, int force)
 {
-	if (one_window(e) && e->tabs->next) { tab_close_last(e, alt_tab(e), 1); return 0; }
-	if (one_window(e)) {
+	Buf *b = e->buf;
+	if (one_window(e) && e->tabs->next) tab_close_last(e, alt_tab(e), 1);
+	else if (one_window(e)) {
 		if (quit_check(e, force)) return -1;
 		e->quit = 1;
 		return 0;
-	}
-	win_close(e, e->win);
-	return 0;
+	} else win_close(e, e->win);
+	/* close_buffer(): :q! of a buffer's last window drops its changes */
+	if (!force || !core_modified(b)) return 0;
+	FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) return 0;
+	return core_buf_delete(e, b->nr, 1);
 }
 
 /* close_others(): every other window, from the first */

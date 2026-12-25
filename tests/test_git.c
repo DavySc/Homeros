@@ -987,6 +987,10 @@ static void hold_check(void)
 	git_key(&e, 10); git_key(&e, 10);
 	git_key(&e, 's');
 	CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C));
+	/* a key that is not for the git window goes on: a : line's, a map's or
+	   an operator's second */
+	e.mode = MODE_CMDLINE; CHECK(!git_hold(&e, 's')); e.mode = MODE_NORMAL;
+	e.ks.pending = 1; CHECK(!git_hold(&e, 's')); e.ks.pending = 0;
 	git_key(&e, KEY_CTRL_C);                   /* git not heard of again: the way out */
 	CHECK(R()->busy && !git_hold(&e, 10) && !git_hold(&e, 's'));
 	settle();
@@ -1013,6 +1017,7 @@ static void hold_check(void)
 	if (strcmp(e.msg, "git: finish or cancel the commit message first")) fail("hold-commit", "s", "echo \"%s\"", e.msg);
 	git_editor_done(R(), 0);
 	CHECK(R()->editing == 3 && git_hold(&e, 's') && !git_hold(&e, 10) && !git_hold(&e, KEY_CTRL_C));
+	git_key(&e, 'g'); CHECK(!git_hold(&e, 's')); git_key(&e, 's');   /* gs: a movement */
 	settle();
 	CHECK(!git_hold(&e, 's'));
 	git_free();
