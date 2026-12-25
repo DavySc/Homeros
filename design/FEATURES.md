@@ -40,7 +40,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F3.4](#F3.4) mini.ai text objects | planned |  |  |
 | [F3.5](#F3.5) Syntax-node selection | planned |  |  |
 | [F3.6](#F3.6) Jump anywhere | planned |  |  |
-| [F3.7](#F3.7) Multiple cursors | planned |  |  |
+| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), one undo step; no SPC M, Visual Q or registers of their own at the cursors, and an insert runs again at Esc, not as it is typed |
 | [F3.8](#F3.8) Markdown keys | planned |  |  |
 | [F3.9](#F3.9) SQL motions and K | partial | tests/test_sql_editor.c | K object info; no statement motions or objects |
 | [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |

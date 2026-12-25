@@ -220,9 +220,31 @@ static const char *ff(const Buf *b, int noeol)
    stale state (review of PR 16, 7); an undo step's state is known only once
    it is done, so jdone records it then */
 static unsigned jnext = (unsigned)-1;   /* -1: the state now */
+void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins)
+{
+	Str *m[2] = { &b->mc, &b->mclast };
+	for (int k = 0; k < 2; k++)
+		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++)   /* s is NULL with none */
+			((MCursor *)m[k]->s)[i].at = text_follow(((MCursor *)m[k]->s)[i].at, 1, pos, ndel, nins);
+}
+
+/* the cursors now, for an undo group (one buffer that only grows) */
+static const Str *mc_snap(const Buf *b)
+{
+	static Str s;
+	s.n = 0;
+	if (b->mc.n) str_add(&s, b->mc.s, b->mc.n);
+	return &s;
+}
+
+/* a reload or wipe leaves no place they could stand (mc_buf_clear()) */
+static void mc_drop(Buf *b) { b->mc.n = b->mclast.n = 0; }
+
 static void undo_seen(void *ctx, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
 	Buf *b = ctx;
+	b->tick++;
+	core_mc_follow(b, pos, ndel, nins);
 	if (b->syn) syntax_edit(b->syn, t, pos, ndel, ins, nins);
 	lsp_edit(b->lsp, t, pos, ndel, ins, nins);
 	/* a snippet's stops move as Neovim's extmark_splice() moves extmarks,
@@ -351,6 +373,7 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 	text_insert(b->text, 0, s, n);
 	/* the buffer is as written (the file manager's, which edits it) */
 	undo_drop(b);
+	mc_drop(b);
 	b->flags &= ~(unsigned)CORE_EMPTY;
 	size_t last = buf_lines(b) ? buf_lines(b) - 1 : 0;
 	FOR_ALL_TAB_WINDOWS(e, w)   /* a frame that shows b too: drawn by its own OS window */
@@ -757,12 +780,13 @@ static Buf *buf_new(Editor *e, const char *path)
 
 /* u_savecommon() keeps a-z, < and > as they were when a group opened, and
    u_undoredo() swaps them back in.  A group's marks by its number (m[26]
-   and m[27] are < and >), kept only while one of them is set.  join: the
+   and m[27] are < and >), kept only while one of them is set; mc: the
+   extra cursors then (Buf.mc), as the extmark undo restores them.  join: the
    group joined lines (see core_mark_join), which u_save() saved as the
    lines around the joint.  A buffer's entries are newest first: a new
    group (the highest number) goes before the buffer's first entry, and an
    undo or redo near the current state stops early (review of PR 20, 8). */
-typedef struct UndoMarks { Buf *b; unsigned long seq; Mark m[28]; int join; struct UndoMarks *next; } UndoMarks;
+typedef struct UndoMarks { Buf *b; unsigned long seq; Mark m[28]; int join; Str mc; struct UndoMarks *next; } UndoMarks;
 static UndoMarks *umarks;
 /* 'undolevels' keeps 1,000 groups (1,001 can be undone, measured in the
    second review of PR 20), so twice that many entries per buffer are kept:
@@ -792,17 +816,19 @@ static UndoMarks *umarks_get(const Buf *b, unsigned long seq)
 	return u && u->b == b && u->seq == seq ? u : NULL;
 }
 
-/* the group's marks become m (NULL: kept), and join is or-ed in: the entry
-   is dropped when neither holds anything; out of memory loses it, as an
-   undo that cannot save them would */
-static void umarks_put(Buf *b, unsigned long seq, const Mark *m, int join)
+static void umarks_free(UndoMarks *u) { str_free(&u->mc); free(u); }
+
+/* the group's marks become m and its cursors mc (NULL: kept), and join is
+   or-ed in: the entry is dropped when none holds anything; out of memory
+   loses it, as an undo that cannot save them would */
+static void umarks_put(Buf *b, unsigned long seq, const Mark *m, int join, const Str *mc)
 {
 	UndoMarks **p = umarks_find(b, seq), *u = *p;
 	if (u && (u->b != b || u->seq != seq)) u = NULL;
-	int any = join || (u && u->join);
+	int any = join || (u && u->join) || (mc ? mc->n : u && u->mc.n);
 	for (int i = 0; i < 28; i++) any |= m ? m[i].set : u && u->m[i].set;
 	if (!any) {
-		if (u) { *p = u->next; free(u); }
+		if (u) { *p = u->next; umarks_free(u); }
 		return;
 	}
 	if (!u) {
@@ -810,6 +836,7 @@ static void umarks_put(Buf *b, unsigned long seq, const Mark *m, int join)
 		u->b = b; u->seq = seq; u->next = *p; *p = u;
 	}
 	if (m) memcpy(u->m, m, sizeof u->m);
+	if (mc) u->mc.n = 0, str_add(&u->mc, mc->s, mc->n);
 	u->join |= join;
 }
 
@@ -819,7 +846,7 @@ static void umarks_trim(const Buf *b)
 {
 	int k = 0;
 	for (UndoMarks **q = &umarks; *q;)
-		if ((*q)->b == b && ++k > UMARKS_MAX) { UndoMarks *x = *q; *q = x->next; free(x); }
+		if ((*q)->b == b && ++k > UMARKS_MAX) { UndoMarks *x = *q; *q = x->next; umarks_free(x); }
 		else q = &(*q)->next;
 }
 
@@ -827,11 +854,11 @@ static void umarks_trim(const Buf *b)
 static Buf *join_next;
 
 /* a group that undo_record() just opened (seq is undo_seq() before it)
-   saves the marks m from before its change (u_savecommon()) */
-static void umarks_new(Buf *b, unsigned long seq, const Mark *m)
+   saves the marks m and cursors mc from before its change (u_savecommon()) */
+static void umarks_new(Buf *b, unsigned long seq, const Mark *m, const Str *mc)
 {
 	if (undo_seq(b->undo) == seq) return;
-	umarks_put(b, undo_seq(b->undo), m, 0);
+	umarks_put(b, undo_seq(b->undo), m, 0, mc);
 	if (undo_seq(b->undo) % UMARKS_TRIM == 0) umarks_trim(b);
 }
 
@@ -839,7 +866,7 @@ static void umarks_drop(const Buf *b)
 {
 	if (join_next == b) join_next = NULL;
 	for (UndoMarks **p = &umarks; *p;)
-		if ((*p)->b == b) { UndoMarks *u = *p; *p = u->next; free(u); }
+		if ((*p)->b == b) { UndoMarks *u = *p; *p = u->next; umarks_free(u); }
 		else p = &(*p)->next;
 }
 
@@ -861,6 +888,8 @@ static void buf_unload(Buf *b)
 	lsp_close(b->lsp);
 	text_free(b->text);
 	undo_free(b->undo);
+	str_free(&b->mc);
+	str_free(&b->mclast);
 	free(b->path);
 }
 
@@ -1047,6 +1076,7 @@ static long long buf_reload(Editor *e, Buf *b, int follow)
 	}
 	free(data);
 	if (r) return r;
+	mc_drop(b);
 	undo_close(b->undo);
 	if (lines > 10000 && !at) undo_drop(b);
 	b->id = id;
@@ -1390,6 +1420,8 @@ static void buf_unlist(Editor *e, Buf *b)
 	text_free(b->text);
 	undo_free(b->undo);
 	umarks_drop(b);
+	str_free(&b->mc);
+	str_free(&b->mclast);
 	journal_close(b->journal);
 	b->journal = NULL;
 	b->syn = NULL;
@@ -1634,6 +1666,8 @@ int core_modifiable(Editor *e)
 	return 0;
 }
 
+static int putting;   /* core_put(): what it puts is no whole lines */
+
 static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after)
 {
 	Buf *b = e->buf;
@@ -1648,6 +1682,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	unsigned js = after | (b->noeol && b->id.size ? J_NOEOL : 0) | (b->dos ? J_DOS : 0);
 	Mark snap[28];
 	marks_snap(b, snap);
+	const Str *mcs = mc_snap(b);
 	unsigned long seq = undo_seq(b->undo);
 	int r = -1;
 	size_t L = text_line_of(b->text, pos);
@@ -1661,8 +1696,8 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 			if (reloading == 2) r = 0;   /* buf_reload's growth: no undo step */
 			else if (!undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) {
 				r = 0;
-				umarks_new(b, seq, snap);
-				if (join_next == b) umarks_put(b, undo_seq(b->undo), NULL, 1);
+				umarks_new(b, seq, snap, mcs);
+				if (join_next == b) umarks_put(b, undo_seq(b->undo), NULL, 1, NULL);
 			}
 			else { text_delete(b->text, pos, nins); text_insert(b->text, pos, del, ndel); }
 		} else text_insert(b->text, pos, del, ndel);
@@ -1683,7 +1718,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	   del_lines() between and do_join() all the same */
 	int whole = !r && at_start && ndel && del[ndel - 1] == '\n' && join_next != b;   /* del is NULL out of memory */
 	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
+	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, !putting && nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
@@ -1707,13 +1742,21 @@ int core_u_save(Editor *e, size_t line)
 	marks_snap(b, snap);
 	unsigned long seq = undo_seq(b->undo);
 	UndoCursor c = { e->win->line, e->win->col, b->flags };
-	if (!undo_record(b->undo, core_line_start(e, line), "", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap);
+	if (!undo_record(b->undo, core_line_start(e, line), "", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap, &b->mc);
 	return 0;
 }
 
 int core_edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
 	return edit(e, pos, ndel, ins, nins, 0);
+}
+
+int core_put(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
+{
+	putting = 1;
+	int r = edit(e, pos, ndel, ins, nins, 0);
+	putting = 0;
+	return r;
 }
 
 int core_delete_lines(Editor *e, size_t a, size_t z)
@@ -1740,6 +1783,7 @@ int core_undo(Editor *e, int redo)
 	size_t before = core_lines(e), c = win->line;
 	Mark namedm[28];
 	marks_snap(b, namedm);
+	const Str *mcnow = mc_snap(b);
 	unsigned js = jstate(b);
 	if (!core_modifiable(e)) return -1;
 	unsigned long seq = undo_seq(b->undo);             /* the group undone */
@@ -1786,7 +1830,16 @@ int core_undo(Editor *e, int redo)
 		saved[26] = namedm[26];
 		saved[27] = namedm[27];
 	}
-	umarks_put(b, seq, saved, 0);
+	/* and the cursors it finds; the group keeps them as they were before */
+	MCursor *a = (MCursor *)b->mc.s, *s = u ? (MCursor *)u->mc.s : NULL;
+	for (size_t i = 0; s && i < b->mc.n / sizeof *a; i++)
+		for (size_t k = 0; k < u->mc.n / sizeof *s; k++) if (s[k].id == a[i].id) a[i].at = s[k].at;
+	/* back in place order, as extmark undo's marktree_move() puts them
+	   (two at one place keep their order: hypothesis, marktree_move()
+	   puts the moved one first) */
+	for (size_t i = 1; i < b->mc.n / sizeof *a; i++)
+		for (size_t j = i; j && a[j - 1].at > a[j].at; j--) { MCursor t = a[j]; a[j] = a[j - 1], a[j - 1] = t; }
+	umarks_put(b, seq, saved, 0, mcnow);
 	/* '[ and '] around the changed lines (u_undoredo()) */
 	size_t newsize = last + 1 - first, top = first < n ? first : n - 1;
 	size_t end = newsize ? first + newsize - 1 : first;

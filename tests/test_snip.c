@@ -322,6 +322,13 @@ static void complete(void)
 	paste(e, "p,\nq");
 	feed(e, 'x');
 	is(e, "p,\nqx = b\n");
+	/* one ending in a line break takes the next stop along */
+	e = typed("p.sql", "two");
+	feed(e, 25);
+	paste(e, "p,\n");
+	feed(e, KEY_TAB);
+	feed(e, 'y');
+	is(e, "p,\n = y\n");
 	/* a paste is no letter typed, whatever its length: no popup */
 	e = typed("p.sql", "s");
 	CHECK(e->pum);
