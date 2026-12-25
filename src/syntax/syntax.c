@@ -140,6 +140,7 @@ const TSLanguage *tree_sitter_cpp(void);
 const TSLanguage *tree_sitter_c_sharp(void);
 const TSLanguage *tree_sitter_racket(void);
 const TSLanguage *tree_sitter_odin(void);
+const TSLanguage *tree_sitter_go(void);
 static const struct Lang {
 	const char *name;
 	const TSLanguage *(*fn)(void);
@@ -157,6 +158,7 @@ static const struct Lang {
 	{ "c_sharp", tree_sitter_c_sharp },
 	{ "racket", tree_sitter_racket },
 	{ "odin", tree_sitter_odin },
+	{ "go", tree_sitter_go },
 };
 enum { NLANGS = sizeof langs / sizeof *langs };
 
@@ -185,7 +187,7 @@ static const struct { const char *ext, *ft; int lang; } fts[] = {
 	{ ".cmake", "cmake", 7 }, { ".lean", "lean", BY_LEAN }, { ".cs", "cs", 10 },
 	{ ".org", "org", BY_ORG }, { ".dl", "souffle", BY_DL }, { ".v", NULL, BY_V },
 	{ ".zig", "zig", BY_ZIG }, { ".rkt", "racket", 11 }, { ".rktl", "racket", 11 }, { ".rktd", "racket", 11 },
-	{ ".odin", "odin", 12 },
+	{ ".odin", "odin", 12 }, { ".go", "go", 13 },
 };
 
 /* fts[]'s entry for path's base name (after its last / or \, as Neovim),

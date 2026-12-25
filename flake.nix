@@ -43,6 +43,9 @@
           ols # Odin's language server, and odinfmt
           lua-language-server # which a .lua file starts (F5.11)
           stylua # which formats it on :w
+          go # which SPC m in a .go file runs (F5.12)
+          gopls # Go's language server
+          gotools # goimports, which formats it on :w
           pkg-config
           openssl
           freetype

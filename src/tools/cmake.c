@@ -5,7 +5,8 @@
    project's in its root, so SPC c C runs one again and the errors are the
    quickfix list; my-nvim reads the output once the job ends.  In a Zig
    buffer SPC m m, r, t and n drive zig (zig(), F5.8), in an Odin one SPC
-   m m, r and t odin (odin(), F5.10). */
+   m m, r and t odin (odin(), F5.10), in a Go one SPC m m, r, t, T, n and
+   a go (go(), F5.12). */
 #include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
@@ -26,9 +27,11 @@
 #ifdef _WIN32
 #define EXE ".exe"
 #define PATHSEP ";"
+#define NUL "NUL"
 #else
 #define EXE ""
 #define PATHSEP ":"
+#define NUL "/dev/null"
 #endif
 
 static const char *const types[] = { "Debug", "RelWithDebInfo", "Release", "MinSizeRel" };
@@ -310,6 +313,15 @@ static void with_target(Editor *e)
    project was looked up since (MakeRun.tla) */
 static void built(Editor *e) { cur = runp; running = 1; with_target(e); }
 
+/* Line i of t, its first 511 bytes, into l[512]; its indent */
+static size_t line_at(const Text *t, size_t i, char *l)
+{
+	size_t a = text_line_start(t, i), n = text_line_start(t, i + 1) - a;
+	n = text_read(t, a, l, n < 511 ? n : 511);
+	l[n] = 0;
+	return strspn(l, " \t");
+}
+
 /* The test the cursor is in, as zig fmt lays tests out: the nearest line
    at or above the cursor's that opens one (`test "name" {`, `test name {`
    or `test {`) whose block no line starting with `}` at its indent or less
@@ -321,9 +333,7 @@ static int test_at(const Text *t, size_t cur, char *nm, size_t cap)
 	char l[512];
 	size_t closed = SIZE_MAX;   /* the least indent of a } line between */
 	for (size_t i = cur + 1; i-- > 0; ) {
-		size_t a = text_line_start(t, i), n = text_read(t, a, l, text_line_start(t, i + 1) - a < sizeof l - 1 ? text_line_start(t, i + 1) - a : sizeof l - 1);
-		l[n] = 0;
-		size_t in = strspn(l, " ");
+		size_t in = line_at(t, i, l);
 		if (l[in] == '}' && i < cur && in < closed) closed = in;
 		if (strncmp(l + in, "test ", 5) || in >= closed) continue;
 		/* the name zig test matches: a string's \" and \\ as Zig reads them; any other escape is not passed on */
@@ -404,6 +414,158 @@ static int odin(Editor *e, int key)
 	return run(e, &c, singledir, key == 'r' ? ran : NULL);
 }
 
+/* go test's pattern for a test named by the Go string at s ("..." or
+   `...`), before the levels already in re: ^name$, as go test matches a
+   subtest's name, its regular expression's characters quoted.  From an
+   escape (or a quote cmd.exe would take) on, anything: go test names such
+   a test otherwise.  -1 when no string starts there. */
+static int go_level(Str *re, const char *s)
+{
+	char q = *s, *rest = re->s;
+	if (q != '"' && q != '`') return -1;
+	*re = (Str){ 0 };
+	str_addz(re, "/^");
+	for (s++; *s && *s != q && *s != '"' && (*s != '\\' || q == '`'); s++) {
+		if (strchr("\\.+*?()|[]{}^$", *s)) str_addz(re, "\\");
+		str_add(re, s, 1);
+	}
+	str_addz(re, *s == q ? "$" : ".*");
+	if (rest) str_addz(re, rest);
+	free(rest);
+	return 0;
+}
+
+/* line_at() of a Go file read line after line, down or up; SIZE_MAX for a
+   line that starts inside a `raw string`, whose braces are text (raw: a
+   line of the pass so far ends in one, by the backquotes seen) */
+static size_t go_line(const Text *t, size_t i, char *l, int up, int *raw)
+{
+	size_t in = line_at(t, i, l);
+	int was = *raw;
+	for (const char *p = l; *p; p++) *raw ^= *p == '`';
+	return (up ? *raw : was) ? SIZE_MAX : in;
+}
+
+/* the name argument of l's t.Run(name, ...), not of an exec.Cmd's Run() */
+static const char *go_run(const char *l)
+{
+	const char *p = strstr(l, ".Run(");
+	return p && p[5] != ')' ? p + 5 : NULL;
+}
+
+/* The table row that starts at line i of t (gofmt's layout), k its indent:
+   its name into re, as the t.Run(tc.name, ...) below it names the subtest:
+   that field's string, the first one of a row without field names, or a
+   map's key.  -1 when no such t.Run follows in the function. */
+static int go_row(const Text *t, size_t i, size_t k, Str *re)
+{
+	char l[512], r[512], f[64] = "";
+	const char *p = NULL;
+	size_t nl = text_lines(t), in;
+	line_at(t, i, r);
+	int raw = 0;
+	for (size_t j = i; j < nl && !p; j++) {
+		if ((in = go_line(t, j, l, 0, &raw)) == SIZE_MAX) continue;
+		if (*l == '}') return -1;
+		p = go_run(l);
+	}
+	if (!p) return -1;
+	size_t n = strcspn(p, ",)");
+	const char *dot = memchr(p, '.', n);
+	if (!dot) return go_level(re, r + k);
+	snprintf(f, sizeof f, "%.*s:", (int)(p + n - dot - 1), dot + 1);
+	for (size_t j = i, m = strlen(f); j < nl; j++) {
+		in = line_at(t, j, l);
+		if ((p = strstr(l, f)) && (p == l + in || p[-1] == '{' || p[-1] == ' ')) return go_level(re, p + m + strspn(p + m, " \t"));
+		if (j == i ? strchr(l, '}') != NULL : in <= k) break;
+	}
+	return r[k] == '{' ? go_level(re, r + k + 1) : -1;
+}
+
+/* go test's arguments for the test, benchmark, fuzz test or example the
+   cursor is in, as gofmt lays them out, into c: its function, and inside
+   it the t.Run("name", ...) blocks around the cursor, or the row of the
+   table that a t.Run(tc.name, ...) runs through, as GoLand runs them.  A
+   block whose name is computed runs whole.  -1 when the cursor is in none. */
+static int go_at(const Text *t, size_t cur, Str *c)
+{
+	char l[512];
+	Str re = { 0 };
+	size_t closed = SIZE_MAX;   /* the least indent of the blocks around the cursor so far */
+	int raw = 0;
+	for (size_t i = 0; i <= cur; i++) go_line(t, i, l, 0, &raw);
+	for (size_t i = cur + 1; i-- > 0; ) {
+		size_t in = go_line(t, i, l, 1, &raw), n = strcspn(l, "\r\n");
+		if (in >= closed || in >= n) continue;
+		if (!in && !strncmp(l, "func ", 5)) {
+			int w = (int)strcspn(l + 5, "("), b = !strncmp(l + 5, "Benchmark", 9);
+			if (!b && strncmp(l + 5, "Test", 4) && strncmp(l + 5, "Fuzz", 4) && strncmp(l + 5, "Example", 7)) break;
+			Str a = { 0 };
+			str_addf(&a, "^%.*s$%s", w, l + 5, re.s ? re.s : "");
+			str_addz(c, b ? "go test -run '^$' -benchmem -bench" : "go test -v -run");
+			if (a.s) quote(c, a.s);
+			str_addz(c, " .");
+			str_free(&a), str_free(&re);
+			return 0;
+		}
+		if (i < cur && l[n - 1] != '{') {
+			if (l[in] == '}') closed = in;
+			continue;
+		}
+		const char *run = go_run(l);
+		Str row = { 0 };
+		if (run) { if (go_level(&re, run)) str_free(&re); }
+		else if ((l[in] == '{' || l[in] == '"') && !go_row(t, i, in, &row)) str_free(&re), re = row;
+		if (i < cur) closed = in;
+	}
+	str_free(&re);
+	return -1;
+}
+
+/* Go's SPC m m, r, t, T, n and a (FEATURES.md F5.12), the file written
+   first as go reads it from disk.  m: go build of every package of the
+   module (the nearest go.mod above), so what a change breaks elsewhere
+   is in the quickfix list too; r: the buffer's package built, then its
+   program on a terminal of its own; in a file of another package, or a
+   test, the program run last, as GoLand keeps its run configuration; t:
+   the package's tests, T: the module's (failures by full path, as they
+   come from many folders), n: the test the cursor is in; a: foo.go and
+   its foo_test.go, as VS Code's Go: Toggle Test File.  A file outside a
+   module alone: go build FILE, go test FILE. */
+static int go(Editor *e, int key)
+{
+	static const char *const marks[] = { "go.mod", NULL };
+	static char last[PATH_MAX];   /* the file SPC m r last built */
+	const char *f = e->buf->full;
+	size_t n = strlen(f);
+	int test = n > 8 && !strcmp(f + n - 8, "_test.go");
+	char o[PATH_MAX + 8], root[PATH_MAX];
+	if (key == 'a') {
+		snprintf(o, sizeof o, "%.*s%s", (int)(n - (test ? 8 : 3)), f, test ? ".go" : "_test.go");
+		return core_edit_file(e, o, 0);
+	}
+	Str c = { 0 };
+	if (key == 'n' && go_at(e->buf->text, e->win->line, &c)) { core_msg(e, "go: the cursor is in no test"); return -1; }
+	if (core_modified(e->buf) && core_write(e, e->buf, 0)) { str_free(&c); return -1; }
+	if (key == 'r') {
+		int in_main = 0;
+		for (size_t i = 0; !test && !in_main && i < text_lines(e->buf->text); i++)
+			in_main = !line_at(e->buf->text, i, o) && !strncmp(o, "package main", 12) && strchr(" \t\r\n/", o[12]);
+		if (in_main) snprintf(last, sizeof last, "%s", f);
+		else if (!*last) { core_msg(e, "go: not package main: SPC m r in the program's file first"); return -1; }
+		f = last;
+	}
+	int mod = !file_root(f, marks, root);
+	const char *out = scratch(f, "go");
+	debugs = 0, *args = 0;
+	if (key == 'm') str_addz(&c, "go build -o " NUL);
+	else if (key == 'r') str_addz(&c, "go build -o"), quote(&c, out);
+	else if (key != 'n') str_addz(&c, "go test -fullpath");
+	if (key != 'n' && !mod) quote(&c, f);
+	else if (key != 'n') str_addz(&c, key == 'm' || key == 'T' ? " ./..." : " .");
+	return run(e, &c, mod && (key == 'm' || key == 'T') ? root : singledir, key == 'r' ? ran : NULL);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
@@ -419,6 +581,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	size_t pl = e->buf->path ? strlen(e->buf->path) : 0;
 	if (key && pl > 4 && !strcmp(e->buf->path + pl - 4, ".zig")) return zig(e, key);
 	if (key && pl > 5 && !strcmp(e->buf->path + pl - 5, ".odin")) return odin(e, key);
+	if (key && pl > 3 && !strcmp(e->buf->path + pl - 3, ".go")) return go(e, key);
 	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */
 	if (project(e)) {
 		/* the keys only, in a C or C++ buffer: the file alone; cpp_run

@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include "core.h"
 #include "file.h"
@@ -70,6 +71,9 @@ static const char *const ols_roots[] = { "ols.json", ".git", NULL };
 static const char *const luals_argv[] = { "lua-language-server", NULL };
 static const char *const luals_roots[] = { ".emmyrc.json", ".luarc.json", ".luarc.jsonc", ".luacheckrc",
 	".stylua.toml", "stylua.toml", "selene.toml", "selene.yml", ".git", NULL };
+/* nvim-lspconfig's gopls */
+static const char *const gopls_argv[] = { "gopls", NULL };
+static const char *const gopls_roots[] = { "go.work", "go.mod", ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -82,6 +86,7 @@ static const LspServer table[] = {
 	{ "zig", "zig", zls_argv, zls_roots, 0 },
 	{ "odin", "odin", ols_argv, ols_roots, 0 },
 	{ "lua", "lua", luals_argv, luals_roots, 0 },
+	{ "go", "go", gopls_argv, gopls_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -300,6 +305,18 @@ static void open_doc(LspDoc *d)
 }
 
 static int is_lua(const Srv *s) { return s->def->argv == luals_argv; }
+static int is_go(const Srv *s) { return s->def->argv == gopls_argv; }
+
+/* abs, of root root, is Go's own library (its go.mod is in GOROOT/src, with
+   a VERSION beside src) or a dependency in the module cache
+   (path@version/) */
+static int go_library(const char *abs, const char *root)
+{
+	char f[PATH_MAX + 16];
+	struct stat st;
+	snprintf(f, sizeof f, "%s/../VERSION", root);
+	return strstr(abs, "@v") || !stat(f, &st);
+}
 
 /* Where Neovim keeps the Lua that LuaLS should know, a JSON array: its
    runtime and the folder of vim.pack's plugins, loaded or not (my-nvim
@@ -378,6 +395,12 @@ static void hello(Srv *s)
 	if (is_lua(s)) str_lit(&o, ",\"configuration\":true");
 	str_lit(&o, "},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
+	/* completion fills in the parameters' names, as Davy has clangd do; no link to
+	   pkg.go.dev under K; and
+	   gopls watches the module's files itself, or a git checkout, a go get
+	   or generated code would leave it with the old ones (measured: it never
+	   saw a change on disk without this, in 1.6 s with it) */
+	if (is_go(s)) str_lit(&o, ",\"initializationOptions\":{\"usePlaceholders\":true,\"linksInHover\":false,\"fileWatcher\":\"fsnotify\"}");
 	str_lit(&o, "}}");
 	frame(s, 1);
 }
@@ -489,7 +512,11 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	if (d) d->prog.ver = -1, d->ver = 1;
 	if (!d || !root || !u) { free(d); free(root); free(u); return NULL; }
 	Srv *s = srvs;
-	while (s && (s->def->argv != def->argv || s->closing || strcmp(s->root, root))) s = s->link;
+	/* gd into a library stays with the gopls that led there, as
+	   nvim-lspconfig's root_dir has it: it has read the library already,
+	   and a second one would read it again */
+	int lib = def->argv == gopls_argv && go_library(abs, root);
+	while (s && (s->def->argv != def->argv || s->closing || (!lib && strcmp(s->root, root)))) s = s->link;
 	if (!s) {
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
 		s->def = def; s->root = root;
