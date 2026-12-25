@@ -1,0 +1,18 @@
+keepbase       Journal      want fail  got fail (Kill)     406 states
+synccut        Journal      want fail  got fail (Kill)     1455 states
+retry          Journal      want fail  got fail (Power)    654 states
+quietlost      Journal      want fail  got fail (Warned)   17 states
+quietsync      Journal      want fail  got pass            3228 states
+fillbased      Journal      want fail  got fail (Kill)     275 states
+swapquietsync  Journal      want fail  got pass            1221 states
+poll           JournalSync  want fail  got fail (Quiet)    4 states
+longest        JournalSync  want fail  got fail (Second)   298 states
+fromnow        JournalSync  want fail  got fail (Second)   291 states
+prop-append    Journal      want pass  got pass            3222 states
+prop-swap      Journal      want pass  got pass            1248 states
+prop-quietsync Journal      want fail  got fail (SyncTold) 49 states
+wolf           Journal      want fail  got pass            2484 states
+append-max8    Journal      want pass  got pass            59676 states
+swap-max8      Journal      want pass  got pass            19914 states
+sync-4x6       JournalSync  want pass  got pass            23632 states
+sync-2x10      JournalSync  want pass  got pass            528 states

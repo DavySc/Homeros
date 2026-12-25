@@ -1,0 +1,35 @@
+caught  flows: a build window that is not current does not scroll to its new output (test_flows, flow_cs) :: tests/flow_cs.txt:15: FAIL see Compilation exited abnormally with code 1
+caught  flows: C#'s SPC m r does not run the program :: tests/flow_cs.txt:23: FAIL see sum 3
+caught  keys: SPC m a not mapped in a C file :: tests/test_lsp_locs.c:306: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->path) - 4, "/o.c")) failed
+caught  keys: SPC m maps in every file, not only C and C++ (test_lsp_locs) :: tests/test_lsp_locs.c:348: CHECK(e->win->col == 1 && e->buf->mark[0].set) failed
+caught  keys: SPC m not mapped in a C# file :: tests/test_tools_cmake.c:469: CHECK(logged(got, 24) > j) failed
+caught  make: a .NET stack frame's path:line n is no error :: tests/test_tools_make.c:198: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->path, "B.cs") && e.win->line == 2 && strstr(e.msg, "(1 of 1)")) failed
+caught  cmake: the nearest CMakeLists.txt is the root, not the chain's top :: tests/test_tools_cmake.c:149: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: an unknown subcommand builds :: tests/test_tools_cmake.c:145: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: targets in the reply's order, not by name :: tests/test_tools_cmake.c:147: CHECK(logged(got, 24) > j) failed
+caught  cmake: run without building first :: tests/test_tools_cmake.c:147: CHECK(logged(got, 24) > j) failed
+caught  cmake: SPC m b configures instead of picking a build type :: tests/test_tools_cmake.c:135: CHECK(picking()) failed
+caught  cmake: SPC m t runs instead of picking the target :: tests/test_tools_cmake.c:145: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: an unnamed buffer has no project (not the current directory's) :: tests/test_tools_cmake.c:147: CHECK(logged(got, 24) > j) failed
+caught  cmake: the build's end runs the project looked at last, not its own :: tests/test_tools_cmake.c:223: CHECK(logged(got, 24) == 2 && !strcmp(got[1], path)) failed
+caught  cmake: :CMake run outside a project compiles the file :: tests/test_tools_cmake.c:145: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: F5 on a file alone says there is no project :: tests/test_tools_cmake.c:398: CHECK(0) failed
+caught  dotnet: a .sln is not a solution, only a .slnx :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the nearest .csproj wins over the solution above it :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: of two solutions the last by name :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the configuration picked is not passed :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: a test project is a startup project :: tests/test_tools_cmake.c:467: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: a library is a startup project :: tests/test_tools_cmake.c:467: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: a WinExe project is no startup project :: tests/test_tools_cmake.c:461: CHECK(picking()) failed
+caught  dotnet: a .sln's backslashes kept :: tests/test_tools_cmake.c:467: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: run builds again (no --no-build) :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: run's arguments go to dotnet, not the program :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the program runs in the solution's directory :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: SPC m d builds and runs :: tests/test_tools_cmake.c:467: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: restore is given a configuration :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: :CMake test's arguments dropped :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: a .cs file outside a project is compiled alone :: tests/test_tools_cmake.c:467: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: the build's end runs the program as the buffer looked at last says :: tests/test_tools_cmake.c:469: CHECK(logged(got, 24) > j) failed
+caught  dotnet: SPC m T is not :CMake test :: tests/test_tools_cmake.c:469: CHECK(logged(got, 24) > j) failed
+caught  dotnet: a C# buffer is not .NET's :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+DONE
