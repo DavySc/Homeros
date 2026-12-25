@@ -1,0 +1,47 @@
+=== pinned in x, cursor in x ===
+▼ x.txt:3:0 (pinned)
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ a𝓝aa!
+
+▼ 3:6-4:1: warning:
+bang
+
+▼ x.txt:3:0
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ a𝓝aa!
+
+▼ 3:6-4:1: warning:
+bang
+=== x edited, then at once to y; both sessions outdated; 1 s later ===
+▼ x.txt:3:0 (pinned)
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ a𝓝aa!
+
+▼ 3:6-4:1: warning:
+bang
+
+▼ y.txt:1:0
+No goals.
+=== cursor moved in y and back; 1.5 s later ===
+▼ x.txt:3:0 (pinned)
+case c
+h ✝i : x
+r : y := v
+✝k : z
+⊢ a𝓝aa!
+
+▼ 3:6-4:1: warning:
+bang
+
+▼ y.txt:1:0
+No goals.
+test_lsp: 12 scenarios, SEED=1798131548
