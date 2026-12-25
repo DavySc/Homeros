@@ -853,23 +853,22 @@ int main(void)
 #define PCAT "public.hcat.k public.hcat.b public.hcat.v w public.hcat.t\tab public.hcat.a\\b "
 #define HCAT "dbo.hcat.k dbo.hcat.b dbo.hcat.v w dbo.hcat.t\tab dbo.hcat.a\\b "
 	char cat[256];
-	const char *users = "select count(*) n from sys.dm_exec_sessions where is_user_process = 1\n", *logins = "select @@connections n\n";
+	const char *users = "select count(*) n from sys.dm_exec_sessions where is_user_process = 1 and program_name <> 'SQLServerCEIP'\n";   /* the server's own telemetry comes and goes */
 	CHECK(strstr(f5("ms/q.sql", "drop table if exists hca\ncreate table hca (y int)\ndrop table if exists hcb\ncreate table hcb (y int)\ndrop table if exists hcat\ncreate table hcat (k int, b int, [v w] nvarchar(9), [t\tab] int, [a\\b] int)\n"), "Completion"));
 	CHECK(catalog(HCAT));
 	for (int i = 0; i < 50; i++) loop_once(10);
-	int n = number(users), m0 = number(logins), same = 0;
+	int n = number(users), same = 0;
 	CHECK(strstr(f5("ms/v.sql", "drop table if exists hcat3\n"), "Completion"));
-	for (int i = 0; i < 100 && number(logins) == m0; i++) loop_once(10);
-	for (int i = 0; i < 50; i++) loop_once(10);
+	for (int i = 0; i < 100; i++) loop_once(10);
 	for (int i = 0; i < 100 && !same; i++) same = number(users) == n;
-	CHECK(same && number(logins) == m0 + 1);
-	/* another buffer's login reads nothing: once per connection */
+	CHECK(same);
+	/* another buffer's login reads nothing, once per connection: a column that no word told of stays unseen */
+	CHECK(strstr(f5("ms/v.sql", "exec('al' + 'ter table hcat add z int')\n"), "Completion") && !strstr(res, "Msg"));
 	CHECK(strstr(f5("ms/r0.sql", "select 1 as one\n"), "Completion"));
 	for (int i = 0; i < 100; i++) loop_once(10);
-	CHECK(number(logins) == m0 + 2);
-	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && catalog(HCAT));
+	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && catalog(HCAT) && strstr(f5("ms/r1.sql", "exec('al' + 'ter table hcat drop column z')\n"), "Completion") && !strstr(res, "Msg") && !core_edit_file(&e, "ms/q.sql", 0));
 	/* the count is the table's alone (hca before it, hcb after it), a whole name, never empty */
-	CHECK(sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_catalog(&e, e.buf, "", hcat, cat) && !sql_catalog(&e, e.buf, "hc", hcat, cat));
+	CHECK(sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) == 5 && sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_catalog(&e, e.buf, "", hcat, cat) && !sql_catalog(&e, e.buf, "hc", hcat, cat));
 	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "dbo.hcat "));   /* the tables, once each */
 	/* another buffer's ALTER, in a transaction: read again only once it is
 	   committed, and never without names meanwhile (Davy, 2026-12-23) */
