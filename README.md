@@ -16,7 +16,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 |---|---|---|---|
 | 0. Thin editor, headers, harness | `src/str` `src/date` `src/paint` `src/kitten` `src/shada` | built | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files |
 | 1. Text rope | `src/text` | built | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189) |
-| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys |
+| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier |
 | 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
 | 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
 | 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and all of section 3 |
@@ -36,8 +36,8 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
-| 22. SQL client | `src/sql` | partial | SQL Server (named instances) and PostgreSQL clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i runs no queries |
-| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch; on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line and line steps, measured on C, C++ and Zig programs), no call stack or types yet |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i the same without plans |
+| 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet), no types yet |
 | 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
 <!-- status:end -->
 
@@ -49,13 +49,13 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; K object info; no statement motions (F3.9) |
 | C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2) |
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
-| Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α); no local leader keys |
+| Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α), local leader keys `\\` `\i` `\r`; not yet `\Tab`, `\S`, pins, `\v`, `\w`, `\f`, `\l`, `\u` |
 | Racket | paused | P24 |
 | Zig | partial | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; SPC m m/r/t/n (zig build, run, test, the test under the cursor); no debugger yet (F5.8) |
 | Odin | partial | colours, folds, ols (gd, K, completion, diagnostics), odinfmt on gq and :Format (on :w under an odinfmt.json), odin's errors in the quickfix list, SPC m m/r/t (odin build, run, test of the buffer's folder); no debugger yet (F5.10) |
 | Org | paused | P16 |
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
-| C# | built | colours, folds, csharp-ls, dotnet format through :Format |
+| C# | built | colours, folds, csharp-ls, dotnet format through :Format, dotnet build/run/test on SPC m (F5.9) |
 | Rust | built | colours, folds, rust-analyzer |
 | Nix, Lua, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
 <!-- status:end -->

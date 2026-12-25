@@ -100,7 +100,7 @@ static void replace_pop_ins(void)
 
 static int del_char(int fixpos)
 {
-	long l = (long)W->line, n = ml_len(l), c = (long)W->col;
+	long l = (long)W->line, n = ml_len(l), c = (long)(W->col = (size_t)head(ml_get(l), (long)W->col));   /* mb_adjust_cursor(): I stops on a blank's combining mark */
 	if (c >= n) return 0;
 	long k = clen(ml_get(l), n, c);
 	/* del_bytes(): taking off the last character backs up, before the edit */
@@ -247,6 +247,7 @@ static void insertchar(int c, int pending, int ctrlv)
 	   further keys handled (inserted_space stays) */
 	int special = c < ' ' || c >= 0x7f || c == '0' || c == '^';
 	batch_len = !special && pending && !replacing() ? batch_len + 1 : 0;
+	if (batch_len > 1) changed((long)W->line, (long)W->col - batch_len);
 	if (batch_len >= 100) batch_len = 0;   /* INPUT_BUFLEN */
 }
 
@@ -308,7 +309,7 @@ static int open_line(int dir)
 		   (appended_lines_mark(): "x" V d o Esc gv stays on line 1) */
 		char *b = malloc((size_t)nl_len + 2);
 		if (b) {
-			if (rest == len) {
+			if (rest == len && !(insert && len)) {
 				memcpy(b, nl, (size_t)nl_len);
 				b[nl_len] = '\n';
 				core_edit(E, core_line_start(E, (size_t)l + 1), 0, b, (size_t)nl_len + 1);
@@ -330,6 +331,7 @@ static int open_line(int dir)
 				append_lines(l, nl, nl_len);
 			}
 			free(b);
+			if (rest != len || insert || trunc) changed(l, insert ? c : rest);   /* the line cut short */
 		}
 		l++;
 	}
@@ -670,7 +672,7 @@ void insert_check(int more)
 }
 
 extern void change_done(void);
-extern void insert_block_done(Pos insstart);
+extern void insert_block_done(Pos insstart), insert_block_drop(void);
 
 /* ins_esc(): 1 when Insert mode ends */
 static int ins_esc(int nomove)
@@ -701,6 +703,7 @@ static int ins_esc(int nomove)
 	E->ks.replace = 0;
 	if (restore_restart && !restart_edit) restart_edit = restart_save;
 	restore_restart = 0;
+	if (ins_at_eol) o_lnum = (long)W->line;   /* edit() at its end: any insert, not only CTRL-O's */
 	insert_block_done(Insstart);
 	change_done();
 	virtual_op = -1;          /* op_change() and op_insert() return */
@@ -721,10 +724,13 @@ static void ctrl_g_u(void)
    key as its name */
 static void insert_special(int c)
 {
-	static const char *const name[] = { "<Up>", "<Down>", "<Left>", "<Right>" };
+	static const struct { int key; const char *s; } name[] = { { KEY_UP, "<Up>" }, { KEY_DOWN, "<Down>" }, { KEY_LEFT, "<Left>" },
+		{ KEY_RIGHT, "<Right>" }, { KEY_DEL, "<Del>" }, { KEY_HOME, "<Home>" }, { KEY_END, "<End>" }, { KEY_PGUP, "<PageUp>" }, { KEY_PGDN, "<PageDown>" } };
 	if (c >= KEY_UP) {
-		if (c > KEY_RIGHT && c != KEY_DEL) return;
-		const char *p = c == KEY_DEL ? "<Del>" : name[c - KEY_UP];
+		size_t k = 0;
+		while (k < sizeof name / sizeof *name && name[k].key != c) k++;
+		if (k == sizeof name / sizeof *name) return;
+		const char *p = name[k].s;
 		long n = (long)strlen(p) - 1;
 		if (stop_arrow()) return;
 		ins_bytes(p, n);
@@ -806,18 +812,19 @@ void insert_key(int k, int pending)
 	batch_len = 0;
 	switch (c) {
 	case KEY_ESC: case KEY_CTRL_C:
+		if (c == KEY_CTRL_C && key_typed) count_s = 0, insert_block_drop();   /* got_int: neither is repeated */
 		/* when the count repeats the insert, its CTRL-D sees the Esc
 		   before it, not a typed 0 or ^ ("2a C-d ^ Esc" gives ^^) */
 		lastc = c;
 		/* edit() returns to normal_cmd(), which may start it again */
 		if (ins_esc(0)) restart_insert();
+		else insert_check(1);   /* edit()'s loop starts state_enter() again */
 		return;
 	case 15:                  /* CTRL-O: one Normal mode command */
 		restart_edit = replacing() ? 'R' : 'I';
 		ins_at_eol = !virtual_active() && gchar_cursor() == 0;   /* ins_ctrl_o(): with virtualedit the column stays */
 		count_s = 0;
 		ins_esc(0);
-		if (ins_at_eol) o_lnum = (long)W->line;
 		return;
 	case 0: case 1:           /* CTRL-@ and CTRL-A: the last insert again */
 		if (!stuff_inserted(0, 1, c == 1) && c != 1) { ins_esc(0); return; }
@@ -854,6 +861,18 @@ void insert_key(int k, int pending)
 	case KEY_UP: case KEY_DOWN: {
 		Pos t = cur();
 		if (c == KEY_UP ? cursor_up(1) : cursor_down(1)) start_arrow(t);
+		break;
+	}
+	case KEY_HOME: case KEY_END: {   /* ins_home(), ins_end() */
+		Pos t = cur();
+		coladvance(c == KEY_HOME ? 0 : MAXCOL);
+		W->want = c == KEY_HOME ? 0 : WANT_EOL;
+		start_arrow(t);
+		break;
+	}
+	case KEY_PGUP: case KEY_PGDN: {
+		Pos t = cur();
+		if (!page_done(core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1))) start_arrow(t);
 		break;
 	}
 	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */

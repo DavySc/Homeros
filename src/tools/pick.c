@@ -229,7 +229,7 @@ static void rematch(void)
 {
 	P.nshown = 0;
 	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);
-	if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
+	if (P.nshown && sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
 	P.sel = P.top = 0;
 	over(1);
 }

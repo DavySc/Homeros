@@ -585,18 +585,21 @@ static void win_forget(Editor *e, Win *w)
 
 static int quit_check(Editor *e, int force)
 {
-	if (force) return 0;
-	if (core_modified(e->buf)) {
+	Buf *was = e->buf;
+	if (!force && core_modified(was)) {
 		core_msg(e, "E37: No write since last change (add ! to override)");
 		return -1;
 	}
 	for (int k = 0; k < 2; k++)
 		for (Buf *b = k ? buf_unlisted() : e->bufs; b; b = b->next)
-			if (core_modified(b)) {
+			if (core_modified(b) && b != was) {
+				/* check_changed_any() goes to it; :q! drops only the
+				   current buffer's changes (Davy, 2026-12-23) */
+				if (!core_buf_enter(e, b) && force) core_buf_delete(e, was->nr, 1);
 				core_msg(e, "E162: No write since last change for buffer \"%s\"", b->path ? b->path : "[No Name]");
 				return -1;
 			}
-	return sql_txn(e) ? -1 : 0;
+	return !force && sql_txn(e) ? -1 : 0;
 }
 
 /* win_close(): w goes; the window that gets its space becomes current if w

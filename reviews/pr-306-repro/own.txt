@@ -1,0 +1,10 @@
+own 1: the popup does not open by itself in a .sql file~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~!pending && ext(e->buf, ".sql") && (word(k)~!pending && ext(e->buf, ".sqlx") && (word(k)
+own 2: C-y takes nothing when no row is chosen~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	case 25: if (s < 0) s = 0; break;~	case 25: break;
+own 3: no snippets in the popup~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~		if (!at && !tabs) snippets(e, 3);~
+own 4: main never says more keys wait~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 0);
+own 5: shown() sorts without the new guard~test TESTS=tools_pick~~src/tools/pick.c~	if (P.nshown != at) {¶		if (P.nshown && sorting())~	if (P.nshown != at) {¶		if (sorting())
+own 6: shown() aborts when its guard would matter~test TESTS=tools_pick~~src/tools/pick.c~	if (P.nshown != at) {¶		if (P.nshown && sorting())~	if (P.nshown != at) {¶		if (!P.nshown) abort();¶		if (P.nshown && sorting())
+own 7: stdin is not asked whether it is a terminal~test TESTS=tty_input~~src/tty/tty.c~if (!isatty(0) || !isatty(1) || tcgetattr~if (!isatty(1) || tcgetattr
+own 8: only tcgetattr decides~test TESTS=tty_input~~src/tty/tty.c~if (!isatty(0) || !isatty(1) || tcgetattr~if (tcgetattr
+own 9: E32 text lost on a write without a name~test TESTS=core_contract~~src/core/core.c~	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }¶	/* oil~	if (!b->path) return -1;¶	/* oil
+own 10: the snippets file is read from another folder~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~file_stdpath(f, sizeof f, 2, "/snippets/sql.md");~file_stdpath(f, sizeof f, 2, "/snippet/sql.md");

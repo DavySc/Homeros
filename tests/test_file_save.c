@@ -56,8 +56,9 @@ int fsync(int fd) { hook('s', fd); return (int)syscall(SYS_fsync, fd); }
 int fstat(int fd, struct stat *st) { hook('f', fd); return (int)syscall(SYS_newfstatat, fd, "", st, AT_EMPTY_PATH); }
 int stat(const char *restrict p, struct stat *restrict st) { hook('t', -1); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, 0); }
 int lstat(const char *restrict p, struct stat *restrict st) { hook('l', -1); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, AT_SYMLINK_NOFOLLOW); }
-int renameat2(int a, const char *p, int b, const char *q, unsigned fl) { hook('x', -1); return (int)syscall(SYS_renameat2, a, p, b, q, fl); }
-int rename(const char *p, const char *q) { hook('r', -1); return (int)syscall(SYS_renameat2, AT_FDCWD, p, AT_FDCWD, q, 0); }
+static int flags_errno;   /* what a rename with flags answers: EINVAL as NFS (rename(2)), ENOSYS as an old kernel; EIO fails every rename */
+int renameat2(int a, const char *p, int b, const char *q, unsigned fl) { hook('x', -1); if (flags_errno && fl) { errno = flags_errno; return -1; } return (int)syscall(SYS_renameat2, a, p, b, q, fl); }
+int rename(const char *p, const char *q) { hook('r', -1); if (flags_errno == EIO) { errno = EIO; return -1; } return (int)syscall(SYS_renameat2, AT_FDCWD, p, AT_FDCWD, q, 0); }
 int unlink(const char *p) { hook('u', -1); return (int)syscall(SYS_unlinkat, AT_FDCWD, p, 0); }
 int ftruncate(int fd, off_t n) { hook('c', fd); return (int)syscall(SYS_ftruncate, fd, n); }
 
@@ -264,6 +265,28 @@ static void loads(void)
 	printf("  outside writer before each of %d load steps: in the buffer or refused at save\n", n);
 }
 
+/* a file deleted since the load is made again, but one that appears before
+   any step of the save stays */
+static void appears(void) { strcpy(outside, "theirs\n"), put(path, outside); }
+static void deleted(void)
+{
+	Text *t = text_new(NEW, strlen(NEW));
+	int n = 0;
+	for (;; n++) {
+		FileId id;
+		char kept[512];
+		plain();
+		CHECK(!load(&id) && !unlink(path));
+		steps = 0, inject_at = n + 1, inject = appears, outside[0] = 0;
+		int r = save(t, &id, kept);
+		inject_at = 0;
+		if (!outside[0]) { CHECK(r == SAVE_OK && is(path, NEW)); break; }   /* past the last step */
+		CHECK(is(path, outside));
+	}
+	text_free(t);
+	printf("  a deleted file made again; one that appears before each of %d steps stays\n", n);
+}
+
 /* file_load, then file_text: a read cut short by a signal goes on, a failed
    one is an error and no empty or half file, and so is what is no file */
 static void bad_loads(void)
@@ -332,6 +355,16 @@ static void fallbacks(void)
 	CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK);
 	CHECK(is(path, NEW) && is(l, NEW) && !stat(path, &st) && !stat(l, &sl) && st.st_ino == sl.st_ino && st.st_nlink == 2);
 	CHECK(count_backups(state) == 0);
+	/* the backups two crashes left stay as they are */
+	char bk[2][1024];
+	for (int i = 0; i < 2; i++) {
+		int at = snprintf(bk[i], sizeof bk[i], "%s/homeros/backup/", state);
+		snprintf(bk[i] + at, sizeof bk[i] - (size_t)at, i ? "%s.1" : "%s", path);
+		for (char *c = bk[i] + at; *c; c++) if (*c == '/') *c = '%';
+		put(bk[i], OLD);
+	}
+	CHECK(save(t, &id, kept) == SAVE_OK && is(bk[0], OLD) && is(bk[1], OLD) && count_backups(state) == 2);
+	CHECK(!unlink(bk[0]) && !unlink(bk[1]));
 	/* shorter text: cut to size */
 	Text *s = text_new("x\n", 2);
 	CHECK(save(s, &id, kept) == SAVE_OK && is(path, "x\n") && is(l, "x\n"));
@@ -341,6 +374,27 @@ static void fallbacks(void)
 	CHECK(!load(&id) && save(t, &id, kept) == SAVE_ERR && is(path, "x\n"));
 	CHECK(file_save(path, t, strlen(NEW), 0, &id, 1, kept, sizeof kept) == SAVE_OK && is(path, NEW) && is(l, NEW));
 	CHECK(!setenv("XDG_STATE_HOME", state, 1));
+	/* rename's flags unknown: a file and a new one are saved all the same,
+	   and the new one is refused if another program made it first */
+	for (int k = 0; k < 2; k++) {
+		flags_errno = k ? ENOSYS : EINVAL;
+		plain();
+		CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
+		CHECK(!unlink(path) && !load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
+		put(l, OLD);
+		CHECK(file_move(l, path) == -1 && errno == EEXIST && is(path, NEW) && !unlink(l));
+	}
+	/* the kernel's no is the answer, though the name is free by now */
+	flags_errno = EEXIST;
+	put(l, OLD);
+	CHECK(!unlink(path) && file_move(l, path) == -1 && access(path, F_OK) && !unlink(l));
+	/* any other error is one: the file stays as it was, or is not made */
+	flags_errno = EIO;
+	plain();
+	CHECK(!load(&id) && save(t, &id, kept) == SAVE_ERR && is(path, OLD));
+	CHECK(!unlink(path) && !load(&id) && save(t, &id, kept) == SAVE_ERR && access(path, F_OK));
+	CHECK(file_save(path, t, strlen(NEW), 0, &id, 1, kept, sizeof kept) == SAVE_ERR && access(path, F_OK));
+	flags_errno = 0;
 	plain();
 	/* a symlink whose target does not exist yet: the target is created (Neovim) */
 	char lk[300], tg[300];
@@ -471,6 +525,7 @@ int main(void)
 
 	order();
 	loads();
+	deleted();
 	bad_loads();
 	crashes(plain, t, 0);
 	crashes(linked, t, 1);

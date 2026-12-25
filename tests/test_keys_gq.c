@@ -93,12 +93,12 @@ static const char SV[] = "module m;\n  wire a;\n  wire b;\nendmodule\n";
 static char fake[200], args[200];
 
 /* MODE ok: indents the wires in lines a-b (all without --lines) by 4 and
-   writes to stderr, as Verible does with exit 0; fail: exits 1; hang:
-   sleeps */
+   writes to stderr, as Verible does with exit 0; fail and hang: the text
+   as it is, then exit 1, or sleep */
 static void fake_as(const char *mode)
 {
 	FILE *f = fopen(fake, "w");
-	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\ncase %s in fail) exit 1;; hang) exec sleep 10;; esac\n"
+	CHECK(f && fprintf(f, "#!/bin/sh\necho \"$*\" > %s\ncase %s in fail) cat; exit 1;; hang) cat; exec sleep 10;; esac\n"
 	                     "echo \"verible's notes\" >&2\nr=${2#--lines=}; [ \"$r\" = - ] && r=1-999999\n"
 	                     "awk -v a=${r%%-*} -v b=${r#*-} 'NR>=a&&NR<=b{sub(/^  wire/,\"    wire\")}1'\n", args, mode) > 0 && !fclose(f));
 	CHECK(!chmod(fake, 0700));
@@ -231,6 +231,24 @@ static void clang(void)
 		core_free(&e);
 		unlink(name);
 	}
+	/* one that prints nothing, only a line end, or stops in a line, and says all went well:
+	   :w keeps the text, and the message names it */
+	const char *broken[] = { "cat >/dev/null", "cat >/dev/null; echo", "head -c 12" };
+	for (int i = 0; i < 3; i++) {
+		CHECK((f = fopen(fake, "w")) && fprintf(f, "#!/bin/sh\n%s\n", broken[i]) > 0 && !fclose(f));
+		CHECK((f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));
+		keys(&e, ":Format\n");
+		CHECK(strstr(e.msg, "clang-format failed"));
+		keys(&e, "ix\033x:w\n");
+		CHECK(!strcmp(disk(cf), C) && strstr(e.msg, "clang-format failed; ") && strstr(e.msg, " written"));
+		core_free(&e);
+	}
+	/* a file of blanks may come out empty */
+	CHECK((f = fopen(fake, "w")) && fputs("#!/bin/sh\ncat >/dev/null\n", f) >= 0 && !fclose(f));
+	CHECK((f = fopen(cf, "w")) && fputs(" \n\n", f) >= 0 && !fclose(f) && !core_open(&e, cf));
+	keys(&e, ":Format\n");
+	CHECK(!strstr(e.msg, "failed") && !*text(&e));
+	core_free(&e);
 	/* none on PATH: nothing changes, and the message names it */
 	unlink(fake);
 	CHECK(!setenv("PATH", bin, 1) && (f = fopen(cf, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, cf));
@@ -413,6 +431,37 @@ int main(void)
 	load(&e, txt);
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(txt), SRC));
+	core_free(&e);
+
+	/* :wa: every changed buffer, a hidden .sql one formatted too; one that
+	   changed on disk is left, says so last, and stops no other */
+	char old[176];
+	snprintf(old, sizeof old, "%s/0.txt", sub);
+	FILE *h = fopen(old, "w");
+	CHECK(h && fputs("old\n", h) >= 0 && !fclose(h));
+	load(&e, file);
+	CHECK(!core_edit_file(&e, old, 0));
+	keys(&e, "ix\033");
+	CHECK((h = fopen(old, "w")) && fputs("other\n", h) >= 0 && !fclose(h) && !core_edit_file(&e, txt, 1));
+	keys(&e, "ggdG");
+	CHECK(!core_edit_file(&e, file, 1));
+	keys(&e, "ix\033x");
+	CHECK(!core_edit_file(&e, txt, 1));
+	Buf *cur = e.buf;
+	keys(&e, ":wa\n");
+	CHECK(e.buf == cur && e.win->buf == cur && !core_modified(cur) && !strcmp(disk(txt), ""));
+	CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1)));
+	CHECK(!strcmp(disk(old), "other\n") && strstr(e.msg, "E13") && strstr(e.msg, "0.txt"));
+	CHECK(!e.pop);
+	/* two that fail: both named, in a float */
+	CHECK(!core_edit_file(&e, "", 1));
+	keys(&e, "ix\033:wa\n");
+	char told[600];
+	CHECK(e.pop && (told[text_read(e.pop->buf->text, 0, told, sizeof told - 1)] = 0, 1) && strstr(told, "E13: ") && strstr(told, "0.txt\" changed") && strstr(told, "\nE141: No file name for buffer "));
+	keys(&e, "u");
+	CHECK(!core_edit_file(&e, txt, 1));
+	keys(&e, ":wa!\n");
+	CHECK(!strcmp(disk(old), "xold\n"));
 	core_free(&e);
 
 	/* the cursor after sqlfmt's edit stays inside the buffer and on its

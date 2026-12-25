@@ -93,9 +93,12 @@ static int after(long lnum, Pos ms, Pos me, Pos *s, Pos *e)
 	return nul_at(me) ? 0 : re_exec(lnum, me.col, s, e, NULL, NULL);
 }
 
+static Pos match_other;   /* searchit()'s end_pos: where the match ends, with end where it starts */
+
 /* searchit() for the compiled pattern: the count-th match from *pos (line
    -1: before the first, nlines(): after the last); 0 for none.  end: the
-   cursor goes to the match's last character (offset e). */
+   cursor goes to the match's last character (offset e).  wrapped NULL:
+   'nowrapscan', and a miss is not said. */
 static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 {
 	long n = nlines(), lnum = 0;
@@ -144,7 +147,8 @@ static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 						*pos = me;
 						if (!me.col) { if (pos->lnum > 0) pos->lnum--, pos->col = ml_len(pos->lnum); }
 						else pos->col = head(ml_get(pos->lnum), me.col - 1);
-					} else *pos = ms;
+						match_other = ms;
+					} else *pos = ms, match_other = me;
 					pos->coladd = 0;
 					found = 1, first = 0;
 					break;
@@ -152,6 +156,7 @@ static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 				if (loop && lnum == start.lnum) break;
 			}
 			at_first = 0;
+			if (!found && !wrapped) return 0;
 			if (!found && !loop) lnum = dir == BACKWARD ? n - 1 : 0, *wrapped = 1;
 		}
 	} while (--count > 0 && found);
@@ -237,12 +242,43 @@ int do_search(Oparg *oap, int dirc, const char *pat, long count, int rev, int ma
 	return ret;
 }
 
+/* current_search(): gn (fwd) and gN select the match at the cursor or the
+   next one, and extend a selection to it.  A search away from it first, then
+   one back, takes a match the cursor is in.  0: no match. */
+int search_select(long count, int fwd)
+{
+	const char *msg;
+	Pos at = cur(), pos = at, top = { -1, 0, 0 };
+	int w, skip = fwd && VIsual_active && lt(at, VIsual);
+	int r = search_regcomp(NULL, -1, RE_LAST, -1, &msg);
+	if (r < 0) core_msg(E, "%s", msg);
+	if (r || !searchit(&top, FORWARD, 1, 0, &w)) return 0;
+	int empty = eq(top, match_other);   /* is_zero_width() */
+	if (VIsual_active) { if (fwd) incl(&pos); else decl(&pos); }
+	for (int i = skip; i < 2; i++) {
+		int dir = i == fwd ? FORWARD : BACKWARD;
+		if (searchit(&pos, dir, i ? count : 1, dir == BACKWARD && !empty, i ? &w : NULL)) continue;
+		if (i) return 0;
+		pos = fwd ? (Pos){ -1, 0, 0 } : (Pos){ nlines() - 1, ml_len(nlines() - 1), 0 };
+	}
+	if (!VIsual_active) VIsual = pos;
+	setcur(match_other);
+	if (fwd && lt(VIsual, match_other)) {
+		if (skip) setcur(pos);
+		else dec_cursor();
+	} else if (fwd && VIsual_active && lt(match_other, VIsual)) setcur(pos);
+	VIsual_active = 1;
+	VIsual_mode = 'v';
+	return 1;
+}
+
 /* One window's lines drawn from the top down are one redraw.  It has
    'redrawtime' (2 s) for its matches, past which re_exec() gives up at
    once and the rest are not drawn (Neovim's search_hl tm), and a match that crosses lines is searched for
    from where the line before left off, not again from the top. */
 typedef struct { const Win *w; Buf *b; size_t top, line; unsigned long seq; long long end; Pos p; } Frame;
 static Frame fr;
+static int late;   /* keys_hl_late() */
 
 /* next_search_hl() from the window's top line on, as prepare_search_hl()
    goes (a match that starts above the window is not drawn) */
@@ -262,7 +298,10 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 	re_deadline = fr.end;
 	for (int r;;) {
 		fr.p = p;
-		if ((r = re_exec(p.lnum, p.col, &ms, &me, NULL, NULL)) < 0 || (!r && p.lnum == l)) return re_deadline = 0;
+		if ((r = re_exec(p.lnum, p.col, &ms, &me, NULL, NULL)) < 0 || (!r && p.lnum == l)) {
+			late |= r < 0 && loop_now() > fr.end;
+			return re_deadline = 0;
+		}
 		if (!r) p.lnum++, p.col = 0;
 		/* one that \zs starts on a later line belongs to that line, which
 		   draws it unless it is empty: then it searches on from its end */
@@ -279,6 +318,13 @@ static int hl(size_t line, size_t col, size_t *s, size_t *z)
 		else if (me.col < ml_len(me.lnum)) p.col = me.col + clen_at(me);
 		else p.lnum = me.lnum + 1, p.col = 0;
 	}
+}
+
+int keys_hl_late(void)
+{
+	int r = late;
+	late = 0;
+	return r;
 }
 
 /* keys_hl(): the keys read the current window and buffer, so w is made

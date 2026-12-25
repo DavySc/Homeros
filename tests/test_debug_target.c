@@ -190,9 +190,8 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
 	   before anything runs, and swallowing the first leaves it be; every other round it goes to the program (and is
 	   counted with the others at the end).  The signal the rounds' last stop stands on is swallowed first. */
 	if (e.kind == TARGET_EXCEPTION) target_swallow(t), raised -= 1;
-	long long h0, h1;
+	long long h1;   /* counted from base: a signal given in the rounds may still be on its way (its thread stepped since, or not yet run) */
 	uint32_t given = 0;
-	if (!target_read(t, handled, &h0, sizeof h0)) FAIL("cannot read the target");
 	for (int i = 0; i < 100; i += 1) {
 		uint32_t ids[70], n = target_threads(t, ids, 70), got = 0, sent = 0;   /* sent while stopped: both are there as the threads run */
 		for (uint32_t k = 0; k < 2 && k < n; k += 1) sent += syscall(SYS_tgkill, (int)image.thread, (int)ids[k], SIGUSR1) == 0;
@@ -210,7 +209,7 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
 			else if (e.kind == TARGET_EXCEPTION || e.kind == TARGET_EXIT || e.kind == TARGET_LATE) FAIL("event %d while signalled", e.kind);
 			if (got < sent) target_resume(t, NULL, 0, 0);
 		}
-		if (!target_read(t, handled, &h1, sizeof h1) || h1 - h0 > given) FAIL("a swallowed signal was handled");
+		if (!target_read(t, handled, &h1, sizeof h1) || h1 - base > raised + given) FAIL("a swallowed signal was handled");
 	}
 	raised += given, e.kind = TARGET_RUNNING;
 	/* steps halted at once, which the rounds meet rarely: a step's SIGTRAP may come after the halt, and is no event */

@@ -120,6 +120,7 @@ int main(void)
 {
 	size_t n = 0;
 	CHECK(mkstemp(path) >= 0);
+	alarm(120);   /* a walk that never ends fails instead of holding its shard */
 	for (int l = 0; l < N; l++) {
 		unsigned odd = rnd(3) ? rnd(4000) + 1 : 0;   /* one in how many bytes is not plain */
 		for (unsigned k = rnd(8000); k--;) {
@@ -130,6 +131,10 @@ int main(void)
 	}
 	load(n);
 	for (int i = 0; i < 10; i++) for (size_t l = 0; l < N; l++) columns(l);
+	/* a line past the last has no columns, and its walk ends */
+	size_t a, z;
+	win_vcols(e.win, 2 * N, 1000, &a, &z);
+	CHECK(!a && !z && !win_vcol_end(e.win, 2 * N));
 	core_free(&e);
 
 	/* a letter that ends a piece of the text, its mark in the next */

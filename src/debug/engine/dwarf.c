@@ -7,7 +7,7 @@
 bool dwarf_open(Dwarf *d, const void *data, uint64_t size)
 {
 	static const char *const names[DW_SECTIONS] = {".debug_info", ".debug_abbrev", ".debug_line", ".debug_line_str", ".debug_str",
-	                                               ".debug_str_offsets", ".debug_addr", ".debug_rnglists", ".debug_ranges"};
+	                                               ".debug_str_offsets", ".debug_addr", ".debug_rnglists", ".debug_ranges", ".eh_frame"};
 	const uint8_t *f = data;
 	*d = (Dwarf){0};
 	if (size < 64 || memcmp(f, "\177ELF\2\1", 6)) return false;           /* 64 bits, little-endian */
@@ -29,7 +29,7 @@ bool dwarf_open(Dwarf *d, const void *data, uint64_t size)
 		if (le32(sh + 4) == 8 || le64(sh + 8) & 0x800 || at > size || n > size - at || name >= str_n) continue;
 		for (int k = 0; k < DW_SECTIONS; k += 1)
 			if (strlen(names[k]) < str_n - name && !memcmp(f + str_at + name, names[k], strlen(names[k]) + 1))
-				d->s[k] = (DwSpan){f + at, n};
+				d->s[k] = (DwSpan){f + at, n}, d->eh_frame = k == DW_EH_FRAME ? le64(sh + 16) : d->eh_frame;
 	}
 	return d->s[DW_INFO].n != 0;
 }
@@ -40,8 +40,7 @@ uint64_t dw_u(DwRead *r, unsigned bytes)
 {
 	uint64_t v = 0;
 	if (r->bad || bytes > 8 || bytes > r->s.n || r->at > r->s.n - bytes) return r->bad = true, 0;
-	memcpy(&v, r->s.p + r->at, bytes);
-	r->at += bytes;
+	if (bytes) memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;   /* none from an empty section, whose p is null */
 	return v;
 }
 

@@ -352,10 +352,65 @@ static void text(const char *path, const char *s, size_t n, const char *t)
 	CHECK(fputs(t, f) >= 0 && !fclose(f));
 }
 
+static void ctrl_c(void *ctx, int fd) { (void)ctx, (void)fd; loop_int = 1; }
+
+/* Ctrl-C arrives while each long command runs (Break.tla): it stops, what
+   it did stays (the first two only copied keys by then), and one u takes
+   that back */
+static void breaks(void)
+{
+	static const char path[] = "/tmp/test_keys_ex.rkt";   /* = is Racket's */
+	static const struct { const char *text, *before, *keys; } T[] = {
+		{ "aa b\n", "qa~0qu", "2000000000@a" }, { "aa b\n", "qa~0qu", "2000000000Q" },
+		{ "aa b\n", "qq~0@qqu", "@q" }, { "aa b\n", "", "2000000000ix\x1b" }, { "aa b\n", "ix\x1bu", "2000000000." }, { "aa b\n", "yy", "2000000000p" },
+		{ "aa b\n", "yl", "2000000000p" }, { "aa b\n", "", ">G" }, { "aa b\n", "", "gUG" }, { "aa b\n", "", "\x16GlgU" },
+		{ "aa b\n", "", "gqG" }, { "aa b\n", "", "VGJ" }, { "aa b\n", "", "VGrx" }, { "(a\n", "", "=G" },
+	};
+	int fd[2];
+	alarm(60);   /* a command that does not stop: the test ends by SIGALRM */
+	CHECK(!pipe(fd) && write(fd[1], "c", 1) == 1);
+	for (size_t i = 0; i < sizeof T / sizeof *T; i++) {
+		Editor e;
+		text(path, T[i].text, 1500, "end\n");
+		CHECK(!core_open(&e, path));
+		feed(&e, T[i].before);
+		size_t len = text_len(e.buf->text);
+		CHECK(!loop_watch(fd[0], ctrl_c, NULL));
+		feed(&e, T[i].keys);
+		loop_unwatch(fd[0]);
+		loop_int = 0;
+		keys_feed(&e, KEY_CTRL_C, 0);   /* main.c's: the key itself is next */
+		size_t end = core_line_start(&e, core_lines(&e) - 2);
+		if ((i > 1 && !core_modified(e.buf)) || text_len(e.buf->text) > 10000 || !text_has(e.buf->text, end, T[i].text, strlen(T[i].text)) || e.mode != MODE_NORMAL)
+			CHECK(!fprintf(stderr, "%s not stopped, or nothing done\n", T[i].keys));
+		feed(&e, "u");
+		CHECK(text_len(e.buf->text) == len && text_has(e.buf->text, 0, T[i].text, strlen(T[i].text)) && !core_modified(e.buf));
+		core_free(&e);
+	}
+	close(fd[0]), close(fd[1]);
+	/* typed in Insert mode it drops the count and the block (Neovim 0.12,
+	   run once each); from a macro it is a plain Esc */
+	static const char *const I[][2] = {
+		{ "3ix\x03", "xaa b\naa b\n" }, { "3Rx\x03", "xa b\naa b\n" }, { "\x16jIx\x03", "xaa b\naa b\n" }, { "\x16" "jcx\x03", "xa b\na b\n" },
+		{ "qa3ix\x03qu@a", "xxxaa b\naa b\n" },
+	};
+	for (size_t i = 0; i < sizeof I / sizeof *I; i++) {
+		Editor e;
+		text(path, "aa b\n", 10, "");
+		CHECK(!core_open(&e, path));
+		feed(&e, I[i][0]);
+		if (!text_has(e.buf->text, 0, I[i][1], strlen(I[i][1]))) CHECK(!fprintf(stderr, "Insert mode case %zu differs\n", i));
+		core_free(&e);
+	}
+	unlink(path);
+	alarm(0);
+}
+
 int main(void)
 {
 	if (getenv("SEED")) rng += strtoull(getenv("SEED"), NULL, 10);
 	CHECK(__sanitizer_install_malloc_and_free_hooks(on_malloc, on_free));
+	breaks();
 	static const char TEXT[] = "abcdef\n  xy\nhello world\n\tq\nlast line\nz\n";
 	CHECK(!check(TEXT, range));   /* each phase stops the test, so a caught plant does not run the rest */
 	CHECK(!check("abc. def foo\n  xy (o)\n\nhello world. Two\n\tq a\nlast line\n\n  z o\n", marks));
@@ -485,8 +540,10 @@ int main(void)
 	loop_int = 0;
 	feed(&e, "/b\r");
 	CHECK(e.win->line == 400);
-	/* the oracle's set_lines() fills the change list; a file just read has
-	   none (nvim --headless on a file: E664, measured once) */
+	core_free(&e);
+	/* a file just read has no change list, though the oracle's set_lines()
+	   fills it (nvim --headless on a file: E664, measured once) */
+	CHECK(!core_open(&e, NULL));
 	feed(&e, "g;");
 	CHECK(!strcmp(e.msg, "E664: Changelist is empty"));
 	core_free(&e);

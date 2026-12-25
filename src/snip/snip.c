@@ -1084,7 +1084,9 @@ static int key(Editor *e, int k, int pending)
 			if (!typed) { if (S.b) after(e, 0); return 1; }
 		}
 	}
-	if (!S.b && (e->mode != MODE_INSERT || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
+	/* no popup while a macro is recorded (cmp's default): its keys would
+	   not find the same list again */
+	if (!S.b && (e->mode != MODE_INSERT || e->ks.recording || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
 	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
 	if (!loaded) load();
 	keys_feed(e, k, pending);
@@ -1240,4 +1242,24 @@ int snip_key(Editor *e, int k, int pending)
 		return 1;
 	}
 	return key(e, k, pending);
+}
+
+/* \\ in a Lean file: how to type each symbol the text at the cursor
+   starts with, as VS Code's hover over it says (AbbreviationHoverProvider:
+   findSymbolsIn, collectAllAbbreviations; not its "can be auto-closed
+   with" line), in lean.nvim's float */
+void snip_lookup(Editor *e)
+{
+	char w[KMAX], s[1024];   /* the longest text is 197 bytes (each symbol tried) */
+	size_t n = text_read(e->buf->text, cursor(e), w, sizeof w), k = 0;
+	for (int i = 0, j; i < NAB; i++) {
+		size_t l = strlen(ab[i][1]);
+		if (l > n || memcmp(ab[i][1], w, l)) continue;
+		for (j = 0; strcmp(ab[j][1], ab[i][1]); j++) ;
+		if (j < i) continue;   /* said at its first abbreviation */
+		k += (size_t)snprintf(s + k, sizeof s - k, "%sType %s using", k ? "\n\n" : "", ab[i][1]);
+		for (; j < NAB; j++)
+			if (!strcmp(ab[j][1], ab[i][1])) k += (size_t)snprintf(s + k, sizeof s - k, "%s\\%s", j > i ? " or " : " ", ab[j][0]);
+	}
+	if (k) core_float(e, s, k, 0, NULL);
 }

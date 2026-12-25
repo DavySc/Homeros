@@ -158,6 +158,13 @@ static void outside(void)
 	settle();
 	l = core_line(&e, 0, &n);
 	CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed);
+	/* and what was typed is not gone: g- goes to it, g+ back to the file's */
+	keys_feed(&e, 'g', 0), keys_feed(&e, '-', 0);
+	l = core_line(&e, 0, &n);
+	CHECK(memcmp(l, "outside 2", 9) && core_modified(e.buf));
+	keys_feed(&e, 'g', 0), keys_feed(&e, '+', 0);
+	l = core_line(&e, 0, &n);
+	CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf));
 	/* a file cut short under the cursor: the cursor on its last line */
 	outside_put(&e, "1\n2\n3\n4\n5\n");
 	keys_feed(&e, 'G', 0);
@@ -186,6 +193,23 @@ static void outside(void)
 	keys_feed(&e, 'u', 0);
 	CHECK(core_lines(&e) == 3);                         /* one undo step */
 	keys_feed(&e, 0x12, 0);
+	/* the changes undone between those two steps: read after the second */
+	keys_feed(&e, 'x', 0);
+	CHECK((fd = open(path, O_WRONLY | O_TRUNC)) >= 0 && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	keys_feed(&e, 'u', 0);
+	loop_once(0);
+	CHECK(core_lines(&e) == 4);
+	CHECK(write(fd, "a\nb\n", 4) == 4 && !close(fd) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_lines(&e) == 2);
+	/* deleted while it has changes: a plain :w makes it again */
+	keys_feed(&e, 'x', 0);
+	CHECK(!unlink(path) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_modified(e.buf) && !core_write(&e, e.buf, 0) && !access(path, F_OK));
 	/* 'undoreload' 10000: a buffer of 10000 lines read with an undo step,
 	   past it none, the history gone (Neovim, measured) */
 	static char big[20004];

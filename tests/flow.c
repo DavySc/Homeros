@@ -8,11 +8,15 @@
    usage: flow HOMEROS SCRIPT; exit 1 on failure.  Each tests/flow_*.txt is
    a script; its lines:
      # ...         a comment (a requirement id here counts for tools/trace.py)
-     $ COMMAND     sh -c COMMAND in the flow's folder; it must exit 0
+     $ COMMAND     sh -c COMMAND in the flow's folder, the editor running on; it
+                   must exit 0; a see right after it counts the frames shown
+                   while it ran too
+                   ($FLOW_DIR that folder, $FLOW_SRC tests/)
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
-                   <F8> <F9> <F10> <F11> <Up> <Down>)
+                   <F8> <F9> <F10> <F11> <Up> <Down> <Home> <End>
+                   <PageUp> <PageDown>)
      see TEXT      the screen shows TEXT within a row, within 60 s
      not TEXT      the screen, once still for 200 ms, does not show TEXT
      end           the editor has exited 0 (under ASan: no leak) within 60 s
@@ -72,6 +76,9 @@ static void fail(const char *what, const char *arg)
 	exit(1);
 }
 
+static const char *want;   /* a see's text, looked for at every frame's end */
+static int seen;
+
 /* reads what the editor writes within ms: 1 something, 0 nothing, -1 the
    editor closed the terminal (it ended) */
 static int pump(int ms)
@@ -81,9 +88,29 @@ static int pump(int ms)
 	if (fd < 0) return -1;
 	if (poll(&p, 1, ms) <= 0) return 0;
 	ssize_t n = read(fd, b, sizeof b);
-	if (n > 0) return vt_feed(&t, b, (size_t)n), 1;
+	if (n > 0) {
+		/* one read can hold several frames: a see's text counts if any showed it */
+		for (ssize_t i = 0; i < n; i++) {
+			int was = t.sync;
+			vt_feed(&t, b + i, 1);
+			seen |= want && was && !t.sync && strstr(screen(), want);
+		}
+		return 1;
+	}
 	if (n < 0 && errno == EINTR) return 0;
 	return close(fd), fd = -1;   /* EIO */
+}
+
+/* sh -c c, the editor's writes read meanwhile: with the terminal full it
+   waits, so a command that waits for the editor would wait for ever */
+static int sh(const char *c)
+{
+	int st = 1;   /* waitpid failing is no success */
+	pid_t p = fork();
+	CHECK(p >= 0);
+	if (!p) execl("/bin/sh", "sh", "-c", c, (char *)NULL), _exit(127);
+	while (!waitpid(p, &st, WNOHANG)) if (pump(10) < 0) usleep(1000);
+	return st;
 }
 
 static void type(const char *s)
@@ -91,6 +118,7 @@ static void type(const char *s)
 	static const struct { const char *n, *b; } named[] = {
 		{ "<F5>", "\x1b[15~" }, { "<S-F5>", "\x1b[15;2~" }, { "<F8>", "\x1b[19~" }, { "<F9>", "\x1b[20~" }, { "<F10>", "\x1b[21~" },
 		{ "<F11>", "\x1b[23~" }, { "<Up>", "\x1b[A" }, { "<Down>", "\x1b[B" }, { "<Left>", "\x1b[D" }, { "<Right>", "\x1b[C" },
+		{ "<Home>", "\x1b[H" }, { "<End>", "\x1b[F" }, { "<PageUp>", "\x1b[5~" }, { "<PageDown>", "\x1b[6~" },
 		{ "<Esc>", "\x1b" }, { "<CR>", "\r" }, { "<Tab>", "\t" }, { "<BS>", "\x7f" }, { "<Space>", " " },
 	};
 	while (*s) {
@@ -123,9 +151,9 @@ static void start(const char *argv0, char *args)
 int main(int argc, char **argv)
 {
 	CHECK(argc == 3);
-	static char dir[] = "/var/tmp/flowXXXXXX", line[4096], bin[4096];
+	static char dir[] = "/var/tmp/flowXXXXXX", line[4096], bin[4096], src[4096];
 	FILE *f = fopen(script = argv[2], "r");
-	CHECK(f && realpath(argv[1], bin) && mkdtemp(dir) && !chdir(dir));
+	CHECK(f && realpath(argv[1], bin) && realpath("tests", src) && !setenv("FLOW_SRC", src, 1) && mkdtemp(dir) && !chdir(dir));
 	static const char *const env[] = { "HOME", "XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME" };
 	for (size_t i = 0; i < sizeof env / sizeof *env; i++) {
 		char p[64];
@@ -140,13 +168,21 @@ int main(int argc, char **argv)
 		char *a = strchr(line, ' ');
 		a = a ? a + 1 : line + strlen(line);
 		if (!*line || *line == '#') continue;
-		if (*line == '$') { if (system(a)) fail("command", a); }
+		if (*line == '$') {
+			/* a see after it counts the frames read while it runs too */
+			static char next[sizeof line];
+			long at = ftell(f);
+			if (fgets(next, sizeof next, f) && !strncmp(next, "see ", 4)) next[strcspn(next, "\n")] = 0, want = next + 4;
+			CHECK(!fseek(f, at, SEEK_SET));
+			if (sh(a)) fail("command", a);
+		}
 		else if (!strncmp(line, "cd ", 3)) { if (chdir(a)) fail("cd", a); }
 		else if (!strncmp(line, "start", 5)) start(bin, a);
 		else if (!strncmp(line, "keys ", 5)) type(a);
 		else if (!strncmp(line, "see ", 4)) {
-			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), a) && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail("see", a);
+			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), want = a) && !seen && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail("see", a);
 			if (t.bad) fail("see", a);
+			want = NULL, seen = 0;
 		}
 		else if (!strncmp(line, "not ", 4)) {
 			while (pump(200) > 0 && !t.bad) continue;

@@ -45,7 +45,8 @@ size_t file_crlf(char *data, size_t n);
 
 enum {
 	SAVE_OK,
-	SAVE_CHANGED,  /* changed on disk since it was loaded or saved: nothing written */
+	SAVE_CHANGED,  /* changed on disk since it was loaded or saved (a file deleted
+	                  since is made again): nothing written */
 	SAVE_KEPT,     /* written, but what it replaced was not what we loaded; that
 	                  version is kept at the path written to kept */
 	SAVE_ERR       /* nothing replaced; errno set */
@@ -90,6 +91,11 @@ void file_mkdirs(char *f);
    misses a non-ASCII name.  src/file removes files only through it, but for
    win.c's save, whose temp name is UTF-16 already. */
 int file_remove(const char *path);
+/* a rename, never onto a file that is there: -1, EEXIST.  On a file system
+   without the flag (NFS) it looks, then renames, so a file made between the
+   two is lost (Save.tla's check-then-rename window).  POSIX only: on
+   Windows MoveFileExW without MOVEFILE_REPLACE_EXISTING refuses by itself */
+int file_move(const char *from, const char *to);
 /* Neovim's full name of a buffer (fix_fname()) into out, PATH_MAX bytes: the
    directory resolved (symlinks too), the last part as typed, so a symlink or
    a file not made yet keeps its name; GetFullPathNameW on Windows.  The

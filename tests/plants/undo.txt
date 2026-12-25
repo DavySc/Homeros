@@ -1,6 +1,6 @@
 # Plants for src/undo/ (format in tools/planted.sh).
 undo: undo leaves the group open (Undo_noclose)~test TESTS=undo~~src/undo/undo.c~int undo_undo(Undo *u, Text *t, UndoWhere *w)¶{¶	u->open = 0;~int undo_undo(Undo *u, Text *t, UndoWhere *w)¶{
-undo: a group undone first edit first~test TESTS=undo~~src/undo/undo.c~Edit *e = &h->e[undo ? h->n - 1 - k : k];~Edit *e = &h->e[k];
+undo: a group undone first edit first~test TESTS=undo~~src/undo/undo.c~if (step(u, t, &h->e[undo ? h->n - 1 - k : k], undo)) {~if (step(u, t, &h->e[k], undo)) {
 undo tree: a jump does not make its branch first, so Ctrl-R takes another~undo-diff UNDO_N=1000~~src/undo/undo.c~	if (last != h) {~	if (0) {
 undo tree: :earlier Ns stops on the closest change, not above it~undo-diff UNDO_N=1000~~src/undo/undo.c~if (step < 0) above = 1;~
 undo tree: :earlier Nf does not count changes since the last write~undo-diff UNDO_N=1000~~src/undo/undo.c~(h && h->save ? 0 : 1)~1
@@ -9,7 +9,7 @@ undo cap: 1,000 changes kept instead of 1,001~test TESTS=undo_file~~src/undo/und
 undo file: a change that does not apply is accepted~test TESTS=undo_file~~src/undo/undo.c~if (!bad) bad = check_text(c, u->oldhead);~if (!bad) bad = 0 && check_text(c, u->oldhead);
 undo file: SHA-256 with a wrong round constant~test TESTS=undo_file~~src/undo/undo.c~0x428a2f98~0x428a2f99
 undo file: SHA-256 rotates two working words in the wrong order~test TESTS=undo_file~~src/undo/undo.c~v[2] = v[1]; v[1] = v[0];~v[1] = v[0]; v[2] = v[1];
-undo hook: told after the change instead of before~fuzz FUZZERS=undo FUZZ_SECONDS=30~~src/undo/undo.c~		if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);¶		if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;~		if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;¶		if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);
+undo hook: told after the change instead of before~fuzz FUZZERS=undo FUZZ_SECONDS=30~~src/undo/undo.c~	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);¶	text_delete(t, e->pos, nd);~	text_delete(t, e->pos, nd);¶	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);
 undo file test: the clock ticks between the two copies' ops~test TESTS=undo_file~~tests/test_undo_file.c~			rng = s;~			rng = s;¶			now++;
 undo file: numbers from the file taken as they are~test TESTS=undo_file~~src/undo/undo.c~	if (v[0] >= MAX_NR || v[1] > v[0] || v[2] >= MAX_NR || v[3] > v[2] || v[4] >= MAX_TIME) goto out;¶~
 undo file: a newhead that is not the newest change accepted~test TESTS=undo_file~~src/undo/undo.c~	    || (!u->curhead && u->newhead && (u->newhead->prev || u->newhead->alt_prev)))~	    || 0)
@@ -20,3 +20,5 @@ undo: a count at the end of long's range overflows (review finding 5)~test TESTS
 undo: Linux's fsync called on Windows (the Windows compile check)~compilers~~src/undo/undo.c~#define fsync _commit   /* msvcrt's fsync: FlushFileBuffers on the handle */~
 undo: a count held in long, 32 bits on Windows (the Windows compile check)~compilers~~src/undo/undo.c~	long long step = n;~	long step = n;
 undo: Windows' rename() over an existing undo file (the Windows check)~compilers~~src/undo/undo.c~	if (!r && !MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {~	if (!r && rename(tmp, path)) {
+undo: a failed undo counts as done~test TESTS=core_nomem~~src/undo/undo.c~	if (undoredo(u, t, h, 1, w)) return -1;¶	u->curhead = h;¶	return 1;~	u->curhead = h;¶	return undoredo(u, t, h, 1, w) ? -1 : 1;
+undo: a group's first edits stay undone when a later one finds no memory~test TESTS=core_nomem~~src/undo/undo.c~			while (k--) step(u, t, &h->e[undo ? h->n - 1 - k : k], !undo);~
