@@ -80,3 +80,6 @@ win: Ctrl+Shift+F10 sends Ctrl+F10~win WIN=win~~src/win/backend.c~GetKeyState(VK
 win: F8 sends nothing~win WIN=win~~src/win/backend.c~case VK_F8: put(KEY_F8, x->id); return 0;~case VK_F8: break;
 win: the sideways wheel ignored~win WIN=win~~src/win/backend.c~case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL: {~case WM_MOUSEWHEEL: {
 win: the sideways wheel sent as up and down~win WIN=win~~src/win/backend.c~int a = m == WM_MOUSEHWHEEL, *d~int a = 0, *d
+win: Ctrl+Shift+F9 sends F9~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~0 ? KEY_CS_F9
+win: F9 with Control or Shift deletes all (PR 307's review R11)~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9
+win: F9 with Shift alone deletes all (PR 307's review R12)~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9
