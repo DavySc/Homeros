@@ -1,0 +1,4 @@
+caught        flows: main.c no longer asks Lean for the goals after a key   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:15: FAIL see 4:3-4:11: error:
+caught        flows: the core no longer tells the abbreviations of a change (no \and to ∧)   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:34: FAIL see example (p : Prop) (hp : p) : p ∧ p := ⟨hp, hp⟩
+caught        flows: \i in a Lean file leaves the goals window   (make flows FLOWS=tests/flow_lean.txt): tests/flow_lean.txt:43: FAIL not expected type
+caught        flows: \r closes the file for Lean and does not open it again (restart flow)   (make flows FLOWS=tests/flow_lean_restart.txt): tests/flow_lean_restart.txt:19: FAIL see ■ Type mismatch
