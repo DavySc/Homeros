@@ -130638,5 +130638,42 @@
 2
 ]
 }
+},
+{
+"text": "abcdef\nab\nabcd\n",
+"keys": [
+"$",
+"v",
+"\u0005"
+],
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"abcdef",
+"ab",
+"abcd"
+]
+}
+},
+{
+"text": "abcdef\nab\nabcd\n",
+"keys": [
+"$",
+"v",
+"\u0005",
+"d"
+],
+"nvim": {
+"lines": [
+"abcde"
+],
+"cursor": [
+1,
+4
+]
+}
 }
 ]

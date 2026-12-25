@@ -526,7 +526,7 @@ keys: :s in a buffer that cannot be changed moves the cursor past its end~test T
 keys: CTRL-A on a block that cuts a number leaves the digits before the cut (recorded traces)~test TESTS=~~src/keys/ops.c~	long todel = length;~	long todel = length - 1;
 keys: CTRL-V o takes an 8 as an octal digit (recorded traces)~test TESTS=~~src/keys/edit.c~if (d < 0 || d > 7) brk = 1;~if (d < 0) brk = 1;
 keys: CTRL-V x takes three digits (recorded traces)~test TESTS=~~src/keys/edit.c~lit.hex ? lit.i < 2~lit.hex ? lit.i < 3
-keys: CTRL-D in Visual mode stops before the end of a shorter line (recorded traces)~test TESTS=~~src/core/move.c~e->mode == MODE_INSERT || e->ks.visual);~e->mode == MODE_INSERT);
+keys: CTRL-E in Visual mode stops before the end of a shorter line (recorded traces)~test TESTS=~~src/core/move.c~e->mode == MODE_INSERT || e->ks.visual);~e->mode == MODE_INSERT);
 keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)~test TESTS=~~src/keys/ops.c~	changed(oap->start.lnum, 0);   /*~	/*
 keys: c on a selection up to the line end scrolls the view (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l)~if (oap->op_type == OP_DELETE && !virtual_op && c > 0 && c + n >= ml_len(l)
 keys: the view is not looked at before the last repeat of a counted insert (recorded traces)~test TESTS=~~src/keys/edit.c~		else insert_check(1);   /* edit()~		/* edit()
