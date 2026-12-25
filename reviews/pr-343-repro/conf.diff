@@ -1,0 +1,13 @@
+71c71
+<          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009}
+---
+>          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009, '<C-y>': 25, '<C-e>': 5, '<C-n>': 14, '<C-k>': 11, '<C-c>': 3, '<C-g>': 7, '<C-q>':17, '<C-b>':2, '<C-f>':6}
+105a106
+> if os.environ.get('ARROWS'): TYPED = [k for k in INS if k not in (' ', '  ')]
+470c471
+<     kp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'conform-mc-known.json' if mc else 'conform-known.json')
+---
+>     kp = os.path.join('tests', 'conform-mc-known.json' if mc else 'conform-known.json')
+478a480,481
+>         if os.environ.get('CASES'): cases = json.load(open(os.environ['CASES']))
+>         if os.environ.get('ARROWS'): cases = [gen_mc(r) for _ in range(n)]
