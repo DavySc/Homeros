@@ -1,0 +1,16 @@
+=== m1 :: . :: -
+select w| from [myschema].who w
+=== m2 :: . :: -
+create table [my schema].who (mine int)
+select w| from [my schema].who w
+=== m3 :: . :: -
+create table dbo.who (mine int)
+select w| from dbo.who w
+=== m4 :: . :: -
+select t| from @t t
+=== m5 :: . :: -
+select t| from who t
+=== m6 :: mo :: -
+create table sales.who (mine int)
+create table dbo.who (theirs int, more int)
+update sales.who set |

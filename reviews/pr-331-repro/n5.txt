@@ -1,0 +1,4 @@
+=== e1 :: [i :: [i
+
+create table item ([Qty Left] int, id int)
+select * from item where |
