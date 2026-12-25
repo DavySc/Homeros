@@ -396,6 +396,65 @@ int main(void)
 	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 0, 4), 0);
 	feed("y\x1b");
 	CHECK(is("yabxy\nabxy\nabx\n", 0, 2));
+	/* CTRL-G u never reaches the cursors: their text before it is in the
+	   undo step before it */
+	fresh("ab\nab");
+	feed("QjAx\x07uy\x1bu");
+	CHECK(is("abx\nabx\n", 2, 1));
+	feed("u");
+	CHECK(is("ab\nab\n", e.win->col, 1));
+	/* an arrow key moves the insertion point at the cursors too */
+	fresh("ab\nab");
+	feed("QjAx");
+	keys_feed(&e, KEY_LEFT, 0);
+	feed("y");
+	CHECK(is("abyx\nabyx\n", 3, 1) && cursor(0) == 3);
+	feed("\x1b");
+	/* one that did nothing at the primary runs at no cursor */
+	static const int noop[] = { KEY_LEFT, KEY_UP, KEY_BS, 23, 21 };
+	for (int i = 0; i < 5; i++) {
+		fresh("ab\nab");
+		feed("jlQk0i");
+		keys_feed(&e, noop[i], 0);
+		feed("x\x1b");
+		CHECK(is("xab\naxb\n", 0, 1));
+	}
+	/* a cursor the cascade brings to the primary's place goes, the
+	   overlap too once another one is there (mc_cleanup()'s order) */
+	fresh("abcdef");
+	feed("llllQ0lQ]CCC\x1b");
+	CHECK(is("aC\n", 1, 0));
+	/* an insert a register began, or one from Visual mode, runs whole at
+	   the cursors at its end, as typed */
+	fresh("ix\nab\nab");
+	feed("\"qyiwjQj@qy\x1b");
+	CHECK(is("ix\nxyab\nxyab\n", 1, 1) && cursor(0) == 4);
+	fresh("ab\nab");
+	feed("QjvlcX\x1b");
+	CHECK(is("X\nX\n", 0, 1) && cursor(0) == 0);
+	/* a block insert runs whole at each cursor, as one from a register
+	   does: a CTRL-W in it deletes what the register inserted */
+	fresh("ab\nab\nab\nab");
+	feed("Qjj\x16jIx\x1b");
+	CHECK(is("xab\nxab\nxab\nxab\n", 0, 1));
+	fresh("Ax\nabc\nabc");
+	feed("\"qyiwjQjl@qy\x17");
+	CHECK(is("Ax\nabc\nabc\n", e.win->col, 1));
+	feed("\x1b");
+	/* CTRL-C ends it at the cursors as Esc does */
+	fresh("ab\nab");
+	feed("QjAx\x03");
+	CHECK(is("abx\nabx\n", 2, 1) && cursor(0) == 2);
+	/* a cursor whose arrow key beeps after the entry stays */
+	fresh("abc\nabc");
+	feed("Qjlli");
+	keys_feed(&e, KEY_LEFT, 0);
+	feed("y\x1b");
+	CHECK(is("yabc\naybc\n", 1, 1) && cursor(0) == 0);
+	/* undo puts the primary where it was, whichever line a cursor is on */
+	fresh("ab\nab");
+	feed("jQkAx\x1bu");
+	CHECK(is("ab\nab\n", e.win->col, 1) && e.win->line == 0);
 
 	return 0;
 }

@@ -755,8 +755,9 @@ static struct { int on, cc, i, hex, octal, unicode; } lit;
 static int reg_literally;   /* CTRL-R CTRL-R, CTRL-O or CTRL-P */
 
 /* mc_ins_save_state(): a replay at another cursor runs an insert of its
-   own inside the primary's (Neovim's Ins): it starts clean, and the
-   primary's comes back after it */
+   own inside the primary's: it starts clean, and the primary's comes back
+   after it.  All of it, as Neovim saves its whole Ins and edit() keeps the
+   rest in its locals, which are statics here: not each shown to matter */
 #define INS_STATE X(restart_edit) X(arrow_used) X(did_ai_flag) X(ins_at_eol) X(cmdchar_s) \
 	X(did_restart_edit) X(update_Insstart_orig) X(ins_need_undo) X(inserted_space) X(lastc) \
 	X(wait_for) X(batch_len) X(check_owed) X(count_s) X(ai_col) X(new_insert_skip) X(o_lnum) \
@@ -774,8 +775,8 @@ void ins_state(int save)
 #undef X
 }
 
-/* CTRL-R, CTRL-G or CTRL-V waits for the key after it */
-int ins_waiting(void) { return wait_for || lit.on; }
+/* the CTRL-R, CTRL-G or CTRL-V that waits for the key after it, or 0 */
+int ins_waiting(void) { return lit.on ? 22 : wait_for; }
 
 static int literal_key(int nc, int pending)
 {

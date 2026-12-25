@@ -87,12 +87,25 @@ static void sync(size_t a)
 	for (long i = 0; i < mc_n(); i++) if (at()[i].id == over) { move(i, a); return; }
 }
 
+/* the cursor placed next after id d, in the order they were placed
+   (mc_cursors), the ids'; -1 when none */
+static long after(size_t d)
+{
+	long j = -1;
+	for (long i = 0; i < mc_n(); i++) if (at()[i].id > d && (j < 0 || at()[i].id < at()[j].id)) j = i;
+	return j;
+}
+
 /* mc_cleanup(): the later of two cursors at one place goes, and with
-   primary one at the primary cursor's, but for the overlap */
+   primary one at the primary cursor's, but for the overlap; in the order
+   they were placed, so an overlap that a cursor reached can go first */
 static void dedupe(const size_t *primary)
 {
-	for (long i = 0; i < mc_n(); i++)
-		if ((primary && *primary == at()[i].at && at()[i].id != over) || mark_at(at()[i].at, 0) != i) cut(i--);
+	size_t d = 0;
+	for (long i; (i = after(d)) >= 0;) {
+		d = at()[i].id;
+		if ((primary && *primary == at()[i].at && d != over) || mark_at(at()[i].at, 0) != i) cut(i);
+	}
 }
 
 /* byte offsets */
@@ -217,7 +230,9 @@ void mc_typed(int k, int start)
 	   them: a replay after the insert's end would take its own text */
 	const int *q = &k;
 	long n = 1, esc = 0;
-	if (E->mode == MODE_INSERT && !ins_waiting() && (k == 1 || k == 0)) {
+	int w = E->mode == MODE_INSERT ? ins_waiting() : -1;
+	if (w == 7 || (!w && k == 7)) n = 0;   /* CTRL-G and its key never reach the redo buffer (ins_ctrl_g()) */
+	else if (!w && (k == 1 || k == 0)) {
 		n = last_insert_keys(&q);
 		if (n < 0) n = 0;
 		esc = !k;   /* CTRL-@ ends the insert */
@@ -278,7 +293,7 @@ static void leave(Sandbox *s)
    insert span from its anchor, which may be one past the line's end
    (check_pos(), not check_cursor()), to its '^ mark (where the next span
    inserts); a cursor whose entry command beeped and changed nothing goes
-   ("ct;" with no ;) */
+   ("ct;" with no ;: only an entry beeps, as no key in Insert mode does here) */
 static void execute(long i, const int *k, long n, int span)
 {
 	setcur(pos_at(at()[i].at));
@@ -291,18 +306,9 @@ static void execute(long i, const int *k, long n, int span)
 	keys_run(k, n, !span && (mc_ran_reg || vis));
 	b = beeped, beeped |= b0;
 	if (!home()) return;
-	if (span && sp.first && b && B->tick == t) { cut(i); return; }
+	if (span && b && B->tick == t) { cut(i); return; }
 	Mark c = B->mark[MARK_CARET];
 	move(i, span ? pos_byte((Pos){ (long)c.line, (long)c.col, 0 }) : pos_byte(cur()));
-}
-
-/* the cursor placed next after id d, in the order they were placed
-   (mc_cursors), the ids'; -1 when none */
-static long after(size_t d)
-{
-	long j = -1;
-	for (long i = 0; i < mc_n(); i++) if (at()[i].id > d && (j < 0 || at()[i].id < at()[j].id)) j = i;
-	return j;
 }
 
 /* mc_cascade(): the keys again at every cursor but the overlap, in the
@@ -372,7 +378,6 @@ static void rebase(void)
 static void preview(const char *s, size_t n)
 {
 	static Str was;
-	if (sp.k == 2) return;
 	region(&was, tmp()[0].at, tmp()[1].at);
 	if (was.n == n && !memcmp(was.s, s, n)) return;
 	MCursor t = { pos_byte(cur()), 0 };
@@ -404,7 +409,7 @@ static void flush(int esc)
    indent, or move the insertion point */
 static int nonliteral(int k)
 {
-	return k == KEY_BS || k == 8 || k == 23 || k == 21 || k == 4 || k == 20 || k == 7 || k == 18
+	return k == KEY_BS || k == 8 || k == 23 || k == 21 || k == 4 || k == 20 || k == 18
 	    || k == KEY_DEL || (k >= KEY_UP && k <= KEY_RIGHT);
 }
 
@@ -425,14 +430,10 @@ static void ins_step(void)
 		}
 		if (sp.dead || B != ob || !mc_n() || mc_ran_reg || vis || !ins_plain()) { sp.dead = 1; return; }
 		sp.on = sp.first = 1, sp.joined = 0, sp.k = 0;
-		/* one undo step over the lines of every cursor (u_save(lo - 1,
-		   hi + 1)), before the replays move them */
-		size_t lo = W->line;
-		for (long i = 0; i < mc_n(); i++) {
-			size_t l = (size_t)pos_at(at()[i].at).lnum;
-			lo = l < lo ? l : lo;
-		}
-		core_u_save(E, lo);
+		/* one undo step, which keeps the cursors' places from before the
+		   replays move them (u_save(lo - 1, hi + 1): the lines need no
+		   naming, each edit records its own bytes) */
+		core_u_save(E, W->line);
 	}
 	if (sp.first) {
 		if (did_ai_flag) return;
@@ -447,7 +448,7 @@ static void ins_step(void)
 		rebase();
 		return;
 	}
-	/* not while CTRL-R, CTRL-G or CTRL-V waits for its next key: the
+	/* not while CTRL-R or CTRL-V waits for its next key: the
 	   span would end inside it */
 	if (ins_waiting()) return;
 	/* a click takes the insert where no replay follows it (stop_arrow(),

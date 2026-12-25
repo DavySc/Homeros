@@ -277,10 +277,16 @@ Choices:
   each cursor gets a preview of what is typed, made as real edits that
   keep the same text as the primary's (a region per cursor, its start
   with left gravity: MCursor ids past SIZE_MAX / 2), a key a preview
-  cannot show (BS, CTRL-W, CTRL-U, CTRL-T, CTRL-D, CTRL-R, CTRL-G, Del,
-  an arrow) runs at every cursor as "i" and the keys typed since, and at
+  cannot show (BS, CTRL-W, CTRL-U, CTRL-T, CTRL-D, CTRL-R, Del, an
+  arrow) runs at every cursor as "i" and the keys typed since, and at
   Esc the rest runs there in place of the previews, the cursors stepping
-  back a character as the primary did.  The spans come from the typed keys
+  back a character as the primary did.  CTRL-O ends the session as Esc
+  does; its command does not run at the cursors, and the insert it
+  returns to does, from "i", only if the command edited.  CTRL-G and its
+  key never reach them, CTRL-A and CTRL-@ reach them as what they
+  inserted, and a click runs what was typed before it there, the cursors
+  staying put (mc_ins_cascade_restart(); measured against 0.13 by hand,
+  2026-12-25).  The spans come from the typed keys
   (Neovim's from its redo buffer, which keeps 0.13's arrows; ours keeps
   0.12's): a BS or an arrow that did nothing is dropped, as it never
   reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
@@ -310,7 +316,10 @@ Choices:
   cursors on a Visual CTRL-L (its CTRL-L map is Normal mode's) and a
   register's CTRL-L clears them before the cascade, as here (measured
   with feedkeys, 2026-12-21).
-  Also known: :s moves the cursors of the lines it changes to
+  Also known: an insert at the cursors that changes nothing (QA Esc)
+  leaves an undo step that changes nothing, which Neovim's commit drops
+  (u_forget_unchanged(): needs a function of src/undo/'s).
+  :s moves the cursors of the lines it changes to
   the line's end, where Neovim's splice per match keeps them (:s does not
   run at the cursors in either); a register written alone (a yank) does
   not cascade until each cursor has its own registers; a register run
