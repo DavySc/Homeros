@@ -1487,4 +1487,8 @@ debug front: Ctrl+Shift+F9 forgets the count, the strings kept (test_debug_front
 debug win: a halt before the system's breakpoint for an attaching debugger (DebugRun.tla attachhalt)~win WIN=debug STEP=win~~src/debug/engine/target.c~	if (t->early) return false;¶~¶
 debug win: the system's breakpoint for an attaching debugger never ends the early part~win WIN=debug STEP=win~~src/debug/engine/target.c~out->kind = TARGET_BREAK, t->early = false;~out->kind = TARGET_BREAK;
 debug win: an attached target not early~win WIN=debug STEP=win~~src/debug/engine/target.c~.early = !command_line, ~
+debug win: the first thread announced ends the early part~win WIN=debug STEP=win~~src/debug/engine/target.c~thread_add(t, e.dwThreadId, e.u.CreateThread.hThread), out->kind = TARGET_THREAD;~thread_add(t, e.dwThreadId, e.u.CreateThread.hThread), out->kind = TARGET_THREAD, t->early = false;
+debug win: any event ends the early part~win WIN=debug STEP=win~~src/debug/engine/target.c~	out->thread = e.dwThreadId;¶~	out->thread = e.dwThreadId, t->early = false;¶
+debug win: a started target early too~win WIN=debug STEP=win~~src/debug/engine/target.c~.early = !command_line, ~.early = true, 
+debug linux (target): a halt says it did none~test TESTS=debug_target~~src/debug/engine/target.c~	traps_out(t);¶	return true;~	traps_out(t);¶	return false;
 debug test: a halt the target refused reported as a stop~test TESTS=debug_session~~src/debug/engine/engine.c~if (e->halt && e->halt(e->halt_arg) && target_halt(e->target)) return (TargetEvent){.kind = TARGET_HALT};~if (e->halt && e->halt(e->halt_arg)) return target_halt(e->target), (TargetEvent){.kind = TARGET_HALT};

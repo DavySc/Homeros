@@ -51,7 +51,7 @@ uint64_t engine_function(const EngineModule *m, const char *name, uint64_t n);
 /* Where the program's own code begins: WinMain, wWinMain, main or wmain, the first there is, else the entry its header names. */
 uint64_t engine_entry(const Engine *e);
 /* Lets the target run until it stops, and says why: TARGET_TRAP on a breakpoint (addr), TARGET_STEP when
-   the step of `thread` is done (addr: where it stands), TARGET_HALT when e->halt said so, or what else stopped it (target.h). how ENGINE_RUN: thread is not used. */
+   the step of `thread` is done (addr: where it stands), TARGET_HALT when e->halt said so and target_halt did it, or what else stopped it (target.h). how ENGINE_RUN: thread is not used. */
 TargetEvent engine_run(Engine *e, int how, uint32_t thread, const uint64_t *breakpoints, uint32_t count);
 void engine_close(Engine *e);
 #endif
