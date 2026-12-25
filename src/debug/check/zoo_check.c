@@ -312,7 +312,7 @@ int main(int argc, char **argv)
 			shown += 1;
 			continue;
 		}
-		if (!unwind_step(target_read, e.target, &engine_module(&e, r.rip)->image, &r)) FAIL("%s: no frame above probe", text);
+		if (!unwind_step(target_read, e.target, &engine_module(&e, r.rip)->image, &r, false)) FAIL("%s: no frame above probe", text);
 		unsigned long long voff = r.rip - m->image.base;
 		EvalFrame at = {r, true, 0};
 		if (table(&e, &at, &view, rows, &seed, looked, before)) FAIL("(the table at +0x%llx, where %s is shown)", voff, text);
