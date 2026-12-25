@@ -60,7 +60,7 @@ jobs:
           libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme racket
           fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core &&
           sudo apt-get autoclean -o Dir::Cache::archives=$HOME/apt
-      - if: github.event_name == 'push' && steps.apt.outputs.cache-hit != 'true'
+      - if: (github.event_name == 'push' || github.head_ref == 'claude/project-thread-nhhtzn') && steps.apt.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with: { path: ~/apt/*.deb, key: "${{ steps.apt.outputs.cache-primary-key }}" }
       # the SQL client's tests talk to real servers and fail without them
