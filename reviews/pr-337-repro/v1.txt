@@ -1,0 +1,7 @@
+create table t (a int, b text);¶select a::|
+create table t (a int, b text);¶select a::text, b::varchar(9), a::int as z from t;¶with c as (select a::text, b::varchar(9), a::int z, a::numeric(5,2) from t) select c.| from c
+create table t (a int, b text);¶select b "::" | from t
+create table t (a int, b text);¶select '::' | from t
+create table t (a int, b text);¶select * from t where a::int = | 
+create table t (a int, b text);¶with c as (select (a)::text, (t).a::int, a::int::text from t) select c.| from c
+create table t (a int, b text);¶select t.a::|

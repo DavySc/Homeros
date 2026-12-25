@@ -1,0 +1,74 @@
+73 plants
+caught | snip: Q. never asks the connection for Q's columns | FAIL test_snip_sql
+caught | snip: a FROM never asks the connection for its tables | FAIL test_snip_sql
+caught | snip: the statement's tables' columns never asked for | FAIL test_snip_sql
+caught | snip: the connection's tables lose their schema | FAIL test_snip_sql
+caught | snip: Postgres's capitals without quotes | FAIL test_snip_sql
+caught | snip: public's tables with their schema | FAIL test_snip_sql
+caught | snip: a [ of Postgres's arrays taken for a quote | FAIL test_snip_sql
+caught | snip: Oracle's and Db2's small letters without quotes | FAIL test_snip_sql
+caught | snip: Oracle's and Db2's reserved words without quotes | FAIL test_snip_sql
+caught | scope: GROUP BY of Postgres's without the list's names | FAIL test_sql_names
+caught | scope: T-SQL's words in the other dialects | FAIL test_snip_sql
+caught | scope: Db2's words in Oracle's files | FAIL test_snip_sql
+caught | scope: Oracle's functions no catalog lists not offered | FAIL test_snip_sql
+caught | scope: Postgres's common words among the rest | FAIL test_snip_sql
+caught | scope: ON CONFLICT DO UPDATE taken for a new UPDATE | FAIL test_snip_sql
+caught | scope: JOIN ... USING ( without the joined table's columns | FAIL test_snip_sql
+caught | scope: PL/SQL's procedures offered in a query | FAIL test_sql_names
+caught | scope: Oracle's packages not offered | FAIL test_sql_names
+caught | scope: a sequence of Oracle's without NEXTVAL | FAIL test_sql_names
+caught | scope: another server's quotes after :Connect | FAIL test_sql_names
+caught | scope: a server's schema without its quotes | FAIL test_snip_sql
+caught | scope: a table in parentheses before .* read as none | FAIL test_sql_names
+caught | scope: USE with schemas | FAIL test_sql_names
+caught | scope: a keyword after Q. a column of Q | FAIL test_sql_names
+caught | scope: a cast's column by its type | FAIL test_sql_names
+caught | scope: a cast's type a column | FAIL test_sql_names
+caught | scope: no types after :: | FAIL test_sql_names
+caught | scope: a common table expression seen past its parenthesis | FAIL test_sql_names
+caught | scope: schema.table finds the table by an alias | FAIL test_sql_names
+caught | scope: a bare name's own schema not first | FAIL test_sql_names
+caught | scope: a synonym of a synonym not followed | FAIL test_sql_names
+caught | scope: TOP's number a column | FAIL test_sql_names
+caught | scope: GROUP BY offers the list's names on every server | FAIL test_sql_names
+caught | scope: USING takes a table after its parenthesis | FAIL test_sql_names
+caught | scope: deleted is no table of a trigger | FAIL test_sql_names
+caught | scope: another database's table looked up in the buffer's own | FAIL test_sql_names
+caught | snip: a list that waited opens in another buffer | FAIL test_snip_sql
+caught | sql: a later query of the names that fails loses them all | FAIL test_sql_names
+caught | sql: the catalog's columns by name, not position (test_sql_names) | FAIL test_sql_names
+caught | sql: a Postgres function's row type with the system's columns (test_sql_names) | FAIL test_sql_names
+caught | sql: a table's columns asked for in its own case only (test_sql_names) | FAIL test_sql_names
+caught | sql: the catalog's tables indexed by schema only (test_sql_names) | FAIL test_sql_names
+caught | sql: the list of names gives their parts too (test_sql_names) | FAIL test_sql_names
+caught | sql: a table's lookup runs on into the tables after it (test_sql_names) | FAIL test_sql_names
+caught | sql: a lookup matches a table its name begins (test_sql_names) | FAIL test_sql_names
+caught | sql: Postgres's templates in the picker (test_sql_names) | FAIL test_sql_names
+caught | sql: Oracle: completion reads the server's own schemas too | FAIL test_sql_names
+caught | sql: a file shown reads no names until F5 (test_sql_open) | unknown host slow.invalidthe SQL Browser on 127.0.0.1 did not answer for NOSUCHFAIL test_sql_open
+caught | sql: a failed login tried again at every file shown (test_sql_open) | unknown host slow.invalidthe SQL Browser on 127.0.0.1 did not answer for NOSUCHFAIL test_sql_open
+caught | sql: the server looked up in place when a file shows (test_sql_open) | FAIL test_sql_open
+caught | sql: a lookup's end taken for the connection that replaced it (test_sql_open) | unknown host slow.invalidthe SQL Browser on 127.0.0.1 did not answer for NOSUCHFAIL test_sql_open
+caught | sql: a server that is not found logged in to all the same (test_sql_open) | unknown host slow.invalidthe SQL Browser on 127.0.0.1 did not answer for NOSUCHFAIL test_sql_open
+caught | sql: nchar's length in bytes (test_sql_names) | FAIL test_sql_names
+caught | sql: a function's result taken for a parameter (test_sql_names) | FAIL test_sql_names
+caught | sql: a function's type lost (test_sql_names) | FAIL test_sql_names
+caught | sql: another database asked for in its own case only (test_sql_names) | FAIL test_sql_names
+caught | sql: a database the server lacks logged in to (test_sql_names) | FAIL test_sql_names
+caught | sql: the names of another database never read (test_sql_names) | FAIL test_sql_names
+caught | sql: names still on their way told as none (test_sql_names) | FAIL test_sql_names
+caught | sql: the server's own names not read (test_sql_names) | FAIL test_sql_names
+caught | sql: Postgres's OUT arguments taken for parameters (test_sql_names) | FAIL test_sql_names
+caught | sql: Postgres's internal functions offered (test_sql_names) | FAIL test_sql_names
+caught | sql: Oracle's package routines without their package (test_sql_names) | FAIL test_sql_names
+caught | sql: Oracle's functions taken for procedures (test_sql_names) | FAIL test_sql_names
+caught | sql: Oracle's blank for empty kept (test_sql_names) | FAIL test_sql_names
+caught | sql: a program without the child's answer starts itself (test_sql_open) | FAIL test_sql_open
+caught | sql: half a read's names kept under the next read's (test_sql_names) | FAIL test_sql_names
+caught | sql: a connection's own database by its name logged in to again (test_sql_names) | FAIL test_sql_names
+caught | sql: R in the explorer after a failed login has the next drawing log in again (test_sql_open) | unknown host slow.invalidthe SQL Browser on 127.0.0.1 did not answer for NOSUCHFAIL test_sql_open
+caught | sql: a lookup that failed is asked again at every drawing (test_sql_open) | unknown host slow.invalidthe SQL Browser on 127.0.0.1 did not answer for NOSUCHFAIL test_sql_open
+caught | sql: a named instance's child answers found when it is not (test_sql_open) | unknown host slow.invalidFAIL test_sql_open
+caught | sql: a host's child answers found when it is not (test_sql_open) | FAIL test_sql_open
+caught | sql: a list that waited for a server not found does not say why (test_sql_open) | FAIL test_sql_open

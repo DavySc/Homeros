@@ -24,7 +24,7 @@ static void none(void *ctx, const SqlName *n) { (void)ctx, (void)n; }
 static int has(const char *name) { return sql_catalog(&e, e.buf, "", name, none, NULL) > 0; }
 int main(int argc, char **argv)
 {
-	if (argc == 4 && !strcmp(argv[1], "--sql-host")) return sql_host(argv[2], argv[3]);
+	{ int h = sql_host(argc, argv); if (h >= 0) return h; }
 	char dir[] = "/tmp/rvlscXXXXXX", f[2048], path[64], *line = NULL, *s = NULL;
 	size_t cap = 0, sn = 0;
 	const char *pw = "Homeros_Test1";

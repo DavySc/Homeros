@@ -1,0 +1,18 @@
+17 plants
+caught | loop: a program that cannot find itself | FAIL test_loop
+caught | sql: the catalog's header line taken as a row (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog takes the login's own batch for its rows (test_sql_editor) | FAIL test_sql_editor
+caught | sql: :Connect keeps the connection's catalog (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog's query in lower case (a case-sensitive database) (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a name's escaped tab kept escaped in the catalog (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the names read again are added to the old ones (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a lookup matches a table that begins its name (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the index splits tables by name only, not schema (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a lookup stops at the first schema's table (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the empty name matches every table (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the databases' names in the server's collation (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the picker does not open again with a server's databases (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the picker opens under the terminal (test_sql_editor) | FAIL test_sql_editor
+caught | sql: Tab on a read server relists now (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the picker not opened again after a failed read (review 262 finding 3) (test_sql_editor) | FAIL test_sql_editor
+caught | sql: an error for an answer counts as names read again (test_sql_editor) | FAIL test_sql_editor
