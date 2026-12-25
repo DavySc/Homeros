@@ -555,10 +555,13 @@ static void durable(void)
 	/* a torn tail that cannot be cut off when recovered: the next change
 	   needs a base, not a record behind it that no replay reaches */
 	put(copy, (size_t)n);
-	nocut = 1;
+	nocut = nosync = 1;
 	CHECK(journal_open(path, &j, &x, &st, &id) == 1 && journal_edit(j, 0, 0, "x", 1, 3) == -1);
 	nocut = 0;
-	CHECK(!journal_base(j, x, 0, &id) && !journal_edit(j, 0, 0, "x", 1, 3));
+	CHECK(!journal_base(j, x, 0, &id) && !journal_edit(j, 0, 0, "x", 1, 3) && !stat(jname, &sb));
+	/* nor could it be synced: nothing here is known to be on the disk */
+	CHECK(journal_sync(j) == -1 && !journal_base(j, x, 0, &id) && !stat(jname, &full) && full.st_size < sb.st_size - 100);
+	nosync = 0;
 	text_free(x);
 	journal_close(j);
 	text_free(t);

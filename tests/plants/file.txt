@@ -149,3 +149,4 @@ load: a failed read taken as the file's end~test TESTS=file_save~~src/file/load.
 journal: a torn second base takes the text before it along~test TESTS=file_journal~~src/file/journal.c~			if (k <= 0) return k;~			if (!k) text_free(*t), *t = NULL;¶			if (k <= 0) return k;
 journal: a refused sync cuts off what a crash left~test TESTS=file_journal~~src/file/journal.c~	if (*t && !fdatasync(j->fd)) j->durable = j->len;¶~
 journal: records go behind a torn tail that could not be cut off~test TESTS=file_journal~~src/file/journal.c~j->based = !ftruncate(j->fd, (off_t)j->len) && *t;~j->based = *t != NULL;¶	if (ftruncate(j->fd, (off_t)j->len)) {}
+journal: a journal the disk refuses when recovered counts as on it~test TESTS=file_journal~~src/file/journal.c~*t && !fdatasync(j->fd)~*t && fdatasync(j->fd) + 2
