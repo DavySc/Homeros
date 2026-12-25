@@ -105,10 +105,8 @@ void keys_draw(struct Editor *e, Grid *g);
 /* BufWritePre, Davy's after/ftplugin/sql.lua: every .sql buffer is
    formatted (Bombus; Davy, 2026-12-04), a SystemVerilog or Verilog buffer
    (Verible) when a .slang is in its directory or one above.  core_write calls
-   it first, so every write of the current buffer formats, whoever writes
-   (:w can write no other; a later :wa needs the buffer made current). */
-struct Buf;
-void keys_write_pre(struct Editor *e, struct Buf *b);
+   it first with b current, so every write formats, whoever writes. */
+void keys_write_pre(struct Editor *e);
 /* 'hlsearch' (FEATURES.md 1): the next match of the last search pattern
    that covers line `line` of window w at or after byte col there: 1 and
    its bytes [*s, *z) on this line, 2 when the whole match (on any of its

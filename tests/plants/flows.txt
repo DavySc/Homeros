@@ -25,7 +25,7 @@ flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS
 flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
 flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
-flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));~	(void)b;
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
 flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0CC.O"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ net = 0; exec(e, zroot, "zig"); }~{ (void)e; }
 flows: see looks only at the screen after a whole read, so a frame inside it is missed (flow_zig's 42; PR 274)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~			seen |= want && was && !t.sync && strstr(screen(), want);~			(void)was;
@@ -42,6 +42,7 @@ flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the 
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
+flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn
 flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
 flows: the engine unwinds no ELF program, so the call stack has no main~flows FLOWS=tests/flow_project.txt~~src/debug/engine/engine.c~	return unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);~	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);
 flows: a db2 line's explorer asks SQL Server's catalog (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!X[i].pg && !X[i].ora && !X[i].db2) {~if (!X[i].pg && !X[i].ora) {

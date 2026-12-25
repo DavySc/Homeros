@@ -28,6 +28,8 @@ int  tools_key(struct Editor *e, int key);
 /* 1 while the terminal (Ctrl+.) is open: it takes every key, Ctrl+Z too,
    so main.c does not suspend the editor (Neovim's :terminal, Ghostty). */
 int  tools_term(void);
+/* 1 while a picker or the terminal is open: tools_key takes every key. */
+int  tools_open(void);
 /* The open picker over the windows, right after core_draw.  No allocation. */
 void tools_draw(struct Editor *e, Grid *g);
 /* Opens buffer "oil:///abs/dir/" (oil's name); dir NULL is the current
@@ -116,6 +118,7 @@ void tools_locs(struct Editor *e, const LspLoc *v, int n, int list);
 /* BufWritePost: core_write calls it after each write. */
 void tools_written(struct Editor *e, struct Buf *b);
 /* core_watch's fd fd was readable: the file manager's buffers on it are
-   read again (oil's watch_for_changes). */
+   read again (oil's watch_for_changes), one with edits when u has taken
+   them back (the core calls it then). */
 void tools_watch(struct Editor *e, int fd);
 #endif

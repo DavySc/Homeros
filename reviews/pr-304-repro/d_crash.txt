@@ -1,0 +1,25 @@
+# unsaved text of a renamed open file survives a crash under its new name
+$ mkdir d && echo one > d/a.txt
+cd d
+start a.txt
+see one
+keys ccunsaved<Esc>
+keys <Space>e
+see a.txt
+keys /a.txt<CR>Cb.txt<Esc>:w<CR>
+see b.txt
+keys y
+$ sleep 1.5; test ! -e a.txt && mkdir ../snap && cp -r ../STATE_HOME/homeros/journal ../snap/ && ls ../snap/journal
+keys :e b.txt<CR>
+see unsaved
+keys :q!<CR>
+end
+$ ls ../STATE_HOME/homeros/journal; rm -rf ../STATE_HOME/homeros/journal; cp -r ../snap/journal ../STATE_HOME/homeros/journal
+start b.txt
+see recovered
+see unsaved
+keys :w<CR>
+see written
+$ test "$(cat b.txt)" = unsaved
+keys :q!<CR>
+end

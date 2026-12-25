@@ -4,6 +4,7 @@
 # open, marked by what is staged; s, u and x on a line, a selection and a
 # file, each with its message; the key line and ? help; Enter visits.
 $ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && seq 1 9 > f.txt && git add f.txt && git commit -qm init && sed -i 's/^2$/two/; s/^8$/eight/' f.txt && echo u > u.txt
+$ cd p && git config protocol.ext.allow always && git config remote.origin.url "ext::sh -c sleep% 20;touch% $FLOW_DIR/fetched" && git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
 cd p
 start f.txt
 see eight
@@ -36,13 +37,22 @@ see Discard 2 lines of f.txt? (y or n)
 keys y
 see Discarded 2 lines of f.txt
 $ grep -qx 8 f.txt && ! grep -q eight f.txt
-# (the work tree's own events of that write come after it: a key before
-# their refresh is refused, Git.tla ActsOnSeen)
-$ sleep 1
 # s on a file's heading
 keys /untracked<CR>s
 see Staged u.txt
 see ✓ new file   u.txt
+# keys in one burst: the second s waits for the first's end (Davy,
+# 2026-12-23: "Stage, move down, stage again always stages both")
+keys /modified<CR>s/new file<CR>uggG
+see ○ untracked  u.txt
+see ✓ modified   f.txt
+# a fetch that takes long holds the keys that start another git command, no
+# others: SPC f f opens and takes the f it is given
+keys fa<Space>fffpq
+see > fpq
+keys <Esc><Esc>
+$ test ! -e "$FLOW_DIR/fetched"
+keys <C-c>
 # Enter on a change opens its file at its line
 keys /+two<CR><CR>
 see two

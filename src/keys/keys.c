@@ -125,6 +125,7 @@ static void key(int k, int pending);
    text between keys */
 static void run(int k, int pending)
 {
+	core_error = 0;   /* one at another cursor does not end this one's macro */
 	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);
 	while (next(&k));
 }
@@ -338,19 +339,24 @@ static int later(const void *x, const void *y)
 
 static int apply_edits(const LspEdit *v, int n)
 {
-	/* apply_text_document_edit()'s print() */
 	if (n < 0) {
-		core_msg(E, "Buffer  %s  newer than edits.", v->text);
+		core_msg(E, "Nothing changed: %s was edited meanwhile, ask again", strrchr(v->text, '/') + 1);
 		core_changed = 1;
 		return -1;
 	}
 	Buf *home = B;
 	size_t l = W->line, c = W->col;
 	int r = 0, away = 0;
+	for (int i = 0; i < n && !r; i++)   /* every file opened before the first edit */
+		if (!i || strcmp(v[i].path, v[i - 1].path)) {
+			r = core_buf_path(E, v[i].path) != B && (away = 1, core_edit_file(E, v[i].path, 0));
+			if (!r && B->nomodifiable) core_msg(E, "E21: Cannot make changes, 'modifiable' is off"), r = -1;
+		}
+	Span *s = r ? NULL : malloc((size_t)n * sizeof *s + 1);   /* with every file's place: no half a rename when it fails */
+	r |= !s;
 	for (int i = 0, j; i < n && !r; i = j) {
 		for (j = i; j < n && !strcmp(v[j].path, v[i].path); j++) ;
-		Span *s = core_buf_path(E, v[i].path) == B || (away = 1, !core_edit_file(E, v[i].path, 0)) ? malloc((size_t)(j - i) * sizeof *s) : NULL;
-		if (!s) { r = -1; break; }
+		if (core_buf_path(E, v[i].path) != B && (r = core_edit_file(E, v[i].path, 0))) break;
 		for (int k = i; k < j; k++) {
 			const LspEdit *x = &v[k];
 			int rev = x->el < x->l || (x->el == x->l && x->ec < x->c);
@@ -386,8 +392,8 @@ static int apply_edits(const LspEdit *v, int n)
 			l = W->line, c = W->col;
 		}
 		if (!r && eol && core_lines(E) > 1 && !core_line_len(E, core_lines(E) - 1)) r = core_delete_lines(E, core_lines(E) - 1, core_lines(E));
-		free(s);
 	}
+	free(s);
 	/* Neovim loads another file hidden (bufload()), saying nothing: not
 	   its "file" NL, NB message (PR 205's review) */
 	if (B != home) r |= core_buf_enter(E, home);
@@ -800,7 +806,6 @@ void keys_feed(Editor *e, int k, int pending)
 	if (e->ks.recording) record_key(k);
 	mc_typed(k, E->mode == MODE_NORMAL && !E->ks.pending && !VIsual_active && !sub_asking);
 	key_stuffed = 0, key_typed = 1;
-	core_error = 0;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
 	run(k, pending);
 	/* the command again at every cursor, once it is over (mc.c) */
@@ -848,12 +853,11 @@ int fmt_on(int save)
 	return 0;
 }
 
-/* keys.h; only the current buffer, the one :w writes.  Davy, 2026-11-23:
-   "zig should format on every :w" */
-void keys_write_pre(Editor *e, Buf *b)
+/* Davy, 2026-11-23: "zig should format on every :w" */
+void keys_write_pre(Editor *e)
 {
 	E = e;
-	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));
+	if (fmt_on(1)) buf_format(0, text_len(B->text));
 }
 
 /* one address and its offsets, 1-based, from line cur (Neovim's
@@ -957,10 +961,10 @@ static void ex(void)
 		ex_sub(l1 > 0 ? l1 - 1 : 0, l2 > 0 ? l2 - 1 : 0, *p, p + k + strspn(p + k, " \t"));
 		return;
 	}
-	static const char *const cmds[] = { "", "w", "w!", "q", "q!", "wq", "wq!", "x", "Format", "KittenPaw", "Disconnect", "Dashboard" };
+	static const char *const cmds[] = { "", "w", "w!", "q", "q!", "wq", "wq!", "x", "Format", "KittenPaw", "Disconnect", "Dashboard", "wa", "wa!" };
 	int i = 0;
-	while (i < 12 && strcmp(p, cmds[i])) i++;
-	if (i == 12) { core_msg(E, "E492: Not an editor command: %s", c); return; }
+	while (i < 14 && strcmp(p, cmds[i])) i++;
+	if (i == 14) { core_msg(E, "E492: Not an editor command: %s", c); return; }
 	if (n && i) { core_msg(E, "E481: No range allowed"); return; }
 	switch (i) {
 	case 0:   /* a range alone goes to its last line (do_one_cmd()) */
@@ -978,7 +982,8 @@ static void ex(void)
 	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text)); break;
 	case 9: kitten_paw(E); break;
 	case 10: sql_disconnect(E); break;
-	default: dashboard(E);
+	case 11: dashboard(E); break;
+	default: core_write_all(E, i == 13);
 	}
 }
 

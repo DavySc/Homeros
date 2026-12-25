@@ -105,12 +105,14 @@ typedef struct Srv {
 	LspDoc *docs;
 	struct Srv *link;
 } Srv;
+static long tick;               /* didChanges sent for any file */
 
 struct LspDoc {
 	Srv *s;
 	char *uri;
 	const Text *t;
 	long ver;               /* didChanges sent */
+	long at;                /* the last one's tick */
 	int bad;                /* holds what is not UTF-8: changes go as the whole text */
 	Str chg;                /* this command's contentChanges, not yet sent */
 	Set diag, prog, done;   /* done: Lean's goals accomplished (its silent diagnostics) */
@@ -395,7 +397,7 @@ static void close_doc(LspDoc *d)
 static void reopen(LspDoc *d)
 {
 	forget(d);
-	d->ver++;
+	d->ver++, d->at = ++tick;
 	d->floor = d->ver;
 	d->nlog = 0;
 	d->chg.n = 0;   /* its didOpen sends the whole text */
@@ -578,7 +580,7 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 void lsp_flush(LspDoc *d)
 {
 	if (!d || !d->chg.n || d->parked) return;   /* reopen() sends it all */
-	d->ver++;
+	d->ver++, d->at = ++tick;
 	/* Bombus's extension checks 400 ms after the last change (a check
 	   of a 585 KB script takes 34 ms: too long for every key) */
 	if (builtin(d->s)) { d->chg.n = 0; loop_timer(lint, d, 400); return; }
@@ -842,9 +844,8 @@ void lsp_faces(const Buf *b, size_t a, size_t z, unsigned char *face)
 		for (size_t j = v->v[i].a > a ? v->v[i].a : a; j < v->v[i].z && j < z; j++) face[j - a] = (unsigned char)v->v[i].sev;
 }
 
-static int apply(const char *m, int we, const char *uri, long ver);
-static char *cmduri;   /* executeCommand's file while it runs, and its version */
-static long cmdver;
+static int apply(const char *m, int we, long at);
+static long cmdat = -1;   /* executeCommand's tick while it runs */
 
 /* the strings of array arr that are one byte once unescaped (clangd's
    "\"") into to, NUL-ended */
@@ -866,7 +867,7 @@ static void handle(Srv *s, const char *m, size_t n)
 		   applied as Neovim's handler does, answered applied unless it
 		   failed (refused as newer than the edits still is: its pcall saw
 		   no error) */
-		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmduri, cmdver) != 0 : -1;
+		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmdat) != 0 : -1;
 		o.n = 0;
 		str_lit(&o, "{\"jsonrpc\":\"2.0\",\"id\":");
 		putraw(&o, m, id);
@@ -1029,7 +1030,7 @@ typedef struct {
 	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2;
 	                           3 workspace symbols, the last asked only, as a hover */
 	int calls;              /* 1 incoming, 2 outgoing: the item asked for; -1, -2: its calls */
-	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
+	long at; LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
 } Ask;
 static const Ask *sym;   /* the last workspace/symbol asked, from any file, while it waits */
 
@@ -1044,11 +1045,11 @@ static Ask *ask(const LspDoc *d, void *ctx)
 static void ask_free(Ask *a) { if (a == sym) sym = NULL; free(a->uri); free(a); }
 
 /* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
-   keeps the version it was sent at */
+   keeps the version and the tick it was sent at */
 static int asked(const char *method, LspRawFn fn, Ask *a)
 {
 	LspDoc *d = doc_of(a->uri);
-	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, 0;
+	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, a->at = tick, 0;
 	ask_free(a);
 	return -1;
 }
@@ -1436,15 +1437,14 @@ static void edit_add(const char *f, const char *m, int e)
 }
 
 /* the TextEdits of array arr in the file of uri token u, made for its
-   version named (0: not named; then, for file uri, ver, the version it
-   was asked at, -1 none).  Its URI instead when it is open and changed
-   since (LspEdits.tla; vim.lsp.util's "newer than edits") */
-static const char *edits_of(const char *m, int u, int arr, long named, const char *uri, long ver)
+   version named (0: not named; then at, the tick when all was asked, -1
+   not asked).  Its URI instead when it is open and changed since
+   (LspEdits.tla; vim.lsp.util's "newer than edits") */
+static const char *edits_of(const char *m, int u, int arr, long named, long at)
 {
 	char *s = str(m, u), *f = s ? lsp_fname(s) : NULL;
 	LspDoc *d = s ? doc_of(s) : NULL;
-	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;
-	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;
+	const char *r = d && (named > 0 ? !current(d, named) : at >= 0 && (d->at > at || d->chg.n)) ? d->uri : NULL;
 	for (int k = 0, e; !r && f && (e = json_at(tk, arr, k)) >= 0; k++) edit_add(f, m, e);
 	free(s); free(f);
 	return r;
@@ -1453,31 +1453,30 @@ static const char *edits_of(const char *m, int u, int arr, long named, const cha
 /* A WorkspaceEdit's text edits into eds, as apply_workspace_edit() takes
    them: documentChanges' TextDocumentEdits when it has them (a file
    created, renamed or deleted there is not done: no resourceOperations
-   are offered), else changes, file by file.  A file that changed since
-   is left out, the others kept, as apply_workspace_edit() goes on past
-   it; NULL, or the last such file's URI (edits_of) */
-static const char *wsedit(const char *m, int we, const char *uri, long ver)
+   are offered), else changes, file by file.  NULL, or the URI of a file
+   that changed since (edits_of) */
+static const char *wsedit(const char *m, int we, long at)
 {
 	int dc = json_get(m, tk, we, "documentChanges"), ch = json_get(m, tk, we, "changes");
 	const char *r = NULL, *s;
 	edits_free();
 	for (int k = 0, x; (x = json_at(tk, dc, k)) >= 0; k++) {
 		int td = json_get(m, tk, x, "textDocument"), v = json_get(m, tk, td, "version");
-		if ((s = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, uri, ver))) r = s;
+		if ((s = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, at))) r = s;
 	}
 	if (dc < 0 && ch >= 0 && tk[ch].type == 'o')
-		for (int u = ch + 1; u < tk[ch].end; u = tk[tk[u].end].end) if ((s = edits_of(m, u, tk[u].end, 0, uri, ver))) r = s;
+		for (int u = ch + 1; u < tk[ch].end; u = tk[tk[u].end].end) if ((s = edits_of(m, u, tk[u].end, 0, at))) r = s;
 	return r;
 }
 
-/* WorkspaceEdit we of m through lsp_apply, asked for file uri at version
-   ver (NULL: not asked): 1 applied (also when it holds no edits), 0 not,
-   -1 a file refused (changed since; lsp_apply was told, after the
-   others) */
-static int apply(const char *m, int we, const char *uri, long ver)
+/* WorkspaceEdit we of m through lsp_apply, asked at tick at (-1: not
+   asked): 1 applied (also when it holds no edits), 0 not, -1 none of it
+   (a file changed since; lsp_apply was told): apply_workspace_edit()
+   leaves only that file out, Davy wants all or none (2026-12-23) */
+static int apply(const char *m, int we, long at)
 {
-	const char *u = wsedit(m, we, uri, ver);
-	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));
+	const char *u = wsedit(m, we, at);
+	int ok = u || !neds || (lsp_apply && !lsp_apply(eds, neds));
 	edits_free();
 	if (u && lsp_apply) lsp_apply(&(LspEdit){ .text = (char *)u }, -1);
 	return u ? -1 : ok;
@@ -1497,7 +1496,7 @@ static void renamed(void *ctx, const char *m, size_t n)
 	Ask *a = ctx;
 	char *err;
 	int r = result(m, n, a, &err);
-	if (r >= 0 && tk[r].type == 'o') apply(m, r, a->uri, a->ver);
+	if (r >= 0 && tk[r].type == 'o') apply(m, r, a->at);
 	else a->ed(a->ctx, err ? err : "");
 	free(err); ask_free(a);
 }
@@ -1517,10 +1516,10 @@ int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx)
 }
 
 /* the last code actions' answer (its result, as JSON), their file and
-   the version they were asked at */
+   the tick they were asked at */
 static Str acts;
 static char *actsuri;
-static long actsver;
+static long actsat;
 
 static void acted(void *ctx, const char *m, size_t n)
 {
@@ -1530,7 +1529,7 @@ static void acted(void *ctx, const char *m, size_t n)
 	acts.n = 0;
 	free(actsuri);
 	actsuri = a->uri;
-	actsver = a->ver;
+	actsat = a->at;
 	a->uri = NULL;
 	if (r >= 0 && tk[r].type == 'a') putraw(&acts, m, r);
 	const char **t = calloc(r >= 0 && tk[r].type == 'a' ? (size_t)tk[r].n + 1 : 1, sizeof *t);
@@ -1583,7 +1582,7 @@ int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx)
 }
 
 /* the command answered: a later applyEdit was not asked for */
-static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; free(cmduri); cmduri = NULL; }
+static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; cmdat = -1; }
 
 /* the CodeAction's edit, then its command; an element that is a Command
    itself is run (Neovim's on_code_action_results(), Client:exec_cmd()) */
@@ -1622,13 +1621,12 @@ const char *lsp_action(int i)
 		if (args >= 0) str_lit(&q, ",\"arguments\":"), putraw(&q, m, args);
 		str_lit(&q, "}");
 	}
-	int ok = e < 0 ? 1 : apply(m, e, actsuri, actsver);
+	int ok = e < 0 ? 1 : apply(m, e, actsat);
 	if (!ok) return "Code action failed";
 	if (c < 0) return NULL;   /* refused or not, the command runs (apply_action()) */
 	if (unknown) return said.s;
-	free(cmduri);
-	if (!(cmduri = strdup(actsuri)) || lsp_send(cmduri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
-	cmdver = doc_of(cmduri)->ver;
+	if (lsp_send(actsuri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
+	cmdat = tick;
 	return NULL;
 }
 

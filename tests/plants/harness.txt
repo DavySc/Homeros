@@ -96,3 +96,5 @@ dupes: the debugger's engine reads the clock itself, not loop_now~dupes~~src/deb
 unused: main.c no longer tells the tools the cursor moved, so nothing calls them~unused~~src/main.c~				tools_moved(&e);¶~
 debug-dirs: the engine's thread sets an editor variable through a declaration of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶extern int core_changed;¶void planted(void);¶void planted(void) { core_changed = 1; }
 debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed, core_changing;~int core_changed, core_changing;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
+main: a key the git window holds spins the loop (tests/watch.py)~test TESTS=core_nomem~~src/main.c~loop_once(ready() || ~loop_once(qn || 
+main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn && !git_hold(&e, q[qh])

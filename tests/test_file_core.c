@@ -193,6 +193,23 @@ static void outside(void)
 	keys_feed(&e, 'u', 0);
 	CHECK(core_lines(&e) == 3);                         /* one undo step */
 	keys_feed(&e, 0x12, 0);
+	/* the changes undone between those two steps: read after the second */
+	keys_feed(&e, 'x', 0);
+	CHECK((fd = open(path, O_WRONLY | O_TRUNC)) >= 0 && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	keys_feed(&e, 'u', 0);
+	loop_once(0);
+	CHECK(core_lines(&e) == 4);
+	CHECK(write(fd, "a\nb\n", 4) == 4 && !close(fd) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_lines(&e) == 2);
+	/* deleted while it has changes: a plain :w makes it again */
+	keys_feed(&e, 'x', 0);
+	CHECK(!unlink(path) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_modified(e.buf) && !core_write(&e, e.buf, 0) && !access(path, F_OK));
 	/* 'undoreload' 10000: a buffer of 10000 lines read with an undo step,
 	   past it none, the history gone (Neovim, measured) */
 	static char big[20004];
@@ -237,10 +254,16 @@ static void outside(void)
 	core_watch(&e, e.buf->watch);
 	settle();
 	CHECK(core_lines(&e) == 10003 && strstr(e.msg, "E211") && !e.buf->changed && !core_write(&e, e.buf, 0) && !access(path, F_OK));
-	/* deleted, then made again by its writer: read */
+	/* deleted, then made again by its writer: read; meanwhile a change
+	   beside it says nothing again */
 	CHECK(!unlink(path) && poll(&p, 1, 1000) == 1);
 	core_watch(&e, e.buf->watch);
 	settle();
+	*e.msg = 0;
+	CHECK(!mkdir(path, 0700) && !rmdir(path) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(!*e.msg);
 	/* a file that grew from what is shown: its end appended, its noeol
 	   too; one that only starts the same but for a byte: read with an undo
 	   step (review of PR 275) */

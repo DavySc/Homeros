@@ -320,6 +320,7 @@ static void done(Repo *r, int slot)
 	git_build_status(r);
 	r->shown = r->pend;
 	r->busy = 0;
+	r->own = r->qn > 0;
 	git_show(r, &r->st);
 	git_schedule(r);
 }

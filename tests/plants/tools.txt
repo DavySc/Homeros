@@ -62,7 +62,7 @@ main: homeros without a file is a usage error~test TESTS=shada~~src/main.c~	if (
 main: a file session never measures "loaded in", so :Dashboard shows 0.0ms (start.py)~test TESTS=shada~~src/main.c~	tools_dash(&e, (long long)t0~	if (!file) tools_dash(&e, (long long)t0
 dashboard: a second tools_dash forgets the startup time~test TESTS=tools_dash~~src/tools/dash.c~	D.ms = ms;~	D.ms = 0 * ms;
 dashboard: "loaded in" measured only when the first draw shows it~test TESTS=tools_dash~~src/tools/dash.c~	if (D.start) {~	if (D.start && shown(e)) {
-keys: :Dashboard is not a command (start.py)~test TESTS=shada~~src/keys/keys.c~	default: dashboard(E);~	default: break;
+keys: :Dashboard is not a command (start.py)~test TESTS=shada~~src/keys/keys.c~	case 11: dashboard(E); break;~	case 11: break;
 keys: SPC D is not mapped (start.py)~test TESTS=shada~~src/keys/keys.c~	{ " D", "Dashboard" },¶~¶
 keys: :Dashboard opens over the file, so it closes at once (start.py)~test TESTS=shada~~src/keys/keys.c~if (!core_edit_file(e, "", 0)) tools_dash(e, 0);~tools_dash(e, 0);
 dashboard: stays over the file brought back after :Dashboard (CTRL-^, SPC ,)~test TESTS=tools_dash~~src/tools/dash.c~e->buf != D.buf || ~
@@ -157,7 +157,7 @@ file manager on Windows: a link to a directory deleted as a file~win WIN=tools~~
 oil: a directory changed outside not shown again (watch_for_changes)~test TESTS=tools_oilbuf~~src/tools/oil.c~	render(e, b, *name ? name : NULL, 2);~	if (0) render(e, b, *name ? name : NULL, 2);
 oil: no watch on a directory's buffer~test TESTS=tools_oilbuf~~src/tools/oil.c~	return core_buf_watch(e, b, os);~	return (void)e, (void)b, (void)os, -1;
 oil: the watch reads only the current buffer again~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (b->watch == fd && dir_of(b)~		if (b == e->buf && b->watch == fd && dir_of(b)
-oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !core_modified(b)) refresh(e, b);¶}~dir_of(b)) refresh(e, b);¶}
+oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !(b->changed = 2 * core_modified(b))) refresh~dir_of(b)) refresh
 oil: the watch keeps the cursor's line, not its entry~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off~	if (0) snprintf(name, sizeof name, "%s", E[v].name), off
 oil: a listing the watch finds the same filled again~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n~	if (0 && fetch == 2 && text_len(b->text) == n
 picker: the walk lists hidden files~test TESTS=tools_pick~~src/tools/oil.c~		if (de->d_name[0] == '.' || k~		if ((de->d_name[0] == '.' && (!de->d_name[1] || !strcmp(de->d_name, ".."))) || k
@@ -323,3 +323,5 @@ oil: blanks before the icon column~test TESTS=tools_oil~~src/tools/oil.c~	while 
 oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/oil.c~i < C.n && !err; i++~i < C.n; i++
 oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
 oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
+oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
+oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))

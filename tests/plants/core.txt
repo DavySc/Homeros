@@ -1,7 +1,7 @@
 # Plants for src/core (format in tools/planted.sh), one per check that
 # guards the package: the recorded Neovim traces (test_core_screens), the
 # undo test, the fuzzers.
-core: undo loses deleted text (fuzz_keys)~fuzz FUZZERS=keys FUZZ_SECONDS=60~~src/core/core.c~if (!undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) {~if (!undo_record(b->undo, pos, del, ndel ? ndel - 1 : 0, ins, nins, c, after)) {
+core: undo loses deleted text (fuzz_keys)~fuzz FUZZERS=keys FUZZ_SECONDS=60~~src/core/core.c~undo_record(b->undo, pos, del, ndel, ins, nins, c, after)~undo_record(b->undo, pos, del, ndel ? ndel - 1 : 0, ins, nins, c, after)
 core: a deleted line keeps its mark (recorded traces)~test TESTS=core_screens~~src/core/core.c~		else m->set = 0;~		else m->line = l1;
 core: undo does not bring back the group's marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~		if (saved[i].set) b->mark[i] = saved[i];~		(void)0;
 core: redo of a join forgets the joined line (test_core_undo)~test TESTS=core_undo~~src/core/core.c~n < before && !(u && u->join)) last~n < before) last
@@ -211,7 +211,7 @@ core: the message is drawn below a cut line (test_core_diag)~test TESTS=core_dia
 core: a nonumber buffer keeps its number column (test_core_contract)~test TESTS=core_contract~~src/core/move.c~(w->buf->nonumber ? 0 :~(0 ? 0 :
 core: a nonumber buffer draws its numbers over its text (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (nw > 0) {~	if (1) {
 core: core_goto leaves a cursor past the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	e->win->col = col;¶	core_clamp(e);¶	core_set_want(e);~	e->win->col = col;¶	core_set_want(e);
-core: a write skips the BufWritePre (test_keys_gq's format on :w)~test TESTS=keys_gq~~src/core/core.c~	keys_write_pre(e, b);¶~
+core: a write skips the BufWritePre (test_keys_gq's format on :w)~test TESTS=keys_gq~~src/core/core.c~	keys_write_pre(e);¶~
 core: a write sends no didSave (test_infoview)~test TESTS=infoview~~src/core/core.c~	lsp_saved(b->lsp);¶~
 core: a change in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!ndel && !nins && after == b->flags) return 0;¶	if (!core_modifiable(e)) return -1;~	if (!ndel && !nins && after == b->flags) return 0;
 core: undo in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!core_modifiable(e)) return -1;¶	unsigned long seq = undo_seq(b->undo);~	unsigned long seq = undo_seq(b->undo);
@@ -372,12 +372,26 @@ core: multiple cursors: undo leaves the cursors out of place order (test_keys_mc
 core: multiple cursors: an edit with none walks from a null pointer (fuzz_core)~fuzz FUZZERS=core FUZZ_SECONDS=60~~src/core/core.c~		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++)   /* s is NULL with none */¶			((MCursor *)m[k]->s)[i].at = text_follow(((MCursor *)m[k]->s)[i].at, 1, pos, ndel, nins);~		for (MCursor *a = (MCursor *)m[k]->s, *z = a + m[k]->n / sizeof *a; a < z; a++)¶			a->at = text_follow(a->at, 1, pos, ndel, nins);
 core: a moved buffer takes another buffer's name~test TESTS=core_rename~~src/core/core.c~*name = core_buf_path(e, path) ? NULL : buf_name(path, &full);~*name = buf_name(path, &full);
 core: a moved buffer keeps the old file's identity, so :w refuses a copy~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	if (0) file_id(path, &b->id);
+core: a moved buffer forgets a change from outside, so :w overwrites it~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	file_id(path, &b->id);
 core: a moved buffer's journal keeps another file's unsaved text~test TESTS=core_rename~~src/core/core.c~&id) == 1) journal_saved(b->journal);~&id) == 1) {}
 core: a moved buffer without changes leaves text to recover~test TESTS=core_rename~~src/core/core.c~(core_modified(b) && journal_base~(journal_base
 core: a moved buffer's watch stays on the old name~test TESTS=core_rename~~src/core/core.c~	buf_unwatch(b);¶	core_buf_watch(e, b, path);¶	lsp_close~	lsp_close
 core: a moved buffer stays with the old name's language server~test TESTS=core_rename~~src/core/core.c~	lsp_close(b->lsp);¶	b->lsp = lsp_open(path, b->text);¶~
 core: a moved buffer keeps the old grammar's folds~test TESTS=core_rename~~src/core/core.c~		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_folds(w, NULL);¶~
 core: a moved buffer's branch is not looked up~test TESTS=core_rename~~src/core/core.c~	git_attach(b);¶	return 0;~	return 0;
+core: :q! drops another buffer's changes (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force && core_modified(was)) {~	if (force) return 0;¶	if (core_modified(was)) {
+core: :q! keeps the changes it should drop (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~!core_buf_enter(e, b) && 0) core
+core: E162 does not show the buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~force && !core_buf_enter(e, b)) core
+core: :wa stops at the first buffer that fails (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				n += !str_addf(&err, "%s\n", e->msg);~				n += !str_addf(&err, "%s\n", e->msg);¶				break;
+core: :wa hides a failed write behind the next message (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n) core_msg(e, "%.*s"~	if (0) core_msg(e, "%.*s"
+core: :wa formats the current buffer, not the one it writes (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~		e->buf = b, e->win = bw ? bw : &w;~
+core: :wa leaves the buffer it wrote current (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	e->buf = ob, e->win = ow;¶	/* an empty~	/* an empty
+core: :wa! does not overwrite (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~core_write_all(E, i == 13)~core_write_all(E, 0)
+core: :wa tells only the first failure (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n > 1) core_float(~	if (0) core_float(
+core: :wa does not say which buffer has no name (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				if (!b->path) core_msg(e, "E141~				if (0) core_msg(e, "E141
+core: followers hear of an edit before its memory is there~test TESTS=core_nomem~~src/core/core.c~	based(b);¶	/* all that~	based(b);¶	if (b->journal) journal_edit(b->journal, pos, ndel, ins, nins, js);¶	/* all that
+core: written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (*said) core_msg(~	if (*said && *said == *wrote) core_msg(
+core: an undo back to no changes reads a file its writer has only truncated~test TESTS=file_core~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
 core: the line memo keys a line without its text (the memo's full-draw check, test_core_screens)~test TESTS=core_screens~~src/core/draw.c~	text_read(w->buf->text, ls, (char *)m->k[1] + m->kn[1] - n, n);~	memset(m->k[1] + m->kn[1] - n, 0, n);
 core: the line memo keys a line without its colours (the memo's full-draw check, test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if ((!w->buf->syn && !w->buf->faces) || n == 1) return 0;~	return 0;
 core: the line memo keeps the number column it copied (the memo's full-draw check, test_core_screens)~test TESTS=core_screens~~src/core/draw.c~				put_number(g, w, r, l, 0);¶~¶
@@ -397,3 +411,12 @@ core: an operator's every edit counts for g; (recorded traces)~test TESTS=~~src/
 core: u leaves `. where the change was (recorded traces)~test TESTS=~~src/core/core.c~	change_mark(e, b, (Mark){ first, 0, 1 });¶~
 core: a change 80 columns left of the last one is no new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 79 < m.col
 core: 79 columns off is already a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 78 < m.col || m.col + 78 < z->col
+core: :q! in a split keeps what it should drop, so the last :q! says E162 (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	return core_buf_delete(e, b->nr, 1);¶~	return 0;¶
+core: :q! drops a buffer another window shows (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) return 0;¶~
+core: :wa puts one file's message before the next one's~test TESTS=keys_gq~~src/core/core.c~	*e->msg = 0;¶	keys_write_pre(e);~	keys_write_pre(e);
+core: :wa formats a hidden file with another file's cursor~test TESTS=keys_gq~~src/core/core.c~w.buf = b, w.line = w.col = 0;~w.buf = b;
+core: :wa formats a file apart from the window that shows it, whose cursor slips~test TESTS=keys_gq~~src/core/core.c~*bw = e->wins;~*bw = NULL;
+core: :wa does not tell where another program's version is kept~test TESTS=keys_gq~~src/core/core.c~	return r == SAVE_KEPT;~	return 0;
+core: :wa leaves an unlisted buffer unsaved~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;
+core: :q! in a split deletes a buffer without changes too (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force || !core_modified(b)) return 0;~	if (!force) return 0;
+core: :wa does not write the file manager's buffer (test_tools_oilbuf)~test TESTS=tools_oilbuf~~src/core/core.c~	if (oil) core_write(e, oil, force);¶~	if (0 && oil) core_write(e, oil, force);¶
