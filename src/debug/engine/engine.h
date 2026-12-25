@@ -42,9 +42,8 @@ enum { ENGINE_RUN, ENGINE_STEP_INTO_INST, ENGINE_STEP_OVER_INST, ENGINE_STEP_INT
 
 /* Starts command_line, or attaches to pid when it is null; the target is stopped. first_thread: the thread it began with. */
 bool engine_open(Engine *e, const char *command_line, uint32_t pid, uint32_t *first_thread);
-/* regs one frame up (unwind.h), false where there is no rule for it: in an ELF program none yet (its .eh_frame is
-   package 23 step 3), so the call stack is the innermost frame and Step Out has no return to stop at. */
-bool engine_unwind(const Engine *e, TargetRegs *regs);
+/* regs one frame up (unwind.h; caller: regs are a frame's above the innermost), false where there is no rule for it */
+bool engine_unwind(const Engine *e, TargetRegs *regs, bool caller);
 /* The module that holds addr, or null. */
 const EngineModule *engine_module(const Engine *e, uint64_t addr);
 /* Where the module's function of that name begins; 0 when it has none. */
