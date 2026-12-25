@@ -70,5 +70,6 @@ see lib.QQTwice(21)
 $ mkdir -p b/svc@v2 && echo go2 > b/VERSION && printf 'module svc\n\ngo 1.26\n' > b/svc@v2/go.mod && printf 'package main\n\nfunc main() {\n\tzz()\n}\n' > b/svc@v2/main.go
 keys :e! b/svc@v2/main.go<CR>/zz<CR>
 see undefined: zz
+$ readlink /proc/[0-9]*/cwd | grep -q "/b/svc@v2$"
 keys :q!<CR>:q!<CR>:q!<CR>
 end

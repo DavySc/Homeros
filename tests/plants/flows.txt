@@ -94,7 +94,7 @@ flows: a .go file has no goimports~flows FLOWS=tests/flow_go.txt~~src/keys/ops.c
 flows: goimports only on gq, not on :w~flows FLOWS=tests/flow_go.txt~~src/keys/keys.c~k == 7 || k == 8 ||~k == 7 ||
 flows: gofmt for goimports, so no import comes or goes~flows FLOWS=tests/flow_go.txt~~src/keys/ops.c~argv[0] = "goimports", argv[1] = "-srcdir", argv[2] = B->full, argv[3] = NULL;~argv[0] = "gofmt", argv[1] = NULL;
 flows: gopls is not told to watch the files, so another program's change is missed~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~,\"fileWatcher\":\"fsnotify\"~
-flows: gd into Go's library starts a second gopls~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~(!lib && strcmp(s->root, root))~strcmp(s->root, root)
+flows: gd into Go's library starts a second gopls~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~(!lib && strcmp(s->root, root))~(lib < 2 && strcmp(s->root, root))
 flows: a failing test in another folder is not in the quickfix list~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~"go test -fullpath"~"go test"
 flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~		if (row) name = go_row(s, up, from);~		if (row > 1) name = go_row(s, up, from);
 flows: SPC m r in a .go file builds but runs nothing~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~root : singledir, key == 'r' ? ran : NULL);~root : singledir, NULL);
