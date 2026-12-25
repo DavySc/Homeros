@@ -534,8 +534,9 @@ static int lean(Editor *e, int key)
 	if (key != 'c' && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 	if (key == 'r') {
 		char *argv[] = { "lake", "env", "lean", "--run", (char *)f, NULL };
-		scratch(f, "lean");                   /* its folder in singledir */
-		if (!term_run(e, argv + 2 * !pr, pr ? root : singledir)) return 0;
+		/* hypothesis: what Davy's Neovim SPC m r runs (his keymap names
+		   only "run this file's main"); lean --run is how Lean runs one */
+		if (!term_run(e, argv + 2 * !pr, root)) return 0;   /* no lakefile: root is the file's folder */
 		core_msg(e, "lean: cannot start %s", argv[2 * !pr]);
 		return -1;
 	}

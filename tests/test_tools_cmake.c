@@ -272,6 +272,16 @@ static void lean_keys(void)
 	FILE *f = fopen("lp/A/B.lean", "r");
 	CHECK(f && fgets(b, sizeof b, f) && !strcmp(b, "-- x\n"));
 	fclose(f);
+	/* m r writes first too; it leaves a file alone's run still owed its
+	   build (another file's SPC m r, with nothing to write, as a write
+	   builds again: tools_written) */
+	feed("O-- y\033 mr");
+	CHECK(strstr(zlogged(1), "$T/lp|env lean --run") && !core_modified(e.buf));
+	CHECK(!core_edit_file(&e, "it's/b.zig", 0));
+	feed(" mr");
+	CHECK(!core_edit_file(&e, "lp/A/B.lean", 0));
+	feed(" mr");
+	CHECK(strstr(zlogged(3), "$T/it's|ran"));
 }
 
 int main(void)

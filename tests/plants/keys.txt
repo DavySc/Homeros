@@ -565,3 +565,4 @@ keys: the wheel runs a pending operator with the last Visual block's motion, so 
 keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
 keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
 keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= r < 0;
+keys: which-key shows no +Lean group in a Lean file (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'

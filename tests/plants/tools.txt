@@ -327,3 +327,5 @@ tools: a Lean file outside a project run through lake~test TESTS=tools_cmake~~sr
 tools: a lakefile.lean is no Lean project's root~test TESTS=tools_cmake~~src/tools/cmake.c~{ "lakefile.lean", "lakefile.toml", NULL }~{ "lakefile.toml", NULL }
 tools: Lean's SPC m c runs lake build~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'c' ? "lake exe cache get"~key == 'q' ? "lake exe cache get"
 keys: no SPC m in a Lean file~test TESTS=tools_cmake~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'
+tools: Lean's SPC m r takes a file alone's run owed its build~test TESTS=tools_cmake~~src/tools/cmake.c~argv + 2 * !pr, root)) return 0;~argv + 2 * !pr, (scratch(f, "lean"), pr ? root : singledir))) return 0;
+tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (key == 'm' && core_modified(e->buf)
