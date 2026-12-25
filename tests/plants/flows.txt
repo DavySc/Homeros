@@ -50,7 +50,7 @@ flows: a Db2 for i schema taken for a database to connect to (flow_sql_db2)~flow
 flows: a Db2 for i function's scripts are SQL Server's, no EXECUTE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(X[f].ora + 2 * X[f].db2)~X[f].ora
 flows: Enter on a Db2 for i table asks TOP (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[i].ora || X[i].db2 ? "SELECT * FROM %s FETCH~X[i].ora ? "SELECT * FROM %s FETCH
 flows: a Db2 for i name's plain part not in capitals (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~char u = in ? c : (char)toupper((unsigned char)c);~char u = c;
-flows: a Db2 for i name without a schema has none (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~!w->n ? str_addz(&s->text, "CURRENT SCHEMA")~!w->n ? 0
+flows: a Db2 for i name without a schema has none (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~: "CURRENT SCHEMA")~: "")
 flows: a . in a Db2 for i delimited name splits it (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~c == '.' && !in)~c == '.')
 flows: Db2 for i's definition is its first line (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(!v || s->spec.db2) &&~!v &&
 flows: Db2 for i's definition gets OR ALTER (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int alter = !kind(&s->spec) &&~int alter = !s->spec.ora &&
