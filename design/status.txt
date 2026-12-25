@@ -47,7 +47,7 @@ md | partial | Markdown | | colours, folds, rendered view; no list continuation 
 cs | built | C# | | colours, folds, csharp-ls, dotnet format through :Format, dotnet build/run/test on SPC m (F5.9)
 rust | built | Rust | | colours, folds, rust-analyzer
 lua | built | Lua | | colours, folds, lua-language-server with my-nvim's settings (gd, K, completion, diagnostics; Neovim's runtime and vim.pack's plugins known), stylua on every :w, gq and :Format (F5.11)
-go | partial | Go | | colours, folds, gopls (gd, K, completion, diagnostics; one server for the module and its libraries, which sees files other programs change), goimports on every :w, gq and :Format, SPC m m/r/t/T/n/a (go build, run, test of the package, the module or the subtest or table row under the cursor; a file and its test); no tabs on Tab, coverage or debugger yet (F5.12)
+go | partial | Go | | colours, folds, gopls (gd, K, completion, diagnostics; one server for the module and its libraries, which sees files other programs change), goimports on every :w, gq and :Format, SPC m m/r/t/T/n/a (go build, run, test of the package, the module or the subtest or table row under the cursor; a file and its test); tabs, and Go's own indenting as you type; no coverage or debugger yet (F5.12)
 other | partial | Nix, GLSL, CMake, Soufflé, JSON | | colours (and folds where Neovim has a query); no language servers yet (F5.5)
 
 [features]

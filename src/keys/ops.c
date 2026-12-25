@@ -602,8 +602,8 @@ static void shift_block(Oparg *oap, long amount)
 		long tc = bd.textcol - col_pre;
 		char *sp = malloc((size_t)total + 1);
 		if (!sp) return;
-		memset(sp, ' ', (size_t)total);
-		replace_bytes(l, tc, ts - tc, sp, total);
+		long v = bd.start_vcol - bd.pre_whitesp;
+		replace_bytes(l, tc, ts - tc, sp, put_white(sp, v, v + total));
 		free(sp);
 	} else {
 		long nw = bd.textcol;
@@ -664,16 +664,16 @@ void op_shift(Oparg *oap, long amount)
 	if (b_op_end.col > 0) b_op_end.col--;
 }
 
-/* op_reindent(oap, get_lisp_indent): = in a 'lisp' buffer; as Vi, the
-   first line keeps its indent unless it is the only one */
+/* op_reindent(oap, how): = in a 'lisp' buffer (as Vi, the first line then
+   keeps its indent unless it is the only one) or a Go one */
 void op_reindent(Oparg *oap)
 {
 	long start = (long)W->line;
 	u_save((size_t)start, (size_t)(start + oap->line_count));
 	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
-		if (i != oap->line_count - 1 || oap->line_count == 1) {
-			long l = (long)W->line;
-			set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));
+		if (i != oap->line_count - 1 || oap->line_count == 1 || go_buf()) {
+			long l = (long)W->line, n = linewhite(l) ? 0 : go_buf() ? go_indent(l) : get_lisp_indent(l);
+			if (n >= 0) set_indent(l, n);
 		}
 	W->line = (size_t)start;
 	beginline(BL_SOL | BL_FIX);
@@ -1070,13 +1070,13 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	for (long t = 0; t < count; t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
-		/* 'formatoptions' j in a Racket buffer, for J and gJ only (Neovim
+		/* 'formatoptions' j in a Racket or Go buffer, for J and gJ only (Neovim
 		   passes use_formatoptions for those): after a comment line (one
-		   with a ; anywhere, as get_last_leader_offset() finds) a line
+		   with a ; or // anywhere, as get_last_leader_offset() finds) a line
 		   loses its leader (skip_comment()) */
-		if (use_formatoptions && lisp()) {
-			if (t > 0 && prev_comment) curr += lisp_leader(curr, ml_len(l0 + t), insert_space);
-			prev_comment = strchr(ml_get(l0 + t), ';') != NULL;
+		if (use_formatoptions && (lisp() || go_buf())) {
+			if (t > 0 && prev_comment) curr += comment_leader(curr, ml_len(l0 + t), insert_space);
+			prev_comment = strstr(ml_get(l0 + t), lisp() ? ";" : "//") != NULL;
 		}
 		long spaces = 0;
 		if (insert_space && t > 0) {
