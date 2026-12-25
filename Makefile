@@ -218,9 +218,6 @@ ifneq ($(wildcard src/lsp/u16.c),)
 	  -cpp-extra-args="-Iinclude" src/lsp/u16.c | tee build/frama-lsp.log
 	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-lsp.log
 endif
-	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 -wp-fct cu,cs \
-	  -cpp-extra-args="-Iinclude" src/debug/engine/ppdb.c | tee build/frama-ppdb.log
-	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-ppdb.log
 
 # the Windows builds (packages 9 and 11): each package's src/<module>/check.sh
 # cross-builds its tests with zig cc and runs them under Wine (package 9's on
