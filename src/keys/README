@@ -53,7 +53,7 @@ Not built (FEATURES.md section 2), part two of package 5:
   feedkeys, 1 run each; not understood yet); ours runs it.
 - ex commands beyond :w :w! :q :q! :wq :x, :Format, :KittenPaw, ranges, :<line> and :s: :g,
   :norm, :d, :y, :e, :sp, :vs, :b; "|" between commands; the ":" motion
-  (d:5, which beeps). Visual @ and Q need :norm.
+  (d:5, which beeps). Visual @ needs :norm.
 - :s (sub.c, Neovim's do_sub()): :s/pat/rep/ with the flags & c g e n r
   i I, a count, :& :&& :~, the keys & (Neovim's map to :&&) and g&; in the
   replacement & \0-\9 ~ \u \l \U \L \e \E \r \n \t; matches over
@@ -254,3 +254,45 @@ Choices:
   is not in FEATURES.md and not built: the CTRL key after it acts alone.
 - U (undo line) is not in FEATURES.md and not built.  CTRL-F and CTRL-B
   are not in it either, but package 4's screens test types them.
+- Multiple cursors (mc.c, Neovim 0.13's mcursor.c and mcursor.lua; F3.7):
+  Q (1Q, 2Q), CTRL-L, gQ, ]C [C, and Davy's <C-n> from my-nvim (a cursor
+  here, the word as * makes it the search pattern, n).  Q no longer
+  replays the last recorded register: Neovim 0.13 gave it to the cursors.
+  The cursors are the core's (Buf.mc): edits move them as extmarks
+  (core_mc_follow()), undo and redo put them back as Neovim's extmark
+  undo does.  At the end of a typed command that edited (atom_cmd_end()'s
+  effect: b:changedtick moved, Buf.tick here), the command runs again at
+  every cursor from its redo buffer, or as typed when it ran a register
+  or went through Visual mode, in a sandbox that gives the primary cursor
+  back its place, view, Visual and Insert marks, registers and redo
+  buffer; undo takes it all in one step.  A replay that leaves the
+  window or buffer the cascade began in ends the cascade there.  The
+  cursors run in the order they were placed and are kept in the
+  marktree's, which decides which of two an edit puts on one place stays.
+  tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
+  tests/conform-mc-recorded.json holds 963 of 1,000 cases of seed 2 that
+  matched, replayed by make test (measured 2026-12-18; 36 differ, 1 a
+  known crash of Neovim).  The review of PR 257 reduced the 252
+  differences of seeds 2, 3 and 101 to 105 against live nvim 0.13
+  (reviews/pr-257-repro/reduced-252.json): 194 need an Insert command with
+  cursors, where Neovim 0.13 runs the command that starts an insert at
+  every cursor at once (two cursors meeting there merge before the text is
+  typed) and shows the text at each as it is typed, and here the whole
+  insert runs again at Esc (part 2; so CTRL-O fz in that insert, which
+  beeps at a cursor with no z, drops the rest of the insert there in
+  Neovim and not here); 51 have no cursor (Neovim 0.12 to
+  0.13 changes, the harness); 7 are places: gQ after the text went, JQu,
+  two cursors meeting under g~[[, Qddt]y( (one column), and two where
+  Neovim keeps a cursor on a line that is gone (QjQjdd), which is not
+  copied.  Also known: :s moves the cursors of the lines it changes to
+  the line's end, where Neovim's splice per match keeps them (:s does not
+  run at the cursors in either); a register written alone (a yank) does
+  not cascade until each cursor has its own registers; one x takes time
+  in the square of the cursors (5 ms at 1,000, 0.8 s at 16,000, measured
+  by the review), fine by hand, to change before SPC M.  So
+  tests/conform-mc-known.json lists only Neovim's own crashes (two cases
+  of seeds 1 and 2): a live --mc run fails until part 2, and joins the
+  nightly then.  Not built: SPC M (zq*), zq, Visual Q, q=, Visual mode at
+  the cursors as Neovim does it (spans), each cursor's own registers and
+  marks, g CTRL-A, CTRL-click; the random cases send no yank, put,
+  register read or arrow key in Insert mode for that reason.
