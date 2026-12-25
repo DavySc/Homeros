@@ -68,7 +68,7 @@ snip: an alias after AS not read~test TESTS=snip~~src/snip/snip.c~ || ((h1->f & 
 snip: a CTE not a table~test TESTS=snip~~src/snip/snip.c~			fact(h2->b, "", (size_t)-1, "Table");   /* a CTE */~
 snip: after FROM the words too~test TESTS=snip~~src/snip/snip.c~	int words = !dot && (!tabs || (ctx[0].f & OR_WORD));~	int words = !dot;
 snip: a column of every table in the statement's words~test TESTS=snip~~src/snip/snip.c~ : at ? c->kind[0] == 'V' : scope))~ : at ? c->kind[0] == 'V' : 1))
-snip: the word typed is a name of the file~test TESTS=snip~~src/snip/snip.c~ || (p >= a && p < z)) continue;~ || (p >= a && p < z && 0)) continue;
+snip: the word typed is a name of the file~test TESTS=snip~~src/snip/snip.c~ || (e > a && p < z)) continue;~ || (e > a && p < z && 0)) continue;
 snip: the popup in a comment~test TESTS=snip~~src/snip/snip.c~		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < e) break;¶~
 snip: a keyword typed in capitals comes in small letters~test TESTS=snip~~src/snip/snip.c~	if (big && !small && (*c.kind == 'K' || *c.kind == 'F'))~	if (0)
 snip: Tab in a snippet picks in the popup~test TESTS=snip~~src/snip/snip.c~	if (tab) close_pum(e);¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;¶	if (e->pum && e->pum == items && pum_key(e, k)) return 1;~	if (e->pum && e->pum == items && pum_key(e, k)) return 1;¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;
@@ -84,7 +84,7 @@ snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~	if (E && ext(b, "
 snip: schema.table: the schema a table~test TESTS=snip~~src/snip/snip.c~		if (isname && attab && sym(h1, '.') && !strcasecmp(h2->b, pool.s + tab)) {~		if (0) {
 snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/snip.c~"%s", name(y, in));~"%s", ((void)y, in));
 snip: DECLARE @t TABLE (...) gives no columns~test TESTS=snip~~src/snip/snip.c~attab && ((h1->f & TABLE) || !strcasecmp~attab && ((0) || !strcasecmp
-snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/snip.c~		if (!*w && last && !strcmp(last->kind~		if (0 && last && !strcmp(last->kind
+snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/snip.c~		if (l && !strcmp(l->kind~		if (0 && l && !strcmp(l->kind
 snip: after @ the @@ words with the variables~test TESTS=snip~~src/snip/snip.c~"Keyword", NULL, at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));~"Keyword", NULL, !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));
 snip: DELETE offers no words~test TESTS=snip~~src/snip/snip.c~j < 8 ? TABLES | OR_WORD : j == 8~j < 8 ? TABLES : j == 8
 snip: @@rowcount is a variable of the file~test TESTS=snip~~src/snip/snip.c~		if (k == TQ_VAR && b[1] != '@') fact~		if (k == TQ_VAR) fact
@@ -112,7 +112,7 @@ snip: a T-SQL word after an operator no column~test TESTS=snip~~src/snip/snip.c~
 snip: a T-SQL word after a comma no column~test TESTS=snip~~src/snip/snip.c~(!wid || sym(h1, ',') || h1->k == TQ_OP || (h1->f & COLUMN))~(!wid || h1->k == TQ_OP || (h1->f & COLUMN))
 snip: a formatter-only word (OFFSET) a column anywhere~test TESTS=snip~~src/snip/snip.c~(!wid || sym(h1, ',')~(!c || sym(h1, ',')
 snip: MATCHED after WHEN a column~test TESTS=snip~~src/snip/snip.c~"set", "having", "then", "else" };~"set", "having", "when", "then", "else" };
-snip: Q. never asks the connection for Q's columns~test TESTS=snip_sql~~src/snip/snip.c~	if (dot ? !sql_catalog(e, e->buf, bare(x, q), column, NULL) : tabs)~	if (dot ? 1 : tabs)
+snip: Q. never asks the connection for Q's columns~test TESTS=snip_sql~~src/snip/snip.c~	if (dot ? !sql_catalog(e, e->buf, bare(bq, q), column, NULL) : tabs)~	if (dot ? 1 : tabs)
 snip: a FROM never asks the connection for its tables~test TESTS=snip_sql~~src/snip/snip.c~ column, NULL) : tabs) sql_catalog(~ column, NULL) : 0) sql_catalog(
 snip: the statement's tables' columns never asked for~test TESTS=snip_sql~~src/snip/snip.c~		if (*CAND(here, i).kind == 'T') snprintf(q~		if (*CAND(here, i).kind == 'X') snprintf(q
 snip: the connection's tables lose their schema~test TESTS=snip_sql~~src/snip/snip.c~	else fact(table, schema, (size_t)-1, "Table");~	else fact(table, "", (size_t)-1, "Table");
@@ -169,12 +169,20 @@ snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/
 snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
 snip: a reserved word loses its brackets~test TESTS=snip~~src/snip/snip.c~ && !(r && (dia == 'p'~ && !(r && !r && (dia == 'p'
 snip: Postgres's capitals without quotes~test TESTS=snip_sql~~src/snip/snip.c~!(dia == 'p' ? *p >= 'A' && *p <= 'Z' : ~!(dia == 'p' ? 0 : 
-snip: a table after FROM without its schema~test TESTS=snip~~src/snip/snip.c~snprintf(w, sizeof w, "%s.%s", pool.s + c->of, pool.s + c->w);~(void)0;
+snip: a table after FROM without its schema~test TESTS=snip~~src/snip/snip.c~snprintf(w, sizeof w, "%s.%s", pool.s + c->of, pool.s + c->w),~snprintf(w, sizeof w, "%s", pool.s + c->w),
 snip: dbo's tables with their schema~test TESTS=snip~~src/snip/snip.c~dia == 'p' ? "public" : "dbo"~dia == 'p' ? "public" : "none"
 snip: public's tables with their schema~test TESTS=snip_sql~~src/snip/snip.c~dia == 'p' ? "public" : "dbo"~"dbo"
 snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/snip.c~&& is_of(c, q, sc) : tabs~&& is_of(c, q, sc | (size_t)-1) : tabs
 snip: two tables of one name share a statement's columns~test TESTS=snip~~src/snip/snip.c~pool.s + CAND(here, i).of, CAND(here, i).sc);~pool.s + CAND(here, i).of, (size_t)-1);
 snip: the connection's columns without their schema~test TESTS=snip_sql~~src/snip/snip.c~intern(schema, strlen(schema)), "Column")~(size_t)-1, "Column")
-snip: the connection asked for a name in its quotes~test TESTS=snip_sql~~src/snip/snip.c~	if (dot ? !sql_catalog(e, e->buf, bare(x, q),~	if (dot ? !sql_catalog(e, e->buf, q,
+snip: the connection asked for a name in its quotes~test TESTS=snip_sql~~src/snip/snip.c~	if (dot ? !sql_catalog(e, e->buf, bare(bq, q),~	if (dot ? !sql_catalog(e, e->buf, q,
 snip: a name in brackets ranks by its bracket~test TESTS=snip~~src/snip/snip.c~{ return w + (*w == '[' || *w == '"'); }~{ return w; }
-snip: a [ typed before a picked name doubled~test TESTS=snip~~src/snip/snip.c~ && (q == '[' || q == '"')) a--;~ && (q == '[' || q == '"')) (void)0;
+snip: a [ typed before a picked name doubled~test TESTS=snip~~src/snip/snip.c~		a--, z += text_read(~		z += text_read(
+snip: a table with its schema listed at each place it is named~test TESTS=snip~~src/snip/snip.c~		if (l && !strcmp(l->kind~		if (l && !full && !strcmp(l->kind
+snip: a [ of Postgres's arrays taken for a quote~test TESTS=snip_sql~~src/snip/snip.c~(q == '[' && !dia))~(q == '['))
+snip: a ] after a picked name kept~test TESTS=snip~~src/snip/snip.c~z += text_read(e->buf->text, z, &y, 1) && y ==~z += text_read(e->buf->text, z, &y, 1) && y == 1 && y ==
+snip: Oracle's and Db2's small letters without quotes~test TESTS=snip_sql~~src/snip/snip.c~ : dia && *p >= 'a' && *p <= 'z');~ : 0);
+snip: Oracle's and Db2's reserved words without quotes~test TESTS=snip_sql~~src/snip/snip.c~r->pg : dia ? r->any :~r->pg : dia ? 0 :
+snip: a name that starts with a digit without brackets~test TESTS=snip~~src/snip/snip.c~int ok = !digit(*w) && ~int ok = 
+snip: a ] in a name not doubled~test TESTS=snip~~src/snip/snip.c~if ((o[k++] = *w) == z) o[k++] = z;~if ((o[k++] = *w) == z && 0) o[k++] = z;
+snip: the name being typed between [ and ] offered~test TESTS=snip~~src/snip/snip.c~|| (e > a && p < z)) continue;~|| (p >= a && p < z)) continue;
