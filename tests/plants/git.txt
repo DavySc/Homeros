@@ -116,3 +116,5 @@ git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os
 git: a : line's or a map's keys wait for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->mode != MODE_NORMAL || e->ks.pending || pend~pend
 git: a map's second key waits for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~pend
 git: gs waits for a commit's end (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~e->ks.pending
+git: movements wait for a refresh our command did not start (hold_check)~test TESTS=git~~src/git/git.c~	r->own = r->qn > 0;¶~
+git: Ctrl-C leaves a diff's git that hangs running (hold_check)~test TESTS=git~~src/git/keys.c~		if (f.a && f.a->busy) proc_kill(f.a->pid);¶~

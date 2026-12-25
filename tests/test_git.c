@@ -979,6 +979,11 @@ static void hold_check(void)
 		burst("\n\ns\n\n\n\ns", slowly);
 		staged_is(slowly ? "slowly" : "hold", "s s", "a.txt\nb.txt\nd.txt\n");
 	}
+	/* the refresh after an outside change is not our command's: no wait */
+	free(run("cd '%s' && echo more >> a.txt", repo));
+	for (int i = 0; i < 400 && !R()->busy; i++) CHECK(loop_once(20) == 0);
+	CHECK(R()->busy && !git_hold(&e, 10));
+	settle();
 	/* an outside change before the first: neither acts (ActsOnSeen) */
 	free(run("sh src/git/mkrepo.sh '%s' 2>&1", repo));
 	git_free();
@@ -1009,6 +1014,14 @@ static void hold_check(void)
 	free(run("cd '%s' && echo more >> a.txt", repo));
 	burst("s\n\n\ns", 0);
 	staged_is("hold-outside", "s s", "b.txt\n");
+	/* Ctrl-C ends a diff's git that hangs (the shim), or settle() waits a minute */
+	free(run("touch '%s'.hang", gitlog));
+	git_key(&e, 'd'); git_key(&e, 'u');
+	for (int i = 0; i < 20; i++) CHECK(loop_once(20) == 0);
+	CHECK(git_hold(&e, 10));
+	git_key(&e, KEY_CTRL_C);
+	settle();
+	git_key(&e, 'q');
 	/* a commit's message is being written: s is refused, movements and Ctrl-C pass */
 	burst("cc", 0);
 	for (int i = 0; i < 400 && R()->editing != 2; i++) CHECK(loop_once(20) == 0);
@@ -1373,7 +1386,7 @@ int main(void)
 	snprintf(shim, sizeof shim, "%s/git", bin);
 	FILE *sh = fopen(shim, "w");
 	CHECK(sh);
-	fprintf(sh, "#!/bin/sh\necho \"$*\" >> '%s'\nexec '%s' \"$@\"\n", gitlog, realgit);
+	fprintf(sh, "#!/bin/sh\necho \"$*\" >> '%s'\nrm '%s'.hang 2>&- && exec sleep 60\nexec '%s' \"$@\"\n", gitlog, gitlog, realgit);
 	fclose(sh);
 	CHECK(!chmod(shim, 0700));
 	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH") ? getenv("PATH") : "/usr/bin:/bin");
