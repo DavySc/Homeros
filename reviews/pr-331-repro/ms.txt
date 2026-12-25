@@ -1,0 +1,54 @@
+=== s1 table after from :: ord :: sales.[Order]
+select * from |
+=== s2 dbo order vs sales order :: order :: -
+select * from |
+=== s3 column needing brackets :: li :: [List Price]
+select p.| from dbo.Product p
+=== s4 customer two schemas sales :: . :: -
+select c| from sales.Customer c
+=== s5 customer two schemas dbo :: . :: -
+select c| from dbo.Customer c
+=== s6 customer no schema :: . :: -
+select c| from Customer c
+=== s7 weird schema table :: a :: [my schema].[a]]b]
+select * from |
+=== s8 weird cols :: . :: -
+select t| from [my schema].[a]]b] t
+=== s9 pick ]] col :: .x :: [x]]y]
+select t| from [my schema].[a]]b] t
+=== s10 schema named Order :: gr :: [Order].[Group]
+select * from |
+=== s11 after schema dot bracket :: . :: [Group]
+select * from [Order]|
+=== s12 cols of Order.Group :: . :: [Key]
+select g| from [Order].[Group] g
+=== s13 user table :: . :: -
+select u| from dbo.[user] u
+=== s14 dotted name :: dot :: [dotted.name]
+select * from |
+=== s15 cols of dotted :: . :: -
+select d| from dbo.[dotted.name] d
+=== s16 who dbo :: . :: -
+select w| from dbo.who w
+=== s17 who sales :: . :: -
+select w| from sales.who w
+=== s18 who join both bare cols :: t :: -
+select | from dbo.who a join sales.who b on 1 = 1
+=== s19 bare cols of [my schema] table :: pl :: -
+select | from [my schema].[a]]b]
+=== s20 schema word after from :: sal :: -
+select * from |
+=== s21 file mentions table too (dup) :: who :: -
+select * from sales.who
+go
+select * from |
+=== s22 same statement dup :: who :: -
+select * from sales.who a join |
+=== s23 quoted ident style typed :: . :: -
+select g| from "Order"."Group" g
+=== s24 unquoted wrong case :: . :: -
+select g| from SALES.CUSTOMER g
+=== s25 Archive three-part :: . :: -
+select o| from Archive.dbo.OldOrders o
+=== s26 update set :: . :: [percent]
+update u set u| from dbo.[user] u

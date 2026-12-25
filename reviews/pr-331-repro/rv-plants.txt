@@ -1,0 +1,30 @@
+rv1 Oracle and Db2: small letters not quoted~test TESTS=snip~~src/snip/snip.c~ : dia && *p >= 'a' && *p <= 'z');~ : 0);
+rv2 a word only Db2 and Oracle reserve quoted in T-SQL~test TESTS=snip~~src/snip/snip.c~dia ? r->any : r->any == 1));~dia ? r->any : r->any));
+rv3 Db2 tables get their schema~test TESTS=snip~~src/snip/snip.c~c->of != (size_t)-1 && dia != 'd' && !is_of~c->of != (size_t)-1 && !is_of
+rv4 a name starting with a digit bare~test TESTS=snip~~src/snip/snip.c~	int ok = !digit(*w) && *w != '@'~	int ok = *w != '@'
+rv5 a name with a space bare~test TESTS=snip~~src/snip/snip.c~		ok &= (alpha(*p) || digit(*p) ||~		ok &= (*p == ' ' || alpha(*p) || digit(*p) ||
+rv6 a ] inside a name not doubled~test TESTS=snip~~src/snip/snip.c~if ((o[k++] = *w) == z) o[k++] = z;~o[k++] = *w;
+rv7 ]] in a file's name stays doubled~test TESTS=snip~~src/snip/snip.c~o[k++] = w[i], i += w[i] == z && w[i + 1] == z;~o[k++] = w[i];
+rv8 exact: any bracketed name that starts with the word~test TESTS=snip~~src/snip/snip.c~(!x[nqs] || (x > w && !x[nqs + 1]));~(!x[nqs] || x > w);
+rv9 a column list's columns lose the schema~test TESTS=snip~~src/snip/snip.c~fact(b, pool.s + tab, tsc, "Column");~fact(b, pool.s + tab, (size_t)-1, "Column");
+rv10 an alias loses its table's schema~test TESTS=snip~~src/snip/snip.c~add_of(&refs, b, d, tab, tsc, "Alias");~add_of(&refs, b, d, tab, (size_t)-1, "Alias");
+rv11 a plain table keeps the schema of the one before~test TESTS=snip~~src/snip/snip.c~tab = intern(b, d), tsc = (size_t)-1;~tab = intern(b, d);
+rv12 DECLARE @t TABLE keeps the schema of the table before~test TESTS=snip~~src/snip/snip.c~tab = intern(h1->b, strlen(h1->b)), tsc = (size_t)-1;~tab = intern(h1->b, strlen(h1->b));
+rv13 Q.x pairs lose the schema~test TESTS=snip~~src/snip/snip.c~q = pool.s + CAND(*refs, j).of, sc = CAND(*refs, j).sc;~q = pool.s + CAND(*refs, j).of;
+rv14 a bare column of the one table loses the schema~test TESTS=snip~~src/snip/snip.c~size_t sc = CAND(*pairs, i).of == (size_t)-1 ? sone : (size_t)-1;~size_t sc = (size_t)-1;
+rv15 facts differing in schema alone are one~test TESTS=snip~~src/snip/snip.c~	return c ? c : strcasecmp(a->sc == (size_t)-1 ? "" : pool.s + a->sc, b->sc == (size_t)-1 ? "" : pool.s + b->sc);~	return c;
+rv16 a [ before a picked table stays~test TESTS=snip~~src/snip/snip.c~if ((*c.kind == 'C' || *c.kind == 'T') && a~if ((*c.kind == 'C') && a
+rv17 a [ before a picked keyword goes~test TESTS=snip~~src/snip/snip.c~if ((*c.kind == 'C' || *c.kind == 'T') && a~if (a
+rv18 a " before a picked name stays~test TESTS=snip~~src/snip/snip.c~ && (q == '[' || q == '"')) a--;~ && (q == '[')) a--;
+rv19 the dialect not asked again at a word~test TESTS=snip~~src/snip/snip.c~	int d = dia;¶	dia = sql_dialect(t);~	int d = dia;
+rv20 a new dialect does not walk the file again~test TESTS=snip_sql~~src/snip/snip.c~ || d != dia) scan(e, a, z);~ || (0 && d != dia)) scan(e, a, z);
+rv21 schema matched by case~test TESTS=snip~~src/snip/snip.c~|| !strcasecmp(pool.s + c->sc, pool.s + sc));~|| !strcmp(pool.s + c->sc, pool.s + sc));
+rv22 the connection's schema not quoted~test TESTS=snip_sql~~src/snip/snip.c~	schema = name(s, schema), table = name(t, table);~	(void)s, table = name(t, table);
+rv23 the connection's table not quoted~test TESTS=snip_sql~~src/snip/snip.c~	schema = name(s, schema), table = name(t, table);~	schema = name(s, schema), (void)t;
+rv24 the connection's column not quoted~test TESTS=snip_sql~~src/snip/snip.c~fact(name(c, col), table,~fact(((void)c, col), table,
+rv25 Postgres quotes by T-SQL's reserved words~test TESTS=snip_sql~~src/snip/snip.c~(dia == 'p' ? r->pg : dia ? r->any : r->any == 1)~(r->any == 1)
+rv26 Postgres names in brackets~test TESTS=snip_sql~~src/snip/snip.c~	o[k++] = dia ? '"' : '[';~	o[k++] = '[';
+rv27 statement's tables asked for in their quotes~test TESTS=snip_sql~~src/snip/snip.c~sql_catalog(e, e->buf, bare(x, q), column, NULL);¶	sort_facts~sql_catalog(e, e->buf, q, column, NULL);¶	sort_facts
+rv28 scan does not set the dialect~test TESTS=snip_sql~~src/snip/snip.c~	Tok ctx[2];¶	dia = sql_dialect(t);~	Tok ctx[2];
+rv29 long names not cut~test TESTS=snip~~src/snip/snip.c~*w && k < 125; w++)~*w && k < 126; w++)
+rv30 quoted in file: # @ $ need brackets in T-SQL~test TESTS=snip~~src/snip/snip.c~(!dia && strchr("#@$", *p))~0
