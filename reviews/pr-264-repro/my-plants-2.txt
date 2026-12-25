@@ -1,0 +1,21 @@
+R1 Disassembly: no chain found still counts instructions before~test TESTS=debug_front~~src/debug/debug.c~	n = from < CODE_BEFORE ? n : 0;~	;
+R2 Disassembly: the last start that fits, not the first~test TESTS=debug_front~~src/debug/debug.c~s0 < CODE_BEFORE && from == CODE_BEFORE; s0 += 1) {~s0 < CODE_BEFORE; s0 += 1) {
+R3 Disassembly: sizes not forced (dword ptr)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_FORCE_SIZE, ZYAN_TRUE);¶~
+R4 Disassembly: numbers without MASM's h~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_HEX_SUFFIX, (ZyanUPointer)"h");¶~
+R5 Disassembly: a branch's target from the wrong address~test TESTS=debug_front~~src/debug/debug.c~text, sizeof text, code.at + a, NULL);~text, sizeof text, a, NULL);
+R6 Disassembly: the address column counts from 0~test TESTS=debug_front~~src/debug/debug.c~(unsigned long long)(code.at + a), text);~(unsigned long long)a, text);
+R7 Disassembly drawn with no frame~test TESTS=debug_front~~src/debug/debug.c~	if (dis && nframes) disassembly(&s);~	if (dis) disassembly(&s);
+R8 :Memory of a new expression keeps the old bytes until its answer~test TESTS=debug_front~~src/debug/debug.c~memx = *expression ? strdup(expression) : NULL, mem.ok = 0;~memx = *expression ? strdup(expression) : NULL;
+R9 Disassembly asked at the innermost frame~test TESTS=debug_front~~src/debug/debug.c~.frame = cur, .most = MEMORY_BYTES, .tag = CODE~.frame = 0, .most = MEMORY_BYTES, .tag = CODE
+R13 K's answer without a row shown~test TESTS=debug_front~~src/debug/debug.c~if (state != STOPPED || ev->answer < 8 + sizeof r || ~if (state != STOPPED || 
+R14 a second failed start appends to the first's message~test TESTS=lsp~~src/lsp/lsp.c~			fail.n = 0;¶~
+R15 :Memoryx is :Memory~test TESTS=keys_map~~src/keys/keys.c~memo = k == 6 && !strncmp(p, "Memory", 6)~memo = !strncmp(p, "Memory", 6)
+R16 Memory 1's and Disassembly's bytes taken while it runs~test TESTS=debug_front~~src/debug/debug.c~			if (state == STOPPED && ev->tag >= MEMORY) {~			if (ev->tag >= MEMORY) {
+R17 Disassembly decodes past the bytes answered~test TESTS=debug_front~~src/debug/debug.c~ZydisDecoderDecodeFull(&d, code.b + a, code.n - a, &in, op)~ZydisDecoderDecodeFull(&d, code.b + a, MEMORY_BYTES - a, &in, op)
+R18 the breakpoint list's entries at line + 1~test TESTS=debug_front~~src/debug/debug.c~.line = bp[m].line, .a = a + 2~.line = bp[m].line + 1, .a = a + 2
+R19 a frame switch (Enter) is no look~test TESTS=debug_front~~src/debug/debug.c~		stood(e, &frames[cur]);¶		look();~		stood(e, &frames[cur]);
+S1 a start failure hides "recovered from the crash journal"~test TESTS=lsp~~src/core/core.c~	else if (core_modified(b))~	else if (!lsp_failed && core_modified(b))
+S3 K's Visual area of exactly VIEW_TEXT bytes taken~test TESTS=debug_front~~src/debug/debug.c~return z - a < VIEW_TEXT ? (x[text_read~return z - a <= VIEW_TEXT ? (x[text_read
+S4 K's name of exactly VIEW_TEXT bytes taken~test TESTS=debug_front~~src/debug/debug.c~return z - a < VIEW_TEXT ? (memcpy~return z - a <= VIEW_TEXT ? (memcpy
+S5 [New] wins over the start failure~test TESTS=lsp~~src/core/core.c~	else if (lsp_failed) core_msg(e, "%s", lsp_failed);¶	/* readfile()'s message */¶	else if (!id.exists)~	else if (0) core_msg(e, "%s", lsp_failed);¶	/* readfile()'s message */¶	else if (!id.exists && !lsp_failed)
+S6 K too long still asks~test TESTS=debug_front~~src/debug/debug.c~		else if (!tip.out) {~		if (!tip.out) {
