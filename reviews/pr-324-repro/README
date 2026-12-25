@@ -14,3 +14,8 @@ mine.py, mine.out   my 38 plants against the recorded traces
 mine2.py, mine2.out the survivors against make conform's seed 1 (seed1.py caches Neovim's answers) and my cases
 plants.py, plants-pr.out, pr-plants.txt   the PR's 44 plants in place
 fuzz-newkeys.log    fuzz_keys_all with the four new keys in its table, 240 s
+
+Second pass (head 2bfe50b8; drv-pr2 = the driver of e181a217):
+cls.py, sh.py       a seed's differences again on both drivers, shortened; what each known rule covers (cls-<seed>.out)
+seed2-*.log         tools/conform.py on seeds 9261 to 9263
+mine-pass2.out      my 18 formerly uncaught plants; plants-pr2.out, pr-plants2.txt the PR's 44

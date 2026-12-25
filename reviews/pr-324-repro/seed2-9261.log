@@ -1,0 +1,10 @@
+DIFF text="\tx̀́ 🇳🇱 x𝓝 { \n    éa 👩‍💻 ა\n\n" keys=["<PageDown>", "[(", "gI", "  ", "0", "<C-r>", ".", "<Esc>", "gq", "V", "<Home>", "gJ", " ", ">>", "J"]
+  nvim  ['\tx̀́ 🇳🇱 x𝓝 { ', '    éa 👩\u200d💻 ა', '      0'] [3, 2]
+  ours  ['\tx̀́ 🇳🇱 x𝓝 { ', '    éa 👩\u200d💻 ა', '      0'] [3, 0]
+DIFF text="    \\ µ×÷ 'c' (if\n    `(,x foo-bar é #\\[ (let\n}\n#'f ;;;;; foo-bar\n  ; c ( ';' ; \\\n    R\"x( 'c'\n" keys=["/", "^", "<CR>", "3", "y", "h", "4", ">", "aB", "o", "<C-v>", "<BS>", "<C-x>", "O", "<C-t>", "<C-w>", "<Esc>", "q", "w", "a", "<Home>", " ; c", "∀", "<Esc>", "=", "3", "t", "o", "q", "1", "6", "][", "gI", "ა", "<CR>", "<C-u>", "b", "<Esc>", "V", "<C-a>", "\"", "0", "3", "d", ",", "\"", "b", "guu", "3", ",", "r", "}"]
+  nvim  ["    \\ µ×÷ 'c' (if", '    `(,x foo-bar é #\\[ (let', '}b; c∀                            ', '}', "#'f ;;;;; foo-bar", "  ; c ( ';' ; \\", '    R"x( \'c\''] [3, 0]
+  ours  ["    \\ µ×÷ 'c' (if", '    `(,x foo-bar é #\\[ (let', '}b; c∀                            \x7f', '}', "#'f ;;;;; foo-bar", "  ; c ( ';' ; \\", '    R"x( \'c\''] [3, 0]
+DIFF text="\t { x𝓝\n0x1f ẞß 0x1f\n\tx̀́ µ×÷ éa\n -- ́ λx éa -- 🇳🇱\n). } [y] 🇳🇱 👩‍💻 ). Foo. ẞß\n    7 0x1f x\n\ń foo 𐐀x x bar_1 éa , x𝓝\n    ა 𐐀x <z> foo µ×÷ λx 🇳🇱 🇳🇱\n\t[y] <z>\n    foo [y]\n\t7 <z> ა 0x1f x̀́ ა\n    éa 🇳🇱 ́  🇳🇱 \"a b\" ა λx\nλx x𝓝 [y] } Foo.\n\t { 🇳🇱 , --\n\t} ( x𝓝 } -- é\n0x1f 0x1f { 'c' }\n} -- λx <z> bar_1\n\nx̀́ x̀́ éa 𐐀x 7\né ,\n    λx\n    }\n    \"a b\" ẞß\n\té [y]\n" keys=["<C-w>s", "a", "∀", "<LeftMouse:21,23>", "<LeftDrag:22,31>", "<LeftRelease:21,23>", "<End>", "<Esc>", "<LeftMouse:7,7>", "<LeftRelease:7,7>", "<LeftMouse:21,79>", "<LeftDrag:21,79>", "<LeftDrag:0,0>", "<LeftDrag:0,6>", "<LeftRelease:0,6>", "d", "<Esc>", "W"]
+  nvim  ['    }', '    "a b" ẞß', '\té [y]'] [1, 4]
+  ours  ['} -- λx <z> bar_1', '', 'x̀́ x̀́ éa 𐐀x 7', 'é ,', '    λx', '    }', '    "a b" ẞß', '\té [y]'] [1, 2]
+2400 sequences (seed 9261): 3 differ from Neovim (3 where Neovim wrote a split character), 6 more are known differences (tests/conform-known.json)
