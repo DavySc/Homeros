@@ -1077,7 +1077,9 @@ static int key(Editor *e, int k, int pending)
 			if (!typed) { if (S.b) after(e, 0); return 1; }
 		}
 	}
-	if (!S.b && (e->mode != MODE_INSERT || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
+	/* no popup while a macro is recorded (cmp's default): its keys would
+	   not find the same list again */
+	if (!S.b && (e->mode != MODE_INSERT || e->ks.recording || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
 	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
 	if (!loaded) load();
 	keys_feed(e, k, pending);

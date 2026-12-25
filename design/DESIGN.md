@@ -349,7 +349,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 |---|---|---|---|
 | 0. Thin editor, headers, harness | `src/str` `src/date` `src/paint` `src/kitten` `src/shada` | built | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files |
 | 1. Text rope | `src/text` | built | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189) |
-| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys |
+| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier |
 | 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
 | 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
 | 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and section 3 but multiple cursors (F3.7) |

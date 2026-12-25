@@ -124,6 +124,14 @@ int main(void)
 	CHECK(fd >= 0 && !close(fd));
 	static Editor e;
 
+	/* keys stuffed, dropped by a beep, stuffed again: only the last are read */
+	open_with(&e, path, "abcd\n");
+	const int xx[] = { 'x', 'x' };
+	stuff(xx, 2), beep(), stuff(xx, 1);
+	keys(&e, "l");
+	CHECK(is(&e, "acd\n") || is(&e, "bcd\n"));
+	core_free(&e);
+
 	/* yanks and deletes set it: lines end in a line break */
 	open_with(&e, path, "one two\nthree\n");
 	keys(&e, "yy");

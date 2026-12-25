@@ -297,6 +297,13 @@ static void complete(void)
 	e = typed("p.sql", "SELE");
 	feed(e, 25);
 	is(e, "SELECT\n");
+	/* none while a macro is recorded: it would type the word without the pick */
+	e = typed("p.sql", "");
+	feed(e, KEY_ESC), feed(e, 'q'), feed(e, 'q'), feed(e, 'o'), feed(e, 's');
+	CHECK(!e->npum && e->ks.recording == 'q');
+	feed(e, KEY_ESC), feed(e, 'q'), feed(e, 'o'), feed(e, 's');
+	CHECK(e->npum);
+	feed(e, KEY_ESC), core_free(e);
 	e = typed("p.sql", "Sele");
 	feed(e, 25);
 	is(e, "select\n");

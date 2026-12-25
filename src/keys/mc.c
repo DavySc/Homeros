@@ -124,7 +124,7 @@ static long last(MCursor **v)
    primary cursor's place then, those on the lines there still are */
 void mc_restore(void)
 {
-	if (reg_recording || E->ks.executing) { beep(); return; }
+	if (E->ks.recording || E->ks.executing) { beep(); return; }
 	if (mc_n()) { core_msg(E, "gQ: multicursor session is active"); return; }
 	MCursor *v;
 	size_t end = text_line_start(B->text, (size_t)nlines());

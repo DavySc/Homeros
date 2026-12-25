@@ -265,9 +265,11 @@ static int key(const unsigned char *s, int n, int force, int *k)
 		   : s[2] == 'Z' ? KEY_S_TAB : -1;             /* Shift-Tab: termkey's CSI Z */
 		/* xterm's F5, F8, F9, F10, F11, Shift (;2) with F5 and F11, Control
 		   (;5) with F10 and Control+Shift (;6) with F10 and F9 */
-		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~", "20;6~" };
-		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9 };
-		for (int i = 0; i < (int)(sizeof fs / sizeof *fs); i++)
+		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~", "20;6~",
+			"H", "F", "1~", "4~", "7~", "8~", "5~", "6~" };   /* tmux's Home and End are 1~ and 4~, rxvt's 7~ and 8~ */
+		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9,
+			KEY_HOME, KEY_END, KEY_HOME, KEY_END, KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN };
+		for (size_t i = 0; i < sizeof fk / sizeof *fk; i++)
 			if ((size_t)j - 1 == strlen(fs[i]) && !memcmp(s + 2, fs[i], strlen(fs[i]))) *k = fk[i];
 		return j + 1;
 	}
