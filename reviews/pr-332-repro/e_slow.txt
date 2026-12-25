@@ -1,0 +1,7 @@
+# a goimports that takes 2 s (a cold module cache, a big GOPATH): what :w does
+$ mkdir -p m && printf 'module m\n\ngo 1.26\n' > m/go.mod && printf 'package main\n\nfunc main() {\n}\n' > m/main.go
+start m/main.go
+see NORMAL
+keys /main()<CR>ofmt.Println( 1 )<Esc>:w<CR>
+$ sleep 4; cat m/main.go; pgrep -fl "sleep 2|goimports"; false
+end
