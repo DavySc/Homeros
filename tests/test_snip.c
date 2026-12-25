@@ -273,6 +273,19 @@ static void complete(void)
 	const unsigned char *l = core_line(e, e->win->line, &len);
 	CHECK(len == 20 && !memcmp(l, "select * from orders", 20) && e->win->col == 20 && !e->pum);
 	feed(e, KEY_ESC), core_free(e);
+	/* Ctrl-Space: what fits where no word is typed yet; a word then filters it */
+	snprintf(t, sizeof t, "%sselect * from |", file);
+	e = at(t, "");
+	feed(e, 0);
+	CHECK(!strncmp(shown(e), "#t log customers orders @w ", 27) || (fprintf(stderr, "%s\n", shown(e)), 0));
+	feed(e, 'l'), feed(e, 'o');
+	offers(e, "log");
+	feed(e, KEY_ESC), core_free(e);
+	snprintf(t, sizeof t, "%sselect * from orders o where |", file);
+	e = at(t, "");
+	feed(e, 0);
+	CHECK(!strncmp(shown(e), "o cust ", 7) || (fprintf(stderr, "%s\n", shown(e)), 0));
+	feed(e, KEY_ESC), core_free(e);
 	/* @: the variables */
 	snprintf(t, sizeof t, "%sset |", file);
 	e = at(t, "@c");

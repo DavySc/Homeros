@@ -989,7 +989,8 @@ static void objects(Q *q, const char *kinds, const char *db, const char *schema)
 			const char *b = p ? q->nm.s : I.nm.s, *sc = y->sc == NONE ? NULL : b + y->sc, *w = b + y->w;
 			char s[128], o[128], full[260];
 			if (!(y->kind == 'T' || (y->kind == 'I' && *w == '#') || (y->kind == 'N' && !known)) || (schema && (!sc || strcasecmp(sc, schema)))) continue;
-			if (schema || !sc || at_home(sc)) quoted(w, "Table", NULL, 0);
+			if (*w == '@') name(w, "Table", NULL, 0);
+			else if (schema || !sc || at_home(sc)) quoted(w, "Table", NULL, 0);
 			else snprintf(full, sizeof full, "%s.%s", scope_quote(s, sc, dia), scope_quote(o, w, dia)), name(full, "Table", NULL, 0);
 		}
 	}
@@ -1170,13 +1171,18 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 		first = l.b >= 0 ? blk(q, l.b)->tgt : -1;
 		if (first >= 0) columns(q, first, column, &(int){ 0 }, 0);
 	} else if (np) {
-		const char *db = np > 2 ? p[2] : "";
 		int s = np < 3 ? find(q, l, np > 1 ? p[1] : NULL, p[0]) : -1, no = 0;
 		if (np == 1 && f->clause == C_BACK && g >= 0 && (!strcasecmp(p[0], "inserted") || !strcasecmp(p[0], "deleted") || !strcasecmp(p[0], "excluded"))) s = g;
 		if (np == 1 && f->clause == C_SET && dia == 'p' && !strcasecmp(p[0], "excluded")) s = g;
 		if (s >= 0) columns(q, s, column, &no, 0);
 		else if (np < 3) objects(q, dia == 'o' && f->own < 0 ? "SPQ" : dia == 'o' || dia == 'd' ? "SQ" : "S", np > 1 ? p[1] : "", p[0]);
-		if (!names.n && !COUNT(Src, q->s)) table_columns(q, db, np > 1 ? *p[1] ? p[1] : NULL : NULL, p[0], column, &no, 0);
+		int from = f->own >= 0 && l.b != f->own;   /* an ORDER BY no table is seen from */
+		for (int i = 0; i < COUNT(Src, q->s); i++) from |= src(q, i)->b == l.b;
+		if (!names.n && !from) {   /* no FROM yet: Q may be a table's own name */
+			Src x = { { NONE, NONE, NONE }, NONE, -1, h, h, -1, 0, 0, 0, 0, 0 };
+			for (int i = 0; i < np; i++) if (*p[i]) x.part[i] = intern(&q->nm, p[i], strlen(p[i]));
+			if ((s = push(&q->s, &x, sizeof x)) >= 0) columns(q, s, column, &no, 0);
+		}
 	} else {
 		/* a column goes after an operator or a word that takes one; after
 		   a name or a value the words come first */

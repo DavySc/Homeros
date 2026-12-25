@@ -201,3 +201,4 @@ scope: T-SQL's words in the other dialects~test TESTS=snip_sql~~src/snip/scope.c
 scope: Db2's words in Oracle's files~test TESTS=snip_sql~~src/snip/scope.c~dia == 'o' ? ora_words : db2_words~dia == 'o' && 0 ? ora_words : db2_words
 scope: Oracle's functions no catalog lists not offered~test TESTS=snip_sql~~src/snip/scope.c~	else list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);~	else if (dia == 'd') list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);
 scope: Postgres's common words among the rest~test TESTS=snip_sql~~src/snip/scope.c~list(pg_more, "Keyword", 1);~list(pg_more, "Keyword", -1);
+snip: Ctrl-Space in SQL only where a word is typed~test TESTS=snip~~src/snip/snip.c~	if (a < col || all || (a~	if (a < col || (a

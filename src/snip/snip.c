@@ -674,14 +674,14 @@ static int collect(Editor *e, size_t a, size_t z)
 
 /* The popup for the word before the cursor (cmp's keyword pattern
    \h\w*\%(-\w*\)*, and @ and # names), or after a dot; it closes when there
-   is none or nothing matches.  The cands are collected when the word
+   is none (all: it opens there too) or nothing matches.  The cands are collected when the word
    starts, and filtered as it grows (DESIGN.md: lists filtered locally). */
-static void popup(Editor *e)
+static void popup(Editor *e, int all)
 {
 	const unsigned char *l;
 	size_t col = e->win->col, a = word_start(e, &l, 1);
 	int n = 0;
-	if (a < col || (a && l[a - 1] == '.')) {
+	if (a < col || all || (a && l[a - 1] == '.')) {
 		size_t ls = core_line_start(e, e->win->line);
 		if (fresh(e, a))
 			W.ok = collect(e, ls + a, ls + col), W.b = e->buf, W.nr = e->buf->nr, W.line = e->win->line, W.col = a;
@@ -697,7 +697,7 @@ static void again(void *ctx)
 	(void)ctx;
 	if (W.b != e->buf || e->mode != MODE_INSERT) return;
 	if (e->pum == items && e->pumsel >= 0) loop_timer(again, NULL, 50);   /* one is picked */
-	else W.b = NULL, popup(e), core_changed = 1;
+	else W.b = NULL, popup(e, 1), core_changed = 1;
 }
 
 static void close_pum(Editor *e)
@@ -867,10 +867,11 @@ static int key(Editor *e, int k, int pending)
 	}
 	if (!S.b && (e->mode != MODE_INSERT || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
 	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
+	if (!k && ins && ext(e->buf, ".sql")) { popup(e, 1); return 1; }
 	if (!loaded) load();
 	keys_feed(e, k, pending);
 	if (S.b && !pending) after(e, ins);
-	if (e->mode == MODE_INSERT && !pending && ext(e->buf, ".sql") && (word(k) || k == '.' || k == KEY_BS)) popup(e);
+	if (e->mode == MODE_INSERT && !pending && ext(e->buf, ".sql") && (word(k) || k == '.' || k == KEY_BS)) popup(e, 0);
 	else if (e->mode == MODE_INSERT && !pending && lsp_on(e->buf) && (word(k) || k == KEY_BS || lsp_trigger(e->buf->lsp, k))) lsp_popup(e, k);
 	else close_pum(e);
 	return 1;

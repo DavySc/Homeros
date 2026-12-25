@@ -90,6 +90,16 @@ see   FROM public.hkfv;
 keys <F8><F8>
 not ▾ 󰝰 Views (
 keys :e q.sql<CR>
+# completion as it is typed: a view's columns from the server, a common
+# table expression's from its query; Tab and Enter take one
+keys ccwith t as (select 1 as alpha, 2 as beta) select v.one, t.
+see beta  Column
+keys <Tab><Tab><CR> as took from t join hkfv as v on v.
+see one Column
+keys <Tab><CR> = 1<Esc>
+see t.beta as took
+keys <F5>
+see (1 row)
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist
