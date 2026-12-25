@@ -391,7 +391,11 @@ static int date(Str *b, const uint8_t *s, size_t n, int scale)
 {
 	int zone = n >= 13, off = zone && !(s[11] & 0x80) ? (s[11] - 20) * 60 + s[12] - 60 : 0;
 	int y = (s[0] - 100) * 100 + s[1] - 100, m = s[2], d = s[3], t = (s[4] - 1) * 60 + s[5] - 1 + off;
-	if (off) date_civil(date_days(y, m, d) + date_fdiv(t, 1440), &y, &m, &d), y = y ? y : off < 0 ? -1 : 1, t = (t + 2880) % 1440;   /* Oracle has no year 0 */
+	if (off) {   /* a day on or back: Oracle's calendar is Julian to 4 October 1582, the 15th next, and has no year 0 */
+		int k = y < 1583 ? y - 2000 - (y & 3) : 0;   /* reckoned in a year as long near 2000 */
+		date_civil(date_days(y - k, m, d) + date_fdiv(t, 1440), &y, &m, &d), y += k, y = y ? y : off < 0 ? -1 : 1, t = (t + 2880) % 1440;
+		if (y == 1582 && m == 10 && d > 4 && d < 15) d = off < 0 ? 4 : 15;
+	}
 	int bad = str_addf(b, "%s%04d-%02d-%02d %02d:%02d:%02d", y < 0 ? "-" : "", abs(y), m, d, t / 60, t % 60, s[6] - 1);
 	if (scale) bad = bad || str_addf(b, ".%09lu", (unsigned long)(n >= 11 ? net_be(s + 7, 4) : 0)) || (b->n -= (size_t)(9 - scale), 0);
 	return bad || (zone && str_addf(b, " %c%02d:%02d", off < 0 ? '-' : '+', abs(off) / 60, abs(off) % 60)) ? -1 : 0;
@@ -529,6 +533,15 @@ static int row(Ora *o, Rd *r, int dry)
 	return 0;
 }
 
+/* the server's error of n bytes, its place (-1 none) on its first line */
+static int placed(Ora *o, const char *s, size_t n, long at)
+{
+	const char *e = n ? memchr(s, '\n', n) : NULL;
+	size_t l = e ? (size_t)(e - s) : n;
+	return str_add(&o->out, NET_ERR, 1) || utf8(&o->out, (const uint8_t *)s, l, 1) || (at >= 0 && net_at(&o->out, o->sql.s, (size_t)at, o->sql.n))
+		|| utf8(&o->out, (const uint8_t *)s + l, n - l, 1) || str_add(&o->out, NET_ERR "\n", 2) ? -1 : 0;
+}
+
 /* the row read: the grid's; or ours: lines printed, a compilation error at
    its line and column of the source, which starts at the CREATE's kind */
 static int keep(Ora *o)
@@ -541,7 +554,7 @@ static int keep(Ora *o)
 		char *e;
 		long l = strtol(o->row.s, &e, 10), c = strtol(e, NULL, 10);
 		for (long k = 1; k < l && p < o->stop; p++) k += o->sql.s[p] == '\n';
-		bad = str_add(t, NET_ERR, 1) || str_add(t, o->row.s + o->end[0], o->row.n - o->end[0]) || (l > 0 && c > 0 && net_at(t, o->sql.s, p + (size_t)c - 1, o->sql.n)) || str_add(t, NET_ERR "\n", 2);
+		bad = placed(o, o->row.s + o->end[0], o->row.n - o->end[0], l > 0 && c > 0 ? (long)p + c - 1 : -1);
 	} else if (!o->quiet) {
 		for (int i = 0; i < o->ncol && !bad; i++) {
 			size_t a = i ? o->end[i - 1] : 0;
@@ -730,9 +743,7 @@ static int error(Ora *o, Rd *r, Str *t)
 	if (o->failed && !t->n && str_addf(t, "ORA-%05lld", code)) return -1;
 	if (o->failed && o->state < ORA_READY) snprintf(o->net.err, sizeof o->net.err, "%s", t->s);
 	if (!o->failed || o->state < ORA_READY || o->quiet || o->own) return 0;
-	size_t l = strcspn(t->s, "\n");   /* its place on its first line */
-	return str_add(&o->out, NET_ERR, 1) || utf8(&o->out, (uint8_t *)t->s, l, 1) || (at > 0 && o->odd < 2 && net_at(&o->out, o->sql.s, o->from + (size_t)at, o->sql.n))
-		|| utf8(&o->out, (uint8_t *)t->s + l, t->n - l, 1) || str_add(&o->out, NET_ERR "\n", 2);
+	return placed(o, t->s, t->n, at > 0 && o->odd < 2 ? (long)(o->from + (size_t)at) : -1);
 }
 
 /* the login's keys and values, once all are in */
