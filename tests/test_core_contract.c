@@ -179,6 +179,16 @@ int main(void)
 	for (Buf *b = e.bufs; b; b = b->next) CHECK(b == zb || !core_modified(b));
 	CHECK(!core_close(&e, 1) && e.quit);
 
+	/* and in a split it drops them once no window shows the buffer
+	   (measured in nvim: unloaded; with a second window on it, kept) */
+	e.quit = 0;
+	CHECK(!core_edit_file(&e, "", 1) && !core_edit(&e, 0, 0, "y", 1));
+	Buf *yb = e.buf;
+	CHECK(!core_split(&e, 0, 0) && !core_split(&e, 0, 0) && !core_edit_file(&e, "", 1) && !core_win_goto(&e, 'p', 1) && e.buf == yb);
+	CHECK(!core_close(&e, 1) && core_modified(yb));
+	while (e.buf != yb) CHECK(!core_win_goto(&e, 'w', 0));
+	CHECK(!core_close(&e, 1) && !e.quit && !yb->text && core_modified(zb));
+
 	core_free(&e);
 
 	/* buffers: a split keeps the alternate (win_init()); :bd of the last

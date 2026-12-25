@@ -146,8 +146,9 @@ static void follow(int was)
 	}
 }
 
-/* a key to run now; one the git window holds stays first in the queue */
-static int ready(void) { return qn && !git_hold(&e, q[qh]); }
+/* a key to run now; one the git window holds stays first in the queue, but
+   a picker or the terminal over it takes every key */
+static int ready(void) { return qn && (tools_open() || !git_hold(&e, q[qh])); }
 
 /* One key from window w.  A focus change acts as Focus.tla's rule says;
    KEY_CLOSE closes its window's tab page, the last one as :qa (keys); a

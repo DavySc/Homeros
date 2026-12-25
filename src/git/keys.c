@@ -1415,10 +1415,11 @@ static const char HELP[] =
 int git_hold(Editor *e, int k)
 {
 	Foc f;
-	if (P.kind || k == KEY_CTRL_C || !focus(e, &f)) return 0;
+	/* a key git_key() does not get, or only ends a g */
+	if (P.kind || k == KEY_CTRL_C || e->mode != MODE_NORMAL || e->ks.pending || pend || !focus(e, &f)) return 0;
 	const Repo *r = f.r;
 	if (f.a && f.a->busy) return 1;
-	if (!r->own || !(r->busy || r->dirty || r->qn)) return 0;
+	if (!r->own || !r->busy) return 0;   /* git_schedule() starts what waits at once */
 	return !r->w.slow || (r->editing != 1 && r->editing != 2 && k > 0 && k < 128 && strchr("sSuUxcbzfFp", k));
 }
 

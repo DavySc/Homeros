@@ -723,6 +723,8 @@ static int list_height(Editor *e);
 
 static int key(Editor *e, int k);
 
+int tools_open(void) { return P.open || tools_term(); }
+
 int tools_key(Editor *e, int k)
 {
 	if (term_key(e, k)) return 1;

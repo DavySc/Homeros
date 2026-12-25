@@ -979,6 +979,11 @@ static void hold_check(void)
 		burst("\n\ns\n\n\n\ns", slowly);
 		staged_is(slowly ? "slowly" : "hold", "s s", "a.txt\nb.txt\nd.txt\n");
 	}
+	/* the refresh after an outside change is not our command's: no wait */
+	free(run("cd '%s' && echo more >> a.txt", repo));
+	for (int i = 0; i < 400 && !R()->busy; i++) CHECK(loop_once(20) == 0);
+	CHECK(R()->busy && !git_hold(&e, 10));
+	settle();
 	/* an outside change before the first: neither acts (ActsOnSeen) */
 	free(run("sh src/git/mkrepo.sh '%s' 2>&1", repo));
 	git_free();
@@ -987,6 +992,10 @@ static void hold_check(void)
 	git_key(&e, 10); git_key(&e, 10);
 	git_key(&e, 's');
 	CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C));
+	/* a key that is not for the git window goes on: a : line's, a map's or
+	   an operator's second */
+	e.mode = MODE_CMDLINE; CHECK(!git_hold(&e, 's')); e.mode = MODE_NORMAL;
+	e.ks.pending = 1; CHECK(!git_hold(&e, 's')); e.ks.pending = 0;
 	git_key(&e, KEY_CTRL_C);                   /* git not heard of again: the way out */
 	CHECK(R()->busy && !git_hold(&e, 10) && !git_hold(&e, 's'));
 	settle();
@@ -1005,6 +1014,14 @@ static void hold_check(void)
 	free(run("cd '%s' && echo more >> a.txt", repo));
 	burst("s\n\n\ns", 0);
 	staged_is("hold-outside", "s s", "b.txt\n");
+	/* Ctrl-C ends a diff's git that hangs (the shim), or settle() waits a minute */
+	free(run("touch '%s'.hang", gitlog));
+	git_key(&e, 'd'); git_key(&e, 'u');
+	for (int i = 0; i < 20; i++) CHECK(loop_once(20) == 0);
+	CHECK(git_hold(&e, 10));
+	git_key(&e, KEY_CTRL_C);
+	settle();
+	git_key(&e, 'q');
 	/* a commit's message is being written: s is refused, movements and Ctrl-C pass */
 	burst("cc", 0);
 	for (int i = 0; i < 400 && R()->editing != 2; i++) CHECK(loop_once(20) == 0);
@@ -1013,6 +1030,7 @@ static void hold_check(void)
 	if (strcmp(e.msg, "git: finish or cancel the commit message first")) fail("hold-commit", "s", "echo \"%s\"", e.msg);
 	git_editor_done(R(), 0);
 	CHECK(R()->editing == 3 && git_hold(&e, 's') && !git_hold(&e, 10) && !git_hold(&e, KEY_CTRL_C));
+	git_key(&e, 'g'); CHECK(!git_hold(&e, 's')); git_key(&e, 's');   /* gs: a movement */
 	settle();
 	CHECK(!git_hold(&e, 's'));
 	git_free();
@@ -1368,7 +1386,7 @@ int main(void)
 	snprintf(shim, sizeof shim, "%s/git", bin);
 	FILE *sh = fopen(shim, "w");
 	CHECK(sh);
-	fprintf(sh, "#!/bin/sh\necho \"$*\" >> '%s'\nexec '%s' \"$@\"\n", gitlog, realgit);
+	fprintf(sh, "#!/bin/sh\necho \"$*\" >> '%s'\nrm '%s'.hang 2>&- && exec sleep 60\nexec '%s' \"$@\"\n", gitlog, gitlog, realgit);
 	fclose(sh);
 	CHECK(!chmod(shim, 0700));
 	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH") ? getenv("PATH") : "/usr/bin:/bin");
