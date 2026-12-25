@@ -11,3 +11,8 @@ mouse.lua     finding 5 in Neovim: nvim --clean --headless -c 'luafile mouse.lua
 mut.py        finding 7's planted bugs: TREE = a copy of the built tree, link.sh = make's link lines for test_keys_mc and conform_drv
 fresh-seeds-diffs.txt     the differing cases of seeds 21 to 24 and of seeds 31, 32 with ARROWS=1 (300 each)
 fresh-seeds-reduced.txt   the eight of them that differ only with cursors, reduced
+
+Second pass (head 7828974f):
+rv.c          cases 7 and 8: a click into another buffer's window in the middle of an insert at cursors (text right, one of the first buffer's cursors lost); case 9: the buffer filled anew, then Esc at once (safe)
+mut2.py       the 18 planted bugs of the second pass (9 caught), used as mut.py
+second-pass-reduced.txt   the 11 cases of seeds 24, 41, 42 and arrow seeds 31, 32, 51 that differ only with cursors, reduced
