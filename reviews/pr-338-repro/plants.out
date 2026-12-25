@@ -1,0 +1,24 @@
+caught  R1 :q! with the current buffer counted among the others  : tests/test_core_contract.c:168: CHECK(!core_close(&e, 1) && e.quit) failed
+NOT CAUGHT  R2 :wa leaves out unlisted buffers  
+caught  R3 :wa does not write the file manager's buffer  : src/core/core.c:1915:14: error: variable 'oil' set but not used [-Werror=unused-but-set-variable]
+NOT CAUGHT  R4 a write repeats an older message as the formatter's  
+NOT CAUGHT  R5 :wa formats a hidden buffer at the current window's cursor  
+NOT CAUGHT  R6 :wa formats a buffer shown in another window through a window of its own  
+NOT CAUGHT  R7 :wa does not tell of another program's version kept  
+caught  R8 an undo writes no journal base first  : tests/test_file_core.c:93: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught  R9 a failed undo takes back the wrong edits  : tests/test_core_nomem.c:96: CHECK(text_read(t, 0, got, n) == n && !memcmp(got, back ? was : now, n)) failed
+caught  R10 an edit without memory for its undo record takes out the wrong bytes  : tests/test_core_nomem.c:55: CHECK(!r || is(e.buf->text, "ab int x;\n")) failed
+caught  R11 a file manager buffer whose edits u took back is read as a file  : tests/test_tools_oilbuf.c:199: CHECK(find("aac") >= 0 && !core_modified(top) && core_changed && !remove("aac")) failed
+caught  R12 an edit's journal base is not written  : tests/test_file_core.c:93: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+NOT CAUGHT  R13 the loop spins while the Git window holds a key  
+NOT CAUGHT  R14 a reopened file does not count as changed for a rename  
+caught  R15 a rename edits its first files before it opens the last  : test_lsp_locs: 111 of 1290 cases differ from Neovim
+NOT CAUGHT  R16 keys wait for a refresh that is not our command's  
+caught  R17 keys do not wait while a diff buffer's own command runs  : tests/test_git.c:995: CHECK(git_hold(&e, 10)) failed
+NOT CAUGHT  R18 keys do not wait for the refresh after our command  
+NOT CAUGHT  R19 Ctrl-C does not stop a diff buffer's hanging git  
+caught  R3b :wa does not write the file manager's buffer  : tests/test_tools_oilbuf.c:199: CHECK(find("aac") >= 0 && !core_modified(top) && core_changed && !remove("aac")) failed
+NOT CAUGHT  R20 no key waits for git unless Normal mode  
+NOT CAUGHT  R21 control: with the old :q! the Lean flow passes  
+NOT CAUGHT  R22 control: with the 0 ms wait of 1de84a6e the file manager test passes  
+end
