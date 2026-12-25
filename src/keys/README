@@ -89,6 +89,7 @@ Not built (FEATURES.md section 2), part two of package 5:
 - folds, spell, snippet jumps, CTRL-S: with their packages.
 - U (undo line) is not in FEATURES.md, so not built; Visual gUU reaches it
   (gU on the selection, then U).
+- [ Tab and ] Tab ([ CTRL-I, a jump to a keyword's definition) are not built.
 - CTRL-W Tab (CTRL-W CTRL-I) needs windows; a C whose motion
   fails sends the insert's C-w and Tab to Normal mode.
 
@@ -159,8 +160,8 @@ Neovim's own oddities, not copied:
 - Redo of a step of several changes (:%s, a block I, a counted macro), then
   `. or g;: Neovim marks the last change it makes again, ours the first
   changed line.
-- A counted insert, then Page Up or Page Down, before Esc or after it
-  ("<PageDown> 2 O <PageUp>"): Neovim leaves the view as it was while the count is above 1
+- A counted insert, then Page Up or Page Down before Esc ("<PageDown> 2 O
+  <PageUp>"): Neovim leaves the view as it was while the count is above 1
   (insert_check()), ours follows the cursor, so the page starts elsewhere.
 - block > over blanks that end in a combining mark ("    \u0301", C-v >):
   Neovim drops the mark.

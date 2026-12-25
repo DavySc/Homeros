@@ -129806,5 +129806,82 @@
 3
 ]
 }
+},
+{
+"text": "\t\t\n",
+"keys": [
+"<C-v>",
+"12",
+"|",
+"<Esc>",
+"<C-v>",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"\t       "
+]
+}
+},
+{
+"text": "\tab\tcd\nxxxxxxxxxxxxxxxxxxxx\n",
+"keys": [
+"<C-v>",
+"12",
+"|",
+"<Esc>",
+"j",
+"r",
+"y"
+],
+"nvim": {
+"cursor": [
+2,
+15
+],
+"lines": [
+"\tab\tcd",
+"xxxxxxxxxxxxxxxyxxxx"
+]
+}
+},
+{
+"text": "\t\t\n",
+"keys": [
+"18",
+"|",
+"<C-v>",
+"<"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\t       "
+]
+}
+},
+{
+"text": "\t\n",
+"keys": [
+"g_",
+"<C-v>",
+"<"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"       "
+]
+}
 }
 ]

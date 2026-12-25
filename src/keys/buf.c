@@ -258,7 +258,7 @@ void validate_virtcol(void)
 {
 	static long coladd;   /* Win.vc has no coladd, which moves the cursor too */
 	int same = W->vc.line == W->line && W->vc.col == W->col && coladd == cur().coladd;
-	moved |= !same;
+	if (!same) W->vc.ok = 0, moved = 1;   /* core_set_want() cannot see a coladd dropped */
 	if (W->vc.ok & 1 && same && W->vc.mode == E->mode) return;
 	coladd = cur().coladd;
 	long v;
