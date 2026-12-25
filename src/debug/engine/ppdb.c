@@ -2,7 +2,7 @@
    streams, the #~ tables stream) with the Portable PDB tables of
    dotnet/runtime's docs/design/specs/PortablePdb-Metadata.md.  Every read
    is bounded by the bytes given: a PDB comes from a build, but a damaged
-   or hostile one must only be refused (fuzz_clr_ppdb). */
+   or hostile one must only be refused (fuzz_debug_ppdb). */
 #include <string.h>
 #include "ppdb.h"
 
