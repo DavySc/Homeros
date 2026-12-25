@@ -358,29 +358,51 @@ int text_delete(Text *t, size_t pos, size_t n)
   }
 */
 
+// where text_chunk's last piece is, for text_read's proof: off bytes into leaf
+//@ ghost static const Node *leaf;
+//@ ghost static size_t off;
+/*@ requires ok(t);
+    assigns *n, leaf, off;
+    ensures pos >= t->r.len ==> *n == 0;
+    ensures pos < t->r.len ==> 0 < *n <= B && pos + *n <= t->r.len;
+    ensures \forall integer i; 0 <= i < *n ==> at((Text *)t, pos + i, \result[i]);
+    ensures pos < t->r.len ==> \valid((Node *)leaf) && off + *n == leaf->n <= B && \result == &leaf->b[off] &&
+      off <= pos && \exists integer c; in((Node *)leaf, t->r.p, t->h, pos - off, c); */
+const char *text_chunk(const Text *t, size_t pos, size_t *n)
+{
+	size_t nl = 0, o = pos;
+	if (pos >= t->r.len) return *n = 0, "";
+	const Node *x = find(t, &o, &nl);
+	*n = x->n - o;
+	//@ ghost leaf = x;
+	//@ ghost off = o;
+	//@ assert \forall integer j; 0 <= j < x->n ==> at((Text *)t, pos - o + j, x->b[j]);
+	//@ assert \forall integer i; 0 <= i < *n ==> at((Text *)t, pos + i, x->b[o + i]);
+	return x->b + o;
+}
+
 /*@ requires ok(t) && \valid(out + (0 .. n - 1)) && apart(t, out, n);
-    assigns out[0 .. n - 1];
+    assigns out[0 .. n - 1], leaf, off;
     ensures \result == (pos >= t->r.len ? 0 : \min(n, t->r.len - pos));
     ensures \forall integer i; 0 <= i < \result ==> at{Pre}((Text *)t, pos + i, out[i]); */
 size_t text_read(const Text *t, size_t pos, char *out, size_t n)
 {
-	size_t got = 0, nl = 0;
+	size_t got = 0, k;
 	/*@ loop invariant got <= n && ok(t);
 	    loop invariant pos == \at(pos, Pre) + got;
 	    loop invariant got == 0 || pos <= t->r.len;
 	    loop invariant \forall integer i; 0 <= i < got ==> at{Pre}((Text *)t, \at(pos, Pre) + i, out[i]);
-	    loop assigns got, pos, nl, out[0 .. n - 1];
+	    loop assigns got, pos, k, leaf, off, out[0 .. n - 1];
 	    loop variant n - got; */
 	while (got < n && pos < t->r.len) {
-		size_t o = pos;
-		const Node *x = find(t, &o, &nl);
-		size_t m = x->n - o < n - got ? x->n - o : n - got;
-		//@ assert o + m <= x->n;
-		//@ assert \separated((Node *)x, out + (0 .. n - 1));
-		//@ assert \forall integer j; 0 <= j < x->n ==> at{Pre}((Text *)t, pos - o + j, x->b[j]);
-		memcpy(out + got, x->b + o, m);
-		//@ ghost copied(out, got, x->b, o, m);
-		//@ assert \forall integer j; 0 <= j < x->n ==> at{Pre}((Text *)t, pos - o + j, x->b[j]);
+		const char *s = text_chunk(t, pos, &k);
+		size_t m = k < n - got ? k : n - got;
+		//@ assert off + m <= leaf->n;
+		//@ assert \separated((Node *)leaf, out + (0 .. n - 1));
+		//@ assert \forall integer j; 0 <= j < leaf->n ==> at{Pre}((Text *)t, pos - off + j, leaf->b[j]);
+		memcpy(out + got, s, m);
+		//@ ghost copied(out, got, leaf->b, off, m);
+		//@ assert \forall integer j; 0 <= j < leaf->n ==> at{Pre}((Text *)t, pos - off + j, leaf->b[j]);
 		//@ assert \forall integer j; got <= j < got + m ==> at{Pre}((Text *)t, \at(pos, Pre) + j, out[j]);
 		//@ assert \forall integer j; 0 <= j < got ==> at{Pre}((Text *)t, \at(pos, Pre) + j, out[j]);
 		got += m; pos += m;

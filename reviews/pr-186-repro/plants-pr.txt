@@ -1,0 +1,10 @@
+keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~30000 : 1000)~30000 : 1 << 30)
+keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 3) buf_format(0, text_len(B->text));¶	else if (k && k != 5) {~	if (k == 3) ;¶	else if (k && k != 5) {
+keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : 0~0
+keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
+keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, k == 5 ? 30000 : 1000)~proc_wait(id, 1000)
+keys: :w formats C# under a .slang (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~else if (k && k != 5) {~else if (k) {
+file: in place without the recheck after the copy~test TESTS=file_save~~src/file/file.c~	if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }~
+win: journal left after a clean close~win WIN=file~~src/file/win.c~	file_remove(name);¶	close(fd);~	(void)name;¶	close(fd);
+win: file_remove through the narrow remove() (a non-ASCII name stays)~win WIN=file~~src/file/win.c~	if (wide(path, w)) return -1;¶	return DeleteFileW(w) ? 0 : fail();~	(void)w;¶	return remove(path);
+file: file_remove does not remove~test TESTS=file~~src/file/state.c~int file_remove(const char *path) { return unlink(path); }~int file_remove(const char *path) { (void)path; return 0; }

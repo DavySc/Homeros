@@ -205,7 +205,7 @@ lean: | build
 # change says otherwise.  mcdc exempts PROVED_TEXT (DO-333), not uni, whose
 # contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
-PROVED_TEXT = nls,nl_split,sum,spread,lens_up,find,text_len,text_lines,same,copied,text_read,text_line_start,text_line_of
+PROVED_TEXT = nls,nl_split,sum,spread,lens_up,find,text_len,text_lines,same,copied,text_read,text_chunk,text_line_start,text_line_of
 frama: | build
 	cat include/*.h $(FRAMA_FILES) src/text/text.c $(wildcard src/lsp/u16.c) | grep -ozP '(?s)/\*@.*?\*/|//@[^\n]*' | sha256sum \
 	  | cmp - tests/contracts.sha256 || { echo "WRONG: a contract's text changed; if meant, put the new sum in tests/contracts.sha256"; exit 1; }
@@ -216,7 +216,7 @@ frama: | build
 	frama-c -wp -wp-rte -wp-model Typed+ref -wp-check-memory-model -wp-prover z3,cvc5 -wp-timeout 40 \
 	  -wp-fct $(PROVED_TEXT) \
 	  -cpp-extra-args="-Iinclude -D_DEFAULT_SOURCE" src/text/text.c | tee build/frama-text.log
-	grep -qE "Proved goals: +308 / 308$$" build/frama-text.log
+	grep -qE "Proved goals: +326 / 326$$" build/frama-text.log
 ifneq ($(wildcard src/lsp/u16.c),)
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 -wp-fct lsp_u16,lsp_u16_byte,step \
 	  -cpp-extra-args="-Iinclude" src/lsp/u16.c | tee build/frama-lsp.log
@@ -267,8 +267,8 @@ trace:
 # gap in 6 runs) and no random fuzz run (libFuzzer's mutations follow
 # addresses: 400 unrelated functions linked in moved json.c's gaps, review
 # of PR 194, measured); tests run with SEED=1
-LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
-MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
+LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/load.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
+MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_eol file_journal file_core uni uni_nvim lsp
 MCDC_FUZZ = sql_tds sql_pg
 # (umask 0 and a writable build/mcdc: under root test_file_save's child
 # runs as nobody, and its counters count too)
