@@ -522,11 +522,11 @@ keys: multiple cursors: a Visual command runs again from its redo buffer (test_k
 keys: multiple cursors: a reload keeps the cursors (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~	if (r) return r;¶	mc_drop(b);~	if (r) return r;
 keys: multiple cursors: a buffer filled anew keeps the cursors (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~	undo_drop(b);¶	mc_drop(b);~	undo_drop(b);
 keys: multiple cursors: gQ restores cursors past the text's end (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~if (v[i].at < end && mark_at(v[i].at, 0) < 0) add(v[i].at);~if (mark_at(v[i].at, 0) < 0) add(v[i].at);
-keys: multiple cursors: gQ in a recording restores (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (reg_recording || E->ks.executing) { beep(); return; }¶	if (mc_n())~	if (mc_n())
+keys: multiple cursors: gQ in a recording restores (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (E->ks.recording || E->ks.executing) { beep(); return; }¶	if (mc_n())~	if (mc_n())
 keys: multiple cursors: ]C sets no jump mark (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	setpcmark();¶	setcur(pos_at(p[idx]));~	setcur(pos_at(p[idx]));
 keys: multiple cursors: ]C leaves the cursor on the line break (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	setcur(pos_at(p[idx]));¶	check_cursor();~	setcur(pos_at(p[idx]));
 keys: multiple cursors: 3Q toggles a cursor (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~(!VIsual_active && cap->count0 > 2)) beep();~(!VIsual_active && cap->count0 > 9)) beep();
-keys: multiple cursors: Q in a recording toggles (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	if (reg_recording || E->ks.executing || (!VIsual_active~	if ((!VIsual_active
+keys: multiple cursors: Q in a recording toggles (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	if (E->ks.recording || E->ks.executing || (!VIsual_active~	if ((!VIsual_active
 keys: multiple cursors: d[C with cursors is not refused (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~(oap->op_type != OP_NOP && mc_n()) || ~
 keys: multiple cursors: every replay writes the clipboard (test_keys_mc)~test TESTS=keys_mc~~src/keys/ops.c~(r && r != '+' && r != '*') || mc_replay) return;~(r && r != '+' && r != '*')) return;
 keys: multiple cursors: the register "" uses is the last replay's (test_keys_mc)~test TESTS=keys_mc~~src/keys/ops.c~	else y_previous = base_prev;~
