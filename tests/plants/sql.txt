@@ -643,7 +643,7 @@ sql: Oracle: a compile that fails outside CREATE says nothing (test_sql)~test TE
 sql: Oracle: a login without the server's proof (test_sql)~test TESTS=sql~~src/sql/ora.c~if (!o->proved) return dead~if (0) return dead
 sql: Oracle: any proof of the server's taken (test_sql)~test TESTS=sql~~src/sql/ora.c~ || memcmp(d + 16, "SERVER_TO_CLIENT", 16)) return dead~) return dead
 sql: Oracle: 11g's verifier not padded (test_sql)~test TESTS=sql~~src/sql/ora.c~memset(h + 20, 0, 4)~memset(h + 20, 1, 4)
-sql: Oracle: a year 0 (test_sql)~test TESTS=sql~~src/sql/ora.c~, y = y ? y : off < 0 ? -1 : 1, t =~, t =
+sql: Oracle: a year 0 (test_sql)~test TESTS=sql~~src/sql/ora.c~ y = y ? y : off < 0 ? -1 : 1,~
 sql: Oracle: 253 to 255 bytes in the short form (test_sql)~test TESTS=sql~~src/sql/ora.c~if (n <= 252) return~if (n <= 255) return
 sql: Oracle: a package body's errors asked as the package's (test_sql)~test TESTS=sql~~src/sql/ora.c~body ? " BODY" : ""~""
 sql: Oracle: rows affected after a failed statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(o->dml && !failed && str_addf~(o->dml && str_addf
@@ -651,7 +651,7 @@ sql: Oracle: a request's second packet not sent (test_sql)~test TESTS=sql~~src/s
 sql: Oracle: a CREATE's schema not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (np || i >= n || s[i] != '.') break;~break;
 sql: Oracle: IF NOT EXISTS read as the name (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, i, "IF")) i = sql_past~if (0) i = sql_past
 sql: Oracle: a region's number read as an offset (test_sql)~test TESTS=sql~~src/sql/ora.c~off = zone && !(s[11] & 0x80) ?~off = zone ?
-sql: Oracle: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~(at > 0 && o->odd < 2 && net_at~(at > 0 && net_at
+sql: Oracle: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~at > 0 && o->odd < 2 ?~at > 0 ?
 sql: Oracle: the cursor before left open (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->cursor && !def) bad = call(o, &b, 17, 105) || net_put(&b, 1, 1) || num(&b, 1) || num(&b, o->cursor), ~if (!def) 
 sql: Oracle: no output after CALL (test_sql)~test TESTS=sql~~src/sql/ora.c~"BEGIN", "DECLARE", "CALL", NULL~"BEGIN", "DECLARE", NULL
 sql: Db2 for i's row size not bounded, so the check wraps (fuzz)~fuzz FUZZERS=sql_db2 FUZZ_SECONDS=60~~src/sql/db2.c~!size || size > b.n ||~!size ||
@@ -746,8 +746,7 @@ sql: explorer Oracle folders take SQL Server's scripts (test_sql_explore)~test T
 sql: explorer Oracle INSERT sets the columns Oracle computes (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(p = 0 OR (virtual_column = 'NO' AND identity_column = 'NO'))~p >= 0
 sql: explorer Oracle UPDATE sets by place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE p WHEN 3 THEN ' = ' END~CASE p WHEN 4 THEN ' = ' END
 sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE in_out WHEN 'IN' THEN~CASE WHEN 1 = 1 THEN
-sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE object_type WHEN 'FUNCTION' THEN 'SELECT~CASE object_type WHEN 'NONE' THEN 'SELECT
-sql: explorer Oracle DROP takes a table's index or a package's body (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'DROP ' || MIN(object_type)~"'DROP ' || MAX(object_type) || ' BODY'
+sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE WHEN object_type = 'FUNCTION' AND~CASE WHEN object_type = 'NONE' AND
 sql: F5 sends a batch a NUL cuts~test TESTS=sql_editor~~src/sql/sql.c~for (size_t k; i < n && u[i]; i += k) {~for (size_t k; i < n; i += k) {
 sql: F5 sends bytes that are not UTF-8~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) < k) break;
 sql: F5 sends overlong UTF-8, a quote among it~test TESTS=sql_editor~~src/sql/sql.c~(size_t)uni_put(enc, c) != k) break;~(size_t)uni_put(enc, c) > k) break;
@@ -784,6 +783,24 @@ sql: Db2 for i's split: a CASE expression's THEN starts a statement (test_sql_db
 sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_part(c) && s[prev] != '.'~sql_part(c)
 sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
 sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"
+sql: explorer Oracle object looked for in the login's schema first (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~IF o IS NOT NULL THEN RETURN o; END IF;~
+sql: explorer Oracle object read as an index or a body of its name (review 22fa58c5 r1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~"; IF o
+sql: explorer Oracle materialized view read as its table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE'~'VIEW', 'PROCEDURE'
+sql: explorer Oracle K shows no columns of a materialized view (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW'))~AND object_type IN ('TABLE', 'VIEW'))
+sql: explorer Oracle scripts name an invisible column (review 22fa58c5 r2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND hidden_column = 'NO' AND (p = 0~AND (p = 0
+sql: explorer Oracle package's menu with EXECUTE (review 22fa58c5 r8) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "016", "056", "056", "012346"
+sql: explorer Oracle view's menu with INSERT (review 22fa58c5 r9) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "0126", "06", "056", "012346"
+sql: explorer Oracle INSERT without a column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~cols(2) || ');' AS d FROM dual WHERE cols(1) IS NOT NULL~cols(2) || ');' AS d FROM dual
+sql: explorer Oracle UPDATE without a column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~<Search Conditions,,>;' AS d FROM dual WHERE cols(1) IS NOT NULL~<Search Conditions,,>;' AS d FROM dual
+sql: explorer Oracle SELECT from a function with an OUT parameter (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~NVL(INSTR(args, '=> <'), 0) = 0~1 = 1
+sql: explorer Oracle function's result kept nowhere (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE object_type WHEN 'FUNCTION' THEN '<Result,,> := ' END~NULL
+sql: Oracle: a day over October 1582 not skipped (test_sql)~test TESTS=sql~~src/sql/ora.c~d > 4 && d < 15) d =~d > 15 && d < 15) d =
+sql: Oracle: the offset's day in the Gregorian calendar (test_sql)~test TESTS=sql~~src/sql/ora.c~y < 1583 ? y~y < 0 && 0 ? y
+sql: Oracle: a compile error's place after its last line (test_sql)~test TESTS=sql~~src/sql/ora.c~size_t l = e ? (size_t)(e - s) : n;~size_t l = e && at < 0 ? (size_t)(e - s) : n;
+sql: Oracle: a mark's byte in a message kept (test_sql)~test TESTS=sql~~src/sql/ora.c~j < n && s[j] < 0xF8; j++~j < n; j++
+sql: Oracle: a package's part looked up as a schema's object (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.ora && dots > 1) v[2].n = 0;~(void)dots;
+sql: Oracle: a name without a schema looked up in the login's (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~? "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')" : "CURRENT SCHEMA"~? "USER" : "CURRENT SCHEMA"
+sql: Oracle: every year before 1583 a leap year (review 321) (test_sql)~test TESTS=sql~~src/sql/ora.c~y - 2000 - (y & 3)~y - 2000
 sql: Db2 for i: a CALL's result sets never opened (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶~
 sql: Db2 for i: only a CALL's first result set shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~return next(d);
 sql: Db2 for i: a cancel still opens a CALL's result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->left > 0 && d->state != DB2_CANCEL)~if (d->left > 0)

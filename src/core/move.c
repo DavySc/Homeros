@@ -236,9 +236,10 @@ static void botline_forw(const Win *w, Loff *lp)
 	lp->height = lp->l >= nlines(w) ? HUGE : folded(w, lp->l, NULL, &lp->l) ? 1 : plines_lim(w, lp->l, 1);
 }
 
-static void set_topline(Win *w, lnr l)
+void core_set_top(Win *w, size_t top)
 {
 	WinState *s = &w->frame->s;
+	lnr l = (lnr)top;
 	folded(w, l, &l, NULL);        /* the first of a closed fold */
 	s->bot += (size_t)l - w->top;  /* approximate w_botline */
 	if (s->bot > buf_lines(w->buf)) s->bot = buf_lines(w->buf);
@@ -742,7 +743,7 @@ static void scroll_to_fraction(Editor *e, Win *w, int prev_height)
 			}
 		}
 		w->frame->s.wrow = wrow;
-		set_topline(w, l);
+		core_set_top(w, (size_t)l);
 	}
 	if (w == e->win) curs_columns(e, w, 0);
 	if (prev_height > 0) w->frame->s.prev_fraction_row = w->frame->s.wrow;

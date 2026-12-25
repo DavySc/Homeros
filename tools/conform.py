@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # requirements (design/FEATURES.md): F1.4 F1.9 F1.11 F2.1 F2.3 F2.4 F2.5 F2.6
 """Differential test of the Vim keys against Neovim (DESIGN.md, Sources of truth).
-usage: conform.py DRIVER N [seed] [--record FILE | --replay FILE]
+usage: conform.py DRIVER N [seed] [--mc] [--record FILE | --replay FILE]
 Generates N random key sequences from the supported set on random text, runs
 each in nvim --headless (FEATURES.md settings, swapfile off) and in DRIVER
 (tests/conform_drv), and compares the lines and the cursor.  N/5 more mix
@@ -68,7 +68,7 @@ RKT_WORDS = ['(define', '(let', '((x', '(λ', '(for/list', '(if', '(cond', '[(='
              '; ]', ';', ';;', ';;; d', ';;;;;', '"a;b"', "';'", "'c'", 'R"x(', ')x"', '#|', '|#', '#;', '\t', 'a\tb', '\x01', '日本', '(日本', 'é(', '"', '#\\;', '\\', '#t', '42', 'é', 'λ', '|a', "#'f", '`(,x', '{', '}', 'x\\(', 'µ×÷']
 RKT = False   # the case being generated is a Racket one
 CODES = {'<Esc>': 27, '<CR>': 13, '<BS>': 127, '<Tab>': 9, '<C-r>': 18, '<C-w>': 23, '<C-u>': 21,
-         '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
+         '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-l>': 12, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009}
 
 def gen_text(r):
@@ -94,11 +94,25 @@ def motion(r, keys, objects=True):
     elif objects and x < .27: keys.append(r.choice(OBJECTS))
     else: keys.append(r.choice(MOTIONS))
 
-def insert(r, keys, cmd=True, sure=True):
+# typed text: with cursors, Neovim cascades the command that starts
+# Insert mode at once and then the text as it is typed (mc_ins_*); until
+# that is built the cascade replays the whole insert at <Esc>, which is the
+# same for an insert of typed text, not for one that moves (arrows, CTRL-O),
+# reads a register its cursor has its own of, or types nothing.  No
+# spaces either: typed one by one, Neovim's <BS> after a space typed with
+# 'softtabstop' takes only that space (inserted_space), the core's and
+# feedkeys()'s back to the stop (hypothesis: a difference without cursors,
+# measured on 2 cases, not the cascade's)
+TYPED = [k for k in INS if k not in ('<Left>', '<Right>', '<Up>', '<Down>', ' ', '  ')]
+
+def insert(r, keys, cmd=True, sure=True, typed=False):
     if cmd:
         keys.append(r.choice(['i', 'a', 'I', 'A', 'o', 'O', 'gI', 'R', 's', 'S', 'C']))
         # 3S and 3C fail past the last line
         if keys[-1] in ('S', 'C') and len(keys) > 1 and keys[-2].isdigit(): sure = False
+    if typed:
+        keys += [r.choice(TYPED) for _ in range(r.randint(1, 5))] + ['<Esc>']
+        return
     for _ in range(r.randint(0, 5)):
         x = r.random()
         if x < .06: keys += ['<C-r>', r.choice(['a', '"', '0', '-', '.'])]
@@ -156,10 +170,12 @@ def command(r, keys, depth=0):
         for _ in range(r.randint(1, 3)): command(r, keys, 1)
         keys.append('q')
     elif depth == 0:
-        # not from the Visual mode gv left: Visual @ and Q need :normal
+        # not from the Visual mode gv left: Visual @ needs :normal
         if keys and keys[-1] == 'gv': keys.append('<Esc>')
         count(r, keys)
-        keys += r.choice([['@', 'q'], ['@', 'w'], ['@', '@'], ['Q']])
+        # Q replayed q here until Neovim 0.13 made it the multicursor toggle
+        # (mc.c): @q in its place keeps the random stream of every seed
+        keys += r.choice([['@', 'q'], ['@', 'w'], ['@', '@'], ['@', 'q']])
     else:
         count(r, keys)
         motion(r, keys, False)
@@ -263,6 +279,44 @@ def nvim_keys(keys):
         out.append(k.replace('\x16', '<C-v>').replace('<PasteStart>', '<t_PS>').replace('<PasteEnd>', '<t_PE>'))
     return out
 
+# --mc: Neovim 0.13's multiple cursors (src/keys/mc.c), against the nvim in
+# $NVIM (0.13): cursors placed, cleared, restored and jumped among, with
+# commands that change the text, which then run at every cursor; the
+# cursors are compared too.  Not built yet, so not sent: Visual edits,
+# yanks and puts (each cursor's own registers), : and macros at the cursors.
+MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>']
+MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', '.')]
+def mc_command(r, keys):
+    x = r.random()
+    if x < .3:
+        k = r.choice(MC)
+        if k[0] in '[]': count(r, keys)
+        keys.append(k)
+    elif x < .55:
+        count(r, keys)
+        motion(r, keys, False)
+    elif x < .7:
+        count(r, keys)
+        insert(r, keys, True, False, True)
+    elif x < .85:
+        count(r, keys)
+        op = r.choice([o for o in OPS if o not in ('y', 'gq')])
+        keys.append(op)
+        motion(r, keys)
+        if op == 'c': insert(r, keys, False, False, True)
+    else:
+        count(r, keys)
+        k = r.choice(MC_SIMPLE)
+        keys.append(k)
+        if k in ('C', 's', 'S', 'cc'): insert(r, keys, False, False, True)
+
+def gen_mc(r):
+    keys = []
+    for _ in range(r.randint(2, 16)): mc_command(r, keys)
+    # registers are each cursor's in Neovim (not built): nothing reads one
+    # (MC_SIMPLE, TYPED)
+    return {'text': gen_text(r), 'keys': keys, 'mc': 1}
+
 def gen_case(r):
     global RKT
     RKT = r.random() < .25
@@ -283,7 +337,12 @@ local out = {}
 -- each case opens its text as a file, as the editor does (an empty file is
 -- then ML_EMPTY, which nvim_buf_set_lines would not give)
 -- (a new file each time: rewriting one would raise W11)
-for i, c in ipairs(cases) do
+local function run(i)
+  local c = cases[i]
+  if not c then
+    io.open(OUT, 'w'):write(vim.json.encode(out))
+    return vim.cmd('qa!')
+  end
   local F = OUT .. '.' .. i .. (c.ext or '')
   local f = io.open(F, 'wb')
   f:write(c.text)
@@ -310,13 +369,58 @@ for i, c in ipairs(cases) do
   -- :redraw would clear KeyTyped (measured: c in Visual mode begun from
   -- Insert mode then went back to Insert mode, as a key from a mapping)
   local ns = mouse and vim.on_key(function() vim.api.nvim__redraw({flush = true}) end)
-  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(mouse and c.feed or ks, true, true, true), 'xt', false)
-  if ns then vim.on_key(nil, ns) end
-  local cur = vim.api.nvim_win_get_cursor(0)
-  out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = cur}
+  local function done()
+    if ns then vim.on_key(nil, ns) end
+    out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = vim.api.nvim_win_get_cursor(0)}
+    if c.mc then
+      local mc = {}
+      for _, m in ipairs(vim.api.nvim_buf_get_extmarks(b, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1, {})) do
+        mc[#mc + 1] = {m[2] + 1, m[3]}
+      end
+      out[#out].mc = mc
+      vim.api.nvim_buf_clear_namespace(b, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
+    end
+  end
+  if not c.mc then
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(mouse and c.feed or ks, true, true, true), 'xt', false)
+    done()
+  else
+    -- cursors cascade at the end of a command typed at the main loop
+    -- (atom_cmd_end()), which feedkeys()'s 'x' never reaches: the keys go
+    -- in as typed ('t') for the main loop to run, all at once as the 'x'
+    -- cases have them (no redraw between them: Insert mode's keys then
+    -- work as there); the case ends out of Insert mode and pending
+    -- commands, as feedkeys() leaves them: a libuv timer, which runs at
+    -- every poll, also while a command waits for a character (F), when
+    -- nothing scheduled runs
+    -- CTRL-L's default mapping as typed keys: after a beep, a mapped key
+    -- waiting in typeahead is dropped, as a typed one is not
+    local cl = '<Cmd>nohlsearch<Bar>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<CR>'
+    ks = table.concat(vim.tbl_map(function(k) return k == '<' and '<lt>' or k == 'go' and 'gg' or k == '<C-l>' and cl or k end, c.keys))
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(ks, true, true, true), 't', false)
+    local t, idle, asked, tries = vim.uv.new_timer(), 0, false, 0
+    local function check()
+      asked = false
+      local m = vim.api.nvim_get_mode()
+      if (m.mode == 'n' and not m.blocking) or tries > 5 then
+        t:stop()
+        t:close()
+        done()
+        return run(i + 1)
+      end
+      tries = tries + 1
+      vim.api.nvim_input('<Esc>')
+    end
+    t:start(1, 2, function()
+      if not asked then asked = true; vim.schedule(check) end
+      idle = idle + 1
+      if idle % 25 == 0 then tries = tries + 1; vim.api.nvim_input('<Esc>') end
+    end)
+    return
+  end
+  return run(i + 1)
 end
-io.open(OUT, 'w'):write(vim.json.encode(out))
-vim.cmd('qa!')
+run(1)
 '''
 SETUP = ('set noswapfile nomore expandtab shiftwidth=4 softtabstop=4 autoindent smarttab '
          'nostartofline backspace=indent,eol,start tabstop=8 virtualedit=block nowrap shortmess+=I'
@@ -355,8 +459,12 @@ def nvim1(cases):
     json.dump(cases, open(fi, 'w'))
     open(fl, 'w').write('local IN, OUT = %r, %r\n' % (fi, fo) + LUA)
     # % is Neovim's built-in one: the matchit plugin is not copied (FEATURES.md)
-    subprocess.run(['nvim', '--clean', '--headless', '--cmd', 'let g:loaded_matchit=1', '-c', SETUP, '-c', 'luafile ' + fl],
+    subprocess.run([os.environ.get('NVIM', 'nvim'), '--clean', '--headless', '--cmd', 'let g:loaded_matchit=1', '-c', SETUP, '-c', 'luafile ' + fl],
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=600)
+    # Neovim 0.13 can crash with cursors (["A", "<CR>", "𐐀", "<Esc>", "Q",
+    # "d", "iw", "b", "3", "cc", "."] on "\t--  [y]\n", measured): no
+    # answer, so the case is not compared
+    if not os.path.exists(fo): return [{'crashed': 1}]
     # Neovim can split a character (Visual A on a one-character multibyte
     # selection writes inside it); keep its bytes so the case shows as a
     # difference instead of stopping the run
@@ -389,17 +497,21 @@ def ours(drv, c):
     finally: os.unlink(f.name)
     # a split character must show as a difference, not stop the run
     if p.returncode: return {'error': p.returncode, 'stderr': p.stderr[-2000:].decode(errors='backslashreplace')}
-    return json.loads(p.stdout.decode(errors='surrogateescape'))
+    g = json.loads(p.stdout.decode(errors='surrogateescape'))
+    g['mc'].sort()
+    return g
 
-def known_rule(known, c):
+# a known entry with "crash" names a case where Neovim itself dies; any
+# other case Neovim gives no answer to fails the run
+def known_rule(known, c, crash=False):
     ks = ''.join(c['keys'])
     for k in known:
-        if re.search(k['keys'], ks) and re.search(k.get('text', ''), c['text']):
+        if bool(k.get('crash')) == crash and re.search(k['keys'], ks) and re.search(k.get('text', ''), c['text']):
             return k
     return None
 
 def same(g, w):
-    return g.get('lines') == w['lines'] and g.get('cursor') == w['cursor']
+    return g.get('lines') == w['lines'] and g.get('cursor') == w['cursor'] and g.get('mc') == w.get('mc', g.get('mc'))
 
 def main():
     a = sys.argv[1:]
@@ -407,7 +519,8 @@ def main():
     if '--record' in a: mode, path = 'record', a[a.index('--record') + 1]
     if '--replay' in a: mode, path = 'replay', a[a.index('--replay') + 1]
     seed = None
-    kp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'conform-known.json')
+    mc = '--mc' in a
+    kp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'conform-mc-known.json' if mc else 'conform-known.json')
     known = json.load(open(kp)) if mode != 'replay' and os.path.exists(kp) else []
     if mode == 'replay':
         cases = json.load(open(path))
@@ -415,11 +528,11 @@ def main():
     else:
         n, seed = int(a[1]), int(a[2]) if len(a) > 2 and a[2][0] != '-' else 1
         r = random.Random(seed)
-        cases = [gen_case(r) for _ in range(n)]
+        cases = [(gen_mc if mc else gen_case)(r) for _ in range(n)]
         rm = random.Random(seed * 7919 + 1)   # its own stream: the cases above stay as they were
-        cases += [gen_mouse(rm) for _ in range(n // 5)]
+        cases += [] if mc else [gen_mouse(rm) for _ in range(n // 5)]
         rp = random.Random(seed * 7919 + 5)   # +2 to +4 are other generators' (thread 0)
-        cases += [gen_paste(rp) for _ in range(n // 5)]
+        cases += [] if mc else [gen_paste(rp) for _ in range(n // 5)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]
@@ -428,25 +541,33 @@ def main():
         got = list(x.map(lambda c: ours(drv, c), cases + [k['example'] for k in known]))
     got, kgot = got[:len(cases)], got[len(cases):]
     for k, w, g in zip(known, kwant, kgot):
-        if known_rule([k], k['example']) is not k or same(g, w) or 'error' in g:
+        crash = bool(k.get('crash'))
+        if known_rule([k], k['example'], crash) is not k or crash != ('crashed' in w) or (not crash and (same(g, w) or 'error' in g)):
             bad += 1
             print('KNOWN ENTRY STALE (its example now matches Neovim, not its rule, or the driver failed): %s' % k['why'])
-    keep = []
+    keep, crashed, noans = [], 0, 0
     for c, w, g in zip(cases, want, got):
-        if same(g, w):
+        if 'crashed' in w and known_rule(known, c, True):
+            crashed += 1
+        elif 'crashed' in w:
+            bad, noans = bad + 1, noans + 1
+            print('NEOVIM GAVE NO ANSWER text=%s keys=%s' % (json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False)))
+        elif same(g, w):
             keep.append(dict(c, nvim=w))
         elif 'error' not in g and known_rule(known, c):
             nknown += 1
         else:
             bad += 1
-            if bad <= 5:
-                print('DIFF text=%s keys=%s\n  nvim  %r %r\n  ours  %r %r' % (
-                    json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False), w['lines'], w['cursor'], g.get('lines'), g.get('cursor') or g))
-    split = sum(1 for w in want if any('\udc80' <= ch <= '\udcff' for l in w['lines'] for ch in l))
-    print('%d sequences%s: %d differ from Neovim%s%s' % (len(cases), '' if seed is None else ' (seed %d)' % seed, bad,
+            if bad <= int(os.environ.get('SHOW', 5)):
+                print('DIFF text=%s keys=%s\n  nvim  %r %r%s\n  ours  %r %r%s' % (
+                    json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False), w['lines'], w['cursor'],
+                    ' %r' % w['mc'] if 'mc' in w else '', g.get('lines'), g.get('cursor') or g, ' %r' % g.get('mc') if 'mc' in w else ''))
+    split = sum(1 for w in want if any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l))
+    print('%d sequences%s: %d differ from Neovim%s%s%s' % (len(cases), '' if seed is None else ' (seed %d)' % seed, bad,
+          ' (%d crashed Neovim, a known crash, not compared)' % crashed if crashed else '',
           ' (%d where Neovim wrote a split character)' % split if split else '',
           ', %d more are known differences (tests/conform-known.json)' % nknown if nknown else ''))
-    if mode == 'record':
+    if mode == 'record' and not noans:   # a Neovim that never answers records nothing
         json.dump(keep, open(path, 'w'), ensure_ascii=False, indent=0)
     sys.exit(1 if bad else 0)
 

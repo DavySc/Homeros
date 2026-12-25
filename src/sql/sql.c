@@ -1280,10 +1280,10 @@ static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
 
 /* s's run of template ms (SQL Server's), pg, ora or db2 with \1 the text
    [a, z) of b, its quotes doubled: one batch, at a; the dialect known once
-   idle has looked the connection up.  Db2 for i has no resolver to ask:
-   \2 and \3 the name's schema and object as literals, \4 the kind of it
-   the explorer knows (askof), read as its SQL
-   does (capitals unless in "..", the schema's default CURRENT SCHEMA).
+   idle has looked the connection up.  \2 and \3 the name's schema and
+   object as literals, as Oracle's and Db2 for i's SQL reads them (capitals
+   unless in "..", the schema's default the session's), \4 the kind of it
+   the explorer knows (askof).
    K's (gd 0): its errors' places are in the template, not Davy's text, and
    Enter on one says so (at); gd's: the name into defn, the results left as
    they are */
@@ -1294,7 +1294,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	askof = 0;
 	if (idle(s, b)) return -1;
 	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;
-	int oom = 0, in = 0;   /* in: inside ".." */
+	int oom = 0, in = 0, dots = 0;   /* in: inside ".." */
 	Str v[3] = { 0 };
 	char c, was = 0;
 	if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
@@ -1304,14 +1304,15 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 		text_read(b->text, i, &c, 1);
 		size_t n = 1 + (c == '\'');
 		oom = str_add(&v[0], (char[]){ c, c }, n);
-		if (c == '.' && !in) { str_free(&v[1]), v[1] = v[2], v[2] = (Str){ 0 }; continue; }
+		if (c == '.' && !in) { str_free(&v[1]), v[1] = v[2], v[2] = (Str){ 0 }, dots++; continue; }
 		if (c == '"' && (!(in = !in) || was != '"')) continue;   /* "" in ".." is a " */
 		char u = in ? c : (char)toupper((unsigned char)c);
 		oom = oom || str_add(&v[2], (char[]){ u, u }, n);
 	}
+	if (s->spec.ora && dots > 1) v[2].n = 0;   /* a schema's package's part: its resolver's (ORA_ID) */
 	for (const char *p = x; *p && !oom; p++) {
 		const Str *w = *p >= '\1' && *p <= '\3' ? &v[*p - '\1'] : NULL;
-		oom = *p == '\4' ? str_addz(&s->text, of) : !w ? str_add(&s->text, p, 1) : *p == '\2' && !w->n ? str_addz(&s->text, "CURRENT SCHEMA")
+		oom = *p == '\4' ? str_addz(&s->text, of) : !w ? str_add(&s->text, p, 1) : *p == '\2' && !w->n ? str_addz(&s->text, s->spec.ora ? "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')" : "CURRENT SCHEMA")
 			: str_addf(&s->text, *p == '\1' ? "%.*s" : "'%.*s'", (int)w->n, w->n ? w->s : "");
 	}
 	for (int i = 0; i < 3; i++) str_free(&v[i]);
@@ -1329,16 +1330,20 @@ static int named_at(Editor *e, const char *what, size_t *a, size_t *z)
 	return core_msg(e, "sql: %s the name under the cursor", what), -1;
 }
 
-/* Oracle's object of a name as its SQL reads it (schema, synonyms, case):
-   DBMS_UTILITY's resolver, asked for each kind (tables, PL/SQL, sequences,
-   triggers, types, indexes) */
+/* Oracle's object of a name: the schema's own of that name (a materialized
+   view before its table), else what DBMS_UTILITY's resolver finds, asked
+   for each kind (tables, PL/SQL, sequences, triggers, types, indexes): it
+   follows synonyms, but reads the "A" of "A"."T" as the login schema's
+   object A before the schema A */
 #define ORA_ID "FUNCTION id RETURN NUMBER IS s VARCHAR2(128); a VARCHAR2(128); b VARCHAR2(128); l VARCHAR2(128); t NUMBER; o NUMBER; " \
-	"BEGIN FOR c IN 0 .. 9 LOOP BEGIN DBMS_UTILITY.NAME_RESOLVE('\1', c, s, a, b, l, t, o); RETURN o; EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; RETURN NULL; END; "
+	"BEGIN s := \2; a := \3; SELECT MIN(object_id) KEEP (DENSE_RANK FIRST ORDER BY object_type) INTO o FROM all_objects WHERE owner = s AND object_name = a " \
+	"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o IS NOT NULL THEN RETURN o; END IF; " \
+	"FOR c IN 0 .. 9 LOOP BEGIN DBMS_UTILITY.NAME_RESOLVE('\1', c, s, a, b, l, t, o); RETURN o; EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; RETURN NULL; END; "
 /* K leaves it as the session's ACTION, so that the text of its queries is
    the same for every object and the server parses them once: 0.2 s, not 1.7
    to 3.9 (measured, 5 objects) */
 #define ORA_IT "SYS_CONTEXT('USERENV', 'ACTION')"
-#define ORA_REL "(SELECT owner, object_name FROM all_objects WHERE object_id = " ORA_IT " AND object_type IN ('TABLE', 'VIEW'))"
+#define ORA_REL "(SELECT owner, object_name FROM all_objects WHERE object_id = " ORA_IT " AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW'))"
 
 /* Db2 for i's catalog (QSYS2, IBM's SQL reference): a table's or view's
    rows by its name, long or the system's; one routine's by its specific
@@ -1451,13 +1456,13 @@ static const char *const scr[][5] = {
 		MSIN,
 		PGB "'INSERT INTO \1 (' || string_agg(quote_ident(attname), ', ' order by attnum) || ')' || chr(10) || 'VALUES (' || string_agg('<' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || ');' as d "
 		PGIN,
-		ORACOLS "'INSERT INTO \1 (' || cols(1) || ')' || CHR(10) || 'VALUES (' || cols(2) || ');' AS d FROM dual",
+		ORACOLS "'INSERT INTO \1 (' || cols(1) || ')' || CHR(10) || 'VALUES (' || cols(2) || ');' AS d FROM dual WHERE cols(1) IS NOT NULL",
 		D2B "'INSERT INTO \1 (' || " D2LIST(D2COL) " || ')\nVALUES (' || " D2LIST(D2VAL) " || ');' AS D" D2IN },
 	{ "UPDATE", MSB "'UPDATE \1' + char(10) + '   SET ' + string_agg(cast(quotename(name) + ' = <' + name + ', ' + type_name(user_type_id) + ',>' as nvarchar(max)), ', ') within group (order by column_id) + char(10) + ' WHERE <Search Conditions,,>;' as d "
 		MSIN,
 		PGB "'UPDATE \1' || chr(10) || '   SET ' || string_agg(quote_ident(attname) || ' = <' || attname || ', ' || format_type(atttypid, atttypmod) || ',>', ', ' order by attnum) || chr(10) || ' WHERE <Search Conditions,,>;' as d "
 		PGIN,
-		ORACOLS "'UPDATE \1' || CHR(10) || '   SET ' || cols(3) || CHR(10) || ' WHERE <Search Conditions,,>;' AS d FROM dual",
+		ORACOLS "'UPDATE \1' || CHR(10) || '   SET ' || cols(3) || CHR(10) || ' WHERE <Search Conditions,,>;' AS d FROM dual WHERE cols(1) IS NOT NULL",
 		D2B "'UPDATE \1\n   SET ' || " D2LIST(D2COL " || ' = ' || " D2VAL) " || '\n WHERE <Search Conditions,,>;' AS D" D2IN },
 	{ "DELETE", MSB "'DELETE FROM \1' + char(10) + '      WHERE <Search Conditions,,>;' as d", PGB "'DELETE FROM \1' || chr(10) || '      WHERE <Search Conditions,,>;' as d",
 		ORAB "'DELETE FROM \1' || CHR(10) || '      WHERE <Search Conditions,,>;' AS d FROM dual",
@@ -1467,14 +1472,13 @@ static const char *const scr[][5] = {
 		"from pg_proc p join pg_namespace n on n.oid = p.pronamespace where p.oid = " PGFN,
 		"WITH " ORA_ID "FUNCTION args RETURN CLOB IS x CLOB; i NUMBER := id; BEGIN FOR r IN (SELECT '\"' || argument_name || '\" => ' || CASE in_out WHEN 'IN' THEN 'NULL' ELSE '<' || argument_name || ', ' || data_type || ',>' END AS v FROM all_arguments "
 		"WHERE object_id = i AND data_level = 0 AND argument_name IS NOT NULL ORDER BY position) LOOP x := x || CASE WHEN x IS NOT NULL THEN ', ' END || r.v; END LOOP; RETURN x; END; "
-		ORAB "CASE object_type WHEN 'FUNCTION' THEN 'SELECT \1(' || args || ') FROM dual;' ELSE 'BEGIN' || CHR(10) || '  \1(' || args || ');' || CHR(10) || 'END;' || CHR(10) || '/' END AS d FROM all_objects WHERE object_id = (SELECT id FROM dual)",
+		ORAB "CASE WHEN object_type = 'FUNCTION' AND NVL(INSTR(args, '=> <'), 0) = 0 THEN 'SELECT \1(' || args || ') FROM dual;' ELSE 'BEGIN' || CHR(10) || '  ' || CASE object_type WHEN 'FUNCTION' THEN '<Result,,> := ' END || '\1(' || args || ');' || CHR(10) || 'END;' || CHR(10) || '/' END AS d FROM all_objects WHERE object_id = (SELECT id FROM dual)",
 		D2B "CASE WHEN ROUTINE_TYPE = 'PROCEDURE' THEN 'CALL ' WHEN FUNCTION_TYPE = 'T' THEN 'SELECT * FROM TABLE(' ELSE 'VALUES ' END || " D2Q("ROUTINE_SCHEMA") " || '.' || " D2Q("ROUTINE_NAME") " || '(' || COALESCE((SELECT "
 		D2LIST("COALESCE(" D2Q("PARAMETER_NAME") " || ' => ', '') || CASE PARAMETER_MODE WHEN 'IN' THEN 'NULL' ELSE '<' || COALESCE(PARAMETER_NAME, '') || ', ' || DATA_TYPE || ',>' END")
 		" FROM QSYS2.SYSPARMS P WHERE P.SPECIFIC_SCHEMA = R.SPECIFIC_SCHEMA AND P.SPECIFIC_NAME = R.SPECIFIC_NAME AND COALESCE(ROW_TYPE, 'P') = 'P'), '') || CASE FUNCTION_TYPE WHEN 'T' THEN ')) AS T;' ELSE ');' END AS D FROM QSYS2.SYSROUTINES R WHERE " D2R },
 	{ "DROP", MSB "'DROP ' + case type when 'U' then 'TABLE' when 'V' then 'VIEW' when 'P' then 'PROCEDURE' else 'FUNCTION' end + ' \1;' as d from sys.objects where object_id = object_id(N'\1')",
 		PGB "'DROP ' || coalesce((select case prokind when 'p' then 'PROCEDURE' else 'FUNCTION' end from pg_proc where oid = " PGFN "), (select case relkind when 'v' then 'VIEW' when 'm' then 'MATERIALIZED VIEW' else 'TABLE' end from pg_class where oid = " PGREL ")) || ' \1;' as d",
-		"WITH " ORA_ID ORAB "'DROP ' || MIN(object_type) || ' \1;' AS d FROM all_objects WHERE (owner, object_name) = (SELECT owner, object_name FROM all_objects WHERE object_id = (SELECT id FROM dual)) "
-		"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE')",
+		"WITH " ORA_ID ORAB "'DROP ' || object_type || ' \1;' AS d FROM all_objects WHERE object_id = (SELECT id FROM dual)",
 		D2B "'DROP ' || CASE WHEN KIND IN ('PROCEDURE', 'FUNCTION') THEN 'SPECIFIC ' ELSE '' END || KIND || ' \1;' AS D FROM " D2O },
 };
 

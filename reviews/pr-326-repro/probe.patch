@@ -1,0 +1,55 @@
+diff --git a/tests/test_lsp.c b/tests/test_lsp.c
+index e863345a..aa33f76f 100644
+--- a/tests/test_lsp.c
++++ b/tests/test_lsp.c
+@@ -1622,6 +1622,50 @@ static void goals(const char *log)
+ 	gcheck(&e, &w, got);
+ 	CHECK(!core_buf_goto(&e, nr2));
+ 	gcheck(&e, &w, got);
++	if (getenv("RV")) {                       /* the review's probes (reviews/pr-326.md) */
++		int rv = atoi(getenv("RV"));
++		char uy[512];
++		snprintf(uy, sizeof uy, "%s", lsp_uri(e.buf->lsp));
++		#define SHOW(tag) do { ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15); fprintf(stderr, "=== %s ===\n%.*s", tag, (int)ng, got); } while (0)
++		#define SPIN(t) for (long long t0 = ms(); ms() - t0 < (t); ) { loop_once(10); lsp_goals(&e); }
++		if (rv == 1) {                        /* finding 1; RV_ONLYX: the control */
++			CHECK(!core_buf_goto(&e, nr1));
++			e.win->line = 2, e.win->col = 0;
++			gcheck(&e, &w, got);
++			lsp_pin(&e, 'x');
++			SPIN(300);
++			SHOW("pinned in x, cursor in x");
++			CHECK(!lsp_send(u, "$/test/refuse", "{\"how\":0}", 9, NULL, NULL));
++			if (!getenv("RV_ONLYX")) CHECK(!lsp_send(uy, "$/test/refuse", "{\"how\":0}", 9, NULL, NULL));
++			CHECK(!core_edit(&e, 0, 0, "a", 1));
++			lsp_flush(e.buf->lsp);
++			lsp_goals(&e);
++			CHECK(!core_buf_goto(&e, nr2));
++			SPIN(1000);
++			SHOW("x edited, then at once to y; both sessions outdated; 1 s later");
++			e.win->line = 1; SPIN(500); e.win->line = 0; SPIN(1000);
++			SHOW("cursor moved in y and back; 1.5 s later");
++		}
++		if (rv == 3) {                        /* finding 2 */
++			CHECK(!core_buf_goto(&e, nr1));
++			e.win->line = 2, e.win->col = 0;
++			gcheck(&e, &w, got);
++			lsp_pin(&e, 'x');
++			CHECK(!core_buf_goto(&e, nr2));
++			SPIN(300);
++			lsp_pin(&e, 'p');
++			SPIN(300);
++			SHOW("pin in x, paused in y");
++			CHECK(!core_buf_goto(&e, nr1) && !core_buf_delete(&e, nr2, 1));
++			SPIN(500);
++			SHOW("y closed, cursor in x; 0.5 s later");
++			CHECK(!core_edit(&e, 0, 0, "a", 1));
++			lsp_flush(e.buf->lsp);
++			SPIN(1000);
++			SHOW("x edited; 1 s later");
++		}
++		exit(0);
++	}
+ 	CHECK(!core_edit(&e, 0, 0, "a", 1));
+ 	lsp_flush(e.buf->lsp);
+ 	lsp_goals(&e);

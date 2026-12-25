@@ -157,6 +157,18 @@ int main(void)
 	CHECK(*grid_text(&g.c[o->y * g.cols + o->x + win_numw(o) - 1]) == '<');
 	close_text();
 
+	/* the extra cursors: one placed on a line the cursor then leaves,
+	   then cleared (CTRL-L) while the line stays */
+	open_text(".txt", "ab\nab\nab\n", 10, 30);
+	keys("j");
+	keys_feed(&e, 'Q', 0);
+	keys("j");
+	frame();
+	CHECK(e.win->line == 2 && at(1, 0)->bg == FACE_CUR_SEARCH);
+	keys("\x0c");
+	CHECK(!e.buf->mc.n && at(1, 0)->bg != FACE_CUR_SEARCH);
+	close_text();
+
 	/* 'redrawtime': the frame's time for a window's matches (2 s) runs
 	   out within the memo's draw (the clock jumps 3 s at its third
 	   reading, while matching) but not within the check's second draw,
@@ -201,6 +213,6 @@ int main(void)
 	CHECK(keys_hl_late() == 0);
 	close_text();
 
-	printf("test_core_memo: 11 cases, each line drawn anew\n");
+	printf("test_core_memo: 12 cases, each line drawn anew\n");
 	return 0;
 }

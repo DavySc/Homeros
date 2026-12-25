@@ -1,0 +1,118 @@
+=== P0
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+  CREATE OR REPLACE NONEDITIONABLE PACKAGE "SYSTEM"."RVX" is procedure p0; x number; end;
+/
+@ora ✓
+=== P0
+ key s pick EXECUTE: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+BEGIN
+  "RVX"."P0"();
+END;
+/
+@ora ✓
+── Messages ────────
+ORA-04067: not executed, package body "SYSTEM.RVX" does not exist
+ORA-06508: PL/SQL: could not find program unit being called: "SYSTEM.RVX"
+ORA-06512: at line 2
+Completion time: 8 ms
+=== P0
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP PACKAGE "RVX"."P0";
+@ora ✓
+=== P0
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."P0"
+@ora ✓
+  │ OWNER  │ OBJECT_NAME │ OBJECT_TYPE │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼────────┼─────────────┼─────────────┼────────┼─────────────────�
+1 │ SYSTEM │ RVX         │ PACKAGE     │ VALID  │ 2026-12-24 13:29:09 │ 2026-12-24 13:29:09
+(1 row)
+  │ COLUMN_NAME │ TYPE │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼──────┼──────────┼─────────────
+(0 rows)
+  │ INDEX_NAME │ UNIQUENESS │ INDEX_KEYS
+──┼────────────┼────────────┼───────────
+(0 rows)
+  │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+──┼─────────────────┼──────┼─────────────────┼────────────┼───────�
+(0 rows)
+  │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+──┼─────────────┼───────────────┼────────┼───────────┼──────────
+(0 rows)
+── Messages ────────
+Completion time: 313 ms
+=== F0
+ key s pick EXECUTE: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+BEGIN
+  "RVX"."F0"();
+END;
+/
+@ora ✓
+── Messages ────────
+ORA-06550: line 2, column 10: (at character 61)
+PLS-00302: component 'F0' must be declared
+ORA-06550: line 2, column 4:
+PL/SQL: Statement ignored
+Completion time: 7 ms
+=== F0
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+  CREATE OR REPLACE NONEDITIONABLE PACKAGE "SYSTEM"."RVX" is procedure p0; x number; end;
+/
+@ora ✓
+=== T1
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+  CREATE OR REPLACE NONEDITIONABLE PACKAGE "SYSTEM"."RVX" is procedure p0; x number; end;
+/
+@ora ✓
+=== T1
+ key s pick SELECT: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT 
+  FROM "RVX"."T1";
+@ora ✓
+── Messages ────────
+ORA-00936: missing expression (at character 56)
+Completion time: 1 ms
+=== T1
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP PACKAGE "RVX"."T1";
+@ora ✓
+=== T1
+ key E pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+SELECT * FROM "RVX"."T1" FETCH FIRST 1000 ROWS ONLY;
+@ora ✓
+  │ A │ B
+──┼───┼──
+(0 rows)
+── Messages ────────
+Completion time: 68 ms
+=== T1
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."T1"
+@ora ✓
+  │ OWNER  │ OBJECT_NAME │ OBJECT_TYPE │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼────────┼─────────────┼─────────────┼────────┼─────────────────�
+1 │ SYSTEM │ RVX         │ PACKAGE     │ VALID  │ 2026-12-24 13:29:09 │ 2026-12-24 13:29:09
+(1 row)
+  │ COLUMN_NAME │ TYPE │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼──────┼──────────┼─────────────
+(0 rows)
+  │ INDEX_NAME │ UNIQUENESS │ INDEX_KEYS
+──┼────────────┼────────────┼───────────
+(0 rows)
+  │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+──┼─────────────────┼──────┼─────────────────┼────────────┼───────�
+(0 rows)
+        │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+────────┼─────────────┼───────────────┼────────┼───────────┼──────�
+(0 rows)
+── Messages ────────
+Completion time: 437 ms
+2185 sequences: 0 differ from Neovim
