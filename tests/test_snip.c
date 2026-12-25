@@ -355,6 +355,10 @@ static void complete(void)
 	e = at(t, ".");
 	CHECK(!strcmp(shown(e), "who [Order]"));
 	feed(e, KEY_ESC), core_free(e);
+	/* a table the file names twice, once */
+	e = at("create table sales.who (mine int)\nselect * from sales.who a join |", "w");
+	CHECK(!strcmp(shown(e), "sales.who"));
+	feed(e, KEY_ESC), core_free(e);
 	/* and one that needs brackets ranks as if it had none, also when the
 	   [ is typed */
 	e = at("create table s.[Order] (id int)\ncreate table s.orders (id int)\nselect * from s.|", "order");
@@ -365,6 +369,18 @@ static void complete(void)
 	feed(e, 25);
 	line = core_line(e, e->win->line, &n);
 	CHECK(n == 35 && !memcmp(line, "select * from item where [Qty Left]", 35));
+	feed(e, KEY_ESC), core_free(e);
+	e = at("create table item ([Qty Left] int)\nselect * from item where [|]", "q");
+	CHECK(strcmp(e->pum[0].word, "q"));   /* what is typed so far is no name */
+	feed(e, 't');
+	CHECK(!strcmp(e->pum[0].word, "[Qty Left]"));
+	feed(e, 25);
+	line = core_line(e, e->win->line, &n);
+	CHECK(n == 35 && !memcmp(line, "select * from item where [Qty Left]", 35));
+	feed(e, KEY_ESC), core_free(e);
+	/* what a name's characters ask of it: a digit first, a ], none for # */
+	e = at("create table u ([1a] int, [a]]b] int, a# int, [_b] int, [@c] int)\nselect u| from u", ".");
+	CHECK(!strcmp(shown(e), "_b a# [1a] [@c] [a]]b]"));
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect o| from sales.[Order] o", shop);
 	e = at(t, ".");
