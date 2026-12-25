@@ -44,8 +44,12 @@ extern const LspServer *lsp_servers;
    (UTF-16 units) from 1; NULL without any */
 typedef struct { size_t a, z, fz; int sev, k; char *msg, *code, *rel, *raw; } LspDiag;
 
-/* NULL: no server for path's type, or it could not start. */
+/* NULL: no server for path's type, or it could not start; then
+   lsp_failed holds Neovim's message for it (vim/lsp/_transport.lua:
+   "Spawning language server with cmd: `clangd` failed. ..."),
+   for the caller to show; NULL after any other lsp_open. */
 LspDoc *lsp_open(const char *path, const Text *t);
+extern const char *lsp_failed;
 void    lsp_close(LspDoc *d);
 /* Before every change to the text (the core's edits and undo's UndoHook),
    while t is still the old text, as syntax_edit: at pos, ndel bytes
@@ -182,6 +186,11 @@ const char *lsp_action(int i);
 struct Editor;
 void lsp_goals(struct Editor *e);
 void lsp_goals_toggle(struct Editor *e);   /* \i: close it, or open it again */
+/* lean.nvim's keys: \x ('x') pins what the goals window shows at the
+   cursor, \c ('c') clears every pin, \p ('p') pauses the cursor's part
+   or lets it follow the cursor again; the pins show above it, as in VS
+   Code's infoview.  Any other c does nothing. */
+void lsp_pin(struct Editor *e, int c);
 
 /* The infoview bridge (package 14) relays Lean's JSON as it passes,
    unparsed.  lsp_tap, when set, is given each message a Lean server

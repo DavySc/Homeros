@@ -32,6 +32,9 @@ int snip_key(struct Editor *e, int key, int pending);
    they are replaced where VS Code's rules say so. */
 void snip_before(struct Editor *e, int key);
 void snip_after(struct Editor *e);
+/* \\ in a Lean file: how to type the symbol under the cursor (VS Code's
+   abbreviation hover), as a message */
+void snip_lookup(struct Editor *e);
 struct Buf;
 struct Text;
 /* Every change to buffer b, from core.c's undo_seen() (Neovim's

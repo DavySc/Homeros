@@ -34,6 +34,13 @@ keys <Esc><Esc>:Use template1<CR>
 see q.sql  pg/template1 
 keys :Use postgres<CR>
 see q.sql  pg/postgres 
+# Enter on a cell: its whole value, drawn, in a split of its own
+keys ccselect repeat('x', 60) || 'END' as long<Esc><F5>
+see (1 row)
+keys <C-w>jgg/xxx<CR><CR>
+see xEND
+keys <C-w>c<C-w>ku<F5>
+see 2 │ 3 │ 9
 # into the results, which cannot be changed; SPC r closes and opens them
 keys <C-w>jx
 see E21
@@ -60,19 +67,29 @@ keys :e q.sql<CR>
 # 2026-12-18): the servers, a database's schemas and a schema's folders
 # with their counts, read in the background; F8 again: back to the query
 keys <F8>
-see ▸ pg  127.0.0.1
+see ▸  pg  127.0.0.1
 keys l
-see ▸ Databases
+see ▸ 󰉋 Databases
 keys jl
-see ▸ postgres
+see ▸ 󰆼 postgres
 keys /postgres<CR>l
-see ▸ public
+see ▸ 󰙅 public
 keys /public<CR>l
-see ▸ Views (
+see ▸ 󰉋 Views (
 keys /Views<CR>l
 see hkfv
-keys <F8>
-not ▸ Views (
+# Enter on a view: its first 1000 rows in a query buffer of its own, run
+# (SSMS's Select Top 1000 Rows); F8 to the tree, F8 again closes it
+see 󱂔 hkfv
+keys /hkfv<CR><CR>
+see SELECT * FROM public.hkfv LIMIT 1000;
+see (1 row)
+# s: its scripts in a menu (SSMS's Script As); SELECT's from its columns
+keys <F8>sSELECT<CR>
+see   FROM public.hkfv;
+keys <F8><F8>
+not ▾ 󰝰 Views (
+keys :e q.sql<CR>
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist

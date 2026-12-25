@@ -1,0 +1,15 @@
+flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*p == ',' || *p == ':')~*p == ','
+flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~	if (key && pl > 5 && !strcmp(e->buf->path + pl - 5, ".odin")) return odin(e, key);¶~
+flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶int tools_cmake~NULL);¶}¶¶int tools_cmake
+flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : 0~0
+flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~proc_spawn(argv, k == 6 ? dir : NULL, on_fmt~proc_spawn(argv, NULL, on_fmt
+flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
+flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
+lsp: a .odin file has no ols (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~	{ "odin", "odin", ols_argv, ols_roots, 0 },¶~
+syntax: a .odin file has no colours (test_syntax, filetypes)~test TESTS=syntax~~src/syntax/syntax.c~{ ".odin", "odin", 12 }~{ ".odin", "odin", BY_NONE }
+syntax: Odin's queries left out, so its captures are none (test_syntax)~test TESTS=syntax~~src/syntax/build.mk~cpp c_sharp racket odin; do for f~cpp c_sharp racket; do for f
+mine: :w formats a .odin file with no odinfmt.json~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || k == 6 || !k || (!save && k != 4)) return k;
+mine: odin's binary left in the package folder~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~	quote(&c, o);¶	return run(e, &c, singledir~	return run(e, &c, singledir
+mine: which-key offers C++'s SPC m in an Odin buffer, not Odin's~test TESTS=keys_map~~src/keys/keys.c~"\0\0\0ZC\0O"[fmt_kind()]~"\0\0\0ZC\0C"[fmt_kind()]
+mine: ols rooted at .git only, never at ols.json~test TESTS="syntax lsp"~~src/lsp/lsp.c~ols_roots[] = { "ols.json", ".git", NULL };~ols_roots[] = { ".git", NULL };
+mine: SPC m r runs the program in the editor's folder~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~return run(e, &c, singledir, key == 'r' ? ran : NULL);~return run(e, &c, NULL, key == 'r' ? ran : NULL);

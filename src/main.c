@@ -30,7 +30,7 @@ static const Backend *b = &backend_tty;
 static Editor e;
 static int q[QMAX], qw[QMAX], qh, qn;   /* keys read but not yet run, and their windows */
 static int running;            /* inside a command */
-static int lost;               /* the backend's input is gone for good */
+static int lost;               /* the editor cannot go on (its input gone for good, poll or memory failed): it exits with the journals kept */
 /* an OS window per tab page (the terminal: one, id 0, showing the current) */
 static struct { int id, dirty, resized; char key; Grid g, shown; } fr[FMAX];
 static int nfr;
@@ -57,14 +57,28 @@ static Tab *tab_of(int id)
 	return NULL;
 }
 
-/* fr[i] takes its window's size; 0 ok, -1 out of memory */
+/* Every buffer's journal due is made durable, all pending ones if now; the
+   ms until the next is due, -1 if nothing is pending. */
+static int journals(int now)
+{
+	int r = -1;
+	for (Buf *f = e.bufs; f; f = f->next) {
+		int d = f->journal ? journal_due(f->journal) : -1;
+		if (!d || (now && d > 0)) journal_sync(f->journal);
+		else if (d > 0 && (r < 0 || d < r)) r = d;
+	}
+	return r;
+}
+
+/* fr[i] takes its window's size; 0 ok, else out of memory,
+   now or before (lost) */
 static int size(int i)
 {
 	int rows, cols;
 	b->size(fr[i].id, &rows, &cols);
 	fr[i].resized = 0;
 	fr[i].dirty = 1;
-	return grid_resize(&fr[i].g, rows, cols);
+	return lost |= grid_resize(&fr[i].g, rows, cols) != 0;
 }
 
 /* Opens a window for each new tab page and closes the window of each gone
@@ -165,13 +179,6 @@ int main(int argc, char **argv)
 	struct timespec t0;
 	timespec_get(&t0, TIME_UTC);   /* for the dashboard's "loaded in" */
 	int fds[2], tty = argc > 1 && !strcmp(argv[1], "-t");
-#if defined _WIN32
-	/* a GUI-subsystem program has no console: borrow the one it was started
-	   from, if any, so usage and error messages still reach the terminal
-	   (only a stream not already redirected: "2> file" and pipes keep theirs) */
-	int out = !GetStdHandle(STD_OUTPUT_HANDLE), err = !GetStdHandle(STD_ERROR_HANDLE);
-	if (AttachConsole(ATTACH_PARENT_PROCESS)) { if (out) freopen("CONOUT$", "w", stdout); if (err) freopen("CONOUT$", "w", stderr); }
-#endif
 	if (argc > 2 + tty) { fprintf(stderr, "usage: homeros [-t] [FILE]\n"); return 2; }
 #if defined _WIN32
 	if (!tty) b = &backend_win;
@@ -181,9 +188,22 @@ int main(int argc, char **argv)
 	/* no file: an empty buffer without a name, under the dashboard */
 	const char *file = argc > 1 + tty ? argv[1 + tty] : NULL;
 	if (!tty && remote_open(file)) return 0;   /* the editor already open took it */
+#if defined _WIN32
+	/* homeros.exe is a console program, so a shell waits for -t, and its
+	   manifest's consoleAllocationPolicy "detached" (Windows 11 24H2) gives
+	   it no console from Explorer.  A window started from a shell runs again
+	   without the console and gives the shell back at once, as the window
+	   program it was before -t (loop.h's child gets a hidden console of its
+	   own, and its job does not end it when this one exits; no function
+	   is called back, as no loop runs here); an older Windows' console
+	   from Explorer, ours alone, closes. */
+	DWORD pid;
+	if (!tty && GetConsoleProcessList(&pid, 1) > 1 && proc_spawn(argv, NULL, NULL, NULL) >= 0) return 0;
+	if (!tty) FreeConsole();
+#endif
 	if (shada_read()) { fprintf(stderr, "homeros: out of memory\n"); return 1; }
 	if (core_open(&e, file)) { fprintf(stderr, "homeros: %s\n", e.msg); return 1; }
-	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); core_free(&e); return 1; }
+	if (b->open() || b->win_open(0)) { fprintf(stderr, "homeros: no terminal or window\n"); return 1; }   /* no core_free: it removes the journal core_open recovered */
 	e.clip_set = b->clip_set;
 	e.clip_get = b->clip_get;
 	e.tabline = b == &backend_tty;
@@ -256,9 +276,8 @@ int main(int argc, char **argv)
 		for (int i = 0; i < nfr; i++) draw |= (fr[i].dirty || dirty) && b->ready(fr[i].id);
 		/* the journal is made durable at most a second after a change; only
 		   then is there a timeout, so an idle editor is never woken */
-		int due = e.buf->journal ? journal_due(e.buf->journal) : -1;
-		if (loop_once(qn || syn || draw ? 0 : due)) break;
-		if (e.buf->journal && journal_due(e.buf->journal) == 0) journal_sync(e.buf->journal);
+		int due = journals(0);
+		if (loop_once(qn || syn || draw ? 0 : due)) { lost = 1; break; }
 		if (core_changed) { core_changed = 0; dirty = 1; }
 	}
 out:
@@ -268,7 +287,7 @@ out:
 	b->close();
 	for (int i = 0; i < nfr; i++) grid_free(&fr[i].g), grid_free(&fr[i].shown);
 	/* core_free would remove the journals as after a clean exit */
-	if (lost) { if (e.buf->journal) journal_sync(e.buf->journal); return 1; }
+	if (lost) { journals(1); return 1; }
 	shada_write(&e);   /* Neovim writes its ShaDa file at exit (getout()) */
 	core_free(&e);
 	return 0;

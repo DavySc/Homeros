@@ -42,10 +42,19 @@ static Buf *buf(void)
 	return b && !b->full ? b : NULL;
 }
 
+/* the list's windows follow its end into view, as my-nvim's :make window
+   (update_topline() after nvim_win_set_cursor); core_update looks at the
+   current window's view, so each is current for it.  Not in core_buf_append:
+   SQL's results, which also append, stay at their top (SSMS) */
 static void put(const char *s, size_t n)
 {
-	Buf *b = buf();
-	if (b) core_buf_append(M.e, b, s, n);
+	Buf *b = buf(), *ob = M.e->buf;
+	Win *ow = M.e->win;
+	if (!b) return;
+	core_buf_append(M.e, b, s, n);
+	for (Win *w = M.e->wins; w; w = w->next)
+		if (w->buf == b) M.e->buf = b, M.e->win = w, core_update(M.e);
+	M.e->buf = ob, M.e->win = ow;
 }
 
 /* An entry of the list: file, line and column from 1, message of n bytes,
@@ -60,7 +69,8 @@ static int entry(Err *r, const char *file, long line, long col, const char *msg,
 
 /* The error a line reports, as the compilers write them: the first
    path:line[:col] (gcc, clang, rustc's " --> ", Lean, grep -n) or
-   path(line[,col]) (MSVC, dotnet) whose file exists, a drive letter
+   path(line[,col]) (MSVC, dotnet), path(line:col) (odin) or path:line n
+   (a .NET stack trace) whose file exists, a drive letter
    (C:\x) part of the path, a relative one in M.dir.  The rest of the line
    is its message. */
 static int scan(const char *s, size_t n, Err *r)
@@ -73,11 +83,12 @@ static int scan(const char *s, size_t n, Err *r)
 		const char *p = s + i + 1, *e = s + n;
 		long l = -1, c = 1;
 		if (fz > f && i < n && s[i] == ':') {
+			if (e - p > 5 && !memcmp(p, "line ", 5)) p += 5;   /* a .NET stack frame's "in path:line n" (dotnet test) */
 			l = match_num(&p, e);
 			if (l >= 0 && p + 1 < e && *p == ':' && p[1] >= '0' && p[1] <= '9') { p++; c = match_num(&p, e); }
 		} else if (fz > f && i < n && s[i] == '(') {
 			l = match_num(&p, e);
-			if (l >= 0 && p < e && *p == ',') { p++; c = match_num(&p, e); }
+			if (l >= 0 && p < e && (*p == ',' || *p == ':')) { p++; c = match_num(&p, e); }
 			if (c < 0 || p == e || *p++ != ')') l = -1;
 		}
 		if (l > 0) {

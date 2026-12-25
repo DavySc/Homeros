@@ -17,8 +17,8 @@ cursor-goto | \bcore_set_want\s*\( | src/core/* src/keys/*
 number-parse | \* *10 *\+ *\(?\*?\w+(\[[^]]*\])? *- *'0' | src/tools/match.c src/keys/normal.c
 # starting a process (proc_spawn).  wl.c: the clipboard's double fork, so a
 # stalled reader never blocks the editor; git/os.c: git's blocking mv, as
-# Emacs waits too
-process | \b(fork|vfork|posix_spawnp?|exec[lv]p?e?|CreateProcess\w*|popen|system)\s*\( | src/loop/* src/wl/wl.c src/git/os.c
+# Emacs waits too; target.c: the debugged program, traced from its start
+process | \b(fork|vfork|posix_spawnp?|exec[lv]p?e?|CreateProcess\w*|popen|system)\s*\( | src/loop/* src/wl/wl.c src/git/os.c src/debug/engine/target.c
 # a timer (loop_timer).  Key repeat (wl.c) and frame pacing (win/backend.c)
 # are latency paths: moving them needs measurements first
 timer | \b(timerfd_create|CreateWaitableTimer\w*|SetTimer|timer_create)\s*\( | src/loop/* src/wl/wl.c src/win/backend.c
@@ -51,3 +51,9 @@ mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
 # a place that follows an edit with a gravity, as an extmark (text_follow:
 # the core's cursors, snippet stops)
 mark-follow | \?\s*\w*pos\s*\+\s*\w*nins\s*:\s*\w*pos\b | include/text.h
+# removing a file (file_remove): unlink, and DeleteFileW for a UTF-8 name
+# on Windows.  oil.c: libuv's fs_unlink on Windows (read-only cleared, a
+# link to a directory removed as a directory); undo.c: its temp file is
+# made and renamed through the ANSI calls (fopen, MoveFileExA), so a
+# UTF-8 remove of it would miss a non-ASCII name
+remove | \b(remove|_wremove|_?w?unlink(at)?|DeleteFile[AW]?)\s*\( | src/file/* src/tools/oil.c src/undo/undo.c

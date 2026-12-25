@@ -1,0 +1,147 @@
+# requirements (design/FEATURES.md): F5.3
+# A Db2 for i script and the explorer on its server (Davy, 2026-12-22: "db2
+# config doesn't show yet in the object explorer?"), against a stand-in for
+# the host server (db2host.py: no Db2 for i runs in CI), so what it checks
+# is the login, the statements sent and what the editor makes of the
+# answers, not that a real catalog gives them.
+$ python3 "$FLOW_SRC/db2host.py" "$FLOW_SRC/db2host.txt" "$FLOW_DIR" 'pä55 w' > host.log 2>&1 &
+$ for i in $(seq 100); do test -f port && break; sleep 0.1; done; test -f port
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'i db2 127.0.0.1:%s me - trust pass=pä55 w\ndir %s i\n' "$(cat port)" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select 'WAIT' from t\n" > d.sql
+start d.sql
+see d.sql  i 
+# a query that runs until its cancel, from a second connection; then another
+keys <F5>
+see Executing query
+$ for i in $(seq 100); do grep -q WAIT sql 2>/dev/null && break; sleep 0.1; done; grep -q WAIT sql
+keys <C-c>
+see Query was cancelled by user.
+keys ggdGiUPDATE PAY SET A = 1; select 'AFTER' from t;<Esc><F5>
+see after the cancel
+see (3 rows affected)
+# the explorer: the server, its schemas, the system's apart, the folders
+keys <F8>
+see Db2 for i 7.5
+keys ljl
+see APP
+see System schemas
+keys /IT.S<CR>l
+see Tables (2)
+see Views (1)
+see Procedures (2)
+see Functions (2)
+keys /Tables<CR>l
+see lines
+# a table's first rows, in a query of its own
+keys /ORDERS<CR><CR>
+see (2 rows)
+see FROM "IT'S"."ORDERS" FETCH FIRST 1000 ROWS
+see 1  │ first
+# K: each set, those after an error too
+keys <F8>
+keys K
+see VARCHAR(40)
+see NOTE DESC
+see pleted with errors
+# s: a script by its item
+keys <F8>
+keys sINSERT<CR>
+see SET CURRENT SCHEMA = "ME";
+see INSERT INTO "IT'S"."ORDERS" ("ID", "NOTE")
+# gd on the second of two functions of one name: its text, a line a row
+keys <F8>
+keys /Functions<CR>l
+see NET
+keys /NET<CR>ngd
+see CREATE FUNCTION "IT'S".NET (X INTEGER)
+see RETURNS INTEGER
+see RETURN X ;
+keys <F8>
+keys sEXECUTE<CR>
+see VALUES "IT'S"."NET"("X" => NULL);
+# every script of a table, and those of a procedure of its name: each
+# statement asked (got waits for one that holds all of the texts)
+$ printf 'for i in $(seq 100); do q=$(cat sql); for t; do q=$(printf %%s "$q" | grep -F -- "$t"); done; test "$q" && exit; sleep 0.1; done; exit 1' > got
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sSELECT<CR>
+$ sh got "'SELECT '" "'T' IN ("
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sUPDATE<CR>
+$ sh got "'UPDATE" "'T' IN ("
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sDELETE<CR>
+$ sh got "'DELETE FROM"
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sDROP<CR>
+$ sh got "'DROP '" "'T' IN ("
+keys <F8>
+keys gg/IT.S<CR>/ORDERS<CR>sCREATE<CR>
+$ sh got "GENERATE_SQL" "'T' IN ("
+keys <F8>
+keys gg/Procedures<CR>l
+see SETTLE
+keys /ORDERS<CR>K
+$ sh got "FROM QSYS2.SYSPARMS" "'P' IN ("
+keys <F8>
+keys gg/Procedures<CR>/ORDERS<CR>sEXECUTE<CR>
+$ sh got "'CALL '" "'P' IN ("
+keys <F8>
+keys gg/Procedures<CR>/ORDERS<CR>sDROP<CR>
+$ sh got "'DROP '" "'P' IN ("
+keys <F8>
+keys gg/SETTLE<CR>sCREATE<CR>
+$ sh got "GENERATE_SQL" "'P' IN ("
+# K in a query: a name as Db2 for i reads it
+keys ggdGiapp.orders<Esc>K
+$ sh got "FROM QSYS2.SYSPARMS" "= 'APP'" "'ORDERS' IN"
+keys ggdGi"o.""r"<Esc>K
+$ sh got "FROM QSYS2.SYSPARMS" "= CURRENT SCHEMA" "'o.\"r' IN"
+keys ggdGipay<Esc>gd
+$ sh got GENERATE_SQL "'PAY' IN"
+# each statement the server got, as recorded: what a real Db2 is asked (a
+# change here is run on one again, as README.md says)
+$ LC_ALL=C sort -u sql > now; diff now "$FLOW_SRC/db2host.sql"
+# a script (Davy, 2026-12-23: "dbeaver and vscode showed quirky behaviour in
+# multistatement files and we don't want that"): each statement whole, the
+# ones after an error too; Enter on the error goes to the statement it is
+# of, from a selection's run too
+$ printf "UPDATE PAY SET A = 2;\n-- a note; é\nBEGIN\n  IF 1 = 1 THEN\n    UPDATE GONE SET A = 1;\n  ELSE\n    UPDATE PAY SET A = 3;\n  END IF;\nEND;\nIF 1 = 0 THEN\n  DELETE FROM PAY;\nEND IF;\nSELECT 'AFTER' FROM T" > m.sql
+keys :e m.sql<CR><F5>
+see (1 row)
+see 42704 -204: GONE in ME not found. (at character 36)
+see (at character 133)
+$ test "$(grep -c "^BEGIN.*IF 1 = 1.*END IF;.*END$\|^IF 1 = 0 .*END IF$" sql)" = 2
+keys <C-w>jgg/GONE in<CR><CR>
+keys iHERE<Esc>
+see HEREBEGIN
+keys ugg/^IF<CR>VG<F5>
+see (at character 1)
+keys <C-w>jgg/character<CR><CR>
+keys iTHERE<Esc>
+see THEREIF 1 = 0
+# a script that sends nothing ends too: only comments, or a stray END
+keys ggdGi-- END<Esc><F5>
+see cuted successfully · 0 rows
+keys ggdGiUPDATE PAY SET A = 4; END;<Esc><F5>
+see Nothing was run: no BEGIN, IF, CASE or loop is
+$ ! grep "A = 4" sql
+# a CALL's result sets, each its own grid in the procedure's order, an
+# empty one too, then the next statement; a cancel while one is awaited
+keys ggdGiCALL MONTHS(); SELECT 'AFTER' FROM T<Esc><F5>
+see MONTH │ TOTAL
+see feb   │ 20
+see (2 rows)
+see NOTHING
+see (0 rows)
+see the third set
+keys <C-w>jG
+see after the cancel
+keys <C-w>kggdGiCALL SLOW(); SELECT 'NEVER' FROM T<Esc><F5>
+see shown
+keys <C-c>
+see Query was cancelled by user.
+keys ggdGiSELECT 'AFTER' FROM T<Esc><F5>
+see after the cancel
+$ ! grep NEVER sql
+keys <F8><F8>:q!<CR>:q!<CR>
+end

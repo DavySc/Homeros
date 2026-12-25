@@ -1,0 +1,19 @@
+review: key without leftcol~test TESTS=ALL~~src/core/draw.c~	h.left = w->left;~	h.left = 0;
+review: key without the window's width~test TESTS=ALL~~src/core/draw.c~	h.ww = w->w, h.nw~	h.ww = 0, h.nw
+review: key without the number column's width~test TESTS=ALL~~src/core/draw.c~h.nw = win_numw(w), h.wrap~h.nw = 0, h.wrap
+review: key without wrap~test TESTS=ALL~~src/core/draw.c~h.wrap = w->wrap, h.lbr~h.wrap = 0, h.lbr
+review: key without linebreak~test TESTS=ALL~~src/core/draw.c~h.lbr = w->lbr, h.conceal~h.lbr = 0, h.conceal
+review: key without render-markdown's mode~test TESTS=ALL~~src/core/draw.c~	h.rm = rm, h.rows~	h.rm = 0, h.rows
+review: key without the current window~test TESTS=ALL~~src/core/draw.c~h.cur = w == typing;~h.cur = 0;
+review: key without the Visual area~test TESTS=ALL~~src/core/draw.c~size_t f[8] = { in->from, in->to, in->xf, in->xt, in->area, in->flash,~size_t f[8] = { 0, 0, 0, 0, 0, 0,
+review: key without the cursor line's background~test TESTS=ALL~~src/core/draw.c~in->flash, in->cl, (size_t)in->on };~in->flash, 0, (size_t)in->on };
+review: key without render-markdown's marks~test TESTS=ALL~~src/core/draw.c~ || (in->on && memo_put(m, &in->md, sizeof in->md))~
+review: key without the conceal spans~test TESTS=ALL~~src/core/draw.c~	for (size_t i = 0; i < in->nc; i++) {¶		size_t n = strlen~	for (size_t i = 0; i < 0; i++) {¶		size_t n = strlen
+review: key without the underlines~test TESTS=ALL~~src/core/draw.c~	for (int i = 0; i < in->nu; i++)¶		if (memo_putz(m, in->us[i].a - ls)~	for (int i = 0; i < 0; i++)¶		if (memo_putz(m, in->us[i].a - ls)
+review: key without the search matches~test TESTS=ALL~~src/core/draw.c~	for (int mh = keys_hl(e, w, l, 0, &ms, &mz); mh; mh~	for (int mh = 0 && keys_hl(e, w, l, 0, &ms, &mz); mh; mh
+review: the cursor line memoized~test TESTS=ALL~~src/core/draw.c~int keep = m && l != w->line && l != vt~int keep = m && l != vt
+review: the virtual-text line memoized~test TESTS=ALL~~src/core/draw.c~ && l != vt && !(w->wrap~ && !(w->wrap
+review: a top line cut by skipcol memoized~test TESTS=ALL~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && r + rows~ && r + rows
+review: a line cut at the bottom memoized~test TESTS=ALL~~src/core/draw.c~ && r + rows <= w->h¶~¶
+review: a numbered cluster's line memoized~test TESTS=ALL~~src/core/draw.c~if (keep && !memo_numbered(g, w, r, rows)) m->l[1]~if (keep) m->l[1]
+review: a window past the grid memoized~test TESTS=ALL~~src/core/draw.c~nomemo || w->y + w->h > g->rows || w->x + w->w > g->cols ? NULL~nomemo ? NULL

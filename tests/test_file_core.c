@@ -16,9 +16,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 #include "check.h"
 #include "loop.h"
+#include "undo.h"
 #include "core.h"
 
 static char dir[] = "/tmp/homeros-core-XXXXXX", path[256], jname[700];
@@ -161,15 +163,23 @@ static void outside(void)
 	keys_feed(&e, 'G', 0);
 	outside_put(&e, "1\n2\n");
 	CHECK(e.win->line == 1 && core_lines(&e) == 2);
+	/* :e! after a change that left the start of the file: one undo step */
+	keys_feed(&e, 'd', 0), keys_feed(&e, 'd', 0);
+	for (const char *k = ":e!\r"; *k; k++) keys_feed(&e, *k, 0);
+	CHECK(core_lines(&e) == 2);
+	keys_feed(&e, 'u', 0);
+	CHECK(core_lines(&e) == 1);
+	keys_feed(&e, 0x12, 0);
 	/* a writer's O_TRUNC has an event before its data's: read once, when
 	   the file is quiet, the cursor kept (review of PR 239) */
 	outside_put(&e, "a\nb\nc\n");
+	keys_feed(&e, 'g', 0), keys_feed(&e, 'g', 0), keys_feed(&e, 'j', 0);
 	int fd = open(path, O_WRONLY | O_TRUNC);
 	struct pollfd p = { e.buf->watch, POLLIN, 0 };
 	CHECK(fd >= 0 && poll(&p, 1, 1000) == 1);
 	core_watch(&e, e.buf->watch);
 	loop_once(0);                                       /* the loop between the writer's steps */
-	CHECK(write(fd, "a\nb\nc\nd\n", 8) == 8 && !close(fd) && poll(&p, 1, 1000) == 1);
+	CHECK(write(fd, "a\nB\nc\nd\n", 8) == 8 && !close(fd) && poll(&p, 1, 1000) == 1);
 	core_watch(&e, e.buf->watch);
 	settle();
 	CHECK(e.win->line == 1 && core_lines(&e) == 4);
@@ -182,34 +192,101 @@ static void outside(void)
 	for (int i = 0; i < 10001; i++) big[2 * i] = 'x', big[2 * i + 1] = '\n';
 	big[20000] = 0;
 	outside_put(&e, big);
-	big[20000] = 'x';
+	big[20000] = 'x', big[0] = 'z';                     /* not only grown */
 	outside_put(&e, big);
 	keys_feed(&e, 'u', 0);
 	CHECK(core_lines(&e) == 10000);
 	keys_feed(&e, 0x12, 0);
-	big[20002] = 'y';                                   /* "y" with no newline */
+	big[20002] = 'y', big[0] = 'w';                     /* "y" with no newline */
 	outside_put(&e, big);
 	keys_feed(&e, 'u', 0);
 	CHECK(core_lines(&e) == 10002);
+	/* the old history's marks go with it: its group 2, a join, does not
+	   join the new history's group 2 (review of PR 249) */
+	for (const char *k = "10Gx5GJ"; *k; k++) keys_feed(&e, *k, 0);
+	CHECK(!core_write(&e, e.buf, 0));
+	big[0] = 'v';
+	outside_put(&e, big);
+	for (const char *k = "10Gx20Gyypjmbjmckku"; *k; k++) keys_feed(&e, *k, 0);
+	CHECK(e.buf->mark['b' - 'a'].set && e.buf->mark['c' - 'a'].set && core_lines(&e) == 10002);
+	/* past 10000 lines too, a file that only grew keeps the history */
+	keys_feed(&e, 'x', 0);
+	CHECK(!core_write(&e, e.buf, 0));
+	int a = open(path, O_WRONLY | O_APPEND);
+	CHECK(a >= 0 && write(a, "\nz\n", 3) == 3 && !close(a) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	keys_feed(&e, 'u', 0);
+	CHECK(core_lines(&e) == 10003 && core_modified(e.buf));
+	keys_feed(&e, 0x12, 0);
 	/* a folder in its place (cannot be read: marked), then a file: read */
 	CHECK(!unlink(path) && !mkdir(path, 0700) && poll(&p, 1, 1000) == 1);
 	core_watch(&e, e.buf->watch);
 	settle();
-	CHECK(core_lines(&e) == 10002 && e.buf->changed && !rmdir(path));
+	CHECK(core_lines(&e) == 10003 && e.buf->changed && !rmdir(path));
+	/* deleted: the text stays (Neovim's E211), also past 10000 lines, where
+	   the history would go with it, and a plain :w makes the file again */
+	CHECK(poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	CHECK(core_lines(&e) == 10003 && strstr(e.msg, "E211") && !e.buf->changed && !core_write(&e, e.buf, 0) && !access(path, F_OK));
+	/* deleted, then made again by its writer: read */
+	CHECK(!unlink(path) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	/* a file that grew from what is shown: its end appended, its noeol
+	   too; one that only starts the same but for a byte: read with an undo
+	   step (review of PR 275) */
+	outside_put(&e, "x");
+	outside_put(&e, "x\ny\n");
+	CHECK(core_lines(&e) == 2 && !e.buf->noeol);
+	outside_put(&e, "x\nyz\nw\n");
+	l = core_line(&e, 1, &n);
+	CHECK(core_lines(&e) == 3 && n == 2 && !memcmp(l, "yz", 2));
+	keys_feed(&e, 'u', 0);
+	l = core_line(&e, 1, &n);
+	CHECK(core_lines(&e) == 2 && n == 1 && *l == 'y');
+	keys_feed(&e, 0x12, 0);
+	/* an undo back to an empty buffer, a log's end appended since: not
+	   empty, so :w writes it */
+	outside_put(&e, "");
+	for (const char *k = "ihello\x1b"; *k; k++) keys_feed(&e, *k, 0);
+	CHECK(!core_write(&e, e.buf, 0));
+	a = open(path, O_WRONLY | O_APPEND);
+	CHECK(a >= 0 && write(a, "world\n", 6) == 6 && !close(a) && poll(&p, 1, 1000) == 1);
+	core_watch(&e, e.buf->watch);
+	settle();
+	keys_feed(&e, 'u', 0);
+	CHECK(!core_write(&e, e.buf, 0));
+	char w[16];
+	CHECK(slurp(path, w, sizeof w) == 7 && !memcmp(w, "\nworld\n", 7));
 	outside_put(&e, "outside 3\n");
 	l = core_line(&e, 0, &n);
 	CHECK(n == 9 && !memcmp(l, "outside 3", 9) && !core_modified(e.buf) && !e.buf->changed);
 	/* a file that keeps changing, a log, is read at least once a second
 	   (Davy, 2026-12-12): a line appended every 50 ms */
 	long long t0 = loop_now();
+	unsigned long seq = undo_seq(e.buf->undo);
 	for (int i = 0; i < 40 && core_lines(&e) == 1; i++) {
-		int a = open(path, O_WRONLY | O_APPEND);
+		a = open(path, O_WRONLY | O_APPEND);
 		CHECK(a >= 0 && write(a, "+\n", 2) == 2 && !close(a) && poll(&p, 1, 1000) == 1);
 		core_watch(&e, e.buf->watch);
 		for (long long t = loop_now(); loop_now() - t < 50000000; ) loop_once(10);
 	}
 	CHECK(core_lines(&e) > 1 && loop_now() - t0 < 1500000000);
 	settle();
+	/* a file that only grew: no undo step, the history kept (Davy, 2026-12-18) */
+	CHECK(undo_seq(e.buf->undo) == seq && !core_modified(e.buf));
+	/* a second past the first change while the loop was held: read at once */
+	size_t had = core_lines(&e);
+	for (int i = 0; i < 2; i++) {
+		a = open(path, O_WRONLY | O_APPEND);
+		CHECK(a >= 0 && write(a, "+\n", 2) == 2 && !close(a) && poll(&p, 1, 1000) == 1);
+		core_watch(&e, e.buf->watch);
+		if (!i) nanosleep(&(struct timespec){ 1, 100000000 }, NULL);
+	}
+	for (long long t = loop_now(); loop_now() - t < 50000000; ) loop_once(10);
+	CHECK(core_lines(&e) == had + 2);
 	keys_feed(&e, 'x', 0);
 	/* crashed now; the file changes again before the reopen */
 	crash(&e);

@@ -6,8 +6,10 @@
    and diagnostics (tests/test_lsp_locs.py recorded them; it is also the
    fake server here, logging what it is asked).  usage: test_lsp_locs [FILE] */
 #include <limits.h>
+#include <signal.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
@@ -211,6 +213,26 @@ static void rows(Editor *e, Str *have)
 	}
 }
 
+static char first[PATH_MAX + 64];   /* where the case's Enter went */
+/* the files' picker (SPC f f) as drawn, after its list is in, down to the line under its title, prompt and count: which
+   files its list shows first is in the finder's order, which differs from run to run (review of PR 264) */
+static void files_shown(Editor *e, Str *have)
+{
+	Str last = { 0 };
+	type(e, " ff", 0);
+	/* drawn once the count stops changing for 300 ms (the finder runs as a child: under load it takes longer) */
+	for (int same = 0, t = 0; same < 3 && t < 100; t++) {
+		loop_once(100);
+		have->n = 0;
+		tools_draw(e, &wg);
+		for (int i = 0; i < wg.rows * wg.cols && !(i % wg.cols == 0 && have->n && strstr(have->s, "\xe2\x94\x9c")); i++) str_add(have, (const char *)grid_text(&wg.c[i]), wg.c[i].len);
+		same = last.n == have->n && !memcmp(last.s, have->s, have->n) ? same + 1 : 0;
+		last.n = 0, str_add(&last, have->s, have->n);
+	}
+	str_add(have, "", 1);
+	str_free(&last);
+	tools_key(e, 0x1b), tools_key(e, 0x1b);
+}
 static int wsym_case(Editor *e, const char *m)
 {
 	char *q = str(m, json_get(m, tk, 0, "query"));
@@ -263,6 +285,7 @@ static int wsym_case(Editor *e, const char *m)
 		if (fl >= nl) fl = nl ? nl - 1 : 0, fc = atol(sp + 1);
 		free(t);
 		if (strcmp(ff + strlen(ff) - 4, "/m.c")) fc = atol(sp + 1);
+		snprintf(first, sizeof first, "%.*s", (int)(got.n - g0), got.s + g0);
 		str_addf(&want, "%s %ld %ld\n", ff, fl, fc), str_add(&have, got.s + g0, got.n - g0), got.n = g0;
 	}
 	/* once: asked in m.c, closed, asked in z.c before the first answer
@@ -287,6 +310,38 @@ static int wsym_case(Editor *e, const char *m)
 		if (strcmp(again.s, list.s)) bad = 1, fprintf(stderr, "SPC s s asked again in another file:\n%s", again.s);
 		str_free(&again);
 		tools_key(e, 0x1b), tools_key(e, 0x1b);
+	}
+	/* once, on a case of two items or more, the picker's guards (review of PR 222: M10, M27, M9) */
+	static int guards;
+	if (!guards && fl >= 0 && *q && strchr(list.s, '\n') != strrchr(list.s, '\n')) {
+		guards = 1;
+		char cf[PATH_MAX + 40], mc[PATH_MAX];
+		snprintf(mc, sizeof mc, "%s/%ld/m.c", dir, json_int(m, tk, json_get(m, tk, 0, "k")));
+		CHECK(!core_edit_file(e, mc, 0) && e->buf->lsp);   /* Enter went to the symbol's file, which may have no server */
+		struct stat c0, c1;
+		snprintf(cf, sizeof cf, "%s.cancel", logf);
+		c0.st_size = stat(cf, &c0) ? 0 : c0.st_size;
+		/* a selection moved down, then the query typed anew: Enter goes to the new answer's first */
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		CHECK(tools_key(e, KEY_DOWN) && tools_key(e, KEY_BS) && tools_key(e, (unsigned char)q[strlen(q) - 1]));
+		for (int t = 0; t < 100; t++) loop_once(10);
+		size_t g1 = got.n;
+		tools_key(e, '\r'), here(e);
+		if (strcmp(got.s + g1, first)) bad = 1, fprintf(stderr, "SPC s s: Enter after Down and the query anew went to %s, not %s", got.s + g1, first);
+		got.n = g1;
+		/* the query before the last cancelled when the last is asked ($/cancelRequest, as Neovim's client) */
+		if (stat(cf, &c1) || c1.st_size <= c0.st_size) bad = 1, fprintf(stderr, "SPC s s: no earlier query cancelled\n");
+		/* asked, closed and the files' picker opened before the answer: the files' picker as it is without */
+		Str files = { 0 }, after = { 0 };
+		files_shown(e, &files);
+		type(e, " ss", 0);
+		for (const char *c = q; *c; c++) CHECK(tools_key(e, (unsigned char)*c));
+		tools_key(e, 0x1b), tools_key(e, 0x1b);
+		files_shown(e, &after);
+		if (strcmp(files.s, after.s)) bad = 1, fprintf(stderr, "SPC s s: its answer in the files' picker\n");
+		str_free(&files), str_free(&after);
 	}
 	bad |= strcmp(have.s, want.s) != 0;
 	if (bad) fprintf(stderr, "case %ld (SPC s s %s):\nnvim:\n%score:\n%s", json_int(m, tk, json_get(m, tk, 0, "k")), q, want.s, have.s);
@@ -354,8 +409,31 @@ static void keyed_case(Editor *e)
 	keyed = 1;
 }
 
+/* Nearly all of a case is waiting (its server's start, the loop's quiet
+   turns), so PARTS processes take the cases in turn, each with its own
+   server and directory; the first that fails stops the others.  Returns
+   the number of the part to run; the process that waits never does.  A part
+   that passes exits with PASSED and the kinds of case it saw, which all
+   parts together must have seen, however the recorded file is ordered. */
+enum { PARTS = 4, KEYED = 1, LIST = 2, INDENTED = 4, PASSED = 64 };
+static int part(void)
+{
+	pid_t pid[PARTS];
+	int st, seen = 0;
+	for (int i = 0; i < PARTS; i++) if (!(pid[i] = fork())) return i; else CHECK(pid[i] > 0);
+	for (int i = 0; i < PARTS; i++) {
+		CHECK(wait(&st) > 0);
+		if (WIFEXITED(st) && (WEXITSTATUS(st) & ~(KEYED | LIST | INDENTED)) == PASSED) { seen |= WEXITSTATUS(st); continue; }
+		for (int j = 0; j < PARTS; j++) kill(pid[j], SIGKILL);
+		exit(1);
+	}
+	CHECK(seen == (PASSED | KEYED | LIST | INDENTED));
+	exit(0);
+}
+
 int main(int argc, char **argv)
 {
+	int mine = part(), ncase = 0;
 	static Editor e;
 	const char *path = argc > 1 ? argv[1] : "tests/test_lsp_locs.txt";
 	static char py[PATH_MAX], txt[PATH_MAX], file[PATH_MAX + 64];
@@ -375,6 +453,9 @@ int main(int argc, char **argv)
 	while (fgets(line, sizeof line, f)) {
 		size_t n = strlen(line);
 		CHECK(json_parse(line, n, &tk, &ntk) > 0);
+		/* the edits stay in one process: a command no server knows is said once */
+		char *kind = str(line, json_get(line, tk, 0, "kind"));
+		if ((strcmp(kind, "edit") ? 1 + ncase++ / 8 % (PARTS - 1) : 0) != mine) { free(kind); continue; }
 		long k = json_int(line, tk, json_get(line, tk, 0, "k"));
 		int fs = json_get(line, tk, 0, "files");
 		snprintf(sub, sizeof sub, "%s/%ld/", dir, k);
@@ -393,7 +474,6 @@ int main(int argc, char **argv)
 		CHECK(!core_open(&e, file) && e.buf->lsp);
 		snprintf(file, sizeof file, "%sm.c", sub);
 		CHECK(before < 0 || !core_edit_file(&e, file, 0));
-		char *kind = str(line, json_get(line, tk, 0, "kind"));
 		if (!strcmp(kind, "loc")) {
 			want.n = 0;
 			str_add(&want, "", 0);
@@ -681,10 +761,9 @@ int main(int argc, char **argv)
 	fclose(f);
 	str_free(&want);
 	str_free(&got);
-	CHECK(keyed && nlist && indented);
 	str_free(&titles);
 	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp + ndlist + ncalls + nwsym); return 1; }
 	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps, %d renames and code actions and %d diagnostics lists, %d call hierarchies and %d workspace symbol lists as Neovim's, %d completions as cmp's\n",
 	       nloc, ndiag, nhover, nsig, nedit, ndlist, ncalls, nwsym, ncomp);
-	return 0;
+	return PASSED | (keyed ? KEYED : 0) | (nlist ? LIST : 0) | (indented ? INDENTED : 0);
 }

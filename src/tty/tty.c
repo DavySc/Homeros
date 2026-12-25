@@ -1,31 +1,212 @@
 /* Terminal backend: raw mode, the alternate screen, changed cells only,
    inside a synchronized update (CSI ? 2026) so a frame is never shown half
-   drawn.  A resize arrives through a self-pipe, so poll never misses it. */
+   drawn.  A resize arrives through a self-pipe, so poll never misses it.
+   On Windows the console speaks the same sequences both ways (virtual
+   terminal input and output, as libuv's raw VT mode gives Neovim there),
+   so only reading, writing, the modes and the size differ. */
+#include <stdio.h>
+#include <string.h>
+#include "backend.h"
+#include "keys.h"
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include "uni.h"
+#else
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
-#include <stdio.h>
-#include <string.h>
 #include <sys/ioctl.h>
 #include <termios.h>
 #include <unistd.h>
-#include "backend.h"
-#include "keys.h"
+#endif
 
 enum { TTIMEOUTLEN = 50 };          /* ms, Neovim's 'ttimeoutlen' default */
 
-static struct termios saved;
-static int raw_on, sigpipe[2] = { -1, -1 };
+static int raw_on;
 static unsigned char ob[1 << 16];   /* output, flushed when full: no allocation per frame */
 static size_t on;
+static int raw(void);
+static void cooked(void);
+
+#ifdef _WIN32
+static HANDLE hin, hout;
+static DWORD inmode, outmode;
+static UINT outcp;
+static int rows0, cols0;           /* the size last seen, to tell a resize */
+
+static long put(const unsigned char *s, size_t n)
+{
+	DWORD w;
+	return WriteFile(hout, s, (DWORD)n, &w, NULL) ? (long)w : -1;
+}
+
+/* libuv's UV_TTY_MODE_RAW_VT, which Neovim's input uses: keys as VT
+   sequences in UTF-16, Ctrl-C as a key, resizes as records; the output
+   takes the sequences, and its code page UTF-8 for the cells' text */
+static int mode(int raw)
+{
+	return raw ? SetConsoleMode(hin, ENABLE_VIRTUAL_TERMINAL_INPUT | ENABLE_WINDOW_INPUT)
+	             && SetConsoleMode(hout, ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING | DISABLE_NEWLINE_AUTO_RETURN)
+	             && SetConsoleOutputCP(CP_UTF8) ? 0 : -1
+	           : (SetConsoleMode(hin, inmode), SetConsoleMode(hout, outmode), SetConsoleOutputCP(outcp), 0);
+}
+
+static int tty_fds(int fds[2]) { fds[0] = (int)(INT_PTR)hin; return 1; }
+
+static void tty_size(int id, int *rows, int *cols)
+{
+	(void)id;
+	CONSOLE_SCREEN_BUFFER_INFO i;
+	if (!GetConsoleScreenBufferInfo(hout, &i)) { *rows = 24; *cols = 80; return; }
+	*rows = i.srWindow.Bottom - i.srWindow.Top + 1;
+	*cols = i.srWindow.Right - i.srWindow.Left + 1;
+}
+
+/* The console's resize record only wakes the wait (read() drops it): a
+   changed size is what tells, so a record read in a call with no slot to
+   spare is never a resize lost */
+static int resized(void)
+{
+	int r, c;
+	tty_size(0, &r, &c);
+	if (r == rows0 && c == cols0) return 0;
+	rows0 = r;
+	cols0 = c;
+	return 1;
+}
+
+static int tty_open(void)
+{
+	hin = GetStdHandle(STD_INPUT_HANDLE);
+	hout = GetStdHandle(STD_OUTPUT_HANDLE);
+	if (!GetConsoleMode(hin, &inmode) || !GetConsoleMode(hout, &outmode)) return -1;
+	outcp = GetConsoleOutputCP();
+	resized();
+	return raw();
+}
+
+/* The key-down records' characters as UTF-8, at most room bytes: 4 a
+   record, a surrogate pair's 4 on its second half, whose first is kept
+   for the next record; a half alone gives nothing or U+FFFD, as broken
+   UTF-8 does. */
+static long rd(unsigned char *b, int room)
+{
+	static unsigned hi;
+	INPUT_RECORD r[64];
+	DWORD n = (DWORD)room / 4, a;
+	long len = 0;
+	if (n > 64) n = 64;
+	if (!n || !GetNumberOfConsoleInputEvents(hin, &a) || !a || !ReadConsoleInputW(hin, r, a < n ? a : n, &n)) return 0;
+	for (DWORD i = 0; i < n; i++) {
+		const KEY_EVENT_RECORD *e = &r[i].Event.KeyEvent;
+		/* key-up records only for Alt's, which carry a character typed
+		   as Alt and its number (libuv's uv_process_tty_read_raw_req) */
+		if (r[i].EventType != KEY_EVENT || (!e->bKeyDown && e->wVirtualKeyCode != VK_MENU)) continue;
+		unsigned c = e->uChar.UnicodeChar;
+		if (!c) continue;   /* no character (Shift, Alt's key-down): a pair's halves stay joined across it */
+		if (c >= 0xD800 && c < 0xDC00) { hi = c; continue; }
+		if (c >= 0xDC00 && c < 0xE000) c = hi ? 0x10000 + (hi - 0xD800) * 0x400 + (c - 0xDC00) : 0xFFFD;
+		hi = 0;
+		len += uni_put(b + len, c);
+	}
+	return len;
+}
+
+/* more input within 'ttimeoutlen'? */
+static int more(void) { return WaitForSingleObject(hin, TTIMEOUTLEN) != WAIT_TIMEOUT; }
+
+/* no job control: Ctrl-Z does nothing, as in Neovim on Windows */
+static void tty_suspend(void) {}
+#else
+static struct termios saved;
+static int sigpipe[2] = { -1, -1 };
+
+static long put(const unsigned char *s, size_t n)
+{
+	ssize_t w = write(1, s, n);
+	return w < 0 && errno == EINTR ? 0 : w;
+}
+
+static int mode(int raw)
+{
+	if (!raw) return tcsetattr(0, TCSAFLUSH, &saved);
+	struct termios t = saved;
+	t.c_iflag &= ~(tcflag_t)(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
+	t.c_oflag &= ~(tcflag_t)OPOST;
+	t.c_cflag |= CS8;
+	t.c_lflag &= ~(tcflag_t)(ECHO | ICANON | IEXTEN | ISIG);
+	t.c_cc[VMIN] = 0;
+	t.c_cc[VTIME] = 0;
+	return tcsetattr(0, TCSAFLUSH, &t);
+}
+
+static void on_winch(int sig)
+{
+	int e = errno;
+	(void)sig;
+	if (write(sigpipe[1], "w", 1) < 0) {}   /* full pipe: a resize is pending anyway */
+	errno = e;
+}
+
+static int tty_open(void)
+{
+	if (!isatty(0) || !isatty(1) || tcgetattr(0, &saved) || pipe(sigpipe)) return -1;
+	fcntl(sigpipe[0], F_SETFL, O_NONBLOCK);
+	fcntl(sigpipe[1], F_SETFL, O_NONBLOCK);
+	struct sigaction sa = { .sa_handler = on_winch };
+	sigaction(SIGWINCH, &sa, NULL);
+	return raw();
+}
+
+static int tty_fds(int fds[2]) { fds[0] = 0; fds[1] = sigpipe[0]; return 2; }
+
+static void tty_size(int id, int *rows, int *cols)
+{
+	(void)id;
+	struct winsize ws;
+	if (ioctl(1, TIOCGWINSZ, &ws) || !ws.ws_row || !ws.ws_col) { *rows = 24; *cols = 80; return; }
+	*rows = ws.ws_row;
+	*cols = ws.ws_col;
+}
+
+static int resized(void)
+{
+	unsigned char c;
+	int r = 0;
+	while (read(sigpipe[0], &c, 1) == 1) r = 1;
+	return r;
+}
+
+static long rd(unsigned char *b, int room)
+{
+	ssize_t r = room > 0 ? read(0, b, (size_t)room) : 0;
+	return r > 0 ? r : 0;
+}
+
+static int more(void)
+{
+	struct pollfd p = { .fd = 0, .events = POLLIN };
+	return poll(&p, 1, TTIMEOUTLEN) < 0 || p.revents & POLLIN;
+}
+
+static void tty_suspend(void)
+{
+	cooked();
+	kill(0, SIGTSTP);
+	raw();
+	/* a resize while stopped went to the shell, the foreground job then */
+	if (write(sigpipe[1], "w", 1) < 0) {}
+}
+#endif
 
 static void flush(void)
 {
 	for (size_t i = 0; i < on;) {
-		ssize_t w = write(1, ob + i, on - i);
-		if (w < 0 && errno != EINTR) break;
-		if (w > 0) i += (size_t)w;
+		long w = put(ob + i, on - i);
+		if (w < 0) break;
+		i += (size_t)w;
 	}
 	on = 0;
 }
@@ -39,24 +220,9 @@ static void out(const void *s, size_t n)
 
 static void outs(const char *s) { out(s, strlen(s)); }
 
-static void on_winch(int sig)
-{
-	int e = errno;
-	(void)sig;
-	if (write(sigpipe[1], "w", 1) < 0) {}   /* full pipe: a resize is pending anyway */
-	errno = e;
-}
-
 static int raw(void)
 {
-	struct termios t = saved;
-	t.c_iflag &= ~(tcflag_t)(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
-	t.c_oflag &= ~(tcflag_t)OPOST;
-	t.c_cflag |= CS8;
-	t.c_lflag &= ~(tcflag_t)(ECHO | ICANON | IEXTEN | ISIG);
-	t.c_cc[VMIN] = 0;
-	t.c_cc[VTIME] = 0;
-	if (tcsetattr(0, TCSAFLUSH, &t)) return -1;
+	if (mode(1)) return -1;
 	raw_on = 1;
 	outs("\x1b[?1049h\x1b[H\x1b[2J");
 	flush();
@@ -68,18 +234,8 @@ static void cooked(void)
 	if (!raw_on) return;
 	outs("\x1b[0m\x1b[?25h\x1b[?1049l");
 	flush();
-	tcsetattr(0, TCSAFLUSH, &saved);
+	mode(0);
 	raw_on = 0;
-}
-
-static int tty_open(void)
-{
-	if (!isatty(0) || !isatty(1) || tcgetattr(0, &saved) || pipe(sigpipe)) return -1;
-	fcntl(sigpipe[0], F_SETFL, O_NONBLOCK);
-	fcntl(sigpipe[1], F_SETFL, O_NONBLOCK);
-	struct sigaction sa = { .sa_handler = on_winch };
-	sigaction(SIGWINCH, &sa, NULL);
-	return raw();
 }
 
 static void tty_close(void) { cooked(); }
@@ -87,17 +243,6 @@ static void tty_close(void) { cooked(); }
 /* one screen for every tab page: nothing to open, close or raise */
 static int  tty_frame_open(int id) { (void)id; return 0; }
 static void tty_frame_none(int id) { (void)id; }
-
-static int tty_fds(int fds[2]) { fds[0] = 0; fds[1] = sigpipe[0]; return 2; }
-
-static void tty_size(int id, int *rows, int *cols)
-{
-	(void)id;
-	struct winsize ws;
-	if (ioctl(1, TIOCGWINSZ, &ws) || !ws.ws_row || !ws.ws_col) { *rows = 24; *cols = 80; return; }
-	*rows = ws.ws_row;
-	*cols = ws.ws_col;
-}
 
 static int tty_ready(int id) { (void)id; return 1; }   /* a terminal has no frame callback */
 
@@ -119,10 +264,10 @@ static int key(const unsigned char *s, int n, int force, int *k)
 		   : s[2] == '3' && s[3] == '~' ? KEY_DEL      /* Delete: termkey's CSI 3 ~ */
 		   : s[2] == 'Z' ? KEY_S_TAB : -1;             /* Shift-Tab: termkey's CSI Z */
 		/* xterm's F5, F8, F9, F10, F11, Shift (;2) with F5 and F11, Control
-		   (;5) and Control+Shift (;6) with F10 */
-		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~" };
-		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 };
-		for (int i = 0; i < 9; i++)
+		   (;5) with F10 and Control+Shift (;6) with F10 and F9 */
+		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~", "20;6~" };
+		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9 };
+		for (int i = 0; i < (int)(sizeof fs / sizeof *fs); i++)
 			if ((size_t)j - 1 == strlen(fs[i]) && !memcmp(s + 2, fs[i], strlen(fs[i]))) *k = fk[i];
 		return j + 1;
 	}
@@ -147,15 +292,13 @@ static int tty_input(int *k, int *from, int max)
 {
 	static unsigned char b[256];
 	static int held;
-	unsigned char c;
 	int n = 0;
-	while (read(sigpipe[0], &c, 1) == 1) if (!n && max > 0) k[n++] = KEY_RESIZE;
+	if (resized() && max > 0) k[n++] = KEY_RESIZE;
 	/* each byte gives at most one key, so never read more than there are
 	   slots: what is not read stays in the terminal and keeps poll waking */
 	int room = max - n - held;
 	if (room > (int)sizeof b - held) room = (int)sizeof b - held;
-	ssize_t r = room > 0 ? read(0, b + held, (size_t)room) : 0;
-	r = (r > 0 ? r : 0) + held;
+	long r = rd(b + held, room) + held;
 	int i = 0, force = 0, x, len;
 	for (;;) {
 		while (i < r && n < max && (len = key(b + i, (int)(r - i), force, &x)) > 0) {
@@ -166,8 +309,7 @@ static int tty_input(int *k, int *from, int max)
 		   for it, keep it for a call with more; a "key" as long as the
 		   buffer cannot grow; a signal (a resize) ends the wait early. */
 		if (force || i == r || n == max || room <= 0) break;
-		struct pollfd p = { .fd = 0, .events = POLLIN };
-		if (r - i < (ssize_t)sizeof b && (poll(&p, 1, TTIMEOUTLEN) < 0 || p.revents & POLLIN)) break;
+		if (r - i < (long)sizeof b && more()) break;
 		force = 1;
 	}
 	held = (int)(r - i);
@@ -235,15 +377,6 @@ static void tty_present(int id, const Grid *g, Grid *shown)
 	snprintf(b, sizeof b, "\x1b[%d;%dH\x1b[?25h\x1b[?2026l", g->crow + 1, g->ccol + 1);
 	outs(b);
 	flush();
-}
-
-static void tty_suspend(void)
-{
-	cooked();
-	kill(0, SIGTSTP);
-	raw();
-	/* a resize while stopped went to the shell, the foreground job then */
-	if (write(sigpipe[1], "w", 1) < 0) {}
 }
 
 /* the terminal has no clipboard or mouse here; OSC 52 and SGR mouse reports

@@ -2,7 +2,8 @@
 file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && id->exists && !file_same(id, &now)) return SAVE_CHANGED;~
 file: rename without fsync (Save2_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
 file: identity by path after the swap (review 0, finding 3)~test TESTS=file_save~~src/file/file.c~	*id = mine;~	if (stat(real, &st) == 0) ident(&st, id); else *id = mine;
-file: load identity taken after reading (review 0, finding 3)~test TESTS=file_save~sed -i 's/^\tident(&st, id);$//' src/file/file.c~src/file/file.c~	close(fd);¶	if (!b) { memset~	fstat(fd, &st); ident(&st, id);¶	close(fd);¶	if (!b) { memset
+file: load identity taken after reading (review 0, finding 3)~test TESTS=file_save~~src/file/load.c~	close(fd);¶	if (!b) { memset~	close(fd);¶	file_id(path, id);¶	if (!b) { memset
+load: a text's identity taken after reading~test TESTS=file_save~~src/file/load.c~		close(fd);¶	}¶	if (!t)~		close(fd);¶		file_id(path, id);¶	}¶	if (!t)
 file: in place without a durable backup~test TESTS=file_save~~src/file/file.c~if (copy_fd(fd, b) || fsync(b)) {~if (copy_fd(fd, b)) {
 file: in place without the recheck after the copy~test TESTS=file_save~~src/file/file.c~	if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }~
 file: in place, torn file not put back~test TESTS=file_save~~src/file/file.c~	if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0~	if (b >= 0 && 0 && lseek(fd, 0, SEEK_SET) == 0
@@ -29,10 +30,17 @@ journal: a record that does not apply blocks the journal (review of PR 16, 2)~te
 file: dangling symlink saved over the link (review of PR 16, 4)~test TESTS=file_save~~src/file/file.c~		ssize_t k = readlink(real, l, sizeof l);~		ssize_t k = (errno = EINVAL, -1);
 file: no :w! without a backup (review of PR 16, 5)~test TESTS=file_save~~src/file/file.c~	if (!backed && !force) goto err;~	if (!backed) goto err;
 file: backup's directory not fsynced (review of PR 16, 6)~test TESTS=file_save~~src/file/file.c~		state_sync_dir(bak);   /* the backup's name durable too, before the recheck: the window after it stays short */¶~
-core wiring: recovery requires the old identity (review of PR 16, 3)~test TESTS=file_core~~src/core/core.c~!memcmp(s, data, n);~!memcmp(s, data, n) && same_id(id, &b->id);
+core wiring: recovery requires the old identity (review of PR 16, 3)~test TESTS=file_core~~src/core/core.c~	int same = tn == n && ~	int same = same_id(id, &b->id) && tn == n && 
 core wiring: an edit journalled with the state before it (review of PR 16, 7)~test TESTS=file_core~~src/core/core.c~	jnext = js;¶~
 core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;~		core_buf_watch(e, b, path);
 journal: an edit appended without a base (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	if (!j->based) { errno = EINVAL; return -1; }~
+journal: an older build's journal not recovered~test TESTS=file_journal~~src/file/journal.c~	int old = m[7] == 1;~	int old = 0;
+journal: an older build's base sum not checked~test TESTS=file_journal~~src/file/journal.c~	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;~	if (s != (old ? s : str_hash(want, h, sizeof h))) return 0;
+journal: the base's text left out of its sum~test TESTS=file_journal~~src/file/journal.c~	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;~	if (old && s != want) return 0;
+journal: the base's last bytes left out of its sum~test TESTS=file_journal~~src/file/journal.c~	for (size_t i = 0; i < n; i += 32) {~	for (size_t i = 0; i + 32 <= n; i += 32) {
+journal: one lane left out of the base's sum~test TESTS=file_journal~~src/file/journal.c~		for (int l = 0; l < 4; l++) {~		for (int l = 0; l < 3; l++) {
+journal: another multiplier in the base's sum, so journals on disk go unread~test TESTS=file_journal~~src/file/journal.c~0xC2B2AE3D27D4EB4FULL~0xC2B2AE3D27D4EB4DULL
+journal: the base's sum without its rotation, so journals on disk go unread~test TESTS=file_journal~~src/file/journal.c~(x << 31 | x >> 33) *~x *
 # Windows (src/file/win.c, run under Wine by make win)
 win: ReplaceFileW instead of the rename (caught under Wine, whose ReplaceFileW is three renames; on Windows maybe not)~win WIN=file~~src/file/win.c~	if (!MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH | (now.exists || force ? MOVEFILE_REPLACE_EXISTING : 0))) {~	if (now.exists ? !ReplaceFileW(w, tmp, NULL, 0, NULL, NULL) : !MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH)) {
 win: no check before saving~win WIN=file~~src/file/win.c~	if (!force && !file_same(id, &now)) { DeleteFileW(tmp); return SAVE_CHANGED; }~
@@ -55,7 +63,7 @@ core wiring: [dos] not shown~test TESTS=file_eol~~src/core/core.c~return b->dos 
 core wiring: the written message counts the buffer's bytes, not the file's~test TESTS=file_eol~~src/core/core.c~n ? buf_lines(b) : 0, (size_t)b->id.size);~n ? buf_lines(b) : 0, n);
 core wiring: the journal's base without the format~test TESTS=file_eol~~src/core/core.c~| (b->noeol ? J_NOEOL : 0) | (b->dos ? J_DOS : 0); }~| (b->noeol ? J_NOEOL : 0); }
 core wiring: an edit's record without the format~test TESTS=file_eol~~src/core/core.c~b->id.size ? J_NOEOL : 0) | (b->dos ? J_DOS : 0);~b->id.size ? J_NOEOL : 0);
-core wiring: recovery ignores the format when the lines equal the file's~test TESTS=file_eol~~src/core/core.c~tn == n && !(st & J_DOS) == !b->dos && text_read~tn == n && text_read
+core wiring: recovery ignores the format when the lines equal the file's~test TESTS=file_eol~~src/core/core.c~tn == n && !(st & J_DOS) == !b->dos;~tn == n;
 core wiring: :e keeps the old format~test TESTS=file_eol~~src/core/core.c~	b->dos = dos;¶	b->saved_seq~	b->dos = dos && b->dos;¶	b->saved_seq
 win: data with no LF unix on Windows~win WIN=file~~src/file/eol.c~enum { FIRST = 1 };   /* 'fileformats' "dos,unix" */~enum { FIRST = 0 };
 win: saved with LF in a dos file~win WIN=file~~src/file/win.c~file_text_read(t, &pos, n, dos, b, sizeof b)~file_text_read(t, &pos, n, dos && 0, b, sizeof b)
@@ -82,18 +90,43 @@ file: win: a new directory is no change to the watch~win WIN=tools~~src/file/win
 core: the watch's fd never reaches the file manager~test TESTS=tools_oilbuf~~src/core/core.c~	tools_watch(e, fd);¶}~}
 eol: memchr on an empty file's data, which may be NULL~test TESTS=file_eol~~src/file/eol.c~	if (!*n) return FIRST;~
 eol: memchr reads one byte past a dos file's end~test TESTS=file_eol~~src/file/eol.c~(size_t)(e - p - 1)~(size_t)(e - p)
-core wiring: autoread off, a file changed outside only warned~test TESTS=file_core~~src/core/core.c~ && !core_modified(b)) buf_reload(e, b);~ && !core_modified(b) && 0) buf_reload(e, b);
-core wiring: autoread reads a buffer with changes again, dropping them~test TESTS=file_core~~src/core/core.c~ && !core_modified(b)) buf_reload(e, b);~) buf_reload(e, b);
+core wiring: autoread off, a file changed outside only warned~test TESTS=file_core~~src/core/core.c~if (buf_reload(e, b, 1) != -3) continue;~continue;
+core wiring: autoread reads a buffer with changes again, dropping them~test TESTS=file_core~~src/core/core.c~b->path && !core_modified(b)) {~b->path) {
 core wiring: a buffer once warned (W11) never read again~test TESTS=file_core~~src/core/core.c~		if (b->text && b->path && b->watch == fd && file_watch_read(~		if (b->text && b->path && b->watch == fd && !b->changed && file_watch_read(
 core wiring: a file read again by the watch not drawn until a key (watch.py)~test TESTS=shada~~src/core/core.c~	core_changed = 1;   /* drawn though no key came (the watch) */¶~
-core wiring: autoread loses the cursor's buffer: the reload edits the current buffer~test TESTS=core_contract~~src/core/core.c~ : edit_in(e, b, 0, len, data, nn, fl)) ? -2 : 0;~ : edit(e, 0, len, data, nn, fl)) ? -2 : 0;
-core wiring: a reload keeps the old identity, so a plain :w is refused~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);¶	b->id = id;~	if (lines > 10000) undo_drop(b);
+core wiring: autoread loses the cursor's buffer: the reload edits the current buffer~test TESTS=core_contract~~src/core/core.c~ : edit_in(e, b, at, len - at, data + at, nn - at, fl)) ? -2 : 0;~ : edit(e, at, len - at, data + at, nn - at, fl)) ? -2 : 0;
+core wiring: a reload keeps the old identity, so a plain :w is refused~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);¶	b->id = id;~	if (lines > 10000 && !at) undo_drop(b);
 core wiring: a reload leaves its records in the journal~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);
 core wiring: cursors past the end of a file cut short~test TESTS=file_core~~src/core/core.c~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);¶	core_changed = 1;   /* drawn though no key came (the watch) */~	core_changed = 1;   /* drawn though no key came (the watch) */
 core wiring: read at the event, a writer's O_TRUNC before its data~test TESTS=file_core~~src/core/core.c~ms < 100 ? (int)ms : 100);~ms < 100 ? (int)ms : 0);
 core wiring: an undo back to no changes leaves the file it missed unread~test TESTS=file_core~~src/core/core.c~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 0);¶~
 core wiring: the reload's own edit warns W11~test TESTS=file_core~~src/core/core.c~	else if (b->changed == 1 && !reloading) {~	else if (b->changed == 1) {
-core wiring: past 'undoreload' the reload keeps an undo step~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);~	if (lines > 100000000) undo_drop(b);
+core wiring: past 'undoreload' the reload keeps an undo step~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines > 100000000 && !at) undo_drop(b);
 core wiring: a file that keeps changing never read until it pauses~test TESTS=file_core~~src/core/core.c~loop_timer(settle, e, ms < 0 ? 0 : ms < 100 ? (int)ms : 100);~loop_timer(settle, e, 100 + 0 * (int)ms);
 core wiring: W11 again at each outside change after the warning~test TESTS=file_core~~src/core/core.c~			if (!b->changed) b->changed = 1;~			b->changed = 1;
-core wiring: 'undoreload' drops the undo step at 10000 lines, not past them~test TESTS=file_core~~src/core/core.c~	if (lines > 10000) undo_drop(b);~	if (lines >= 10000) undo_drop(b);
+core wiring: 'undoreload' drops the undo step at 10000 lines, not past them~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines >= 10000 && !at) undo_drop(b);
+core wiring: a file that only grew read with an undo step~test TESTS=file_core~~src/core/core.c~			if (reloading == 2) r = 0;~			if (0) r = 0;
+core wiring: any longer file taken as grown, its start not compared~test TESTS=file_core~~src/core/core.c~nn >= len && text_has(b->text, 0, data, len) ? len : 0;~nn >= len ? len : 0;
+core wiring: :e! over changes that left the start of the file, with no undo step~test TESTS=file_core~~src/core/core.c~long long bytes = buf_reload(e, b, 0);~long long bytes = buf_reload(e, b, 1);
+core wiring: a file that only grew past 10000 lines drops the history~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines > 10000) undo_drop(b);
+core wiring: undo_drop keeps the old history's marks (review of PR 249)~test TESTS=file_core~~src/core/core.c~		umarks_drop(b);¶		undo_free(b->undo);~		undo_free(b->undo);
+core wiring: an overdue cap waits 100 ms more (review of PR 249)~test TESTS=file_core~~src/core/core.c~ms < 0 ? 0 : ms < 100~ms < 0 ? 100 : ms < 100
+core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)~test TESTS=file_core~~src/core/core.c~	e->buf->flags = text_len(b->text) == 1 ? w.flags~	e->buf->flags = 1 ? w.flags
+core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275)~test TESTS=file_core~~src/core/core.c~		reloading = at ? 2 : 1;~		reloading = follow && nn >= len ? 2 : 1;
+core wiring: the start compared but for its last byte (review of PR 275)~test TESTS=file_core~~src/core/core.c~text_has(b->text, 0, data, len) ? len : 0;~text_has(b->text, 0, data, len ? len - 1 : 0) ? len : 0;
+core wiring: the follow path keeps the old noeol (review of PR 275)~test TESTS=file_core~~src/core/core.c~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = noeol;~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = at ? b->noeol : noeol;
+save: a new file cannot be saved where rename knows no flags, as on NFS~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶~	return -1;¶
+save: where rename knows no flags, a new file replaces one made meanwhile~test TESTS=file_save~~src/file/file.c~	if (!lstat(to, &st)) { errno = EEXIST; return -1; }~	if (0 && !lstat(to, &st)) { errno = EEXIST; return -1; }
+save: a file cannot be saved where rename knows no exchange~test TESTS=file_save~~src/file/file.c~			if (errno != EINVAL && errno != ENOSYS) {~			if (errno) {
+core wiring: a deleted file empties its buffer, past 10000 lines for good~test TESTS=file_core~~src/core/core.c~	if (follow && !id.exists) return -3;~
+core wiring: a deleted file keeps its old identity, so :w is refused~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
+main: a start with no terminal removes the journal it recovered~test TESTS=exit_main~~src/main.c~window\n"); return 1; }~window\n"); core_free(&e); return 1; }
+core wiring: recovery compares only the length with the file's text~test TESTS=file_core~~src/core/core.c~		same = text_has(b->text, p, s, k);~		same = !!s;
+load: a CR at a block's end not kept for the LF after it~test TESTS=file_eol~~src/file/load.c~		held = *dos && !end && b[k - 1] == '\r';~		held = 0;
+load: a CR at the file's end lost~test TESTS=file_eol~~src/file/load.c~*dos && !end && b[k - 1]~*dos && b[k - 1]
+load: the CR held not put before the next block~test TESTS=file_eol~~src/file/load.c~		b[0] = '\r';   /* the one held */~
+load: a unix LF in a later block leaves the CRs dropped before it~test TESTS=file_eol~~src/file/load.c~			else if (*dos == 1) return 1;~
+load: the second read of a mixed file starts at its end~test TESTS=file_eol~~src/file/load.c~			lseek(fd, 0, SEEK_SET);~			
+load: a read cut short by a signal fails the load~test TESTS=file_save~~src/file/load.c~while (r < 0 && errno == EINTR);~while (0);
+load: a failed read taken as a text's end~test TESTS=file_save~~src/file/load.c~== (size_t)-1) return -1;~== (size_t)-1) return 0;
+load: a failed read taken as the file's end~test TESTS=file_save~~src/file/load.c~	if (b && k) { free(b); b = NULL; }~
