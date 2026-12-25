@@ -560,7 +560,9 @@ static void nearest(void *ctx, const LspLoc *v, int n)
 		char w[256];
 		size_t m = text_read(e->buf->text, text_line_start(e->buf->text, v[i].line) + v[i].col, w, sizeof w - 1), j = 0, g = 0;
 		while (j < m && (w[j] == '_' || w[j] == '.' || isalnum((unsigned char)w[j]) || (unsigned char)w[j] >= 0x80)) j++;   /* a letter outside ASCII is UTF-8's bytes from 0x80 */
-		for (size_t q = j; cl && q < m && w[j] == '<' && w[q] != '>'; q++) g += w[q] == '<' || w[q] == ',';   /* a generic class's name is dotnet's Gen`1 */
+		size_t q = j;
+		while (q < m && w[q] == ' ') q++;   /* Gen <T> too */
+		for (int in = cl && q < m && w[q] == '<'; in && q < m && w[q] != '>'; q++) g += w[q] == '<' || w[q] == ',';   /* a generic class's name is dotnet's Gen`1; a generic method's is its name alone (hypothesis) */
 		str_addf(&f, "%s%.*s", !f.n ? "" : cl && k ? "+" : ".", (int)j, w), k += cl;
 		if (g) str_addf(&f, "`%zu", g);
 	}

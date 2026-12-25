@@ -6,7 +6,8 @@ into framework code as it answers once the client asks for csharp:/ URIs
 csharp/metadata's decompiled source (shortened). By hand, after the
 reviews of PR 335: U.cs's symbols, answered late (a generic class, a name
 outside ASCII, a class in an interface, as csharp-ls names them); E.cs's an
-error holding a %; gd in V.cs a decompiled file named out of the folder, in
+error holding a %; gd in V1.cs, V2.cs and V3.cs a decompiled file named out
+of the folder (by its assembly, the assembly "..", its symbol), in
 W.cs two places in two framework files."""
 import json, os, sys, time
 i, o = sys.stdin.buffer, sys.stdout.buffer
@@ -46,11 +47,11 @@ while True:
         one = lambda f, l: {'uri': 'csharp:' + os.environ['T'] + '/s/tests/T.csproj/decompiled/' + f,
                             'range': {'start': {'line': l, 'character': 28}, 'end': {'line': l, 'character': 34}}}
         r = ([] if not uris else [one('System.String.cs', 12), one('System.Int32.cs', 12)] if file.endswith('/W.cs')
-             else [one('Evil.cs', 12)] if file.endswith('/V.cs') else [one('System.String.cs', 12)])
+             else [one('Evil%s.cs' % file[-4], 12)] if file[-6:-4] == '/V' else [one('System.String.cs', 12)])
     elif meth == 'csharp/metadata':
-        evil, name = file.endswith('/Evil.cs'), file.rsplit('/', 1)[-1][:-3]
-        r = {'projectName': 'T', 'assemblyName': '../../evil' if evil else 'System.Runtime',
-             'symbolName': '../pwned' if evil else name, 'source': src}
+        name = file.rsplit('/', 1)[-1][:-3]
+        a, n = {'Evil1': ('../../evil', 'pwned'), 'Evil2': ('..', 'pwned'), 'Evil3': ('System.Runtime', '../pwned')}.get(name, ('System.Runtime', name))
+        r = {'projectName': 'T', 'assemblyName': a, 'symbolName': n, 'source': src}
     else: r = None
     b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': r}).encode()
     o.write(b'Content-Length: %d\r\n\r\n' % len(b) + b); o.flush()

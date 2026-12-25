@@ -746,7 +746,7 @@ int main(void)
 	put("s/tests/U.cs",
 	    "namespace Shop.Tests;\n"
 	    "\n"
-	    "public class Gen<T, U>\n"
+	    "public class Gen <T, U> : Base<T>, I\n"
 	    "{\n"
 	    "    [Fact] public void InGeneric() { }\n"
 	    "}\n"
@@ -806,15 +806,21 @@ int main(void)
 	if (strcmp(e.buf->full, path)) printf("gd: in %s, said %s\n", e.buf->full, e.msg);
 	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp);
 	/* a decompiled file whose names would put it out of the state folder is not written: no place */
-	put("s/tests/V.cs", "namespace Shop.Tests;\nclass V { string s; }\n");
-	CHECK(!core_edit_file(&e, "s/tests/V.cs", 0) && e.buf->lsp);
-	core_goto(&e, 1, 10);
-	e.msg[0] = 0;
-	feed("gd");
-	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
-	snprintf(path, sizeof path, "%s/pwned.cs", T);
-	if (!access(path, F_OK) || !strstr(e.buf->full, "/V.cs")) printf("gd to a name out of the folder: in %s, said %s\n", e.buf->full, e.msg);
-	CHECK(access(path, F_OK) && strstr(e.buf->full, "/V.cs"));
+	/* (each name alone: the assembly ../../evil, the assembly .., the symbol ../pwned) */
+	static const char *const out[] = { "evil/pwned.cs", "homeros/pwned.cs", "homeros/csharp/pwned.cs" };
+	for (int i = 0; i < 3; i++) {
+		char v[32];
+		snprintf(v, sizeof v, "s/tests/V%d.cs", i + 1);
+		put(v, "namespace Shop.Tests;\nclass V { string s; }\n");
+		CHECK(!core_edit_file(&e, v, 0) && e.buf->lsp);
+		core_goto(&e, 1, 10);
+		e.msg[0] = 0;
+		feed("gd");
+		for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+		snprintf(path, sizeof path, "%s/%s", T, out[i]);
+		if (!access(path, F_OK) || !strstr(e.buf->full, v + 8)) printf("gd to a name out of the folder (%s): in %s, said %s\n", v, e.buf->full, e.msg);
+		CHECK(access(path, F_OK) && strstr(e.buf->full, v + 8));
+	}
 	/* two places in two framework files: the first's source (by URI, as sorted: Int32's), the other none, so gd goes to the one place */
 	put("s/tests/W.cs", "namespace Shop.Tests;\nclass W { string s; }\n");
 	CHECK(!core_edit_file(&e, "s/tests/W.cs", 0) && e.buf->lsp);
