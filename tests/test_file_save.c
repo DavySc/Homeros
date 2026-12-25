@@ -56,8 +56,9 @@ int fsync(int fd) { hook('s', fd); return (int)syscall(SYS_fsync, fd); }
 int fstat(int fd, struct stat *st) { hook('f', fd); return (int)syscall(SYS_newfstatat, fd, "", st, AT_EMPTY_PATH); }
 int stat(const char *restrict p, struct stat *restrict st) { hook('t', -1); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, 0); }
 int lstat(const char *restrict p, struct stat *restrict st) { hook('l', -1); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, AT_SYMLINK_NOFOLLOW); }
-int renameat2(int a, const char *p, int b, const char *q, unsigned fl) { hook('x', -1); return (int)syscall(SYS_renameat2, a, p, b, q, fl); }
-int rename(const char *p, const char *q) { hook('r', -1); return (int)syscall(SYS_renameat2, AT_FDCWD, p, AT_FDCWD, q, 0); }
+static int flags_errno;   /* what a rename with flags answers: EINVAL as NFS (rename(2)), ENOSYS as an old kernel; EIO fails every rename */
+int renameat2(int a, const char *p, int b, const char *q, unsigned fl) { hook('x', -1); if (flags_errno && fl) { errno = flags_errno; return -1; } return (int)syscall(SYS_renameat2, a, p, b, q, fl); }
+int rename(const char *p, const char *q) { hook('r', -1); if (flags_errno == EIO) { errno = EIO; return -1; } return (int)syscall(SYS_renameat2, AT_FDCWD, p, AT_FDCWD, q, 0); }
 int unlink(const char *p) { hook('u', -1); return (int)syscall(SYS_unlinkat, AT_FDCWD, p, 0); }
 int ftruncate(int fd, off_t n) { hook('c', fd); return (int)syscall(SYS_ftruncate, fd, n); }
 
@@ -341,6 +342,23 @@ static void fallbacks(void)
 	CHECK(!load(&id) && save(t, &id, kept) == SAVE_ERR && is(path, "x\n"));
 	CHECK(file_save(path, t, strlen(NEW), 0, &id, 1, kept, sizeof kept) == SAVE_OK && is(path, NEW) && is(l, NEW));
 	CHECK(!setenv("XDG_STATE_HOME", state, 1));
+	/* rename's flags unknown: a file and a new one are saved all the same,
+	   and the new one is refused if another program made it first */
+	for (int k = 0; k < 2; k++) {
+		flags_errno = k ? ENOSYS : EINVAL;
+		plain();
+		CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
+		CHECK(!unlink(path) && !load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
+		put(l, OLD);
+		CHECK(file_move(l, path) == -1 && errno == EEXIST && is(path, NEW) && !unlink(l));
+	}
+	/* any other error is one: the file stays as it was, or is not made */
+	flags_errno = EIO;
+	plain();
+	CHECK(!load(&id) && save(t, &id, kept) == SAVE_ERR && is(path, OLD));
+	CHECK(!unlink(path) && !load(&id) && save(t, &id, kept) == SAVE_ERR && access(path, F_OK));
+	CHECK(file_save(path, t, strlen(NEW), 0, &id, 1, kept, sizeof kept) == SAVE_ERR && access(path, F_OK));
+	flags_errno = 0;
 	plain();
 	/* a symlink whose target does not exist yet: the target is created (Neovim) */
 	char lk[300], tg[300];
