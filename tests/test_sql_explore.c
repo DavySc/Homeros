@@ -619,8 +619,8 @@ int main(void)
 		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate package body \"h'x\".k1 is y number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
 	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab\xbc ora", FACE_VARIABLE_BUILTIN) && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
 	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
-	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (3)\n      \xe2\x96\xb8 Views (2)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (3)\n"));
-	CHECK(on("Tables (3)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (3)\n          M1\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(3)\n          F1\n          F2\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
+	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (2)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (3)\n"));
+	CHECK(on("Tables (2)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (2)\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(3)\n          F1\n          F2\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
 	/* its objects: Enter, K, gd and s, the statements run as they come */
 	CHECK(onin("h'x\n", "Views") && key('l') == 1 && seen("V1"));
 	CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".\"T1\" FETCH FIRST 1000 ROWS ONLY;\n@ora \xe2\x9c\x93\n") && !strstr(f, "ORA-"));

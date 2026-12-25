@@ -809,3 +809,6 @@ sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_
 sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
 sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
 sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p
+sql: Oracle: a sequence or type looked for in the login's schema first (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~'PACKAGE'); IF o
+sql: explorer Oracle materialized view among the tables too (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(object_type <> 'TABLE' OR~(1 = 1 OR
+sql: Oracle: a compile error's place past a long (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~(long)(p + (size_t)c - 1)~(long)p + c - 1

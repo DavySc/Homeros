@@ -2256,8 +2256,8 @@ static int xquery(size_t i, Str *q)
 	Str l = { 0 };   /* the schema as a literal, ' doubled */
 	for (const char *p = cn; !r && *p; p++) r = str_add(&l, *p == '\'' ? "''" : p, *p == '\'' ? 2 : 1);
 	for (int j = 0; !r && X[i].ora && X[i].kind == 'd' && j < 4; j++) r = str_addf(q, "%s COUNT(CASE WHEN object_type IN (%s) THEN 1 END)", j ? "," : "SELECT", ora[j]);
-	if (X[i].ora) {   /* what it generated and its recycle bin are not listed */
-		r = r || (X[i].kind != 'd' && str_addz(q, "SELECT object_name, '\"' || owner || '\".\"' || object_name || '\"'")) || str_addf(q, " FROM all_objects WHERE owner = '%.*s' AND generated = 'N' AND object_name NOT LIKE 'BIN$%%'", (int)l.n, l.n ? l.s : "")
+	if (X[i].ora) {   /* what it generated, its recycle bin and a materialized view's own table are not listed */
+		r = r || (X[i].kind != 'd' && str_addz(q, "SELECT object_name, '\"' || owner || '\".\"' || object_name || '\"'")) || str_addf(q, " FROM all_objects WHERE owner = '%.*s' AND generated = 'N' AND object_name NOT LIKE 'BIN$%%' AND (object_type <> 'TABLE' OR (owner, object_name) NOT IN (SELECT owner, mview_name FROM all_mviews))", (int)l.n, l.n ? l.s : "")
 			|| (X[i].kind != 'd' && str_addf(q, " AND object_type IN (%s) ORDER BY 1", ora[k]));
 		str_free(&l);
 		return r;
