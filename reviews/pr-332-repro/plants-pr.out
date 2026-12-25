@@ -1,0 +1,82 @@
+caught        flows: :w in a .lua file does not format   (69 s): tests/flow_lua.txt:41: FAIL see local a = 1
+caught        flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)   (181 s): tests/flow_zig.txt:34: FAIL see All 1 tests passed.
+caught        flows: SPC m n in a table runs every row   (16 s): tests/flow_go.txt:52: FAIL not three_is_seven
+caught        flows: SPC m r in a .go file builds but runs nothing   (67 s): tests/flow_go.txt:47: FAIL see twice 21 is 42
+caught        flows: a .go file has no goimports   (66 s): tests/flow_go.txt:34: FAIL see "os"
+caught        flows: a .lua file has no formatter   (69 s): tests/flow_lua.txt:36: FAIL see local b = 2
+caught        flows: a failing test in another folder is not in the quickfix list   (78 s): tests/flow_go.txt:58: FAIL see QQt.Errorf
+caught        flows: a module beside a VERSION file, or with @v in its path, gets no gopls of its own   (20 s): tests/flow_go.txt:73: FAIL command readlink /proc/[0-9]*/cwd | grep -q "/b/svc@v2$"
+caught        flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show   (78 s): tests/flow_go.txt:72: FAIL see undefined: zz
+caught        flows: gd into Go's library starts a second gopls   (14 s): tests/flow_go.txt:43: FAIL command ! readlink /proc/[0-9]*/cwd | grep "go/src$"
+caught        flows: gofmt for goimports, so no import comes or goes   (67 s): tests/flow_go.txt:34: FAIL see "os"
+caught        flows: goimports only on gq, not on :w   (68 s): tests/flow_go.txt:34: FAIL see "os"
+caught        flows: gopls is not told to watch the files, so another program's change is missed   (64 s): tests/flow_go.txt:30: FAIL see cannot use "1"
+caught        go: SPC m m builds the buffer's package alone   (26 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: SPC m r in a library builds the library   (26 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: SPC m r takes package mainly for main   (24 s): tests/test_tools_cmake.c:375: CHECK(!strcmp(e.msg, "go: not package main: SPC m r in the program's file first") && !*zlogged(0)) failed
+caught        go: a Run of one argument, as a server's, taken for a subtest   (42 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a file outside a module is built as a package   (26 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a name's parentheses are a regular expression's   (30 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a row whose name is its second field runs by the first   (35 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a row's name is taken from a loop over another list   (42 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a string of any list above a t.Run is run as a subtest   (39 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a subtest in an untied row's function is run without the row   (43 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a subtest outside a module lacks the file it tests   (26 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a subtest whose name is computed is not run whole   (36 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        go: a test's file goes to its own test's test   (28 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        keys: = does nothing in Go (recorded traces)   (33 s): 2590 sequences: 59 differ from Neovim
+caught        keys: = indents the first of several lines too (recorded traces)   (36 s): 2590 sequences: 19 differ from Neovim
+caught        keys: >> in Go counts its tabs from the wrong column (recorded traces)   (33 s): 2590 sequences: 3 differ from Neovim
+caught        keys: BS deletes back to a tab stop in a Go line's text (recorded traces)   (37 s): 2590 sequences: 1 differ from Neovim
+caught        keys: Enter after a Racket comment does not continue it (recorded traces)   (31 s): 2590 sequences: 14 differ from Neovim
+caught        keys: Enter in Go keeps the line above's indent (recorded traces)   (37 s): 2590 sequences: 30 differ from Neovim
+caught        keys: Go's Tab key inserts spaces (recorded traces)   (33 s): 2590 sequences: 86 differ from Neovim
+caught        keys: Go's case line stays at its body's indent (recorded traces)   (38 s): 2590 sequences: 3 differ from Neovim
+caught        keys: Go's indent is spaces (recorded traces)   (41 s): 2590 sequences: 89 differ from Neovim
+caught        keys: Insert mode drops a typed or register CTRL-L instead of inserting it (recorded traces)   (32 s): 2590 sequences: 2 differ from Neovim
+caught        keys: J in Go keeps the // of a joined comment line (recorded traces)   (29 s): 2590 sequences: 2 differ from Neovim
+caught        keys: J keeps the ; of a joined Racket comment line (recorded traces)   (30 s): 2590 sequences: 6 differ from Neovim
+caught        keys: SPC m a not mapped in a C file   (14 s): tests/test_lsp_locs.c:359: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->path) - 4, "/o.c")) failed
+caught        keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)   (5 s): tests/test_lsp_locs.c:401: CHECK(e->win->col == 1 && e->buf->mark[0].set) failed
+caught        keys: SPC m not mapped in a C# file   (2 s): tests/test_tools_cmake.c:457: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed
+caught        keys: [[ in Go does not stop at the start of the func the cursor is on the line of (recorded traces)   (30 s): 2590 sequences: 1 differ from Neovim
+caught        keys: ]] in Go finds braces, not func and type (recorded traces)   (30 s): 2590 sequences: 55 differ from Neovim
+caught        keys: a : typed in Go indents nothing (recorded traces)   (28 s): 2590 sequences: 13 differ from Neovim
+caught        keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's   (5 s): tests/test_keys_map.c:325: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head)) failed
+caught        keys: a Go line above's comment hides its brace (recorded traces)   (29 s): 2590 sequences: 14 differ from Neovim
+caught        keys: a Go line indented below zero keeps its own mix of spaces and tabs (recorded traces)   (27 s): 2590 sequences: 1 differ from Neovim
+caught        keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)   (30 s): 2590 sequences: 112 differ from Neovim
+caught        keys: a Zig buffer offers C++'s SPC m maps, not Zig's   (18 s): tests/test_tools_cmake.c:229: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        keys: a failed ]] in Go moves a block off the column it is in (recorded traces)   (33 s): 2590 sequences: 1 differ from Neovim
+caught        keys: a line above that opens a block does not indent the next in Go (recorded traces)   (36 s): 2590 sequences: 17 differ from Neovim
+caught        keys: a typed } does not move back in Go (recorded traces)   (29 s): 2590 sequences: 3 differ from Neovim
+caught        keys: an indent made by hand in Go is redone by the } after it (recorded traces)   (29 s): 2590 sequences: 13 differ from Neovim
+caught        keys: else typed in Go indents nothing (recorded traces)   (30 s): 2590 sequences: 1 differ from Neovim
+caught        keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)   (3 s): tests/test_keys_gq.c:194: CHECK(!strcmp(text(&e), C)) failed
+caught        keys: stop_arrow lets a typed character through (insert_key)   (3 s): tests/test_tools_make.c:114: CHECK(e.win->line == (i < 3 ? 10 : 9) && e.win->col == 0) failed
+caught        lsp: a .go file has no gopls (test_syntax)   (8 s): tests/test_syntax.c:772: CHECK(strcmp(want, "go") || (v && !strcmp(v->argv[0], "gopls") && !strcmp(v->lang, "go"))) failed
+caught        lsp: an unversioned late edit applied (test_lsp_locs)   (222 s): test_lsp_locs: 14 of 1286 cases differ from Neovim
+caught        syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)   (8 s): tests/test_syntax.c:730: CHECK(fcs[0] != 0) failed
+caught        syntax: Go's queries left out, so its captures are none (test_syntax)   (6 s): src/syntax/syntax.c:486:53: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught        syntax: Odin's queries left out, so its captures are none (test_syntax)   (7 s): tests/test_syntax.c:740: CHECK(fodin[0] != 0) failed
+caught        syntax: Racket's queries left out, so it has no captures (test_syntax)   (6 s): tests/test_syntax.c:735: CHECK(frkt[1] != 0) failed
+caught        syntax: a .go file has no colours (test_syntax, filetypes)   (8 s): tests/test_syntax.c:673: CHECK(y) failed
+caught        zig: SPC m in a Zig buffer drives CMake   (22 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m r on a file alone runs under the debugger after F5   (17 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m r on a file alone runs with the last run's arguments   (17 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m r runs nothing after the build   (23 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: SPC m t builds and tests nothing   (16 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: a decltest's name runs to the line's end   (25 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: a file alone builds where the editor is   (16 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: a name with \t is passed on as t, so zig runs no test and says all passed   (23 s): tests/test_tools_cmake.c:229: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        zig: a project's command runs in the editor's directory, not build.zig's   (17 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: a test closed by its } still holds the lines after it   (20 s): tests/test_tools_cmake.c:229: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        zig: a test of one line, {}, holds the lines after it   (23 s): tests/test_tools_cmake.c:229: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught        zig: a test's name keeps Zig's \" escapes, which zig test never matches   (25 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: a test's { must end its line, so `test "c" { // why` is not found   (23 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: a } deeper than the test's closes it   (25 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: the cursor's own line is not looked at   (23 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: the file is not written before zig reads it   (18 s): tests/test_tools_cmake.c:213: CHECK(f && fgets(l, sizeof l, f) && !strcmp(l, "const x = 1;\n") && !fclose(f)) failed
+caught        zig: the file's path reaches zig test unquoted   (23 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        zig: zig build run after a C# key runs dotnet (net left on)   (21 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+plants done

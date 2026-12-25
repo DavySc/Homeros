@@ -1,0 +1,8 @@
+# one backquote in a comment above the tests
+$ mkdir -p m && printf 'module m\n\ngo 1.26\n' > m/go.mod && printf 'package m\n\nimport "testing"\n\n// the ` key\nfunc TestOne(t *testing.T) {\n\tt.Log("ran one")\n}\n' > m/m_test.go
+start m/m_test.go
+see NORMAL
+keys /ran one<CR><Space>mn
+see --- PASS: TestOne
+keys :q!<CR>:q!<CR>
+end
