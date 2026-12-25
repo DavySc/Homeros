@@ -363,6 +363,7 @@ core: a server's start failure not shown when a file opens (test_lsp missing)~te
 core: a server's start failure hides the journal's E303 (test_lsp missing; review of PR 264, B1)~test TESTS=lsp~~src/core/core.c~	if (j < 0) core_msg(e,~	if (lsp_failed) core_msg(e, "%s", lsp_failed);¶	else if (j < 0) core_msg(e,
 core: a server's start failure hides "recovered from the crash journal" (test_lsp missing; review of PR 264, second pass)~test TESTS=lsp~~src/core/core.c~	else if (core_modified(b))~	else if (!lsp_failed && core_modified(b))
 core: the connection on its colour's pill (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, conn, c, 0);
+core: a write without a file name reports success~test TESTS=core_contract~~src/core/core.c~	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }¶	/* oil~	if (!b->path) { core_msg(e, "E32: No file name"); return 0; }¶	/* oil
 core: a moved buffer takes another buffer's name~test TESTS=core_rename~~src/core/core.c~*name = core_buf_path(e, path) ? NULL : buf_name(path, &full);~*name = buf_name(path, &full);
 core: a moved buffer keeps the old file's identity, so :w refuses a copy~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	if (0) file_id(path, &b->id);
 core: a moved buffer forgets a change from outside, so :w overwrites it~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	file_id(path, &b->id);
@@ -395,3 +396,11 @@ core: the line memo copies the virtual text's line (the cursor line: its cursor 
 core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
 core: the line memo keys a line without line_in()'s fields (fuzz_core_memo)~fuzz FUZZERS=core_memo FUZZ_SECONDS=60~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
+core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
+core: the change list never grows (recorded traces)~test TESTS=~~src/core/core.c~	b->change_new = 1;¶~
+core: the full change list drops its newest entry (recorded traces)~test TESTS=~~src/core/core.c~if (full) memmove(~if (0) memmove(
+core: another window's place in the change list is not moved (recorded traces)~test TESTS=~~src/core/core.c~w->changeidx += (w->changeidx == b->nchange) - (full && w->changeidx);~w->changeidx += 0;
+core: an operator's every edit counts for g; (recorded traces)~test TESTS=~~src/core/core.c~!reloading && !core_changing~!reloading
+core: u leaves `. where the change was (recorded traces)~test TESTS=~~src/core/core.c~	change_mark(e, b, (Mark){ first, 0, 1 });¶~
+core: a change 80 columns left of the last one is no new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 79 < m.col
+core: 79 columns off is already a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 78 < m.col || m.col + 78 < z->col

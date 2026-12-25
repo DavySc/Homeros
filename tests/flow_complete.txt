@@ -1,0 +1,13 @@
+# requirements (design/FEATURES.md): F5.3
+# Completion as Davy types it: the popup opens by itself in a .sql file
+# (keys, main.c's word on whether more keys wait, snippets), C-y takes a
+# snippet of the catalogue.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '```sql\n-- hkping : one row\nselect 1 as pong;\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+start q.sql
+see q.sql
+keys ihkp
+see one row
+keys <C-y>
+see select 1 as pong;
+keys <Esc>:q!<CR>
+end

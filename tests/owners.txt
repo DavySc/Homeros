@@ -12,7 +12,7 @@ utf8-encode | 0x80 *(\+|\|(?!\|))|(?<!\|)\| *0x80\b | src/uni/*
 line-split | if \(\w+\[\w+\] *!= *'\\n'\) | src/str/*
 # putting the cursor at a line and column (core_goto); keys' motions set
 # curswant themselves, as Neovim's normal.c does
-cursor-goto | \bcore_set_want\s*\( | src/core/* src/keys/*
+cursor-goto | \bcore_set_want\s*\( | src/core/* src/keys/* include/core.h
 # a run of digits to a number (match_num); keys counts a typed count key by key
 number-parse | \* *10 *\+ *\(?\*?\w+(\[[^]]*\])? *- *'0' | src/tools/match.c src/keys/normal.c
 # starting a process (proc_spawn).  wl.c: the clipboard's double fork, so a
@@ -48,6 +48,8 @@ utf16-encode | 0xD800 *\+ | src/uni/*
 fnv-hash | 16777619 | src/str/*
 # a mouse key's cell packed into the key (key_mouse() and its parts)
 mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
+# a thread: only the debugger's (DESIGN.md, "The one exception", rule 1)
+thread | \b(pthread_create|thrd_create|CreateThread|_beginthread(ex)?)\s*\( | src/debug/engine/*
 # removing a file (file_remove): unlink, and DeleteFileW for a UTF-8 name
 # on Windows.  oil.c: libuv's fs_unlink on Windows (read-only cleared, a
 # link to a directory removed as a directory); undo.c: its temp file is

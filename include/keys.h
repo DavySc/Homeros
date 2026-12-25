@@ -19,6 +19,7 @@ enum {
 	KEY_F5,              /* runs the SQL buffer or its selection (sql_key; SSMS), else the debugger's */
 	KEY_F8,              /* opens and closes the SQL object explorer (sql_key; SSMS) */
 	KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9,   /* the debugger's (debug_key; Visual Studio) */
+	KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN,
 	/* the Pause/Break key, alone or with Alt (SSMS's Alt+Break): cancels the
 	   SQL run (sql_key), as Ctrl-C does while one runs.  Ctrl+Break is
 	   Windows' Ctrl-C, and a terminal sends no key for it */
@@ -65,6 +66,7 @@ typedef struct {
 	int visual;          /* 0, 'v', 'V' or 22 (CTRL-V); the cursor is one end */
 	size_t vline, vcol;  /* the selection's other end */
 	int replace;         /* insert mode overtypes (R) */
+	int recording;       /* the register a macro is recorded into (reg_recording()), 0 none */
 	int executing;       /* a macro register is being replayed (reg_executing()) */
 	int space;           /* Neovim's inserted_space: a space typed on its own */
 	int batch;           /* inserting typeahead as one string (Neovim's insertchar()) */

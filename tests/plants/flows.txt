@@ -42,6 +42,7 @@ flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOW
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
 flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && !git_hold(&e, q[qh])~qn
+flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
 flows: the engine unwinds no ELF program, so the call stack has no main~flows FLOWS=tests/flow_project.txt~~src/debug/engine/engine.c~	return unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);~	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);
 flows: a db2 line's explorer asks SQL Server's catalog (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!X[i].pg && !X[i].ora && !X[i].db2) {~if (!X[i].pg && !X[i].ora) {
 flows: what is below a db2 server is read as SQL Server's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[j].db2 = X[i].db2, ~
@@ -77,6 +78,9 @@ flows: a see after a $ misses the frames read while the command ran (flow_zig's 
 flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
+flows: ZZ leaves without writing (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/normal.c~write_close(); break;   /* nv_Zet() */~core_close(E, 1); break;
+flows: a pattern typed at / is not gn's (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/search.c~search_regcomp(NULL, -1, RE_LAST, -1, &msg);~search_regcomp("line", 4, RE_LAST, -1, &msg);
+flows: g; after a visit to another file starts from that file's place (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/core/core.c~	if (i) w->changeidx = i->changeidx;¶~
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~

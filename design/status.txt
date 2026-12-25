@@ -10,7 +10,7 @@
 [packages]
 P0 | built | Thin editor, headers, harness | src/str src/date src/paint src/kitten src/shada | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files
 P1 | built | Text rope | src/text | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189)
-P2 | partial | Undo tree and its saved file | src/undo | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier or g- keys
+P2 | partial | Undo tree and its saved file | src/undo | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier
 P3 | built | Unicode kernels | src/uni | graphemes, widths, UTF-16, with Frama-C result contracts
 P4 | built | Editor core | src/core | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim
 P5 | partial | Vim keys | src/keys | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and all of section 3

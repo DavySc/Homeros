@@ -1,0 +1,44 @@
+caught       core: every edit is a new entry for g; (recorded traces) | 2386 sequences: 5 differ from Neovim
+caught       core: the change list never grows (recorded traces) | 2386 sequences: 18 differ from Neovim
+caught       core: the full change list drops its newest entry (recorded traces) | 2386 sequences: 3 differ from Neovim
+caught       core: another window's place in the change list is not moved (recorded traces) | 2386 sequences: 3 differ from Neovim
+caught       core: an operator's every edit counts for g; (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       core: u leaves `. where the change was (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       flows: ZZ leaves without writing (flow_edit) | FAIL tests/flow_edit.txt
+caught       flows: a pattern typed at / is not gn's (flow_edit) | FAIL tests/flow_edit.txt
+caught       keys: a linewise put ends '] on the last byte, so gv after V p of a 4-byte character lands inside it (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: CTRL-V Del inserts nothing, not <Del> (recorded traces) | 2386 sequences: 2 differ from Neovim
+caught       keys: CTRL-F and CTRL-B do nothing (test_core_screens) | test_core_screens: 150 of 4094 screens differ from Neovim (36 of 427 cases)
+caught       keys: coladvance() does not leave w_virtcol at the column it went to, so a second gqq on a long one-word line then gg keeps the cursor's column (recorded traces) | 2386 sequences: 3 differ from Neovim
+caught       keys: the first CTRL-O after a jump does not add the cursor (test_keys_ex) | FAIL test_keys_ex
+caught       keys: g; on an empty change list says nothing (test_keys_ex) | FAIL test_keys_ex
+caught       keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces) | 2386 sequences: 9 differ from Neovim
+caught       keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map) | FAIL test_keys_map
+caught       keys: Home with a count goes to that column (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: gi inserts at the cursor (recorded traces) | 2386 sequences: 5 differ from Neovim
+caught       keys: . after cgn changes the text at the cursor (recorded traces) | 2386 sequences: 3 differ from Neovim
+caught       keys: gn in a selection made backwards takes the match before it (recorded traces) | 2386 sequences: 2 differ from Neovim
+caught       keys: gn finds no match before the cursor (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: g; past the list's start stays (recorded traces) | 2386 sequences: 10 differ from Neovim
+caught       keys: ]p gives each line the cursor's indent (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: ]p indents a C file's # line (recorded traces) | 2386 sequences: 3 differ from Neovim
+caught       keys: ]p on a selection takes the split line's whole indent (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: Page Down in a block's c counts a Tab as one column (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: = that changes no indent is a change for g; (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: CTRL-V Home inserts nothing, not <Home> (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: Page Down left out of a macro (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: a repeated operator that fails leaves the wanted column at its end (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       keys: O in a block that ends on a wide character lands in its right half (recorded traces) | 2386 sequences: 2 differ from Neovim
+caught       keys: a block insert after CTRL-O keeps the line of the insert before it (recorded traces) | 2386 sequences: 3 differ from Neovim
+caught       keys: an operator's coladvance() after the cursor went to its start does not count (recorded traces) | 2386 sequences: 1 differ from Neovim
+caught       terminal: Delete sends nothing | FAIL test_tools_term
+caught       terminal: End sends Home | FAIL test_tools_term
+caught       terminal: Page Up sends Page Down | FAIL test_tools_term
+caught       tty: Ctrl+Shift+F10 taken for Ctrl+F10 | FAIL test_tty_input
+caught       tty: Home and End swapped | FAIL test_tty_input
+caught       tty: tmux's Home and End dropped | FAIL test_tty_input
+caught       tty: Page Up and Page Down swapped | FAIL test_tty_input
+caught       win: Page Down sends nothing | tests/test_win.c:149: CHECK(input(k, 1) == 15) failed
+caught       win: End sends Home | tests/test_win.c:152: CHECK(k[0] == 'a' && k[1] == 0x1D4DD && k[2] == KEY_BS && k[3] == KEY_ESC && k[4] == 0xE9 && k[5] 
+caught       wl: Page Up sends Page Down | FAIL test_wl
+caught       wl: Home sends nothing | FAIL test_wl

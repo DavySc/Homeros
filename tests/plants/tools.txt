@@ -94,7 +94,7 @@ terminal: invisible text shown~test TESTS=tools_term~~src/tools/term.c~	if (st.f
 terminal: strikethrough dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH ? FACE_STRIKE : 0~0
 terminal: undercurl drawn as an underline~test TESTS=tools_term~~src/tools/term.c~ul == GHOSTTY_SGR_UNDERLINE_CURLY ? FACE_UNDERCURL~ul == 99 ? FACE_UNDERCURL
 terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~m == KEY_WHEEL_UP ? -3 : 3~m == KEY_WHEEL_UP ? 3 : -3
-terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL) {~} else if (k == KEY_DEL + 99) {
+terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL || ~} else if (
 terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });¶~
 terminal: the OSC title is not shown~test TESTS=tools_term~~src/tools/term.c~&& title.len && title.len < sizeof tl - 2~&& title.len && 0
 terminal: hidden output redraws the editor~test TESTS=tools_term~~src/tools/term.c~if (T.open >= 0 || !stream) core_changed = 1;~core_changed = 1;
@@ -312,6 +312,9 @@ zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools
 zig: zig build run after a C# key runs dotnet (net left on)~test TESTS=tools_cmake~~src/tools/cmake.c~static void zrun(Editor *e) { net = 0; exec~static void zrun(Editor *e) { exec
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+picker: typing into an empty list sorts no array~test TESTS=tools_pick~~src/tools/pick.c~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (P.nshown && sorting())~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (sorting())
+terminal: End sends Home~test TESTS=tools_term~~src/tools/term.c~k == KEY_HOME ? 'H' : 'F'~'H'
+terminal: Page Up sends Page Down~test TESTS=tools_term~~src/tools/term.c~: k == KEY_PGUP ? ~: k == KEY_PGDN ? 
 oil: a rename over a file made after the listing~test TESTS=tools_oil~~src/tools/oil.c~#define move file_move~#define move rename
 oil: an open file keeps its old name after a rename, so :w makes it again and the new one lacks what was typed~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (done) follow(e, &C.a[i]);~			if (done > 1) follow(e, &C.a[i]);
 oil: a renamed file's unsaved text is not in its new journal~test TESTS=tools_oilbuf~~src/core/core.c~(core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))~0

@@ -1,0 +1,11 @@
+DIFF text="    -3 éa é 'c' x̀́\n  \n" keys=["gj", "2", "r", ".", "2", "gI", "<C-r>", "-", "b", "<Esc>", "v", "3", "][", "3", "p", "v", "gk", "d", "y", "t", "\"", "P", "dd", "1", "4", "E", "1", "4", "g;"]
+  nvim  ['b..'] [1, 2]
+  ours  ['b..'] [1, 1]
+DIFF text="\t} <z> \n\t\n🇳🇱\n    { foo\n  'c' \"a b\" 𐐀x foo\n  \"a b\" x𝓝 x\n" keys=["4", "g;", "R", "^", "(", "<C-r>", ".", " ", "<Esc>", "\"", "_", "<PageDown>", "2", "O", "<PageUp>", "<Left>", "<Esc>", "cc", "∀", "<Home>", "c", "<C-r>", "a", "∀", "<Esc>", "\"", "1", "c", "2", "l", "<Esc>", "gU", "3", "G", "3", "i", "<Esc>", "gk", "[{", "gq", "0"]
+  nvim  ['^( <z> ', '\t', '🇳🇱', '    { FOO', '  \'C\' "A B" 𐐀X FOO', '', 'C ∀'] [2, 0]
+  ours  ['^( <z> ', '\t', '🇳🇱', '    { FOO', '  \'C\' "A B" 𐐀X FOO', 'C ∀', '  "a b" x𝓝 x'] [2, 0]
+DIFF text="    ẞß <z> [y] --\n  -3\n  \n{\n" keys=["y", ",", "<", "]]", "4", "R", "<Up>", "<C-o>", "x", "<C-o>", "0", "<BS>", "<Esc>", "1", "0", "~", "1", "G", "d", "a'", "4", "g;"]
+  nvim  ['ẞ <Z> [Y] --', '-3', '', '{'] [1, 0]
+  ours  ['ẞ <Z> [Y] --', '-3', '', '{'] [1, 9]
+2400 sequences (seed 9241): 3 differ from Neovim (6 where Neovim wrote a split character), 7 more are known differences (tests/conform-known.json)
+EXIT 1

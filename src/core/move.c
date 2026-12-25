@@ -786,7 +786,7 @@ void win_cursor_pos(Editor *e, Win *w, int *wrow, int *wcol)
 
 static void coladvance(Editor *e, Win *w)
 {
-	w->col = core_col_at(e, w->line, w->want, e->mode == MODE_INSERT);
+	w->col = core_col_at(e, w->line, w->want, e->mode == MODE_INSERT || e->ks.visual);
 }
 
 /* cursor_correct(): scrolloff lines above and below the cursor if possible */
