@@ -1,0 +1,16 @@
+Files behind reviews/pr-324.md.  Paths inside the scripts are the reviewer's (/home/claude/pr = the PR head, built;
+drv-pr and drv-base = build/san/conform_drv of the head and of the base, copied aside).
+
+findings.json       one short case per finding, in tests/conform-recorded.json's format: python3 p2.py findings.json
+flows/              flow_rv_buf.txt: g; after coming back to a buffer (make flows FLOWS=...; fails at line 19 on 1dd8f404)
+gen.py              makes cases-<set>.json (the large sets are not kept here; gen.py makes them again)
+p2.py               cases against live Neovim, one short line per difference (env N, SEED, SHOW)
+one.py              a few key strings on one text, Neovim beside the driver
+red.py              shortens a failing case
+seed-*.log          tools/conform.py on seeds 9241 to 9243, the head; base-seed-*.log the same on the base
+seed924*-red.json   those failures shortened
+d-*.json            the differences p2.py found per set
+mine.py, mine.out   my 38 plants against the recorded traces
+mine2.py, mine2.out the survivors against make conform's seed 1 (seed1.py caches Neovim's answers) and my cases
+plants.py, plants-pr.out, pr-plants.txt   the PR's 44 plants in place
+fuzz-newkeys.log    fuzz_keys_all with the four new keys in its table, 240 s

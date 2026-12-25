@@ -13,12 +13,8 @@ lacks i_<S-Right> <S-Right>  # cursor one word right
 lacks i_<C-Right> <C-Right>  # cursor one word right
 lacks i_<S-Up> <S-Up>  # same as <PageUp>
 lacks i_<S-Down> <S-Down>  # same as <PageDown>
-lacks i_<Home> <Home>  # cursor to start of line
 lacks i_<C-Home> <C-Home>  # cursor to start of file
-lacks i_<End> <End>  # cursor past end of line
 lacks i_<C-End> <C-End>  # cursor past end of file
-lacks i_<PageUp> <PageUp>  # one screenful backward
-lacks i_<PageDown> <PageDown>  # one screenful forward
 lacks i_<F1> <F1>  # same as <Help>
 lacks i_<Help> <Help>  # stop insert mode and display help window
 lacks i_<Insert> <Insert>  # toggle Insert/Replace mode
@@ -42,15 +38,11 @@ lacks <C-LeftMouse> <C-LeftMouse>  # ":ta" to the keyword at the mouse click
 lacks <C-Right> <C-Right>  # same as "w"
 lacks <C-RightMouse> <C-RightMouse>  # same as "CTRL-T"
 lacks <C-Tab> <C-Tab>  # same as "g<Tab>"
-lacks <End> <End>  # same as "$"
 lacks <F1> <F1>  # same as <Help>
 lacks <Help> <Help>  # open a help window
-lacks <Home> <Home>  # same as "0"
 lacks <Insert> <Insert>  # same as "i"
 lacks <LeftMouse> <LeftMouse>  # move cursor to the mouse click position
 lacks <MiddleMouse> <MiddleMouse>  # same as "gP" at the mouse click position
-lacks <PageDown> <PageDown>  # same as CTRL-F
-lacks <PageUp> <PageUp>  # same as CTRL-B
 lacks <RightMouse> <RightMouse>  # start Visual mode, move cursor to the mouse click position
 lacks <S-Down> <S-Down>  # same as CTRL-F
 lacks <S-Left> <S-Left>  # same as "b"
@@ -61,8 +53,6 @@ lacks <S-Up> <S-Up>  # same as CTRL-B
 lacks <Undo> <Undo>  # same as "u"
 lacks [<MiddleMouse> [<MiddleMouse>  # same as "[p"
 lacks ]<MiddleMouse> ]<MiddleMouse>  # same as "]p"
-lacks g<End> g<End>  # same as "g$" but go to the rightmost non-blank character instead
-lacks g<Home> g<Home>  # same as "g0"
 lacks g<LeftMouse> g<LeftMouse>  # same as <C-LeftMouse>
 lacks g<RightMouse> g<RightMouse>  # same as <C-RightMouse>
 lacks c_<S-Tab> <S-Tab>  # same as CTRL-P
@@ -72,10 +62,6 @@ lacks c_<S-Right> <S-Right>  # cursor one word right
 lacks c_<C-Right> <C-Right>  # cursor one word right
 lacks c_<S-Up> <S-Up>  # recall previous command-line from history
 lacks c_<S-Down> <S-Down>  # recall next command-line from history
-lacks c_<Home> <Home>  # cursor to start of command-line
-lacks c_<End> <End>  # cursor to end of command-line
-lacks c_<PageDown> <PageDown>  # same as <S-Down>
-lacks c_<PageUp> <PageUp>  # same as <S-Up>
 lacks c_<Insert> <Insert>  # toggle insert/overstrike mode
 lacks c_<LeftMouse> <LeftMouse>  # cursor at mouse click
 unseen i_CTRL-@ CTRL-@  # insert previously inserted text and stop insert
@@ -208,13 +194,11 @@ lacks [` [`  # cursor to previous lowercase mark
 unseen [/ [/  # cursor to N previous start of a C comment
 unseen [D [D  # list all defines found in current and included files matching the word under the cursor, start searching at beginning of current file
 unseen [I [I  # list all lines found in current and included files that contain the word under the cursor, start searching at beginning of current file
-lacks [P [P  # same as "[p"
 unseen [c [c  # cursor N times backwards to start of change
 unseen [d [d  # show first #define found in current and included files matching the word under the cursor, start searching at beginning of current file
 unseen [f [f  # same as "gf"
 unseen [i [i  # show first line found in current and included files that contains the word under the cursor, start searching at beginning of current file
 lacks [m [m  # cursor N times back to start of member function
-lacks [p [p  # like "P", but adjust indent to current line
 unseen [s [s  # move to the previous misspelled word
 unseen [z [z  # move to start of open fold
 unseen [{ [{  # cursor N times back to unmatched '{'
@@ -227,13 +211,11 @@ unseen ]` ]`  # cursor to next lowercase mark
 unseen ]/ ]/  # cursor to N next end of a C comment
 unseen ]D ]D  # list all #defines found in current and included files matching the word under the cursor, start searching at cursor position
 unseen ]I ]I  # list all lines found in current and included files that contain the word under the cursor, start searching at cursor position
-lacks ]P ]P  # same as "[p"
 unseen ]c ]c  # cursor N times forward to start of change
 unseen ]d ]d  # show first #define found in current and included files matching the word under the cursor, start searching at cursor position
 unseen ]f ]f  # same as "gf"
 unseen ]i ]i  # show first line found in current and included files that contains the word under the cursor, start searching at cursor position
 lacks ]m ]m  # cursor N times forward to end of member function
-lacks ]p ]p  # like "p", but adjust indent to current line
 unseen ]s ]s  # move to next misspelled word
 unseen ]z ]z  # move to end of open fold
 unseen ]} ]}  # cursor N times forward to unmatched '}'
@@ -242,18 +224,15 @@ lacks g_CTRL-H g CTRL-H  # start Select block mode
 unseen g_CTRL-] g CTRL-]  # |:tjump| to the tag under the cursor
 lacks g$ g$  # when 'wrap' off go to rightmost character of the current line that is on the screen; when 'wrap' on go to the rightmost character of the current screen line
 lacks g+ g+  # go to newer text state N times
-lacks g, g,  # go to N newer position in change list
 lacks g- g-  # go to older text state N times
 lacks g0 g0  # when 'wrap' off go to leftmost character of the current line that is on the screen; when 'wrap' on go to the leftmost character of the current screen line
 unseen g8 g8  # print hex value of bytes used in UTF-8 character under the cursor
-lacks g; g;  # go to N older position in change list
 unseen g< g<  # display previous command output
 lacks g? g?  # Rot13 encoding operator
 lacks g?g? g??  # Rot13 encode current line
 lacks g?g? g?g?  # Rot13 encode current line
 lacks gD gD  # go to definition of word under the cursor in current file
 lacks gH gH  # start Select line mode
-lacks gN gN  # find the previous match with the last used search pattern and Visually select it
 lacks gQ gQ  # switch to "Ex" mode with Vim editing
 lacks gR gR  # enter Virtual Replace mode
 unseen gT gT  # go to the previous tabpage
@@ -265,10 +244,8 @@ lacks gd gd  # go to definition of word under the cursor in current function
 unseen gf gf  # start editing the file whose name is under the cursor
 unseen gF gF  # start editing the file whose name is under the cursor and jump to the line number following the filename.
 lacks gh gh  # start Select mode
-lacks gi gi  # like "i", but first move to the |'^| mark
 lacks gm gm  # go to character at middle of the screenline
 lacks gM gM  # go to character at middle of the text line
-lacks gn gn  # find the next match with the last used search pattern and Visually select it
 lacks go go  # cursor to byte N in the buffer
 unseen gr gr{char}  # virtual replace N chars with {char}
 unseen gs gs  # go to sleep for N seconds (default 1)
@@ -277,6 +254,8 @@ unseen gu gu{motion}  # make Nmove text lowercase
 lacks gw gw{motion}  # format Nmove text and keep cursor
 unseen gx gx  # execute application for filepath at cursor
 lacks g@ g@{motion}  # call 'operatorfunc'
+lacks g<End> g<End>  # same as "g$" but go to the rightmost non-blank character instead
+lacks g<Home> g<Home>  # same as "g0"
 unseen g<Tab> g<Tab>  # go to last accessed tabpage
 lacks z<CR> z<CR>  # redraw, cursor line to top of window, cursor on first non-blank
 lacks zN<CR> z{height}<CR>  # redraw, make window {height} lines high
@@ -360,6 +339,10 @@ lacks c_<Left> <Left>  # cursor left
 unseen c_<Right> <Right>  # cursor right
 unseen c_<Up> <Up>  # recall previous command-line from history that matches pattern in front of the cursor
 unseen c_<Down> <Down>  # recall next command-line from history that matches pattern in front of the cursor
+lacks c_<Home> <Home>  # cursor to start of command-line
+unseen c_<End> <End>  # cursor to end of command-line
+unseen c_<PageDown> <PageDown>  # same as <S-Down>
+lacks c_<PageUp> <PageUp>  # same as <S-Up>
 lacks :! :!  # filter lines or execute an external command
 lacks :!! :!!  # repeat last ":!" command
 lacks :# :#  # same as ":number"

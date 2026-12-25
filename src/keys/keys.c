@@ -874,6 +874,11 @@ static long address(char **pp, long cur)
 	return l;
 }
 
+void write_close(void)
+{
+	if (!core_modified(B) || !core_write(E, B, 0)) core_close(E, 0);
+}
+
 static void ex(void)
 {
 	char *c = E->cmd, *p;
@@ -957,7 +962,7 @@ static void ex(void)
 	case 1: case 2: core_write(E, B, i == 2); break;
 	case 3: case 4: core_close(E, i == 4); break;
 	case 5: case 6: if (!core_write(E, B, i == 6)) core_close(E, 0); break;
-	case 7: if (!core_modified(B) || !core_write(E, B, 0)) core_close(E, 0); break;
+	case 7: write_close(); break;
 	/* Davy's :Format (conform.nvim): the whole buffer */
 	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text)); break;
 	case 9: kitten_paw(E); break;
