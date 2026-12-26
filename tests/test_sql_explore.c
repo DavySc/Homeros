@@ -416,7 +416,7 @@ int main(void)
 	aside(0, "create table master.dbo.zcomp (a int)");
 	for (int k = 0; k < 2; k++) {
 		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "zcomp", counted, &new[k]);
-		CHECK(!core_buf_goto(&e, k ? q->nr : xb->nr) && (k || (on("zexp") && key('R') == 1 && seen("zexp"))));
+		CHECK(!core_buf_goto(&e, k ? q->nr : xb->nr) && (k || (on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("zexp"))));
 	}
 	CHECK(!new[0] && new[1] == 1 && !sql_disconnect(&e) && !core_buf_goto(&e, xb->nr));
 	aside(0, "drop table master.dbo.zcomp");
