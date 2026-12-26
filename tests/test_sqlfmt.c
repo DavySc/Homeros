@@ -5,15 +5,26 @@
    findings come as diagnostics: over their word, with the extension's
    severities and the command's messages.  Then random token soup, where
    the result keeps every token (keywords may change case only) and, when
-   no statement was kept as written, formatting it again changes nothing. */
+   no statement was kept as written, formatting it again changes nothing.
+   A bombus.toml above the file sets the style, read again on every call;
+   one with a mistake formats nothing and is an error at byte 0. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include "check.h"
 #include "text.h"
 #include "sqlfmt.h"
 
 static int kept;
+static const char *path;   /* the file the texts are, NULL: none */
+
+static void put(const char *file, const char *s)
+{
+	FILE *f = fopen(file, "w");
+	CHECK(f && fputs(s, f) >= 0 && !fclose(f));
+}
 
 /* the whole text formatted, applied */
 static char *fmt(const char *src, size_t n, size_t a, size_t z, size_t *len)
@@ -22,7 +33,7 @@ static char *fmt(const char *src, size_t n, size_t a, size_t z, size_t *len)
 	CHECK(t);
 	const char *r;
 	size_t m;
-	CHECK((kept = sqlfmt(t, &a, &z, &r, &m)) >= 0);
+	CHECK((kept = sqlfmt(path, t, &a, &z, &r, &m)) >= 0);
 	CHECK(a <= z && z <= n);
 	static char out[1 << 23];
 	CHECK(n - (z - a) + m < sizeof out);
@@ -62,7 +73,7 @@ static void finding(const char *s, size_t n, size_t a, size_t z, int sev, const 
 {
 	Text *t = text_new(s, n);
 	LspDiag *v;
-	int nv = sqlfmt_check(t, &v), ok = 0;
+	int nv = sqlfmt_check(path, t, &v), ok = 0;
 	CHECK(t && nv >= 0);
 	for (int i = 0; i < nv; i++) {
 		ok |= v[i].a == a && v[i].z == z && v[i].fz == z && v[i].sev == sev && !strncmp(v[i].msg, msg, strlen(msg));
@@ -114,7 +125,7 @@ int main(void)
 	const char *bad = "select MyCol from t where a=1 or b=2\nselect (\n";
 	Text *t = text_new(bad, strlen(bad));
 	LspDiag *v;
-	int nv = sqlfmt_check(t, &v);
+	int nv = sqlfmt_check(NULL, t, &v);
 	CHECK(nv == 7 && v[0].a == 7 && v[0].z == 12 && v[0].fz == 12 && v[0].sev == 2);
 	CHECK(!strcmp(v[0].msg, "caps: capitals in a name; fix: write the name in lowercase, where it is defined too"));
 	CHECK(v[1].a == 26 && v[1].z == 27 && v[1].sev == 2 && !strncmp(v[1].msg, "or: ", 4));
@@ -174,9 +185,42 @@ int main(void)
 	/* the statements, each from its first token to its last */
 	const char *three = "select 1;\nif 1 = 1 begin select 2 end\n";
 	t = text_new(three, strlen(three));
-	size_t (*u)[2], nu = sqlfmt_units(t, &u);
+	size_t (*u)[2], nu = sqlfmt_units(NULL, t, &u);
 	CHECK(nu == 2 && u[0][0] == 0 && u[0][1] == 9 && u[1][0] == 25 && u[1][1] == 33);
 	text_free(t);
+
+	/* the nearest bombus.toml's style and severities, up from the file */
+	char dir[] = "/tmp/test_sqlfmt-XXXXXX", sub[64], toml[64], file[80];
+	CHECK(mkdtemp(dir));
+	snprintf(sub, sizeof sub, "%s/sub", dir), snprintf(toml, sizeof toml, "%s/bombus.toml", dir), snprintf(file, sizeof file, "%s/q.sql", sub);
+	CHECK(!mkdir(sub, 0700));
+	put(toml, "keyword-case = \"upper\"\nlint.caps = \"error\"\n");
+	path = file;
+	const char *q = "select MyCol from t\n";
+	got = fmt(q, strlen(q), 0, strlen(q), &n);
+	CHECK(eq(got, n, "SELECT MyCol FROM t\n"));
+	finding(q, strlen(q), 7, 12, 1, "caps: ");
+	/* changed on disk: the next call reads it; a mistake keeps the text, as an error */
+	put(toml, "keyword-case = \"loud\"\n");
+	const char *wide = "select  MyCol from t\n";
+	got = fmt(wide, strlen(wide), 0, strlen(wide), &n);
+	CHECK(kept == 0 && eq(got, n, wide));
+	char where[96];
+	snprintf(where, sizeof where, "%s:1:16: config: keyword-case", toml);
+	finding(q, strlen(q), 0, 0, 1, where);
+	/* the statements need only the dialect: the mistake keeps them */
+	t = text_new(three, strlen(three));
+	CHECK(sqlfmt_units(path, t, &u) == 2);
+	text_free(t);
+	/* a text without a path reads none, not the current directory's */
+	char cwd[4096];
+	CHECK(getcwd(cwd, sizeof cwd) && !chdir(sub));
+	put("bombus.toml", "keyword-case = \"upper\"\n");
+	path = NULL;
+	got = fmt(wide, strlen(wide), 0, strlen(wide), &n);
+	CHECK(eq(got, n, "select MyCol from t\n"));
+	CHECK(!unlink("bombus.toml") && !chdir(cwd));
+	CHECK(!unlink(toml) && !rmdir(sub) && !rmdir(dir));
 
 	static char src[4096], again[1 << 16], a[1 << 16], b[1 << 16];
 	for (int round = 0; round < 3000; round++) {

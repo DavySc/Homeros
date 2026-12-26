@@ -1,0 +1,13 @@
+$ mkdir -p s z && printf '<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n' > s/S.csproj && printf 'class P {}\n' > s/P.cs
+$ printf 'const std = @import("std");\npub fn build(b: *std.Build) void {\n    const exe = b.addExecutable(.{ .name = "a", .root_module = b.createModule(.{ .root_source_file = b.path("a.zig"), .target = b.graph.host }) });\n    b.installArtifact(exe);\n    b.step("check", "Check").dependOn(&exe.step);\n    b.step("run", "Run").dependOn(&b.addRunArtifact(exe).step);\n}\n' > z/build.zig
+$ printf 'const std = @import("std");\n\n/// Twice x.\nfn twice(x: u8) u8 {\n    return x * 2;\n}\n\npub fn main() void {\n    std.debug.print("{d}\\n", .{twice(21)});\n}\n\ntest "twice" {\n    try std.testing.expect(twice(2) == 4);\n}\n\ntest "fails" {\n    try std.testing.expect(twice(2) == 5);\n}\n' > z/a.zig
+$ cd z && zig build
+start s/P.cs
+see class P
+keys <Space>mm
+see Compilation
+keys :e z/a.zig<CR>
+see twice
+keys <Space>mr
+see 42
+end
