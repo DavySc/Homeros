@@ -386,10 +386,10 @@ keys: "." after an operator with a click clicks the cell of that click, not wher
 keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)~test TESTS=~~src/keys/normal.c~		op_insert(oap, cap->count1);¶		edit_restart(r);~		op_insert(oap, cap->count1);¶		(void)r;
 keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();~		ins_esc(0);
 keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum))~	else if (0)
-keys: a status line dragged into the text and let go selects up to there (recorded traces)~test TESTS=~~src/keys/mouse.c~		if (dragwin) did_drag |= ~		if (0) did_drag |= 
+keys: a status line dragged into the text and let go selects up to there (recorded traces)~test TESTS=~~src/keys/mouse.c~		did_drag |= by;~		(void)did_drag;
 keys: a click on another window's status line in Visual mode takes that window's cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~			if (VIsual_active) setcur(oc);~			(void)oc;
 keys: a later click on the same cell is a double click however long after (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
-keys: the wheel acts as the release of a held button (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) return 0;   /* nv_mousescroll() is not built */¶~
+keys: the wheel taken as a click, not a scroll, so it acts as the release of a held button (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~		if (is_wheel(c)) do_mousescroll(cap->oap, c);   /* nv_mousescroll() */¶		else do_mouse~		do_mouse
 keys: letting go of the button copies nothing (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~	if (!is_click && !is_drag) visual_clip();¶~
 keys: the copy on letting go ends Visual mode (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	VIsual_active = 1, VIsual = v, VIsual_mode = mode,~	VIsual = v, VIsual_mode = mode,
 keys: the copy on letting go leaves the cursor where the yank put it (test_keys_clip)~test TESTS=keys_clip~~src/keys/normal.c~	setcur(c);¶	W->want = want;¶}~	(void)c;¶	W->want = want;¶}
@@ -500,6 +500,15 @@ keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src
 keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
 keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: the wheel up or down leaves an operator pending, so d then the wheel then j deletes lines (recorded traces)~test TESTS=~~src/keys/mouse.c~if (!oap || !checkclearop(oap)) core_wheel~if (1) core_wheel
+keys: the wheel scrolls 2 lines, not 'mousescroll' ver:3 (recorded traces)~test TESTS=~~src/keys/mouse.c~what == KEY_WHEEL_DOWN ? 3 : -3~what == KEY_WHEEL_DOWN ? 2 : -3
+keys: the wheel scrolls 5 columns sideways, not 'mousescroll' hor:6 (recorded traces)~test TESTS=~~src/keys/mouse.c~(what == KEY_WHEEL_RIGHT ? 6 : -6)~(what == KEY_WHEEL_RIGHT ? 5 : -6)
+keys: the wheel scrolls the current window, not the one under the pointer (recorded traces)~test TESTS=~~src/keys/mouse.c~	Win *w = core_mouse_win(E, &row, &col);¶	Pos p~	Win *w = core_mouse_win(E, &row, &col) ? W : NULL;¶	Pos p
+keys: a sideways wheel over another window leaves its wanted column, so j there after entering it lands elsewhere (recorded traces)~test TESTS=~~src/keys/mouse.c~		else w->set_want = 1;~		else {}
+keys: a window entered keeps the wanted column the wheel left stale (recorded traces)~test TESTS=~~src/keys/buf.c~	set_curswant |= W->set_want;~	set_curswant |= 0;
+keys: the wheel in Insert mode taken as a click (recorded traces)~test TESTS=~~src/keys/edit.c~is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c)~do_mouse(NULL, c)
+keys: < and > leave the window's first line valid, as no line changed (recorded traces)~test TESTS=~~src/keys/ops.c~	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);~
+keys: the wheel scrolls the current window under Insert mode's completion popup (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~if (!w || (!oap && w == W && E->npum)) return 0;~if (!w) return 0;
 keys: * finds the word inside other words, without \< \> (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (!g && cls_of(gchar((Pos){ l, col, 0 })) >= 2) p +=~if (!g && cls_of(gchar((Pos){ l, col, 0 })) >= 2 && 0) p +=
 keys: ]d takes a diagnostic past the last line on a line of its own~test TESTS=lsp_locs~~src/keys/buf.c~	Pos p = { l < nlines() ? l : nlines() - 1,~	Pos p = { l,
 keys: 2]d steps from where the last one landed, not its own column (opts.pos)~test TESTS=lsp_locs~~src/keys/normal.c~got = to, p = pos_at(v[to].a);~got = to, p = diag_pos(v[to].a);
@@ -548,6 +557,7 @@ keys: a paste runs past the command line's room (test_keys_clip)~test TESTS=keys
 keys: CTRL-R CTRL-P on the command line waits for a register, though Neovim types the key after it (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~(k == 18 || k == 15)) return;~(k == 18 || k == 15 || k == 16)) return;
 keys: CTRL-R : gives the file, not the last command line (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		*s = regname == ':' ? last_cmdline : B->path;~		*s = B->path;
 keys: a paste leaves the command line's cursor before the pasted text (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~		E->cmdpos = E->cmdlen += (size_t)l;~		E->cmdlen += (size_t)l;
+keys: the wheel runs a pending operator with the last Visual block's motion, so CTRL-V < then < and the wheel leaves the cursor past the shifted line (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/mouse.c~if (!oap || !checkclearop(oap)) core_wheel~if (1) core_wheel
 keys: a formatter that prints nothing empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim~	bad |= 0 && match_trim
 keys: a formatter that prints only a line end empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) ||~((!match_trim(&now, vout.n) && !vout.n) ||
 keys: a formatter's output that stops in a line is taken~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');~!match_trim(&now, vout.n);
@@ -561,7 +571,6 @@ keys: gU changes a line a character at a time (test_keys_long)~test TESTS=keys_l
 keys: gU takes the letter a combining mark is on apart from it (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~	return k - (k && col + k < n && (unsigned char)s[col + k] >= 0x80);~	return k + 1;
 keys: Visual r writes a character past ASCII as its last byte's run (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~long run = c < 0x80 && c != '\r'~long run = c != '\r'
 keys: a put looks for each of its lines from the register's start (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~					append_lines(lnum, reg->s, reg->n);~					for (long yl, k = 0; k < y_size; k++) if (*reg_line(reg, k, &yl) == 1) return;¶					append_lines(lnum, reg->s, reg->n);
-keys: the wheel runs a pending operator with the last Visual block's motion, so CTRL-V < then < and the wheel leaves the cursor past the shifted line (fuzz_keys_all)~fuzz FUZZERS=keys_all FUZZ_SECONDS=60~~src/keys/normal.c~mouse_what(c) == KEY_WHEEL_DOWN) checkclearop(cap->oap);~mouse_what(c) == KEY_WHEEL_DOWN) {}
 keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
 keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
 keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= r < 0;
@@ -585,3 +594,8 @@ keys: a failed ]] in Go moves a block off the column it is in (recorded traces)~
 keys: a Go line indented below zero keeps its own mix of spaces and tabs (recorded traces)~test TESTS=~~src/keys/motion.c~return ind < 0 ? get_indent(l) : ind;~return ind;
 keys: ]] in Go stops at a line that starts with funcs or typed (recorded traces)~test TESTS=~~src/keys/normal.c~ || cls_of((unsigned char)s[4]) == 2 : *s~ : *s
 keys: a ] typed first in a Go line does not indent it (recorded traces)~test TESTS=~~src/keys/edit.c~has("{})]#", c)~has("{})#", c)
+keys: Esc leaves a dragged line where it is (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		if (k == KEY_ESC) core_drag(e, 0);¶~
+keys: a press where a quick drag ended is a double click (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~ && row == press_row && col == press_col~
+keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)
+keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		E->drag = NULL;¶~
+keys: the window losing the focus lets go of the line (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~k < KEY_MOUSE && k != KEY_FOCUS)~k < KEY_MOUSE)

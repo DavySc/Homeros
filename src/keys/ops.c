@@ -700,6 +700,8 @@ void op_shift(Oparg *oap, long amount)
 	b_op_end.lnum = oap->end.lnum;
 	b_op_end.col = ml_len(oap->end.lnum);
 	if (b_op_end.col > 0) b_op_end.col--;
+	/* even when no indent changed: the view looks again (scrolloff) */
+	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);
 }
 
 /* op_reindent(oap, how): = in a 'lisp' buffer (as Vi, the first line then
@@ -1968,7 +1970,7 @@ int buf_format(size_t a, size_t z)
 	size_t n;
 	int kept = 0, k = fmt_kind();
 	if (k == 1) {
-		if ((kept = sqlfmt(B->text, &a, &z, &res, &n)) < 0) return oom();
+		if ((kept = sqlfmt(B->path, B->text, &a, &z, &res, &n)) < 0) return oom();
 	} else {
 		size_t len = text_len(B->text), p = 0, q = 0;
 		char *in = malloc(len + 1);

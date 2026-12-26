@@ -168,7 +168,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" }, { " mT", "C++: run tests" },
 	{ " m", "+Zig" }, { " mm", "Zig: build" }, { " mn", "Zig: test under cursor" }, { " mr", "Zig: run" }, { " mt", "Zig: test" },
 	{ " m", "+.NET" }, { " mb", ".NET: select configuration" }, { " mg", ".NET: restore" }, { " mm", ".NET: build" },
-	{ " mr", ".NET: run" }, { " mt", ".NET: select startup project" }, { " mT", ".NET: run tests" },
+	{ " mr", ".NET: run" }, { " mt", ".NET: select startup project" }, { " mn", ".NET: test under cursor" }, { " mT", ".NET: run tests" },
 	{ " m", "+Odin" }, { " mm", "Odin: build" }, { " mr", "Odin: run" }, { " mt", "Odin: test" },
 	{ " m", "+Go" }, { " ma", "Go: file/its test" }, { " mm", "Go: build module" }, { " mn", "Go: test under cursor" }, { " mr", "Go: run" },
 	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
@@ -746,6 +746,14 @@ static int secret(Editor *e, int k)
 void keys_input(Editor *e, int k, int pending)
 {
 	if (secret(e, k)) return;
+	/* a key while the mouse holds a line lets go of it, Esc putting the
+	   line back first; KEY_FOCUS is no key: the pointer leaving the OS
+	   window during the drag can take the focus along */
+	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {
+		if (k == KEY_ESC) core_drag(e, 0);
+		e->drag = NULL;
+		if (k == KEY_ESC) return;
+	}
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
 	if (k == KEY_FOCUS) {
 		int m = nlead || frame;

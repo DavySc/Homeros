@@ -1,0 +1,1 @@
+R8 tty: Ctrl+F9 deletes all~test TESTS=tty_input~~src/tty/tty.c~"20;6~"20;5
