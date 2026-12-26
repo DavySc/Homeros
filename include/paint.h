@@ -15,7 +15,10 @@ enum { PAINT_PRE = ATTR_ROW_LINE + 1 };
 enum { PAINT_BASE = 0x1e1e2e };
 /* The margin around the grid, in pixels at scale 1 (96 dpi), in the window's
    background: kitty's window_padding_width, Neovide's padding (Davy,
-   2026-12-25: "a margin around the text") */
+   2026-12-25: "a margin around the text"; thread 0's, agreed 2026-12-26).
+   10 is a hypothesis: his kittymax config (the copy in the project's
+   bench) sets no padding; it is the margin of the mockup he picked, idea A on
+   https://claude.ai/artifact/GdfWQQFd6gfGzKQJuTzbpk */
 enum { PAINT_PAD = 10 };
 
 /* back: where the base colour shows, what shows instead (a wallpaper):
