@@ -9,6 +9,7 @@
    (mc_sandbox_enter() and _leave()).  Undo takes them all in one step: the
    primary's undo group is still open. */
 #include <stdio.h>
+#include "loop.h"
 #include "k.h"
 
 int mc_replay;              /* a cascade runs (v:cascading) */
@@ -149,7 +150,7 @@ static long last(MCursor **v)
    primary cursor's place then, those on the lines there still are */
 void mc_restore(void)
 {
-	if (reg_recording || E->ks.executing) { beep(); return; }
+	if (E->ks.recording || E->ks.executing) { beep(); return; }
 	if (mc_n()) { core_msg(E, "gQ: multicursor session is active"); return; }
 	MCursor *v;
 	size_t end = text_line_start(B->text, (size_t)nlines());
@@ -322,7 +323,7 @@ static void cascade(const int *k, long n, int span)
 	ow = W;
 	enter(&s);
 	size_t d = 0;
-	for (long j; home() && (j = after(d)) >= 0;)
+	for (long j; !loop_breakcheck() && home() && (j = after(d)) >= 0;)
 		if ((d = at()[j].id) != over) execute(j, k, n, span);
 	leave(&s);
 	sp.joined = 0;   /* the next span decides whether its replays may join lines */

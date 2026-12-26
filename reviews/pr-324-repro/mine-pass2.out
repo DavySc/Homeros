@@ -1,0 +1,18 @@
+caught     | K1 a change 80 columns left of the last one is no new entry | recorded: 2450 sequences: 1 differ from Neovim
+caught     | K2 79 columns off is already a new entry | recorded: 2450 sequences: 1 differ from Neovim
+caught     | N1 g; past the newest entry goes to it again without E663 | recorded: 2450 sequences: 2 differ from Neovim
+caught     | N4 Home after A CTRL-O keeps the end-of-line flag | recorded: 2450 sequences: 1 differ from Neovim
+caught     | N7 . after c2gn forgets the count | recorded: 2450 sequences: 1 differ from Neovim
+caught     | N9 Z then another key runs :x | recorded: 2450 sequences: 2 differ from Neovim
+caught     | S1 gN treats every pattern as non-empty | recorded: 2450 sequences: 1 differ from Neovim
+caught     | S4 gn before the selection start leaves the cursor at the match end | recorded: 2450 sequences: 1 differ from Neovim
+caught     | S6 gN that finds nothing before starts over at the top | recorded: 2450 sequences: 1 differ from Neovim
+caught     | S7 the first search wraps | recorded: 2450 sequences: 1 differ from Neovim
+caught     | O3 ]p forgets the bytes the last line lost | recorded: 2450 sequences: 3 differ from Neovim
+caught     | O5 ]p indents a charwise put from its first line | recorded: 2450 sequences: 4 differ from Neovim
+caught     | O6 End recorded as another key | recorded: 2450 sequences: 1 differ from Neovim
+caught     | O8 CTRL-A marks the number, not column 0 | recorded: 2450 sequences: 1 differ from Neovim
+caught     | O9 a block delete leaves no change mark | recorded: 2450 sequences: 1 differ from Neovim
+caught     | O11 Visual r marks column 0 | recorded: 2450 sequences: 1 differ from Neovim
+caught     | E3 Home and End in Insert mode keep the wanted column | recorded: 2450 sequences: 1 differ from Neovim
+caught     | E7 End in Insert mode stops on the last character | recorded: 2450 sequences: 1 differ from Neovim
