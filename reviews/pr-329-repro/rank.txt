@@ -1,0 +1,6 @@
+$ mkdir -p rank/sub && echo '{}' > rank/.luarc.json && touch rank/sub/stylua.toml && printf 'zzq()\n' > rank/sub/a.lua
+start rank/sub/a.lua
+see Undefined global `zzq`
+$ grep -h "Workspace init root" CACHE_HOME/lua-language-server/log/service.log > /tmp/rank-root.txt
+keys :q!<CR>
+end

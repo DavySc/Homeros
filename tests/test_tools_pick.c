@@ -77,7 +77,7 @@ static void rows(char *out, size_t cap, int set)
 		s += 3; *z = 0;
 		while (*s == ' ') s++;
 		while (z > s && z[-1] == ' ') *--z = 0;
-		if (!*s || strstr(s, "> ") == s) continue;
+		if (!*s || strstr(s, "> ") == s || !strcmp(s, "No matches")) continue;
 		if (n + strlen(s) + 2 < cap) { n += (size_t)snprintf(out + n, cap - n, "%s|", s); }
 	}
 	if (!set) return;
@@ -148,6 +148,18 @@ static int drawn(const char *s)
 	return 0;
 }
 
+/* the cell where the text s starts on the drawn screen (one byte a cell), or NULL */
+static const Cell *cell_of(const char *s)
+{
+	size_t n = strlen(s);
+	for (int i = 0; i < g.rows * g.cols; i++) {
+		size_t k = 0;
+		while (k < n && i + (int)k < g.rows * g.cols && g.c[i + (int)k].len == 1 && g.c[i + (int)k].ch[0] == s[k]) k++;
+		if (k == n) return &g.c[i];
+	}
+	return NULL;
+}
+
 static int count_wins(void) { int n = 0; for (Win *w = e.wins; w; w = w->next) n++; core_draw(&e, NULL, &g); return n; }
 static int count_tabs(void) { int n = 0; for (Tab *t = e.tabs; t; t = t->next) n++; return n; }
 
@@ -158,7 +170,7 @@ static int count_tabs(void) { int n = 0; for (Tab *t = e.tabs; t; t = t->next) n
 static void projects(void)
 {
 	CHECK(!system("mkdir -p proj/sub proj/build proj/.github proj2 && cd proj && git init -q && printf 'build/\\n' > .gitignore"
-	              " && touch a.c build/x.o .github/ci.yml && printf 'needle\\n' > sub/b.c && printf 'previewme\\n' > sub/p.c && git add a.c .gitignore"
+	              " && touch a.c build/x.o .github/ci.yml && printf 'needle\\n' > sub/b.c && printf 'int\\tpreviewme;\\n' > sub/p.c && git add a.c .gitignore"
 	              " && cd ../proj2 && git init -q && touch c.c"));
 	CHECK(!core_edit_file(&e, "proj2/c.c", 0) && !core_edit_file(&e, "proj/sub/b.c", 0));
 	expect_set(PICK_FILES, "", ".github/ci.yml|.gitignore|a.c|sub/b.c|sub/p.c|");
@@ -171,6 +183,13 @@ static void projects(void)
 	CHECK(!tools_pick(&e, PICK_FILES));
 	type("sub/p");
 	CHECK(drawn("previewme"));
+	/* its line number, its colours, its Tab to the next multiple of 8 */
+	const Cell *in = cell_of("int"), *pv = cell_of("previewme");
+	CHECK(in && pv && pv - in == 8 && in->face != FACE_NONE && in[-2].ch[0] == '1' && in[-2].face == FACE_LINE_NR);
+	type("zzqq");
+	CHECK(drawn("No matches"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	CHECK(!tools_pick(&e, PICK_SMART) && drawn(" Files ") && !drawn("No matches"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* Enter opens the project's a.c, not the cwd's */
 	choose(PICK_FILES, "a.c", KEY_ENTER);
