@@ -8,6 +8,7 @@
 #include <string.h>
 #include "backend.h"
 #include "keys.h"
+#include "match.h"
 #include "str.h"
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -228,7 +229,10 @@ static int raw(void)
 {
 	if (mode(1)) return -1;
 	raw_on = 1;
-	outs("\x1b[22;0t\x1b[?1049h\x1b[?2004h\x1b[H\x1b[2J");   /* 22: keep the title, for 23 (Neovim's); 2004: bracketed paste */
+	/* the mouse as Neovim's TUI asks for it ('mouse' nvi): buttons and
+	   their drags (1002) in SGR reports (1006);
+	   2004: bracketed paste; 22: keep the title, for 23 (Neovim's) */
+	outs("\x1b[22;0t\x1b[?1049h\x1b[?1002h\x1b[?1006h\x1b[?2004h\x1b[H\x1b[2J");
 	flush();
 	return 0;
 }
@@ -236,7 +240,7 @@ static int raw(void)
 static void cooked(void)
 {
 	if (!raw_on) return;
-	outs("\x1b[0m\x1b[?25h\x1b[?2004l\x1b[?1049l\x1b[23;0t");
+	outs("\x1b[0m\x1b[?25h\x1b[?1002l\x1b[?1006l\x1b[?2004l\x1b[?1049l\x1b[23;0t");
 	flush();
 	mode(0);
 	raw_on = 0;
@@ -288,6 +292,20 @@ static int key(const unsigned char *s, int n, int force, int *k)
 		for (int i = 0; i < (int)(sizeof fs / sizeof *fs); i++)
 			if ((size_t)j - 1 == strlen(fs[i]) && !memcmp(s + 2, fs[i], strlen(fs[i]))) *k = fk[i];
 		if (*k == KEY_PASTE_START) paste = 1, cr = 0;
+		/* an SGR mouse report, CSI < button ; column ; row M (m: a
+		   release): the left button (0), its drag (32), its release and
+		   the wheel up, down, left, right (64 to 67), Shift, Alt and Ctrl
+		   (4, 8, 16) dropped, as no modifier reaches the mouse keys;
+		   another button gives none (termkey's numbers, as Neovim's
+		   forward_mouse_event() names them) */
+		if (s[2] == '<' && (s[j] == 'M' || s[j] == 'm')) {
+			const char *p = (const char *)s + 3, *e = (const char *)s + j;
+			long b = match_num(&p, e), c = p < e ? (p++, match_num(&p, e)) : -1, r = p < e ? (p++, match_num(&p, e)) : -1;
+			b = b % 4 + b / 32 * 32;
+			int what = b == 0 ? (s[j] == 'M' ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE) : b == 32 ? KEY_MOUSE_DRAG
+			         : b == 64 ? KEY_WHEEL_UP : b == 65 ? KEY_WHEEL_DOWN : b == 66 ? KEY_WHEEL_LEFT : b == 67 ? KEY_WHEEL_RIGHT : 0;
+			*k = what && c > 0 && r > 0 && p == e ? key_mouse(what, (int)(r > 4096 ? 4096 : r) - 1, (int)(c > 4096 ? 4096 : c) - 1) : -1;
+		}
 		return j + 1;
 	}
 	if (s[0] < 0xC2 || s[0] > 0xF4) return 1;      /* ASCII, or no UTF-8 lead */
@@ -303,8 +321,8 @@ static int key(const unsigned char *s, int n, int force, int *k)
 	return len;
 }
 
-/* Bytes to keys: UTF-8 to code points, CSI arrows and Delete to KEY_*, other CSI
-   sequences dropped.  A read that ends inside a key keeps that tail and, if
+/* Bytes to keys: UTF-8 to code points, CSI arrows, Delete and mouse reports
+   to KEY_*, other CSI sequences dropped.  A read that ends inside a key keeps that tail and, if
    no more input comes within TTIMEOUTLEN ms, takes it byte by byte: an Esc
    typed alone is Esc, as in Neovim (tinput_timer_cb). */
 static int tty_input(int *k, int *from, int max)

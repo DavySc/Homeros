@@ -1,0 +1,9 @@
+$ mkdir p && printf "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>\n" > p/P.csproj && printf "class A { string s; }\n" > p/A.cs && printf "class B { }\n" > p/B.cs
+start p/A.cs
+see class A
+keys gd
+$ sleep 3
+$ find . -name "*pwned*" -o -name evil | grep . ; true
+not ZZZQQ
+keys :q!<CR>:q!<CR>:q!<CR>
+end

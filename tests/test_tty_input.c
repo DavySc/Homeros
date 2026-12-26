@@ -1,5 +1,5 @@
-/* Terminal input: random streams of keys (ASCII, UTF-8, arrows, Delete, other CSI
-   sequences, Esc followed by a key, bytes that are not UTF-8) cut into
+/* Terminal input: random streams of keys (ASCII, UTF-8, arrows, Delete, SGR
+   mouse reports, other CSI sequences, Esc followed by a key, bytes that are not UTF-8) cut into
    random reads and random numbers of key slots must give the same keys as
    the stream itself, whether a cut falls inside a key in our reads or
    between the terminal's writes (a writer that pauses less than
@@ -11,6 +11,7 @@
    two keys without that wait. */
 #include <fcntl.h>
 #include <poll.h>
+#include <stdio.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -76,6 +77,14 @@ static void token(size_t *n, int *nw, int last)
 		const char *s = bad[rnd(9)];
 		put(n, s);
 		for (size_t i = 0; s[i]; i++) want[(*nw)++] = 0xFFFD;
+	} else if (t < 11) {               /* an SGR mouse report, Shift, Alt or Ctrl held or not; the last with a field too many */
+		static const int b[] = { 0, 0, 32, 64, 65, 66, 67, 2, 1, 35, 0 };
+		static const int what[] = { KEY_MOUSE_LEFT, KEY_MOUSE_RELEASE, KEY_MOUSE_DRAG, KEY_WHEEL_UP, KEY_WHEEL_DOWN, KEY_WHEEL_LEFT, KEY_WHEEL_RIGHT };
+		unsigned i = rnd(11), col = 1 + rnd(300), row = 1 + rnd(5000);
+		char m[64];
+		snprintf(m, sizeof m, "\x1b[<%u;%u;%u%s%c", b[i] + (unsigned[]){ 0, 4, 8, 16 }[rnd(4)], col, row, i == 10 ? ";5" : "", i == 1 ? 'm' : 'M');
+		put(n, m);
+		if (i < 7) want[(*nw)++] = key_mouse(what[i], (int)row - 1, (int)col - 1);   /* the middle and right buttons and a move give none */
 	} else if (last) {                 /* Esc at the very end: Esc after the wait */
 		in[(*n)++] = 27; want[(*nw)++] = 27;
 	} else {                           /* Esc then a letter, as a fast typist */

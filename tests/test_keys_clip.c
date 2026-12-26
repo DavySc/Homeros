@@ -231,12 +231,35 @@ int main(void)
 	usleep(600000);
 	click(&e, 0, 2);
 	CHECK(!e.ks.visual && e.win->line == 0 && e.win->col == 2);
-	/* the wheel is no release of a held button (nv_mousescroll() is not
-	   built: it does nothing) */
+	/* the wheel is no release of a held button (the text fits the window,
+	   so it scrolls nothing) */
 	mouse(&e, KEY_MOUSE_LEFT, 0, 4);
 	mouse(&e, KEY_WHEEL_UP, 2, 1);
 	CHECK(e.win->line == 0 && e.win->col == 4);
 	mouse(&e, KEY_MOUSE_RELEASE, 0, 4);
+	core_free(&e);
+
+	/* the wheel sideways scrolls nothing with 'wrap' (do_mousescroll_horiz());
+	   in Insert mode the completion popup keeps the current window still
+	   (ins_mousescroll()) */
+	static char t[8192];
+	for (int i = 0; i < 60; i++) strcat(t, "a line that passes the window's right edge when it does not wrap, by a good way\n");
+	open_with(&e, path, t);
+	core_set_wrap(&e, 1);
+	mouse(&e, KEY_WHEEL_RIGHT, 2, 1);
+	CHECK(e.win->left == 0);
+	core_set_wrap(&e, 0);
+	mouse(&e, KEY_WHEEL_RIGHT, 2, 1);
+	CHECK(e.win->left == 6);
+	keys(&e, "i");
+	static const PumItem items[2] = { { .word = "x" }, { .word = "y" } };
+	core_pum(&e, items, 2, 0, 0);
+	mouse(&e, KEY_WHEEL_DOWN, 2, 1);
+	CHECK(e.win->top == 0);
+	core_pum(&e, NULL, 0, -1, 0);
+	mouse(&e, KEY_WHEEL_DOWN, 2, 1);
+	CHECK(e.win->top == 3);
+	keys(&e, "\x1b");
 	core_free(&e);
 
 	open_with(&e, path, "alpha beta\n\tgamma  delta epsilon\nzeta eta theta iota kappa\n\nlambda mu\nnu xi omicron\n");

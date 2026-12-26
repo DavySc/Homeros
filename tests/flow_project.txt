@@ -4,7 +4,7 @@
 # the file manager, an edit seen by the built-in magit (status, the hunk,
 # staging), and the debugger: a program that is not there, then the
 # project built with DWARF, stopped at its breakpoint, stepped into a call
-# (the call stack) and run to its end.
+# (the call stack, then its arguments in Locals) and run to its end.
 $ mkdir p && cd p && git init -q -b master && git config user.email t@t && git config user.name t && printf 'int add(int a, int b);\n\nint main(void)\n{\n\treturn add(1, 2) - 3;\n}\n' > main.c && printf 'int add(int a, int b)\n{\n\treturn a + b;\n}\n' > add.c && git add . && git commit -qm init
 cd p
 start
@@ -40,9 +40,12 @@ $ git show HEAD:add.c > built.c && cc -g -o prog main.c built.c
 keys :Debug ./prog<CR>
 see → 5
 # F11 into add: the call stack, its frame over main's (.eh_frame's rules)
+# its arguments in Locals at once (DWARF's types and places): F11 stops behind add's prologue, as gdb
 keys <F11>
-see prog!add() Line
+see prog!add() Line 3
 see prog!main() Line 5
+see a  1  int
+see b  2  int
 keys <F5>
 see debug: the program ended with code 0
 # the debugger's pane, then the editor

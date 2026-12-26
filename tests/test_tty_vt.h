@@ -2,8 +2,8 @@
    writes and keeps the screen a real one would show, so a test can compare
    that screen with the grid.  It understands only what the backend sends
    (cursor moves, SGR 0/2/7, erase all, synchronized update, cursor
-   visibility, the alternate screen, bracketed paste, the title (OSC 2) and
-   its stack, a clipboard (OSC 52), UTF-8 text) and calls anything else an
+   visibility, the alternate screen, mouse reports on and off, bracketed paste,
+   the title (OSC 2) and its stack, a clipboard (OSC 52), UTF-8 text) and calls anything else an
    error, so a new sequence in the backend needs a model change here first.  Wide characters
    follow xterm: printing on either half of one blanks the other half, and
    printing in the last column leaves the cursor there with the wrap pending.
@@ -155,6 +155,7 @@ static void vt_csi(Vt *t)
 	else if (!strcmp(s, "?2004h") || !strcmp(s, "?2004l")) t->paste = s[5] == 'h';   /* bracketed paste */
 	else if (!strcmp(s, "22;0t")) strcpy(t->kept, t->title);
 	else if (!strcmp(s, "23;0t")) strcpy(t->title, t->kept);
+	else if (!strcmp(s, "?1002h") || !strcmp(s, "?1002l") || !strcmp(s, "?1006h") || !strcmp(s, "?1006l")) {}
 	else if (!strcmp(s, "?25l")) t->hidden = 1;
 	else if (!strcmp(s, "?25h")) t->hidden = 0;
 	else if (s[0] == '0' && s[strlen(s) - 1] == 'm') {    /* 0, then 7 or 2, then the face's */

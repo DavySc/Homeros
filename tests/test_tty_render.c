@@ -232,7 +232,7 @@ int main(void)
 	CHECK(!pump(m, (const unsigned char *)"\x1a", 1, 300));
 	CHECK(frames(&t, from, outn, 0, &nf) == resized_want);
 	/* it did leave the screen and came back, bracketed paste with it */
-	CHECK(has(from, outn, "\x1b[?2004l\x1b[?1049l\x1b[23;0t") && has(from, outn, "\x1b[22;0t\x1b[?1049h\x1b[?2004h"));
+	CHECK(has(from, outn, "\x1b[?2004l\x1b[?1049l\x1b[23;0t") && has(from, outn, "\x1b[22;0t\x1b[?1049h") && has(from, outn, "\x1b[?1006h\x1b[?2004h"));
 	CHECK(!strncmp(t.title, path + 5, strlen(path + 5)) && strstr(t.title, " + (/tmp) - homeros [a]"));   /* sent again after the shell's */
 
 	/* Ctrl-Z, resized while stopped, fg: the last frame is the new size,
@@ -263,10 +263,12 @@ int main(void)
 	at = outn;
 	while (at > 0 && !has(at, outn, "\x1b[?1049")) at--;
 	CHECK(has(at, outn, "\x1b[?1049l"));
+	/* the mouse reports asked for at the start are off again */
+	CHECK(has(0, 64, "\x1b[?1002h\x1b[?1006h") && has(at - 32, outn, "\x1b[?1002l\x1b[?1006l\x1b[?2004l\x1b[?1049l"));
 	core_free(&e2);
 	grid_free(&g);
 	unlink(path);
-	printf("test_tty_render: %d keys in %d frames, each a whole-key screen at most %d keys apart; resize, Ctrl-Z and a resize while stopped redraw whole; the terminal is cooked again after :q!\n",
+	printf("test_tty_render: %d keys in %d frames, each a whole-key screen at most %d keys apart; resize, Ctrl-Z and a resize while stopped redraw whole; the terminal is cooked again, its mouse reports off, after :q!\n",
 	       NKEYS + 1, nf, BATCH_RULE);
 	return 0;
 }

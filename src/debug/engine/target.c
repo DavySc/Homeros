@@ -9,6 +9,7 @@ typedef struct { DWORD id; HANDLE handle; } Thread;
 struct Target {
 	HANDLE process;
 	bool attached;                /* it ran before the debugger came, and runs on when the debugger goes */
+	bool early;                   /* attached, and the system's breakpoint for the debugger not come yet (target_halt) */
 	DWORD pid, held;              /* pid: 0 once it has ended. held: the thread whose debug event is not yet continued; 0 after a halt */
 	DWORD held_status;            /* what to answer it with */
 	DWORD step;                   /* the thread this run steps, or 0 */
@@ -130,7 +131,7 @@ Target *target_open(const char *command_line, uint32_t pid, TargetEvent *first)
 	if (made.hProcess) CloseHandle(made.hProcess), CloseHandle(made.hThread);   /* the event's handles serve */
 	Target *t = calloc(1, sizeof *t);
 	if (!t) abort();
-	*t = (Target){.attached = !command_line, .process = e.u.CreateProcessInfo.hProcess, .pid = e.dwProcessId, .held = e.dwThreadId, .held_status = DBG_CONTINUE};
+	*t = (Target){.attached = !command_line, .early = !command_line, .process = e.u.CreateProcessInfo.hProcess, .pid = e.dwProcessId, .held = e.dwThreadId, .held_status = DBG_CONTINUE};
 	thread_add(t, e.dwThreadId, e.u.CreateProcessInfo.hThread);
 	*first = (TargetEvent){.kind = TARGET_MODULE, .thread = e.dwThreadId, .addr = (uintptr_t)e.u.CreateProcessInfo.lpBaseOfImage, .text = module_path(t, e.u.CreateProcessInfo.hFile)};
 	return t;
@@ -242,7 +243,7 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *out)
 			uint8_t own = 0;
 			out->kind = TARGET_LATE;
 			for (uint32_t i = 0; i < t->trap_count; i += 1) if (t->traps[i].addr == at && t->traps[i].in) out->kind = TARGET_TRAP;
-			if (out->kind == TARGET_LATE && target_read(t, at, &own, 1) && (own == 0xcc || own == 0xcd)) out->kind = TARGET_BREAK;
+			if (out->kind == TARGET_LATE && target_read(t, at, &own, 1) && (own == 0xcc || own == 0xcd)) out->kind = TARGET_BREAK, t->early = false;
 			else out->code = thread_at(thread_handle(t, e.dwThreadId), &at, false);
 		} else if (out->kind == TARGET_EXCEPTION) status = DBG_EXCEPTION_NOT_HANDLED;   /* the program's handlers get it */
 	} break;
@@ -256,12 +257,17 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *out)
 
 void target_swallow(Target *t) { t->held_status = DBG_CONTINUE; }
 
-/* SuspendThread only asks: GetThreadContext returns once the thread has stopped (DebugRun.tla, Run_nowait) */
-void target_halt(Target *t)
+/* SuspendThread only asks: GetThreadContext returns once the thread has stopped (DebugRun.tla, Run_nowait). Under
+   Wine it does not return for a thread announced at the attach before it has started until the thread that made it
+   runs on, which a halt does not let happen; the system's breakpoint for the debugger comes once it has started (a
+   hypothesis), so before that there is no halt (Run_attachhalt, Run_latestart) */
+bool target_halt(Target *t)
 {
+	if (t->early) return false;
 	for (uint32_t i = 0; i < t->thread_count; i += 1) SuspendThread(t->threads[i].handle);
 	for (uint32_t i = 0; i < t->thread_count; i += 1) GetThreadContext(t->threads[i].handle, &(CONTEXT){.ContextFlags = CONTEXT_CONTROL});
 	stop(t);
+	return true;
 }
 
 void target_close(Target *t)
@@ -628,10 +634,11 @@ void target_swallow(Target *t)
 	if (th) th->sig = 0;
 }
 
-void target_halt(Target *t)
+bool target_halt(Target *t)
 {
 	stop_all(t);
 	traps_out(t);
+	return true;
 }
 
 /* Each thread asked in turn (waitpid of one id: the editor's own children are its loop's). Between the asks a nap,

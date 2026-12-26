@@ -86,6 +86,7 @@ main: a title sent with every frame (test_frames_main)~test TESTS=frames_main~~s
 main: the title is not sent again after Ctrl-Z (test_tty_render)~test TESTS=tty_render~~src/main.c~				fr[0].title[0] = 0;¶~
 str: base64 drops the bits left at the end (test_str)~test TESTS=str~~src/str/str.c~i < n || bits; i++~i < n; i++
 dupes: base64's digits written again~dupes~~src/tty/tty.c~static void tty_none(~static const char again[] = "xyz0123456789+/";¶static void tty_none(
+conform: the driver's view of a wheel case one line off, which the recorded wheel traces must catch~test TESTS=~~tests/conform_drv.c~w->top + 1, w->left~w->top + 2, w->left
 main: a failed poll exits as :qa does, every journal removed~test TESTS=exit_main~~src/main.c~draw ? 0 : due)) { lost = 1; break; }~draw ? 0 : due)) break;
 main: a resize without memory exits as :qa does~test TESTS=exit_main~~src/main.c~return lost |= grid_resize~return grid_resize
 main: only the current buffer's journal is synced~test TESTS=exit_main~~src/main.c~f; f = f->next) {¶		int d~f; f = NULL) {¶		int d

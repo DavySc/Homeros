@@ -29,10 +29,10 @@ static size_t fmt(const char *s, size_t n, char *o)
 	if (!t) abort();
 	size_t a = 0, z = n, m;
 	const char *r;
-	if ((kept = sqlfmt(t, &a, &z, &r, &m)) < 0 || a > z || z > n || n - (z - a) + m > OUT) abort();
+	if ((kept = sqlfmt(NULL, t, &a, &z, &r, &m)) < 0 || a > z || z > n || n - (z - a) + m > OUT) abort();
 	LspDiag *v;
-	size_t (*u)[2], nu = sqlfmt_units(t, &u);
-	int nv = sqlfmt_check(t, &v);
+	size_t (*u)[2], nu = sqlfmt_units(NULL, t, &u);
+	int nv = sqlfmt_check(NULL, t, &v);
 	if (nv < 0) abort();
 	for (int i = 0; i < nv; i++) {
 		if (v[i].a > v[i].z || v[i].z > n || v[i].fz != v[i].z || v[i].sev < 1 || v[i].sev > 3 || !v[i].msg) abort();

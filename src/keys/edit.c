@@ -175,7 +175,7 @@ static void start_arrow(Pos end)
 	}
 }
 
-/* ins_mouse(): a click that moved the cursor ends the insert as a cursor
+/* ins_mouse(), ins_mousescroll(): a click or wheel that moved the cursor ends the insert as a cursor
    key does, in the window the insert was in.  Neovim passes no end there
    when the window changed; tpos is the same here, as that window's cursor
    stays on its line, so no autoindent goes, and the marks it sets are set
@@ -185,7 +185,7 @@ static void ins_mouse(int c)
 {
 	Win *old = W, *w;
 	Pos tpos = cur();
-	if (!do_mouse(NULL, c)) return;
+	if (!(is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c))) return;
 	w = W;
 	E->win = old, E->buf = old->buf;
 	start_arrow(tpos);
@@ -879,7 +879,7 @@ void insert_key(int k, int pending)
 		   not built (completion, digraphs) */
 		if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;
 		if (c >= KEY_PASTE) { ins_paste(); break; }
-		if (c >= KEY_MOUSE) { ins_mouse(c); break; }
+		if (c >= KEY_MOUSE) { ins_mouse(c); break; }   /* ins_mouse(), ins_mousescroll() */
 		if (c >= KEY_UP) break;
 		if (c == ' ') inserted_space = 1;
 		if (!stop_arrow()) insertchar(c, pending, 0);
