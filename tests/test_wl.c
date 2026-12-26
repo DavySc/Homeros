@@ -475,6 +475,13 @@ static void test_sway(void)
 		}
 	}
 	g.crow = 5;
+	/* a face's italic draws from the family's italic font, in the same span
+	   as regular text: the same letter inks other pixels */
+	grid_clear(&g);
+	grid_puts(&g, 0, 0, g.cols, "a a", 3, ATTR_NONE, FACE_NONE);
+	g.c[2].face = FACE_COMMENT;   /* italic in the theme */
+	show();
+	CHECK(ink(0, 0, cellw(), cellh(), 2) != ink(2 * cellw(), 0, cellw(), cellh(), 2));
 
 	/* keys, with the Control transformation and the keys keys.h names */
 	k0 = nkeys;
@@ -749,6 +756,20 @@ static void test_sway(void)
 	/* frames: a second window (tab page 1), mapped by its first frame,
 	   gets the keyboard: a focus change, and its keys say so.  Its frame
 	   callback is its own (Frames.tla) */
+	/* Ctrl+= makes the text bigger (a resize, no key), Ctrl+0 its first size */
+	{
+		int zw, zh, bw, bh;
+		backend_wl.cell(0, &zw, &zh);
+		k0 = nkeys;
+		run("wtype -M ctrl = -m ctrl");
+		pump(100);
+		backend_wl.cell(0, &bw, &bh);
+		CHECK(bh > zh && count(KEY_RESIZE, k0) == 1 && nkeys - k0 == 1);
+		run("wtype -M ctrl 0 -m ctrl");
+		pump(100);
+		backend_wl.cell(0, &bw, &bh);
+		CHECK(bw == zw && bh == zh);
+	}
 	run(SWAYMSG "move position 0 0");   /* the resize above grew it past the output's top left */
 	pump(100);
 	draw();

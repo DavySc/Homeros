@@ -43,6 +43,8 @@ wl: every pointer motion with the button down is a drag~test TESTS=wl~~src/wl/wl
 wl: the button's release is another press~test TESTS=wl~~src/wl/wl.c~mouse_key(down ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE);~mouse_key(KEY_MOUSE_LEFT);
 wl: a leave while the button is held keeps it down, so the next press here is lost (test_wl)~test TESTS=wl~~src/wl/wl.c~pwin = NULL; down = 0; }~pwin = NULL; }
 wl: Ctrl+F10 sends F10~test TESTS=wl~~src/wl/wl.c~return !held(XKB_MOD_NAME_CTRL) ? KEY_F10~return 1 ? KEY_F10
+wl: Ctrl+= bigger text but no resize, so the grid keeps its old size~test TESTS=wl~~src/wl/wl.c~w->px = font_px(w->scale); resize(w);~w->px = font_px(w->scale);
+wl: Ctrl+0 leaves the text at its zoomed size~test TESTS=wl~~src/wl/wl.c~int z = d ? zoom + d : 0;~int z = d ? zoom + d : zoom;
 wl: F8 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F8: return KEY_F8;¶~
 wl: touchpad scrolls 3 columns a key sideways~test TESTS=wl~~src/wl/wl.c~(a ? 6 * cell_w : 3 * cell_h)~(a ? 3 * cell_w : 3 * cell_h)
 wl: the wheel sideways sent as down~test TESTS=wl~~src/wl/wl.c~mouse_key(a ? KEY_WHEEL_RIGHT : KEY_WHEEL_DOWN)~mouse_key(KEY_WHEEL_DOWN)
