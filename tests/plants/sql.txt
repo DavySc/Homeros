@@ -106,9 +106,9 @@ sql: Ctrl-C does not cancel a run (test_sql_editor)~test TESTS=sql_editor~~src/s
 sql: Ctrl-C taken from Vim with no run to cancel (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return s && key == KEY_BREAK;~return s != NULL;
 sql: the catalog's header line taken as a row (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(b = memchr(a + 1, '\t', (size_t)(n - a - 1))) && (h || !(h = p)))~(b = memchr(a + 1, '\t', (size_t)(n - a - 1))) && (h = p))
 sql: the catalog takes the login's own batch for its rows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && c->st == 1) c->st = 3,~ && was < DB_READY) c->st = 3,
-sql: the catalog not read again on NULL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (s->fd >= 0 && db_state(&s->db) >= DB_READY) catread(&s->spec);¶		return 0;~		return 0;
+sql: completion does not read the names again after a run that changed them (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->names = 0, reread(s->spec.name);~s->names = 0;
 sql: one catalog for every connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~while (c && strcmp(c->name, name)) c = c->next;~while (c && 0) c = c->next;
-sql: :Connect keeps the connection's catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k) uncat(k, 0);   /* read again~	if (0) uncat(k, 0);   /* read again
+sql: :Connect keeps the connection's catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (k) uncat(k, 0), k->cols.n = 0;~	if (0) uncat(k, 0), k->cols.n = 0;
 sql: the catalog's lookup leaves its message (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	memcpy(E->msg, m, sizeof m);¶~
 sql: F5's open error lost before it is shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~{ lost(s, 1); db_close(&s->db), end(s);~{ db_close(&s->db), lost(s, 1); end(s);
 sql: the catalog's query in lower case (a case-sensitive database) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT s, t, c FROM (SELECT TABLE_SCHEMA s, TABLE_NAME t, COLUMN_NAME c, ORDINAL_POSITION o FROM INFORMATION_SCHEMA.COLUMNS"~"SELECT s, t, c FROM (select table_schema s, table_name t, column_name c, ordinal_position o from information_schema.columns"
@@ -120,7 +120,7 @@ sql: the catalog's connection left open once read (test_sql_editor)~test TESTS=s
 sql: a catalog's dead connection kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (r || now == DB_DEAD) { uncat(c, -1); return; }~	if (r || now == DB_DEAD) return;
 sql: a name's escaped tab kept escaped in the catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~net_unesc(p, (size_t)(n + 1 - p))~(size_t)(n + 1 - p)
 sql: the catalog not read at a login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (was < DB_READY && db_state(&s->db) >= DB_READY) catread(&s->spec), used(s->spec.name, db_ver(&s->db));~	if (was < DB_READY && db_state(&s->db) >= DB_READY) used(s->spec.name, db_ver(&s->db));
-sql: a dropped catalog keeps its rows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (st != 2) c->cols.n = c->tabs.n = 0;¶~
+sql: the names read again are added to the old ones (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		c->cols.n = c->tabs.n = 0;   /* the names before~		;   /* the names before
 specs: SqlCat read once only, not again after a failure~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "noretry"
 sql: a NULL without its mark~test TESTS=sql~~src/sql/tds.c~str_add(&t->out, NET_NULL, 5)~str_add(&t->out, "NULL", 4)
 sql: Postgres's rows without their mark~test TESTS=sql~~src/sql/pg.c~str_add(o, i ? "\t" : NET_ROW, 1)~str_add(o, "\t", i ? 1 : 0)
@@ -154,7 +154,7 @@ sql: an empty set shows no grid (review)~test TESTS=sql_editor~~src/sql/sql.c~if
 sql: Postgres's error without its mark (editor: status) (review)~test TESTS=sql_editor~~src/sql/pg.c~return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf~return str_addf
 sql: a message inside a set laid out in the grid~test TESTS=sql_editor~~src/sql/sql.c~r = s->in ? str_add(&s->msgs, p, n) || str_add(&s->msgs, "\n", 1) : say(s, p, n);~r = say(s, p, n);
 sql: messages held to the run's end~test TESTS=sql_editor~~src/sql/sql.c~r = s->in ? str_add(&s->msgs~r = s->q.n ? str_add(&s->msgs
-sql: a set's end not taken~test TESTS=sql_editor~~src/sql/sql.c~else if (m == 0xFB) r = endset(s);~else if (m == 0xFB) r = 0;
+sql: a set's end not taken~test TESTS=sql_editor~~src/sql/sql.c~else if (m == 0xFB) s->ended++, r = endset(s);~else if (m == 0xFB) r = 0;
 sql: the client's own error not marked~test TESTS=sql_editor~~src/sql/sql.c~{ putz(s, NET_ERR), putz(s, m), putz(s, NET_ERR "\n"); }~{ putz(s, m), putz(s, "\n"); }
 sql: a waiting set's rows not shown~test TESTS=sql_editor~~src/sql/sql.c~loop_timer(tick, s, WAIT), ~loop_timer(tick, s, -1), 
 sql: SQL Server's statement end without its mark~test TESTS=sql~~src/sql/tds.c~		if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;¶~
@@ -182,7 +182,7 @@ sql: a table's columns asked for in its own case only (test_sql_editor)~test TES
 sql: the catalog's tables indexed by schema only (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || strcmp(t, q + strlen(q) + 1)~
 sql: the table list gives a table once per column (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!table) fn(ctx, p, t, NULL), n++;~if (!table) for (const char *q; p < z; p = q, n++) q = row(p, &t, &col), fn(ctx, p, t, NULL);
 sql: the catalog read again at every login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!c || c->st > 0) return;~	if (!c || c->st == 1 || c->st == 3) return;
-sql: the catalog dialled on NULL before the buffer's login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (s->fd >= 0 && db_state(&s->db) >= DB_READY) catread(&s->spec);~		catread(&s->spec);
+sql: R in the explorer does not read completion's names again (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	if (key == 'R' && (sv = xup((size_t)i, 's')) >= 0) reread(~	if (key == 'R' && (sv = xup((size_t)i, 's')) < -1) reread(
 sql: pass= found inside a word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !match_space(pw[-1]));~ && 0);
 sql: only a space before pass=, not a tab (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!match_space(pw[-1])~pw[-1] != ' '
 sql: trust on for every connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->trust = tr1, o->color = co;~o->trust = tr1 || 1, o->color = co;
@@ -501,7 +501,7 @@ sql: gd's answer not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c
 sql: gd's answer into the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!b || *s->defn) return;~if (!b) return;
 sql: gd's answer read with the last one's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) s->raw.n = 0;~if (*s->defn) s->raw.n += 0;
 sql: gd clears the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) s->raw.n = 0;¶	else if (show(s, 1))~if (*s->defn) s->raw.n = 0;¶	if (show(s, 1))
-sql: gd's error not said (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *v = o->n ? memchr(o->s, NET_ERR[0], o->n) : NULL,~char *v = NULL,
+sql: gd's error not said (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *v = failure(o), *z,~char *v = NULL, *z,
 sql: gd opens a NULL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!v || !strcmp(v, "NULL"))~if (!v)
 sql: gd keeps the server's CRLF (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (v[i] != '\r' || i + 1 == n~if (1 || i + 1 == n
 sql: gd's text without its last line break (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!k || v[k - 1] != '\n') v[k++] = '\n';¶~
@@ -760,8 +760,20 @@ sql: the Cell value window draws nothing~test TESTS=sql_editor~~src/sql/sql.c~v.
 sql: a character past U+FFFF sent as its first half~test TESTS=sql_editor~~src/sql/tds.c~put_le(b, w[x], 2)~put_le(b, w[0], 2)
 sql: the reload check compares one byte~test TESTS=sql_editor~~src/sql/sql.c~s->base, s->text.s, s->text.n))   /* no key~s->base, s->text.s, 1))   /* no key
 sql: a Ctrl-V block in the results refuses F5~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual == 22 && qb == e->buf) return~if (e->ks.visual == 22) return
-sql: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;~text_line_of(b->text, i) + 1, u[i]), s->q.n = 0, -1;
+sql: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~->text, s->base + (s->k~->text, (s->k
+sql: K and gd send a name that is not text, so the server reads another~test TESTS=sql_editor~~src/sql/sql.c~	if (i < n) {¶		core_msg(E, "sql: line~	if (i < n && !s->k && !*s->defn) {¶		core_msg(E, "sql: line
+sql: a gd refused for its bytes makes the next F5 a gd~test TESTS=sql_editor~~src/sql/sql.c~		*s->defn = 0, s->q.n = 0;~		s->q.n = 0;
 sql: an empty cell's value has no line~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';~v.n = net_unesc(v.s, v.n - 1); if (v.n) v.s[v.n++] = '\n';
+sql: a connection lost in a run does not say how far it got~test TESTS=sql_editor~~src/sql/sql.c~	if (s->i < s->q.n && s->left < s->q.b[s->i].count && !s->k) {~	if (0) {
+sql: a connection lost in K's query speaks of batches~test TESTS=sql_editor~~src/sql/sql.c~s->q.b[s->i].count && !s->k) {~s->q.b[s->i].count) {
+sql: the batches finished leave out GO's times~test TESTS=sql_editor~~src/sql/sql.c~done += i <= s->i ? s->q.b[i].count : 0;~done += i <= s->i;
+sql: Oracle's statements finished counted from the run before~test TESTS=sql_editor~~src/sql/sql.c~	s->i = 0, s->ended = 0, ~	s->i = 0, 
+sql: :Disconnect or :Connect in a run says it succeeded~test TESTS=sql_editor~~src/sql/sql.c~	if (s->q.n) s->bad |= 1;¶~
+sql: no names while they are read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (!st) c->cols.n = c->tabs.n = 0;
+sql: the names read again inside a transaction, unseen by others, not at its end (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->names && (s->fd < 0 || !db_txn(&s->db)))~if (s->names)
+sql: INSERT INTO reads the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !sql_word(t->s, t->n, i, "INSERT");~;
+sql: SELECT INTO does not read the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~sql_word(t->s, t->n, i, "INTO"))) return 1;~0)) return 1;
+sql: a word's end counts as CREATE (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		if (i && sql_part(t->s[i - 1])) continue;¶~
 sql: the dialect's re-check of a buffer that went (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (b) lsp_restart(b->lsp);~	lsp_restart(b->lsp);
 # Not planted: core_buf_fill telling syntax_edit that nothing was deleted (the review of PR 294, q1).  588 fills (four languages, seven texts each way, an edit at either end after) coloured the text the same with it as without (measured).
 sql: Db2 for i's comments do not nest (test_sql_db2)~test TESTS=sql_db2~~src/sql/run.c~else if (nest && ~else if (0 && nest && 
@@ -783,6 +795,9 @@ sql: Db2 for i's split: a CASE expression's THEN starts a statement (test_sql_db
 sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_part(c) && s[prev] != '.'~sql_part(c)
 sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
 sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"
+sql: a second read of the names that fails empties completion (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (st < 0) c->cols.n = c->tabs.n = 0;
+sql: an error for an answer counts as names read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *v = failure(o);   /* a timeout~const char *v = NULL;   /* a timeout
+specs: SqlCat keeping a read whose query is out when a run changes names~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "skipreading"
 sql: explorer Oracle object looked for in the login's schema first (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~IF o IS NOT NULL THEN RETURN o; END IF;~
 sql: explorer Oracle object read as an index or a body of its name (review 22fa58c5 r1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~"; IF o
 sql: explorer Oracle materialized view read as its table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE'~'VIEW', 'PROCEDURE'
@@ -809,3 +824,7 @@ sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_
 sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
 sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
 sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p
+sql: Oracle: a sequence or type looked for in the login's schema first (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~'PACKAGE'); IF o
+sql: explorer Oracle materialized view hidden from a login that may only read it (review 345) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT owner, object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW'))~SELECT owner, mview_name FROM all_mviews))
+sql: explorer Oracle materialized view among the tables too (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(object_type <> 'TABLE' OR~(1 = 1 OR
+sql: Oracle: a compile error's place past a long (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~(long)(p + (size_t)c - 1)~(long)p + c - 1

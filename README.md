@@ -57,7 +57,9 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | Markdown | partial | colours, folds, rendered view; no list continuation or section keys (F3.8) |
 | C# | built | colours, folds, csharp-ls, dotnet format through :Format, dotnet build/run/test on SPC m (F5.9) |
 | Rust | built | colours, folds, rust-analyzer |
-| Nix, Lua, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
+| Lua | built | colours, folds, lua-language-server with my-nvim's settings (gd, K, completion, diagnostics; Neovim's runtime and vim.pack's plugins known), stylua on every :w, gq and :Format (F5.11) |
+| Go | partial | colours, folds, gopls (gd, K, completion, diagnostics; one server for the module and its libraries, which sees files other programs change), goimports on every :w, gq and :Format, SPC m m/r/t/T/n/a (go build, run, test of the package, the module or the subtest or table row under the cursor; a file and its test); tabs, and Go's own indenting as you type; no coverage or debugger yet (F5.12) |
+| Nix, GLSL, CMake, Soufflé, JSON | partial | colours (and folds where Neovim has a query); no language servers yet (F5.5) |
 <!-- status:end -->
 
 ## Package 0 (thin editor, headers, harness)
