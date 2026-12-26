@@ -65,11 +65,14 @@ Finish(j) == /\ pc[j] = "writing" /\ written[ino[j]] = L
              /\ UNCHANGED <<written, ino, next>>
 
 Next == \E j \in Jobs : Start(j) \/ Write(j) \/ Finish(j)
-Spec == Init /\ [][Next]_vars
+Spec == Init /\ [][Next]_vars /\ \A j \in Jobs : WF_vars(Start(j) \/ Write(j) \/ Finish(j))
 
 TypeOK == /\ \A n \in DOMAIN names : names[n] \in 0..Cardinality(Jobs) + 1
           /\ \A f \in Files : written[f] \in 0..L
           /\ \A j \in Jobs : pc[j] \in {"idle", "writing", "done"}
+
+\* the picture comes
+Shown == <>(names["final"] /= 0)
 
 Whole == names["final"] /= 0 =>
            /\ written[names["final"]] = L

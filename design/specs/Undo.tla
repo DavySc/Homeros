@@ -106,4 +106,6 @@ Next == Key \/ CloseGroup \/ ServerEdit \/ Undo \/ Redo \/ (bad /\ UNCHANGED var
 Spec == Init /\ [][Next]_vars
 
 UndoRedoExact == ~bad
+\* u works while there is anything to undo, C-r while there is anything to redo
+Can == (Closed /= <<>> => ENABLED Undo) /\ (redo /= <<>> => ENABLED Redo)
 =============================================================================

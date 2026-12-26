@@ -61,8 +61,10 @@ Halt == mode # "stopped" /\ count' = Release([t \in Threads |-> IF t \in known T
         /\ mode' = "stopped" /\ held' = FALSE /\ UNCHANGED <<born, known, stepper, ran>>
 
 Next == Event \/ Halt \/ (\E s \in Threads, step \in BOOLEAN : Resume(step, s)) \/ \E t \in Threads : Create(t) \/ Announce(t) \/ Execute(t)
-Spec == Init /\ [][Next]_vars
+Spec == Init /\ [][Next]_vars /\ WF_vars(Event) /\ \A t \in Threads : WF_vars(Execute(t))
 
+\* a step whose instruction waits for nobody ends by itself
+Ends == mode = "step" ~> mode = "stopped"
 Alone == mode = "step" => ran \subseteq {stepper}
 Balanced == \A t \in Threads : (mode = "run" => count[t] = 0) /\ (mode = "stopped" => count[t] = IF held \/ t \notin known THEN 0 ELSE 1)
 ==========================================================================

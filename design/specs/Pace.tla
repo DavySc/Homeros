@@ -56,8 +56,10 @@ Tick == /\ Visible => till < P + D
         /\ UNCHANGED <<typed, drawn, pending, shown, wasted, awake, armed>>
 
 Next == Draw \/ Key \/ Sleep \/ Fire \/ Compose \/ Tick
-Spec == Init /\ [][Next]_vars /\ WF_vars(Draw) /\ WF_vars(Fire) /\ WF_vars(Compose) /\ WF_vars(Tick)
+Spec == Init /\ [][Next]_vars /\ WF_vars(Draw) /\ WF_vars(Fire) /\ WF_vars(Compose) /\ WF_vars(Tick) /\ WF_vars(Sleep)
 
 NoWaste == wasted = 0
+\* once typing stops the loop sleeps for good, hidden or not
+Rests   == <>[]~awake
 Fresh   == <>[](typed = Keys => shown = Keys)
 =============================================================================

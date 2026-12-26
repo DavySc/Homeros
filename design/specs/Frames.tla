@@ -29,6 +29,8 @@
 (*            (fails NoWaste)                                              *)
 (*  "keep"    drawing does not clear the flag (fails NoIdle; it passes    *)
 (*            Fresh and NoWaste, found in PR 132's review)                 *)
+(*  "every"   a command marks every frame, also those it did not change   *)
+(*            (main.c today; fails NoIdle)                                 *)
 (***************************************************************************)
 EXTENDS Naturals, FiniteSets
 CONSTANTS Keys, Frames, Visible0, Flips, Variant
@@ -47,7 +49,7 @@ Init == /\ typed = 0
 Key == /\ typed < Keys
        /\ \E S \in (SUBSET Frames) \ {{}} :
             /\ need' = [f \in Frames |-> IF f \in S THEN typed + 1 ELSE need[f]]
-            /\ dirty' = [f \in Frames |-> dirty[f] \/ f \in S]
+            /\ dirty' = [f \in Frames |-> dirty[f] \/ f \in S \/ Variant = "every"]
             /\ touched' = [f \in Frames |-> touched[f] \/ f \in S]
        /\ typed' = typed + 1
        /\ UNCHANGED <<drawn, shown, cb, wasted, vis, flips, idle>>

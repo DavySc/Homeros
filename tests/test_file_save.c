@@ -3,13 +3,13 @@
    definitions win over libc's), so it can log their order, kill the saving
    process before any one of them, or let another program write the file
    there.  Linux; the Windows twin is pending (phase 1).
-   1. Order (Save2 "fsync", the power-loss half TLC checks): data is fsynced
+   1. Order (Save, the power-loss half TLC checks): data is fsynced
       before a name points at it, the directory after; in place, the backup
       and its name are durable before the file is touched, and it is
       removed only after.
    2. Crash before every step: the file is the old or the new text, whole;
       in place, a torn file only with the old text in the backup.
-   3. An outside writer before every step (Save2 NoLossAtAll): its version is
+   3. An outside writer before every step (Save NoLoss): its version is
       at the path or kept, and a version at the path is never overwritten by
       the next plain save.  Writers that replace by rename, write in place,
       or overwrite with the same size.  In place, the one window Save.tla
@@ -501,7 +501,7 @@ int main(void)
 	int lost[MAXLOG];
 	for (int i = 0; i < 3; i++) {
 		int nl = outsiders(plain, t, writers[i], lost);
-		CHECK(nl == 0);   /* Save2 NoLossAtAll, for every step */
+		CHECK(nl == 0);   /* Save NoLoss, for every step */
 		printf("  outside writer %s before each step: never lost\n", names[i]);
 	}
 	/* in place: losses only inside the window from the last identity check

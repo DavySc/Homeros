@@ -1,4 +1,4 @@
-/* Files on Linux: load, save (Save2.tla "exchange", or in place with a
+/* Files on Linux: load, save (Save.tla "ok", or in place with a
    backup where a swap would break the file), and outside changes.  Each save
    step names the model action it implements.  win.c is the Windows twin. */
 #ifndef _WIN32
@@ -212,10 +212,10 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 		}
 	} else { mode_t m = umask(0); umask(m); fchmod(fd, 0666 & ~m); }   /* as open(O_CREAT, 0666) */
 	/* temp written and fsynced before the swap: WholeAfterCrash needs the
-	   data durable before the name points at it (Save2_nofsync fails).  Its
+	   data durable before the name points at it (Save_nofsync fails).  Its
 	   identity is taken here, by descriptor: the swap changes none of inode,
 	   size or mtime, and a stat by path after the swap could see an outside
-	   write as ours (Save2's Rename sets seen in the same step). */
+	   write as ours (Save's Swap sets seen in the same step). */
 	if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 	ident(&st, &mine);
 	close(fd);

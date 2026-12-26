@@ -43,8 +43,9 @@ see QQy   ;
 # odinfmt on :w under an odinfmt.json: the one beside the file, not in
 # the editor's folder
 $ printf '{"brace_style": "Allman"}' > hello/odinfmt.json
+# (the braces' own lines, 3 more; the text itself is on the screen before too)
 keys :w<CR>
-see main :: proc()
+see 23L, 
 not main :: proc() {
 not QQy   ;
 keys :q!<CR>:q!<CR>

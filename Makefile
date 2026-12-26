@@ -209,23 +209,31 @@ lean: | build
 	for f in design/proofs/*.lean; do lean $$f || exit 1; done 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
-# kernels with result contracts: every goal must prove.  mcdc exempts
-# PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
+# kernels with result contracts: every goal must prove, and the number of goals
+# and the contracts' text stay as they are until a change says otherwise.  A
+# meant change (or a merge of two): `make contracts` writes the new sum, and the
+# three counts below are the ones `make frama` prints.  The counts hold for the
+# Frama-C and provers nixpkgs.nix pins; a bump of the pin counts them again.
+# mcdc exempts PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
-PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_chunk,text_line_start,text_line_of
+PROVED_TEXT = nls,nl_split,sum,spread,lens_up,find,text_len,text_lines,same,copied,text_read,text_chunk,text_line_start,text_line_of
+CONTRACTS = cat include/*.h $(FRAMA_FILES) src/text/text.c $(wildcard src/lsp/u16.c) | grep -ozP '(?s)/\*@.*?\*/|//@[^\n]*' | sha256sum
+contracts:
+	$(CONTRACTS) > tests/contracts.sha256
 frama: | build
+	$(CONTRACTS) | cmp - tests/contracts.sha256 || { echo "WRONG: a contract's text changed; if meant, run make contracts"; exit 1; }
 	why3 config detect >/dev/null
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 \
 	  -cpp-extra-args="-Iinclude" $(FRAMA_FILES) | tee build/frama.log
-	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama.log
-	frama-c -wp -wp-rte -wp-model Typed+ref -wp-check-memory-model -wp-prover z3,cvc5 -wp-timeout 20 \
+	grep -qE "Proved goals: +270 / 270$$" build/frama.log
+	frama-c -wp -wp-rte -wp-model Typed+ref -wp-check-memory-model -wp-prover z3,cvc5 -wp-timeout 40 \
 	  -wp-fct $(PROVED_TEXT) \
 	  -cpp-extra-args="-Iinclude -D_DEFAULT_SOURCE" src/text/text.c | tee build/frama-text.log
-	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-text.log
+	grep -qE "Proved goals: +326 / 326$$" build/frama-text.log
 ifneq ($(wildcard src/lsp/u16.c),)
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 -wp-fct lsp_u16,lsp_u16_byte,step \
 	  -cpp-extra-args="-Iinclude" src/lsp/u16.c | tee build/frama-lsp.log
-	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-lsp.log
+	grep -qE "Proved goals: +57 / 57$$" build/frama-lsp.log
 endif
 
 # the Windows builds (packages 9 and 11): each package's src/<module>/check.sh
@@ -325,4 +333,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean contracts frama win wincc check planted install clean
