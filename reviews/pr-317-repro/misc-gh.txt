@@ -1,0 +1,41 @@
+# gh
+# 1. GraphQL refuses a new sub-issue with status 200: the text is kept
+keys t
+see Type Z Z
+$ touch ~/forgehost.gqlerr
+keys iRead the rates<Esc>ZZ
+see Not changed, your text is kept: Parent cannot have more than 100 sub-issues
+$ ls .git/homeros-task-399.md; sleep 2
+keys t
+see Read the rates
+keys ZZ
+see nobody yet  #402
+$ sleep 1; ! ls .git/homeros-*
+# 2. a login that ended: the state change is asked once more and made
+$ touch ~/forgehost.deny
+keys /Match the<CR>s
+see State of #401
+keys not planned<CR>
+see ✓ Match the invoices
+# 3. Z Z of an edited text while the page is being read
+keys gg/Every morning<CR>i
+see Type Z Z
+keys A Really.<Esc>
+$ echo 3 > ~/forgehost.slowget
+keys <C-w>kgr<C-w>jZZ
+$ sleep 1; cp ~/forgehost.log /tmp/misc-gh-3.log
+see Still reading
+$ rm ~/forgehost.slowget; ls .git/homeros-text-399.md; sleep 4
+# 4. the answer to the change of the text is lost
+keys i
+see Really.
+$ touch ~/forgehost.lost
+keys ZZ
+see No answer
+see before anyone starts. Really.
+$ ls .git/homeros-text-399.md; cp ~/forgehost.log /tmp/misc-gh-4.log
+$ touch ~/forgehost.stop
+keys q
+see Needs you
+keys q:q!<CR>
+end

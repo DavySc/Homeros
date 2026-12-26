@@ -78,11 +78,3 @@ src/keys/search.c search_reset
 src/keys/sub.c sub_reset
 src/lsp/lsp.c lsp_init
 src/tools/oil.c oil_reset
-# the part of GitHub's and Azure DevOps' screens that the inbox does not use:
-# the screens of PRs 315, 317 and 319 call these, and each takes off its own
-src/git/forge.c page_text_ask
-src/git/keys.c page_diff
-src/git/page.c page_again
-src/git/page.c page_draft_done
-src/git/page.c page_send
-src/git/page.c page_write

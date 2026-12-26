@@ -37,7 +37,7 @@ def said(who, text):
         {"author": {"__typename": "User", "login": who}, "body": text}]}}
 
 def github(asked):
-    if "pullRequest(number" in asked:
+    if b"pullRequest(number" in asked:
         return pull_github()
     return {"data": {"viewer": {"login": "sam"},
         "repository": {"url": "https://github.com/acme/ledger", "defaultBranchRef": {"name": "main", "target": commit("FAILURE", ("tests", "FAILURE"))}, "ref": None},
@@ -101,9 +101,94 @@ def pull_azure():
                                    repository={"project": {"id": "0a1b"}})),
     ]
 
+def issue(number, title, state, *who, **more):
+    was = changed.get(number, {})
+    return dict({"number": number, "title": was.get("title", title), "state": was.get("state", state).upper(), "url": f"https://github.com/Acme/ledger/issues/{number}",
+                 "assignees": {"nodes": [{"login": w} for w in was.get("who", who)]}}, **dict(more, **{k: v for k, v in was.items() if k == "body"}))
+
+# --- changes (story.c sends them), kept while this runs ------------------------
+
+changed, talk, tasks, hub_talk, hub_tasks = {}, [], [], [], []      # by item: its fields; comments; new tasks
+revs = {1799: 60}
+
+def someone(hub):
+    """The flow has somebody else give story 1799 or issue 399 the title in ~/forgehost.other"""
+    if os.path.exists(home + "forgehost.other"):
+        with open(home + "forgehost.other") as f:
+            title = f.read().strip()
+        os.remove(home + "forgehost.other")
+        set_(*((399, "title") if hub else (1799, "System.Title")), title)
+
+def set_(number, field, value):
+    changed.setdefault(number, {})[field] = value
+    revs[number] = revs.get(number, 1) + 1
+
+def now(i):
+    """Azure DevOps' item i as it is after the changes"""
+    f = dict(i["fields"], **changed.get(i["id"], {}))
+    return dict(i, rev=revs.get(i["id"], 1), fields={k: v for k, v in f.items() if v is not None},
+                multilineFieldsFormat=dict(i.get("multilineFieldsFormat", {}), **f.pop("formats", {})))
+
+def az_change(path, ops):
+    """What Azure DevOps answers to a change of a work item or a comment"""
+    if "/comments?format=0&" in path:
+        talk.append((int(path.split("workitems/")[1].split("/")[0]), ops["text"]))
+        return 200, {"text": ops["text"]}
+    number, fields = 1820 + len(tasks) if "/$Task?" in path else int(path.split("workitems/")[1].split("?")[0]), {}
+    for o in ops:
+        kind, name = o["path"][1:].split("/", 1) if o["path"].count("/") > 1 else (o["path"][1:], "")
+        if o["path"] == "/rev" and o["value"] != revs.get(number, 1):
+            return 412, {"message": "VS403208: This work item was changed by someone else"}
+        if kind == "fields":
+            who = [w for w in (ME, ANNA, PIET) if o["value"] in (w["uniqueName"], f"{w['displayName']}<{w['uniqueName']}>")]
+            with open(home + "forgehost.said", "w") as f:
+                f.write(o["value"])
+            fields[name] = o["value"] if name != "System.AssignedTo" else who[0] if who else None if not o["value"] else 1 / 0
+        if kind == "multilineFieldsFormat":
+            fields.setdefault("formats", {})[name] = o["value"].lower()
+        if kind == "relations" and o["value"] == {"rel": "System.LinkTypes.Hierarchy-Reverse", "url": "https://dev.azure.com/acme/_apis/wit/workItems/1799"}:
+            tasks.append(number)
+    if "/$Task?" in path and (number not in tasks or fields["System.IterationPath"] != "web\\2026\\Sprint 26"):
+        return 400, {"message": "A task of no story"}
+    changed.setdefault(number, {}).update(fields)
+    revs[number] = revs.get(number, 1) + 1
+    return 200, {"id": number}
+
+def hub_change(method, path, asked):
+    """What GitHub answers to a change of an issue, and to reading one alone"""
+    if path == "/graphql":
+        new = asked["variables"]["i"]
+        assert new["repositoryId"] == "R_1" and new["parentIssueId"] == "I_399"
+        hub_tasks.append(new["title"])
+        return {"data": {"createIssue": {"issue": {"number": 402}}}}
+    number = int(path.split("/issues/")[1].split("/")[0])
+    was = changed.setdefault(number, {})
+    if path.endswith("/comments"):
+        hub_talk.append((number, asked["body"]))
+    elif path.endswith("/assignees"):
+        has = was.setdefault("who", ["sam"] if number == 399 else [])
+        was["who"] = has + asked["assignees"] if method == "POST" else [w for w in has if w not in asked["assignees"]]
+    elif method == "PATCH":
+        was.update(asked)
+    return dict({"title": "Import from the bank", "body": "Every morning, before anyone starts."}, **was)
+
+def github_issue():
+    """Issue 399 (story.c)"""
+    said = [{"author": {"__typename": t, "login": w}, "body": b, "createdAt": ago(a)} for t, w, b, a in (
+        ("User", "anna", "Can you start this week?", 3 * DAY), ("User", "sam", "Yes, with the *largest* bank.", DAY + 90), ("Bot", "stale", "No news", 60), *(("User", "sam", t, 1) for n, t in hub_talk if n == 399))]
+    pulls = [{"number": n, "title": t, "url": f"https://github.com/acme/{r}/pull/{n}", "state": s, "isDraft": n == 406, "reviewDecision": d,
+              "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": c}}}]}} for n, t, r, s, d, c in (
+        (405, "Faster month close", "ledger", "OPEN", "CHANGES_REQUESTED", "PENDING"), (406, "Try the bank's test server", "ledger", "OPEN", "REVIEW_REQUIRED", "SUCCESS"), (12, "Read the bank's file", "tools", "MERGED", None, "SUCCESS"))]
+    return {"data": {"viewer": {"login": "sam"}, "repository": {"id": "R_1", "assignableUsers": {"nodes": [{"login": w} for w in ("anna", "piet", "sam")]},
+        "issue": issue(399, "Import from the bank", "OPEN", "sam", id="I_399",
+        body="Every morning, before anyone starts.", createdAt=ago(9 * DAY), author={"login": "anna"}, milestone={"title": "January"},
+        issueType={"name": "Feature"}, parent=issue(390, "Less typing", "OPEN"), subIssuesSummary={"completed": 1},
+        subIssues={"totalCount": 2, "nodes": [issue(400, "Parse the file", "CLOSED", "anna"), issue(401, "Match the invoices", "OPEN"), *(issue(402, t, "OPEN") for t in hub_tasks)]},
+        closedByPullRequestsReferences={"nodes": pulls}, comments={"totalCount": len(said), "nodes": said})}}}
+
 # --- Azure DevOps ----------------------------------------------------------
 
-ME, ANNA, PIET = ({"id": i, "displayName": n} for i, n in (("11", "Sam"), ("22", "Anna"), ("33", "Piet")))
+ME, ANNA, PIET = ({"id": i, "displayName": n, "uniqueName": n.lower() + "@acme.example"} for i, n in (("11", "Sam"), ("22", "Anna"), ("33", "Piet")))
 
 def az_pr(number, title, who, *reviewers):
     return {"pullRequestId": number, "title": title, "createdBy": who, "creationDate": ago(2 * DAY), "description": "Batches of 500 rows.",
@@ -125,7 +210,7 @@ AGILE = states(("New", "Proposed"), ("Active", "InProgress"), ("Closed", "Comple
 
 def azure():
     return pull_azure() + [
-        ("connectionData", {"authenticatedUser": ME}),
+        ("connectionData", {"authenticatedUser": {"id": "11", "properties": {"Account": {"$type": "System.String", "$value": ME["uniqueName"]}}}}),
         ("pullRequests/405/threads", {"value": [
             {"id": 1, "status": "active", "threadContext": {"filePath": "/src/close.c"}, "comments": [
                 {"author": PIET, "commentType": "text", "content": "Why twice?"}]},
@@ -146,12 +231,138 @@ def azure():
                                      build(88, "refs/pull/409/merge", "failed"), build(87, "refs/pull/405/merge", None)]}),
     ]
 
+# --- builds (tests/flow_build.txt) -----------------------------------------
+# The flow's repository p has the commits: the last one's build failed, the
+# one two before it passed.  Asked to run its failed jobs again it runs, and
+# has passed the second time it is asked for after that.
+
+LOGS = "logs.example"      # where GitHub keeps a job's log: no login may come there
+reads = None               # how often the build was asked for since it runs again
+
+def sha(rev):
+    return subprocess.run(["git", "-C", os.environ["FLOW_DIR"] + "/p", "rev-parse", rev], check=True, capture_output=True, text=True).stdout.strip()
+
+def log(where, *lines):
+    return "\ufeff" + "".join(f"2026-12-24T10:39:{i:02}.1234567Z {line}\r\n" for i, line in enumerate((
+        "##[group]Run make test", "make test", "##[endgroup]", f"{where}src/close.c:2:5: warning: unused 'n'",
+        "\x1b[31mtwo tests\x1b[0m", *lines, "##[error]Process completed with exit code 2.")))
+
+def gh_job(number, name, how, *steps):
+    at = {"started_at": ago(18), "completed_at": ago(12)}
+    return dict(at, id=number, name=name, status="completed", conclusion=how,
+                steps=[dict(at, name=n, status="completed", conclusion=c) for n, c in steps])
+
+def gh_builds(method, host, path):
+    global reads
+    if host == LOGS:
+        return log("/home/runner/work/ledger/ledger/", "/home/runner/work/ledger/ledger/src/close.c:4:9: error: 'totl' undeclared")
+    if path.endswith("/runs/23456789012/rerun-failed-jobs") and method == "POST":
+        reads = 0
+        return {}
+    if path.endswith("/runs/23456789012"):
+        how = "failure"
+        if reads is not None:
+            reads += 1
+            how = None if reads < 2 else "success"
+        return {"name": "ledger-ci", "head_branch": "main", "head_sha": sha("HEAD"), "status": "completed" if how else "in_progress",
+                "conclusion": how, "workflow_id": 7, "created_at": ago(18), "run_started_at": ago(18), "updated_at": ago(12)}
+    if "/runs/23456789012/jobs" in path:
+        bad = "failure" if reads is None else "success"
+        return {"jobs": [gh_job(71, "docs", "success", ("Build the manual", "success")),
+                         gh_job(72, "tests", bad, ("Check out", "success"), ("Run make test", bad), ("Upload", "skipped"))]}
+    if "/workflows/7/runs?branch=main&status=success" in path:
+        return {"workflow_runs": [{"head_sha": sha("HEAD~2"), "updated_at": ago(3 * DAY)}]}
+    if path.endswith("/jobs/72/logs"):
+        return f"https://{LOGS}/72?sig=x"
+
+def az_builds(method, path):
+    global reads
+    if "builds/90/stages/Test?" in path and method == "PATCH":
+        reads = 0
+        return {}
+    if "builds/90?" in path:
+        how = "failed"
+        if reads is not None:
+            reads += 1
+            how = None if reads < 2 else "succeeded"
+        return {"definition": {"id": 7, "name": "nightly"}, "sourceBranch": "refs/heads/main", "sourceVersion": sha("HEAD"),
+                "status": "completed" if how else "inProgress", "result": how, "queueTime": ago(18), "startTime": ago(18), "finishTime": ago(12)}
+    if "builds/90/timeline" in path:
+        def record(i, up, kind, name, result, start, **more):
+            return dict({"id": i, "parentId": up, "type": kind, "name": name, "state": "completed", "result": result,
+                         "startTime": ago(start), "finishTime": ago(12), "log": {"id": 12}}, **more)
+        return {"records": [record("t2", "j1", "Task", "Test the ledger", "failed", 15), record("j1", "p1", "Job", "Linux", "failed", 18),
+                            record("s1", None, "Stage", "All tests", "failed", 18, identifier="Test"), record("p1", "s1", "Phase", "x", "failed", 18),
+                            record("s2", None, "Stage", "Lint", "succeeded", 19, identifier="Lint"),
+                            record("t1", "j1", "Task", "Compile", "succeeded", 17), record("c1", "s1", "Checkpoint", "x", "succeeded", 18)]}
+    if "definitions=7&branchName=refs/heads/main&resultFilter=succeeded" in path:
+        return {"value": [{"sourceVersion": sha("HEAD~2"), "finishTime": ago(3 * DAY)}]}
+    if "builds/90/logs/12?" in path:
+        return log("/__w/1/s/", "Failed Totals.Round")
+    if "test/runs?buildUri=vstfs:///Build/Build/90&" in path:
+        return {"value": [{"id": 5}]}
+    if "test/Runs/5/results?outcomes=Failed" in path:
+        return {"value": [{"testCaseTitle": "Totals round up", "errorMessage": "Expected 3, got 2\r\nat x", "stackTrace":
+                           "   at Check.Equal() in D:\\a\\1\\s\\lib\\check.cs:line 9\r\n   at Totals.Round() in D:\\a\\1\\s\\src\\close.c:line 4"}]}
+
+def link(rel, url):
+    return {"rel": rel, "url": url, "attributes": {}}
+
+def azure_story(asked):
+    """User Story 1799 with what stands around it, and its task 1801
+    (story.c); asked: the question's body"""
+    child, parent, api = "System.LinkTypes.Hierarchy-Forward", "System.LinkTypes.Hierarchy-Reverse", "https://dev.azure.com/acme/_apis/wit/workItems/"
+    story = item(1799, "User Story", "Active", "Export per customer", 2, System_AssignedTo=ME, System_IterationPath="web\\2026\\Sprint 26", System_AreaPath="web",
+        System_Description="<div>As a bookkeeper I want <b>one file</b> per customer &amp; month.</div>")
+    story["fields"].update({"Microsoft.VSTS.Scheduling.StoryPoints": 5.0,
+        "Microsoft.VSTS.Common.AcceptanceCriteria": "- One file per customer\n- 10,000 rows in 5 seconds, `<b>`\tand all"})
+    pull = "vstfs:///Git/PullRequestId/p%2Fabc%2F"
+    story.update(multilineFieldsFormat={"System.Description": "html", "Microsoft.VSTS.Common.AcceptanceCriteria": "markdown"}, relations=[
+        link(child, api + "1811"), link(child, api + "1801"), link(child, api + "1813"), link(parent, api + "1702"), *(link(child, f"{api}{t}") for t in tasks),
+        link("ArtifactLink", pull + "412"), link("ArtifactLink", pull + "413"), link("ArtifactLink", pull + "77"), link("ArtifactLink", pull + "78"), link("ArtifactLink", "vstfs:///Git/Commit/p%2Fabc%2F123")])
+    task = item(1801, "Task", "Active", "Write the export view", System_AssignedTo=ME, System_IterationPath="web")
+    task.update(relations=[link(parent, api + "1799")])
+    feature = item(1702, "Feature", "Active", "Customer reporting", System_IterationPath="web")
+    feature.update(relations=[link(child, api + "1799")])
+    kin = [item(1811, "Task", "Closed", "Add the export view", System_AssignedTo=ANNA), item(1801, "Task", "Active", "Write the export view", System_AssignedTo=ME),
+           item(1813, "Task", "New", "Test with 10,000 rows"), item(1702, "Feature", "Active", "Customer reporting"), item(1799, "User Story", "Active", "Export per customer"),
+           *(item(t, "Task", "New", "") for t in tasks)]
+    def pr(number, title, status, repo, *votes):
+        return dict(az_pr(number, title, ANNA, *votes), status=status, repository={"remoteUrl": f"https://acme@dev.azure.com/acme/web/_git/{repo}"})
+    def update(rev, who, at, **fields):
+        return {"id": rev, "rev": rev, "revisedBy": who, "revisedDate": "9999-01-01T00:00:00Z",
+                "fields": dict({"System.ChangedDate": {"newValue": ago(at)}}, **{"System." + k: {"newValue": v} for k, v in fields.items()})}
+    def comments(number, *old):
+        both = [(ME, 1, "markdown", t) for n, t in reversed(talk) if n == number] + list(old)
+        return {"totalCount": len(both), "comments": [{"createdBy": w, "createdDate": ago(a), "format": f, "text": t} for w, a, f, t in both]}
+    return [
+        ("workitems/1799?", now(story)), ("workitems/1801?", now(task)), ("workitems/1702?", now(feature)),
+        ("projects/web?", {"id": "p", "name": "web", "defaultTeam": {"id": "t1", "name": "web Team"}}),
+        ("projects/web/teams/t1/members?", {"value": [{"identity": w} for w in (ANNA, ME, PIET, {"id": "44", "displayName": "[web]\\Readers", "uniqueName": "x", "isContainer": True})]}),
+        ("workItems/1799/comments", comments(1799, (ANNA, DAY + 90, "html", "<p>Can we leave out closed customers?</p>"),
+            (ME, 3 * DAY, "markdown", "It is **a CSV file**."), (ANNA, 4 * DAY, "html", "<div>Which format?</div>"))),
+        ("workItems/1801/comments", comments(1801, (ME, DAY + 90, "markdown", "The view is there."))),
+        ("workItems/1702/comments", comments(1702, (ANNA, DAY + 90, "markdown", "Who takes this?"))),
+        (f"workItems/1799/updates?$skip={revs[1799] - 50}&", {"value": [
+            update(51, PIET, 9 * DAY, State="New"), *(update(i, PIET, 8 * DAY, Title="Export") for i in range(52, 58)),
+            update(58, PIET, 3 * DAY, IterationPath="web\\2026\\Sprint 26"), update(59, ANNA, 2 * DAY, State="Active", AssignedTo=ME), update(60, ANNA, DAY, CommentCount=2)]}),
+        ("workItems/1702/updates?$skip=0&", {"value": []}),
+        ("workItems/1801/updates?$skip=0&", {"value": [update(1, ANNA, 5 * DAY, State="New")]}),
+        ("workitemsbatch", {"value": [now(i) for i in kin if asked and i["id"] in json.loads(asked)["ids"]]}),
+        ("_apis/git/pullrequests/412?", pr(412, "Batch the ledger import", "active", "ledger", (ME, 0), (PIET, 10))),
+        ("_apis/git/pullrequests/413?", pr(413, "Export in one query", "active", "ledger", (PIET, 10), (ANNA, -10))),
+        ("_apis/git/pullrequests/77?", pr(77, "Customer numbers", "completed", "shared")),
+        ("_apis/git/pullrequests/78?", pr(78, "Export by hand", "abandoned", "ledger")),
+        ("builds?branchName=refs/pull/412/merge", {"value": [build(95, "refs/pull/412/merge", "succeeded")]}),
+        *((f"builds?branchName=refs/pull/{n}/merge", {"value": []}) for n in (77, 78, 413)),
+    ]
+
 class Site(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def answer(self):
         global ended
-        asked = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
+        asked = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         with open(home + "forgehost.log", "a") as f:
             f.write(f"{self.command} {self.headers['Host']}{self.path}\n")
         hub = self.headers["Host"] == "api.github.com"
@@ -159,23 +370,42 @@ class Site(http.server.BaseHTTPRequestHandler):
         other = self.headers.get("Authorization", "").startswith("Basic" if hub else "Bearer")
         if other:
             open(home + "other-login.log", "a").write(self.headers["Host"] + "\n")
+        someone(hub)
+        if self.command == "POST" and os.path.exists(home + "forgehost.slow"):
+            os.remove(home + "forgehost.slow")
+            time.sleep(2)
         code, body = 404, {"message": "Not here"}
+        if self.headers["Host"] == LOGS:
+            hub, known = True, "Authorization" not in self.headers
         if ended or not known:
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)
+        elif hub and self.command == "GET" and os.path.exists(home + "forgehost.fail"):
+            os.remove(home + "forgehost.fail")
+            code, body = 500, {"message": "Server is busy"}
+        elif (a := gh_builds(self.command, self.headers["Host"], self.path) if hub else az_builds(self.command, self.path)) is not None:
+            code, body = 302 if isinstance(a, str) and a.startswith("https:") else 200, a
+        elif hub and (self.path != "/graphql" or b"mutation" in asked):
+            code, body = 200, hub_change(self.command, self.path, json.loads(asked or "{}"))
+        elif not hub and (self.command == "PATCH" or "/$Task?" in self.path or "/comments?format" in self.path):
+            assert self.headers["Content-Type"] == ("application/json" if "/comments?" in self.path else "application/json-patch+json")
+            code, body = az_change(self.path, json.loads(asked))
         elif hub:
-            code, body = 200, github(asked)
+            code, body = 200, github_issue() if b"issue(number" in asked else github(asked)
         else:
-            for part, a in azure():
+            # the story's batch asks for who has each task, the inbox's does not
+            for part, a in (azure_story(asked) if b"AssignedTo\"]" in asked or not asked else []) + azure():
                 if part in self.path:
                     code, body = 200, a
                     break
-        text = json.dumps(body).encode() if code != 302 else b"<html>Object moved</html>"
+        text = (body if isinstance(body, str) else json.dumps(body)).encode() if code != 302 else b"<html>Object moved</html>"
         self.send_response(code)
+        if code == 302 and body:
+            self.send_header("Location", body)
         self.send_header("Content-Length", str(len(text)))
         self.end_headers()
         self.wfile.write(text)
 
-    do_GET = do_POST = answer
+    do_GET = do_POST = do_PATCH = do_DELETE = answer
 
     def log_message(self, *a):
         pass

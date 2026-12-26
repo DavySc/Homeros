@@ -1,0 +1,20 @@
+# Review of PR 314: the reviewer's own plants in src/git/story.c (format in tools/planted.sh)
+R1 Azure: your own last comment asks you~test TESTS=forge~~src/git/story.c~ && !az_me(p, talk, doc_at(talk, n, "createdBy"));~;
+R2 Azure: a comment asks you on an item that is not yours~test TESTS=forge~~src/git/story.c~	int asks = talk && mine && (n~	int asks = talk && (n
+R3 Azure: a reviewer's no is not seen~test TESTS=forge~~src/git/story.c~		no |= *vote == '-';~		no |= 0;
+R4 GitHub: a draft is shown as to be reviewed~test TESTS=forge~~src/git/story.c~	else if (json_true(d->s.s, d->t, doc_at(d, n, "isDraft"))) review(p, build, M_NONE, "draft");~
+R5 Azure: the history has no end~test TESTS=forge~~src/git/story.c~n-- && k < 8; )~n--; )
+R6 Azure: the history is asked from its start~test TESTS=forge~~src/git/story.c~rev > 50 ? rev - 50 : 0);~0 * rev);
+R7 Azure: points keep their .0~test TESTS=forge~~src/git/story.c~z > 2 && !strcmp(points + z - 2, ".0") ? z - 2 : z);~z);
+R8 the browser gets the story for a task's line~test TESTS=forge~~src/git/story.c~	long long id = *s == 'w' ? last_number(s) : p->id;~	long long id = p->id;
+R9 the hint of a line that opens says the browser~test TESTS=forge~~src/git/story.c~	return opens(p, of(v, i)) >= 0 ? "Enter open   SPC g B browser"~	return opens(p, of(v, i)) < 0 ? "Enter open   SPC g B browser"
+R10 Azure: the comment on top is counted again~test TESTS=forge~~src/git/story.c~doc_at(talk, 0, "totalCount")) - asks, read - asks);~doc_at(talk, 0, "totalCount")), read - asks);
+R11 GitHub: an open issue nobody has is running~test TESTS=forge~~src/git/story.c~doc_at(d, n, "assignees.nodes.0") < 0 ? M_WAIT : M_RUN;~M_RUN;
+R12 Azure: parts that are not all tasks are called Tasks~test TESTS=forge~~src/git/story.c~	if (total) tasks(p, v, all ? "Tasks" : "Parts", done, total);~	if (total) tasks(p, v, "Tasks", done, total);
+R13 any key on a task's line opens it~test TESTS=forge~~src/git/story.c~	int scr = k == KEY_ENTER ? opens(p, s) : -1;~	int scr = opens(p, s); (void)k;
+R14 Azure: the project's own iteration is shown as a sprint~test TESTS=forge~~src/git/story.c~return s ? s + 1 : ""; }~return s ? s + 1 : path; }
+R15 Azure: a closed pull request is shown as merged~test TESTS=forge~~src/git/story.c~	if (!open) review(p, M_NONE, M_NONE, merged ? "merged" : "closed");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))~	if (!open) review(p, M_NONE, M_NONE, "merged");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))
+R16 GitHub: the done count is the count of all~test TESTS=forge~~src/git/story.c~doc_at(d, i, "subIssuesSummary.completed")),~doc_at(d, i, "subIssues.totalCount")),
+R17 Azure: Enter on a pull request of another repository of the project opens nothing~test TESTS=forge~~src/git/story.c~	if (other) snprintf(u, sizeof u,~	if (0) snprintf(u, sizeof u,
+R18 a text has its heading twice~test TESTS=forge~~src/git/story.c~	if (*name) group(p, v, name, -1);¶	else section(p, v, T_GROUP, name);~	group(p, v, name, -1); if (*name) page_heading(p, v, name, -1);
+R19 Azure: the history's newest change comes last~test TESTS=forge~~src/git/story.c~	for (k = 0, n = l; n-- && k < 8; ) k += az_did(p, v, log, json_at(log->t, doc_at(log, 0, "value"), n), w);~	for (k = 0, n = 0; n < l && k < 8; n++) k += az_did(p, v, log, json_at(log->t, doc_at(log, 0, "value"), n), w);
