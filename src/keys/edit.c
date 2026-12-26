@@ -3,7 +3,7 @@
    ins_esc(), stop_insert(), stop_arrow(), start_arrow()) and the parts of
    change.c it calls (ins_char_bytes(), open_line()), with FEATURES.md's
    settings: autoindent, expandtab, shiftwidth and softtabstop 4 (2 in
-   Racket: sw()), smarttab, backspace=indent,eol,start.  Neovim 0.12's
+   Racket, tabs in Go: sw(), put_white()), smarttab, backspace=indent,eol,start.  Neovim 0.12's
    default mappings of CTRL-W and CTRL-U to "<C-G>u" before them are built
    in. */
 #include <stdlib.h>
@@ -16,6 +16,7 @@ enum { BACKSPACE_CHAR = 1, BACKSPACE_WORD, BACKSPACE_WORD_NOT_SPACE, BACKSPACE_L
 int restart_edit, arrow_used, did_ai_flag;
 int ins_at_eol;
 static int cmdchar_s, did_restart_edit, update_Insstart_orig, ins_need_undo;
+static int can_cindent;   /* no 'indentkeys' after a hand-made indent */
 static int inserted_space, lastc, wait_for, batch_len, check_owed;
 static long count_s, ai_col, new_insert_skip, o_lnum;
 static Pos Insstart, Insstart_orig;
@@ -100,7 +101,7 @@ static void replace_pop_ins(void)
 
 static int del_char(int fixpos)
 {
-	long l = (long)W->line, n = ml_len(l), c = (long)W->col;
+	long l = (long)W->line, n = ml_len(l), c = (long)(W->col = (size_t)head(ml_get(l), (long)W->col));   /* mb_adjust_cursor(): I stops on a blank's combining mark */
 	if (c >= n) return 0;
 	long k = clen(ml_get(l), n, c);
 	/* del_bytes(): taking off the last character backs up, before the edit */
@@ -246,7 +247,8 @@ static void insertchar(int c, int pending, int ctrlv)
 	/* typeahead of one-byte characters goes in as one string, with no
 	   further keys handled (inserted_space stays) */
 	int special = c < ' ' || c >= 0x7f || c == '0' || c == '^';
-	batch_len = !special && pending && !replacing() ? batch_len + 1 : 0;
+	batch_len = !special && pending && !replacing() && !go_buf() ? batch_len + 1 : 0;
+	if (batch_len > 1) changed((long)W->line, (long)W->col - batch_len);
 	if (batch_len >= 100) batch_len = 0;   /* INPUT_BUFLEN */
 }
 
@@ -285,13 +287,13 @@ static int open_line(int dir)
 	   the text before the cursor with Racket's 'comments' :;;;;,:;;;,:;;,:;
 	   (no flags, so one part, no nesting); the new line gets it, and the
 	   white space after it, after its own indent, and no Lisp indent */
-	long lead = insert && lisp() ? lisp_leader(line, c, 1) : 0, lw = 0;
+	long lead = insert && lisp() ? comment_leader(line, c, 1) : 0, lw = 0;
 	while (lead && (line[lw] == ' ' || line[lw] == '\t')) lw++;
 	lead -= lw;
-	long nl_len = ind + lead + (insert ? len - extra : 0);
-	char *nl = malloc((size_t)nl_len + 1);
+	char *nl = malloc((size_t)(ind + lead + len) + 2);   /* and a \n below */
 	if (!nl) { free(line); return 0; }
-	memset(nl, ' ', (size_t)ind);
+	ind = put_white(nl, 0, ind);   /* its bytes from here */
+	long nl_len = ind + lead + (insert ? len - extra : 0);
 	memcpy(nl + ind, line + lw, (size_t)lead);
 	if (insert) memcpy(nl + ind + lead, line + extra, (size_t)(len - extra));
 	if (dir == BACKWARD) {
@@ -308,7 +310,7 @@ static int open_line(int dir)
 		   (appended_lines_mark(): "x" V d o Esc gv stays on line 1) */
 		char *b = malloc((size_t)nl_len + 2);
 		if (b) {
-			if (rest == len) {
+			if (rest == len && !(insert && len)) {
 				memcpy(b, nl, (size_t)nl_len);
 				b[nl_len] = '\n';
 				core_edit(E, core_line_start(E, (size_t)l + 1), 0, b, (size_t)nl_len + 1);
@@ -330,6 +332,7 @@ static int open_line(int dir)
 				append_lines(l, nl, nl_len);
 			}
 			free(b);
+			if (rest != len || insert || trunc) changed(l, insert ? c : rest);   /* the line cut short */
 		}
 		l++;
 	}
@@ -339,7 +342,7 @@ static int open_line(int dir)
 	ai_col = ind;
 	if (replacing()) for (long i = 0; i < ind + lead; i++) replace_push_nul();
 	did_ai_flag = 1;
-	if (lisp() && !lead) {
+	if ((lisp() && !lead) || go_buf()) {
 		fix_indent();
 		const char *s = ml_get(l);
 		for (ai_col = 0; s[ai_col] == ' ' || s[ai_col] == '\t'; ai_col++) {}
@@ -362,6 +365,7 @@ static void ins_eol(void)
 	redo_append('\n');
 	open_line(FORWARD);
 	old_indent = 0;
+	can_cindent = 1;
 }
 
 static int ins_tab(void)
@@ -384,6 +388,7 @@ static int ins_bs(int c, int mode)
 {
 	if (is_empty_buf() || (W->line == 0 && W->col == 0) || stop_arrow()) return 0;
 	int in_indent = inindent(), did = 0, fix = 0;
+	if (in_indent) can_cindent = 0;
 	/* 'virtualedit': BS eats a virtual space, CTRL-W all of them, CTRL-U
 	   all of them and goes on */
 	Pos p = cur();
@@ -429,7 +434,7 @@ static int ins_bs(int c, int mode)
 		const char *s = ml_get((long)W->line);
 		long col = (long)W->col;
 		if (mode == BACKSPACE_CHAR
-		    && (in_indent || s[col - 1] == '\t' || (s[col - 1] == ' ' && (!inserted_space || arrow_used)))) {
+		    && (in_indent || go_buf() ? in_indent : s[col - 1] == '\t' || (s[col - 1] == ' ' && (!inserted_space || arrow_used)))) {
 			/* back to the previous multiple of 'shiftwidth' (smarttab, in
 			   the indent) or 'softtabstop' (both sw()) */
 			inserted_space = 0;
@@ -524,6 +529,7 @@ static void ins_shift(int c)
 	else n = ind - ind % w + w;
 	change_indent(n);
 	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;
+	can_cindent = 0;
 }
 
 /* change_indent(INDENT_SET, n): the cursor line's indent becomes n, the
@@ -579,11 +585,13 @@ static void change_indent(long n)
 	}
 }
 
-/* fix_indent(): with 'lisp' (and 'autoindent'), fixthisline(get_lisp_indent) */
+/* fix_indent(): fixthisline(), of get_lisp_indent with 'lisp' (and
+   'autoindent'), of 'indentexpr' in Go */
 void fix_indent(void)
 {
-	if (!lisp()) return;
-	change_indent(get_lisp_indent((long)W->line));
+	long n = lisp() ? get_lisp_indent((long)W->line) : go_buf() ? go_indent((long)W->line) : -1;
+	if (n < 0) return;
+	change_indent(n);
 	if (linewhite((long)W->line)) did_ai_flag = 1;   /* the indent goes if the line stays empty */
 }
 
@@ -644,7 +652,7 @@ void edit_start(int cmdchar, long count)
 		}
 		ins_at_eol = 0;
 	} else arrow_used = 0;
-	ins_need_undo = 1;
+	ins_need_undo = can_cindent = 1;
 	if (!did_restart_edit) fold_open_cursor();   /* edit(): the cursor line is not in a closed fold */
 	const int *k;
 	new_insert_skip = redo_get(&k);
@@ -670,7 +678,7 @@ void insert_check(int more)
 }
 
 extern void change_done(void);
-extern void insert_block_done(Pos insstart);
+extern void insert_block_done(Pos insstart), insert_block_drop(void);
 
 /* ins_esc(): 1 when Insert mode ends */
 static int ins_esc(int nomove)
@@ -701,6 +709,7 @@ static int ins_esc(int nomove)
 	E->ks.replace = 0;
 	if (restore_restart && !restart_edit) restart_edit = restart_save;
 	restore_restart = 0;
+	if (ins_at_eol) o_lnum = (long)W->line;   /* edit() at its end: any insert, not only CTRL-O's */
 	insert_block_done(Insstart);
 	change_done();
 	virtual_op = -1;          /* op_change() and op_insert() return */
@@ -717,14 +726,21 @@ static void ctrl_g_u(void)
 }
 
 
+static struct { int on, cc, i, hex, octal, unicode; } lit;   /* literal_key()'s */
+static int reg_literally;   /* CTRL-R CTRL-R, CTRL-O or CTRL-P */
+
 /* insert_special(): a character after CTRL-V goes in as it is; a special
    key as its name */
 static void insert_special(int c)
 {
-	static const char *const name[] = { "<Up>", "<Down>", "<Left>", "<Right>" };
-	if (c >= KEY_UP) {
-		if (c > KEY_RIGHT && c != KEY_DEL) return;
-		const char *p = c == KEY_DEL ? "<Del>" : name[c - KEY_UP];
+	static const struct { int key; const char *s; } name[] = { { KEY_UP, "<Up>" }, { KEY_DOWN, "<Down>" }, { KEY_LEFT, "<Left>" },
+		{ KEY_RIGHT, "<Right>" }, { KEY_DEL, "<Del>" }, { KEY_HOME, "<Home>" }, { KEY_END, "<End>" }, { KEY_PGUP, "<PageUp>" }, { KEY_PGDN, "<PageDown>" },
+		{ KEY_S_TAB, "<S-Tab>" }, { KEY_BS, "<BS>" } };
+	if (c >= KEY_UP || (c == KEY_BS && !lit.i)) {   /* Backspace, not CTRL-V 127 */
+		size_t k = 0;
+		while (k < sizeof name / sizeof *name && name[k].key != c) k++;
+		if (k == sizeof name / sizeof *name) return;
+		const char *p = name[k].s;
 		long n = (long)strlen(p) - 1;
 		if (stop_arrow()) return;
 		ins_bytes(p, n);
@@ -738,8 +754,6 @@ static void insert_special(int c)
 /* get_literal(), one key at a time: CTRL-V then a character, or a decimal
    (3 digits), octal (o, 3), hex (x, 2) or Unicode (u 4, U 8) code; the key
    that ends a short code is handled after it (vungetc()) */
-static struct { int on, cc, i, hex, octal, unicode; } lit;
-static int reg_literally;   /* CTRL-R CTRL-R, CTRL-O or CTRL-P */
 
 static int literal_key(int nc, int pending)
 {
@@ -769,6 +783,15 @@ static int literal_key(int nc, int pending)
 	if (E->mode == MODE_INSERT) insert_check(pending);
 	if (nc) insert_key(nc, pending);
 	return 1;
+}
+
+/* in_cinkeys() with indent/go.vim's 'indentkeys': the key just typed indents
+   its line anew: {, }, ), ] or # as the line's first (white), a : anywhere,
+   the e of an else that starts the line */
+static int go_key(int c, int white)
+{
+	const char *s = ml_get((long)W->line);
+	return c == ':' || (white && has("{})]#", c)) || (c == 'e' && W->col >= 4 && s + strspn(s, " \t") == s + W->col - 4 && !strncmp(s + W->col - 4, "else", 4));
 }
 
 void insert_key(int k, int pending)
@@ -806,18 +829,19 @@ void insert_key(int k, int pending)
 	batch_len = 0;
 	switch (c) {
 	case KEY_ESC: case KEY_CTRL_C:
+		if (c == KEY_CTRL_C && key_typed) count_s = 0, insert_block_drop();   /* got_int: neither is repeated */
 		/* when the count repeats the insert, its CTRL-D sees the Esc
 		   before it, not a typed 0 or ^ ("2a C-d ^ Esc" gives ^^) */
 		lastc = c;
 		/* edit() returns to normal_cmd(), which may start it again */
 		if (ins_esc(0)) restart_insert();
+		else insert_check(1);   /* edit()'s loop starts state_enter() again */
 		return;
 	case 15:                  /* CTRL-O: one Normal mode command */
 		restart_edit = replacing() ? 'R' : 'I';
 		ins_at_eol = !virtual_active() && gchar_cursor() == 0;   /* ins_ctrl_o(): with virtualedit the column stays */
 		count_s = 0;
 		ins_esc(0);
-		if (ins_at_eol) o_lnum = (long)W->line;
 		return;
 	case 0: case 1:           /* CTRL-@ and CTRL-A: the last insert again */
 		if (!stuff_inserted(0, 1, c == 1) && c != 1) { ins_esc(0); return; }
@@ -853,21 +877,41 @@ void insert_key(int k, int pending)
 		break;
 	case KEY_UP: case KEY_DOWN: {
 		Pos t = cur();
-		if (c == KEY_UP ? cursor_up(1) : cursor_down(1)) start_arrow(t);
+		if (c == KEY_UP ? cursor_up(1) : cursor_down(1)) start_arrow(t), can_cindent = 1;
 		break;
 	}
-	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */
-	case KEY_TAB: inserted_space = 0; ins_tab(); break;
+	case KEY_HOME: case KEY_END: {   /* ins_home(), ins_end() */
+		Pos t = cur();
+		coladvance(c == KEY_HOME ? 0 : MAXCOL);
+		W->want = c == KEY_HOME ? 0 : WANT_EOL;
+		start_arrow(t);
+		break;
+	}
+	case KEY_PGUP: case KEY_PGDN: {
+		Pos t = cur();
+		if (!page_done(core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1))) start_arrow(t);
+		break;
+	}
 	case 10: case 13: ins_eol(); inserted_space = 0; break;
+	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */
+	case KEY_TAB:
+		inserted_space = 0;
+		if (!go_buf()) { ins_tab(); break; }
+		c = '\t';   /* without 'expandtab' a character like any other */
+		/* fall through */
 	default:
 		/* insert_handle_key() goes to normalchar for CTRL-B, F, L, Z, backslash and _
 		   outside CTRL-X mode; the other control keys are commands here or
 		   not built (completion, digraphs) */
-		if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;
+		if (c < ' ' && !has("\t\x02\x06\x0c\x1a\x1c\x1f", c)) break;
 		if (c >= KEY_MOUSE) { ins_mouse(c); break; }   /* ins_mouse(), ins_mousescroll() */
 		if (c >= KEY_UP) break;
 		if (c == ' ') inserted_space = 1;
-		if (!stop_arrow()) insertchar(c, pending, 0);
+		int white = inindent();
+		if (stop_arrow()) break;
+		insertchar(c, pending, 0);
+		if (white && (c == ' ' || c == '\t')) can_cindent = 0;
+		if (can_cindent && go_buf() && go_key(c, white)) fix_indent();
 	}
 post:
 	if (arrow_used) inserted_space = 0;

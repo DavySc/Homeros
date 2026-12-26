@@ -1,0 +1,93 @@
+#116  new-keys=True base=other | short: <PageDown>gI  0<C-r>.<Esc>gq<Home>>> nvim [3, 2] ours [3, 0] lines same base other
+#990 .rkt new-keys=True base=other | short: o<C-v><BS> nvim [2, 20] ours [2, 17] lines differ base as-pr
+#2160  new-keys=True base=same-as-pr | <C-w>sa∀<LeftMouse:21,23><LeftDrag:22,31><LeftRelease:21,23><End><Esc><LeftMouse:7,7><LeftRelease:7,7><LeftMouse:21,79><LeftDrag:21,79><LeftDrag:0,0><
+rules (differ, equal): {
+"Visual gq that breaks a line, then gv: the '> mark past the ": [
+0,
+4
+],
+"Visual A (v, V, gn or the mouse) over a multibyte character:": [
+4,
+103
+],
+"go typed in Insert mode: tools/conform.py gives Neovim gg fo": [
+0,
+115
+],
+"CTRL-V on a Tab then ~ u U over a multibyte character: Neovi": [
+2,
+97
+],
+"an operator with g_ over trailing blanks after a multibyte c": [
+0,
+58
+],
+"a counted insert, then Page Up or Page Down before Esc: Neov": [
+0,
+5
+],
+"Visual A over a multibyte character typed earlier: Neovim wr": [
+0,
+5
+],
+"CTRL-W Tab (CTRL-W CTRL-I, split and jump to a keyword's def": [
+0,
+6
+],
+"gg or G, then a Visual [] or { that finds nothing more, then": [
+0,
+2
+],
+"R after r, then CTRL-U or BS back over the r (after up to fo": [
+0,
+20
+],
+"CTRL-R in Insert mode with a register holding CTRL-A (U+0001": [
+0,
+10
+],
+"Visual gUU is gU then U, and U (undo line) is not in FEATURE": [
+0,
+6
+],
+"\"gU is register g, then U (undo line), which is not built (s": [
+0,
+11
+],
+"block I, then Left or Home before the block's start and text": [
+0,
+2
+],
+"$, then a Visual block on a Tab then Esc or an operator: Neo": [
+0,
+1
+],
+"block > (CTRL-V, or a fourth click) over blanks that end in ": [
+0,
+2
+],
+"r or Insert Tab after a Visual block gq: Neovim's softtabsto": [
+0,
+1
+],
+"an operator with v over a sentence that ends the buffer in a": [
+0,
+1
+],
+"a redo of a step of several changes, then `. or g;: Neovim m": [
+0,
+1
+],
+"a Visual block started on a Tab, then J: Neovim leaves the c": [
+0,
+3
+],
+"Insert mode CTRL-X then a CTRL key or s (CTRL-X s is CTRL-X ": [
+0,
+2
+],
+"a Visual block yanked from a Tab, then p: Neovim pads the pu": [
+0,
+1
+]
+}

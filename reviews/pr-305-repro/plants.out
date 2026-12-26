@@ -1,0 +1,107 @@
+caught       keys: undo in a CTRL-O command takes a Tab's last cell as the wanted column, so the insert restarts past the Tab (recorded traces) | 2288 sequences: 7 differ from Neovim
+caught       keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces) | 2288 sequences: 2 differ from Neovim
+caught       keys: an error message does not end a macro, so a counted one deletes the whole buffer (recorded traces) | 2288 sequences: 44 differ from Neovim
+caught       keys: Shift-Tab left out of a macro (recorded traces) | 2288 sequences: 8 differ from Neovim
+caught       keys: g- and g+ take one step of a move through the undo tree only (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: g- sets curswant as u does (recorded traces) | 2288 sequences: 2 differ from Neovim
+caught       core wiring: g- undoes, without undo_time()'s move | FAIL test_file_core
+caught       keys: keys stuffed by a key read from the stuff buffer go after the rest of it, not before (recorded traces) | 2288 sequences: 2 differ from Neovim
+caught       keys: a block I whose CTRL-U or Left went before the block keeps its old start (recorded traces) | 2288 sequences: 2 differ from Neovim
+caught       keys: :s in a buffer that cannot be changed moves the cursor past its end | FAIL test_core_contract
+caught       keys: CTRL-A on a block that cuts a number leaves the digits before the cut (recorded traces) | 2288 sequences: 14 differ from Neovim
+caught       keys: CTRL-V o takes an 8 as an octal digit (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: CTRL-V x takes three digits (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: CTRL-D in Visual mode stops before the end of a shorter line (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: c on a selection up to the line end scrolls the view (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: the view is not looked at before the last repeat of a counted insert (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: Del on a combining mark leaves its blank (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: "9 names no register (recorded traces) | 2288 sequences: 1 differ from Neovim
+caught       keys: r<CR> where nothing can change goes on to Insert mode (E21 stopped its keys) | FAIL test_tools_make
+caught       snip: the popup opens while a macro is recorded | FAIL test_snip
+caught       core: :bd searches the jump list from its oldest entry (test_core_contract) | FAIL test_core_contract
+caught       core: a split forgets the alternate buffer (test_core_contract) | FAIL test_core_contract
+caught       core: CTRL-D and CTRL-F never report that they could not move (no beep) (test_core_contract) | FAIL test_core_contract
+caught       core: gj and gk never fail at the first or last screen line (test_core_contract) | FAIL test_core_contract
+caught       core: closing the last window quits with unsaved changes (test_core_contract) | FAIL test_core_contract
+caught       core: the command line is drawn one cell to the right (test_core_contract) | FAIL test_core_contract
+caught       core: the selected popup item is not highlighted (test_core_contract) | FAIL test_core_contract
+caught       core: a save leaves the outside-change flag set (test_core_contract) | FAIL test_core_contract
+caught       core: core_vcol counts a byte inside a cluster to its end (test_core_contract) | FAIL test_core_contract
+caught       core: H and L apply scrolloff under an operator (test_core_contract) | FAIL test_core_contract
+caught       core: CTRL-W > in a shrunk terminal grows past its row of windows (test_core_contract) | FAIL test_core_contract
+caught       core: an overlay's cell past a grid smaller than its window is written (test_core_contract) | FAIL test_core_contract
+caught       core: a heading's background drawn past a grid smaller than its window (test_core_contract) | FAIL test_core_contract
+caught       core: the view is looked at again only when drawn (test_core_contract) | FAIL test_core_contract
+caught       core: no blank cell where the area starts at a line's end (test_core_contract) | FAIL test_core_contract
+caught       core: -- REPLACE -- shows as -- INSERT -- (test_core_contract) | FAIL test_core_contract
+caught       core: a window on the same buffer shows no Visual area (test_core_contract) | FAIL test_core_contract
+caught       core: another window follows the Visual tab rule (test_core_contract) | FAIL test_core_contract
+caught       core: the status line's backgrounds written past a shrunk grid (test_core_contract) | FAIL test_core_contract
+caught       core: buffers found by the name as typed, so a relative and a full name are two (test_core_contract) | FAIL test_core_contract
+caught       core: the yank flash in every window on the buffer (test_core_contract) | FAIL test_core_contract
+caught       core: the yank flash takes a cell at an empty line's end (test_core_contract) | FAIL test_core_contract
+caught       core: the c flag's match (ks.inc) not drawn (test_core_contract) | FAIL test_core_contract
+caught       core: the yank flash drawn over 'hlsearch' matches (test_core_contract) | FAIL test_core_contract
+caught       core: a file opened after start-up is not watched (test_core_contract) | FAIL test_core_contract
+caught       core: a split forgets 'conceallevel' (test_core_contract) | FAIL test_core_contract
+caught       core: a nonumber buffer keeps its number column (test_core_contract) | FAIL test_core_contract
+caught       core: a nonumber buffer draws its numbers over its text (test_core_contract) | FAIL test_core_contract
+caught       core: core_goto leaves a cursor past the end (test_core_contract) | FAIL test_core_contract
+caught       core: a change in a nomodifiable buffer (test_core_contract) | FAIL test_core_contract
+caught       core: undo in a nomodifiable buffer (test_core_contract) | FAIL test_core_contract
+caught       core: :e! refused in a nomodifiable buffer (test_core_contract) | FAIL test_core_contract
+caught       core_buf_fill: the line is not clamped to the new text (test_core_contract) | FAIL test_core_contract
+caught       core_buf_fill: SIZE_MAX moves every window to the last line (test_core_contract) | FAIL test_core_contract
+caught       core_buf_fill: top left below the cursor (test_core_contract) | FAIL test_core_contract
+caught       core: :bd leaves the closed language server document on the buffer (test_core_contract) | FAIL test_core_contract
+caught       core: buf_load watches the shared fd again for every file (test_core_contract) | FAIL test_core_contract
+caught       core: core_buf_append leaves a window on the last line behind (test_core_contract) | FAIL test_core_contract
+caught       core: core_buf_shown counts windows from 0 (test_core_contract) | FAIL test_core_contract
+caught       core: core_visual's v ends inside the last character (test_core_contract) | FAIL test_core_contract
+caught       core: core_visual's V reaches past the text's end (test_core_contract) | FAIL test_core_contract
+caught       core: a dropped buffer entry keeps its folds (test_core_contract) | FAIL test_core_contract
+caught       core: a nofile buffer counts as unsaved (test_core_contract) | FAIL test_core_contract
+caught       core: core_below goes into a buffer already shown (test_core_contract) | FAIL test_core_contract
+caught       core: core_buf_edit leaves the last line's window behind (test_core_contract) | FAIL test_core_contract
+caught       core: core_buf_edit moves a window above the last line to the end (test_core_contract) | FAIL test_core_contract
+caught       core: a new watch drains the shared fd before the other files look (review of PR 206, R6) | FAIL test_core_contract
+caught       core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract) | FAIL test_core_contract
+caught       core: core_buf_fill revalidates only the current window (test_core_contract) | FAIL test_core_contract
+caught       core: core_buf_elsewhere counts the current tab page's windows (test_core_contract) | FAIL test_core_contract
+caught       core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract) | FAIL test_core_contract
+caught       core wiring: journal kept after a save | FAIL test_file_core
+caught       core wiring: flags not journalled | FAIL test_file_core
+caught       core wiring: outside change never noted | FAIL test_file_core
+caught       core wiring: recovered identity replaced by the file's | FAIL test_file_core
+caught       core wiring: recovery requires the old identity (review of PR 16, 3) | FAIL test_file_core
+caught       core wiring: an edit journalled with the state before it (review of PR 16, 7) | FAIL test_file_core
+caught       core wiring: no look after adding the watch (review of PR 16, 9) | FAIL test_file_core
+caught       core wiring: recovery ignores noeol in the bytes a buffer saves | FAIL test_file_core
+caught       file: file_unwatch says it closed inotify's fd | FAIL test_core_contract
+caught       core wiring: autoread off, a file changed outside only warned | FAIL test_file_core
+caught       core wiring: autoread reads a buffer with changes again, dropping them | FAIL test_file_core
+caught       core wiring: a buffer once warned (W11) never read again | FAIL test_file_core
+caught       core wiring: autoread loses the cursor's buffer: the reload edits the current buffer | FAIL test_core_contract
+caught       core wiring: a reload keeps the old identity, so a plain :w is refused | FAIL test_file_core
+caught       core wiring: a reload leaves its records in the journal | FAIL test_file_core
+caught       core wiring: cursors past the end of a file cut short | FAIL test_file_core
+caught       core wiring: read at the event, a writer's O_TRUNC before its data | FAIL test_file_core
+caught       core wiring: an undo back to no changes leaves the file it missed unread | FAIL test_file_core
+caught       core wiring: the reload's own edit warns W11 | FAIL test_file_core
+caught       core wiring: past 'undoreload' the reload keeps an undo step | FAIL test_file_core
+caught       core wiring: a file that keeps changing never read until it pauses | FAIL test_file_core
+caught       core wiring: W11 again at each outside change after the warning | FAIL test_file_core
+caught       core wiring: 'undoreload' drops the undo step at 10000 lines, not past them | FAIL test_file_core
+caught       core wiring: a file that only grew read with an undo step | FAIL test_file_core
+caught       core wiring: any longer file taken as grown, its start not compared | FAIL test_file_core
+caught       core wiring: :e! over changes that left the start of the file, with no undo step | FAIL test_file_core
+caught       core wiring: a file that only grew past 10000 lines drops the history | FAIL test_file_core
+caught       core wiring: undo_drop keeps the old history's marks (review of PR 249) | FAIL test_file_core
+caught       core wiring: an overdue cap waits 100 ms more (review of PR 249) | FAIL test_file_core
+caught       core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275) | FAIL test_file_core
+caught       core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275) | FAIL test_file_core
+caught       core wiring: the start compared but for its last byte (review of PR 275) | FAIL test_file_core
+caught       core wiring: the follow path keeps the old noeol (review of PR 275) | FAIL test_file_core
+caught       core wiring: a deleted file empties its buffer, past 10000 lines for good | FAIL test_file_core
+caught       core wiring: a deleted file keeps its old identity, so :w is refused | FAIL test_file_core

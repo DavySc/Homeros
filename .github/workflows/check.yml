@@ -55,7 +55,7 @@ jobs:
         with: { path: ~/apt/*.deb, key: "apt-${{ hashFiles('.github/workflows/check.yml') }}-${{ env.WEEK }}", restore-keys: apt- }
       - run: >
           mkdir -p ~/apt/partial && sudo apt-get update &&
-          sudo apt-get install -o Dir::Cache::archives=$HOME/apt -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev pkg-config libssl-dev
+          sudo apt-get install -o Dir::Cache::archives=$HOME/apt -y clang libclang-rt-18-dev gcc-14 libstdc++-14-dev valgrind pkg-config libssl-dev
           libfreetype-dev libharfbuzz-dev libstb-dev libnanosvg-dev libfontconfig-dev ripgrep lld llvm mingw-w64
           libwayland-dev wayland-protocols libxkbcommon-dev weston sway xvfb wtype wl-clipboard grim adwaita-icon-theme racket
           fonts-jetbrains-mono fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji fonts-dejavu-core &&
