@@ -1,0 +1,5 @@
+same same "\\t\\u0001b\\n" <C-v> A x <Esc> 
+DIFF DIFF "\\t\u597db\\n" <C-v> A x <Esc> 
+   nvim ['\\t\\udce5x\\udca5  b'] [1, 2]
+   pr346 ['\\tx\u597db'] [1, 1] 
+   m6 ['\\tx  \\udca5\\udcbdb'] [1, 1] 
