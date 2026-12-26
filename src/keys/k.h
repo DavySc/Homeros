@@ -209,6 +209,7 @@ void stuff_key(int k);
 void stuff_num(long n);
 void typebuf_ins(const int *k, long n);  /* an executed register */
 int  stuff_empty(void);
+extern int win_mode;                   /* CTRL-W SPC: each command is CTRL-W's until <Esc> */
 extern int key_stuffed, key_typed;      /* KeyStuffed, KeyTyped */
 
 /* insert mode (edit.c) */

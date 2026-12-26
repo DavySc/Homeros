@@ -521,6 +521,10 @@ int  core_win_move(Editor *e, int how, long count);
    size n (0 = as large as possible). */
 void core_resize(Editor *e, int vertical, long n, int set);
 void core_equal(Editor *e);                   /* CTRL-W = */
+/* CTRL-W m: the current window over the whole frame, or back in its place,
+   as tmux's zoom: every other window keeps its size, and any change of the
+   layout or the current window puts it back first.  Nothing with one window. */
+void core_zoom(Editor *e);
 /* :set wrap (1), :set nowrap (0): even an unchanged value redoes the view
    (changed_window_setting()) and curswant, unless the cursor is after $. */
 void core_set_wrap(Editor *e, int on);

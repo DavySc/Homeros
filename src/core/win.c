@@ -86,9 +86,37 @@ static int fixed(const Frame *f, int a)
 	return all;
 }
 
+static void win_comp_pos(Editor *e);
+
+/* A zoomed window only looks as large as the frame: the frames keep every
+   size, so what changes or leaves the layout first puts it back */
+static void unzoom(Editor *e)
+{
+	Frame *t = e->layout;
+	if (!t->zoom) return;
+	Frame *f = e->win->frame;
+	f->vsep = t->zoom - 1;
+	t->zoom = 0;
+	for (int a = ROWS; a <= COLS; a++) win_new_size(e, e->win, f->size[a] - edge(f, a), a);
+	win_comp_pos(e);
+}
+
+void core_zoom(Editor *e)
+{
+	Frame *t = e->layout, *f = e->win->frame;
+	if (t->zoom || t->win) { unzoom(e); return; }
+	e->drag = NULL;
+	t->zoom = 1 + f->vsep;
+	f->vsep = 0;
+	for (int a = ROWS; a <= COLS; a++) win_new_size(e, e->win, t->size[a] - edge(f, a), a);
+	e->win->y = t->top;
+	e->win->x = 0;
+}
+
 /* what a drag or layout_resize() worked from no longer holds */
 static void sizes_changed(Editor *e)
 {
+	unzoom(e);
 	e->drag = NULL;
 	e->layout->fitted = 0;
 }
@@ -419,6 +447,8 @@ void layout_resize(Editor *e, int rows, int cols)
 {
 	int ch = cmdheight(e) > 0 ? cmdheight(e) : 1, top = tabline_height(e);   /* 0: the windows did not fit */
 	if (rows == e->rows && cols == e->cols && top == e->layout->top) return;
+	int zoom = e->layout->zoom;
+	unzoom(e);
 	e->rows = rows;
 	e->cols = cols;
 	e->layout->top = top;
@@ -431,6 +461,7 @@ void layout_resize(Editor *e, int rows, int cols)
 	if (e->layout->size[COLS] != cols) fit(e, e->layout, cols, COLS);
 	give_room(e);
 	win_comp_pos(e);
+	if (zoom) core_zoom(e);
 }
 
 /* ---- entering ---- */
@@ -439,6 +470,7 @@ void layout_resize(Editor *e, int rows, int cols)
 void win_enter(Editor *e, Win *w)
 {
 	if (w == e->win) return;
+	if (e->win) unzoom(e);
 	e->prev = e->win;
 	e->win = w;
 	e->buf = w->buf;
@@ -753,6 +785,7 @@ static int quit_check(Editor *e, int force)
    was.  The caller makes sure w is not the last window. */
 void win_close(Editor *e, Win *w)
 {
+	unzoom(e);
 	Frame *parent = w->frame->parent, *alt;
 	int dir, cur = w == e->win;
 	core_wininfo_set(w->buf, w, 1);    /* close_buffer() remembers the cursor */
@@ -867,6 +900,7 @@ Win *core_mouse_win(Editor *e, int *row, int *col)
 {
 	*row -= e->layout->top;
 	if (*row < 0) return NULL;
+	if (e->layout->zoom) return e->win;
 	Frame *f = e->layout;
 	while (f->layout != FR_LEAF) {
 		int a = f->layout == FR_ROW ? COLS : ROWS, *v = a == COLS ? col : row;
@@ -1101,6 +1135,7 @@ void core_resize(Editor *e, int vertical, long n, int set)
 	if (n > 100000) n = 100000;
 	if (n < -100000) n = -100000;
 	int a = vertical ? COLS : ROWS;
+	unzoom(e);
 	e->layout->set |= !one_window(e);
 	win_setsize(e, w, set ? (n ? (int)n : a == COLS ? e->cols : e->rows - 1) : *wsize(w, a) + (int)n, a);
 	pane_keep(w->frame, a);
@@ -1108,6 +1143,7 @@ void core_resize(Editor *e, int vertical, long n, int set)
 
 void core_equal(Editor *e)
 {
+	unzoom(e);
 	e->layout->set = 0;
 	win_equal(e, NULL, 0, 'b');
 }
@@ -1115,8 +1151,9 @@ void core_equal(Editor *e)
 /* ---- dragging a line ---- */
 
 /* core_int.h */
-Frame *line_frame(const Win *w, int vertical)
+Frame *line_frame(const Editor *e, const Win *w, int vertical)
 {
+	if (e->layout->zoom) return NULL;
 	Frame *f = w->frame;
 	while (f && !(f->next && f->parent->layout == along(vertical ? COLS : ROWS))) f = f->parent;
 	return f;
@@ -1124,7 +1161,7 @@ Frame *line_frame(const Win *w, int vertical)
 
 void core_drag_start(Editor *e, Win *w, int vertical, int even)
 {
-	Frame *f = e->drag = line_frame(w, vertical);
+	Frame *f = e->drag = line_frame(e, w, vertical);
 	if (!f) return;
 	if (even) {
 		Win *t = frame2win(f->parent);
