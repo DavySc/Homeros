@@ -145,7 +145,7 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
 				if (ms() - start > 20000) FAIL("no stop in 20 s (step of thread %u)", step);
 				continue;
 			}
-			target_halt(t);
+			if (!target_halt(t)) FAIL("a halt said it did none");
 			halts += 1, e.kind = TARGET_RUNNING;
 			break;
 		}
