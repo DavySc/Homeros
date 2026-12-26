@@ -31,7 +31,7 @@ P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue 
 P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
 P21 | built | Inline images | src/image | stb_image and nanosvg, Org LaTeX previews
 P22 | partial | SQL client | src/sql | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i the same without plans
-P23 | partial | Debugger | src/debug | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet), no types yet
+P23 | partial | Debugger | src/debug | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet); variables and their types from DWARF (C by gcc and clang, Zig by both backends; Zig's slices, optionals and error unions as Zig's own debugger scripts show them)
 P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with interactions
 
 [languages]
@@ -66,7 +66,7 @@ F2.1 | partial | Core Vim | | see P5's missing commands; no digraphs (C-k), spel
 F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD
 F2.3 | built | go is gg | |
 F2.4 | built | % | |
-F2.5 | partial | Mouse | | click, drag, double, triple and fourth click select in text windows, copied on release; not yet in the terminal, floats, command line or messages
+F2.5 | partial | Mouse | | click, drag, double, triple and fourth click select in text windows, copied on release; a separator or status line drags; not yet in the terminal, floats, command line or messages
 F3.1 | planned | Surround | |
 F3.2 | planned | Align | |
 F3.3 | planned | Comment | |
@@ -100,7 +100,7 @@ F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; 
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.8 | partial | Zig | | see the Zig row of the languages
-F5.9 | partial | C# and .NET | | SPC m m/r/t/b/g/T and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix); no debugger, test at the cursor or framework code on gd
+F5.9 | partial | C# and .NET | | SPC m m/r/t/b/g/T/n and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix), SPC m n the test at the cursor, gd into framework code (decompiled); no debugger
 F5.10 | partial | Odin | | see the Odin row of the languages
 F5.11 | built | Lua | tests/flow_lua.txt | see the Lua row of the languages
 F5.5 | partial | Other languages | | see the languages
