@@ -53,7 +53,7 @@ msvc() {
 hdbg() { [ -f "$b/hdbg.exe" ] || $CC -static -pthread $lib $E/engine.c $E/session.c $E/eval.c $E/view.c $E/ask.c $E/target.c $E/queue.c $C/hdbg.c -o "$b/hdbg.exe" || exit 2; }
 run() { (cd "$b" && timeout "$1" "${WINE:-wine}" "${@:2}" 2>/dev/null | tr -d '\r'); }   # on Windows git may give files CR LF ends
 # each COMMAND...: COMMAND on every file named on stdin, one a processor; after one that fails no other starts, and none runs on when
-# each returns (xargs leaves them running at a 255): under planted.sh they would slow the next plant's check
+# each returns (at a 255 xargs leaves them running once it has read all its input): under planted.sh they would slow the next plant's check
 each() { rm -f "$b/failed"; xargs -d '\n' -P "$(nproc)" -n 1 sh -c '[ -e "$0" ] || "$@" || { touch "$0"; exit 1; }' "$b/failed" "$@"; }
 
 if on oracle; then
