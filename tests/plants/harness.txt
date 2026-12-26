@@ -93,5 +93,5 @@ dupes: the debugger's engine reads the clock itself, not loop_now~dupes~~src/deb
 unused: main.c no longer tells the tools the cursor moved, so nothing calls them~unused~~src/main.c~				tools_moved(&e);¶~
 debug-dirs: the engine's thread sets an editor variable through a declaration of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶extern int core_changed;¶void planted(void);¶void planted(void) { core_changed = 1; }
 debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed;~int core_changed;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
-conform: a mouse key that . replays runs at the next click's cell, where the harness moved Neovim's pointer before . (seed 102)~conform CONFORM_N=1000 SEED=102~~tools/conform.py~if k in ('.', 'Q') or out[-2:-1] == ['@']: at = len(out)~pass
+conform: a mouse key that . replays runs at the next click's cell, where the harness moved Neovim's pointer before . (seed 102)~conform CONFORM_N=1000 SEED=102~~tools/conform.py~if k == '.' or out[-2:-1] == ['@']: at = len(out)~pass
 conform: :edit keeps the reused empty buffer as the file's own alternate, so CTRL-W ^ splits where `nvim file` gives E23 (seed 7)~conform CONFORM_N=1000 SEED=7~~tools/conform.py~silent keepalt edit! ~silent edit! 
