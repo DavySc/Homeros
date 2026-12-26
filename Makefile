@@ -97,6 +97,7 @@ test: build/san/homeros
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-mc-recorded.json
 	@python3 tests/paste.py build/san/homeros -t 40000 || { echo "FAIL paste"; exit 1; }
+	@python3 tests/paste.py -b build/san/homeros -t 10000000 || { echo "FAIL paste -b"; exit 1; }
 	@python3 tests/hup.py build/san/homeros || { echo "FAIL hup"; exit 1; }
 	@python3 tests/start.py build/san/homeros || { echo "FAIL start"; exit 1; }
 	@python3 tests/ctrlz.py build/san/homeros || { echo "FAIL ctrlz"; exit 1; }

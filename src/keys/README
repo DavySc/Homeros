@@ -126,6 +126,11 @@ Not traced to a fix yet (owner package 5):
 Not yet like Neovim, for the Visual follow-up after PR 67 (with package
 4's cases: block l from a Tab, block O past a short line, G and block o
 after $ keeping curswant MAXCOL):
+- gg or :1, then a Visual block on a Tab, deleted ("\t-3", gg C-v x):
+  Neovim's cursor stays in column 0, ours goes past the Tab's blanks, as
+  Neovim's does without the gg.
+- a Visual block from a control character (two cells) up to an empty line,
+  deleted: Neovim takes both cells, ours stops before the character.
 - a Visual block p, then C-v X ("    x\u0300\u0301 \"a b\"", I CR ( b Esc
   C-v gg p y i( C-v X): ours deletes nothing and leaves the cursor past
   the line's end (not traced further).
@@ -157,6 +162,15 @@ Neovim's own oddities, not copied:
   the default engine, whose program does not say it can match a line
   break; ours and the other join the lines).  Measured by the review of
   PR 90 against 'regexpengine' 1.
+- a paste (tools/conform.py's gen_paste()) while CTRL-W waits for its key:
+  Neovim's typeahead gives the paste to CTRL-W; ours drops the CTRL-W, as it
+  drops any half-typed command, and puts the text in.  So too after an operator
+  ("abc", l d paste XYZ): Neovim takes the paste as d's motion and deletes
+  what it put in ("aZc"), ours keeps it ("abXYZc").
+- a paste straight after an arrow key in Insert mode, then . ("ab", o x Left
+  paste Esc 2 .): Neovim's nvim_put() starts no new insert for the redo
+  buffer, so . types the text from before the arrow again and pastes in
+  Normal mode; ours repeats both too, in another order.
 - r, then R and CTRL-U or BS back over the replaced character ("  0", r 3 l R
   C-u): Neovim's replace stack still holds what r replaced and puts it back.
 - block I, then Left past the block's start and text ("abcd\nefgh", l C-v j
@@ -296,7 +310,9 @@ Choices:
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
   tests/conform-mc-recorded.json holds 963 of 1,000 cases of seed 2 that
   matched, replayed by make test (measured 2026-12-18; 36 differ, 1 a
-  known crash of Neovim).  The review of PR 257 reduced the 252
+  known crash of Neovim), and 27 of a paste or a put at cursors and marks.
+  A paste goes in at each cursor in Insert mode, else at the primary only
+  (measured).  The review of PR 257 reduced the 252
   differences of seeds 2, 3 and 101 to 105 against live nvim 0.13
   (reviews/pr-257-repro/reduced-252.json): 194 need an Insert command with
   cursors, where Neovim 0.13 runs the command that starts an insert at

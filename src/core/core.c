@@ -1666,6 +1666,8 @@ int core_modifiable(Editor *e)
 	return 0;
 }
 
+static int putting;   /* core_put(): what it puts is no whole lines */
+
 static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after)
 {
 	Buf *b = e->buf;
@@ -1716,7 +1718,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	   del_lines() between and do_join() all the same */
 	int whole = !r && at_start && ndel && del[ndel - 1] == '\n' && join_next != b;   /* del is NULL out of memory */
 	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
+	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, !putting && nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
@@ -1747,6 +1749,14 @@ int core_u_save(Editor *e, size_t line)
 int core_edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
 	return edit(e, pos, ndel, ins, nins, 0);
+}
+
+int core_put(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
+{
+	putting = 1;
+	int r = edit(e, pos, ndel, ins, nins, 0);
+	putting = 0;
+	return r;
 }
 
 int core_delete_lines(Editor *e, size_t a, size_t z)

@@ -10,6 +10,7 @@
 #include "check.h"
 #include "core.h"
 #include "keys.h"
+#include "paste.h"
 
 static Editor e;
 
@@ -264,6 +265,25 @@ int main(void)
 	fresh("a\nb\nc");
 	feed("jjQggvjd");
 	CHECK(is("\n\n", 0, 1) && e.mode == MODE_NORMAL);
+
+	/* a paste: in Insert mode at each cursor; in Normal and Visual mode at
+	   the primary only, and a cursor where it goes in ends up after it */
+	fresh("ab\nab");
+	feed("Qji");
+	paste(&e, "X\nY");
+	feed("z\x1b");
+	CHECK(is("X\nYzab\nX\nYzab\n", 1, 1));
+	fresh("ab\nab");
+	feed("Qj");
+	paste(&e, "X");
+	CHECK(is("ab\naXb\n", 1, 1));
+	feed("V");
+	paste(&e, "X");
+	CHECK(is("ab\nX\n", 0, 1));
+	fresh("ab");
+	feed("o\x1bQ");
+	paste(&e, "X\nY\n");
+	CHECK(is("ab\nX\nY\n\n", 0, 1) && cursor(0) == 7);
 
 	/* a reload and a buffer filled anew drop the cursors */
 	fresh("ab");

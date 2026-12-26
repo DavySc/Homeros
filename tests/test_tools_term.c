@@ -16,6 +16,7 @@
 #include "keys.h"
 #include "loop.h"
 #include "tools.h"
+#include "paste.h"
 static Editor e;
 static Grid g, shown;
 
@@ -94,6 +95,9 @@ static int top(void)
 	while (++i <= end && g.c[i].ch[0] >= '0' && g.c[i].ch[0] <= '9') n = n * 10 + g.c[i].ch[0] - '0';
 	return n;
 }
+
+static char secret[8];
+static void got(Editor *ed, const char *s) { (void)ed; snprintf(secret, sizeof secret, "%s", s); }
 
 int main(void)
 {
@@ -211,6 +215,20 @@ int main(void)
 	CHECK(tools_key(&e, KEY_CTRL_DOT));
 	draw();
 	CHECK(find("kept"));
+	/* a paste reaches the program as it came, marked once the program asks
+	   (CSI ? 2004 h); a line break is the Enter key's CR */
+	type("stty raw -echo; printf '\\033[?2004h'; dd bs=1 count=16 2>/dev/null | od -An -tx1; printf '\\033[?2004l'; dd bs=1 count=4 2>/dev/null | od -An -tx1; stty sane\n");
+	paste(&e, "a\n\xc3\xa9");
+	settle();
+	paste(&e, "p\nq ");
+	settle();
+	draw();
+	CHECK(find("1b 5b 32 30 30 7e 61 0d c3 a9 1b 5b 32 30 31 7e") && find("70 0d 71 20"));
+	/* a password asked over the terminal takes a paste whole, the program none */
+	keys_secret(&e, "pw:", got);
+	paste(&e, "s3\n");
+	keys_input(&e, KEY_ENTER, 0);
+	CHECK(!strcmp(secret, "s3"));
 	/* the shell's exit closes it */
 	type("exit\n");
 	settle();

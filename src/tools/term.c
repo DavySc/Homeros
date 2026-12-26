@@ -11,6 +11,7 @@
    colours become faces in the slots grid.h leaves free past FACE_COUNT. */
 #include <ghostty/vt.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "keys.h"
@@ -121,6 +122,11 @@ static void send(Pane *p, int k)
 		u[0] = 27; u[1] = m.value ? 'O' : '['; u[2] = k == KEY_UP ? 'A' : k == KEY_DOWN ? 'B' : k == KEY_RIGHT ? 'C' : 'D';
 		n = 3;
 	} else if (k == KEY_DEL) { memcpy(u, "\x1b[3~", 4); n = 4; }
+	else if (k == KEY_PASTE_START || k >= KEY_PASTE_END) {   /* a paste, its bytes as they come, marked if the program asked */
+		GhosttyTerminalModeConfig m = { .mode = GHOSTTY_MODE_BRACKETED_PASTE };
+		ghostty_terminal_get(p->t, GHOSTTY_TERMINAL_DATA_MODE, &m);
+		n = m.value ? snprintf(u, sizeof u, "\x1b[20%d~", k != KEY_PASTE_START) : 0;
+	} else if (k >= KEY_PASTE) u[0] = (char)(k == KEY_PASTE + '\n' ? '\r' : k - KEY_PASTE), n = 1;
 	else if (k < 0x110000) n = uni_put((unsigned char *)u, (unsigned)k);
 	else return;
 	proc_write(p->id, u, (size_t)n);
@@ -149,7 +155,7 @@ int term_key(Editor *e, int k)
 	if (T.open < 0 || k == KEY_RESIZE) return 0;
 	Pane *p = &T.p[T.open];
 	if (p->id < 0) { drop(p); return 1; }   /* the program ended: a key closes it */
-	int m = k >= KEY_MOUSE ? mouse_what(k) : 0;
+	int m = k >= KEY_MOUSE && k < KEY_PASTE ? mouse_what(k) : 0;
 	if (m == KEY_WHEEL_UP || m == KEY_WHEEL_DOWN)
 		ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA,
 		                                                                       .value = { .delta = m == KEY_WHEEL_UP ? -3 : 3 } });

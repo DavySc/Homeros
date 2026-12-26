@@ -38904,5 +38904,885 @@
 ],
 "mc": []
 }
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"w",
+"v",
+"l",
+"<Esc>",
+"0",
+"i",
+"<PasteStart>X\n<PasteEnd>",
+"<Esc>",
+"`<",
+"x",
+"`>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"ab cd",
+"ef"
+],
+"mc": []
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"w",
+"v",
+"l",
+"<Esc>",
+"0",
+"i",
+"<PasteStart>X\n<PasteEnd>",
+"<Esc>",
+"u",
+"`<",
+"x",
+"`>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab ",
+"ef"
+],
+"mc": [],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"w",
+"v",
+"l",
+"<Esc>",
+"0",
+"i",
+"<PasteStart>X\n<PasteEnd>",
+"<Esc>",
+"u",
+"<C-r>",
+"`<",
+"x",
+"`>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"",
+"ab cd",
+"ef"
+],
+"cursor": [
+1,
+0
+],
+"mc": []
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"v",
+"$",
+"y",
+"w",
+"v",
+"l",
+"<Esc>",
+"0",
+"P",
+"`<",
+"x",
+"`>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"mc": [],
+"lines": [
+"ab ",
+"ab cd",
+"ef"
+],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"v",
+"$",
+"y",
+"w",
+"v",
+"l",
+"<Esc>",
+"0",
+"P",
+"u",
+"`<",
+"x",
+"`>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab ",
+"ef"
+],
+"mc": [],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"v",
+"$",
+"y",
+"w",
+"v",
+"l",
+"<Esc>",
+"0",
+"P",
+"u",
+"<C-r>",
+"`<",
+"x",
+"`>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+2
+],
+"mc": [],
+"lines": [
+"ab ",
+"ab cd",
+"ef"
+]
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"Q",
+"v",
+"$",
+"y",
+"0",
+"P"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab cd",
+"ab cd",
+"ef"
+],
+"cursor": [
+1,
+0
+],
+"mc": [
+[
+1,
+0
+]
+]
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"Q",
+"v",
+"$",
+"y",
+"0",
+"P",
+"u"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab cd",
+"ef"
+],
+"cursor": [
+1,
+0
+],
+"mc": [
+[
+1,
+0
+]
+]
+}
+},
+{
+"text": "ab cd\nef\n",
+"keys": [
+"Q",
+"v",
+"$",
+"y",
+"0",
+"P",
+"u",
+"<C-r>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab cd",
+"ab cd",
+"ef"
+],
+"mc": [
+[
+1,
+0
+]
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "ab\n\n",
+"keys": [
+"j",
+"Q",
+"<PasteStart>X\nY<PasteEnd>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab",
+"X",
+"Y"
+],
+"mc": [
+[
+3,
+1
+]
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "ab\n\n",
+"keys": [
+"j",
+"Q",
+"<PasteStart>X\nY\n<PasteEnd>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab",
+"X",
+"Y",
+""
+],
+"cursor": [
+4,
+0
+],
+"mc": [
+[
+4,
+0
+]
+]
+}
+},
+{
+"text": "ab\n\n",
+"keys": [
+"j",
+"Q",
+"<PasteStart>X\nY\n<PasteEnd>",
+"u",
+"<C-r>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+4,
+0
+]
+],
+"lines": [
+"ab",
+"X",
+"Y",
+""
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"<PasteStart>X<PasteEnd>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+3,
+1
+],
+"lines": [
+"ab",
+"ab",
+"aXb"
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"<PasteStart>X\nY<PasteEnd>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"ab",
+"ab",
+"aX",
+"Yb"
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"i",
+"<PasteStart>XY<PasteEnd>",
+"z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"XYzab",
+"XYzab",
+"XYzab"
+],
+"cursor": [
+3,
+2
+],
+"mc": [
+[
+1,
+2
+],
+[
+2,
+2
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"<PasteStart>XY<PasteEnd>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab",
+"ab",
+"XYb"
+],
+"cursor": [
+3,
+1
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"l",
+"<PasteStart>X\nY<PasteEnd>",
+"u"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+3,
+0
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"lines": [
+"ab",
+"ab",
+"ab"
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"V",
+"<PasteStart>XY<PasteEnd>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab",
+"ab",
+"XY"
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"cursor": [
+3,
+1
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"2",
+"<PasteStart>XY<PasteEnd>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"b",
+"b",
+"aXYXb"
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"c",
+"q",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"qb",
+"qb",
+"qb"
+],
+"cursor": [
+3,
+0
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"d"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"b",
+"b",
+"b"
+],
+"cursor": [
+3,
+0
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"c",
+"<PasteStart>XY\nZ<PasteEnd>",
+"w",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+2,
+1
+],
+[
+4,
+1
+]
+],
+"lines": [
+"XY",
+"Zwb",
+"XY",
+"Zwb",
+"XY",
+"Zwb"
+],
+"cursor": [
+6,
+1
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"c",
+"w",
+"<PasteStart>XY\nZ<PasteEnd>",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"XY",
+"Z",
+"XY",
+"Z",
+"XY",
+"Z"
+],
+"mc": [
+[
+2,
+0
+],
+[
+4,
+0
+]
+],
+"cursor": [
+6,
+0
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"<PasteStart>XY<PasteEnd>",
+"."
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"cursor": [
+3,
+4
+],
+"lines": [
+"ab",
+"ab",
+"aXYXYb"
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"q",
+"q",
+"i",
+"<PasteStart>XY<PasteEnd>",
+"<Esc>",
+"q",
+"u",
+"Q",
+"j",
+"Q",
+"j",
+"@",
+"q"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"XYab",
+"XYab",
+"XYab"
+],
+"cursor": [
+3,
+1
+],
+"mc": [
+[
+1,
+1
+],
+[
+2,
+1
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"R",
+"<PasteStart>X<PasteEnd>",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"Xb",
+"Xb",
+"Xb"
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"o",
+"<PasteStart>X\n<PasteEnd>",
+"<Esc>",
+"u"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab",
+"ab",
+"ab"
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"cursor": [
+3,
+0
+]
+}
 }
 ]

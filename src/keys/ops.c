@@ -418,7 +418,7 @@ static void shift_delete_registers(int y_append)
 
 /* ---- delete ---- */
 
-static long line_end_of(Oparg *oap) { return oap->end.col + (oap->inclusive && oap->end.col < ml_len(oap->end.lnum) ? clen(ml_get(oap->end.lnum), ml_len(oap->end.lnum), oap->end.col) : 0); }
+static long line_end_of(Oparg *oap) { return oap->end.col + (oap->inclusive && oap->end.col < ml_len(oap->end.lnum)); }
 
 int op_delete(Oparg *oap)
 {
@@ -426,7 +426,12 @@ int op_delete(Oparg *oap)
 	if (is_empty_buf()) return 1;   /* op_delete() returns early on ML_EMPTY */
 	if (oap->empty) return !u_save_cursor();
 	if (!core_modifiable(E)) return 0;
-	/* mb_adjust_opend() */
+	/* mb_adjust_opend(): gv's end may be inside a character */
+	long len = ml_len(oap->end.lnum);
+	if (oap->inclusive && oap->end.col < len) {
+		oap->end.col = head(ml_get(oap->end.lnum), oap->end.col);
+		oap->end.col += clen(ml_get(oap->end.lnum), len, oap->end.col) - 1;
+	}
 	if (oap->motion_type == MCHAR && !oap->is_visual && oap->line_count > 1 && oap->motion_force == 0
 	    && oap->op_type == OP_DELETE) {
 		const char *p = ml_get(oap->end.lnum) + oap->end.col;
@@ -1365,7 +1370,7 @@ void do_put(int regname, int dir, long count, int flags)
 					/* split the line: the first register line ends it, the
 					   last one starts the rest */
 					lnum = new_cursor.lnum;
-					replace_bytes(lnum, col, 0, reg->s, reg->n);
+					replace_text(lnum, col, 0, reg->s, reg->n);
 					W->line = (size_t)lnum;
 					new_lnum += y_size - 1;
 					lnum += y_size - 1;
@@ -1408,6 +1413,14 @@ end:
 	VIsual_active = 0;
 	adjust_cursor_eol();
 	free(alloc);
+}
+
+void put_pasted(int dir, int flags)
+{
+	Reg r = { pasted.s, pasted.n, MCHAR, 0 };
+	put_override = &r;
+	do_put(0, dir, 1, flags);
+	put_override = NULL;
 }
 
 /* ---- CTRL-A and CTRL-X ---- */
@@ -1611,12 +1624,16 @@ static int execreg_lastc;
 /* keys as register bytes: specials as Neovim's K_SPECIAL triples */
 static const struct { int key; char a, b; } special[] = {
 	{ KEY_UP, 'k', 'u' }, { KEY_DOWN, 'k', 'd' }, { KEY_LEFT, 'k', 'l' }, { KEY_RIGHT, 'k', 'r' }, { KEY_BS, 'k', 'b' }, { KEY_DEL, 'k', 'D' },
+	/* a paste's 0x80 as K_SPECIAL, KS_SPECIAL, KE_FILLER */
+	{ KEY_PASTE_START, 'P', 'S' }, { KEY_PASTE + 0x80, (char)0xFE, 'X' }, { KEY_PASTE_END, 'P', 'E' },
 };
 
 long key_to_bytes(int k, char *b)
 {
+	if (k >= KEY_PASTE_END) k = KEY_PASTE_END;   /* without the length */
 	for (unsigned i = 0; i < sizeof special / sizeof *special; i++)
 		if (special[i].key == k) { b[0] = (char)0x80; b[1] = special[i].a; b[2] = special[i].b; return 3; }
+	if (k >= KEY_PASTE) { *b = (char)(k - KEY_PASTE); return 1; }
 	if (k >= 0x110000) return 0;
 	return uni_put((unsigned char *)b, (unsigned)k);
 }
@@ -1630,7 +1647,7 @@ static void stuff_bytes(const char *s, long n, int typeahead, int literally)
 {
 	int *k = malloc(sizeof(int) * (size_t)(2 * n + 1));
 	if (!k) return;
-	long m = 0;
+	long m = 0, paste = 0;   /* in a recorded paste: where its text starts in k */
 	for (long i = 0; i < n;) {
 		/* stuffescaped(): literally, a recorded key's K_SPECIAL bytes go in
 		   as text (0x80 escaped by stuffcharReadbuff()), not as the key, so
@@ -1640,8 +1657,14 @@ static void stuff_bytes(const char *s, long n, int typeahead, int literally)
 			int found = 0;
 			for (unsigned j = 0; j < sizeof special / sizeof *special; j++)
 				if (special[j].a == s[i + 1] && special[j].b == s[i + 2]) { k[m++] = special[j].key; found = 1; }
-			if (found) { i += 3; continue; }
+			if (found) {
+				if (k[m - 1] == KEY_PASTE_START) paste = m;
+				if (k[m - 1] == KEY_PASTE_END) k[m - 1] += (int)(m - 1 - paste), paste = 0;
+				i += 3;
+				continue;
+			}
 		}
+		if (paste) { k[m++] = KEY_PASTE + (unsigned char)s[i++]; continue; }
 		/* vgetorpeek() reads typeahead a character at a time (utf_ptr2len),
 		   so a combining mark is a key of its own */
 		int l = (int)uni_len((const unsigned char *)s, (size_t)n, (size_t)i);

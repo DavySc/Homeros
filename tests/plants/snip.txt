@@ -168,6 +168,8 @@ snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~j > i ? " or " :
 snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "\n\n" : ""~k ? "\n" : ""
 snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
 snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
+snippets: a paste over a placeholder does not replace it~test TESTS=snip~~src/snip/snip.c~k == KEY_ENTER || k >= KEY_PASTE || (k >= ' '~k == KEY_ENTER || (k >= ' '
+snip: a paste of 96 bytes opens the popup~test TESTS=snip~~src/snip/snip.c~static int word(int c) { return c < 128 &&~static int word(int c) { return
 snip: a reserved word loses its brackets~test TESTS=snip~~src/snip/snip.c~ && !(r && (dia == 'p'~ && !(r && !r && (dia == 'p'
 snip: Postgres's capitals without quotes~test TESTS=snip_sql~~src/snip/snip.c~!(dia == 'p' ? *p >= 'A' && *p <= 'Z' : ~!(dia == 'p' ? 0 : 
 snip: a table after FROM without its schema~test TESTS=snip~~src/snip/snip.c~snprintf(w, sizeof w, "%s.%s", pool.s + c->of, pool.s + c->w),~snprintf(w, sizeof w, "%s", pool.s + c->w),

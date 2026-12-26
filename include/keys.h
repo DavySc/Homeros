@@ -41,6 +41,14 @@ enum {
 	   carries <LeftMouse><col,row>, since keys queued before a draw would
 	   otherwise all find the last one */
 	KEY_MOUSE = 0x200000,
+	/* A paste (the terminal's bracketed paste): KEY_PASTE_START, KEY_PASTE
+	   + each byte of its text (line breaks as '\n'), KEY_PASTE_END + how
+	   many they were.  As keys, so one cannot overtake what was typed
+	   before it, and "." and macros hold it as Neovim's do
+	   (K_PASTE_START); the length, so one that lost bytes to a full queue
+	   is dropped whole.  Every other reader of keys sees only the end,
+	   once the text is all there. */
+	KEY_PASTE = 0x40000000, KEY_PASTE_START = KEY_PASTE + 256, KEY_PASTE_END,
 	KEY_CTRL_C = 3, KEY_TAB = 9, KEY_ENTER = 13, KEY_CTRL_R = 18,
 	KEY_CTRL_Z = 26, KEY_ESC = 27, KEY_BS = 127
 };
@@ -99,6 +107,9 @@ void keys_input(struct Editor *e, int key, int pending);
    drop it.  Every key goes to it until then (the connections file's
    missing password, package 22's: SSMS's Connect dialog). */
 void keys_secret(struct Editor *e, const char *prompt, void (*fn)(struct Editor *e, const char *text));
+/* A prompt's answer to a KEY_PASTE_END: the paste's first line put after
+   b[0..n), as much as fits in max bytes and whole characters; the new n */
+size_t keys_pasted(char *b, size_t n, size_t max);
 /* which-key's panel: the maps that complete what keys_input holds, drawn
    200 ms after it began waiting (core_changed then says so).  main.c,
    after tools_draw (over the start screen).  No allocation. */

@@ -191,6 +191,16 @@ void mc_hold(int on)
 		else if (m[k]->n && h[k].n == m[k]->n) memcpy(m[k]->s, h[k].s, m[k]->n);
 }
 
+static void typed(int k)
+{
+	if (nck == cck) {
+		int *t = realloc(ck, (size_t)(cck * 2 + 16) * sizeof *ck);
+		if (!t) return;
+		ck = t, cck = cck * 2 + 16;
+	}
+	ck[nck++] = k;
+}
+
 /* keys_feed() tells every typed key; at a command's first, where the
    command begins */
 void mc_typed(int k, int start)
@@ -201,12 +211,8 @@ void mc_typed(int k, int start)
 	}
 	ins |= E->mode == MODE_INSERT;
 	vis |= VIsual_active;
-	if (nck == cck) {
-		int *t = realloc(ck, (size_t)(cck * 2 + 16) * sizeof *ck);
-		if (!t) return;
-		ck = t, cck = cck * 2 + 16;
-	}
-	ck[nck++] = k;
+	if (k < KEY_PASTE) typed(k);
+	else if (mc_n()) paste_each(typed);   /* its text, which only a replay needs */
 }
 
 /* mc_sandbox_enter() and _leave(): what the primary cursor keeps.  Its

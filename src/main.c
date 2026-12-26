@@ -217,10 +217,14 @@ int main(int argc, char **argv)
 	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
-		for (int i = 0; i < BATCH && qn && !e.quit && !lost; i++, dirty = 1) {
+		for (int i = 0; i < BATCH && qn && !e.quit && !lost; i++) {
 			int k = q[qh], w = qw[qh];
 			qh = (qh + 1) % QMAX;
 			qn--;
+			/* a paste is one command, its KEY_PASTE_END: its text shows
+			   nothing yet, so it neither counts nor draws */
+			if (k >= KEY_PASTE && k < KEY_PASTE_END) { keys_input(&e, k, 0); i--; continue; }
+			dirty = 1;
 			kitten_key();   /* any key sends the save kitten away (vim.on_key) */
 			if (k == KEY_CTRL_Z && e.mode == MODE_NORMAL && !tools_term()) {
 				b->suspend();

@@ -153835,5 +153835,5758 @@
 0
 ]
 }
+},
+{
+"text": "-- ). [y]\n{ 7 {\n--\n\t\n[y]\n",
+"keys": [
+"V",
+"2",
+"f",
+",",
+"2",
+"_",
+"x"
+],
+"nvim": {
+"lines": [
+"--",
+"\t",
+"[y]"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  7 ა x --\n  🇳🇱 -- --\n    ẞß Foo.\n    foo\n    <z> x Foo. \"a b\"\n    é\n",
+"keys": [
+"<PasteStart><PasteEnd>",
+"q",
+"q",
+"<PasteStart>fooé\u0016<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"gU",
+"ib",
+"<PasteStart>    \t\nggdGa<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" fooé\u0016fooé\u0016    \t",
+"ggdGa 7 ა x --",
+"  🇳🇱 -- --",
+"    ẞß Foo.",
+"    foo",
+"    <z> x Foo. \"a b\"",
+"    é"
+],
+"cursor": [
+2,
+4
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<PasteStart>éé\ré\u0016\u0016<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"éé\ré\u0016\u0016"
+],
+"cursor": [
+1,
+9
+]
+}
+},
+{
+"text": "  Foo. ẞß\n\tx𝓝 \"a b\" µ×÷ ა\n",
+"keys": [
+"q",
+"q",
+"<PasteStart>ÀÀPEé\u0001<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart>\n    \u0001ggdG\nfoo<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+3,
+2
+],
+"lines": [
+" ÀÀPEé\u0001ÀÀPEé\u0001",
+"    \u0001ggdG",
+"foo Foo. ẞß",
+"\tx𝓝 \"a b\" µ×÷ ა"
+]
+}
+},
+{
+"text": "  \n-- ). λx <z> x̀́\n    x𝓝 é ( -3 -3\n∀\n{  ẞß\n",
+"keys": [
+"<C-r>",
+"<PasteStart>\u001b\n\r∀\r\n<PasteEnd>",
+"<C-v>",
+"{",
+"W",
+"i'",
+"<PasteStart>∀<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"∀ ",
+"∀\r",
+"",
+"-- ). λx <z> x̀́",
+"    x𝓝 é ( -3 -3",
+"∀",
+"{  ẞß"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\n    é",
+"keys": [
+"1",
+"<C-r>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"    é"
+]
+}
+},
+{
+"text": "    'c' ). 0x1f ,\n",
+"keys": [
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>",
+"<PasteStart>\n    <PasteEnd>",
+"<PasteStart>\u0016<PasteEnd>",
+"."
+],
+"nvim": {
+"cursor": [
+2,
+5
+],
+"lines": [
+"    'c' ). 0",
+"    \u0016\u0016x1f ,"
+]
+}
+},
+{
+"text": "'c'\n    \nა\n",
+"keys": [
+"q",
+"q",
+"A",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"q",
+"q",
+"<PasteStart>\u0001x y0∀0ggdG<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart>∀\u0016é \n    <PasteEnd>",
+"a",
+"<C-w>",
+"<Left>",
+"<Down>",
+"<Esc>",
+"cc",
+"<BS>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"'c'\u0001x y0∀0ggdG\u0001x y0∀0ggdG∀\u0016é ",
+"",
+"",
+"ა"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "\n} }\n  éa bar_1 ẞß -3\n\n\tbar_1 -- ẞß λx\n",
+"keys": [
+"v",
+"<PasteStart>\r\n\n\n\rfoo<PasteEnd>",
+"v",
+"[(",
+"<PasteStart>ÀPE<PasteEnd>",
+"V",
+"l",
+"T",
+"(",
+"t",
+".",
+"<PasteStart>\n    a\t∀<PasteEnd>",
+".",
+"V",
+"<BS>",
+"e",
+"l",
+"J",
+"<PasteStart>\ra\n\r<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\r",
+"",
+"",
+"  éa ba",
+"    a\t∀",
+"    a\t∀r_1 ẞß -3\ra",
+"\r",
+"\tbar_1 -- ẞß λx"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"text": "    ́ x𝓝 [y] 7 ẞß\n0x1f [y]\n    é x̀́ Foo. -3\n",
+"keys": [
+"2",
+"p",
+":",
+"<PasteStart>2\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart>é\u001b\u0001    \nÀPE<PasteEnd>",
+"<PasteStart>    𝓝    \u0016<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"    ́ x𝓝 [y] 7 ẞß",
+"0é\u001b\u0001    ",
+"ÀPE    𝓝    \u0016x1f [y]",
+"    é x̀́ Foo. -3"
+],
+"cursor": [
+3,
+16
+]
+}
+},
+{
+"text": "  'c' 𐐀x\n    {\n  } éa ∀ éa ,\n\tλx λx\n",
+"keys": [
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>",
+"4",
+"l"
+],
+"nvim": {
+"cursor": [
+4,
+5
+],
+"lines": [
+"  'c' 𐐀x",
+"    {",
+"  } éa ∀ éa ,",
+"\tλx λx"
+]
+}
+},
+{
+"text": "-- \"a b\" éa [y] µ×÷\n  \n\t🇳🇱\n",
+"keys": [
+"1",
+"d",
+"$",
+"<PasteStart>foo<PasteEnd>",
+":",
+"<PasteStart>1\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart>ÀPE    ∀Àé\n<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"fooÀPE    ∀Àé",
+"",
+"  ",
+"\t🇳🇱"
+]
+}
+},
+{
+"text": "\n",
+"keys": [
+"q",
+"q",
+"<PasteStart>∀foo\u0016<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"q",
+"q",
+"i",
+"<PasteStart>0a\n    a<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart><PasteEnd>",
+"V",
+"_",
+"i(",
+"[{",
+"<PasteStart>\nggdG<PasteEnd>",
+"<PasteStart>(ggdG𝓝<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"∀foo\u0016∀foo0a",
+"    0a",
+"",
+"ggdG(ggdG𝓝"
+],
+"cursor": [
+4,
+9
+]
+}
+},
+{
+"text": "",
+"keys": [
+"/",
+"<PasteStart>Foo.\nx<PasteEnd>",
+"<CR>",
+"i",
+"<PasteStart><PasteEnd>",
+"<Right>",
+"é",
+"<C-t>",
+"<Esc>",
+"<PasteStart>\r<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+6
+],
+"lines": [
+"    é\r"
+]
+}
+},
+{
+"text": "    x̀́\n    -3 ́ (\n",
+"keys": [
+"O",
+"<PasteStart>\t<PasteEnd>",
+"(",
+"<PasteStart>\t\n\né\n<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+":",
+"<PasteStart>2\nggdG<PasteEnd>",
+"<CR>",
+"R",
+"<PasteStart>    <PasteEnd>",
+"𐐀",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"    \t(\t",
+"𐐀   ",
+"é",
+"",
+"    x̀́",
+"    -3 ́ ("
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<PasteStart>a\n    \n\u001b∀\n<PasteEnd>",
+"a",
+"<PasteStart>\n\t<PasteEnd>",
+"<PasteStart>\r\n(foo<PasteEnd>",
+"x",
+"<Esc>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"lines": [
+"a",
+"    ",
+"\u001b∀",
+"",
+"\t\r",
+"(foox"
+],
+"cursor": [
+6,
+4
+]
+}
+},
+{
+"text": "\n    -- µ×÷\n  \n    λx µ×÷\n",
+"keys": [
+"<PasteStart>\n\n<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"",
+"",
+"",
+"    -- µ×÷",
+"  ",
+"    λx µ×÷"
+]
+}
+},
+{
+"text": "\tა\n    🇳🇱\n\t\"a b\" x̀́\n  ẞß ,\n  \"a b\" λx x̀́\n🇳🇱 \"a b\" 7 Foo.\n",
+"keys": [
+"<PasteStart>\t<PasteEnd>",
+":",
+"<PasteStart>3\nggdG<PasteEnd>",
+"<CR>",
+"q",
+"q",
+"i",
+"<PasteStart>((\né\na<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart>\r\nx yé<PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>\n\u0001x y<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"V",
+"w",
+"[[",
+"b",
+"<PasteStart>éfoo\rÀPEÀa<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"éfoo\rÀPEÀa  ẞß ,",
+"  \"a b\" λx x̀́",
+"🇳🇱 \"a b\" 7 Foo."
+],
+"cursor": [
+1,
+13
+]
+}
+},
+{
+"text": "",
+"keys": [
+"q",
+"q",
+"<PasteStart>ggdGdd<PasteEnd>",
+"<Esc>",
+"q",
+"1",
+"@",
+"q",
+"q",
+"q",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart> a\nfoo<PasteEnd>",
+":",
+"<PasteStart>4\nggdG<PasteEnd>",
+"<CR>",
+"."
+],
+"nvim": {
+"lines": [
+"ggdGddggdGdd a",
+"foo a",
+"foo"
+],
+"cursor": [
+3,
+2
+]
+}
+},
+{
+"text": "  \né 'c' } ( 'c'\n  bar_1\n\t🇳🇱\n  Foo. ,",
+"keys": [
+"<PasteStart>\nggdG\n<PasteEnd>",
+"V",
+"][",
+"}",
+"f",
+".",
+"<PasteStart>ÀPE 𝓝foo\n    \n    <PasteEnd>"
+],
+"nvim": {
+"cursor": [
+5,
+3
+],
+"lines": [
+" ",
+"ggdG",
+"ÀPE 𝓝foo",
+"    ",
+"    "
+]
+}
+},
+{
+"text": "\tა bar_1 7\n  0x1f\n). foo éa\n  x̀́ 👩‍💻 x ẞß λx\n\t). [y] \"a b\"\n",
+"keys": [
+"p",
+"<PasteStart>foofoofoo∀\r\r\n<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"V",
+"f",
+")",
+"<PasteStart>x y<PasteEnd>",
+"<PasteStart>x yx y(\n<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\tfoofoofoo∀\r\r",
+"x yx yx y(",
+"  0x1f",
+"). foo éa",
+"  x̀́ 👩‍💻 x ẞß λx",
+"\t). [y] \"a b\""
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<C-r>",
+"<PasteStart>\r\na    ggdG<PasteEnd>",
+"o",
+"<Tab>",
+"<C-t>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\r",
+"a    ggdG",
+"        "
+],
+"cursor": [
+3,
+7
+]
+}
+},
+{
+"text": "    'c' \n    bar_1 ). ́\n\t[y] ẞß 0x1f ∀ bar_1",
+"keys": [
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"lines": [
+"    'c' ",
+"    bar_1 ). ́",
+"\t[y] ẞß 0x1f ∀ bar_1"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"V",
+"f",
+"(",
+"$",
+"T",
+"-",
+"<PasteStart>ÀPE    é\r\nÀ<PasteEnd>",
+"<PasteStart>\u0001∀ggdG\n    <PasteEnd>"
+],
+"nvim": {
+"lines": [
+"ÀPE    é\r",
+"À\u0001∀ggdG",
+"    "
+],
+"cursor": [
+3,
+3
+]
+}
+},
+{
+"text": "\tx ).\n    ა 👩‍💻 7\n\n𐐀x Foo. foo\n",
+"keys": [
+"i",
+"a",
+"<Esc>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"a\tx ).",
+"    ა 👩‍💻 7",
+"",
+"𐐀x Foo. foo"
+]
+}
+},
+{
+"text": "bar_1 bar_1 [y] [y] µ×÷\n  foo ( Foo.\n    é [y] ∀\n  -3 ́ ა \"a b\" Foo.\n",
+"keys": [
+":",
+"<PasteStart>2\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart>(foo∀<PasteEnd>",
+"<PasteStart>\n\na\u001bÀ𝓝<PasteEnd>",
+"<C-v>",
+"F",
+"λ",
+"[]",
+"[{",
+"<PasteStart>∀éa<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"∀éa bar_1 [y] [y] µ×÷",
+"∀",
+"",
+" foo ( Foo.",
+"    é [y] ∀",
+"  -3 ́ ა \"a b\" Foo."
+],
+"cursor": [
+1,
+6
+]
+}
+},
+{
+"text": "",
+"keys": [
+"V",
+"<PasteStart>\n    \ndd\na<PasteEnd>",
+"cw",
+"<PasteStart>𝓝<PasteEnd>",
+"<PasteStart>∀\r\n\n0<PasteEnd>",
+"<PasteStart>\r\u0001x y<PasteEnd>",
+"<Esc>",
+"V",
+"g_",
+"<PasteStart>\né<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"",
+"    ",
+"dd",
+"𝓝∀\r",
+"",
+"",
+"é"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"text": "Foo. \"a b\" λx µ×÷\n",
+"keys": [
+"V",
+"{",
+"$",
+"W",
+"<PasteStart>\u0001\u0016<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\u0001\u0016"
+]
+}
+},
+{
+"text": "    \n\tx𝓝 0x1f \"a b\" éa\n    ́ Foo.\n\t -3\n🇳🇱 µ×÷\n    éa bar_1 -3 ∀\n",
+"keys": [
+"v",
+"[(",
+"^",
+"<PasteStart> dd<PasteEnd>",
+"<PasteStart>ÀPE<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+6
+],
+"lines": [
+" ddÀPE",
+"\tx𝓝 0x1f \"a b\" éa",
+"    ́ Foo.",
+"\t -3",
+"🇳🇱 µ×÷",
+"    éa bar_1 -3 ∀"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"a",
+"<CR>",
+"<Esc>",
+"a",
+"<Right>",
+"0",
+"<BS>",
+"<Down>",
+"<Esc>",
+"V",
+"ge",
+"B",
+"]]",
+"<PasteStart>aéggdG𝓝<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"",
+"aéggdG𝓝"
+],
+"cursor": [
+2,
+7
+]
+}
+},
+{
+"text": "Foo. ( -3 foo éa\n𐐀x x𝓝 [y] }\n    λx <z> 7\n  \n    🇳🇱 { [y] 'c'\n  ( ). [y] x \n",
+"keys": [
+"<PasteStart>\n    Àx y\n<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"F",
+"    Àx y",
+"oo. ( -3 foo éa",
+"𐐀x x𝓝 [y] }",
+"    λx <z> 7",
+"  ",
+"    🇳🇱 { [y] 'c'",
+"  ( ). [y] x "
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "    \n    bar_1 λx -- ).\n\t\n-- , ). 'c'\né\n",
+"keys": [
+"V",
+"<PasteStart>𝓝\nfoo\n    <PasteEnd>",
+".",
+"a",
+"  ",
+"<CR>",
+"<Esc>",
+"cc",
+"<CR>",
+".",
+"<Down>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+8,
+0
+],
+"lines": [
+"𝓝",
+"foo",
+"    𝓝",
+"foo",
+"      ",
+"",
+"      .",
+"\t",
+"-- , ). 'c'",
+"é"
+]
+}
+},
+{
+"text": "ა } } }\n\n\t, 7 7 λx\n\t🇳🇱 Foo. x Foo. {\n\t",
+"keys": [
+"<C-r>",
+"q",
+"q",
+"<PasteStart>ÀPE∀é \u001b<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart>        <PasteEnd>",
+"<PasteStart>ggdG(<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+37
+],
+"lines": [
+"აÀPE∀é \u001bÀPE∀é \u001b        ggdG( } } }",
+"",
+"\t, 7 7 λx",
+"\t🇳🇱 Foo. x Foo. {",
+"\t"
+]
+}
+},
+{
+"text": "foo x µ×÷\n\"a b\" λx",
+"keys": [
+"p",
+"a",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"C",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"\"a b\" λx"
+]
+}
+},
+{
+"text": "́ <z>\n\n ა , µ×÷ 7\n    ( ( ა éa\n  🇳🇱 -- 𐐀x 'c'\n",
+"keys": [
+"<PasteStart>𝓝ÀPE𝓝dd∀<PasteEnd>",
+".",
+"a",
+"b",
+"𐐀",
+"0",
+"<Left>",
+"<Esc>",
+"V",
+"i\"",
+"<PasteStart>\nfoo<PasteEnd>",
+"/",
+"<PasteStart>x\nx<PasteEnd>",
+"<CR>",
+"/",
+"<PasteStart>\t\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"",
+"foo",
+" ა , µ×÷ 7",
+"    ( ( ა éa",
+"  🇳🇱 -- 𐐀x 'c'"
+],
+"cursor": [
+5,
+18
+]
+}
+},
+{
+"text": " é ,\n  🇳🇱 🇳🇱\nx̀́ } 👩‍💻\n\t∀ 'c' <z> {\nx𝓝 -3 ( λx\n",
+"keys": [
+"3",
+".",
+"<PasteStart>\r\n∀    é<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+2,
+7
+],
+"lines": [
+" \r",
+"∀    éé ,",
+"  🇳🇱 🇳🇱",
+"x̀́ } 👩‍💻",
+"\t∀ 'c' <z> {",
+"x𝓝 -3 ( λx"
+]
+}
+},
+{
+"text": " -- bar_1 ,\n\t\n    µ×÷ 0x1f µ×÷\n\n\té <z> Foo. ა 👩‍💻\n    🇳🇱 x𝓝 \"a b\" 0x1f\n",
+"keys": [
+"1",
+"1",
+"a",
+"<C-d>",
+"<PasteStart>ggdG\n<PasteEnd>",
+"<Esc>",
+"|"
+],
+"nvim": {
+"lines": [
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"ggdG",
+"-- bar_1 ,",
+"\t",
+"    µ×÷ 0x1f µ×÷",
+"",
+"\té <z> Foo. ა 👩‍💻",
+"    🇳🇱 x𝓝 \"a b\" 0x1f"
+],
+"cursor": [
+12,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"V",
+"$",
+"<PasteStart>\u001bx y∀\n\r\n<PasteEnd>",
+"<PasteStart>\n    <PasteEnd>",
+"<PasteStart>é\n    <PasteEnd>",
+"/",
+"<PasteStart>\t\nx<PasteEnd>",
+"<CR>",
+"<C-v>",
+"[(",
+"}",
+"<PasteStart>ggdG\u00010<PasteEnd>",
+"<PasteStart>\n𝓝 \u001b\n    <PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\u001bx y∀",
+"\r",
+"",
+"    é",
+"   ggdG\u00010",
+"𝓝 \u001b",
+"    "
+],
+"cursor": [
+7,
+3
+]
+}
+},
+{
+"text": "\t} 0x1f\n\t́ µ×÷ x𝓝 bar_1 x̀́\n\t'c'\n  𐐀x \n    -3 🇳🇱 -3 ∀ 👩‍💻\n    ∀ 𐐀x λx } ).\n",
+"keys": [
+"<PasteStart>\u0016x yx yéé<PasteEnd>",
+"<PasteStart><PasteEnd>",
+":",
+"<PasteStart>4\nggdG<PasteEnd>",
+"<CR>",
+"R",
+"y",
+"<Esc>",
+"O",
+"<PasteStart>\r\n\u001b\n<PasteEnd>",
+"0",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\t\u0016x yx yéé} 0x1f",
+"\t́ µ×÷ x𝓝 bar_1 x̀́",
+"\t'c'",
+"  \r",
+"\u001b",
+"0",
+"  𐐀xy",
+"    -3 🇳🇱 -3 ∀ 👩‍💻",
+"    ∀ 𐐀x λx } )."
+],
+"cursor": [
+6,
+0
+]
+}
+},
+{
+"text": "\né  \n\n  x x𝓝",
+"keys": [
+"q",
+"q",
+"A",
+"<PasteStart>(\néÀPE0<PasteEnd>",
+"<Esc>",
+"q",
+"3",
+"@",
+"q",
+"v",
+"i)",
+"[{",
+"0",
+"<PasteStart>\tx y<PasteEnd>",
+"q",
+"q",
+"i",
+"<PasteStart>fooéaggdG<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"i",
+"<PasteStart>\r\n\né<PasteEnd>",
+"<C-t>",
+"<PasteStart> À\u0001\r𝓝<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+7,
+12
+],
+"lines": [
+"(",
+"éÀPE0(",
+"éÀPE0(",
+"éÀPE0(",
+"\tx fooéaggdfooéaggd\r",
+"",
+"    é À\u0001\r𝓝GGy",
+"é  ",
+"",
+"  x x𝓝"
+]
+}
+},
+{
+"text": "𐐀x λx\n0x1f bar_1 -3\n    -- ẞß <z> ́\n𐐀x ẞß [y] -3\n    [y] x𝓝 , Foo. 🇳🇱\n",
+"keys": [
+".",
+"<PasteStart>\r\u0001 <PasteEnd>",
+"|",
+"I",
+"<PasteStart>𝓝∀<PasteEnd>",
+"<C-w>",
+"<Up>",
+"<Esc>",
+"o",
+"<PasteStart>\n<PasteEnd>",
+"<Esc>",
+"q",
+"q",
+"i",
+"<PasteStart>(𝓝𝓝 <PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+"𐐀\r\u0001 x λx",
+"",
+"(𝓝𝓝(𝓝𝓝  ",
+"0x1f bar_1 -3",
+"    -- ẞß <z> ́",
+"𐐀x ẞß [y] -3",
+"    [y] x𝓝 , Foo. 🇳🇱"
+],
+"cursor": [
+3,
+18
+]
+}
+},
+{
+"text": "    ( --  éa \n\t́ λx bar_1 ẞß\n  \n    x̀́\n    -3 <z> ( éa",
+"keys": [
+"<PasteStart>\n\u001b<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" ",
+"\u001b   ( --  éa ",
+"\t́ λx bar_1 ẞß",
+"  ",
+"    x̀́",
+"    -3 <z> ( éa"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "λx <z> x𝓝 }\n",
+"keys": [
+"cw",
+"<Right>",
+"<Esc>",
+"cw",
+"<PasteStart>𝓝<PasteEnd>",
+"<PasteStart>ggdGx y∀∀\u001b<PasteEnd>",
+"<PasteStart>é\n\r<PasteEnd>",
+"<Esc>",
+"<PasteStart> ∀ÀPE\u001b <PasteEnd>",
+"<PasteStart>\t<PasteEnd>",
+"/",
+"<PasteStart>\t\nx<PasteEnd>",
+"<CR>",
+"4",
+"cw",
+"<PasteStart>\u001bddÀPE<PasteEnd>",
+"<PasteStart>foo\t<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+2,
+21
+],
+"lines": [
+"𝓝ggdGx y∀∀\u001bé",
+"\r ∀ÀPE\u001b \u001bddÀPEfoo\tx𝓝 }"
+]
+}
+},
+{
+"text": "\tbar_1 [y] µ×÷\n👩‍💻 0x1f ́\nა \"a b\" 'c'\n  Foo. ẞß 0x1f ∀\n  [y] foo x̀́ 0x1f 🇳🇱\n",
+"keys": [
+"cc",
+"𐐀",
+"<Left>",
+"<PasteStart>\r(0aé\n<PasteEnd>",
+"<PasteStart>    \n0\n0<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\t\r(0aé",
+"    ",
+"0",
+"0𐐀",
+"👩‍💻 0x1f ́",
+"ა \"a b\" 'c'",
+"  Foo. ẞß 0x1f ∀",
+"  [y] foo x̀́ 0x1f 🇳🇱"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "  \n  𐐀x ( --\n",
+"keys": [
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"  ",
+"  𐐀x ( --"
+]
+}
+},
+{
+"text": "\tẞß ( 0x1f ẞß\n",
+"keys": [
+"1",
+"u"
+],
+"nvim": {
+"lines": [
+"\tẞß ( 0x1f ẞß"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "  { µ×÷ 'c'\n} 👩‍💻 ẞß ). 👩‍💻\n    bar_1 \"a b\" ∀\nfoo <z> x̀́\n    'c' éa\n",
+"keys": [
+"<PasteStart>\u001b<PasteEnd>",
+"4",
+"<C-r>",
+"q",
+"q",
+"A",
+"<PasteStart>∀\u0016éa\u001b<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+1,
+30
+],
+"lines": [
+" \u001b { µ×÷ 'c'∀\u0016éa\u001b∀\u0016éa\u001b",
+"} 👩‍💻 ẞß ). 👩‍💻",
+"    bar_1 \"a b\" ∀",
+"foo <z> x̀́",
+"    'c' éa"
+]
+}
+},
+{
+"text": "\t0x1f\n\tẞß\n-3 µ×÷ 7 bar_1 0x1f\n",
+"keys": [
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\t0x1f",
+"\tẞß",
+"-3 µ×÷ 7 bar_1 0x1f"
+]
+}
+},
+{
+"text": "    🇳🇱\n  👩‍💻 ( }\n\t(\n    👩‍💻\n'c'\n",
+"keys": [
+"i",
+"<CR>",
+"<PasteStart>\r\n a\u0016∀\r\n<PasteEnd>",
+"<Esc>",
+"<PasteStart>\u0016<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+4,
+8
+],
+"lines": [
+"",
+"\r",
+" a\u0016∀\r",
+"🇳🇱\u0016",
+"  👩‍💻 ( }",
+"\t(",
+"    👩‍💻",
+"'c'"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"3",
+"A",
+"<PasteStart> ÀPEafoodd<PasteEnd>",
+"<PasteStart>\té<PasteEnd>",
+"<Esc>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+42
+],
+"lines": [
+" ÀPEafoodd\té ÀPEafoodd\té ÀPEafoodd\té"
+]
+}
+},
+{
+"text": "ẞß <z> x̀́ -3\nx̀́\n",
+"keys": [
+"<C-v>",
+"+",
+"gg",
+"f",
+"x",
+"<PasteStart>\raÀ<PasteEnd>",
+"A",
+"<PasteStart>        ∀x y\r<PasteEnd>",
+"<Esc>",
+"d",
+"2",
+"_",
+"q",
+"q",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"q",
+"1",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "🇳🇱 { ́\né <z> ( <z>\n\nλx , λx\n  🇳🇱 x𝓝\n",
+"keys": [
+"gu",
+"v",
+",",
+"3",
+".",
+"V",
+"b",
+"is",
+"<PasteStart>\u0001x y        \r<PasteEnd>",
+"cw",
+"<CR>",
+"<Esc>",
+"A",
+"<PasteStart><PasteEnd>",
+"<Up>",
+"<C-u>",
+" ",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+" \u0001x y        ",
+"",
+"",
+"λx , λx",
+"  🇳🇱 x𝓝"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tFoo.\n    -3 🇳🇱 }\n🇳🇱 0x1f 7 🇳🇱 'c'\n  \n",
+"keys": [
+"4",
+"u",
+"<PasteStart>∀x y0<PasteEnd>",
+"/",
+"<PasteStart>\t\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"\t∀x y0Foo.",
+"    -3 🇳🇱 }",
+"🇳🇱 0x1f 7 🇳🇱 'c'",
+"  "
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "{ λx x𝓝 ).\n, <z> ́\n  x Foo.\nλx 'c'\n",
+"keys": [
+"cc",
+"<PasteStart>\n    À0\r\nggdG\n<PasteEnd>",
+"ა",
+".",
+"<Esc>",
+"A",
+"<PasteStart>∀ÀPE<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+4,
+10
+],
+"lines": [
+"",
+"    À0\r",
+"ggdG",
+"ა.∀ÀPE",
+", <z> ́",
+"  x Foo.",
+"λx 'c'"
+]
+}
+},
+{
+"text": "\t-- 'c' } { }\n  éa 'c' { \"a b\"\n\tx\n\t\ń <z>\n  ). \n",
+"keys": [
+"<PasteStart>\rdd 0(ÀPE<PasteEnd>",
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>",
+"4",
+"O",
+"<CR>",
+"<PasteStart> \n<PasteEnd>",
+"<Esc>",
+"cc",
+"<PasteStart>\nÀPE\r(dd<PasteEnd>",
+"<PasteStart>\n    (é(<PasteEnd>",
+"c",
+"<Esc>",
+"<PasteStart>\r\n\r\n    ∀\nÀ<PasteEnd>",
+"V",
+"E",
+"gj",
+"T",
+",",
+"<PasteStart>∀(\nggdG<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"",
+"         ",
+"",
+"",
+" ",
+"",
+"",
+" ",
+"",
+"",
+" ",
+"",
+"ÀPE\r(dd",
+"    (é(c\r",
+"\r",
+"    ∀",
+"\t∀(",
+"ggdGx",
+"\t",
+"́ <z>",
+"  ). "
+],
+"cursor": [
+18,
+3
+]
+}
+},
+{
+"text": "",
+"keys": [
+"R",
+"∀",
+"<C-w>",
+"y",
+"<Esc>",
+"<C-v>",
+"i'",
+"<PasteStart>\rx y𝓝<PasteEnd>",
+"V",
+"f",
+".",
+"<PasteStart> <PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>\n<PasteEnd>",
+"<Esc>",
+"q",
+"3",
+"@",
+"q",
+"<PasteStart>∀é\n    x y\u0016<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" ",
+"",
+"",
+"",
+"∀é",
+"    x y\u0016"
+],
+"cursor": [
+6,
+7
+]
+}
+},
+{
+"text": "",
+"keys": [
+"v",
+"G",
+"<PasteStart>\u0001∀𝓝a<PasteEnd>",
+"<PasteStart>𝓝\u0016À\u001b<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\u0001∀𝓝a𝓝\u0016À\u001b"
+],
+"cursor": [
+1,
+16
+]
+}
+},
+{
+"text": "    bar_1\n'c' 'c' x̀́ 'c'\n\té <z> ́ x }\n  \n",
+"keys": [
+"v",
+"aw",
+"%",
+"i`",
+"<PasteStart>\n\u001b\rdd\n<PasteEnd>",
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"",
+"\u001b\rdd",
+"",
+"'c' 'c' x̀́ 'c'",
+"\té <z> ́ x }",
+"  "
+]
+}
+},
+{
+"text": "∀ , ẞß\n\t 'c' ა\n  \nა ẞß µ×÷\nFoo. λx { {\n\t} 0x1f x𝓝 0x1f\n",
+"keys": [
+".",
+"i",
+"<Up>",
+"<C-t>",
+"<PasteStart>\r<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"    \r∀ , ẞß",
+"\t 'c' ა",
+"  ",
+"ა ẞß µ×÷",
+"Foo. λx { {",
+"\t} 0x1f x𝓝 0x1f"
+],
+"cursor": [
+1,
+4
+]
+}
+},
+{
+"text": "  ẞß µ×÷\n\t\n\n\t",
+"keys": [
+"2",
+"a",
+"<Tab>",
+"<Down>",
+"<PasteStart>ggdG    é\r\n<PasteEnd>",
+"<Esc>",
+"v",
+"<PasteStart>(x yÀPE\r\nÀ<PasteEnd>",
+"<PasteStart>\u0001\u001bÀPE<PasteEnd>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+4,
+7
+],
+"lines": [
+"     ẞß µ×÷",
+"ggdG    é\r",
+"(x yÀPE\r",
+"À\u0001\u001bÀPE",
+"",
+"\t"
+]
+}
+},
+{
+"text": "\t\n  é\nẞß { λx [y] 👩‍💻\n",
+"keys": [
+"V",
+"T",
+"(",
+"gj",
+"<PasteStart>Àfoo0x y<PasteEnd>",
+"<PasteStart>\n    <PasteEnd>",
+"v",
+";",
+"<PasteStart>\tÀPE \n\u0001\u0001<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"ẞß { λxÀfoo0x y",
+"   \tÀPE ",
+"\u0001\u0001 [y] 👩‍💻"
+],
+"cursor": [
+3,
+1
+]
+}
+},
+{
+"text": "<z> é 👩‍💻 ა ∀\n  \n    -3\n  ẞß \"a b\" {\n, 🇳🇱 ∀ \"a b\"\n🇳🇱 ( é 'c' <z>\n",
+"keys": [
+"<PasteStart>x y\n(    <PasteEnd>",
+"I",
+"é",
+"<PasteStart>𝓝foo(0\n <PasteEnd>",
+"<Esc>",
+"1",
+"2",
+"u",
+"V",
+"$",
+"$",
+"<PasteStart>(é    ∀<PasteEnd>",
+"<PasteStart>\u001baa\r<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+15
+],
+"lines": [
+" (é    ∀\u001baa\r ",
+"    -3",
+"  ẞß \"a b\" {",
+", 🇳🇱 ∀ \"a b\"",
+"🇳🇱 ( é 'c' <z>"
+]
+}
+},
+{
+"text": "\t\n",
+"keys": [
+"<PasteStart>À𝓝𝓝<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"4",
+"P"
+],
+"nvim": {
+"lines": [
+"\tÀ𝓝𝓝"
+],
+"cursor": [
+1,
+7
+]
+}
+},
+{
+"text": "  -3 \n\t\n  \n",
+"keys": [
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"  -3 ",
+"\t",
+"  "
+]
+}
+},
+{
+"text": "    -3 ).\n",
+"keys": [
+":",
+"<PasteStart>1\nggdG<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"    -3 )."
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "( bar_1 Foo. bar_1\n\t👩‍💻 bar_1\n🇳🇱 µ×÷\n  🇳🇱 [y] 👩‍💻 \"a b\" --",
+"keys": [
+"/",
+"<PasteStart>\t\nx<PasteEnd>",
+"<CR>",
+"q",
+"q",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"( bar_1 Foo. bar_1",
+"\t👩‍💻 bar_1",
+"🇳🇱 µ×÷",
+"  🇳🇱 [y] 👩‍💻 \"a b\" --"
+]
+}
+},
+{
+"text": "    x é 0x1f\n\t́ \"a b\" -- (\n  ). Foo. ( Foo.\n",
+"keys": [
+"<PasteStart>\u0016À\r\n\r<PasteEnd>",
+"s",
+"𐐀",
+"é",
+"<Esc>",
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>",
+"a",
+"𐐀",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+" \u0016À\r",
+"𐐀é   x é 0x1f",
+"\t́ \"a b\" -- (",
+"  𐐀). Foo. ( Foo."
+],
+"cursor": [
+4,
+2
+]
+}
+},
+{
+"text": "\t[y] ). { x𝓝 λx\n<z> x𝓝\n  \n    ∀ bar_1 🇳🇱",
+"keys": [
+"a",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"a",
+"<PasteStart>ÀPEfoo\rdd<PasteEnd>",
+"<Left>",
+"y",
+" ",
+"<Esc>",
+"cw",
+"<Right>",
+"ა",
+"b",
+"∀",
+"<Esc>",
+"<PasteStart>\t    ggdG𝓝é\r<PasteEnd>",
+"<PasteStart>dd<PasteEnd>",
+"<PasteStart>∀\n\r∀\n<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\tÀPEfoo\rdydაb∀\t    ggdG𝓝é\rdd∀",
+"\r∀",
+"[y] ). { x𝓝 λx",
+"<z> x𝓝",
+"  ",
+"    ∀ bar_1 🇳🇱"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "éa 👩‍💻\nµ×÷ Foo. ́\nx 🇳🇱\n",
+"keys": [
+"1",
+"u",
+"A",
+"(",
+"<Esc>",
+"<PasteStart>\u001bx y(\u0001\r\n<PasteEnd>",
+":",
+"<PasteStart>4\nggdG<PasteEnd>",
+"<CR>",
+"<C-v>",
+"<PasteStart><PasteEnd>",
+"<C-r>"
+],
+"nvim": {
+"lines": [
+"éa 👩‍💻(\u001bx y(\u0001\r",
+"",
+"µ×÷ Foo. ́",
+" 🇳🇱"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "  ( {\n\tა foo ∀ 🇳🇱 𐐀x\n",
+"keys": [
+"v",
+"t",
+"'",
+")",
+"}",
+"<PasteStart>édd\r\u001b0<PasteEnd>",
+"V",
+"}",
+"ge",
+"<PasteStart>(<PasteEnd>",
+"<C-v>",
+"T",
+"-",
+")",
+"<PasteStart>\r\n\u0016<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\r",
+"\u0016"
+]
+}
+},
+{
+"text": "    ẞß\n",
+"keys": [
+"q",
+"q",
+"A",
+"<PasteStart>Àx yfooé\u001b<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"v",
+" ",
+"<PasteStart>\t\r\n <PasteEnd>",
+"o",
+"<PasteStart>\n\u0001<PasteEnd>",
+"<BS>",
+"0",
+"<PasteStart>dda\n\u0001<PasteEnd>",
+"<Esc>",
+"q",
+"q",
+"A",
+"<PasteStart>\nÀPE\n \nfoo<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"cc",
+"<Up>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"    ẞßÀx yfooé\u001bÀx yfooé\t\r",
+" ",
+" ",
+"0dda",
+"\u0001",
+"ÀPE",
+" ",
+"foo",
+"ÀPE",
+" ",
+""
+],
+"cursor": [
+10,
+0
+]
+}
+},
+{
+"text": "\"a b\" x𝓝 (\nfoo 0x1f\n",
+"keys": [
+"<PasteStart><PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>\né<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>",
+"I",
+"<PasteStart>ggdG\té<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\"a b\" x𝓝 (",
+"é",
+"é",
+"ggdG\téfoo 0x1f"
+],
+"cursor": [
+4,
+5
+]
+}
+},
+{
+"text": "👩‍💻 x̀́ [y] 'c' <z>\n  {\n\n\n  ). 🇳🇱 {\n",
+"keys": [
+"<C-v>",
+"<PasteStart><PasteEnd>",
+"/",
+"<PasteStart>(\nx<PasteEnd>",
+"<CR>",
+"A",
+"<CR>",
+"<PasteStart>éÀPEdd<PasteEnd>",
+"<CR>",
+"<Esc>",
+"<C-v>",
+"^",
+"G",
+"<PasteStart>\u0016𝓝(\u0016ggdG\u0016<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" x̀́ [y] 'c' <z>",
+" éÀPEdd",
+"\u0016𝓝(\u0016ggdG\u0016",
+" {",
+"",
+"",
+" ). 🇳🇱 {"
+],
+"cursor": [
+3,
+11
+]
+}
+},
+{
+"text": "    bar_1 éa [y] {\nx̀́ {  -3\n",
+"keys": [
+"q",
+"q",
+"<PasteStart>\t\n<PasteEnd>",
+"<Esc>",
+"q",
+"2",
+"@",
+"q",
+"3",
+"<C-r>",
+"<C-v>",
+"<PasteStart>x yggdG\u0001\r\u0016<PasteEnd>",
+"v",
+"0",
+"<PasteStart>\u001b\u0016<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" \t",
+" \t",
+" \t",
+"\u001b\u0016bar_1 éa [y] {",
+"x̀́ {  -3"
+],
+"cursor": [
+4,
+1
+]
+}
+},
+{
+"text": "\t(\n",
+"keys": [
+"<C-v>",
+"<PasteStart>0À\u0016\n\rÀPE<PasteEnd>",
+"<PasteStart>\n\u0016éé\r\n<PasteEnd>",
+"<PasteStart>a𝓝∀<PasteEnd>",
+"o",
+"<PasteStart>foo\n\n    \r\n<PasteEnd>",
+"<PasteStart>é\u001bx y\u0001<PasteEnd>",
+"<Esc>",
+"<PasteStart>x y\r\tdd<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+8,
+13
+],
+"lines": [
+"       0À\u0016",
+"\rÀPE",
+"\u0016éé\r",
+"(a𝓝∀",
+"foo",
+"",
+"    \r",
+"é\u001bx y\u0001x y\r\tdd"
+]
+}
+},
+{
+"text": "\néa x } x𝓝 ́\n\t\n\tx̀́ 0x1f 🇳🇱 ẞß ∀\n-- 👩‍💻 foo\n    µ×÷ µ×÷ éa\n",
+"keys": [
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"éa x } x𝓝 ́",
+"\t",
+"\tx̀́ 0x1f 🇳🇱 ẞß ∀",
+"-- 👩‍💻 foo",
+"    µ×÷ µ×÷ éa"
+]
+}
+},
+{
+"text": "\n    é ∀ Foo.\n,\n\té foo }\n\t\n\t, 𐐀x é\n",
+"keys": [
+"q",
+"q",
+"A",
+"<PasteStart>\t\r\t<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"I",
+"y",
+"<C-u>",
+"<PasteStart>    \n\u0016<PasteEnd>",
+"<Esc>",
+"<PasteStart><PasteEnd>",
+"p"
+],
+"nvim": {
+"lines": [
+"\t    ",
+"\u0016\r\t\t\r\t",
+"    é ∀ Foo.",
+",",
+"\té foo }",
+"\t",
+"\t, 𐐀x é"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "  foo -3 \"a b\"\n    } -3",
+"keys": [
+"/",
+"<PasteStart>Foo.\nx<PasteEnd>",
+"<CR>",
+"cc",
+"<PasteStart>\n\u0001x y\u0001À<PasteEnd>",
+"<PasteStart>éé<PasteEnd>",
+"<Esc>",
+"cc",
+"<PasteStart>\r\n\tx y<PasteEnd>",
+"<PasteStart>    <PasteEnd>",
+"y",
+"<Esc>",
+"cc",
+"  ",
+"<PasteStart>\t\u0016∀dd𝓝<PasteEnd>",
+"∀",
+"<Right>",
+"<Esc>",
+"<PasteStart>\u0016é\n    À<PasteEnd>",
+"<C-r>"
+],
+"nvim": {
+"cursor": [
+4,
+4
+],
+"lines": [
+"  ",
+"\r",
+"\t  \t\u0016∀dd𝓝∀\u0016é",
+"    À",
+"    } -3"
+]
+}
+},
+{
+"text": "    👩‍💻 \"a b\"\n\n{ 0x1f ́ [y] \"a b\"\n x̀́ -3 x̀́\n  } (",
+"keys": [
+"v",
+"ip",
+"<PasteStart>\n    <PasteEnd>",
+"4",
+"i",
+"<Down>",
+"<PasteStart><PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"v",
+"ge",
+"T",
+"∀",
+"<PasteStart>\n\n    0\u0001ggdG\u0001<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+5,
+10
+],
+"lines": [
+"",
+"    ",
+"",
+"",
+"    0\u0001ggdG\u0001x1f ́ [y] \"a b\"",
+" x̀́ -3 x̀́",
+"  } ("
+]
+}
+},
+{
+"text": "  x\n",
+"keys": [
+"u",
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>",
+"q",
+"q",
+"i",
+"<PasteStart>∀<PasteEnd>",
+"<Esc>",
+"q",
+"4",
+"@",
+"q",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"∀∀∀∀∀  x"
+]
+}
+},
+{
+"text": "  <z>\n\t∀ --\n\n}\nFoo. (\nẞß 7\n",
+"keys": [
+"<PasteStart>∀<PasteEnd>",
+":",
+"<PasteStart>1\nggdG<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+" ∀ <z>",
+"\t∀ --",
+"",
+"}",
+"Foo. (",
+"ẞß 7"
+]
+}
+},
+{
+"text": "  foo ∀ ́ (\n  -3 λx bar_1 ,\n-- 𐐀x 🇳🇱\n\t} 👩‍💻 λx\nµ×÷ ).",
+"keys": [
+"<PasteStart>\n(À\nfoofoo<PasteEnd>",
+"q",
+"q",
+"<PasteStart>\r\n        \u001bx yfoo<PasteEnd>",
+"<Esc>",
+"q",
+"1",
+"@",
+"q",
+"<C-v>",
+"gE",
+"[[",
+"<PasteStart>    \té<PasteEnd>",
+"v",
+"b",
+"<PasteStart>À\n    ggdG<PasteEnd>",
+"<PasteStart>((    À<PasteEnd>",
+"<C-v>",
+"[]",
+"<PasteStart>\tadd<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"\tadd",
+"",
+"",
+"",
+"\r",
+" foo ∀ ́ (",
+"  -3 λx bar_1 ,",
+"-- 𐐀x 🇳🇱",
+"\t} 👩‍💻 λx",
+"µ×÷ )."
+]
+}
+},
+{
+"text": "} ́ ( 👩‍💻 Foo.\n\tλx\n    ∀\n'c' x𝓝 ẞß\n  µ×÷ ,\n",
+"keys": [
+"2",
+"S",
+"∀",
+"<C-r>",
+"0",
+"<Esc>",
+"d",
+"0",
+"V",
+"<PasteStart>éÀPEaa\n<PasteEnd>",
+"1",
+"O",
+"<C-d>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"éÀPEaa",
+"",
+"    ∀",
+"'c' x𝓝 ẞß",
+"  µ×÷ ,"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"/",
+"<PasteStart>x\nx<PasteEnd>",
+"<CR>",
+"1",
+"O",
+"<PasteStart>fooggdG<PasteEnd>",
+"<PasteStart>ÀÀ𝓝x y<PasteEnd>",
+"(",
+"<PasteStart>0\u001b<PasteEnd>",
+"<Esc>",
+"<PasteStart><PasteEnd>",
+"<PasteStart>0ddÀPE<PasteEnd>",
+"o",
+"<PasteStart> <PasteEnd>",
+".",
+"0",
+"<PasteStart>\n    <PasteEnd>",
+"<Esc>",
+"v",
+"<CR>",
+"|",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"lines": [
+"fooggdGÀÀ𝓝x y(0\u001b0ddÀPE",
+" .0",
+"   "
+],
+"cursor": [
+3,
+2
+]
+}
+},
+{
+"text": "[y] <z> ( }\n\t<z> éa  ∀ µ×÷\nfoo 0x1f {\n",
+"keys": [
+"cw",
+"ა",
+"<PasteStart>\t𝓝\n<PasteEnd>",
+"<Esc>",
+":",
+"<PasteStart>2\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart>0\nÀPE𝓝<PasteEnd>",
+"<PasteStart>\u001b<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"ა\t𝓝",
+"y0",
+"ÀPE𝓝\u001b] <z> ( }",
+"\t<z> éa  ∀ µ×÷",
+"foo 0x1f {"
+],
+"cursor": [
+3,
+8
+]
+}
+},
+{
+"text": "  é\né x x𝓝 { Foo.\n",
+"keys": [
+"<C-v>",
+"{",
+"E",
+",",
+"<PasteStart>\u0016    \u0001<PasteEnd>",
+"<PasteStart>\tÀaé\t\u0016<PasteEnd>",
+"q",
+"q",
+"i",
+"<PasteStart>\t\t<PasteEnd>",
+"<Esc>",
+"q",
+"2",
+"@",
+"q",
+"<C-v>",
+"gj",
+"B",
+"B",
+"<PasteStart>𝓝éfoodd<PasteEnd>",
+"cw",
+"<PasteStart>𝓝ggdGfoo∀ggdG0<PasteEnd>",
+"<CR>",
+"<PasteStart>À\n    \u0001\n<PasteEnd>",
+"<BS>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\u0016     𝓝éfood𝓝ggdGfoo∀ggdG0",
+"À",
+"    \u0001\u0016",
+"é x x𝓝 "
+],
+"cursor": [
+3,
+4
+]
+}
+},
+{
+"text": "  x̀́ x𝓝 x µ×÷ foo\n{\n𐐀x [y]\n",
+"keys": [
+"<PasteStart>\u0016<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" \u0016 x̀́ x𝓝 x µ×÷ foo",
+"{",
+"𐐀x [y]"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "\tx ∀ 𐐀x ∀\n\n\tfoo ა ( x\n\tλx\n",
+"keys": [
+"v",
+"]]",
+"<PasteStart>édd    (<PasteEnd>",
+"R",
+"<Right>",
+"<Del>",
+"<PasteStart>𝓝𝓝( \n0<PasteEnd>",
+"<C-t>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+12
+],
+"lines": [
+"    édd    (𝓝𝓝( ",
+"0"
+]
+}
+},
+{
+"text": "  foo é é é\n\t́\n",
+"keys": [
+"<C-v>",
+"gj",
+"<PasteStart>\r\n<PasteEnd>",
+"a",
+"<PasteStart>𝓝<PasteEnd>",
+"(",
+"<PasteStart>\n    \u0001é\u0001\t<PasteEnd>",
+"<Esc>",
+"q",
+"q",
+"<PasteStart>∀\u0016 \n0<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"\r",
+" 𝓝(",
+"    \u0001é\u0001\t∀\u0016 ",
+"0∀\u0016 ",
+"0foo é é é",
+"       ́"
+]
+}
+},
+{
+"text": "\nFoo. x 🇳🇱 , \nა ). foo é ∀\n🇳🇱 éa\nẞß 7 'c' \n",
+"keys": [
+"/",
+"<PasteStart>Foo.\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"",
+"Foo. x 🇳🇱 , ",
+"ა ). foo é ∀",
+"🇳🇱 éa",
+"ẞß 7 'c' "
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "\t👩‍💻 x𝓝\nbar_1 λx\n-- ( bar_1\n\t\n\n",
+"keys": [
+"gp",
+"4",
+"u",
+"c",
+" ",
+"<Right>",
+"<Right>",
+"<Esc>",
+"q",
+"q",
+"i",
+"<PasteStart>x yÀPE\n    \n <PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"4",
+"cw",
+"<PasteStart><PasteEnd>",
+"<BS>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+4,
+3
+],
+"lines": [
+"👩‍💻x yÀPE",
+"    ",
+"x yÀPE",
+"    λx",
+"-- ( bar_1",
+"\t",
+""
+]
+}
+},
+{
+"text": "\n, ა 7",
+"keys": [
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>",
+"3",
+"][",
+"<PasteStart><PasteEnd>",
+"v",
+"<PasteStart>afoo<PasteEnd>",
+"<PasteStart>\n<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"afoo",
+", ა 7"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "    [y] ( 'c' ). é\n    µ×÷ <z> \"a b\" [y]\n",
+"keys": [
+"V",
+"w",
+"<PasteStart>\r𝓝ÀPEÀ<PasteEnd>",
+"v",
+"][",
+" ",
+"gk",
+"<PasteStart>\u001b\r <PasteEnd>",
+"q",
+"q",
+"i",
+"<PasteStart>\r\n\n<PasteEnd>",
+"<Esc>",
+"q",
+"2",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+"    \r\u001b\r\r",
+"",
+"\r",
+"",
+"\r",
+"",
+" µ×÷ <z> \"a b\" [y]"
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<PasteStart>∀<PasteEnd>",
+":",
+"<PasteStart>3\nggdG<PasteEnd>",
+"<CR>",
+"o",
+"<PasteStart>(∀\n    \r\n\u0016<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"∀",
+"(∀",
+"    \r",
+"\u0016"
+]
+}
+},
+{
+"text": "    x𝓝 x̀́ ).\nẞß foo éa -3 ́\n    'c' ∀ 𐐀x\n𐐀x [y] } ა\n",
+"keys": [
+"<PasteStart>foo∀x y    \n<PasteEnd>",
+"A",
+"<C-d>",
+"∀",
+"<PasteStart>\u001b\r<PasteEnd>",
+"<PasteStart>À\u0016é<PasteEnd>",
+"<Esc>",
+"<C-v>",
+"<PasteStart>\nfoo\u001b<PasteEnd>",
+"cc",
+"<PasteStart>\n<PasteEnd>",
+"<C-w>",
+"<PasteStart>\nx y<PasteEnd>",
+"b",
+"<Esc>",
+"])"
+],
+"nvim": {
+"cursor": [
+4,
+3
+],
+"lines": [
+" foo∀x y    ",
+"x𝓝 x̀́ ).∀\u001b\rÀ\u0016",
+"",
+"x yb",
+"ẞß foo éa -3 ́",
+"    'c' ∀ 𐐀x",
+"𐐀x [y] } ა"
+]
+}
+},
+{
+"text": "\t} Foo. x𝓝\n",
+"keys": [
+"\"",
+"\"",
+"g~",
+"{",
+"q",
+"q",
+"<PasteStart>x y(\u0001\né<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"\tx y(\u0001",
+"éx y(\u0001",
+"é} Foo. x𝓝"
+]
+}
+},
+{
+"text": "    0x1f  ∀ 'c' ∀\n7 ).\n🇳🇱 bar_1 { 7\n",
+"keys": [
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"    0x1f  ∀ 'c' ∀",
+"7 ).",
+"🇳🇱 bar_1 { 7"
+]
+}
+},
+{
+"text": "    <z> -- éa x𝓝\n",
+"keys": [
+"R",
+"<Down>",
+"<PasteStart>( 𝓝\réggdG<PasteEnd>",
+"<PasteStart>     0∀\ndd<PasteEnd>",
+"<Left>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"     0∀",
+"ddgdGa x𝓝"
+]
+}
+},
+{
+"text": "    👩‍💻 x̀́ { µ×÷ éa\n",
+"keys": [
+"<PasteStart>\u0016 \u0016\u001b\n<PasteEnd>",
+"/",
+"<PasteStart>x\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+" \u0016 \u0016\u001b",
+"   👩‍💻 x̀́ { µ×÷ éa"
+]
+}
+},
+{
+"text": "0x1f x ẞß 'c' éa\n    ẞß --\n    🇳🇱\n  𐐀x } ∀ \"a b\" 0x1f\n\n",
+"keys": [
+"O",
+"(",
+"^",
+"<Esc>",
+"<PasteStart>\n𝓝\tx y\u001b\u001b<PasteEnd>",
+"/",
+"<PasteStart>é\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"(^",
+"𝓝\tx y\u001b\u001b",
+"0x1f x ẞß 'c' éa",
+"    ẞß --",
+"    🇳🇱",
+"  𐐀x } ∀ \"a b\" 0x1f",
+""
+],
+"cursor": [
+2,
+9
+]
+}
+},
+{
+"text": "\n  \n",
+"keys": [
+"<PasteStart>\n\n\n𝓝\r<PasteEnd>",
+"<PasteStart>    \ra<PasteEnd>",
+"V",
+"\"",
+"b",
+"x",
+"v",
+"<PasteStart><PasteEnd>",
+"<PasteStart>éÀPE<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+4,
+7
+],
+"lines": [
+"",
+"",
+"",
+" éÀPE"
+]
+}
+},
+{
+"text": "\t𐐀x ́ x̀́ { ა\n  ́\n     🇳🇱 -3 ẞß }\n    \nbar_1\nbar_1\n",
+"keys": [
+"[{",
+"V",
+"T",
+",",
+"E",
+"<PasteStart>foo<PasteEnd>",
+"v",
+"<BS>",
+"<PasteStart>fooafoo<PasteEnd>",
+"q",
+"q",
+"<PasteStart>\n    x y    <PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"gp"
+],
+"nvim": {
+"cursor": [
+3,
+13
+],
+"lines": [
+" ffooafoo",
+"    x y    ",
+"    x y    oo ́",
+"     🇳🇱 -3 ẞß }",
+"    ",
+"bar_1",
+"bar_1"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<C-v>",
+"f",
+")",
+"[(",
+"<PasteStart>\u0016<PasteEnd>",
+":",
+"<PasteStart>1\nggdG<PasteEnd>",
+"<CR>",
+"<C-v>",
+"e",
+"k",
+"t",
+"[",
+"<PasteStart>À\n\rÀÀfoo<PasteEnd>",
+"<PasteStart>0<PasteEnd>",
+"/",
+"<PasteStart>x\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+2,
+8
+],
+"lines": [
+"À",
+"\rÀÀfoo0"
+]
+}
+},
+{
+"text": "( \"a b\" (\n    ́\n  0x1f ( [y] ( 👩‍💻\n",
+"keys": [
+"2",
+"I",
+"<PasteStart>\u001b𝓝ÀPE<PasteEnd>",
+"<Del>",
+".",
+"<Del>",
+"<Esc>",
+"q",
+"q",
+"A",
+"<PasteStart>x y\t(a\u0016<PasteEnd>",
+"<Esc>",
+"q",
+"1",
+"@",
+"q",
+":",
+"<PasteStart>4\nggdG<PasteEnd>",
+"<CR>",
+".",
+"<PasteStart>\u0001\r<PasteEnd>",
+"<PasteStart>foo\u0016x y\u0001ggdG<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\u001b𝓝ÀPE.\u001b𝓝ÀPE. b\" (x y\t(a\u0016x y\t(a\u0016",
+"    ́",
+"  0x1f ( [y] ( 👩‍💻x y\t(a\u0016\u0001\rfoo\u0016x y\u0001ggdG"
+],
+"cursor": [
+3,
+46
+]
+}
+},
+{
+"text": "  👩‍💻 ა éa { <z>\n    -- \n[y] ẞß µ×÷\nა é éa 𐐀x é\n\n",
+"keys": [
+"q",
+"q",
+"i",
+"<PasteStart>    𝓝<PasteEnd>",
+"<Esc>",
+"q",
+"2",
+"@",
+"q",
+"V",
+"i'",
+"a{",
+")",
+"<PasteStart>0<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"0"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<PasteStart>0\n∀ÀPE\ndd<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+3,
+1
+],
+"lines": [
+"0",
+"∀ÀPE",
+"dd"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"O",
+"<PasteStart>dd\u0016À<PasteEnd>",
+"<PasteStart>dddd<PasteEnd>",
+"∀",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+1,
+9
+],
+"lines": [
+"dd\u0016Àdddd∀",
+""
+]
+}
+},
+{
+"text": "  Foo. 👩‍💻\n  \n\t\"a b\" µ×÷ bar_1 ( <z>\nx𝓝 \"a b\" éa ,\n  é } foo -- ́\n",
+"keys": [
+"/",
+"<PasteStart>é\nx<PasteEnd>",
+"<CR>",
+"1",
+"]]",
+"q",
+"q",
+"i",
+"<PasteStart>\n\n    \n\néfoo<PasteEnd>",
+"<Esc>",
+"q",
+"4",
+"@",
+"q"
+],
+"nvim": {
+"cursor": [
+25,
+4
+],
+"lines": [
+"  Foo. 👩‍💻",
+"  ",
+"\t\"a b\" µ×÷ bar_1 ( <z>",
+"x𝓝 \"a b\" éa ,",
+"  ",
+"",
+"    ",
+"",
+"éfo",
+"",
+"    ",
+"",
+"éfo",
+"",
+"    ",
+"",
+"éfo",
+"",
+"    ",
+"",
+"éfo",
+"",
+"    ",
+"",
+"éfooooooé } foo -- ́"
+]
+}
+},
+{
+"text": "  -3 7\n  -- 0x1f 👩‍💻 ẞß \"a b\"\n    \n\"a b\" 𐐀x 0x1f\n",
+"keys": [
+"<PasteStart>\n\r\né\u0001<PasteEnd>",
+"1",
+"3",
+".",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+29,
+3
+],
+"lines": [
+" ",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001",
+"\r",
+"é\u0001 -3 7",
+"  -- 0x1f 👩‍💻 ẞß \"a b\"",
+"    ",
+"\"a b\" 𐐀x 0x1f"
+]
+}
+},
+{
+"text": "    foo\n    0x1f 𐐀x }\n  { ( \n\t\n\n  \n",
+"keys": [
+"2",
+".",
+"q",
+"q",
+"A",
+"<PasteStart>ggdG\naÀPEx y<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"v",
+"]]",
+"<PasteStart>\u0001\r\n<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"    fooggdG",
+"aÀPEx yggdG",
+"aÀPEx \u0001\r",
+""
+]
+}
+},
+{
+"text": "-- }\n\t0x1f <z> <z>\n\n\tẞß\n\t[y] x\n  , x̀́ 0x1f\n",
+"keys": [
+"3",
+"."
+],
+"nvim": {
+"lines": [
+"-- }",
+"\t0x1f <z> <z>",
+"",
+"\tẞß",
+"\t[y] x",
+"  , x̀́ 0x1f"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "'c' 7 éa\n\t7 x [y]\n    -3 éa 🇳🇱 👩‍💻 <z>\n\tẞß 7 ́\n",
+"keys": [
+"v",
+"]}",
+"l",
+"<PasteStart>    ÀPEx y\r\n<PasteEnd>",
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>",
+"V",
+"gk",
+"<PasteStart>\u0001é\nggdGé<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\u0001é",
+"ggdGé\t7 x [y]",
+"    -3 éa 🇳🇱 👩‍💻 <z>",
+"\tẞß 7 ́"
+],
+"cursor": [
+2,
+4
+]
+}
+},
+{
+"text": "\t\n∀ x\n",
+"keys": [
+"<PasteStart>\r\nÀ𝓝<PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>ÀPE\u0016foo\n\u0016é<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+"\t\r",
+"À𝓝ÀPE\u0016foo",
+"\u0016éÀPE\u0016foo",
+"\u0016é",
+"∀ x"
+],
+"cursor": [
+4,
+1
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<C-v>",
+"l",
+"T",
+"∀",
+"_",
+"<PasteStart>é0 (<PasteEnd>",
+"<PasteStart>    \r\n\t0<PasteEnd>",
+"A",
+"<PasteStart>∀0é    <PasteEnd>",
+"<PasteStart>\u001b\t<PasteEnd>",
+"<PasteStart>foo\u001b<PasteEnd>",
+"<Esc>",
+"<C-v>",
+"aW",
+"k",
+"<PasteStart>\né\u0001\n\r\n<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"é0 (    \r",
+"é\u0001",
+"\r",
+"",
+"\t0∀0é    \u001b"
+]
+}
+},
+{
+"text": "",
+"keys": [
+":",
+"<PasteStart>1\nggdG<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\n\t\néa éa\n0x1f , } , λx\n",
+"keys": [
+"<PasteStart>\n    é(dd\r\u0001<PasteEnd>",
+"R",
+"<PasteStart><PasteEnd>",
+"<PasteStart>0\u00010ggdGé<PasteEnd>",
+"<Down>",
+"<Esc>",
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart>\t<PasteEnd>",
+"<PasteStart>\u0001<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+5,
+9
+],
+"lines": [
+"",
+"    é(dd\r0\u00010ggdGé",
+"\t",
+"éa éa",
+"0x1f , }\t\u0001 , λx"
+]
+}
+},
+{
+"text": "foo -- { ,\n    µ×÷\n  x𝓝 \n",
+"keys": [
+"I",
+"<PasteStart>\n <PasteEnd>",
+"𐐀",
+"ა",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"",
+" 𐐀აfoo -- { ,",
+"    µ×÷",
+"  x𝓝 "
+],
+"cursor": [
+2,
+5
+]
+}
+},
+{
+"text": "    <z> -3 \"a b\" ́ ́\n    'c' éa ẞß\n\téa -3 x𝓝\n",
+"keys": [
+"V",
+"%",
+"<PasteStart>é<PasteEnd>",
+"<PasteStart>\nÀPE𝓝ddfooa<PasteEnd>",
+"4",
+"gp",
+"q",
+"q",
+"<PasteStart>\n    dd<PasteEnd>",
+"<Esc>",
+"q",
+"1",
+"@",
+"q",
+"/",
+"<PasteStart>(\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+9,
+5
+],
+"lines": [
+"é",
+"ÀPE𝓝ddfooa    'c' éa ẞß",
+"    <z> -3 \"a b\" ́ ́",
+"    <z> -3 \"a b\" ́ ́",
+"    <z> -3 \"a b\" ́ ́",
+"    <z> -3 \"a b\" ́ ́",
+"\t",
+"    dd",
+"    ddéa -3 x𝓝"
+]
+}
+},
+{
+"text": "  \nµ×÷ ́ --\n    \n",
+"keys": [
+"p",
+"<PasteStart>\u0001\u0016\u0001<PasteEnd>",
+"q",
+"q",
+"<PasteStart>(édd<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"cursor": [
+1,
+13
+],
+"lines": [
+" \u0001\u0016\u0001(édd(édd ",
+"µ×÷ ́ --",
+"    "
+]
+}
+},
+{
+"text": "",
+"keys": [
+"cc",
+"ა",
+"<PasteStart> \u0016foo\u0001𝓝<PasteEnd>",
+"𐐀",
+"0",
+"<Esc>",
+"q",
+"q",
+"i",
+"<PasteStart>\u0016x y\n<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"R",
+"  ",
+"<PasteStart>\n\u001bddÀ\n\n<PasteEnd>",
+"<Esc>",
+"gp",
+":",
+"<PasteStart>4\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart>\n0(\né\n<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+7,
+0
+],
+"lines": [
+"ა \u0016foo\u0001𝓝𐐀\u0016x y",
+"\u0016x y",
+"  ",
+"\u001b",
+"0(",
+"é",
+"ddÀ",
+"",
+""
+]
+}
+},
+{
+"text": "",
+"keys": [
+"4",
+"cw",
+"<Right>",
+"<PasteStart>\u0016\n    ∀<PasteEnd>",
+"<PasteStart>\u0016\u0001𝓝\n\u0001<PasteEnd>",
+"<Esc>",
+"<PasteStart>0\n\na<PasteEnd>",
+"O",
+"<PasteStart>\n𝓝(ÀPE\n<PasteEnd>",
+"<PasteStart>\u0001∀<PasteEnd>",
+"<Esc>",
+"u",
+"1",
+"8",
+"A",
+"<PasteStart>(Àx y\u0016<PasteEnd>",
+"<Tab>",
+"<PasteStart>\taÀ<PasteEnd>",
+"<Esc>",
+"<PasteStart> \n    \n\t(a<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+7,
+2
+],
+"lines": [
+"\u0016",
+"    ∀\u0016\u0001𝓝",
+"\u00010",
+"",
+"a(Àx y\u0016    \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ(Àx y\u0016   \taÀ ",
+"    ",
+"\t(a"
+]
+}
+},
+{
+"text": "    ́ µ×÷ ( ∀\n  \n\t[y] x𝓝 𐐀x\nbar_1 Foo. { ∀\n    -- 👩‍💻 \"a b\"\n\t\n",
+"keys": [
+"-",
+".",
+"q",
+"q",
+"i",
+"<PasteStart>\n\u0001ggdGé\r(<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+"",
+"\u0001ggdGé\r",
+"\u0001ggdGé\r((    ́ µ×÷ ( ∀",
+"  ",
+"\t[y] x𝓝 𐐀x",
+"bar_1 Foo. { ∀",
+"    -- 👩‍💻 \"a b\"",
+"\t"
+],
+"cursor": [
+3,
+8
+]
+}
+},
+{
+"text": "    \"a b\" ( <z> x𝓝\n\"a b\" -- ́\n    <z>\n\t-3 𐐀x -3 foo ∀\n",
+"keys": [
+"<C-v>",
+"%",
+"<PasteStart>ÀPE∀\r𝓝\r\nggdG<PasteEnd>",
+"<C-v>",
+"b",
+"e",
+"<PasteStart>foo∀(Àx y\r\n<PasteEnd>",
+"\"",
+"-",
+"d",
+"4",
+"-",
+"<PasteStart>\né\u0001    \t𝓝<PasteEnd>",
+"/",
+"<PasteStart>(\nx<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+2,
+9
+],
+"lines": [
+"\"",
+"é\u0001    \t𝓝a b\" -- ́",
+"    <z>",
+"\t-3 𐐀x -3 foo ∀"
+]
+}
+},
+{
+"text": "\tFoo. 𐐀x\n\tx𝓝\n",
+"keys": [
+":",
+"<PasteStart>2\nggdG<PasteEnd>",
+"<CR>",
+"o",
+"<PasteStart>ÀPE<PasteEnd>",
+"<Esc>",
+"O",
+"<PasteStart>0<PasteEnd>",
+"<Esc>",
+"<PasteStart>ggdGdd\nÀ<PasteEnd>",
+"<PasteStart>\n\n    𝓝<PasteEnd>",
+":",
+"<PasteStart>2\nggdG<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\tFoo. 𐐀x",
+"\tx𝓝",
+"        0ggdGdd",
+"À",
+"",
+"    𝓝",
+"        ÀPE"
+]
+}
+},
+{
+"text": "    \n  <z> µ×÷\né , bar_1\n0x1f",
+"keys": [
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>",
+"<PasteStart>\né∀<PasteEnd>",
+"O",
+"<CR>",
+"<PasteStart>\r\n0\u0016\n<PasteEnd>",
+"<PasteStart>    <PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"    ",
+"  <z> µ×÷",
+"é , bar_1",
+"0",
+"",
+"\r",
+"0\u0016",
+"",
+"é∀x1f"
+],
+"cursor": [
+8,
+0
+]
+}
+},
+{
+"text": "ა\n\n",
+"keys": [
+"<PasteStart>ggdG<PasteEnd>",
+"v",
+"_",
+"{",
+"w",
+"<PasteStart>∀<PasteEnd>",
+"V",
+"gg",
+"iW",
+"<PasteStart><PasteEnd>",
+"1",
+"cc",
+"<C-w>",
+"<PasteStart>dd    (<PasteEnd>",
+"0",
+"<Esc>",
+"<PasteStart>(<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+8
+],
+"lines": [
+"dd    (0("
+]
+}
+},
+{
+"text": "  foo \"a b\" }\n  é \"a b\" ẞß -3 x̀́\n  λx (\n\t0x1f 7 é\n",
+"keys": [
+"<PasteStart><PasteEnd>",
+"<PasteStart>é(é<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" é(é foo \"a b\" }",
+"  é \"a b\" ẞß -3 x̀́",
+"  λx (",
+"\t0x1f 7 é"
+],
+"cursor": [
+1,
+4
+]
+}
+},
+{
+"text": "   µ×÷ -- bar_1 ∀\n}\n    \n\t). é\n  'c' éa  👩‍💻\n\tẞß\n",
+"keys": [
+"v",
+" ",
+"f",
+"[",
+"T",
+"o",
+"<PasteStart>dd𝓝ggdGx y\r\n<PasteEnd>",
+":",
+"<PasteStart>2\nggdG<PasteEnd>",
+"<CR>",
+"<PasteStart>\ndd<PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>\u0016\n\nx y\nggdG<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"u",
+"V",
+"E",
+"E",
+"<PasteStart>∀x y<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"dd𝓝ggdGx y\r",
+" ",
+"ddµ×÷ -- bar_1 ∀\u0016",
+"",
+"x y",
+"  'c' éa ∀x y 👩‍💻",
+"\tẞß"
+],
+"cursor": [
+6,
+16
+]
+}
+},
+{
+"text": "\t<z> ∀ x𝓝 x𝓝 \"a b\"\n    ẞß 👩‍💻\n\t<z> , [y] 0x1f Foo.\n\t'c' -- 𐐀x 0x1f\n  éa\n    éa <z> foo ა 0x1f\n",
+"keys": [
+"<PasteStart>\r\né\r0<PasteEnd>",
+"1",
+"A",
+"<PasteStart> é\u0001 \n<PasteEnd>",
+"<PasteStart>\n    \u0016x y0ggdG<PasteEnd>",
+"<Esc>",
+"<PasteStart>\u0001x yÀ∀\u0016<PasteEnd>",
+".",
+"<PasteStart>∀\u0016dd\n    ÀPE<PasteEnd>",
+"."
+],
+"nvim": {
+"cursor": [
+6,
+7
+],
+"lines": [
+"\t\r",
+"é\r0<z> ∀ x𝓝 x𝓝 \"a b\" é\u0001 ",
+"",
+"    \u0016x y0ggdG\u0001x yÀ∀\u0016\u0001x yÀ∀\u0016∀\u0016dd",
+"    ÀPE∀\u0016dd",
+"    ÀPE",
+"    ẞß 👩‍💻",
+"\t<z> , [y] 0x1f Foo.",
+"\t'c' -- 𐐀x 0x1f",
+"  éa",
+"    éa <z> foo ა 0x1f"
+]
+}
+},
+{
+"text": "    µ×÷",
+"keys": [
+"<PasteStart>x yÀPE\n<PasteEnd>",
+"A",
+"<PasteStart>aé    \r\n    \n<PasteEnd>",
+"<C-w>",
+"<PasteStart>\n\r\né\u001b\u0016ggdG<PasteEnd>",
+"<Esc>",
+"v",
+"<PasteStart>é∀\r\n\r\n<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" x yÀPE",
+"   µ×÷aé    \r",
+"    ",
+"\r",
+"é\u001b\u0016ggdé∀\r",
+"\r",
+""
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+]
+}
+},
+{
+"text": "  , ́ ́",
+"keys": [
+"q",
+"q",
+"<PasteStart>ÀPE\n<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"q",
+"q",
+"<PasteStart>fooé\n    <PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"cw",
+"<Up>",
+"(",
+"<Tab>",
+"<PasteStart>ggdG\n\n<PasteEnd>",
+"<Esc>",
+"R",
+"<PasteStart> <PasteEnd>",
+"<PasteStart>\n    𝓝\r\n<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+" ÀPE",
+" ÀPE",
+",fooé",
+"   (    ggdG",
+"",
+"",
+"    𝓝\r",
+"",
+"   "
+]
+}
+},
+{
+"text": "    } ẞß  👩‍💻\n",
+"keys": [
+"<PasteStart>Àé\n    ∀<PasteEnd>",
+"/",
+"<PasteStart>(\nx<PasteEnd>",
+"<CR>",
+"<PasteStart>∀    𝓝foo<PasteEnd>",
+"q",
+"q",
+"i",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"q",
+"3",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+" Àé",
+"    ∀∀    𝓝foo   } ẞß  👩‍💻"
+],
+"cursor": [
+2,
+13
+]
+}
+},
+{
+"text": "\t𐐀x 0x1f 7 [y] bar_1\n    { [y]\n    x𝓝 [y] 𐐀x <z>\n    'c' x̀́ 7 Foo.\n\tλx x ́ --\n    \n",
+"keys": [
+".",
+"<C-v>",
+"<PasteStart>ÀPEéx y∀<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>\nÀPE<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"2",
+"cc",
+"<C-w>",
+"<PasteStart>a<PasteEnd>",
+"<Esc>",
+"u"
+],
+"nvim": {
+"lines": [
+"       ÀPEéx y∀𐐀x 0x1f 7 [y] bar_1",
+"ÀPE",
+"",
+"    x𝓝 [y] 𐐀x <z>",
+"    'c' x̀́ 7 Foo.",
+"\tλx x ́ --",
+"    "
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "foo\nა \"a b\"\nx𝓝 , x𝓝 ∀ -3\n",
+"keys": [
+"q",
+"q",
+"A",
+"<PasteStart>\t\r\u0001\n    \n\r<PasteEnd>",
+"<Esc>",
+"q",
+"2",
+"@",
+"q",
+"o",
+"  ",
+"<PasteStart>fooéfoo<PasteEnd>",
+"^",
+"<PasteStart>fooa<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"foo\t\r\u0001",
+"    ",
+"\r\t\r\u0001",
+"    ",
+"\r\t\r\u0001",
+"    ",
+"\r",
+"  fooéfoo^fooa",
+"ა \"a b\"",
+"x𝓝 , x𝓝 ∀ -3"
+],
+"cursor": [
+8,
+15
+]
+}
+},
+{
+"text": "    Foo. ́ foo foo\n    --  éa bar_1\n\t). -3 -3\n\t\n  \n",
+"keys": [
+"<PasteStart>À\u001bé(\n\n    <PasteEnd>",
+"v",
+",",
+"<PasteStart>ggdG<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" À\u001bé(",
+"",
+"   ggdG   Foo. ́ foo foo",
+"    --  éa bar_1",
+"\t). -3 -3",
+"\t",
+"  "
+],
+"cursor": [
+3,
+6
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<PasteStart>\n<PasteEnd>",
+"<PasteStart>    <PasteEnd>",
+"<PasteStart>\n    \n<PasteEnd>",
+"q",
+"q",
+"i",
+"<PasteStart>\r\nx yggdGé∀(<PasteEnd>",
+"<Esc>",
+"q",
+"2",
+"@",
+"q",
+"1",
+"[{"
+],
+"nvim": {
+"lines": [
+"",
+"    ",
+"    ",
+"\r",
+"x yggdGé∀\r",
+"x yggdGé∀\r",
+"x yggdGé∀((("
+],
+"cursor": [
+7,
+13
+]
+}
+},
+{
+"text": "  \n\n\t\n\t(\n\"a b\"\n",
+"keys": [
+"<PasteStart>    \ndd\n    dddd<PasteEnd>",
+"<PasteStart>dd\r\n<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<PasteStart>\n<PasteEnd>",
+"<PasteStart>\u0001    <PasteEnd>",
+"<C-v>",
+"i[",
+"F",
+"é",
+"|",
+"<PasteStart>\n𝓝\n\n    ∀é<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+8,
+7
+],
+"lines": [
+"     ",
+"dd",
+"    dddddd\r",
+" ",
+"",
+"𝓝",
+"",
+"    ∀é",
+"",
+"\t",
+"\t(",
+"\"a b\""
+]
+}
+},
+{
+"text": "-3 ). λx µ×÷\n",
+"keys": [
+"<PasteStart> 0\u0016x y<PasteEnd>",
+"o",
+"<PasteStart>𝓝foo∀\r\n\r\n<PasteEnd>",
+".",
+"<PasteStart>\n    \tfoox y\r\nggdG<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+6,
+3
+],
+"lines": [
+"- 0\u0016x y3 ). λx µ×÷",
+"𝓝foo∀\r",
+"\r",
+".",
+"    \tfoox y\r",
+"ggdG"
+]
+}
+},
+{
+"text": "  ).\n  x̀́ ∀ x\n𐐀x\nbar_1 ა éa x̀́ 🇳🇱\n    x𝓝\n",
+"keys": [
+"V",
+"0",
+"<PasteStart>\n\u0001 ∀\n    <PasteEnd>",
+"<PasteStart>ÀPE\r𝓝𝓝\u0016<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+3,
+17
+],
+"lines": [
+"",
+"\u0001 ∀",
+"    ÀPE\r𝓝𝓝\u0016  x̀́ ∀ x",
+"𐐀x",
+"bar_1 ა éa x̀́ 🇳🇱",
+"    x𝓝"
+]
+}
+},
+{
+"text": "    ẞß 👩‍💻 Foo.\n👩‍💻 µ×÷ ( , Foo.\n  \"a b\" (\n",
+"keys": [
+"V",
+"l",
+"b",
+"W",
+"<PasteStart>\rggdG\u0001<PasteEnd>",
+"<PasteStart>∀∀\u001b<PasteEnd>",
+"<PasteStart>é\u0016\u0016    <PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+34
+],
+"lines": [
+"👩‍💻 µ\rggdG\u0001∀∀\u001bé\u0016\u0016    ×÷ ( , Foo.",
+"  \"a b\" ("
+]
+}
+},
+{
+"text": "{\n\t, ́\n    <z> 🇳🇱 [y] <z> ,\n\t🇳🇱 foo Foo. ,\n  x ).\n  \n",
+"keys": [
+"q",
+"q",
+"i",
+"<PasteStart>ggdG∀<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"cw",
+"<PasteStart><PasteEnd>",
+"<PasteStart>\tdd(<PasteEnd>",
+"<Up>",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"cw",
+"y",
+"<C-d>",
+" ",
+"<Esc>",
+"q",
+"q",
+"A",
+"<PasteStart>foo \r\n<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart> <PasteEnd>",
+"<PasteStart>À\r\n<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"ggdGggdG\tddy foo \r",
+"foo \r",
+" À\r",
+"",
+"\t, ́",
+"    <z> 🇳🇱 [y] <z> ,",
+"\t🇳🇱 foo Foo. ,",
+"  x ).",
+"  "
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "\tFoo. éa\nµ×÷ ∀\n[y] -3 -3 foo\n",
+"keys": [
+"o",
+"<PasteStart><PasteEnd>",
+"<C-d>",
+"<PasteStart>fooé∀\u0001ggdGÀ<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"<PasteStart>(\u0001\t\néé<PasteEnd>",
+"<C-r>",
+"v",
+"a[",
+"<PasteStart>Àé \rfooé<PasteEnd>",
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"\tFoo. éa",
+"    fooé∀\u0001ggdGÀ(\u0001\t",
+"éé",
+"µ×÷ ∀",
+"Àé \rfooé -3 -3 foo"
+],
+"cursor": [
+5,
+10
+]
+}
+},
+{
+"text": "",
+"keys": [
+"<PasteStart>\u0016\n0<PasteEnd>",
+"q",
+"q",
+"<PasteStart>∀\n \u0001\t\n<PasteEnd>",
+"<Esc>",
+"q",
+"3",
+"@",
+"q",
+"2",
+"a",
+"<Tab>",
+"<C-r>",
+"0",
+"<BS>",
+"<C-o>",
+"dd",
+"<CR>",
+"<Esc>",
+"<PasteStart>dd\r     \t<PasteEnd>",
+"<PasteStart>\r(fooé∀\n    <PasteEnd>",
+"<PasteStart>ggdG\u001b∀∀a\n    <PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\u0016",
+"0∀",
+" \u0001\t",
+"∀",
+" \u0001\t",
+"∀",
+" \u0001\t",
+"∀",
+"",
+"\u0001dd\r     \t\r(fooé∀",
+"    ggdG\u001b∀∀a",
+"    \t"
+],
+"cursor": [
+12,
+3
+]
+}
+},
+{
+"text": "\t🇳🇱 ა , 🇳🇱\n\nµ×÷ λx } x bar_1\n\t\n    0x1f [y]\n\t0x1f",
+"keys": [
+"V",
+"e",
+"i{",
+"<PasteStart>\ré    \u001bÀ\u0001<PasteEnd>",
+"4",
+"o",
+"<BS>",
+"y",
+"<PasteStart>\u001b\u0001\n    \nfoo\r\n<PasteEnd>",
+"<CR>",
+"<Esc>",
+"2",
+"I",
+"<PasteStart>(\r<PasteEnd>",
+"a",
+".",
+"<Esc>",
+"V",
+"iW",
+"[[",
+"<PasteStart>    éfoo<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+9
+],
+"lines": [
+"    éfoo\ra.(\ra.",
+"µ×÷ λx } x bar_1",
+"\t",
+"    0x1f [y]",
+"\t0x1f"
+]
+}
+},
+{
+"text": "\tx 👩‍💻 ( \"a b\"\n",
+"keys": [
+"V",
+"i(",
+"<PasteStart>\téa<PasteEnd>",
+"3",
+"R",
+"<PasteStart><PasteEnd>",
+"<PasteStart>\t<PasteEnd>",
+"<PasteStart>𝓝 <PasteEnd>",
+"<PasteStart>\u001b\n    <PasteEnd>",
+"<Esc>",
+"<PasteStart>\n<PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>\r\n𝓝 \u0016<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"<PasteStart>\nx y\u0016é0\n<PasteEnd>",
+"s",
+"<CR>",
+"<Up>",
+"𐐀",
+"<CR>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\té",
+"\u001b\r",
+"𝓝 \u0016\r",
+"𝓝 \u0016",
+"x y\u0016é0",
+"𐐀",
+"",
+"",
+"    ",
+"    ",
+"    "
+],
+"cursor": [
+7,
+0
+]
+}
+},
+{
+"text": "",
+"keys": [
+"/",
+"<PasteStart>\t\nx<PasteEnd>",
+"<CR>",
+"<PasteStart>    \n<PasteEnd>",
+".",
+"R",
+"<C-u>",
+"<Esc>",
+"<PasteStart>\t\n<PasteEnd>",
+"R",
+"<C-u>",
+"<Left>",
+"<Del>",
+"<PasteStart><PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"    ",
+"    ",
+"",
+""
+],
+"cursor": [
+2,
+3
+]
+}
+},
+{
+"text": "éa  bar_1 {\n",
+"keys": [
+"O",
+"<CR>",
+"<Tab>",
+"<Esc>",
+"A",
+"<Tab>",
+"<PasteStart>\u001b\nÀPE    <PasteEnd>",
+"<Esc>",
+":",
+"<PasteStart>3\nggdG<PasteEnd>",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"",
+"        \u001b",
+"ÀPE    ",
+"éa  bar_1 {"
+],
+"cursor": [
+3,
+7
+]
+}
+},
+{
+"text": "abc def\n",
+"keys": [
+"q",
+"q",
+"x",
+"<Esc>",
+"q",
+"3",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+"def"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abcd\nefgh\nijkl\n",
+"keys": [
+"l",
+"V",
+"<PasteStart>X<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"eXfgh",
+"ijkl"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "\t\n",
+"keys": [
+"<C-v>",
+"<PasteStart>X<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"      X "
+],
+"cursor": [
+1,
+6
+]
+}
+},
+{
+"text": "abcd\nefgh\n",
+"keys": [
+"R",
+"<PasteStart>X\nYZ<PasteEnd>",
+"q",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"q",
+"YZd",
+"efgh"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tab\n",
+"keys": [
+"o",
+"<PasteStart>x\n\ty\nz<PasteEnd>",
+"<Esc>",
+"2",
+"."
+],
+"nvim": {
+"cursor": [
+10,
+0
+],
+"lines": [
+"\tab",
+"        x",
+"\ty",
+"z",
+"x",
+"\ty",
+"z",
+"x",
+"\ty",
+"z"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno\n",
+"keys": [
+"V",
+"<PasteStart>X\n<PasteEnd>",
+"gv",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"ghi jkl",
+"mno"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno\n",
+"keys": [
+"v",
+"l",
+"<PasteStart>XYZ\n<PasteEnd>",
+"gv",
+"r#"
+],
+"nvim": {
+"lines": [
+"##Z",
+"c def",
+"ghi jkl",
+"mno"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno\n",
+"keys": [
+"v",
+"l",
+"<Esc>",
+"0",
+"i",
+"<PasteStart>X\n<PasteEnd>",
+"<Esc>",
+"gv",
+"r#"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#",
+"abc def",
+"ghi jkl",
+"mno"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno\n",
+"keys": [
+"v",
+"l",
+"<Esc>",
+"0",
+"i",
+"<PasteStart>X\nY<PasteEnd>",
+"<Esc>",
+"gv",
+"r#"
+],
+"nvim": {
+"lines": [
+"#",
+"Yabc def",
+"ghi jkl",
+"mno"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno\n",
+"keys": [
+"V",
+"<PasteStart>X\nY<PasteEnd>",
+"gv",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"Yghi jkl",
+"mno"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno\n",
+"keys": [
+"V",
+"<PasteStart>X\nY\n<PasteEnd>",
+"gv",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"Y",
+"ghi jkl",
+"mno"
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"v",
+"j",
+"y",
+"G",
+"v",
+"l",
+"<Esc>",
+"0",
+"P",
+"gv",
+"r#"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"abc",
+"def",
+"##c",
+"dghi"
+]
+}
+},
+{
+"text": "abc\ndef\nghi\n",
+"keys": [
+"v",
+"$",
+"y",
+"j",
+"v",
+"l",
+"<Esc>",
+"0",
+"P",
+"gv",
+"r#"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"abc",
+"##c",
+"def",
+"ghi"
+]
+}
+},
+{
+"text": "abა\n",
+"keys": [
+"l",
+"l",
+"v",
+"<Esc>",
+"0",
+"x",
+"gv",
+"d"
+],
+"nvim": {
+"lines": [
+"b"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abა\n",
+"keys": [
+"l",
+"l",
+"v",
+"<Esc>",
+"0",
+"x",
+"gv",
+"c",
+"q"
+],
+"nvim": {
+"lines": [
+"bq"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "abა\n",
+"keys": [
+"l",
+"l",
+"v",
+"<Esc>",
+"0",
+"x",
+"gv",
+"r#"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"b#"
+]
+}
+},
+{
+"text": "abა\n",
+"keys": [
+"l",
+"l",
+"v",
+"<Esc>",
+"0",
+"x",
+"gv",
+"~"
+],
+"nvim": {
+"lines": [
+"bᲐ"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "ab\n  x\n",
+"keys": [
+"v",
+"<Esc>",
+"0",
+"R",
+"<PasteStart>q\n \n<PasteEnd>",
+"<Esc>",
+"gv",
+"r#"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"#",
+" ",
+"",
+"  x"
+]
+}
+},
+{
+"text": "  \nab\n",
+"keys": [
+"v",
+"j",
+"l",
+"<Esc>",
+"g",
+"g",
+"q",
+"q",
+"i",
+"<PasteStart>𝓝\n    \u001b(é<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"gv",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+""
+]
+}
+},
+{
+"text": "ab\n",
+"keys": [
+"v",
+"l",
+"<Esc>",
+"0",
+"R",
+"<PasteStart>X\n<PasteEnd>",
+"<Esc>",
+"`>"
+],
+"nvim": {
+"lines": [
+"X",
+"b"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abc def\nghi\n",
+"keys": [
+"v",
+"l",
+"<PasteStart>XYZ\n<PasteEnd>",
+"v",
+"`>",
+"r#"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"X##",
+"# def",
+"ghi"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"/",
+"<PasteStart>0x1f\nx<PasteEnd>",
+"<CR>",
+"V",
+"gE",
+"gj",
+"<PasteStart>\nx y    \n\n    ∀<PasteEnd>",
+"gv",
+"<PasteStart>\r\n\t\r\néx y\n    <PasteEnd>",
+"V",
+"a(",
+"[[",
+"<PasteStart>ddé∀<PasteEnd>",
+"a",
+"(",
+"<PasteStart>a\n0\n    \t\n<PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"ddé∀(a",
+"0",
+"    \t",
+"",
+"    ∀"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "  x̀́ { bar_1 ,\n∀ éa -3\n    x𝓝 éa 7\n\n    \n\t🇳🇱 🇳🇱 , ẞß",
+"keys": [
+"q",
+"q",
+"<PasteStart>\r0𝓝dd(<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"V",
+"[]",
+"<PasteStart><PasteEnd>",
+"gv",
+"<PasteStart><PasteEnd>",
+"V",
+"F",
+"∀",
+"g_",
+"[{",
+"<PasteStart>ÀÀPE dd<PasteEnd>",
+"a",
+"<PasteStart><PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<PasteStart>ddx y ∀\t<PasteEnd>",
+"x",
+"<Esc>",
+"v",
+"`>",
+"d"
+],
+"nvim": {
+"lines": [
+"ÀÀPE ddddx y ∀\t    ",
+"\t🇳🇱 🇳🇱 , ẞß"
+],
+"cursor": [
+1,
+19
+]
+}
+},
+{
+"text": "",
+"keys": [
+"4",
+"cc",
+"<PasteStart> \n\u0016\u0016<PasteEnd>",
+"<PasteStart>ÀPE\u0016<PasteEnd>",
+"<PasteStart>∀<PasteEnd>",
+"<Esc>",
+"<PasteStart>\n\u001b\u0016\n\n<PasteEnd>",
+"i",
+"é",
+"<PasteStart><PasteEnd>",
+"<C-d>",
+"<Esc>",
+"V",
+"gj",
+"<PasteStart>\t0 é<PasteEnd>",
+"gv",
+"<PasteStart>éÀPE\n \t<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" ",
+"\u0016\u0016ÀPE\u0016∀",
+"\u001b\u0016",
+"",
+"\t0 ééÀPE",
+" \t"
+],
+"cursor": [
+6,
+1
+]
+}
+},
+{
+"text": "\tx x ́\n0x1f -3\n",
+"keys": [
+"y",
+"+",
+"<C-v>",
+"]]",
+"<PasteStart>    <PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>\u0001ÀÀa\u0016<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"v",
+"`[",
+"r#",
+"I",
+"<PasteStart>    <PasteEnd>",
+"<BS>",
+"<Esc>",
+"v",
+"`>",
+"<PasteStart>    À∀\n\nggdG<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"gv",
+"<PasteStart>\r\n\n\t<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"   \r",
+"",
+"\t",
+"ggdG"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "\n    \n\téa }\n",
+"keys": [
+":",
+"<PasteStart>4\nggdG<PasteEnd>",
+"<CR>",
+"V",
+"_",
+"k",
+"_",
+"<PasteStart>aéÀPE\u00160<PasteEnd>",
+"<PasteStart>(𝓝\r\n<PasteEnd>",
+"v",
+"`<",
+"d",
+"<PasteStart><PasteEnd>",
+"v",
+"`<",
+"d",
+"v",
+" ",
+"<PasteStart>éx ydd<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"",
+"aéÀPE\u00160(𝓝\r",
+"éx ydd"
+],
+"cursor": [
+3,
+6
+]
+}
+},
+{
+"text": "  éa , -- ა x𝓝\n  ́  { éa [y]\n  ). ა 'c'\n  👩‍💻 x \"a b\" x𝓝 0x1f\n\n  x𝓝\n",
+"keys": [
+"<C-v>",
+"{",
+"<PasteStart>𝓝<PasteEnd>",
+"v",
+"`<",
+"r#",
+":",
+"<PasteStart>3\nggdG<PasteEnd>",
+"<CR>",
+"3",
+"cc",
+".",
+".",
+"<PasteStart>∀ggdG\u0016<PasteEnd>",
+"<PasteStart>ÀÀ\n\n𝓝<PasteEnd>",
+"<Esc>",
+"<PasteStart><PasteEnd>"
+],
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"# éa , -- ა x𝓝",
+"  ́  { éa [y]",
+"  ..∀ggdG\u0016ÀÀ",
+"",
+"𝓝",
+"  x𝓝"
+]
+}
+},
+{
+"text": "\n\t'c' { µ×÷ λx\nFoo. 𐐀x [y] \"a b\"\n  x𝓝\nx𝓝\n\t} é 7 λx\n",
+"keys": [
+"V",
+"<PasteStart>\té\n\n\u0001𝓝<PasteEnd>",
+"q",
+"q",
+"<PasteStart> (𝓝\n    <PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"/",
+"<PasteStart>\t\nx<PasteEnd>",
+"<CR>",
+"gv",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"\u0001𝓝 (𝓝",
+"     (𝓝",
+"    \t'c' { µ×÷ λx",
+"Foo. 𐐀x [y] \"a b\"",
+"  x𝓝",
+"x𝓝",
+"\t} é 7 λx"
+]
+}
+},
+{
+"text": "∀\n7 'c' µ×÷ x 𐐀x\n\n\t\n<z>\n    ). 𐐀x ( , <z>\n",
+"keys": [
+"v",
+"a'",
+"g_",
+"<PasteStart>\r\n<PasteEnd>",
+"v",
+"`]",
+"r#",
+"<PasteStart>\t dd\r\nÀPE<PasteEnd>",
+"gv",
+"d",
+"V",
+"<PasteStart>𝓝foo<PasteEnd>",
+"gv",
+"r#",
+"u"
+],
+"nvim": {
+"lines": [
+"\r",
+"𝓝fooÀPE",
+"7 'c' µ×÷ x 𐐀x",
+"",
+"\t",
+"<z>",
+"    ). 𐐀x ( , <z>"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "foo } é\n",
+"keys": [
+"S",
+"<C-r>",
+"0",
+"<C-o>",
+"dd",
+" ",
+"(",
+"<Esc>",
+"V",
+"a'",
+"<PasteStart> \n\t<PasteEnd>",
+"gv",
+"r#",
+"R",
+"(",
+"<Esc>",
+"v",
+"`[",
+"<PasteStart>\u0016(\n<PasteEnd>",
+"cw",
+"^",
+"<C-d>",
+"<Tab>",
+"<Esc>",
+"/",
+"<PasteStart>é\nx<PasteEnd>",
+"<CR>",
+"O",
+"<PasteStart><PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"lines": [
+"\u0016(",
+"",
+"    ",
+"\t"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "x̀́ foo ́ é\n}  é 𐐀x\nfoo é x̀́ ( \"a b\"\n 𐐀x µ×÷ -3\n",
+"keys": [
+"<C-v>",
+"<PasteStart>\n\n<PasteEnd>",
+"v",
+"`<",
+"r#",
+"q",
+"q",
+"A",
+"<PasteStart>\réÀPE\t\r𝓝<PasteEnd>",
+"<Esc>",
+"q",
+"1",
+"7",
+"@",
+"q",
+"v",
+"`<",
+"<PasteStart><PasteEnd>",
+"<PasteStart>\n(À<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"",
+"(À",
+"",
+"#foo ́ é",
+"}  é 𐐀x",
+"foo é x̀́ ( \"a b\"",
+" 𐐀x µ×÷ -3"
+],
+"cursor": [
+2,
+1
+]
+}
+},
+{
+"text": "",
+"keys": [
+"2",
+"u",
+"v",
+"i)",
+"0",
+"<CR>",
+"<PasteStart>    \n\u0016 foo <PasteEnd>",
+"<PasteStart>x yéÀ ÀPE0<PasteEnd>",
+"gv",
+"<PasteStart>∀     <PasteEnd>",
+"<PasteStart>ggdG<PasteEnd>",
+"<PasteStart>\u001bÀPE𝓝\n     é<PasteEnd>",
+"v",
+"`<",
+"d",
+"<PasteStart><PasteEnd>",
+"gv",
+"r#"
+],
+"nvim": {
+"lines": [
+"###",
+"\u0016 foo x yéÀ ÀPE0"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "7 , µ×÷\n",
+"keys": [
+"<C-v>",
+"b",
+"]}",
+"<PasteStart>ggdG( \r\r<PasteEnd>",
+"gv",
+"r#",
+"<PasteStart>\nx yggdG𝓝\r<PasteEnd>",
+"q",
+"q",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q"
+],
+"nvim": {
+"lines": [
+"#",
+"x yggdG𝓝\rgdG( \r\r , µ×÷"
+],
+"cursor": [
+2,
+11
+]
+}
+},
+{
+"text": "x̀́ -3\n, -3 7 {\n, 7 -- µ×÷ ∀\n  'c' x̀́\n    Foo. <z> λx\n",
+"keys": [
+"v",
+";",
+"F",
+")",
+"<PasteStart><PasteEnd>",
+"i",
+"∀",
+"<Esc>",
+"gv",
+"d",
+"3",
+"O",
+"<Left>",
+"<Esc>",
+"1",
+"I",
+"<PasteStart>\u0001\u001b\r\nédd<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"v",
+"`>",
+"<PasteStart>é<PasteEnd>"
+],
+"nvim": {
+"lines": [
+" \u0001\u001b\r",
+"édé-3",
+", -3 7 {",
+", 7 -- µ×÷ ∀",
+"  'c' x̀́",
+"    Foo. <z> λx"
+],
+"cursor": [
+2,
+3
+]
+}
+},
+{
+"text": "\t𐐀x { é ,\n  { ).\nbar_1 µ×÷\n}\n\n\t{ ).\n",
+"keys": [
+"cc",
+"c",
+"<CR>",
+"<Esc>",
+"4",
+".",
+"<C-v>",
+"F",
+",",
+"<PasteStart>∀dd<PasteEnd>",
+"q",
+"q",
+"A",
+"<PasteStart>À\u001b<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+"v",
+"`]",
+"d",
+"2",
+"."
+],
+"nvim": {
+"lines": [
+"\tc",
+"c",
+"∀ddÀ\u001b\t{ )."
+],
+"cursor": [
+3,
+8
+]
+}
+},
+{
+"text": "} x𝓝 } --\n",
+"keys": [
+"V",
+"iw",
+"e",
+"<PasteStart>\nÀPE<PasteEnd>",
+"v",
+"`[",
+"d",
+"."
+],
+"nvim": {
+"lines": [
+" --"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "    foo\n    bar_1 -3\nbar_1 foo\n👩‍💻 é  [y]\n    ́ 'c' (\n    Foo. 7\n",
+"keys": [
+"V",
+"i`",
+"e",
+"<PasteStart> <PasteEnd>",
+"gv",
+"<PasteStart>é    <PasteEnd>",
+"A",
+"<PasteStart>aggdG\u001b\t\n    <PasteEnd>",
+"<PasteStart>\n    \né\tÀ<PasteEnd>",
+"<PasteStart>\n<PasteEnd>",
+"<Esc>",
+"/",
+"<PasteStart>(\nx<PasteEnd>",
+"<CR>",
+"/",
+"<PasteStart>é\nx<PasteEnd>",
+"<CR>",
+"<C-v>",
+"(",
+"(",
+"<PasteStart>dd\nfoo<PasteEnd>",
+"O",
+"<PasteStart><PasteEnd>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"dd",
+"",
+"foo    fooaggdG\u001b\t",
+"    ",
+"    ",
+"é\tÀ",
+"",
+"👩‍💻 é  [y]",
+"    ́ 'c' (",
+"    Foo. 7"
+]
+}
+},
+{
+"text": "    ). { 🇳🇱\n\t👩‍💻 } ა\n𐐀x 👩‍💻 é bar_1",
+"keys": [
+"V",
+"t",
+"o",
+" ",
+"<PasteStart>\u001b<PasteEnd>",
+"O",
+"<CR>",
+"<PasteStart><PasteEnd>",
+"<PasteStart>édd(𝓝\u001b\u001b<PasteEnd>",
+"<PasteStart> \n0\u00160<PasteEnd>",
+"<Esc>",
+"v",
+"`]",
+"<PasteStart>\u001b<PasteEnd>"
+],
+"nvim": {
+"lines": [
+"",
+"édd(𝓝\u001b\u001b ",
+"0\u0016\u001b\u001b\t👩‍💻 } ა",
+"𐐀x 👩‍💻 é bar_1"
+],
+"cursor": [
+3,
+2
+]
+}
+},
+{
+"text": "    [y] ́ [y] x 🇳🇱\n    0x1f [y] ẞß 7\n-- 'c' 'c' x𝓝 x𝓝\n",
+"keys": [
+"4",
+"A",
+"c",
+"0",
+"<PasteStart>fooé(<PasteEnd>",
+"<PasteStart>x y\n\né∀<PasteEnd>",
+"<Esc>",
+"V",
+"<PasteStart><PasteEnd>",
+"1",
+"p",
+"<PasteStart><PasteEnd>",
+"3",
+".",
+"v",
+"`<",
+"d",
+"i",
+"<C-u>",
+"<Tab>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+8,
+3
+],
+"lines": [
+"    [y] ́ [y] x 🇳🇱c0fooé(x y",
+"",
+"é∀c0fooé(x y",
+"",
+"é∀c0fooé(x y",
+"",
+"é∀c0fooé(x y",
+"    ∀",
+"-- 'c' 'c' x𝓝 x𝓝"
+]
+}
+},
+{
+"text": "  0x1f\n  \n    'c'\n    \"a b\" Foo.\n    ).\n  x𝓝 ( bar_1 ∀ bar_1\n",
+"keys": [
+"/",
+"<PasteStart>é\nx<PasteEnd>",
+"<CR>",
+":",
+"<PasteStart>6\nggdG<PasteEnd>",
+"<CR>",
+"q",
+"q",
+"i",
+"<PasteStart>ddggdG\u0001<PasteEnd>",
+"<Esc>",
+"q",
+"@",
+"q",
+".",
+"v",
+"iB",
+"aw",
+"<PasteStart>\u0001\u0016<PasteEnd>",
+"gv",
+"<PasteStart>\u0001ggdG0\r\nx y<PasteEnd>",
+"O",
+"<C-t>",
+"<Down>",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+8,
+3
+],
+"lines": [
+"  0x1f",
+"  ",
+"    'c'",
+"    \"a b\" Foo.",
+"    ).",
+"ddggdGddggdGddggdG\u0001ggdG0\r",
+"",
+"x y ( bar_1 ∀ bar_1"
+]
+}
+},
+{
+"text": "  [y] ა\n",
+"keys": [
+"2",
+"O",
+"<PasteStart>\u001b\n𝓝<PasteEnd>",
+"<Esc>",
+"<PasteStart>foo\u0016∀𝓝\t<PasteEnd>",
+"v",
+"{",
+"0",
+"$",
+"<PasteStart>ÀPE\r𝓝\r\n    \n<PasteEnd>",
+">",
+"+",
+"1",
+"O",
+"<PasteStart>\u001bé\t<PasteEnd>",
+"<C-u>",
+"<Esc>",
+"cc",
+"<PasteStart>\nddé <PasteEnd>",
+"<PasteStart> dd<PasteEnd>",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"gv",
+"r#"
+],
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"  \u001b######",
+"    ",
+"",
+"ddé  dd",
+"",
+"      [y] ა"
+]
+}
+},
+{
+"text": "\n  -3 -- 0x1f\n\t ∀ {\n",
+"keys": [
+"V",
+"<CR>",
+"<PasteStart>(<PasteEnd>",
+"v",
+"<PasteStart>∀dd\u0001<PasteEnd>",
+"a",
+"<PasteStart><PasteEnd>",
+"<Esc>",
+"S",
+"<Esc>",
+"<PasteStart>\u001b<PasteEnd>",
+"gv",
+"<PasteStart>\r\nggdG\t     \n<PasteEnd>",
+"<C-r>"
+],
+"nvim": {
+"lines": [
+"\r",
+"ggdG\t     ",
+""
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "    \n\n",
+"keys": [
+"<C-v>",
+"gk",
+"[[",
+"<PasteStart>    <PasteEnd>",
+"gv",
+"<PasteStart>𝓝<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"𝓝",
+""
+]
+}
+},
+{
+"text": "ა\n     , x̀́ {\n",
+"keys": [
+":",
+"<PasteStart>4\nggdG<PasteEnd>",
+"<CR>",
+"v",
+"i[",
+"gk",
+"<PasteStart>∀\té(<PasteEnd>",
+"v",
+"`]",
+"<PasteStart><PasteEnd>",
+"v",
+"W",
+"<PasteStart>(ddggdG\t<PasteEnd>",
+"y$"
+],
+"nvim": {
+"cursor": [
+1,
+13
+],
+"lines": [
+"∀\té(ddggdG\t x̀́ {"
+]
+}
+},
+{
+"text": "",
+"keys": [
+"/",
+"<PasteStart>Foo.\nx<PasteEnd>",
+"<CR>",
+"V",
+"[]",
+"<PasteStart>ggdGÀ<PasteEnd>",
+"gv",
+"r#",
+"v",
+"ge",
+"<PasteStart>\u001b\u0001é<PasteEnd>",
+"<PasteStart>x y\n∀À\u0001\n    <PasteEnd>"
+],
+"nvim": {
+"lines": [
+"\u001b\u0001éx y",
+"∀À\u0001",
+"    ####"
+],
+"cursor": [
+3,
+3
+]
+}
 }
 ]

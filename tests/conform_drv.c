@@ -21,7 +21,7 @@ int main(int argc, char **argv)
 		wheel |= k < -3;
 		if (k < 0 && scanf("%d %d", &row, &col) == 2)
 			k = key_mouse((int[]){ KEY_MOUSE_LEFT, KEY_MOUSE_DRAG, KEY_MOUSE_RELEASE, KEY_WHEEL_UP, KEY_WHEEL_DOWN, KEY_WHEEL_LEFT, KEY_WHEEL_RIGHT }[-k - 1], row, col);
-		mouse |= k >= KEY_MOUSE;
+		mouse |= k >= KEY_MOUSE && k < KEY_PASTE;
 		keys[n++] = k;
 	}
 	/* nvim gets all keys at once through feedkeys(), so all are typeahead;

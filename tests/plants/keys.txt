@@ -519,6 +519,8 @@ keys: multiple cursors: < on an unindented line does not run again at the cursor
 keys: multiple cursors: J moves the cursors as one edit of the lines, not joint by joint (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~		if (t > 0) core_mc_follow(B, ~		if (t < 0) core_mc_follow(B, 
 keys: multiple cursors: an insert that typed nothing leaves the cursor the primary stood on behind (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!edit && ins && B == ob) sync(pos_byte(cur()));~
 keys: multiple cursors: the overlap cursor stays where the primary's own edit moved it (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	sync(pos_byte(cur()));¶	Sandbox s;~	Sandbox s;
+keys: multiple cursors: a Normal mode paste goes in at every cursor (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	mc_edit = 0;   /* Neovim 0.13: at the primary~	/* Neovim 0.13: at the primary
+keys: multiple cursors: an insert at the cursors loses what was pasted into it (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	else if (mc_n()) paste_each(typed);~	else if (0) paste_each(typed);
 keys: multiple cursors: the cursors left on one place stay two (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	size_t p = pos_byte(cur());¶	dedupe(&p);~	size_t p = pos_byte(cur());
 keys: multiple cursors: CTRL-L keeps the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	B->mc.n = 0;¶	over = 0;~	over = 0;
 keys: multiple cursors: ]C after CTRL-L steps to the primary's place then out of their order on the lines (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (k) qsort(p, (size_t)k, sizeof *p, byte_cmp);~	if (!k) qsort(p, (size_t)k, sizeof *p, byte_cmp);
@@ -574,6 +576,27 @@ keys: a put looks for each of its lines from the register's start (test_keys_lon
 keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
 keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
 keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= r < 0;
+paste: one that lost bytes goes in~test TESTS=keys_paste~~src/keys/keys.c~pasted.s && k - KEY_PASTE_END == pasted.n~pasted.s
+paste: one that lost bytes is dropped without a word~test TESTS=keys_paste~~src/keys/keys.c~if (k >= KEY_PASTE_END) core_msg(e, "E: the paste~if (0) core_msg(e, "E: the paste
+paste: a half-typed command takes it~test TESTS=keys_paste~~src/keys/normal.c~if (k >= KEY_PASTE && cnt_from < 0) npend = 0;~
+paste: a pending operator stays~test TESTS=keys_paste~~src/keys/normal.c~	clearop(cap->oap);¶	for (long n = cap->count1; n--; ) {~	for (long n = cap->count1; n--; ) {
+paste: . does not repeat it~test TESTS=keys_paste~~src/keys/normal.c~	redo_reset();¶	paste_each(redo_append);~	redo_reset();
+paste: a macro does not record it~test TESTS=keys_paste~~src/keys/keys.c~if (k >= KEY_PASTE) paste_each(record_key);~if (k >= KEY_PASTE) ;
+paste: its byte 0x80 is not escaped in a register~test TESTS=keys_paste~~src/keys/ops.c~{ KEY_PASTE + 0x80, (char)0xFE, 'X' },~
+paste: the command line takes every line~test TESTS=keys_paste~~src/keys/keys.c~size_t l = strcspn(pasted.s, "\n");~size_t l = strlen(pasted.s);
+paste: the command line's CTRL-R stays open after one~test TESTS=keys_paste~~src/keys/keys.c~reg = 0, E->cmdlen = E->cmdpos = keys_pasted~E->cmdlen = E->cmdpos = keys_pasted
+paste: a character cut at the command line's room~test TESTS=keys_paste~~src/keys/keys.c~l && ((unsigned char)pasted.s[l] & 0xC0) == 0x80;~0;
+paste: a password's copy stays in memory~test TESTS=keys_paste~~src/keys/keys.c~, memset(pasted.s, 0, (size_t)pasted.n);~;
+paste: a paste in Insert mode is indented as typed text~test TESTS=~~src/keys/edit.c~put_pasted(BACKWARD, PUT_CURSEND);~for (long i = 0; i < pasted.n; i++) insert_key(pasted.s[i] == '\n' ? KEY_ENTER : (unsigned char)pasted.s[i], 1);
+paste: Replace mode inserts it~test TESTS=~~src/keys/edit.c~n < left ? n : left, pasted.s~0 * (n < left ? n : left), pasted.s
+paste: over a linewise selection the cursor's column is lost~test TESTS=~~src/keys/normal.c~do_pending_operator(cap, curswant());¶			check_cursor_col();~do_pending_operator(cap, 0);¶			check_cursor_col();
+paste: over a block the cursor stays past the line's end~test TESTS=~~src/keys/normal.c~			check_cursor_col();¶			dir = ~			dir = 
+keys: Esc in Normal mode ends a macro that has a count~test TESTS=~~src/keys/normal.c~		set_curswant = 1;¶	}¶	clearop(cap->oap);¶}~		set_curswant = 1;¶	} else if (!cap->arg) beep();¶	clearop(cap->oap);¶}
+keys: a paste goes through a password asked over the terminal~test TESTS=tools_term~~src/keys/keys.c~(!tools_term() || sec.fn) &&~!tools_term() &&
+keys: CTRL-V or CTRL-R takes a paste as its key~test TESTS=keys_paste~~src/keys/edit.c~	if (c >= KEY_PASTE) lit.on = wait_for = 0;~	if (0) lit.on = wait_for = 0;
+keys: a paste whose start was lost ends the one before~test TESTS=keys_paste~~src/keys/keys.c~	ended = k >= KEY_PASTE_END;~	ended = 0;
+put: text ending in a line break takes the line's marks along~test TESTS=~~src/core/core.c~	putting = 1;~	putting = 0;
+keys: gv then d leaves half a character~test TESTS=~~src/keys/ops.c~	if (oap->inclusive && oap->end.col < len) {~	if (0 && oap->end.col < len) {
 keys: Esc leaves a dragged line where it is (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		if (k == KEY_ESC) core_drag(e, 0);¶~
 keys: a press where a quick drag ended is a double click (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~ && row == press_row && col == press_col~
 keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)

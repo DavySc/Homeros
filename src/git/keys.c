@@ -240,7 +240,8 @@ static void prompt_key(Editor *e, int k)
 		answer(e, P.in);
 		return;
 	}
-	if (k == KEY_BS || k == 8) {
+	if (k >= KEY_PASTE) P.n = keys_pasted(P.in, P.n, sizeof P.in - 1);
+	else if (k == KEY_BS || k == 8) {
 		while (P.n && ((unsigned char)P.in[P.n - 1] & 0xc0) == 0x80) P.n--;
 		if (P.n) P.n--;
 	} else if (k >= 32 && k < 0x110000 && P.n + 4 < sizeof P.in)

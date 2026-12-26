@@ -709,9 +709,9 @@ static int edit(int k)
 	}
 	if (k == KEY_LEFT) { if (P.pcur) P.pcur = uni_prev((const unsigned char *)P.prompt, P.plen, P.pcur); return 0; }
 	if (k == KEY_RIGHT) { if (P.pcur < P.plen) P.pcur += uni_len((const unsigned char *)P.prompt, P.plen, P.pcur); return 0; }
-	if (k < ' ' || k == 127 || k >= 0x110000) return 0;
-	char u[4];
-	size_t n = (size_t)uni_put((unsigned char *)u, (unsigned)k);
+	if (k < ' ' || k == 127 || (k >= 0x110000 && k < KEY_PASTE)) return 0;
+	char u[PROMPT];
+	size_t n = k >= KEY_PASTE ? keys_pasted(u, 0, PROMPT - P.plen) : (size_t)uni_put((unsigned char *)u, (unsigned)k);
 	if (P.plen + n > PROMPT) return 0;
 	memmove(P.prompt + P.pcur + n, P.prompt + P.pcur, P.plen - P.pcur);
 	memcpy(P.prompt + P.pcur, u, n);
