@@ -1,0 +1,14 @@
+# Shift+F5 while the program runs, then F5 again
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :CMake debug spin<CR>
+see r 15
+keys <S-F5>
+see debug: ended
+shot 5000
+keys :31<CR><F9><F5>
+shot 20000
+$ ps -o pid,stat,etime,args -C homeros-clr,dotnet | cut -c1-120 > /tmp/pr-348-spin2-ps.txt; true
+keys <C-w>o:q!<CR>
+shot 1000

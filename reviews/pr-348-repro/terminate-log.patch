@@ -1,0 +1,11 @@
+--- /tmp/pr/src/debug/clr/clr.c	2026-12-26 06:18:39.796974050 +0000
++++ /tmp/rv/var/clr.c	2026-12-26 06:49:03.768309505 +0000
+@@ -803,7 +803,7 @@
+ 		} else if (cmd.c.kind == SESSION_ASK) answer(n, state == HELD);
+ 		else if (cmd.c.kind == SESSION_QUIT) {
+ 			quit = 1;   /* Terminate, from any state the process is in: its ExitProcess comes (DONE), the events before it continued (ClrStop.tla, Quit) */
+-			if (state == HELD || state == RUNNING) CALL(process, 10, HR (*)(Obj *, uint32_t), 0), state = RUNNING;   /* Terminate */
++			if (state == HELD || state == RUNNING) { HR thr = CALL(process, 10, HR (*)(Obj *, uint32_t), 0); FILE *lf = fopen("/tmp/rv/terminate.log", "a"); if (lf) fprintf(lf, "Terminate in state %s: 0x%08x\n", state == HELD ? "HELD" : "RUNNING", (unsigned)thr), fclose(lf); state = RUNNING; }   /* Terminate */
+ 			if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* its ExitProcess comes to a process that runs */
+ 		}
+ 	}
