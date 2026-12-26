@@ -1,0 +1,5 @@
+DIFF text="\n\t\n\t] (日本 #\\;\n" keys=["u", "%", "2", "][", "4", "gg", "1", "d", "0", "|", "<C-v>", "3", "<C-a>", "s", ")", "é", " ", "<Esc>", "<C-v>", "F", "'", "T", "x", "4", "X", "O", "<Esc>", "<C-v>", "Y", "2", "a", "<Tab>", "<Esc>", "s", "b", "a", ".", "\"", "<Esc>", "3", "F", " "]
+  nvim  ['', '\t', '   ba."', ')é ] (日  #\\;'] [3, 0]
+  ours  ['', '\t', '   ba."', ')é] (日本 #\\;'] [3, 0]
+2400 sequences (seed 9242): 1 differ from Neovim (1 where Neovim wrote a split character), 3 more are known differences (tests/conform-known.json)
+EXIT 1

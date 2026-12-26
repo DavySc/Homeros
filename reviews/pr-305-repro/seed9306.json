@@ -1,0 +1,1 @@
+[{"text": "{ éa\nა\n  'c' ა -3 x̀́\n", "keys": ["j", "q", "w", "r", "\"", "w", "R", "<C-r>", "a", "<C-w>", "<C-w>"], "nvim": ["{ éa", "\"", " ა'c' ა -3 x̀́"], "ours": ["{ éa", "\"", "  'c' ა -3 x̀́"], "note": "reduced from seed 9306; differs on PR 324's head 56e8f817 too"}]
