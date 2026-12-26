@@ -55,7 +55,7 @@ static char *want(size_t a, size_t z)
 	Text *t = text_new(SRC, sizeof SRC - 1);
 	const char *r;
 	size_t n;
-	CHECK(t && sqlfmt(t, &a, &z, &r, &n) == 0);
+	CHECK(t && sqlfmt(NULL, t, &a, &z, &r, &n) == 0);
 	memcpy(b, SRC, a);
 	memcpy(b + a, r, n);
 	strcpy(b + a + n, SRC + z);
