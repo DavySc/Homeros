@@ -21,7 +21,6 @@ src/debug/engine/pdb.c pdb_string
 src/debug/engine/pdb.c pdb_symbol
 src/debug/engine/pdb.c pdb_type_firsts
 src/debug/engine/pdb.c pdb_voff
-src/debug/engine/rdimake.c rm_type
 # built and tested, but nothing in the editor opens it: the Lean infoview
 src/infoview/infoview.c bridge_open
 src/infoview/scan.c j_copy
