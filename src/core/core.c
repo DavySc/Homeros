@@ -1508,6 +1508,8 @@ int core_buf_delete(Editor *e, int nr, int force)
 
 /* ---- editing ---- */
 
+Mark *(*core_marks)(const Buf *b, size_t *i);
+
 /* The marks kept in lists: b's change list, then every window's jump
    list entries in b, whatever the window shows.  Call with *i = 0 until
    it returns NULL. */
@@ -1524,7 +1526,11 @@ static Mark *list_mark(Editor *e, Buf *b, size_t *i)
 			}
 			k -= (size_t)w->njump;
 		}
-		return NULL;
+		if (!core_marks) return NULL;
+		size_t j = k;   /* then the other packages' (core.h), which move j past the ones they skip: *i with it */
+		Mark *m = core_marks(b, &j);
+		*i += j - k - 1;
+		return m;
 	next:;
 	}
 }
