@@ -21,4 +21,7 @@ const char *find_file(int i, int *index);
 /* The first font after `after` that has all n characters of cp, colour
    fonts only if color; -1 if none */
 int  find_font(const unsigned *cp, unsigned n, int after, int color);
+/* The main font's family in style (font.h's FONT_BOLD, FONT_ITALIC,
+   FONT_BOLD_ITALIC): its file and index, NULL if the family lacks it */
+const char *find_style(int style, int *index);
 #endif

@@ -1860,12 +1860,12 @@ static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
    and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 4 c
    and cpp (clang-format; also the files clangd serves), 5 cs (dotnet
    format, Visual Studio's own; Davy, 2026-11-29: on a key, not on :w),
-   6 odin (conform.nvim's odinfmt), 0 none */
+   6 odin (conform.nvim's odinfmt), 7 lua (stylua), 0 none */
 int fmt_kind(void)
 {
 	const char *f = syntax_filetype(B->path, NULL);
 	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
-	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : 0;
+	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : is_ft(".lua") ? 7 : 0;
 }
 
 static Str vout;   /* the formatter's stdout */
@@ -1881,12 +1881,12 @@ static void on_fmt(void *ctx, int stream, const char *b, size_t n)
    where its output differs.  0 ok, -1 with the message set. */
 static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
 {
-	char lines[48], name[PATH_MAX + 20], dir[PATH_MAX];
+	char lines[48], end[24], name[PATH_MAX + 20], dir[PATH_MAX];
 	size_t l0 = text_line_of(B->text, a) + 1, l1 = text_line_of(B->text, z > a ? z - 1 : z) + 1;
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
 	   otherwise (measured) */
-	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL };
+	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
 	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
 	/* clang-format finds the .clang-format above the file it is told of */
 	if (k == 4) {
@@ -1908,6 +1908,17 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	/* odinfmt -stdin reads the odinfmt.json it finds from the folder it
 	   runs in upward: the file's (conform.nvim's runs in Neovim's) */
 	if (k == 6) argv[0] = "odinfmt", argv[1] = "-stdin", argv[2] = NULL;
+	/* conform.nvim's stylua: it finds the stylua.toml and .styluaignore
+	   above the file it is told of, from any folder (measured, 4 runs from
+	   /).  The whole text as a range gives what no range does (measured,
+	   225 files of Neovim's runtime and my-nvim) */
+	if (k == 7) {
+		snprintf(lines, sizeof lines, "%zu", a);
+		snprintf(end, sizeof end, "%zu", z);
+		char *v[] = { "stylua", "--search-parent-directories", "--respect-ignores", "--stdin-filepath", B->full,
+		              "--range-start", lines, "--range-end", end, "-", NULL };
+		memcpy(argv, v, sizeof v);
+	}
 	FileId fid = { 0 };
 	const char *f = B->full, *b = f + strlen(f);
 	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
