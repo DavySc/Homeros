@@ -86,3 +86,4 @@ flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~
+flows: the editor is not its own child, so no names come at open (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/main.c~	int host = sql_host(argc, argv);   /* the editor's own child */~	int host = -1;
