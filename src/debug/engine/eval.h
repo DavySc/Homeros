@@ -34,6 +34,8 @@ typedef struct { int form; uint32_t size; bool sign, truth; uint32_t first, coun
 EvalShape eval_shape(EvalType type);
 /* A record's members: RdiMember, of kind 1 those that are data. */
 RdiSpan eval_members(EvalShape record);
+/* whether a record has a member of the name */
+bool eval_has(EvalShape record, const char *name);
 /* What C reads at a place: a number or an address, its sign carried to 64 bits; of an array, the address of its first
    element (a bit field of fewer bits than an int as an int). */
 EvalValue eval_load(const Engine *e, const EvalFrame *frame, EvalValue v, const char **error);

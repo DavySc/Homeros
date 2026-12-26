@@ -288,7 +288,9 @@ static void lint(void *ctx)
 {
 	LspDoc *d = ctx;
 	LspDiag *v;
-	int n = sqlfmt_check(d->t, &v);
+	char *path = lsp_fname(d->uri);
+	int n = path ? sqlfmt_check(path, d->t, &v) : -1;
+	free(path);
 	clear(&d->diag);
 	if (n >= 0) free(d->diag.v), d->diag = (Set){ v, n, n, d->ver };
 	core_changed = 1;

@@ -172,6 +172,23 @@ uint32_t rm_proc(Out *o, RdiSymbol y, uint64_t start)
 	return idx;
 }
 
+/* The location "at register + offset" (cv2r_location_from_addr_reg_off), or with `indirect`
+   "at the address stored there": the register and a 16-bit offset in the location itself; a
+   wider offset, or reg RM_CFA, the CFA (DWARF's frame base, DW_OP_call_frame_cfa), as bytecode
+   (push the 8-byte register or the CFA, push the offset as 32 bits and widen it with its sign,
+   add, [read 8 bytes], end) that the location names by its offset. */
+uint64_t rm_reg_plus(Out *o, uint64_t reg, int32_t off, bool indirect)
+{
+	if (reg != RM_CFA && off >= INT16_MIN && off <= INT16_MAX) return (indirect ? 4ull : 3ull) << 56 | reg << 48 | (uint64_t)(uint16_t)off << 32;
+	uint64_t at = o->s[RDI_LOCATION_BYTECODE].n;
+	uint8_t code[] = {5, (uint8_t)reg, 8, 0, 0, 13, (uint8_t)off, (uint8_t)(off >> 8), (uint8_t)(off >> 16), (uint8_t)(off >> 24), 42, 32, 21, 0, 0, 4, 8, 0};
+	uint32_t from = reg == RM_CFA ? 4 : 0, n = indirect ? 18 : 16;
+	if (reg == RM_CFA) code[4] = 7;   /* the CFA (eval.c) in place of the register read */
+	if (!indirect) code[15] = 0;
+	memcpy(rm_add(&o->s[RDI_LOCATION_BYTECODE], n - from), code + from, n - from);
+	return 1ull << 56 | at;
+}
+
 /* ---- the file ---- */
 
 /* Puts each scope's locals together, in record order, and writes each local's location: none
