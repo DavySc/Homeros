@@ -82,11 +82,11 @@ static void sites(void)
 
 /* --- answers --- */
 
-static Page *page(int az)
+static Page *page(const Screen *s, long long id, int az)
 {
 	Page *p = calloc(1, sizeof *p);
 	CHECK(p);
-	*p = (Page){ .s = &inbox_screen, .now = 1800000000, .branch = "main" };
+	*p = (Page){ .s = s, .id = id, .now = 1800000000, .branch = "main" };
 	CHECK(!forge_site(az ? "https://dev.azure.com/acme/web/_git/ledger" : "https://github.com/acme/ledger", &p->site));
 	return p;
 }
@@ -95,7 +95,7 @@ static const char *what(int kind) { (void)kind; return "It"; }
 
 static void answers(void)
 {
-	Page *p = page(0);
+	Page *p = page(&inbox_screen, 0, 0);
 	page_ask(p, 1, 7, NULL, "https://x.example/%s", "a\"b\noutput = c");
 	page_ask(p, 1, 8, NULL, "https://x.example/2");
 	page_ask(p, 2, 0, "{\"a\":\"b\\n\"}", "https://x.example/3");
@@ -147,7 +147,7 @@ static void answers(void)
 	view_free(&v);
 	page_free(p);
 	/* numbered entities are their characters, what a browser never shows is out */
-	p = page(1);
+	p = page(&inbox_screen, 0, 1);
 	Ask html = { .n = 1, .q = { { .kind = 1 } } };
 	CHECK(!str_addz(&html.out, "{\"t\":\"<style>p{a:b}</style>it&#8217;s&#x27; &#xD800;&#7;&#;<script>x()\"}\x1e" "200\n") && !page_answers(p, &html));
 	const char *t = page_html(p, page_doc(p, 1, 0), 1 + 1);
@@ -158,15 +158,15 @@ static void answers(void)
 
 /* --- the screens from the two sites' answers --- */
 
-/* the screen that file seed names shows want in this order, each after the
-   one before; not a line with one of no */
-static void screen(const char *seed, int az, const char *const *want, const char *no)
+/* screen s of item id shows want, in this order, from the answers in file
+   seed.  "@ADDRESS": where the browser goes from the line of the one before;
+   "~TEXT": it is not after the one before */
+static void shows(const Screen *screen, const char *seed, long long id, int az, const char *const *want)
 {
-	Page *p = page(az);
+	Page *p = page(screen, id, az);
 	Str s = slurp(seed);
 	CHECK(s.n > 2);
-	p->s = forge_screens[(*s.s & 127) % NSCREEN];
-	p->id = 405; p->sub = 7;
+	p->sub = 7;                        /* a log's */
 	const char *at = s.s + 2;
 	for (int round = 0, asked = 1; asked; round++) {
 		for (int i = 0; i < NRUN; i++) p->run[i].n = p->run[i].git = 0, p->run[i].cfg.n = 0, p->run[i].out.n = 0;
@@ -192,12 +192,25 @@ static void screen(const char *seed, int az, const char *const *want, const char
 	sec_close(&v);
 	CHECK(!sec_render(&v));
 	const char *l = v.text.s;
+	for (int i = 0; i < v.nsec; i++) CHECK(!p->s->key(NULL, p, &v, i, 'x'));   /* no key of its own */
 	for (; *want; want++) {
-		const char *f = strstr(l, *want);
+		if (**want == '@') {
+			Str u = { 0 };
+			size_t n = 0;
+			for (const char *c = v.text.s; c < l; c++) n += *c == '\n';
+			p->s->url(p, &v, sec_at(&v, v.vis[n]), &u);
+			if (strcmp(u.n ? u.s : "", *want + 1)) { fprintf(stderr, "%s: line %zu opens %s, not %s\n", seed, n + 1, u.n ? u.s : "nothing", *want + 1); exit(1); }
+			str_free(&u);
+			continue;
+		}
+		const char *f = strstr(l, *want + (**want == '~'));
+		if (**want == '~') {
+			if (f) { fprintf(stderr, "%s: \"%s\" in\n%s", seed, *want + 1, v.text.s); exit(1); }
+			continue;
+		}
 		if (!f) { fprintf(stderr, "%s: no \"%s\" after what came before in\n%s", seed, *want, v.text.s); exit(1); }
 		l = f;
 	}
-	if (no && strstr(v.text.s, no)) { fprintf(stderr, "%s: \"%s\" in\n%s", seed, no, v.text.s); exit(1); }
 	view_free(&v);
 	str_free(&s);
 	page_free(p);
@@ -521,28 +534,47 @@ int main(void)
 {
 	sites();
 	answers();
-	screen("tests/fuzz_forge/inbox-github", 0, (const char *const[]){ "Needs you  2\n",
+	shows(&inbox_screen, "tests/fuzz_forge/inbox-github", 0, 0, (const char *const[]){ "Needs you  2\n",
 		"  \xe2\x97\x8b Batch the ledger import", "#412\n", "  \xe2\x97\x8b Why twice?", "piet asks  #405\n", "You are working on  1\n", "  \xe2\x97\x90 Faster month close", "build running  #405\n",
 		"Waits for others  1\n", "  \xe2\x97\x8b Retry on deadlock", "piet, build failed  #409\n", "Next up  1\n", "  \xe2\x97\x8b Import from the bank", "Builds\n",
-		"  \xe2\x9c\x97 main", NULL }, NULL);
-	screen("tests/fuzz_forge/inbox-azure", 1, (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
+		"  \xe2\x9c\x97 main", NULL });
+	shows(&inbox_screen, "tests/fuzz_forge/inbox-azure", 0, 1, (const char *const[]){ "Needs you  3\n", "Anna waits ", "!412\n", "Why twice?", "Piet asks  !405\n", "Can we leave out", "Anna asks  #1799\n",
 		"You are working on  3\n", "Faster month close", "!405\n", "Export per customer", "User Story  #1799\n", "    \xe2\x97\x90 Write the export view", "Task  #1801\n",
-		"Bug  #1834\n", "Waits for others  1\n", "Piet, build failed  !409\n", "Next up  1\n", "User Story  #1790\n", "Builds\n", "\xe2\x9c\x97 main", NULL }, NULL);
+		"Bug  #1834\n", "Waits for others  1\n", "Piet, build failed  !409\n", "Next up  1\n", "User Story  #1790\n", "Builds\n", "\xe2\x9c\x97 main", NULL });
+	shows(&story_screen, "tests/fuzz_forge/story-github", 399, 0, (const char *const[]){ "Import from the bank  #399", "\xe2\x97\x90 Open\n", "Feature, you, January", "Less typing  ",
+		"#390\n\nEvery morning, before anyone starts.\n\nSub-issues  1 of 2 done\n",
+		"  \xe2\x9c\x93 Parse the file", "anna  #400\n", "  \xe2\x97\x8b Match the invoices", "nobody yet  #401\n\nCode\n",
+		"  \xe2\x97\x90 Faster month close", "\xe2\x97\x90 build   \xe2\x9c\x97 changes asked  #405\n", "@https://github.com/acme/ledger/pull/405", "  \xe2\x97\x90 Try the bank's test server", "\xe2\x9c\x93 build   draft  #406\n",
+		"  \xe2\x9c\x93 Read the bank's file", "@", "merged  another repository\n",
+		"\nComments  3\nanna  3 days ago\nCan you start this week?\n\nsam  1 day ago\nYes, with the *largest* bank.\n\nstale  1 hour ago\nNo news\n", NULL });
+	shows(&story_screen, "tests/fuzz_forge/story-azure", 1799, 1, (const char *const[]){ "Export per customer  #1799", "\xe2\x97\x90 Active\n", "User Story, you, 5 points, Sprint 26", "Customer reporting  #1702\n",
+		"\nAnna  asks you, 1 day ago\nCan we leave out closed customers?\n\nAs a bookkeeper I want one file per customer & month.\n\nAcceptance criteria\n"
+		"- One file per customer\n- 10,000 rows in 5 seconds, `<b>` and all\n\nTasks  1 of 3 done\n",
+		"  \xe2\x9c\x93 Add the export view", "@https://dev.azure.com/acme/web/_workitems/edit/1811", "Anna  #1811\n", "  \xe2\x97\x90 Write the export view", "you  #1801\n", "  \xe2\x97\x8b Test with 10,000 rows", "nobody yet  #1813\n\nCode\n",
+		"  \xe2\x97\x90 Batch the ledger import", "\xe2\x9c\x93 build   \xe2\x9c\x93 1 approved  !412\n", "  \xe2\x97\x90 Export in one query", "@https://dev.azure.com/acme/web/_git/ledger/pullrequest/413", "\xe2\x9c\x97 changes asked  !413\n",
+		"  \xe2\x9c\x93 Customer numbers", "@https://dev.azure.com/acme/web/_git/shared/pullrequest/77", "merged  !77\n", "Export by hand", "closed  !78\n",
+		"\nHistory\n  Anna moved it to Active, gave it to Sam", "2 days ago\n  Piet planned it in Sprint 26", "3 days ago\n  Piet renamed it", "~moved it to New", "\n\nComments  2\nAnna  4 days ago\nWhich format?\n\nSam  3 days ago\nIt is **a CSV file**.\n", "@https://dev.azure.com/acme/web/_workitems/edit/1799", NULL });
+	/* your own word is the last; the project's own iteration is no sprint */
+	shows(&story_screen, "tests/fuzz_forge/story-azure-task", 1801, 1, (const char *const[]){ "Write the export view  #1801", "Task, you ", "~asks you", "Export per customer  #1799\n",
+		"Comments  1\nSam  1 day ago\nThe view is there.\n", NULL });
+	/* nobody asks you about what is not yours; a feature's parts are no tasks */
+	shows(&story_screen, "tests/fuzz_forge/story-azure-feature", 1702, 1, (const char *const[]){ "Customer reporting  #1702", "Feature, nobody yet\n", "~asks you",
+		"Parts  0 of 1 done\n  \xe2\x97\x90 Export per customer", "Comments  1\nAnna  1 day ago\nWho takes this?\n", NULL });
 	/* a build: the commits, each error once with its code, the steps when they ran */
-	screen("tests/fuzz_forge/build-github", 0, (const char *const[]){ "\xe2\x9c\x97 3 errors on fix/a&b ", "took 10 minutes",
+	shows(&build_screen, "tests/fuzz_forge/build-github", 405, 0, (const char *const[]){ "~Build the manual", "\xe2\x9c\x97 3 errors on fix/a&b ", "took 10 minutes",
 		"Broke with  2 ", "last passed 4 weeks ago", "  0123456 Close the month faster ", "Anna, ", "  89abcde  ", "Piet, ", "Errors  3\n",
 		"  \xe2\x9c\x97 error: 'totl' undeclared ", " src/git/forge.h:4\n", "        3  three;\n        4  four;\n", "  \xe2\x9c\x97 CHECK(total == 3) failed ", " src/git/build.c:12\n  \xe2\x9c\x97 error ", " Makefile:1\n        1  all: here\n",
 		"Steps\n", "  \xe2\x9c\x93 docs ", "5:30", "  \xe2\x9c\x97 tests ", "    \xe2\x9c\x93 Check out ", " \xe2\x94\x81 ", "0:05\n",
-		"    \xe2\x9c\x97 Run make test ", " \xe2\x94\x81\xe2\x94\x81", "5:15\n", "      Upload\n", NULL }, "Build the manual");
-	screen("tests/fuzz_forge/build-github-plain", 0, (const char *const[]){ "\xe2\x9c\x97 Failed on ", "No earlier build of this branch passed",
-		"  \xe2\x9c\x97 Process completed with exit code 2.\n    two\n    three\n    four\n", "Steps\n  \xe2\x9c\x97 Run make test", NULL }, "    one");
-	screen("tests/fuzz_forge/build-github-many", 0, (const char *const[]){ "\xe2\x9c\x97 42 errors on ", "no 40", "The others are in the browser", NULL }, "no 41");
-	screen("tests/fuzz_forge/build-azure", 1, (const char *const[]){ "\xe2\x9c\x97 2 tests failed on !405 ", "nightly, ", "the same commit passed before", "Failed tests  2\n",
+		"    \xe2\x9c\x97 Run make test ", " \xe2\x94\x81\xe2\x94\x81", "5:15\n", "      Upload\n", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-github-plain", 405, 0, (const char *const[]){ "~    one", "\xe2\x9c\x97 Failed on ", "No earlier build of this branch passed",
+		"  \xe2\x9c\x97 Process completed with exit code 2.\n    two\n    three\n    four\n", "Steps\n  \xe2\x9c\x97 Run make test", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-github-many", 405, 0, (const char *const[]){ "~no 41", "\xe2\x9c\x97 42 errors on ", "no 40", "The others are in the browser", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-azure", 405, 1, (const char *const[]){ "~totl", "\xe2\x9c\x97 2 tests failed on !405 ", "nightly, ", "the same commit passed before", "Failed tests  2\n",
 		"  \xe2\x9c\x97 Totals round up ", " src/git/forge.h:4\n", "        4  four;  ", "Expected 3, got 2\n", "  \xe2\x9c\x97 No place\n    Timed out\n",
-		"  \xe2\x9c\x97 Test: Linux ", "9:40\n", "    \xe2\x9c\x93 Compile ", "3:00\n", "    \xe2\x9c\x97 Test the ledger ", "5:00\n", "    Test: Windows", NULL }, "totl");
-	screen("tests/fuzz_forge/build-azure-many", 1, (const char *const[]){ "\xe2\x9c\x97 40+ tests failed on !405 ", "T39", "The others are in the browser", NULL }, NULL);
-	screen("tests/fuzz_forge/build-running", 0, (const char *const[]){ "\xe2\x97\x90 Running on fix/a&b ", "Steps\n", "  \xe2\x97\x90 Run make test ", "  \xe2\x97\x8b Upload\n", NULL }, "took");
-	screen("tests/fuzz_forge/log-github", 0, (const char *const[]){ "Run make test\nmake    test\n/home/runner/", "\nProcess completed with exit code 2.\n", NULL }, "2026-12-24T");
+		"  \xe2\x9c\x97 Test: Linux ", "9:40\n", "    \xe2\x9c\x93 Compile ", "3:00\n", "    \xe2\x9c\x97 Test the ledger ", "5:00\n", "    Test: Windows", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-azure-many", 405, 1, (const char *const[]){ "\xe2\x9c\x97 40+ tests failed on !405 ", "T39", "The others are in the browser", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-running", 405, 0, (const char *const[]){ "~took", "\xe2\x97\x90 Running on fix/a&b ", "Steps\n", "  \xe2\x97\x90 Run make test ", "  \xe2\x97\x8b Upload\n", NULL });
+	shows(&log_screen, "tests/fuzz_forge/log-github", 405, 0, (const char *const[]){ "~2026-12-24T", "Run make test\nmake    test\n/home/runner/", "\nProcess completed with exit code 2.\n", NULL });
 	on_loop();
 	puts("test_forge: ok");
 	return 0;

@@ -60,7 +60,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.16](#F4.16) Claude integration | planned |  |  |
 | [F4.17](#F4.17) RSS | out |  |  |
 | [F4.18](#F4.18) eshell, M-x, eval | out |  |  |
-| [F4.19](#F4.19) GitHub and Azure DevOps | partial | tests/test_forge.c | P17; the inbox (SPC g i); a build and its logs; a pull request and a story open in the browser until their screens are built |
+| [F4.19](#F4.19) GitHub and Azure DevOps | partial | tests/test_forge.c | P17; the inbox (SPC g i), a story or issue to read and change; a build and its logs; a pull request opens in the browser until its screen is built |
 | [F5.1](#F5.1) Lean | partial | tests/test_infoview.c | see the Lean row of the languages |
 | [F5.2](#F5.2) C/C++ | partial | tests/test_tools_cmake.c | SPC m a/m/g/b/r/t/T, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s |
 | [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects |

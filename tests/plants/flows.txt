@@ -87,5 +87,5 @@ flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~
-flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~NULL, NULL, &build_screen, &log_screen~NULL, NULL, NULL, &log_screen
+flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~&story_screen, &build_screen, &log_screen~&story_screen, NULL, &log_screen
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");

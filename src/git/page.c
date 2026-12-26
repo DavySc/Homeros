@@ -14,6 +14,7 @@
 #include "core.h"
 #include "file.h"
 #include "git.h"
+#include "kitten.h"
 #include "loop.h"
 #include "gitint.h"
 #include "forge.h"
@@ -131,7 +132,8 @@ void git_moved(Editor *e)
 	char upto[32];
 	time_t t = (time_t)p->now;
 	if (!*left) strftime(upto, sizeof upto, "Up to date, %H:%M", localtime(&t)), left = upto;
-	show_hint(e, left, p->s->hint(p, &a->v, i), moved);
+	if (p->at && moved) p->told = 0;   /* at 0: a new page, not the cursor */
+	show_hint(e, left, p->s->hint(p, &a->v, i), moved && !p->told);
 	Aux *x = moved && p->s->preview ? preview_of(a) : NULL;
 	if (x) {
 		int own = p->w;                /* build sets it to the preview's */
@@ -164,6 +166,7 @@ static void show(Aux *a)
 	Page *old = a->page, *p = a->page = a->reading;
 	size_t had = first(&a->v), now;
 	a->reading = NULL;
+	p->told = old->told;
 	build(a, p, p->s->view, width(e, a));
 	if (!had && (now = first(&a->v))) git_fill(a->bufnr, &a->v, a->cur = now - 1);
 	drop(&old);
@@ -297,7 +300,9 @@ static void sent(Aux *a)
 		str_free(&d.s); free(d.t);
 		return;
 	}
+	*e->msg = 0;
 	p->then(e, p, &d);
+	p->told = !!*e->msg;
 	str_free(&d.s); free(d.t);
 	if (a->page == p && p->again && p->send.pid < 0) page_read(e, a);
 	core_changed = 1;
@@ -541,6 +546,7 @@ void page_wrote(Editor *e, int ok)
 	size_t n = text_len(b->text);
 	char *s = malloc(n + 1);
 	if (!s || (ok && core_modified(b) && core_write(e, b, 1))) { free(s); return; }
+	kitten_key();                      /* its "saved" would hide what the site says */
 	text_read(b->text, 0, s, n);
 	while (n && strchr("\n ", s[n - 1])) n--;
 	s[n] = 0;

@@ -59,11 +59,11 @@ typedef struct Screen {
 	/* a key page.c does not take itself (Enter included): 1 taken */
 	int  (*key)(struct Editor *e, struct Page *p, View *v, int i, int k);
 	const char *(*hint)(struct Page *p, const View *v, int i);   /* the keys that work on section i */
-	void (*free)(struct Page *p);                                /* data */
+	void (*free)(struct Page *p);                                /* data; NULL: it has none */
 } Screen;
 enum { S_INBOX, S_PR, S_STORY, S_BUILD, S_LOG, NSCREEN };
 extern const Screen *const forge_screens[NSCREEN];   /* NULL: not built yet, Enter opens the browser */
-extern const Screen inbox_screen, build_screen, log_screen;
+extern const Screen inbox_screen, story_screen, build_screen, log_screen;
 
 typedef struct Page {
 	const Screen *s;
@@ -88,6 +88,7 @@ typedef struct Page {
 	int renew;                 /* of send: 1 Git is asked for a new login, 2 sent again with it */
 	int round, left, w;        /* round -1: git is asked for the login */
 	size_t at;                 /* the line the preview and the hints are for, + 1 */
+	int told;                  /* what became of a change is on the message line: it stays until the cursor moves */
 	int fresh;                 /* the login was asked for this reading */
 } Page;
 
@@ -126,6 +127,8 @@ void page_right(Page *p, const char *text, const char *face, size_t n, int w);  
 void page_text(Page *p, View *v, int face, const char *s, int w);
 /* a section's heading, with its count after it when n >= 0 */
 void page_heading(Page *p, View *v, const char *name, int n);
+/* why d is no answer to use, as one line, the site's own words when it gave any; NULL: it is one.  Valid until the next call */
+const char *page_why(Page *p, const Doc *d);
 /* what could not be read and why, a line each: the last lines of a page */
 void page_failed(Page *p, View *v, const char *(*what)(int kind));
 void page_free(Page *p);
