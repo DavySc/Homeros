@@ -561,6 +561,34 @@ static int odin(Editor *e, int key)
 	return run(e, &c, singledir, key == 'r' ? ran : NULL);
 }
 
+/* Davy's SPC m c, m m and m r in a Lean file (his my-nvim keymaps,
+   FEATURES.md F5.1), in the project of the nearest lakefile: lake exe
+   cache get (Mathlib's prebuilt files) and lake build (the file written
+   first, as lake reads it from disk) into the build buffer and the
+   quickfix list; the file's main on a terminal of its own, lake env lean
+   --run so the project's modules import (outside a project lean --run, in
+   its folder) */
+static int lean(Editor *e, int key)
+{
+	static const char *const marks[] = { "lakefile.lean", "lakefile.toml", NULL };
+	char root[PATH_MAX];
+	const char *f = e->buf->full;
+	int pr = !file_root(f, marks, root);
+	if (key != 'c' && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+	if (key == 'r') {
+		char *argv[] = { "lake", "env", "lean", "--run", (char *)f, NULL };
+		/* hypothesis: what Davy's Neovim SPC m r runs (his keymap names
+		   only "run this file's main"); lean --run is how Lean runs one */
+		if (!term_run(e, argv + 2 * !pr, root)) return 0;   /* no lakefile: root is the file's folder */
+		core_msg(e, "lean: cannot start %s", argv[2 * !pr]);
+		return -1;
+	}
+	if (!pr) { core_msg(e, "lake: no lakefile above this buffer"); return -1; }
+	Str c = { 0 };
+	str_addz(&c, key == 'c' ? "lake exe cache get" : "lake build");
+	return run(e, &c, root, NULL);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
@@ -575,6 +603,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	const char *ft = syntax_filetype(e->buf->path, NULL);
 	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);
 	if (key && ft && !strcmp(ft, "odin")) return odin(e, key);
+	if (key && ft && !strcmp(ft, "lean")) return lean(e, key);
 	net = ft && !strcmp(ft, "cs");
 	int d = !strcmp(sub, "debug"), r = d || !strcmp(sub, "run");
 	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;   /* only a run's: another :CMake during its build leaves them */

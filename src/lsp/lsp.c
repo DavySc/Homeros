@@ -354,6 +354,7 @@ static void start(Srv *s)
 /* --- what is shown ---------------------------------------------------------- */
 
 static void gpoke(const LspDoc *d);
+static void commit(void);
 
 static void dfree(LspDiag *g) { free(g->msg); free(g->code); free(g->rel); free(g->raw); }
 
@@ -515,6 +516,7 @@ void lsp_close(LspDoc *d)
 	while (*p != d) p = &(*p)->link;
 	*p = d->link;
 	forget(d);
+	int was = G.nv;
 	for (int k = G.nv; k-- > 1; )         /* VS Code drops its pins too */
 		if (G.v[k].d == d) {
 			vfree(&G.v[k]);
@@ -522,6 +524,7 @@ void lsp_close(LspDoc *d)
 			G.ask = G.ask == k ? -1 : G.ask - (G.ask > k);
 		}
 	if (G.nv && G.v->d == d) G.v->d = NULL, G.paused = 0;   /* nothing left to pause */
+	if (G.nv < was) commit();             /* forget drew them still there */
 	free(d->sess.s); free(d->diag.v); free(d->prog.v); free(d->done.v); free(d->tok.v); free(d->chg.s); free(d->log); free(d->uri); free(d);
 	if (s->docs) return;
 	/* the last file of the project: the server goes (it is freed once it

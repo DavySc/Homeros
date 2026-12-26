@@ -1683,8 +1683,8 @@ static void goals(const char *log)
 	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
 	CHECK(ng > npin && !memcmp(got, pin, npin));
 	lsp_pin(&e, 'c');
-	/* a pin in y.txt and the cursor's part paused there, y.txt closed:
-	   both go, the window follows the cursor again */
+	/* a pin in y.txt and the cursor's part paused there, y.txt closed
+	   from x.txt: both go at once, the window follows the cursor again */
 	lsp_pin(&e, 'x');
 	lsp_pin(&e, 'p');
 	CHECK(!core_edit(&e, 0, 0, "a", 1));
@@ -1692,6 +1692,8 @@ static void goals(const char *log)
 	lsp_goals(&e);
 	CHECK(!core_buf_goto(&e, nr1) && !core_buf_delete(&e, nr2, 1));
 	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
+	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
+	CHECK(!memmem(got, ng, "\xE2\x96\xBC", 3));   /* gone at once, the cursor still */
 	gcheck(&e, &w, got);
 	/* closed by \i: it stays closed; opened on a tall screen: below, a
 	   third of the height */

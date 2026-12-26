@@ -16,6 +16,7 @@
 #include "core.h"
 #include "keys.h"
 #include "loop.h"
+#include "lsp.h"
 #include "text.h"
 #include "tools.h"
 
@@ -235,6 +236,52 @@ static void zig_keys(void)
 	CHECK(!core_edit_file(&e, "zp/src/a.zig", 0));
 	feed(" mg");
 	CHECK(!*zlogged(0));
+}
+
+/* Davy's Lean keys SPC m c, m m and m r (his my-nvim keymaps): lake
+   exe cache get and lake build in the root of the nearest lakefile, the
+   file written first; the file's main by lake env lean --run there, or
+   by lean --run in a file's folder outside a project; through stand-ins
+   that log as zig's does */
+static void lean_keys(void)
+{
+	static const LspServer none[1];
+	lsp_servers = none;                       /* no Lean server: the stand-in lake is not one */
+	put("zbin/lake", "#!/bin/sh\necho \"$PWD|$*\" >> \"$T/log\"\n");
+	put("zbin/lean", "#!/bin/sh\necho \"$PWD|lean $*\" >> \"$T/log\"\n");
+	CHECK(!chmod("zbin/lake", 0755) && !chmod("zbin/lean", 0755));
+	put("lp/lakefile.toml", "name = \"lp\"\n");
+	put("lp/A/B.lean", "def main : IO Unit := pure ()\n");
+	zkey("lp/A/B.lean", " mm", 1, "$T/lp|build");
+	zkey("lp/A/B.lean", " mc", 1, "$T/lp|exe cache get");
+	zkey("lp/A/B.lean", " mr", 1, "$T/lp|env lean --run $T/lp/A/B.lean");
+	put("lq/lakefile.lean", "");
+	put("lq/C.lean", "");
+	zkey("lq/C.lean", " mm", 1, "$T/lq|build");
+	put("it's/c.lean", "def main : IO Unit := pure ()\n");
+	zkey("it's/c.lean", " mr", 1, "$T/it's|lean --run $T/it's/c.lean");
+	zkey("it's/c.lean", " mm", 0, "");
+	CHECK(!strcmp(e.msg, "lake: no lakefile above this buffer"));
+	/* written first, as lake reads the file from disk; not for the cache */
+	CHECK(!core_edit_file(&e, "lp/A/B.lean", 0));
+	feed("O-- x\033 mc");
+	CHECK(!strcmp(zlogged(1), "$T/lp|exe cache get") && core_modified(e.buf));
+	feed(" mm");
+	CHECK(!strcmp(zlogged(1), "$T/lp|build") && !core_modified(e.buf));
+	char b[64] = "";
+	FILE *f = fopen("lp/A/B.lean", "r");
+	CHECK(f && fgets(b, sizeof b, f) && !strcmp(b, "-- x\n"));
+	fclose(f);
+	/* m r writes first too; it leaves a file alone's run still owed its
+	   build (another file's SPC m r, with nothing to write, as a write
+	   builds again: tools_written) */
+	feed("O-- y\033 mr");
+	CHECK(strstr(zlogged(1), "$T/lp|env lean --run") && !core_modified(e.buf));
+	CHECK(!core_edit_file(&e, "it's/b.zig", 0));
+	feed(" mr");
+	CHECK(!core_edit_file(&e, "lp/A/B.lean", 0));
+	feed(" mr");
+	CHECK(strstr(zlogged(3), "$T/it's|ran"));
 }
 
 int main(void)
@@ -858,6 +905,7 @@ int main(void)
 	}
 
 	zig_keys();
+	lean_keys();
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);
 	CHECK(!system(path));

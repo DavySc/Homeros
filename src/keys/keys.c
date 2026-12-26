@@ -170,6 +170,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+.NET" }, { " mb", ".NET: select configuration" }, { " mg", ".NET: restore" }, { " mm", ".NET: build" },
 	{ " mr", ".NET: run" }, { " mt", ".NET: select startup project" }, { " mn", ".NET: test under cursor" }, { " mT", ".NET: run tests" },
 	{ " m", "+Odin" }, { " mm", "Odin: build" }, { " mr", "Odin: run" }, { " mt", "Odin: test" },
+	{ " m", "+Lean" }, { " mc", "Lean: get prebuilt Mathlib (cache get)" }, { " mm", "Lean: lake build (quickfix)" },
+	{ " mr", "Lean: run this file's main" },   /* Davy's my-nvim keymaps */
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -194,13 +196,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig, .NET, Odin: the first letter of the description after a +); in
+   (C or C++, Zig, .NET, Odin, Lean: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])
+	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0\0\0ZC.O"[fmt_kind()]))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
