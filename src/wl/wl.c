@@ -252,12 +252,12 @@ static const struct wl_keyboard_listener kb_l = { kb_keymap, kb_enter, kb_leave,
 
 /* ---- pointer: the text cursor; the left button and the wheel are keys
    at the pointer's cell (Neovim's <LeftMouse>, <LeftDrag>, <LeftRelease>,
-   <ScrollWheelUp/Down>).  While the button is held the compositor's
+   <ScrollWheelUp/Down/Left/Right>).  While the button is held the compositor's
    implicit grab keeps the motion coming outside the window too ---- */
 
 static int mx, my, mrow, mcol;      /* pointer in buffer pixels; the cell of the last mouse key */
 static int down;                    /* the left button is down */
-static int finger, wheel;           /* this frame's scroll has no notches (touchpad); 256ths of a pixel or 120ths of a notch scrolled */
+static int finger, wheel[2];        /* this frame's scroll has no notches (touchpad); 256ths of a pixel or 120ths of a notch scrolled, down and right */
 
 static void mouse_key(int k)
 {
@@ -293,17 +293,19 @@ static void pt_button(void *d, struct wl_pointer *p, uint32_t s, uint32_t t, uin
 	down = !down;
 	mouse_key(down ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE);
 }
-/* A wheel key per notch (120); a touchpad's pixels give one per 3 rows,
-   what a wheel key scrolls in Neovim, so the text follows the fingers. */
-static void scroll(int v, int step)
+/* A wheel key per notch (120); a touchpad's pixels give one per 3 rows or
+   6 columns, what a wheel key scrolls in Neovim, so the text follows the
+   fingers.  Axis a is WL_POINTER_AXIS_VERTICAL_SCROLL (0) or _HORIZONTAL_ (1). */
+static void scroll(uint32_t a, int v, int step)
 {
-	for (wheel += v; wheel >= step; wheel -= step) mouse_key(KEY_WHEEL_DOWN);
-	for (; wheel <= -step; wheel += step) mouse_key(KEY_WHEEL_UP);
+	int *w = &wheel[a != 0];
+	for (*w += v; *w >= step; *w -= step) mouse_key(a ? KEY_WHEEL_RIGHT : KEY_WHEEL_DOWN);
+	for (; *w <= -step; *w += step) mouse_key(a ? KEY_WHEEL_LEFT : KEY_WHEEL_UP);
 }
 static void pt_axis(void *d, struct wl_pointer *p, uint32_t t, uint32_t a, wl_fixed_t v)
 {
 	(void)d; (void)p; (void)t;
-	if (finger && a == WL_POINTER_AXIS_VERTICAL_SCROLL && !use(pwin)) scroll(v, 3 * cell_h * 256 * 120 / pwin->scale);   /* in wl_fixed's 1/256 */
+	if (finger && !use(pwin)) scroll(a, v, (a ? 6 * cell_w : 3 * cell_h) * 256 * 120 / pwin->scale);   /* in wl_fixed's 1/256 */
 }
 static void pt_frame(void *d, struct wl_pointer *p) { (void)d; (void)p; finger = 0; }
 static void pt_source(void *d, struct wl_pointer *p, uint32_t s)
@@ -311,11 +313,11 @@ static void pt_source(void *d, struct wl_pointer *p, uint32_t s)
 	(void)d; (void)p;
 	finger = s != WL_POINTER_AXIS_SOURCE_WHEEL;
 }
-static void pt_stop(void *d, struct wl_pointer *p, uint32_t t, uint32_t a) { (void)d; (void)p; (void)t; (void)a; wheel = 0; }
+static void pt_stop(void *d, struct wl_pointer *p, uint32_t t, uint32_t a) { (void)d; (void)p; (void)t; (void)a; wheel[0] = wheel[1] = 0; }
 static void pt_value120(void *d, struct wl_pointer *p, uint32_t a, int32_t v)
 {
 	(void)d; (void)p;
-	if (a == WL_POINTER_AXIS_VERTICAL_SCROLL) scroll(v, 120);
+	scroll(a, v, 120);
 }
 /* the seat is bound at version 8 (value120), so these are all the events
    that come (axis_discrete is not sent from 8 on); listeners name their

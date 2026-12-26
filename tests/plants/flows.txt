@@ -30,6 +30,7 @@ flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows 
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ net = 0; exec(e, zroot, "zig"); }~{ (void)e; }
 flows: see looks only at the screen after a whole read, so a frame inside it is missed (flow_zig's 42; PR 274)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~			seen |= want && was && !t.sync && strstr(screen(), want);~			(void)was;
 flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,
+flows: the terminal's wheel scrolls the current window, not the one under the pointer~flows FLOWS=tests/flow_browse.txt~~src/keys/mouse.c~core_wheel(E, w, 0, what == KEY_WHEEL_DOWN~core_wheel(E, W, 0, what == KEY_WHEEL_DOWN
 flows: the keys no longer run a typed edit at the other cursors~flows FLOWS=tests/flow_multicursor.txt~~src/keys/keys.c~	mc_clock_edge();¶~
 flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~0 && sql_dialect(t)
 flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~ || sql_key(e, key == 'K' ? 'K' : KEY_F5);~ || 1;

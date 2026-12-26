@@ -1,0 +1,28 @@
+# requirements (design/FEATURES.md): F2.5
+# Browse with the mouse (Davy, 2026-12-06: the mouse for browsing, scroll
+# and select, matters): the terminal's wheel reports, through tty.c, the
+# keys and the core, scroll the window under the pointer 3 lines a notch,
+# the other window too without entering it, and 6 columns sideways with
+# 'nowrap', in Normal and in Insert mode (Neovim's nv_mousescroll()).
+$ seq -f 'L%gx' 1 200 > n.txt && seq -f 'M%gx' 1 200 > m.txt && seq -s ' ' -f 'W%g' 0 60 > w.txt
+start n.txt
+see L1x
+keys <ScrollWheelDown:5,10><ScrollWheelDown:5,10><ScrollWheelDown:5,10>
+see L37x
+not L9x
+# the left window scrolls under the pointer; the right one stays current
+keys <C-w>v:e m.txt<CR>
+see M1x
+keys <ScrollWheelDown:5,10>
+see L13x
+not L12x
+keys ix<Esc>
+see xM1x
+# sideways, then back in Insert mode, over the window being typed in
+keys :e w.txt<CR>:set nowrap<CR><ScrollWheelRight:3,60><ScrollWheelRight:3,60>
+see W4 W5
+not W0 W1
+keys i<ScrollWheelLeft:3,60><ScrollWheelLeft:3,60>
+see W0 W1
+keys <Esc>:q!<CR>:q!<CR>
+end

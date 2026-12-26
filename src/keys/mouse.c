@@ -1,10 +1,11 @@
-/* The left button in Normal, Visual and Insert mode: Neovim 0.12's
+/* The left button and the wheel in Normal, Visual and Insert mode: Neovim 0.12's
    mouse.c (do_mouse(), jump_to_mouse(), check_multiclick()) with its
    defaults 'mouse' nvi, 'mousemodel' popup_setpos, 'mousetime' 500 and
    'selection' inclusive.  No modifier key reaches here, so Ctrl, Shift and
-   Alt clicks, the middle and right buttons, the tabline (the terminal
-   backend has no mouse) and folds are not built; nor is dragging a status
-   line or separator. */
+   Alt clicks, the middle and right buttons, the tabline and folds are not
+   built; nor is dragging a status line or separator.  The wheel scrolls
+   the window under it (do_mousescroll()); Shift and Ctrl with it, a page,
+   are not built. */
 #include "k.h"
 #include "loop.h"
 
@@ -142,13 +143,34 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 	return W != old_curwin || W->line != (size_t)old_cursor.lnum || W->col != (size_t)old_cursor.col ? IN_BUFFER | CURSOR_MOVED : IN_BUFFER;
 }
 
+/* handle_mouse_event() keeps the cell to the screen */
+static int screen_row(int k) { return mouse_row(k) < E->rows ? mouse_row(k) : E->rows - 1; }
+static int screen_col(int k) { return mouse_col(k) < E->cols ? mouse_col(k) : E->cols - 1; }
+
+/* k.h; nv_mousescroll(), ins_mousescroll() and do_mousescroll() with
+   'mousescroll' "ver:3,hor:6", Neovim's default */
+int do_mousescroll(Oparg *oap, int k)
+{
+	int what = mouse_what(k), row = screen_row(k), col = screen_col(k);
+	Win *w = core_mouse_win(E, &row, &col);
+	Pos p = cur();
+	/* Insert mode's completion popup keeps its window still */
+	if (!w || (!oap && w == W && E->npum)) return 0;
+	long left = (long)w->left + (what == KEY_WHEEL_RIGHT ? 6 : -6);
+	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) {
+		if (!oap || !checkclearop(oap)) core_wheel(E, w, 0, what == KEY_WHEEL_DOWN ? 3 : -3);   /* nv_scroll_line() */
+	} else if (core_wheel(E, w, 1, left < 0 ? 0 : left)) {
+		if (w == W) set_curswant = 1;
+		else w->set_want = 1;
+	}
+	return W->line != (size_t)p.lnum || W->col != (size_t)p.col;
+}
+
 /* k.h; do_mouse() */
 int do_mouse(Oparg *oap, int k)
 {
 	int what = mouse_what(k), is_click = what == KEY_MOUSE_LEFT, is_drag = what == KEY_MOUSE_DRAG;
-	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) return 0;   /* nv_mousescroll() is not built */
-	/* handle_mouse_event() keeps the cell to the screen */
-	int row = mouse_row(k) < E->rows ? mouse_row(k) : E->rows - 1, col = mouse_col(k) < E->cols ? mouse_col(k) : E->cols - 1;
+	int row = screen_row(k), col = screen_col(k);
 	/* the cell and the count come with a key from the window (mouse_row,
 	   check_multiclick() in os/input.c), so a click "." stuffs again is
 	   one click where the mouse was last */

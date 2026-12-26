@@ -55,7 +55,7 @@ static LONGLONG armed;          /* when the timer is set for */
 static int ring[RING][2], rh, rn;   /* keys the window procedure turned out, with their window */
 static int focused = -1;        /* the last of ours that had the keyboard */
 static WCHAR surr;              /* a high surrogate waiting for its low one */
-static int mrow, mcol, wheel;   /* the last mouse key's cell; wheel delta not yet a key */
+static int mrow, mcol, wheel[2];   /* the last mouse key's cell; wheel delta not yet a key, up and sideways */
 
 static struct win *win_of(int id) { struct win *w = wins; while (w && w->id != id) w = w->link; return w; }
 
@@ -210,12 +210,15 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 	case WM_LBUTTONDOWN: SetCapture(h); mouse(x, KEY_MOUSE_LEFT, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
 	case WM_MOUSEMOVE: if (GetCapture() == h) mouse(x, KEY_MOUSE_DRAG, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
 	case WM_LBUTTONUP: if (GetCapture() == h) ReleaseCapture(), mouse(x, KEY_MOUSE_RELEASE, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
-	case WM_MOUSEWHEEL: {   /* one key per notch (WHEEL_DELTA), as Neovim's GUIs */
+	/* one key per notch (WHEEL_DELTA), as Neovim's GUIs; a delta up or to
+	   the right is positive */
+	case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL: {
 		POINT pt = { GET_X_LPARAM(l), GET_Y_LPARAM(l) };   /* screen coordinates */
+		int a = m == WM_MOUSEHWHEEL, *d = &wheel[a];
 		ScreenToClient(h, &pt);
-		for (wheel += GET_WHEEL_DELTA_WPARAM(w); wheel >= WHEEL_DELTA && rn < RING; wheel -= WHEEL_DELTA)
-			mouse(x, KEY_WHEEL_UP, pt.x, pt.y);
-		for (; wheel <= -WHEEL_DELTA && rn < RING; wheel += WHEEL_DELTA) mouse(x, KEY_WHEEL_DOWN, pt.x, pt.y);
+		for (*d += GET_WHEEL_DELTA_WPARAM(w); *d >= WHEEL_DELTA && rn < RING; *d -= WHEEL_DELTA)
+			mouse(x, a ? KEY_WHEEL_RIGHT : KEY_WHEEL_UP, pt.x, pt.y);
+		for (; *d <= -WHEEL_DELTA && rn < RING; *d += WHEEL_DELTA) mouse(x, a ? KEY_WHEEL_LEFT : KEY_WHEEL_DOWN, pt.x, pt.y);
 		return 0;
 	}
 	case WM_SIZE:

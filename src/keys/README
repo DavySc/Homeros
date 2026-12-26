@@ -242,8 +242,24 @@ Choices:
   cases: 11 differ, 4 of them Visual CTRL-D/CTRL-U past a line's end and 1
   "<<U", older bugs the mouse reaches (the same without it); of the other
   6, one is conform.py's (the mouse's cell set before keys typed while a
-  press is held), 5 are not yet explained.  Not built: the
-  wheel (nv_mousescroll(); the terminal pane scrolls with it), dragging a
+  press is held), 5 are not yet explained.
+  The wheel (nv_mousescroll(), ins_mousescroll(), 'mousescroll'
+  ver:3,hor:6) scrolls the window under the pointer, which stays as
+  current as it was, in every mode; sideways only with 'nowrap'; a
+  pending operator ends on the wheel up or down, the wheel sideways is its
+  motion.  conform.py's mouse cases mix it in and compare each window's
+  first line, left column and cursor: measured 2026-12-20, seeds 1, 11 to
+  14 and 21, 2,400 cases each: 0 differ outside tests/conform-known.json
+  but Neovim's split characters and older bugs the wheel only reaches
+  (the same with j, or on main).  Known: in a Visual block Neovim's
+  'virtualedit' block keeps the cursor inside a Tab or past a line's end
+  (coladd), which ours lacks; in Insert mode the wheel over another window
+  makes Neovim's ins_mousescroll() call start_arrow() with that window's
+  cursor, dropping the indent of a line the insert never touched (not
+  copied); after the wheel sideways over another window, a click into it
+  lands where Neovim has worked out its first line again (hypothesis: the
+  changed_cline_bef_curs() left pending).  Not built: Shift or Ctrl with
+  the wheel (a page), dragging a
   status line or separator to resize a window, the middle and right
   buttons and modifier keys with a click, Vim's #if blocks on a double
   click, and Neovim's screen columns after concealed text (vcols[]): a

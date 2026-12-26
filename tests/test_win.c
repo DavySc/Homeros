@@ -249,6 +249,9 @@ int main(void)
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 2), MAKELPARAM(pt.x, pt.y));
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 2), MAKELPARAM(pt.x, pt.y));
 	CHECK(input(k, 8) == 3 && k[0] == key_mouse(KEY_WHEEL_UP, 1, 4) && k[1] == k[0] && k[2] == key_mouse(KEY_WHEEL_DOWN, 1, 4));
+	PostMessageW(win, WM_MOUSEHWHEEL, MAKEWPARAM(0, WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
+	PostMessageW(win, WM_MOUSEHWHEEL, MAKEWPARAM(0, -WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
+	CHECK(input(k, 8) == 2 && k[0] == key_mouse(KEY_WHEEL_RIGHT, 1, 4) && k[1] == key_mouse(KEY_WHEEL_LEFT, 1, 4));
 
 	/* the clipboard: UTF-8 with LF in, UTF-16 with CRLF on the clipboard */
 	static const char clip[] = "a\n\xc3\xa9\xf0\x9d\x93\x9d";   /* a, LF, é, 𝓝 */
