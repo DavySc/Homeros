@@ -241,6 +241,8 @@ int main(void)
 {
 	FILE *f = fopen("tests/test_tools_cmake.txt", "r");
 	CHECK(f != NULL);
+	char csls[PATH_MAX];   /* the stand-in csharp-ls */
+	CHECK(realpath("tests/test_tools_cmake_csls.py", csls));
 	char tmp[] = "/tmp/tools_cmakeXXXXXX";
 	CHECK(mkdtemp(tmp) && realpath(tmp, T) && !chdir(T));
 	setenv("SHELL", "/bin/sh", 1);
@@ -250,7 +252,7 @@ int main(void)
 	setenv("PATH", "/nonexistent", 1);
 
 	/* the recording: a step's lines follow it, in the order they happen */
-	char want[24][512], got[24][512], s[512];
+	char want[24][512], got[64][512], s[512];
 	int nw = 0, pick = 0, steps = 0;
 	e.rows = 24, e.cols = 80;   /* the terminal's float */
 	CHECK(!core_open(&e, NULL));
@@ -295,17 +297,17 @@ int main(void)
 			}
 			char m[600];
 			for (int k = 0; k < 500; k++, loop_once(10)) {
-				if (*want[i] != '!' && logged(got, 24) > j) break;
+				if (*want[i] != '!' && logged(got, 64) > j) break;
 				if (*want[i] == '!' && (norm(m, e.msg), !strcmp(m, want[i] + 2))) break;
 			}
 			if (*want[i] == '!') { if (strcmp(m, want[i] + 2)) printf("step %d: said %s\n", steps, m); CHECK(!strcmp(m, want[i] + 2)); continue; }
-			if (logged(got, 24) <= j) printf("step %d: nothing for %s; msg %s\n", steps, want[i], e.msg);
-			CHECK(logged(got, 24) > j);
+			if (logged(got, 64) <= j) printf("step %d: nothing for %s; msg %s\n", steps, want[i], e.msg);
+			CHECK(logged(got, 64) > j);
 			if (strcmp(got[j], want[i])) printf("step %d: %s\n   not %s\n", steps, got[j], want[i]);
 			CHECK(!strcmp(got[j++], want[i]));
 		}
 		for (int i = 0; i < 10; i++) loop_once(10);
-		CHECK(logged(got, 24) == j);   /* nothing more ran */
+		CHECK(logged(got, 64) == j);   /* nothing more ran */
 		nw = 0;
 		snprintf(path, sizeof path, "%s/log", T);
 		remove(path);
@@ -375,8 +377,8 @@ int main(void)
 	CHECK(!core_edit_file(&e, "p/src/deep/x.cpp", 0));
 	feed(":CMake info\r");
 	snprintf(path, sizeof path, "$T/v|$T/v/bin/out");
-	for (int i = 0; i < 500 && logged(got, 24) < 2; i++) loop_once(10);
-	CHECK(logged(got, 24) == 2 && !strcmp(got[1], path));
+	for (int i = 0; i < 500 && logged(got, 64) < 2; i++) loop_once(10);
+	CHECK(logged(got, 64) == 2 && !strcmp(got[1], path));
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 	CHECK(!tools_term());
 	snprintf(path, sizeof path, "%s/log", T);
@@ -595,6 +597,17 @@ int main(void)
 	put("v/Wk.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Worker\"></Project>\n");
 	put("v/Tst.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><IsTestProject>True</IsTestProject></PropertyGroup></Project>\n");
 	put("v/a.cs", "");
+	/* MSBuild's Directory.Build.props, the nearest, imported before the project: its
+	   OutputType and IsTestProject count where the project sets none; an Sdk element */
+	put("u/U.slnx", "<Solution><Project Path=\"A.csproj\" /><Project Path=\"B.csproj\" /><Project Path=\"t/T.csproj\" /><Project Path=\"s/C.csproj\" /></Solution>\n");
+	put("u/Directory.Build.props", "<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("u/A.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>\n");
+	put("u/B.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Library</OutputType></PropertyGroup></Project>\n");
+	put("u/t/Directory.Build.props", "<Project><PropertyGroup><IsTestProject>true</IsTestProject><OutputType>Exe</OutputType></PropertyGroup></Project>\n");
+	put("u/t/T.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"></Project>\n");
+	put("u/s/Directory.Build.props", "<Project></Project>\n");
+	put("u/s/C.csproj", "<Project><Sdk Name=\"Microsoft.NET.Sdk.Web\" /></Project>\n");
+	put("u/a.cs", "");
 	/* pick: a picker opens, showing shows and not hides, and its
 	   pick'th is taken; make: a file made first */
 	static const struct { const char *file, *keys, *want; int pick; const char *shows, *hides, *make; } cs[] = {
@@ -632,6 +645,8 @@ int main(void)
 		{ "v/a.cs", " mt", "! dotnet: startup project L", 1, "Startup project", "Lib", NULL },
 		{ NULL, ":CMake target\r", "! dotnet: startup project Web", 2, NULL, "Tst", NULL },
 		{ NULL, ":CMake target\r", "! dotnet: startup project Wk", 3, NULL, NULL, NULL },
+		{ "u/a.cs", " mt", "! dotnet: startup project A", 1, "Startup project", "B", NULL },
+		{ NULL, ":CMake target\r", "! dotnet: startup project C", 2, "C", "T", NULL },
 		{ "n/z.cs", " mm", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
 		{ NULL, " mr", "! dotnet: no .sln, .slnx or .csproj above this buffer", 0, NULL, NULL, NULL },
 	};
@@ -653,15 +668,167 @@ int main(void)
 		}
 		char m[600];
 		for (int k = 0; k < 500; k++, loop_once(10))
-			if (*cs[i].want == '!' ? (norm(m, e.msg), !strcmp(m, cs[i].want + 2)) : logged(got, 24) > j) break;
+			if (*cs[i].want == '!' ? (norm(m, e.msg), !strcmp(m, cs[i].want + 2)) : logged(got, 64) > j) break;
 		if (*cs[i].want == '!') { if (strcmp(m, cs[i].want + 2)) printf("C# %zu: said %s\n", i, m); CHECK(!strcmp(m, cs[i].want + 2)); continue; }
-		if (logged(got, 24) <= j) printf("C# %zu: nothing ran; said %s\n", i, e.msg);
-		CHECK(logged(got, 24) > j);
+		if (logged(got, 64) <= j) printf("C# %zu: nothing ran; said %s\n", i, e.msg);
+		CHECK(logged(got, 64) > j);
 		if (strcmp(got[j], cs[i].want)) printf("C# %zu: %s\n   not %s\n", i, got[j], cs[i].want);
 		CHECK(!strcmp(got[j++], cs[i].want));
 	}
+	/* SPC m n, Visual Studio's Run Tests in a test method or class: the
+	   one the language server's symbols put the cursor in; through a
+	   stand-in server giving csharp-ls's answer for this file
+	   (tests/test_tools_cmake_cs.json, recorded with 0.28.0, but Inner's
+	   range ends at its line's end, not at the next line's start, as other
+	   servers end a range) */
+	feed(":e x/a/A.cs\r mn");   /* opened before any server: none */
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	CHECK(!strcmp(e.msg, "dotnet: no language server to find the test at the cursor"));
+	snprintf(path, sizeof path, "%s/bin/csharp-ls", T);
+	CHECK(!symlink(csls, path));
+	put("s/tests/T.cs",
+	    "namespace Shop.Tests;\n"
+	    "\n"
+	    "public class CartTests\n"
+	    "{\n"
+	    "    [Fact]\n"
+	    "    public void Adds()\n"
+	    "    {\n"
+	    "        string s = \"x\";\n"
+	    "        Assert.Equal(1, s.Length);\n"
+	    "    }\n"
+	    "\n"
+	    "    [Theory]\n"
+	    "    [InlineData(2)]\n"
+	    "    public void Twice(int n)\n"
+	    "    {\n"
+	    "        Assert.Equal(n, n);\n"
+	    "    }\n"
+	    "\n"
+	    "    public class Nested\n"
+	    "    {\n"
+	    "        [Fact] public void Inner() { }\n"
+	    "    }\n"
+	    "}\n"
+	    );
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0) && e.buf->lsp);
+	static const struct { size_t line; const char *want; } at[] = {
+		{ 7, "FullyQualifiedName=Shop.Tests.CartTests.Adds" },
+		{ 4, "FullyQualifiedName=Shop.Tests.CartTests.Adds" },   /* its attribute's line: in its range */
+		{ 10, "FullyQualifiedName=Shop.Tests.CartTests.Twice" },   /* Adds's range ends where Twice's begins */
+		{ 15, "FullyQualifiedName=Shop.Tests.CartTests.Twice" },
+		{ 20, "FullyQualifiedName=Shop.Tests.CartTests+Nested.Inner" },
+		{ 3, "FullyQualifiedName~Shop.Tests.CartTests." },   /* the class: its own tests */
+		{ 18, "FullyQualifiedName~Shop.Tests.CartTests+Nested." },
+		{ 0, NULL },   /* the namespace alone */
+	};
+	for (size_t i = 0; i < sizeof at / sizeof *at; i++) {
+		e.msg[0] = 0;
+		core_goto(&e, at[i].line, 0);
+		feed(" mn");
+		char w[600];
+		snprintf(w, sizeof w, "$T/s|dotnet test $T/s/S.sln -c Release --filter %s", at[i].want ? at[i].want : "");
+		for (int k = 0; k < 500 && (at[i].want ? logged(got, 64) <= j : !e.msg[0]); k++) loop_once(10);
+		if (!at[i].want) { CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor")); continue; }
+		if (logged(got, 64) <= j) printf("SPC m n at %zu: nothing; said %s (logged %d, j %d)\n", at[i].line, e.msg, logged(got, 64), j);
+		CHECK(logged(got, 64) > j);
+		if (strcmp(got[j], w)) printf("SPC m n at %zu: %s\n   not %s\n", at[i].line, got[j], w);
+		CHECK(!strcmp(got[j++], w));
+		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);
+	}
+	/* after PR 335's review: a generic class is dotnet's Gen`2, a name outside ASCII is whole, a class in an
+	   interface is a level; the line asked about is the one at the key, though the cursor moves before the
+	   answer (the stand-in answers U.cs late) */
+	put("s/tests/U.cs",
+	    "namespace Shop.Tests;\n"
+	    "\n"
+	    "public class Gen<T, U>\n"
+	    "{\n"
+	    "    [Fact] public void InGeneric() { }\n"
+	    "}\n"
+	    "public class \303\234berpr\303\274fung\n"
+	    "{\n"
+	    "    [Fact] public void Pr\303\274ft() { }\n"
+	    "}\n"
+	    "public interface I\n"
+	    "{\n"
+	    "    public class Deep\n"
+	    "    {\n"
+	    "        [Fact] public void T3() { }\n"
+	    "    }\n"
+	    "}\n");
+	CHECK(!core_edit_file(&e, "s/tests/U.cs", 0) && e.buf->lsp);
+	static const struct { size_t line; const char *want; } un[] = {
+		{ 4, "FullyQualifiedName=Shop.Tests.Gen`2.InGeneric" },
+		{ 8, "FullyQualifiedName=Shop.Tests.\303\234berpr\303\274fung.Pr\303\274ft" },
+		{ 14, "FullyQualifiedName=Shop.Tests.I+Deep.T3" },
+	};
+	for (size_t i = 0; i < sizeof un / sizeof *un; i++) {
+		core_goto(&e, un[i].line, 0);
+		feed(" mn");
+		core_goto(&e, 0, 0);   /* before the answer */
+		char w[600];
+		snprintf(w, sizeof w, "$T/s|dotnet test $T/s/S.sln -c Release --filter %s", un[i].want);
+		for (int k = 0; k < 500 && logged(got, 64) <= j; k++) loop_once(10);
+		if (logged(got, 64) <= j) printf("SPC m n at U.cs:%zu: nothing, said %s\n", un[i].line, e.msg);
+		CHECK(logged(got, 64) > j);
+		if (strcmp(got[j], w)) printf("SPC m n at U.cs:%zu: %s\n   not %s\n", un[i].line, got[j], w);
+		CHECK(!strcmp(got[j++], w));
+		for (int k = 0; k < 500 && tools_term(); k++) loop_once(10);
+	}
+	/* the server's error is said as it is: a % in it is no format */
+	put("s/tests/E.cs", "namespace Shop.Tests;\n");
+	CHECK(!core_edit_file(&e, "s/tests/E.cs", 0) && e.buf->lsp);
+	e.msg[0] = 0;
+	feed(" mn");
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	if (!strstr(e.msg, ": -32603: bad %s%s%s%s%n")) printf("SPC m n, the server's error: said %s\n", e.msg);
+	CHECK(strstr(e.msg, ": -32603: bad %s%s%s%s%n"));
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0));
+	e.msg[0] = 0;
+	core_goto(&e, 7, 0);
+	feed(" mn:e x/a/A.cs\r");   /* the answer comes to another buffer: not its symbols */
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor"));
+	e.msg[0] = 0;
+	/* gd into framework code: the decompiled source csharp/metadata
+	   answers, written to the state directory, with no server of its own */
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0));
+	core_goto(&e, 7, 9);
+	e.msg[0] = 0;
+	feed("gd");
+	snprintf(path, sizeof path, "%s/homeros/csharp/System.Runtime/System.String.cs", T);
+	for (int k = 0; k < 500 && strcmp(e.buf->full, path); k++) loop_once(10);
+	if (strcmp(e.buf->full, path)) printf("gd: in %s, said %s\n", e.buf->full, e.msg);
+	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp);
+	/* a decompiled file whose names would put it out of the state folder is not written: no place */
+	put("s/tests/V.cs", "namespace Shop.Tests;\nclass V { string s; }\n");
+	CHECK(!core_edit_file(&e, "s/tests/V.cs", 0) && e.buf->lsp);
+	core_goto(&e, 1, 10);
+	e.msg[0] = 0;
+	feed("gd");
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	snprintf(path, sizeof path, "%s/pwned.cs", T);
+	if (!access(path, F_OK) || !strstr(e.buf->full, "/V.cs")) printf("gd to a name out of the folder: in %s, said %s\n", e.buf->full, e.msg);
+	CHECK(access(path, F_OK) && strstr(e.buf->full, "/V.cs"));
+	/* two places in two framework files: the first's source (by URI, as sorted: Int32's), the other none, so gd goes to the one place */
+	put("s/tests/W.cs", "namespace Shop.Tests;\nclass W { string s; }\n");
+	CHECK(!core_edit_file(&e, "s/tests/W.cs", 0) && e.buf->lsp);
+	core_goto(&e, 1, 10);
+	e.msg[0] = 0;
+	feed("gd");
+	snprintf(path, sizeof path, "%s/homeros/csharp/System.Runtime/System.Int32.cs", T);
+	for (int k = 0; k < 500 && strcmp(e.buf->full, path); k++) loop_once(10);
+	if (strcmp(e.buf->full, path) || e.win->line != 12 || e.win->col != 28) printf("gd to two framework files: in %s %zu:%zu, said %s\n", e.buf->full, e.win->line, e.win->col, e.msg);
+	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28);
+	e.msg[0] = 0;
+	feed(":e p/src/deep/x.cpp\r:CMake nearest\r");   /* SPC m n is not mapped in a C++ buffer */
+	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+	CHECK(!strcmp(e.msg, "cmake: test at the cursor is C#'s"));
+	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0));
+	feed(":CMake info\r");   /* a C# key last, which runs nothing: Zig's keys below must turn dotnet's runs off, dotnet installed or not */
 	for (int i = 0; i < 10; i++) loop_once(10);
-	CHECK(logged(got, 24) == j);   /* nothing more ran: no file compiled alone */
+	CHECK(logged(got, 64) == j);   /* nothing more ran: no file compiled alone */
 	for (int i = 0; i < 500 && tools_term(); i++) loop_once(10);
 
 	/* the real dotnet, when it is on $PATH (CI's runner has it): an
