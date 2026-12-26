@@ -1,0 +1,28 @@
+caught       keys: undo in a CTRL-O command takes a Tab's last cell as the wanted column, so the insert restarts past the Tab (recorded traces) | 2535 sequences: 7 differ from Neovim
+caught       keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces) | 2535 sequences: 2 differ from Neovim
+caught       keys: multiple cursors: gQ in a recording restores (test_keys_mc) | FAIL test_keys_mc
+caught       keys: multiple cursors: Q in a recording toggles (test_keys_mc) | FAIL test_keys_mc
+caught       keys: an error message does not end a macro, so a counted one deletes the whole buffer (recorded traces) | 2535 sequences: 44 differ from Neovim
+caught       keys: Shift-Tab left out of a macro (recorded traces) | 2535 sequences: 8 differ from Neovim
+caught       keys: g- and g+ take one step of a move through the undo tree only (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: g- sets curswant as u does (recorded traces) | 2535 sequences: 2 differ from Neovim
+caught       core wiring: g- undoes, without undo_time()'s move | FAIL test_file_core
+caught       keys: keys stuffed by a key read from the stuff buffer go after the rest of it, not before (recorded traces) | 2535 sequences: 2 differ from Neovim
+caught       keys: a block I whose CTRL-U or Left went before the block keeps its old start (recorded traces) | 2535 sequences: 2 differ from Neovim
+caught       keys: :s in a buffer that cannot be changed moves the cursor past its end | FAIL test_core_contract
+caught       keys: CTRL-A on a block that cuts a number leaves the digits before the cut (recorded traces) | 2535 sequences: 18 differ from Neovim
+caught       keys: CTRL-V o takes an 8 as an octal digit (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: CTRL-V x takes three digits (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: CTRL-E in Visual mode stops before the end of a shorter line (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces) | 2535 sequences: 10 differ from Neovim
+caught       keys: c on a selection up to the line end scrolls the view (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: the view is not looked at before the last repeat of a counted insert (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: Del on a combining mark leaves its blank (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: "9 names no register (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: r<CR> where nothing can change goes on to Insert mode (E21 stopped its keys) | FAIL test_tools_make
+caught       keys: g- that runs out of its count ends a macro (recorded traces) | 2535 sequences: 2 differ from Neovim
+caught       keys: g+ takes the marks of the step before its own (recorded traces) | 2535 sequences: 2 differ from Neovim
+caught       keys: a block I that Up took to an earlier line is copied to the block's lines (recorded traces) | 2535 sequences: 1 differ from Neovim
+caught       keys: an error in a repeat drops a macro's keys, not the repeat's own | FAIL test_core_contract
+caught       keys: keys stuffed after a beep go in where the dropped ones ended | FAIL test_keys_clip
+caught       snip: the popup opens while a macro is recorded | FAIL test_snip

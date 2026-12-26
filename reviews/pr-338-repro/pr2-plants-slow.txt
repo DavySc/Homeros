@@ -1,0 +1,32 @@
+core: undo loses deleted text (fuzz_keys)~fuzz FUZZERS=keys FUZZ_SECONDS=60~~src/core/core.c~undo_record(b->undo, pos, del, ndel, ins, nins, c, after)~undo_record(b->undo, pos, del, ndel ? ndel - 1 : 0, ins, nins, c, after)
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
+flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn
+git: a write acts on a repository it did not show (Git.tla ActsOnSeen)~test TESTS=git~~src/git/write.c~	if (w->ver == r->ver) return 0;~	if (r->ver) return 0;
+git: keys no longer wait for the git window's own command (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 1;¶~¶
+git: a movement does not wait for our own command (hold_check)~test TESTS=git~~src/git/keys.c~	return !r->w.slow || (~	return (
+git: the keys after a dropped command act on what was not seen (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 0;                    /* the keys after~	/* the keys after
+git: a second command during a commit's message waits behind it (hold_check)~test TESTS=git~~src/git/write.c~	if (r->editing == 1 || r->editing == 2) {~	if (0) {
+git: s is held while a commit's message is written (hold_check)~test TESTS=git~~src/git/keys.c~(r->editing != 1 && r->editing != 2 && k > 0~(k > 0
+git: Ctrl-C waits like any key (hold_check)~test TESTS=git~~src/git/keys.c~P.kind || k == KEY_CTRL_C || ~P.kind || 
+git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)~test TESTS=git~~src/git/keys.c~		f.r->own = 0;¶~
+git: a commit's end holds every key (hold_check)~test TESTS=git~~src/git/keys.c~	W.commit = editor;¶	W.slow = 1;~	W.commit = editor;
+git: a third key after an outside change waits and acts on a list not seen (hold_check)~test TESTS=git~~src/git/write.c~	if (stale(r, w)) return -1;¶~
+git: a : line's or a map's keys wait for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->mode != MODE_NORMAL || e->ks.pending || pend~pend
+git: a map's second key waits for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~pend
+git: gs waits for a commit's end (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~e->ks.pending
+git: movements wait for a refresh our command did not start (hold_check)~test TESTS=git~~src/git/git.c~	r->own = r->qn > 0;¶~
+git: Ctrl-C leaves a diff's git that hangs running (hold_check)~test TESTS=git~~src/git/keys.c~		if (f.a && f.a->busy) proc_kill(f.a->pid);¶~
+main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn && !git_hold(&e, q[qh])
+keys: a refused edit not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		core_msg(E, "Nothing changed: %s was edited meanwhile, ask again", strrchr(v->text, '/') + 1);~
+keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ask again", strrchr(v->text, '/') + 1);~ask again", strrchr(v->text, '/') + 1); if (0)
+lsp: a late edit applied to the text that moved on (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~!current(d, named) : at >= 0 && (d->at > at || d->chg.n)) ? d->uri~0 : at > 1e15) ? d->uri
+lsp: workspace/applyEdit refused as newer answered not applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~cmdat) != 0 : -1;~cmdat) > 0 : -1;
+lsp: an unversioned late edit applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~at >= 0 && (d->at > at || d->chg.n)~at > 1e15
+lsp: a code action's own late edit applied (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~apply(m, e, actsat);~apply(m, e, -1);
+lsp: workspace/applyEdit not checked against the command's version (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~cmdat) != 0 : -1;~-1) != 0 : -1;
+lsp: a refused file's neighbours edited (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~int ok = u || !neds ||~int ok = !neds ||
+lsp: a rename does not see a change in its other file, sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(d->at > at || d->chg.n)~d->chg.n
+lsp: a rename does not see a change in its other file, not sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(d->at > at || d->chg.n)~d->at > at
+keys: a rename stops half done at a file that cannot change (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~if (!r && B->nomodifiable)~if (0)
+keys: :Dashboard is not a command (start.py)~test TESTS=shada~~src/keys/keys.c~	case 11: dashboard(E); break;~	case 11: break;
+undo hook: told after the change instead of before~fuzz FUZZERS=undo FUZZ_SECONDS=30~~src/undo/undo.c~	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);¶	text_delete(t, e->pos, nd);~	text_delete(t, e->pos, nd);¶	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);

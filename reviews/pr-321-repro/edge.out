@@ -1,0 +1,219 @@
+▾ ora  127.0.0.1 Oracle 23.26
+  ▾ Schemas (32)
+    ▸ System schemas
+    ▸ HORA11
+    ▸ PDBADMIN
+    ▾ RVU
+      ▸ Tables (1)
+        Views (0)
+        Packages (0)
+      ▸ Procedures and functions (1)
+    ▾ RVX
+      ▾ Tables (7)
+          LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+          MV1
+          Mixed
+          ONLYID
+          T1
+          a.b
+          a/b c
+      ▾ Views (2)
+          MV1
+          v w
+      ▾ Packages (1)
+          K2
+      ▾ Procedures and functions (7)
+          F0
+          FBOOL
+          FOUT
+          FPIPE
+          P0
+          PINV
+          PIO
+
+=== MV1
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE MATERIALIZED VIEW "RVX"."MV1" ("A")
+  SEGMENT CREATION DEFERRED
+  ORGANIZATION HEAP PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 
+ NOCOMPRESS LOGGING
+  TABLESPACE "USERS" 
+  BUILD IMMEDIATE
+  USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 
+  REFRESH FORCE ON DEMAND
+  WITH PRIMARY KEY USING DEFAULT LOCAL ROLLBACK SEGMENT
+  USING ENFORCED CONSTRAINTS DISABLE ON QUERY COMPUTATION DISABLE QUERY REWRITE DISABLE CONCURRENT REFRESH
+  AS select a from rvx.t1;
+@ora ✓
+
+=== MV1
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP MATERIALIZED VIEW "RVX"."MV1";
+@ora ✓
+
+=== MV1
+ key s pick INSERT: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+INSERT INTO "RVX"."MV1" ("A")
+VALUES (<A, NUMBER,>);
+@ora ✓
+
+=== MV1
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."MV1"
+@ora ✓
+  │ OWNER │ OBJECT_NAME │ OBJECT_TYPE       │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼───────┼─────────────┼───────────────────┼────────┼─────────────────────┼────────────────────
+1 │ RVX   │ MV1         │ MATERIALIZED VIEW │ VALID  │ 2026-12-24 15:00:18 │ 2026-12-24 15:00:18
+(1 row)
+
+  │ COLUMN_NAME │ TYPE   │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼────────┼──────────┼─────────────
+1 │ A           │ NUMBER │ N        │ NULL
+(1 row)
+
+  │ INDEX_NAME  │ UNIQUENESS │ INDEX_KEYS
+──┼─────────────┼────────────┼───────────
+1 │ SYS_C008930 │ UNIQUE     │ A
+(1 row)
+
+        │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+────────┼─────────────────┼──────┼─────────────────┼────────────┼─────────────────
+      1 │ SYS_C008930     │ primary key │ A               │ NULL       │ NULL
+(1 row)
+
+  │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+──┼─────────────┼───────────────┼────────┼───────────┼──────────
+(0 rows)
+
+── Messages ────────
+
+Completion time: 6071 ms
+
+=== ONLYID
+ key s pick INSERT: n 0 msg [sql: no definition of "RVX"."ONLYID" on ora]
+
+=== ONLYID
+ key s pick UPDATE: n 0 msg [sql: no definition of "RVX"."ONLYID" on ora]
+
+=== ONLYID
+ key s pick SELECT: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "ID"
+  FROM "RVX"."ONLYID";
+@ora ✓
+  │ ID
+──┼───
+(0 rows)
+
+── Messages ────────
+
+Completion time: 57 ms
+
+=== Mixed
+ key s pick SELECT: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "x'y"
+  FROM "RVX"."Mixed";
+@ora ✓
+  │ x'y
+──┼────
+(0 rows)
+
+── Messages ────────
+
+Completion time: 9 ms
+
+=== Mixed
+ key s pick INSERT: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+INSERT INTO "RVX"."Mixed" ("x'y")
+VALUES (<x'y, NUMBER,>);
+@ora ✓
+
+=== FOUT
+ key s pick EXECUTE: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+BEGIN
+  <Result,,> := "RVX"."FOUT"("A" => <A, NUMBER,>, "B" => <B, VARCHAR2,>);
+END;
+/
+@ora ✓
+── Messages ────────
+ORA-06550: line 2, column 3: (at character 54)
+PLS-00103: Encountered the symbol "<" when expecting one of the following:
+
+   ( begin case declare exit for goto if loop mod null pragma
+   raise return select update while with <an identifier>
+   <a double-quoted delimited-identifier> <a bind variable> <<
+   continue close current delete fetch lock insert open rollback
+   savepoint set sql execute commit forall merge pipe purge
+   json_object
+
+Completion time: 5 ms
+
+=== FBOOL
+ key s pick EXECUTE: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "RVX"."FBOOL"("P" => NULL) FROM dual;
+@ora ✓
+── Messages ────────
+ORA-00904: "RVX"."FBOOL": invalid identifier (at character 53)
+
+Completion time: 6 ms
+
+=== FPIPE
+ key s pick EXECUTE: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "RVX"."FPIPE"() FROM dual;
+@ora ✓
+── Messages ────────
+ORA-00904: "RVX"."FPIPE": invalid identifier (at character 53)
+
+Completion time: 3 ms
+
+=== PIO
+ key s pick EXECUTE: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+BEGIN
+  "RVX"."PIO"("A" => <A, NUMBER,>, "b c" => NULL);
+END;
+/
+@ora ✓
+
+=== K2
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE OR REPLACE EDITIONABLE PACKAGE "RVX"."K2" is procedure q; end;
+/
+CREATE OR REPLACE EDITIONABLE PACKAGE BODY "RVX"."K2" is procedure q is begin null; end; end;
+/
+@ora ✓
+
+=== K2
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP PACKAGE "RVX"."K2";
+@ora ✓
+
+=== PINV
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE OR REPLACE EDITIONABLE PROCEDURE "RVX"."PINV" is begin nosuch; end;
+/
+@ora ✓
+
+2185 sequences: 0 differ from Neovim
+pasted 40000 bytes (5000 lines); file has 40001 bytes (5001 lines): all there
+hang-up: exit status -1; after reopening, the file holds 'hello\n'
+start: with no file the start screen shows; its recent picker lists alpha.txt
+ctrlz: Ctrl+Z in the terminal stops the shell's job
+watch: a file given at start, changed outside while idle: shown, the next edit does not warn W11
+watch: a file opened from the start screen, changed outside while idle: shown, the next edit does not warn W11
+watch: a file with changes, changed outside while idle: not shown, the next edit warns W11
+watch: a file made in the file manager's directory while idle shows

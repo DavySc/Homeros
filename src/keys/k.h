@@ -87,11 +87,14 @@ extern int beeped;
 
 /* motion.c */
 int  lisp(void);                     /* 'lisp': a Racket buffer */
+int  go_buf(void);                   /* a Go buffer: tabs, go_indent() */
 long sw(void);                       /* 'shiftwidth' and 'softtabstop' */
-long lisp_leader(const char *s, long n, int space);   /* its comment leader */
+long put_white(char *b, long v, long to);   /* white space from screen column v to to, as 'expandtab' has it; its length */
+long comment_leader(const char *s, long n, int space);   /* its comment leader */
 int  cls_of(int c);
 long get_lisp_indent(long l);
-void fix_indent(void);                /* edit.c: 'lisp' indents the cursor line */
+long go_indent(long l);
+void fix_indent(void);                /* edit.c: 'lisp' or Go's 'indentexpr' indents the cursor line */
 int  fwd_word(long count, int bigword, int eol);
 int  bck_word(long count, int bigword, int stop);
 int  end_word(long count, int bigword, int stop, int empty);
@@ -140,6 +143,8 @@ void op_shift(Oparg *oap, long amount);
 void op_reindent(Oparg *oap);
 void op_tilde(Oparg *oap);
 void op_format(Oparg *oap);
+int  page_done(int r);
+void write_close(void);        /* keys.c: :x and ZZ */
 int  is_ft(const char *ext);   /* the buffer's name ends in ext (".sql"): its file type */
 void lsp_go(const char *method, const char *tag);   /* keys.c: what a language server says about the cursor (tools_locs); tag: C-]'s keyword */
 #define IDENT_PAT ((long)sizeof E->cmd * 2 + 8)
@@ -172,6 +177,8 @@ extern long long re_deadline;   /* loop_now() after which re_exec() gives up (-1
 int  re_hasnl(void);   /* RF_HASNL: the compiled pattern can match a line break */
 
 /* search.c */
+void changed(long l, long c);   /* buf.c: an operator's change began there (g;) */
+int  search_select(long count, int fwd);   /* gn (fwd) and gN: 0 no match */
 int  do_search(Oparg *oap, int dirc, const char *pat, long count, int rev, int mark, int *wrapped);
 int  getmark(int c, Pos *p);   /* getmark(): the mark's place, else 0 after E20, E78 or E19 */
 void opmarks(int get);            /* '[ and '] between the buffer and b_op_start, b_op_end */
@@ -268,7 +275,6 @@ extern int searchc_inclusive;
 /* ops.c: the '[ and '] marks, registers, recording */
 extern Pos b_op_start, b_op_end, b_op_start_orig;
 extern Reg *put_override;
-extern int reg_recording;
 int  swapchar(int op_type, Pos *pos);
 int  do_record(int c);
 int  do_execreg(int regname);

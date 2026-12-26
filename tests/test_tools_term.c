@@ -138,11 +138,11 @@ int main(void)
 	CHECK(find(" ttl ") && find("truecolor") && g.cshape == CURSOR_BAR);
 	type("printf '\\033[4 q'\n");
 	CHECK(g.cshape == CURSOR_UNDER);
-	/* Delete is xterm's */
+	/* Delete, Home, End, Page Up and Page Down are xterm's */
 	type("cat -v\n");
-	CHECK(tools_key(&e, KEY_DEL));
+	CHECK(tools_key(&e, KEY_DEL) && tools_key(&e, KEY_HOME) && tools_key(&e, KEY_END) && tools_key(&e, KEY_PGUP) && tools_key(&e, KEY_PGDN));
 	type("\n");
-	CHECK(find("^[[3~"));
+	CHECK(find("^[[3~^[[H^[[F^[[5~^[[6~"));
 	CHECK(tools_key(&e, 4));
 	/* the wheel scrolls back 3 lines a notch; a key goes back to the end */
 	type("for i in $(seq 100); do echo L$i; done\n");

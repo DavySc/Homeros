@@ -259,8 +259,10 @@ int main(void)
 	core_set_want(&e);
 	core_draw(&e, NULL, &g);
 	CHECK(e.win->skipcol > 0);
-	CHECK(g.c[0].ch[0] == '2' && g.c[0].face == FACE_CURSOR_LINE_NR);   /* "2<<<" */
-	for (int c = 1; c < 4; c++) CHECK(g.c[c].ch[0] == '<' && g.c[c].face == FACE_NON_TEXT);
+	/* in the repository made above the sign column starts the row: the
+	   "<<<" over it and the number's first cell (draw.c, measured) */
+	CHECK(win_signw(e.win) == 2);
+	for (int c = 0; c < 3; c++) CHECK(g.c[c].ch[0] == '<' && g.c[c].face == FACE_NON_TEXT);
 	for (int r = 0; r < e.win->h; r++) CHECK(g.c[r * g.cols + g.cols - 1].bg == FACE_CURSOR_LINE);
 	/* the popup's scrollbar: PmenuThumb on PmenuSbar */
 	static PumItem items[30];

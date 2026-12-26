@@ -50,8 +50,6 @@ src/org/org.c org_tags
 # the same: undo kept across restarts, :earlier and g- (design/status.txt P2)
 src/undo/undo.c undo_read
 src/undo/undo.c undo_saved
-src/undo/undo.c undo_step
-src/undo/undo.c undo_time
 src/undo/undo.c undo_write
 # the same: an open buffer follows its file's rename in the file manager;
 # Lean's progress; wrap's switch (F1.3)
@@ -63,7 +61,6 @@ src/core/move.c win_update
 src/debug/engine/engine.c engine_entry
 src/fold/fold.c fold_level
 src/font/font.c font_stats
-src/font/font.c font_style
 src/git/keys.c git_prompt
 src/git/sec.c build_untracked
 src/keys/edit.c edit_reset
