@@ -1,0 +1,40 @@
+caught        flows: SPC m r in a .odin file builds but runs nothing   (make flows FLOWS=tests/flow_odin.txt): tests/flow_odin.txt:30: FAIL see twice 21 is 42
+caught        flows: SPC m m and m r do nothing in a Lean file   (make flows FLOWS=tests/flow_lean_lake.txt): tests/flow_lean_lake.txt:10: FAIL see Type mismatch
+caught        keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)   (make test TESTS=lsp_locs): tests/test_lsp_locs.c:403: CHECK(e->win->col == 1 && e->buf->mark[0].set) failed
+caught        lsp: goals: a pin of a file closed from another file stays drawn   (make test TESTS=lsp): tests/test_lsp.c:1696: CHECK(!memmem(got, ng, "\xE2\x96\xBC", 3)) failed
+caught        tools: SPC m in a Lean file runs CMake's   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        tools: Lean's SPC m m builds what is on disk, the buffer unwritten   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:270: CHECK(!strcmp(zlogged(1), "$T/lp|build") && !core_modified(e.buf)) failed
+caught        tools: Lean's SPC m c writes the buffer first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:268: CHECK(!strcmp(zlogged(1), "$T/lp|exe cache get") && core_modified(e.buf)) failed
+caught        tools: a Lean file outside a project run through lake   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        tools: a lakefile.lean is no Lean project's root   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        tools: Lean's SPC m c runs lake build   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        keys: no SPC m in a Lean file   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        lsp: a Lean file not shown keeps its worker (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:154: CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C)) failed
+caught        lsp: a parked Lean file shown again is not opened again (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:93: CHECK(on[i] == (k != 'p')) failed
+caught        lsp: one Lean worker fewer than the cap (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:154: CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C)) failed
+caught        lsp: a parked file's buffer closed tells the server again (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:93: CHECK(on[i] == (k != 'p')) failed
+caught        lsp: the least recently shown Lean file is not the one parked (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:154: CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C)) failed
+caught        lsp: a parked file sends its changes while closed (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:93: CHECK(on[i] == (k != 'p')) failed
+caught        lsp: a file opened again sends its changes again (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:171: CHECK(!strcmp(open_now(), "f0 f3 f4 f5 f6" C) && !strcmp(last[0], "yx0")) failed
+caught        lsp: a parked file saved sends didSave (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:93: CHECK(on[i] == (k != 'p')) failed
+caught        lsp: a restart of a dead server opens parked files too (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:207: CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C)) failed
+caught        lsp: a restart of a parked file closes and opens it (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:93: CHECK(on[i] == (k != 'p')) failed
+caught        lsp: more Lean files shown than the cap: a shown one is parked (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:191: CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6" C)) failed
+caught        lsp: files shown in other tab pages are not counted (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:191: CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6" C)) failed
+caught        lsp: only the current window counts as shown (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:191: CHECK(!strcmp(open_now(), "f1 f2 f3 f4 f5 f6" C)) failed
+caught        lsp: other servers' files are capped too (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:154: CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C)) failed
+caught        lsp: a parked file is asked for semantic tokens (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:93: CHECK(on[i] == (k != 'p')) failed
+caught        lsp: one Lean worker more than the cap (test_lsp_park)   (make test TESTS=lsp_park): tests/test_lsp_park.c:154: CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C)) failed
+caught        lsp: goals: a pin in a file closed for the cap asked   (make test TESTS=lsp_park): tests/test_lsp_park.c:93: CHECK(on[i] == (k != 'p')) failed
+NOT CAUGHT    mine 1: Lean's SPC m r runs the file on disk, the buffer unwritten   (make test TESTS=tools_cmake passed)
+caught        mine 2: Lean's SPC m r in a project runs in the file's folder   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    mine 3: a failed write does not stop Lean's SPC m m   (make test TESTS=tools_cmake passed)
+caught        mine 4: Lean's SPC m m outside a project runs lake anyway   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    mine 5: Lean's SPC m r outside a project runs where the last file alone ran   (make test TESTS=tools_cmake passed)
+NOT CAUGHT    mine 6: lean that cannot start says nothing   (make test TESTS=tools_cmake passed)
+caught        mine 7: the SPC m r map of a Lean file gone   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    mine 8: which-key shows no Lean group (keys_map)   (make test TESTS=keys_map passed)
+NOT CAUGHT    mine 9: lake build's error not in the quickfix list (flow)   (make flows FLOWS=tests/flow_lean_lake.txt passed)
+FAILED OTHERWISE  mine 10: lsp_close draws on every close, pins or none   (make test TESTS=lsp): make: *** [Makefile:74: san-objs] Error 2
+caught        mine 11: a lakefile.toml is no project's root   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    mine 12: park test's wait takes a missing log as quiet again   (make test TESTS=lsp_park passed)

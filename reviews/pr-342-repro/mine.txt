@@ -1,0 +1,12 @@
+mine 1: Lean's SPC m r runs the file on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (key == 'm' && core_modified(e->buf)
+mine 2: Lean's SPC m r in a project runs in the file's folder~test TESTS=tools_cmake~~src/tools/cmake.c~pr ? root : singledir)) return 0;~singledir)) return 0;
+mine 3: a failed write does not stop Lean's SPC m m~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	if (key == 'r') {~	if (key != 'c' && core_modified(e->buf)) core_write(e, e->buf, 0);¶	if (key == 'r') {
+mine 4: Lean's SPC m m outside a project runs lake anyway~test TESTS=tools_cmake~~src/tools/cmake.c~	if (!pr) { core_msg(e, "lake: no lakefile above this buffer"); return -1; }~
+mine 5: Lean's SPC m r outside a project runs where the last file alone ran~test TESTS=tools_cmake~~src/tools/cmake.c~		scratch(f, "lean");                   /* its folder in singledir */¶~
+mine 6: lean that cannot start says nothing~test TESTS=tools_cmake~~src/tools/cmake.c~		core_msg(e, "lean: cannot start %s", argv[2 * !pr]);¶		return -1;~		return 0;
+mine 7: the SPC m r map of a Lean file gone~test TESTS=tools_cmake~~src/keys/keys.c~	{ " mr", "Lean: run this file's main" },~	{ " mR", "Lean: run this file's main" },
+mine 8: which-key shows no Lean group (keys_map)~test TESTS=keys_map~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'
+mine 9: lake build's error not in the quickfix list (flow)~flows FLOWS=tests/flow_lean_lake.txt~~src/tools/cmake.c~key == 'c' ? "lake exe cache get" : "lake build"~key == 'c' ? "lake exe cache get" : "lake build -q"
+mine 10: lsp_close draws on every close, pins or none~test TESTS=lsp~~src/lsp/lsp.c~	if (G.nv < was) commit();~	commit();
+mine 11: a lakefile.toml is no project's root~test TESTS=tools_cmake~~src/tools/cmake.c~{ "lakefile.lean", "lakefile.toml", NULL }~{ "lakefile.lean", NULL }
+mine 12: park test's wait takes a missing log as quiet again~test TESTS=lsp_park~~tests/test_lsp_park.c~			else len = -2 - n;¶~
