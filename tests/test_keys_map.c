@@ -607,8 +607,11 @@ int main(void)
 	keys_input(&d, 'j', 0);
 	CHECK(d.win->line == 4 && d.win->col == 7);
 	/* a block A before a wide character keeps it whole (Neovim splits its bytes) */
-	feed(&d, "gg3ddjdG$s"), keys_input(&d, 0x1F4BB, 0), feed(&d, "\0330\x16" "Ax\033");
-	CHECK(at(&d, "\tx\xf0\x9f\x92\xbb\n", 1));
+	feed(&d, "gg3ddjdG");
+	for (int i = 0; i < 2; i++) {
+		feed(&d, "0lDa"), keys_input(&d, i ? 0x1F4BB : 0x597D, 0), feed(&d, "\0330\x16" "Ax\033");
+		CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1));
+	}
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");
