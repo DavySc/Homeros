@@ -43,6 +43,8 @@ flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the 
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
+flows: the SQL server's lint reads no file's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/lsp/lsp.c~sqlfmt_check(path, d->t, &v)~sqlfmt_check(NULL, d->t, &v)
+flows: :w formats a .sql file without its folder's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/keys/ops.c~sqlfmt(B->path, B->text,~sqlfmt(NULL, B->text,
 flows: the engine unwinds no ELF program, so the call stack has no main~flows FLOWS=tests/flow_project.txt~~src/debug/engine/engine.c~	return unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);~	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);
 flows: a db2 line's explorer asks SQL Server's catalog (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!X[i].pg && !X[i].ora && !X[i].db2) {~if (!X[i].pg && !X[i].ora) {
 flows: what is below a db2 server is read as SQL Server's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~X[j].db2 = X[i].db2, ~

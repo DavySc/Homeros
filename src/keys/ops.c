@@ -1953,7 +1953,7 @@ int buf_format(size_t a, size_t z)
 	size_t n;
 	int kept = 0, k = fmt_kind();
 	if (k == 1) {
-		if ((kept = sqlfmt(B->text, &a, &z, &res, &n)) < 0) return oom();
+		if ((kept = sqlfmt(B->path, B->text, &a, &z, &res, &n)) < 0) return oom();
 	} else {
 		size_t len = text_len(B->text), p = 0, q = 0;
 		char *in = malloc(len + 1);
