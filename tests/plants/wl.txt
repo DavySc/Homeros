@@ -9,7 +9,7 @@ wl: input method's text dropped~test TESTS=wl~~src/wl/wl.c~	push_utf8(commit_nex
 wl: preedit not redrawn~test TESTS=wl~~src/wl/wl.c~memcpy(pre, pre_next, sizeof pre); push(KEY_RESIZE, twin); }~memcpy(pre, pre_next, sizeof pre); }
 wl: fractional scale ignored~test TESTS=wl~~src/wl/wl.c~	if ((int)s == w->scale || font(~	if (1 || font(
 wl: configured size ignored~test TESTS=wl~~src/wl/wl.c~	if (w > 0) x->nlw = w;~	if (0) x->nlw = w;
-wl: no text cursor~test TESTS=wl~~src/wl/wl.c~	if (shape) wp_cursor_shape_device_v1_set_shape~	if (0) wp_cursor_shape_device_v1_set_shape
+wl: no text cursor~test TESTS=wl~~src/wl/wl.c~	if (shape && s != shown_as~	if (0 && s != shown_as
 wl: mouse row from x~test TESTS=wl~~src/wl/wl.c~	mrow = my / cell_h;~	mrow = mx / cell_h;
 wl: a key per two notches~test TESTS=wl~~src/wl/wl.c~scroll(a, v, 120);~scroll(a, v, 240);
 wl: touchpad scrolls 6 rows a key~test TESTS=wl~~src/wl/wl.c~(a ? 6 * cell_w : 3 * cell_h)~(a ? 6 * cell_w : 6 * cell_h)
@@ -47,6 +47,8 @@ wl: F8 sends nothing~test TESTS=wl~~src/wl/wl.c~	case XKB_KEY_F8: return KEY_F8;
 wl: touchpad scrolls 3 columns a key sideways~test TESTS=wl~~src/wl/wl.c~(a ? 6 * cell_w : 3 * cell_h)~(a ? 3 * cell_w : 3 * cell_h)
 wl: the wheel sideways sent as down~test TESTS=wl~~src/wl/wl.c~mouse_key(a ? KEY_WHEEL_RIGHT : KEY_WHEEL_DOWN)~mouse_key(KEY_WHEEL_DOWN)
 wl: a sideways touchpad scroll dropped~test TESTS=wl~~src/wl/wl.c~if (finger && !use(pwin)) scroll(~if (finger && !a && !use(pwin)) scroll(
+wl: the pointer over a separator is the text cursor~test TESTS=wl~~src/wl/wl.c~a == ATTR_COL_LINE ? WP~0 ? WP
+wl: a held button's pointer changes with the cell under it~test TESTS=wl~~src/wl/wl.c~ && !(down && shown_as)~
 wl: Ctrl+Shift+F9 sends F9~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9 : KEY_F9~0 ? KEY_CS_F9 : KEY_F9
 wl: F9 with Control or Shift deletes all (PR 307's review R9)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_CTRL) || held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9
 wl: F9 with Shift alone deletes all (PR 307's review R10)~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9

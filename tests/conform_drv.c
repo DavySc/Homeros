@@ -62,6 +62,9 @@ int main(int argc, char **argv)
 	printf("]");
 	for (Win *w = e.wins; wheel && w; w = w->next)
 		printf("%s[%zu, %zu, %zu, %zu]%s", w == e.wins ? ", \"view\": [" : ", ", w->top + 1, w->left, w->line + 1, w->col, w->next ? "" : "]");
+	/* the windows' sizes where a line between them may have been dragged */
+	for (Win *w = e.wins; mouse && e.wins->next && w; w = w->next)
+		printf("%s[%d, %d]%s", w == e.wins ? ", \"size\": [" : ", ", w->h, w->w, w->next ? "" : "]");
 	printf("}\n");
 	core_free(&e);
 	return 0;

@@ -568,6 +568,20 @@ static void test_sway(void)
 	pump(100);
 	cmd("cd %s && grim -c -t ppm -g '290,290 40x40' b.ppm # %s", dir);
 	CHECK(above(16));
+	/* over a line between windows the resize arrows, sideways or up and
+	   down; held, the pointer stays as it is until the button is let go */
+	Cell *lc = &g.c[310 / cellh() * g.cols + 310 / cellw()];
+	static const struct { int attr, held; char to; } sh[] = {   /* the shape each differs from is in the other file */
+		{ ATTR_COL_LINE, 0, 'a' }, { ATTR_ROW_LINE, 0, 'b' }, { ATTR_NONE, 1, 'a' }, { ATTR_NONE, 0, 'a' } };
+	for (int i = 0; i < 4; i++) {
+		if (sh[i].held) zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED), zwlr_virtual_pointer_v1_frame(vp), pump(50);
+		lc->attr = (unsigned char)sh[i].attr;
+		show();
+		if (i == 3) zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED), zwlr_virtual_pointer_v1_frame(vp), pump(50);
+		for (int x = 311; x >= 310; x--) zwlr_virtual_pointer_v1_motion_absolute(vp, 0, (uint32_t)x, 310, 1280, 800), zwlr_virtual_pointer_v1_frame(vp), pump(50);
+		cmd(sh[i].to == 'a' ? "cd %s && grim -c -t ppm -g '290,290 40x40' a.ppm # %s" : "cd %s && grim -c -t ppm -g '290,290 40x40' b.ppm # %s", dir);
+		CHECK(above(40) == !sh[i].held);
+	}
 
 	/* the left button pressed, moved to another cell while held and let go,
 	   a wheel notch each way and a touchpad's 3 rows or 6 columns are keys at the
