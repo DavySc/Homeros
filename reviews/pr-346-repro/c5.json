@@ -1,0 +1,10 @@
+[{"text":"\t好\nab\n","keys":["<C-v>","j","I","<Right>","<Del>","q","<Esc>"]},
+{"text":"\t好\n","keys":["<C-v>","I","<Right>","<Del>","q","<Esc>"]},
+{"text":"\t好\n","keys":["<C-v>","c","<Right>","<Del>","q","<Esc>"]},
+{"text":"\t好\n","keys":["<C-v>","c","<Right>","<Right>","<Del>","q","<Esc>"]},
+{"text":"a\t好\n","keys":["<C-v>","c","<Right>","<Del>","q","<Esc>"]},
+{"text":"a\t好\n","keys":["<C-v>","I","<Right>","<Right>","<Del>","q","<Esc>"]},
+{"text":"a\t好\n","keys":["<C-v>","s","<Right>","<Del>","q","<Esc>"]},
+{"text":"\n\t好\n","keys":["<C-v>","c","<Del>","<Right>","<Del>","q","<Esc>"]},
+{"text":"\n\t好\n","keys":["<C-v>","I","<Del>","<Right>","<Del>","q","<Esc>"]}
+]

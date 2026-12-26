@@ -1,0 +1,4 @@
+13 hit, 0 covered by no other entry: <C-v>[^<]{0,12}A
+42 hit, 8 covered by no other entry: <C-v>[^<]{0,12}[AIcs]
+21 hit, 2 covered by no other entry: <C-v>.*[AIcs].*<Del>
+2057 of 19200 texts hold a Tab then a wide character

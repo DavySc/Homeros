@@ -1,0 +1,9 @@
+keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~(col
+keys: a block insert is repeated though a Delete joined its lines (recorded traces)~test TESTS=~~src/keys/ops.c~		if (oap->end.lnum < nlines()) block_insert(~		block_insert(
+mine 1: the line count test is off by one (<=)~test TESTS=~~src/keys/ops.c~if (oap->end.lnum < nlines()) block_insert(~if (oap->end.lnum <= nlines()) block_insert(
+mine 2: the block's first line is tested, not its last~test TESTS=~~src/keys/ops.c~if (oap->end.lnum < nlines()) block_insert(~if (oap->start.lnum < nlines()) block_insert(
+mine 3: only a Tab is broken up, not a control character~test TESTS=keys_map~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~ml_get(l)[idx] == '\t' && (col
+mine 4: the whole character with its marks is replaced, as before~test TESTS=keys_map~~src/keys/buf.c~replace_bytes(l, idx, 1, sp, csize);~replace_bytes(l, idx, clen(ml_get(l), n, idx), sp, csize);
+mine 5: 2-byte characters are broken up too (< 0xe0)~test TESTS=keys_map~~src/keys/buf.c~[idx] < 0x80 && (col~[idx] < 0xe0 && (col
+mine 6: 3-byte characters are broken up, 4-byte ones kept (< 0xf0)~test TESTS=keys_map~~src/keys/buf.c~[idx] < 0x80 && (col~[idx] < 0xf0 && (col
+mine 7: the skipped insert leaves the cursor where it was~test TESTS=~~src/keys/ops.c~if (oap->end.lnum < nlines()) block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);~if (oap->end.lnum >= nlines()) { free(t); return; } block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
