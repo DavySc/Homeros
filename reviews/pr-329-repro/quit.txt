@@ -1,0 +1,6 @@
+$ mkdir -p p && touch p/stylua.toml && printf 'zzq()\n' > p/a.lua
+start p/a.lua
+see zzq
+keys :q!<CR>
+end
+$ sleep 1; for p in $(pgrep -f lua-language-server); do [ "$(readlink /proc/$p/cwd)" != "$PWD/p" ] || exit 1; done
