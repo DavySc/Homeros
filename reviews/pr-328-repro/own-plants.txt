@@ -1,0 +1,9 @@
+review: fit() lets a frame take the room its later siblings' minimums need~test TESTS=core_drag~~src/core/win.c~			if (end > size - need) end = size - need;¶~
+review: fit() rounds a frame's far edge down~test TESTS=core_drag~~src/core/win.c~(2 * cum * size + sum) / (2 * sum)~(2 * cum * size) / (2 * sum)
+review: every frame on the growing side grows~test TESTS=core_drag~~src/core/win.c~c = back ? c->next : c->prev, left = 0) fit~c = back ? c->next : c->prev) fit
+review: a focus change lets go of the line~test TESTS=core_drag~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {~	if (e->drag && k < KEY_MOUSE) {
+review: the press keeps only the top frame's size~test TESTS=core_drag~~src/core/win.c~	for (Frame *c = f->child; c; c = c->next) keep(c);¶~
+review: the cell under a separator on a status line is not the line's~test TESTS=core_drag~~src/core/draw.c~i < w->x + maxw + stl_connected(w) && i < g->cols~i < w->x + maxw && i < g->cols
+review: a drag shrinks the far windows first~test TESTS=core_drag~~src/core/win.c~	for (Frame *c = back ? f : f->next; c; c = back ? c->prev : c->next) {~	for (Frame *c = back ? f->parent->child : f->next; c; c = back ? (c == f ? NULL : c->next) : c->next) {
+review: the pointer's shape is not set again after it left and came back~test TESTS=wl~~src/wl/wl.c~	in = s;¶	shown_as = 0;~	in = s;
+review: a wheel key lets go of the line~test TESTS=core_drag~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {~	if (e->drag && (k < KEY_MOUSE || mouse_what(k) == KEY_WHEEL_UP || mouse_what(k) == KEY_WHEEL_DOWN) && k != KEY_FOCUS) {

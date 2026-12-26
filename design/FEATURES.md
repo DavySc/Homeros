@@ -25,7 +25,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.7](#F1.7) scrolloff | built | tests/test_core_screens.py |  |
 | [F1.8](#F1.8) :s preview | planned |  | :s works; no inccommand preview |
 | [F1.9](#F1.9) Visual block | built | tools/conform.py |  |
-| [F1.10](#F1.10) Splits | built | tests/test_core_screens.py |  |
+| [F1.10](#F1.10) Splits | built | tests/test_core_drag.c |  |
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
@@ -88,7 +88,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.7"></a>scrolloff | 6 |
 | <a id="F1.8"></a>:s preview | live, with the affected lines in a split (inccommand=split) |
 | <a id="F1.9"></a>Visual block | may go past line ends (virtualedit=block) |
-| <a id="F1.10"></a>Splits | open right and below |
+| <a id="F1.10"></a>Splits | open right and below. Sizes stay (Davy, 2026-12-24, the tiling design): splits are even until a size is set by hand, with `C-w >`, `C-w _`, a drag or the like; from then on opening and closing windows in that frame touch only the window next to them (Neovim's `noequalalways`, `E36` when that window has no room), until `C-w =` or a single window is left. When the frame itself changes size every window keeps its share, and gets back what it had with the frame's old size |
 | <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
 
