@@ -1,0 +1,23 @@
+# :q! in the Git window with an unsaved file: the Git buffer goes, the file shows; the Git window opens again
+$ git init -q -b main && git config user.email t@t && git config user.name t && echo 1 > f.txt && git add f.txt && git commit -qm init && echo 2 >> f.txt
+start f.txt
+see 1
+keys ccAAA<Esc>
+keys <Space>gs
+see Changes
+keys :q!<CR>
+see E162
+see AAA
+keys <Space>gs
+see Changes
+keys s
+see Staged
+keys :q!<CR>
+see E162
+keys <Space>e
+see f.txt
+keys :q!<CR>
+see E162
+see AAA
+keys :q!<CR>
+end

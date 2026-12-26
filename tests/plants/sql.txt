@@ -424,7 +424,7 @@ sql: a failed Postgres transaction taken as none (test_sql_editor)~test TESTS=sq
 sql: a Postgres plan's own BEGIN taken as Davy's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !(s->spec.pg && (s->on == 1 || s->on == -1)); }~; }
 sql: :Disconnect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (held(s)) return -1;¶	for (size_t i = 0; s~if (0) return -1;¶	for (size_t i = 0; s
 sql: the status line without TRAN (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
-sql: quitting drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/core/win.c~return sql_txn(e) ? -1 : 0;~return 0;
+sql: quitting drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/core/win.c~return !force && sql_txn(e) ? -1 : 0;~return 0;
 sql: a Postgres plan's transaction Davy's once its ROLLBACK is sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->on = on ? 1 + sp : -s->on;~s->on = on ? 1 + sp : 0;
 sql: a Postgres plan's ROLLBACK not answered yet taken as Davy's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->on == 1 || s->on == -1)~(s->on == 1)
 sql: :Connect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (held(s)) return -1;¶	char nm[NAME];~if (0) return -1;¶	char nm[NAME];

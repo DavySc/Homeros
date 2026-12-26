@@ -25,8 +25,8 @@ flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS
 flows: the editor is not its own child, so no names come at open (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/main.c~	int host = sql_host(argc, argv);   /* the editor's own child */~	int host = -1;
 flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
 flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\"~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolder\"
-flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));~	(void)b;
 flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()]~"\0\0\0CC.O\0G"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ net = 0; exec(e, zroot, "zig"); }~{ (void)e; }
 flows: see looks only at the screen after a whole read, so a frame inside it is missed (flow_zig's 42; PR 274)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~			seen |= want && was && !t.sync && strstr(screen(), want);~			(void)was;
@@ -43,6 +43,8 @@ flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin
 flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~proc_spawn(argv, k == 6 ? dir : NULL, on_fmt~proc_spawn(argv, NULL, on_fmt
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
+flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn
+flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7~if (k == 1 || k == 3 || k == 6 || k == 7
 flows: the SQL server's lint reads no file's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/lsp/lsp.c~sqlfmt_check(path, d->t, &v)~sqlfmt_check(NULL, d->t, &v)
 flows: :w formats a .sql file without its folder's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/keys/ops.c~sqlfmt(B->path, B->text,~sqlfmt(NULL, B->text,
@@ -82,6 +84,9 @@ flows: a see after a $ misses the frames read while the command ran (flow_zig's 
 flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
+flows: ZZ leaves without writing (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/normal.c~write_close(); break;   /* nv_Zet() */~core_close(E, 1); break;
+flows: a pattern typed at / is not gn's (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/search.c~search_regcomp(NULL, -1, RE_LAST, -1, &msg);~search_regcomp("line", 4, RE_LAST, -1, &msg);
+flows: g; after a visit to another file starts from that file's place (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/core/core.c~	if (i) w->changeidx = i->changeidx;¶~
 flows: LuaLS is not told the editor has settings, so vim is an unknown global~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~if (is_lua(s)) str_lit(~if (0) str_lit(
 flows: LuaLS gets no libraries, so K on Neovim's functions has no documentation~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~nvim_dirs.n ? nvim_dirs.s : "[]"~"[]"
 flows: LuaLS does not know Snacks~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~[\"vim\",\"Snacks\"]~[\"vim\"]
