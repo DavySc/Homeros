@@ -291,6 +291,8 @@ void curs_columns(void)
 
 void update_curswant(void)
 {
+	set_curswant |= W->set_want;
+	W->set_want = 0;
 	if (!set_curswant) return;
 	validate_virtcol();
 	W->want = W->vc.v;

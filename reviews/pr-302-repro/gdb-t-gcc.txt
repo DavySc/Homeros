@@ -1,0 +1,64 @@
+
+Breakpoint 1, f (n=7, p=..., s=0x555555556010 "hi", c=BLUE, d=2.5, fl=1.25, ld=3.75) at t.c:48
+48	  return n + p.x + s[0] + c + (int)d + arr[1][1] + b.a + pk.i + un.i + n1.v + an.k + fp(1) + ng + (int)bg + bad + sc + uc + ch + i8 + u8 + i16 + u16 + (int)i64 + (int)u64 + yes + no + (int)wide + (int)crealf(cx) + cv + (vp != 0) + *ip + **ipp + (null_s == 0) + buf[0] + u16s[0] + (int)dd[0] + empty[0] + counter + (int)fl + (int)ld + vla[0] + g_static + g_global;
+n = 7
+p = {x = 3, y = 4}
+s = 0x555555556010 "hi"
+c = BLUE
+d = 2.5
+fl = 1.25
+ld = 3.75
+counter = 1127
+arr = {{1, 2, 3}, {4, 5, 6}}
+b = {a = 5, b = 17, c = -2, w = 737894400291, s = -3, f = true}
+pk = {c = 120 'x', i = -70000, j = 3000, t = 121 'y'}
+un = {i = 1069547520, f = 1.5, b = "\000\000\300?"}
+n2 = {next = 0x0, v = 2, name = "two\000\000\000\000"}
+n1 = {next = 0x7fffffffa110, v = 1, name = "one\000\000\000\000"}
+an = {k = 1, {u1 = 2, u2 = 2.80259693e-45}, {s1 = 3, s2 = 4}}
+fp = 0x555555555169 <twice>
+ng = MINUS
+bg = HUGE_E
+bad = (GREEN | BLUE | unknown: 0x4)
+sc = -5 '\373'
+uc = 200 '\310'
+ch = 65 'A'
+i8 = -8 '\370'
+u8 = 250 '\372'
+i16 = -300
+u16 = 65000
+i64 = -5000000000
+u64 = 18446744073709551615
+yes = true
+no = false
+wide = 1267650600228229401496703205383
+cx = 1 + 2i
+cv = 9
+vp = 0x7fffffffa130
+ip = 0x7fffffffa0f4
+ipp = 0x7fffffffa048
+null_s = 0x0
+buf = "hello"
+u16s = {1, 2, 3}
+dd = {0.10000000000000001, -1.0000000000000001e+300}
+empty = ""
+vla_n = 7
+vla = {11, 2432, 2432, 2432, 2432, 2432, 17}
+$1 = 1127
+$2 = 77
+$3 = 88
+$4 = 2
+$5 = "two\000\000\000\000"
+$6 = (fn_t) 0x555555555169 <twice>
+$7 = (int (*)[2][3]) 0x7fffffffa0f0
+$8 = 16
+$9 = {4, 5, 6}
+$10 = {11, 2432, 2432, 2432, 2432, 2432, 17}
+type = struct {
+    unsigned int a : 3;
+    unsigned int b : 5;
+    int c;
+    unsigned long long w : 40;
+    int s : 7;
+    _Bool f : 1;
+}

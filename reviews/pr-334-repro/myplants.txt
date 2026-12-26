@@ -1,0 +1,7 @@
+M1 early ends at the first thread announced, not at the breakpoint~win WIN=debug STEP=win~~src/debug/engine/target.c~thread_add(t, e.dwThreadId, e.u.CreateThread.hThread), out->kind = TARGET_THREAD;~thread_add(t, e.dwThreadId, e.u.CreateThread.hThread), out->kind = TARGET_THREAD, t->early = false;
+M8 a started target is early too~win WIN=debug STEP=win~~src/debug/engine/target.c~.early = !command_line, ~.early = true, 
+M4 the target is halted before the engine is asked to~test TESTS=debug_session~~src/debug/engine/engine.c~if (e->halt && e->halt(e->halt_arg) && target_halt(e->target)) return~if (e->halt && target_halt(e->target) && e->halt(e->halt_arg)) return
+M5 a halt on Linux says it did none~test TESTS=debug_target~~src/debug/engine/target.c~	traps_out(t);¶	return true;~	traps_out(t);¶	return false;
+M6a a halt on Linux says it did none (session and engine tests)~test TESTS=debug_engine~~src/debug/engine/target.c~	traps_out(t);¶	return true;~	traps_out(t);¶	return false;
+M6b a halt on Linux says it did none (session and engine tests)~test TESTS=debug_front~~src/debug/engine/target.c~	traps_out(t);¶	return true;~	traps_out(t);¶	return false;
+M9 any event ends early~win WIN=debug STEP=win~~src/debug/engine/target.c~	out->thread = e.dwThreadId;¶~	out->thread = e.dwThreadId, t->early = false;¶

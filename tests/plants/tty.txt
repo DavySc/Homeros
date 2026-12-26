@@ -57,3 +57,10 @@ tty: tmux's Home and End dropped~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F9,Â
 tty: Page Up and Page Down swapped~test TESTS=tty_input~~src/tty/tty.c~KEY_PGUP, KEY_PGDN };~KEY_PGDN, KEY_PGUP };
 tty: Ctrl+Shift+F9 taken for F9~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F10, KEY_CS_F9,~KEY_CS_F10, KEY_F9,
 tty: a start with its output in a file goes on~test TESTS=tty_input~~src/tty/tty.c~!isatty(1) || ~
+tty: a wheel report down read as up (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~b == 65 ? KEY_WHEEL_DOWN~b == 65 ? KEY_WHEEL_UP
+tty: a wheel report sideways read as no key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~b == 67 ? KEY_WHEEL_RIGHT : 0~b == 67 ? 0 : 0
+tty: a mouse report with Shift, Alt or Ctrl read as no key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~			b = b % 4 + b / 32 * 32;Â¶~
+tty: the button's release report read as a press (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~(s[j] == 'M' ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE)~KEY_MOUSE_LEFT
+tty: the terminal not asked for mouse reports (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049h\x1b[?1002h\x1b[?1006h~\x1b[?1049h
+tty: the mouse reports left on at the end (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?25h\x1b[?1002l\x1b[?1006l~\x1b[?25h
+tty: a mouse report with a field too many read as a key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~c > 0 && r > 0 && p == e ?~c > 0 && r > 0 ?

@@ -61,11 +61,11 @@ for mode, tag, cmd, what in entries():
         a, z = MODES[mode]
         cases.append((e, *([a + c + z + after for after in AFTER] for c in (k, []))))
 
-def case(k): return {'text': TEXT, 'keys': BEFORE + k, 'view': True}
+def case(k): return {'text': TEXT, 'keys': BEFORE + k, 'layout': True}
 def nvim(k):
     try: return conform.nvim1([dict(case(k), feed=None)])[0]
     except (OSError, ValueError, subprocess.TimeoutExpired): return 'quit'
-def seen(r): return 'quit' if r == 'quit' or r.get('quit') else (r.get('lines'), r.get('cursor'), r.get('view'))
+def seen(r): return 'quit' if r == 'quit' or r.get('quit') else (r.get('lines'), r.get('cursor'), r.get('layout'))
 
 def probe(c):
     e, with_, without = c

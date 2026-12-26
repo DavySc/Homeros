@@ -16,7 +16,9 @@
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
                    <F8> <F9> <F10> <F11> <Up> <Down> <Home> <End>
-                   <PageUp> <PageDown>)
+                   <PageUp> <PageDown>), and the mouse at a
+                   cell as tools/conform.py writes it, <ScrollWheelDown:ROW,COL>,
+                   sent as the SGR report a terminal sends)
      see TEXT      the screen shows TEXT within a row, within 60 s
      not TEXT      the screen, once still for 200 ms, does not show TEXT
      end           the editor has exited 0 (under ASan: no leak) within 60 s
@@ -127,6 +129,13 @@ static void type(const char *s)
 		for (size_t i = 0; i < sizeof named / sizeof *named && !b; i++)
 			if (!strncmp(s, named[i].n, strlen(named[i].n))) b = named[i].b, s += strlen(named[i].n);
 		if (!b && !strncmp(s, "<C-", 3) && s[3] >= 'a' && s[3] <= 'z' && s[4] == '>') c[0] = (char)(s[3] - 'a' + 1), b = c, s += 5;
+		static const char *const mouse[] = { "<LeftMouse:", "<LeftDrag:", "<LeftRelease:", "<ScrollWheelUp:", "<ScrollWheelDown:", "<ScrollWheelLeft:", "<ScrollWheelRight:" };
+		static char m[32];
+		for (int i = 0, r, col, n = 0; i < 7 && !b; i++)
+			if (!strncmp(s, mouse[i], strlen(mouse[i])) && sscanf(s + strlen(mouse[i]), "%d,%d>%n", &r, &col, &n) == 2 && n) {
+				snprintf(m, sizeof m, "\x1b[<%d;%d;%d%c", (int[]){ 0, 32, 0, 64, 65, 66, 67 }[i], col + 1, r + 1, i == 2 ? 'm' : 'M');
+				b = m, s += strlen(mouse[i]) + (size_t)n;
+			}
 		if (!b) c[0] = *s++, b = c;
 		if (write(fd, b, strlen(b)) != (ssize_t)strlen(b)) fail("keys", "not written");
 		/* an Esc and a key at once are Alt and the key (tty.c's TTIMEOUTLEN) */

@@ -275,6 +275,17 @@ int main(void)
 	CHECK(!core_edit(&e, 2, 0, "\n", 1));
 	core_draw(&e, NULL, &g);
 	CHECK(win_numw(e.win) == 0 && g.c[0].len == 1 && *grid_text(&g.c[0]) == 'x' && *grid_text(&g.c[g.cols]) == ' ');
+	/* with 'wrap', on a line longer than the window: the cursor line's
+	   background starts after skipcol's "<<<" */
+	{
+		static char x[5000];
+		memset(x, 'x', sizeof x);
+		core_set_wrap(&e, 1);
+		CHECK(!core_edit(&e, 0, 0, x, sizeof x));
+		keys_feed(&e, '$', 0);
+		core_draw(&e, NULL, &g);
+		CHECK(e.win->line == 0 && *grid_text(&g.c[2]) == '<' && g.c[2].bg != FACE_CURSOR_LINE && *grid_text(&g.c[3]) == 'x' && g.c[3].bg == FACE_CURSOR_LINE);
+	}
 	core_free(&e);
 	/* the view is drawn after each command, before the next one runs
 	   (normal_check()'s normal_redraw(), typeahead or not): wrap, CTRL-W s,

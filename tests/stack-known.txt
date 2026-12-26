@@ -28,6 +28,8 @@ src/core/win.c:setsize 512 core: frame depth, as layout_free
 src/core/win.c:has_win 512 core: frame depth, as layout_free
 src/core/win.c:equal_rec 512 core: frame depth, as layout_free
 src/core/win.c:set_vsep 512 core: frame depth, as layout_free
+src/core/win.c:keep 512 core: frame depth, as layout_free
+src/core/win.c:fit 512 core: frame depth, as layout_free
 src/git/os.c:watch_dir 66 git: stops past 64 directories deep
 src/git/write.c:finish 3 git: each git_start_write takes one of QMAX (2) queued writes
 keys_feed 2 keys: :Declare feeds a command line, which never runs a query again
@@ -45,7 +47,8 @@ src/debug/engine/eval.c:arith 2 debug: swaps its operands once
 src/debug/engine/conv.c:type_of 2 debug: a pointer's id is id & 0xff, a basic type
 src/debug/engine/conv.c:record_type 2 debug: a forward reference resolves to a full definition, one deep
 src/debug/engine/view.c:walk input debug: one level per open child in the watch view
-src/debug/engine/view.c:type_text input debug: a const or pointer chain in the debug info; a cyclic one does not end
+src/debug/engine/view.c:type_text 66 debug: type_text stops at depth 64 (a cyclic const or pointer chain in the debug info)
+src/debug/engine/dwconv.c:members 9 debug: an anonymous member is flattened 8 levels deep at most
 src/debug/engine/view.c:show input debug: the value's children nested in the data
 src/debug/engine/eval.c:unary input debug: an expression's nesting as typed
 src/sql/tds.c:put_val input sql/tds: an sql_variant inside an sql_variant, which the server never sends

@@ -207,7 +207,7 @@ cmake: SPC m t runs the target~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].
 make: a rerun calls the first run's callback~test TESTS=tools_cmake~~src/tools/make.c~!show(e, 0)) M.done = NULL, run();~!show(e, 0)) run();
 make: the callback called after a failed command~test TESTS=tools_cmake~~src/tools/make.c~	if (!n && M.done) M.done(M.e);~	if (M.done) M.done(M.e);
 term: a program run without showing its pane~test TESTS=tools_cmake~~src/tools/term.c~	T.open = 1;¶	core_changed = 1;~	core_changed = 1;
-cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'T' ? "test" : "type");~key == 'T' ? "test" : "configure");
+cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'n' ? "nearest" : "type");~key == 'n' ? "nearest" : "configure");
 cmake: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" :~key == 't' ? "run" :
 make: the same command again (SPC c c, Enter) runs in the editor's directory~test TESTS=tools_cmake~~src/tools/make.c~		if (!dir && M.cmd && !strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;¶~
 make: a plain :make keeps the callback of the run before it~test TESTS=tools_cmake~~src/tools/make.c~	M.done = done;~	if (done) M.done = done;
@@ -253,9 +253,9 @@ dotnet: a .sln is not a solution, only a .slnx~test TESTS=tools_cmake~~src/tools
 dotnet: the nearest .csproj wins over the solution above it~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!*sln && !named(d, ".csproj", s)) strcpy(root, d), strcpy(sln, s);~		if (!*sln && !named(d, ".csproj", s)) { strcpy(root, d); strcpy(sln, s); return 0; }
 dotnet: of two solutions the last by name~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, best) < 0~strcmp(de->d_name, best) > 0
 dotnet: the configuration picked is not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	const char *t = net ? configs[P[cur].type & 1] : types[P[cur].type];~	const char *t = net ? configs[0] : types[P[cur].type];
-dotnet: a test project is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<istestproject>true<")) return 0;¶~
-dotnet: a library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~return strstr(p, "<outputtype>exe<") ||~return 1 ||
-dotnet: a WinExe project is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "<outputtype>winexe<");~ || 0;
+dotnet: a test project is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~if (strstr(p, "<istestproject>true<") ||~if (0 ||
+dotnet: a library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~if (o) return strstr(o, "<outputtype>exe<") ||~if (o) return 1 ||
+dotnet: a WinExe project is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(o, "<outputtype>winexe<");~ || 0;
 dotnet: a .sln's backslashes kept~test TESTS=tools_cmake~~src/tools/cmake.c~		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '/';   /* a .sln's separators are Windows' */~		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '\\';
 dotnet: run builds again (no --no-build)~test TESTS=tools_cmake~~src/tools/cmake.c~(char *)configs[P[cur].type & 1] : NULL, "--no-build", "--" };~(char *)configs[P[cur].type & 1] : NULL, "--", "--" };
 dotnet: run's arguments go to dotnet, not the program~test TESTS=tools_cmake~~src/tools/cmake.c~	int n = net ? 8 : 1;~	int n = net ? 7 : 1;
@@ -267,10 +267,18 @@ dotnet: a .cs file outside a project is compiled alone~test TESTS=tools_cmake~~s
 dotnet: the build's end runs the program as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ cur = runp; net = P[cur].cs;~{ cur = runp;
 dotnet: SPC m T is not :CMake test~test TESTS=tools_cmake~~src/tools/cmake.c~ key == 'T' ? "test" :~
 dotnet: a C# buffer is not .NET's~test TESTS=tools_cmake~~src/tools/cmake.c~	net = ft && !strcmp(ft, "cs");~	net = ft && !strcmp(ft, "c#");
+dotnet: a test method's filter only contains its name~test TESTS=tools_cmake~~src/tools/cmake.c~FullyQualifiedName%s%s%s", meth ? "=" :~FullyQualifiedName%s%s%s", 0 ? "=" :
+dotnet: a nested class after '.', not '+'~test TESTS=tools_cmake~~src/tools/cmake.c~!f.n ? "" : cl && k ? "+" : "."~!f.n ? "" : "."
+dotnet: a symbol's range ends after its end line~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].a || nline > v[i].z
+dotnet: a symbol starts where its name does~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~nline < v[i].line || nline >= v[i].z
+dotnet: test at the cursor reads another buffer's text~test TESTS=tools_cmake~~src/tools/cmake.c~ || strcmp(v[i].path, e->buf->full)) { meth = 0;~) { meth = 0;
+dotnet: a class's filter takes the classes beginning with its name~test TESTS=tools_cmake~~src/tools/cmake.c~f.s, meth ? "" : ".");~f.s, "");
+dotnet: a namespace's name only its last part~test TESTS=tools_cmake~~src/tools/cmake.c~w[j] == '_' || w[j] == '.' ||~w[j] == '_' ||
+dotnet: the namespace alone runs every test~test TESTS=tools_cmake~~src/tools/cmake.c~	if (k) {¶		Str c~	if (f.n) {¶		Str c
 dotnet: OutputType compared with its case~test TESTS=tools_cmake~~src/tools/cmake.c~	for (char *c = p; *c; c++) *c = (char)tolower((unsigned char)*c);¶~
-dotnet: a web project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~strstr(p, "sdk=\"microsoft.net.sdk.web\"") || ~0 || 
-dotnet: a worker project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "sdk=\"microsoft.net.sdk.worker\"");~ || 0;
-dotnet: a web SDK's Library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strstr(p, "<outputtype>")) return~	if (0) return
+dotnet: a web project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~return strstr(p, "microsoft.net.sdk.web\"") ||~return 0 ||
+dotnet: a worker project (no OutputType) is no startup project~test TESTS=tools_cmake~~src/tools/cmake.c~ || strstr(p, "microsoft.net.sdk.worker\"");~ || 0;
+dotnet: a web SDK's Library is a startup project~test TESTS=tools_cmake~~src/tools/cmake.c~	if (o) return~	if (0) return
 cmake: a file alone's run reads the project list (NULL before the first)~test TESTS=tools_cmake~~src/tools/cmake.c~net ? (char *)configs[P[cur].type & 1] : NULL~(char *)configs[P[cur].type & 1]
 cmake: a file alone's build end runs as the buffer looked at last says~test TESTS=tools_cmake~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ exec(e, singledir, single); }
 cmake: a CMake project and a solution in one root share one project~test TESTS=tools_cmake~~src/tools/cmake.c~(strcmp(P[cur].root, r) || P[cur].cs != net)~strcmp(P[cur].root, r)
@@ -310,11 +318,22 @@ zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools
 zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
 zig: zig build run after a C# key runs dotnet (net left on)~test TESTS=tools_cmake~~src/tools/cmake.c~static void zrun(Editor *e) { net = 0; exec~static void zrun(Editor *e) { exec
+dotnet: Directory.Build.props not read~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!file_root(f, props, d)) b =~		if (!file_root(f, props, d) && 0) b =
+dotnet: the props' OutputType wins over the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	char *o = strstr(p, "<outputtype>") ? p : b && strstr(b, "<outputtype>") ? b : NULL;~	char *o = b && strstr(b, "<outputtype>") ? b : strstr(p, "<outputtype>") ? p : NULL;
+dotnet: the props' IsTestProject ignored~test TESTS=tools_cmake~~src/tools/cmake.c~ || (b && strstr(b, "<istestproject>true<"))) return 0;~) return 0;
+dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") ||
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
 picker: typing into an empty list sorts no array~test TESTS=tools_pick~~src/tools/pick.c~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (P.nshown && sorting())~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (sorting())
 terminal: End sends Home~test TESTS=tools_term~~src/tools/term.c~k == KEY_HOME ? 'H' : 'F'~'H'
 terminal: Page Up sends Page Down~test TESTS=tools_term~~src/tools/term.c~: k == KEY_PGUP ? ~: k == KEY_PGDN ? 
+dotnet: SPC m n says the server's error as a format~test TESTS=tools_cmake~~src/tools/cmake.c~	} else core_msg(e, "%s", n < 0 && v ? v->text~	} else core_msg(e, n < 0 && v ? v->text
+dotnet: a name outside ASCII ends at its first letter's first byte~test TESTS=tools_cmake~~src/tools/cmake.c~ || (unsigned char)w[j] >= 0x80)) j++;~)) j++;
+dotnet: a generic class's filter without its arity~test TESTS=tools_cmake~~src/tools/cmake.c~		if (g) str_addf(&f, "`%zu", g);¶~¶
+dotnet: a generic class's arity counts one too few~test TESTS=tools_cmake~~src/tools/cmake.c~g += w[q] == '<' || w[q] == ',';~g += w[q] == ',';
+dotnet: a class in an interface is no level~test TESTS=tools_cmake~~src/tools/cmake.c~ || !strncmp(t, "[Interface] ", 12);~;
+dotnet: SPC m n's filter not quoted, so a generic class's ` reaches the shell~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, "test --filter"), quote(&c, q.s);~str_addf(&c, "test --filter %s", q.s);
+dotnet: SPC m n asks about the cursor's line when the answer comes~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~e->win->line < v[i].a || e->win->line >= v[i].z
 oil: a rename over a file made after the listing~test TESTS=tools_oil~~src/tools/oil.c~#define move file_move~#define move rename
 oil: an open file keeps its old name after a rename, so :w makes it again and the new one lacks what was typed~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (done) follow(e, &C.a[i]);~			if (done > 1) follow(e, &C.a[i]);
 oil: a renamed file's unsaved text is not in its new journal~test TESTS=tools_oilbuf~~src/core/core.c~(core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))~0
