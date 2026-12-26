@@ -53,6 +53,7 @@ typedef struct { size_t line, col; int set; } Mark;
    nvim-dap's signs): from *i on the next one on b, *i past it; NULL after
    the last.  The debugger's breakpoints and its arrow, which follow their
    statement as Visual Studio's do.  NULL: none. */
+struct Buf;
 extern Mark *(*core_marks)(const struct Buf *b, size_t *i);
 /* a-z are mark[0..25], then the special marks */
 enum { MARK_LBRACKET = 26, MARK_RBRACKET, MARK_LT, MARK_GT, MARK_DOT, MARK_CARET, MARK_QUOTE, MARK_N };
