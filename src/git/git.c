@@ -321,6 +321,7 @@ static void done(Repo *r, int slot)
 	r->shown = r->pend;
 	r->busy = 0;
 	git_show(r, &r->st);
+	core_changed = 1;   /* the gutter signs and the status line's branch are new, in any buffer of r */
 	git_schedule(r);
 }
 

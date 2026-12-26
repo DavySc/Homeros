@@ -64,8 +64,7 @@ static uint32_t mix(uint32_t bg, uint32_t fg, unsigned a)
 }
 
 /* The colours of cell c of row r, as ref/tty.c: the attr, then the face's
-   colours, reversed last (as under the cursor, cur); bold and italic need
-   fonts font.h does not open */
+   colours, reversed last (as under the cursor, cur) */
 static const Face *colours(const Grid *g, int r, int c, int cur, uint32_t *fg, uint32_t *bg, const Face **u)
 {
 	const Cell *x = &g->c[r * g->cols + c];
@@ -90,11 +89,12 @@ static void draw_span(uint32_t *px, const Grid *g, int r, int lo, int hi)
 {
 	static unsigned char s[ROW];
 	static unsigned short col[ROW];     /* the cell of each byte of s */
+	static unsigned char st[ROW];       /* and its style, font.h's */
 	static Placed pl[ROW];
 	const Cell *x = &g->c[r * g->cols];
 	int y0 = r * ch, ye = y0 + ch, n = 0;
 	uint32_t fg, bg;
-	if (lo) { s[n] = ' '; col[n++] = (unsigned short)(lo - 1); }   /* span starts after a blank: shape with it, as a whole row */
+	if (lo) { s[n] = ' '; st[n] = 0; col[n++] = (unsigned short)(lo - 1); }   /* span starts after a blank: shape with it, as a whole row */
 	for (int c = lo; c < hi; c++) {
 		if (!x[c].len) continue;   /* right half: drawn with its left half */
 		int w = c + 1 < g->cols && !x[c + 1].len ? 2 : 1;
@@ -108,41 +108,47 @@ static void draw_span(uint32_t *px, const Grid *g, int r, int lo, int hi)
 		else if (x[c].attr == PAINT_PRE || u->style & FACE_UNDERLINE) fill(px, c * cw, ye - 1, w * cw, 1, sp);
 		if (f->style & FACE_STRIKE) fill(px, c * cw, y0 + ch / 2, w * cw, 1, fg);
 		const unsigned char *t = grid_text(&x[c]);
-		for (int i = 0; i < x[c].len && n < ROW; i++) { s[n] = t[i]; col[n++] = (unsigned short)c; }
+		for (int i = 0; i < x[c].len && n < ROW; i++) { s[n] = t[i]; st[n] = (unsigned char)(f->style & 3); col[n++] = (unsigned short)c; }
 	}
-	for (int i = 0, m = font_shape(s, (size_t)n, pl, ROW); i < m; i++) {
-		const Glyph *gl = pl[i].g;
-		int c = col[pl[i].cluster], e = c + 1;
-		while (e < hi && (!x[e].len || blank(&x[e]))) e++;
-		int gx = c * cw + pl[i].x + gl->left, gy = y0 + cb - pl[i].y - gl->top, xe = e * cw;
-		int w = c;
-		while (w > 0 && !blank(&x[w - 1])) w--;
-		int ax = gx < w * cw ? w * cw - gx : 0, zx = gx + gl->w > xe ? xe - gx : gl->w;
-		int ay = gy < y0 ? y0 - gy : 0, zy = gy + gl->h > ye ? ye - gy : gl->h;
-		/* the part over each earlier cell of its word in that cell's colours,
-		   as kitty colours a ligature per cell, the rest in its own (a spill,
-		   as foot's); each part reversed only where its cell is the cursor */
-		for (int j0 = ax, j1; j0 < zx; j0 = j1) {
-			int k = (gx + j0) / cw, m = (k + 1) * cw - gx;
-			j1 = m < zx ? m : zx;
-			k -= !x[k].len;   /* a right half: its left half's */
-			const Face *u;
-			colours(g, r, k < c ? k : c, r == g->crow && k == g->ccol, &fg, &bg, &u);
-			for (int y = ay; y < zy; y++) {
-				uint32_t *p = px + (gy + y) * bw + gx;
-				if (gl->color) {   /* premultiplied BGRA, the buffer's own byte order */
-					const unsigned char *q = gl->px + (size_t)(y * gl->w) * 4;
-					for (int j = j0; j < j1; j++) {
-						uint32_t v;
-						memcpy(&v, q + 4 * j, 4);   /* the cache does not align it */
-						unsigned a = v >> 24;
-						if (a) p[j] = a == 255 ? v : over(p[j], v, a);
+	/* shaped in runs of one style, since the style picks the font (kitty
+	   splits its runs the same way) */
+	for (int a = 0, b; a < n; a = b) {
+		for (b = a + 1; b < n && st[b] == st[a]; b++) {}
+		font_style(st[a]);
+		for (int i = 0, m = font_shape(s + a, (size_t)(b - a), pl, ROW); i < m; i++) {
+			const Glyph *gl = pl[i].g;
+			int c = col[a + pl[i].cluster], e = c + 1;
+			while (e < hi && (!x[e].len || blank(&x[e]))) e++;
+			int gx = c * cw + pl[i].x + gl->left, gy = y0 + cb - pl[i].y - gl->top, xe = e * cw;
+			int w = c;
+			while (w > 0 && !blank(&x[w - 1])) w--;
+			int ax = gx < w * cw ? w * cw - gx : 0, zx = gx + gl->w > xe ? xe - gx : gl->w;
+			int ay = gy < y0 ? y0 - gy : 0, zy = gy + gl->h > ye ? ye - gy : gl->h;
+			/* the part over each earlier cell of its word in that cell's colours,
+			   as kitty colours a ligature per cell, the rest in its own (a spill,
+			   as foot's); each part reversed only where its cell is the cursor */
+			for (int j0 = ax, j1; j0 < zx; j0 = j1) {
+				int k = (gx + j0) / cw, m = (k + 1) * cw - gx;
+				j1 = m < zx ? m : zx;
+				k -= !x[k].len;   /* a right half: its left half's */
+				const Face *u;
+				colours(g, r, k < c ? k : c, r == g->crow && k == g->ccol, &fg, &bg, &u);
+				for (int y = ay; y < zy; y++) {
+					uint32_t *p = px + (gy + y) * bw + gx;
+					if (gl->color) {   /* premultiplied BGRA, the buffer's own byte order */
+						const unsigned char *q = gl->px + (size_t)(y * gl->w) * 4;
+						for (int j = j0; j < j1; j++) {
+							uint32_t v;
+							memcpy(&v, q + 4 * j, 4);   /* the cache does not align it */
+							unsigned a = v >> 24;
+							if (a) p[j] = a == 255 ? v : over(p[j], v, a);
+						}
+						continue;
 					}
-					continue;
+					const unsigned char *q = gl->px + y * gl->w;
+					for (int j = j0; j < j1; j++)
+						if (q[j]) p[j] = q[j] == 255 ? fg : mix(p[j], fg, q[j]);
 				}
-				const unsigned char *a = gl->px + y * gl->w;
-				for (int j = j0; j < j1; j++)
-					if (a[j]) p[j] = a[j] == 255 ? fg : mix(p[j], fg, a[j]);
 			}
 		}
 	}
