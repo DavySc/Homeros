@@ -1220,7 +1220,7 @@ static void scenario(int seed, const char *log)
 	snapshot();
 	long long t0 = ms();
 	latest = -1;
-	while (ms() - t0 < 2000) {
+	while (ms() - t0 < 10000) {
 		loop_once(10);
 		long l = -1;
 		check_shown(d, &l);

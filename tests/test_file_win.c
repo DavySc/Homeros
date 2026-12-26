@@ -152,10 +152,10 @@ static void saves(void)
 	is("outside\n");
 	CHECK(!file_load(path, &d, &n, &id));
 	free(d);
-	/* removed */
+	/* removed: made again, as Neovim does (Davy, 2026-12-23) */
 	CHECK(DeleteFileA(path));
-	CHECK(saved("mine\n", &id, 0) == SAVE_CHANGED);
-	CHECK(GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES);
+	CHECK(saved("mine\n", &id, 0) == SAVE_OK);
+	is("mine\n");
 	/* created where we loaded none */
 	memset(&id, 0, sizeof id);
 	put(path, "theirs\n");

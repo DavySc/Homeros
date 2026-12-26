@@ -1,0 +1,16 @@
+$ python3 -c "open('x.sql','w').write('select   a,b,c from t where x=1 and y=2 or z in (select q from r where r.a=t.a);\n'*30)"
+$ cp x.sql z.sql; echo hi > t.txt
+start x.sql
+see select
+keys ix<Esc>x
+keys :w<CR>
+see written
+keys :e z.sql<CR>
+keys ix<Esc>x
+keys :e t.txt<CR>
+see hi
+keys :wa<CR>
+see written
+$ cp x.sql /tmp/rv/out/c2_x.sql; cp z.sql /tmp/rv/out/c2_z.sql
+keys :q<CR>
+end

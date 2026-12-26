@@ -15,7 +15,7 @@
 \* text, E162 names it, it becomes the current one and the editor stays; else
 \* it quits.  :q refuses (E37, E162) and drops nothing.
 \* Variants that must fail: "all" quits at once, every file's text and
-\* journal gone (win.c quit_check() today); "stay" names the file but does
+\* journal gone (quit_check() before PR 346); "stay" names the file but does
 \* not go to it, so the next :q! has nothing to drop; "journals" drops one
 \* file's text and every journal.
 \* Residual: a window closed by the compositor, and a lost display, are not
