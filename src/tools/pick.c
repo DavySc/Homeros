@@ -24,6 +24,7 @@
 #include "shada.h"
 #include "snip.h"
 #include "sql.h"
+#include "syntax.h"
 #include "str.h"
 #include "uni.h"
 
@@ -58,6 +59,7 @@ static struct {
 	Str part;                  /* a line not yet ended */
 	/* the preview: lines of the selected item's file around its line */
 	char pv[PREVIEW][256]; int pvn, pvfirst;
+	unsigned char pvf[PREVIEW][256];   /* each byte's face */
 	long pvfor;                /* the item index it shows, -1 none */
 	Editor *e;
 	double now;                /* the frecency's clock, read once per picker */
@@ -847,6 +849,7 @@ static void preview(void)
 	long want = P.nshown ? (long)P.shown[P.sel] : -1;
 	if (want == P.pvfor) return;
 	P.pvfor = want; P.pvn = 0; P.pvfirst = 1;
+	memset(P.pvf, 0, sizeof P.pvf);
 	if (want < 0 || P.what == PICK_SQL) return;
 	Item *it = &P.it[want];
 	if (P.what == PICK_SNIPPETS) {
@@ -867,7 +870,9 @@ static void preview(void)
 		for (size_t l = 0; l < text_lines(b->text) && P.pvn < PREVIEW && P.pvn < h; l++) {
 			size_t a = text_line_start(b->text, l), z = text_line_start(b->text, l + 1) - 1;
 			size_t k = text_read(b->text, a, P.pv[P.pvn], z - a < sizeof P.pv[0] - 1 ? z - a : sizeof P.pv[0] - 1);
-			P.pv[P.pvn++][k] = 0;
+			P.pv[P.pvn][k] = 0;
+			if (b->syn) syntax_faces(b->syn, a, a + k, P.pvf[P.pvn]);
+			P.pvn++;
 		}
 		return;
 	}
@@ -876,23 +881,40 @@ static void preview(void)
 	full(f, abs, sizeof abs);
 	FILE *fp = fopen(abs, "r");
 	if (!fp) return;
+	/* the file's colours, as snacks' previewer gives its buffer the
+	   file's tree-sitter highlights: the lines from CTX above the first
+	   shown to CTX below the last parsed alone, so a comment open across
+	   the edge is seen (hypothesis: CTX lines is enough, as a
+	   longer comment is rare); path names the grammar */
+	enum { CTX = 200 };
+	static char ctx[1 << 20];
+	size_t n = 0, at[PREVIEW];
 	long first = it->line > h / 2 ? it->line - h / 2 : 1, l = 1;
 	char s[4096];
-	while (P.pvn < PREVIEW && P.pvn < h && fgets(s, sizeof s, fp)) {
-		size_t k = strcspn(s, "\n");
-		int whole = s[k] == '\n' || feof(fp);
-		if (l >= first) { snprintf(P.pv[P.pvn], sizeof P.pv[0], "%.*s", (int)k, s); P.pvn++; }
-		if (whole) l++;
+	while (l < first + h + CTX && fgets(s, sizeof s, fp)) {
+		size_t k = strlen(s), fit = n + k <= sizeof ctx;
+		if (l >= first && P.pvn < PREVIEW && P.pvn < h) {
+			snprintf(P.pv[P.pvn], sizeof P.pv[0], "%.*s", (int)strcspn(s, "\n"), s);
+			at[P.pvn++] = fit ? n : SIZE_MAX;
+		}
+		if (l + CTX >= first && fit) memcpy(ctx + n, s, k), n += k;
+		l += s[k - 1] == '\n';
 	}
 	P.pvfirst = (int)first;
 	fclose(fp);
+	Text *t = text_new(ctx, n);
+	Syntax *x = t ? syntax_open(abs, t) : NULL;
+	while (x && syntax_update(x, t, NULL, &(size_t){ 0 }, &(size_t){ 0 }) == 2) ;
+	for (int r = 0; x && r < P.pvn; r++) if (at[r] != SIZE_MAX) syntax_faces(x, at[r], at[r] + strlen(P.pv[r]), P.pvf[r]);
+	syntax_free(x);
+	text_free(t);
 }
 
 static void pick_draw(Editor *e, Grid *g)
 {
 	dash_draw(e, g);
 	if (!P.open) return;
-	static const char *title[] = { " Smart ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects ", seltitle, " LSP Workspace Symbols " };
+	static const char *title[] = { " Files ", " Grep ", " Buffers ", "", " Files ", " Recent ", " Snippets ", " Connections ", " Projects ", seltitle, " LSP Workspace Symbols " };
 	Box o, l, p;
 	int wide, h = list_height(e);
 	layout(e, &o, &l, &p, &wide);
@@ -955,9 +977,23 @@ static void pick_draw(Editor *e, Grid *g)
 			grid_puts(g, row, c, end, t, tn, a, FACE_NONE);
 		}
 	}
-	/* the preview */
-	for (int r = 0; r < P.pvn && r < p.h - 2; r++)
-		grid_puts(g, p.y + 1 + r, p.x + 1, p.x + p.w - 1, P.pv[r], strlen(P.pv[r]), ATTR_NONE, FACE_NONE);
+	/* typed, nothing found, the search done: say so (an empty box reads
+	   as still searching) */
+	if (!P.nshown && P.plen && P.done) grid_puts(g, l.y + 3, l.x + 2, l.x + l.w - 1, "No matches", 10, ATTR_DIM, FACE_NONE);
+	/* the preview: a file's line numbers (snacks' previewer has them),
+	   its text in its colours, a Tab to the next multiple of 8 */
+	char num[24];
+	int nw = P.what == PICK_SNIPPETS ? 0 : snprintf(num, sizeof num, "%d", P.pvfirst + P.pvn - 1);
+	for (int r = 0; r < P.pvn && r < p.h - 2; r++) {
+		int y = p.y + 1 + r, end = p.x + p.w - 1, c = p.x + 1, x0;
+		if (nw) c = grid_puts(g, y, c, end, num, (size_t)snprintf(num, sizeof num, "%*d ", nw, P.pvfirst + r), ATTR_NONE, FACE_LINE_NR);
+		x0 = c;
+		for (size_t i = 0, j; P.pv[r][i]; i = j) {
+			if (P.pv[r][i] == '\t') { c += 8 - (c - x0) % 8; j = i + 1; continue; }
+			for (j = i + 1; P.pv[r][j] && P.pv[r][j] != '\t' && P.pvf[r][j] == P.pvf[r][i]; j++) ;
+			c = grid_puts(g, y, c, end, P.pv[r] + i, j - i, ATTR_NONE, P.pvf[r][i]);
+		}
+	}
 	g->crow = l.y + 1;
 	g->ccol = px;
 }

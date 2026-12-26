@@ -587,6 +587,22 @@ int main(void)
 	CHECK(e.win->line == 0);
 	feed(&e, "\x17wG`[");
 	CHECK(e.win->line == 2);
+	core_free(&e);
+	/* :sp[lit] and :vs[plit] [file] as CTRL-W s and v; :new and :vne[w]
+	   with an empty buffer */
+	CHECK(!core_open(&e, a));
+	int h0 = e.win->h, w0 = e.win->w;
+	char cmdl[64];
+	snprintf(cmdl, sizeof cmdl, ":sp %s\r", b2);
+	feed(&e, cmdl);
+	CHECK(e.win->h < h0 && e.win->w == w0 && !strcmp(e.buf->path, b2) && *e.msg == '"');   /* the file read's message */
+	feed(&e, ":vs\r");
+	CHECK(e.win->w < w0 && !strcmp(e.buf->path, b2));
+	feed(&e, ":split\r:new\r");
+	CHECK(!e.buf->path && e.win->w < w0);
+	w0 = e.win->w;
+	feed(&e, ":vne\r");
+	CHECK(!e.buf->path && e.win->w < w0 && *e.msg != 'E');
 	unlink(a), unlink(b2);
 	core_free(&e);
 	text(path, "select a from t;\n", 300000, "END\n");

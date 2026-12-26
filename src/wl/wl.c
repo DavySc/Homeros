@@ -38,9 +38,11 @@
 #include "image.h"
 #include "paint.h"
 
-/* FONT_PX: pixels per em at scale 1 (hypothesis: Davy's size is not recorded) */
+/* FONT_PX: pixels per em at scale 1 and zoom 0 (hypothesis: Davy's size is not recorded) */
 enum { FONT_PX = 16, NBUF = 2, KQ = 1024, PRE = 256 };
-static const char FAMILY[] = "JetBrains Mono";
+static int zoom;   /* tenths added to the font's size: Ctrl+= and Ctrl+- (zoom_by) */
+/* the font's pixels per em at a scale in 120ths */
+static int font_px(int scale) { return (FONT_PX * (10 + zoom) * scale + 600) / 1200; }
 /* linux/input-event-codes.h's, whose KEY_* names clash with keys.h's */
 enum { BTN_LEFT = 0x110 };
 static const char MIME[] = "text/plain;charset=utf-8";
@@ -69,7 +71,7 @@ static int cell_w, cell_h, cell_b;  /* the font's cell and baseline, in pixels *
 /* a size already open is used again at once (font.h) */
 static int font(int px)
 {
-	if (font_open(FAMILY, px)) return -1;
+	if (font_open(FONT_FAMILY, px)) return -1;
 	font_cell(&cell_w, &cell_h, &cell_b);
 	return 0;
 }
@@ -156,9 +158,28 @@ static void arm(void)
 
 static int held(const char *mod) { return xkb_state_mod_name_is_active(xst, mod, XKB_STATE_MODS_EFFECTIVE) > 0; }
 
+/* Ctrl+= and Ctrl+- make the text a tenth bigger or smaller in every
+   window, Ctrl+0 its first size, as VS Code, Neovide and kitty do (d 0);
+   50% to 300%.  Each window gets KEY_RESIZE, as on a new scale. */
+static void resize(struct win *w);
+static void zoom_by(int d)
+{
+	int z = d ? zoom + d : 0;
+	if (z < -5 || z > 20) return;
+	zoom = z;
+	for (struct win *w = wins; w; w = w->next)
+		if (!font(font_px(w->scale))) { w->px = font_px(w->scale); resize(w); }
+}
+
 static int key_of(uint32_t key)
 {
 	xkb_keysym_t s = xkb_state_key_get_one_sym(xst, key + 8);
+	if (held(XKB_MOD_NAME_CTRL))
+		switch (s) {
+		case XKB_KEY_equal: case XKB_KEY_plus: case XKB_KEY_KP_Add: zoom_by(1); return 0;
+		case XKB_KEY_minus: case XKB_KEY_KP_Subtract: zoom_by(-1); return 0;
+		case XKB_KEY_0: case XKB_KEY_KP_0: zoom_by(0); return 0;
+		}
 	switch (s) {
 	case XKB_KEY_Up: return KEY_UP;
 	case XKB_KEY_Down: return KEY_DOWN;
@@ -609,7 +630,7 @@ static const struct xdg_surface_listener xs_l = { xs_configure };
 static void fs_scale(void *d, struct wp_fractional_scale_v1 *f, uint32_t s)
 {
 	struct win *w = d;
-	int px = (FONT_PX * (int)s + 60) / 120;
+	int px = font_px((int)s);
 	(void)f;
 	if ((int)s == w->scale || font(px)) return;
 	w->scale = (int)s;
@@ -837,7 +858,7 @@ static int wl_open(void)
 	reg = wl_display_get_registry(dpy);
 	wl_registry_add_listener(reg, &reg_l, NULL);
 	wl_display_flush(dpy);        /* the compositor answers while the font loads */
-	if (font(FONT_PX) || !(xctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS))
+	if (font(font_px(120)) || !(xctx = xkb_context_new(XKB_CONTEXT_NO_FLAGS))
 	    || (rfd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC)) < 0
 	    || wl_display_roundtrip(dpy) < 0 || !comp || !shm || !wm) {
 		wl_close();
@@ -860,7 +881,7 @@ static int wl_win_open(int id)
 	struct win *w = calloc(1, sizeof *w);
 	if (!w || !(w->surf = wl_compositor_create_surface(comp))) { free(w); return -1; }
 	if (o) { w->lw = o->lw; w->lh = o->lh; w->scale = o->scale; w->px = o->px; }
-	else { w->lw = 800; w->lh = 600; w->scale = 120; w->px = FONT_PX; }
+	else { w->lw = 800; w->lh = 600; w->scale = 120; w->px = font_px(120); }
 	w->id = id;
 	w->next = wins;
 	wins = w;

@@ -554,7 +554,7 @@ static int keep(Ora *o)
 		char *e;
 		long l = strtol(o->row.s, &e, 10), c = strtol(e, NULL, 10);
 		for (long k = 1; k < l && p < o->stop; p++) k += o->sql.s[p] == '\n';
-		bad = placed(o, o->row.s + o->end[0], o->row.n - o->end[0], l > 0 && c > 0 ? (long)p + c - 1 : -1);
+		bad = placed(o, o->row.s + o->end[0], o->row.n - o->end[0], l > 0 && c > 0 ? (long)(p + (size_t)c - 1) : -1);
 	} else if (!o->quiet) {
 		for (int i = 0; i < o->ncol && !bad; i++) {
 			size_t a = i ? o->end[i - 1] : 0;

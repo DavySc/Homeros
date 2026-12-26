@@ -27,9 +27,8 @@
 #include "paint.h"
 #include <windowsx.h>
 
-enum { RING = 256, PT = 12 };   /* font size in points (hypothesis: Davy's size is not recorded) */
-/* JetBrains Mono's Nerd Font builds first (DESIGN.md), for the icons */
-static const char FAMILY[] = "JetBrainsMono Nerd Font Mono,JetBrainsMono NFM,JetBrainsMono Nerd Font,JetBrains Mono";
+enum { RING = 256, PT = 12 };   /* font size in points at zoom 0 (hypothesis: Davy's size is not recorded) */
+static int zoom;   /* tenths added to the font's size: Ctrl+= and Ctrl+- (zoomed) */
 
 /* A window per tab page, each with its monitor's DPI (so its own font
    size) and refresh period (so its own pacing) */
@@ -111,7 +110,7 @@ static void measure_period(struct win *w)
    nothing (font.h), so each window's present calls it */
 static int make_font(struct win *w)
 {
-	if (font_open(FAMILY, MulDiv(PT, w->dpi, 72))) return -1;
+	if (font_open(FONT_FAMILY, MulDiv(PT * (10 + zoom), w->dpi, 720))) return -1;
 	int b;
 	font_cell(&w->cw, &w->ch, &b);
 	return 0;
@@ -397,6 +396,25 @@ static int win_fds(int fds[2])
 	return 2;
 }
 
+/* Ctrl+= and Ctrl+- make the text a tenth bigger or smaller in every
+   window, Ctrl+0 its first size, as VS Code, Neovide and kitty do; 50% to
+   300%.  Taken before TranslateMessage, so no WM_CHAR (Ctrl+- would give
+   Ctrl-_) follows. */
+static int zoomed(const MSG *m)
+{
+	WPARAM k = m->wParam;
+	if (m->message != WM_KEYDOWN || GetKeyState(VK_CONTROL) >= 0) return 0;
+	int z = k == VK_OEM_PLUS || k == VK_ADD ? zoom + 1 : k == VK_OEM_MINUS || k == VK_SUBTRACT ? zoom - 1
+	      : k == '0' || k == VK_NUMPAD0 ? 0 : 99;
+	if (z == 99) return 0;
+	if (z >= -5 && z <= 20) {
+		zoom = z;
+		for (struct win *w = wins; w; w = w->link)
+			if (!make_font(w)) w->resized = w->stale = 1;
+	}
+	return 1;
+}
+
 static int win_input(int *out, int *from, int n)
 {
 	MSG m;
@@ -405,6 +423,7 @@ static int win_input(int *out, int *from, int n)
 	   loop, which waits with MWMO_INPUTAVAILABLE (asked of thread 0 for
 	   loop.h) */
 	while (rn < RING && PeekMessageW(&m, NULL, 0, 0, PM_REMOVE)) {
+		if (zoomed(&m)) continue;
 		TranslateMessage(&m);
 		DispatchMessageW(&m);
 	}
