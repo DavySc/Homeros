@@ -1,0 +1,10 @@
+caught      keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map): tests/test_keys_map.c:611: CHECK(at(&d, "\tx\xf0\x9f\x92\xbb\n", 1)) failed
+caught      keys: a block insert is repeated though a Delete joined its lines (recorded traces): 2557 sequences: 2 differ from Neovim
+caught      mine 1: the line count test is off by one (<=): 2557 sequences: 2 differ from Neovim
+caught      mine 2: the block's first line is tested, not its last: 2557 sequences: 2 differ from Neovim
+NOT CAUGHT  mine 3: only a Tab is broken up, not a control character
+NOT CAUGHT  mine 4: the whole character with its marks is replaced, as before
+NOT CAUGHT  mine 5: 2-byte characters are broken up too (< 0xe0)
+NOT CAUGHT  mine 6: 3-byte characters are broken up, 4-byte ones kept (< 0xf0)
+caught      mine 7: the skipped insert leaves the cursor where it was: 2557 sequences: 1 differ from Neovim
+PLANTS-END

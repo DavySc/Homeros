@@ -62,7 +62,7 @@ main: homeros without a file is a usage error~test TESTS=shada~~src/main.c~	if (
 main: a file session never measures "loaded in", so :Dashboard shows 0.0ms (start.py)~test TESTS=shada~~src/main.c~	tools_dash(&e, (long long)t0~	if (!file) tools_dash(&e, (long long)t0
 dashboard: a second tools_dash forgets the startup time~test TESTS=tools_dash~~src/tools/dash.c~	D.ms = ms;~	D.ms = 0 * ms;
 dashboard: "loaded in" measured only when the first draw shows it~test TESTS=tools_dash~~src/tools/dash.c~	if (D.start) {~	if (D.start && shown(e)) {
-keys: :Dashboard is not a command (start.py)~test TESTS=shada~~src/keys/keys.c~	default: dashboard(E);~	default: break;
+keys: :Dashboard is not a command (start.py)~test TESTS=shada~~src/keys/keys.c~	case 11: dashboard(E); break;~	case 11: break;
 keys: SPC D is not mapped (start.py)~test TESTS=shada~~src/keys/keys.c~	{ " D", "Dashboard" },¶~¶
 keys: :Dashboard opens over the file, so it closes at once (start.py)~test TESTS=shada~~src/keys/keys.c~if (!core_edit_file(e, "", 0)) tools_dash(e, 0);~tools_dash(e, 0);
 dashboard: stays over the file brought back after :Dashboard (CTRL-^, SPC ,)~test TESTS=tools_dash~~src/tools/dash.c~e->buf != D.buf || ~
@@ -94,7 +94,7 @@ terminal: invisible text shown~test TESTS=tools_term~~src/tools/term.c~	if (st.f
 terminal: strikethrough dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH ? FACE_STRIKE : 0~0
 terminal: undercurl drawn as an underline~test TESTS=tools_term~~src/tools/term.c~ul == GHOSTTY_SGR_UNDERLINE_CURLY ? FACE_UNDERCURL~ul == 99 ? FACE_UNDERCURL
 terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~m == KEY_WHEEL_UP ? -3 : 3~m == KEY_WHEEL_UP ? 3 : -3
-terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL) {~} else if (k == KEY_DEL + 99) {
+terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL || ~} else if (
 terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });¶~
 terminal: the OSC title is not shown~test TESTS=tools_term~~src/tools/term.c~&& title.len && title.len < sizeof tl - 2~&& title.len && 0
 terminal: hidden output redraws the editor~test TESTS=tools_term~~src/tools/term.c~if (T.open >= 0 || !stream) core_changed = 1;~core_changed = 1;
@@ -157,7 +157,7 @@ file manager on Windows: a link to a directory deleted as a file~win WIN=tools~~
 oil: a directory changed outside not shown again (watch_for_changes)~test TESTS=tools_oilbuf~~src/tools/oil.c~	render(e, b, *name ? name : NULL, 2);~	if (0) render(e, b, *name ? name : NULL, 2);
 oil: no watch on a directory's buffer~test TESTS=tools_oilbuf~~src/tools/oil.c~	return core_buf_watch(e, b, os);~	return (void)e, (void)b, (void)os, -1;
 oil: the watch reads only the current buffer again~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (b->watch == fd && dir_of(b)~		if (b == e->buf && b->watch == fd && dir_of(b)
-oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !core_modified(b)) refresh(e, b);¶}~dir_of(b)) refresh(e, b);¶}
+oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !(b->changed = 2 * core_modified(b))) refresh~dir_of(b)) refresh
 oil: the watch keeps the cursor's line, not its entry~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off~	if (0) snprintf(name, sizeof name, "%s", E[v].name), off
 oil: a listing the watch finds the same filled again~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n~	if (0 && fetch == 2 && text_len(b->text) == n
 picker: the walk lists hidden files~test TESTS=tools_pick~~src/tools/oil.c~		if (de->d_name[0] == '.' || k~		if ((de->d_name[0] == '.' && (!de->d_name[1] || !strcmp(de->d_name, ".."))) || k
@@ -329,6 +329,9 @@ dotnet: the props' IsTestProject ignored~test TESTS=tools_cmake~~src/tools/cmake
 dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") ||
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+picker: typing into an empty list sorts no array~test TESTS=tools_pick~~src/tools/pick.c~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (P.nshown && sorting())~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (sorting())
+terminal: End sends Home~test TESTS=tools_term~~src/tools/term.c~k == KEY_HOME ? 'H' : 'F'~'H'
+terminal: Page Up sends Page Down~test TESTS=tools_term~~src/tools/term.c~: k == KEY_PGUP ? ~: k == KEY_PGDN ? 
 go: a Run of one argument, as a server's, taken for a subtest~test TESTS=tools_cmake~~src/syntax/go.c~&& !ts_node_is_null(go_nth(a, 1))) return~) return
 go: a row whose name is its second field runs by the first~test TESTS=tools_cmake~~src/syntax/go.c~w++ == found)~w++ == found * 0)
 go: a subtest whose name is computed is not run whole~test TESTS=tools_cmake~~src/syntax/go.c~if (go_level(re, s + ts_node_start_byte(name))) str_free(re);~go_level(re, s + ts_node_start_byte(name));
@@ -366,4 +369,6 @@ tools: Lean's SPC m c runs lake build~test TESTS=tools_cmake~~src/tools/cmake.c~
 keys: no SPC m in a Lean file~test TESTS=tools_cmake~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'
 tools: Lean's SPC m r takes a file alone's run owed its build~test TESTS=tools_cmake~~src/tools/cmake.c~argv + 2 * !pr, root)) return 0;~argv + 2 * !pr, (scratch(f, "lean"), pr ? root : singledir))) return 0;
 tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (key == 'm' && core_modified(e->buf)
+oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
+oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
