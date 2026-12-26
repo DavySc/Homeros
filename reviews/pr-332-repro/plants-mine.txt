@@ -1,0 +1,14 @@
+mine: any path under pkg/mod is a library, with no @~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~(m && strchr(m, '@'));~(m != NULL);
+mine: a message naming another server's document is taken~test TESTS="lsp lsp_locs lsp_park"~~src/lsp/lsp.c~	return d && d->s == s ? d : NULL;~	(void)s; return d;
+mine: a server's own spelling of a URI is not decoded~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~for (d = s->docs; d && strcmp(d->uri, own); d = d->link) ;~for (d = s->docs; d && strcmp(d->uri, u); d = d->link) ;
+mine: a row without field names is named by its first value~test TESTS=tools_cmake~~src/tools/cmake.c~go_is(f, "literal_element") && w++ == found)~go_is(f, "literal_element") && w++ == 0)
+mine: a row no loop names keeps the levels below it~test TESTS=tools_cmake~~src/tools/cmake.c~re.s && !loose ? re.s : ""~re.s ? re.s : ""
+mine: a map's value variable taken for its key~test TESTS=tools_cmake~~src/tools/cmake.c~if (map && go_same(s, a, go_nth(vars, 0)))~if (map && go_same(s, a, go_nth(vars, 1)))
+mine: outside a module a test runs without its pair~test TESTS=tools_cmake~~src/tools/cmake.c~if (key != 'm' && key != 'r' && !stat(pair, &st)) quote(&c, pair);~
+mine: a line starting with ) is not moved back in Go~test TESTS=~~src/keys/motion.c~if (*s == ')' || *s == '}') ind -= sw();~if (*s == '}') ind -= sw();
+mine: Go's indent takes a tab one column early~test TESTS=~~src/keys/motion.c~tabs && v - v % 8 + 8 <= to;~tabs && v - v % 8 + 8 < to + 1 && v - v % 8 + 7 <= to;
+mine: ]] in Go stops at a line starting with function~test TESTS=~~src/keys/normal.c~|| cls_of((unsigned char)s[4]) == 2 : *s != '}'~: *s != '}'
+mine: a typed ] does not indent its line in Go~test TESTS=~~src/keys/edit.c~has("{})]#", c)~has("{})#", c)
+mine: default with a comment after it is no case in Go~test TESTS=~~src/keys/motion.c~(n == 8 && !strncmp(s, "default", 7))~(n == 8 && !strncmp(s, "default:", 8) && !s[8])
+mine: ][ in Go goes to func~test TESTS=~~src/keys/normal.c~start = cap->nchar == cap->cmdchar;~start = 1;
+mine: Tab in Go's indent is no hand-made indent~test TESTS=~~src/keys/edit.c~if (white && (c == ' ' || c == '\t')) can_cindent = 0;~if (white && c == ' ') can_cindent = 0;

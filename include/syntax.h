@@ -72,6 +72,12 @@ int     syntax_foldexpr(Syntax *s, size_t line, int *start);
    1 s (another release's zig fmt changes code: 0.17's turns 0.16's
    @intFromEnum into @backingInt) */
 int     syntax_zig_fmt(Syntax *s, const char **res, size_t *n);
+/* The Go test, benchmark, fuzz test or example around byte pos, as the
+   pattern go test -run takes for it alone into re (cap bytes): "^TestX$",
+   in a t.Run block or a table's row "^TestX$/^its name$".  Of the tree the
+   last parse left, as the calls above: syntax_update first.  0, -1 when pos
+   is in none or s is not a Go buffer. */
+int     syntax_go_test(Syntax *s, const Text *t, size_t pos, char *re, size_t cap);
 /* What render-markdown draws on line l, from the tree, without allocating:
    0 for a non-Markdown buffer or a line with none of these, else 1 */
 typedef struct {

@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F5.2 F5.8 F5.9 */
+/* requirements (design/FEATURES.md): F5.2 F5.8 F5.9 F5.12 */
 /* SPC m m, m g, m b and :CMake (tools.h): each step of
    tests/test_tools_cmake.txt runs what Davy's my-nvim runs there (recorded
    by tests/test_tools_cmake.lua), in the same directory, through stand-ins
@@ -16,6 +16,7 @@
 #include "core.h"
 #include "keys.h"
 #include "loop.h"
+#include "str.h"
 #include "text.h"
 #include "tools.h"
 
@@ -235,6 +236,183 @@ static void zig_keys(void)
 	CHECK(!core_edit_file(&e, "zp/src/a.zig", 0));
 	feed(" mg");
 	CHECK(!*zlogged(0));
+}
+
+/* Go's SPC m m, r, t, T, n and a, through a stand-in go that logs its
+   directory and arguments; real go runs in tests/flow_go.txt.  gotests: a
+   file of tests as gofmt lays them out, each line with the test SPC m n
+   runs from it (B before it: a benchmark), NULL none. */
+static const struct { const char *line, *want; } gotests[] = {
+	{ "package a", NULL },
+	{ "", NULL },
+	{ "// TestDoc's ` key", NULL },
+	{ "func TestOne(t *testing.T) {", "^TestOne$" },
+	{ "\tif err := exec.Command(\"x\").Run(); err != nil {", "^TestOne$" },
+	{ "\t\tt.Fatal(err)", "^TestOne$" },
+	{ "\t}", "^TestOne$" },
+	{ "\tt.Run(\"a b\", func(t *testing.T) {", "^TestOne$/^a b$" },
+	{ "\t\tt.Run(\"c+(d)\", func(t *testing.T) {", "^TestOne$/^a b$/^c\\+\\(d\\)$" },
+	{ "\t\t\tt.Log(1)", "^TestOne$/^a b$/^c\\+\\(d\\)$" },
+	{ "\t\t})", "^TestOne$/^a b$/^c\\+\\(d\\)$" },
+	{ "\t\tt.Log(2)", "^TestOne$/^a b$" },
+	{ "\t})", "^TestOne$/^a b$" },
+	{ "\tt.Run(`e\\f`, func(t *testing.T) {", "^TestOne$/^e\\\\f$" },
+	{ "\t})", "^TestOne$/^e\\\\f$" },
+	{ "\tt.Run(\"g\\\"h\", func(t *testing.T) {", "^TestOne$/^g.*" },
+	{ "\t})", "^TestOne$/^g.*" },
+	{ "}", "^TestOne$" },
+	{ "", NULL },
+	{ "func helper() {", NULL },
+	{ "\tx()", NULL },
+	{ "}", NULL },
+	{ "func TestTable(t *testing.T) {", "^TestTable$" },
+	{ "\ttests := []struct {", "^TestTable$" },
+	{ "\t\tin   []int", "^TestTable$" },
+	{ "\t\tname string", "^TestTable$" },
+	{ "\t}{", "^TestTable$" },
+	{ "\t\t{in: nil, name: \"one line\"},", "^TestTable$/^one line$" },
+	{ "\t\t{", "^TestTable$/^many$" },
+	{ "\t\t\tin: []int{", "^TestTable$/^many$" },
+	{ "\t\t\t\t1,", "^TestTable$/^many$" },
+	{ "\t\t\t},", "^TestTable$/^many$" },
+	{ "\t\t\tname: \"many\",", "^TestTable$/^many$" },
+	{ "\t\t},", "^TestTable$/^many$" },
+	{ "\t\t{nil, \"first\"},", "^TestTable$/^first$" },
+	{ "\t\t{in: nil},", "^TestTable$" },
+	{ "\t}", "^TestTable$" },
+	{ "\tfor _, tt := range tests {", "^TestTable$" },
+	{ "\t\tcmd.Run()", "^TestTable$" },
+	{ "\t\tt.Run(tt.name, func(t *testing.T) {", "^TestTable$" },
+	{ "\t\t\tt.Run(\"in\", func(t *testing.T) {", "^TestTable$" },
+	{ "\t\t\t})", "^TestTable$" },
+	{ "\t\t})", "^TestTable$" },
+	{ "\t}", "^TestTable$" },
+	{ "}", "^TestTable$" },
+	{ "func TestMap(t *testing.T) {", "^TestMap$" },
+	{ "\tfor name, tt := range map[string]struct{ raw string }{", "^TestMap$" },
+	{ "\t\t\"k.1\": {", "^TestMap$/^k\\.1$" },
+	{ "\t\t\traw: `{", "^TestMap$/^k\\.1$" },
+	{ "}", "^TestMap$/^k\\.1$" },
+	{ "func no() {", "^TestMap$/^k\\.1$" },
+	{ "`,", "^TestMap$/^k\\.1$" },
+	{ "\t\t},", "^TestMap$/^k\\.1$" },
+	{ "\t} {", "^TestMap$" },
+	{ "\t\tt.Run(name, func(t *testing.T) {", "^TestMap$" },
+	{ "\t\t})", "^TestMap$" },
+	{ "\t}", "^TestMap$" },
+	{ "}", "^TestMap$" },
+	/* what no name ties to a subtest runs the whole test */
+	{ "func TestTies(t *testing.T) {", "^TestTies$" },
+	{ "\targs := []string{", "^TestTies$" },
+	{ "\t\t\"--port\",", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tt.Run(\"get\", func(t *testing.T) {})", "^TestTies$/^get$" },
+	{ "\tfor _, tt := range []struct{ a, name, b string }{", "^TestTies$" },
+	{ "\t\t{\"2*2\", \"product\", \"\"},", "^TestTies$/^product$" },
+	{ "\t} {", "^TestTies$" },
+	{ "\t\tt.Run(tt.name, f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tfor i, tt := range []struct{ in string }{", "^TestTies$" },
+	{ "\t\t{\"1+1\"},", "^TestTies$" },
+	{ "\t} {", "^TestTies$" },
+	{ "\t\tt.Run(fmt.Sprint(tt.in, i), f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tsrv.Run(\"addr\")", "^TestTies$" },
+	{ "\tothers := []string{", "^TestTies$" },
+	{ "\t\t\"y\",", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tcalls := []T{", "^TestTies$" },
+	{ "\t\t{\"a\", func() {", "^TestTies$" },
+	{ "\t\t\tt.Run(\"in\", f)", "^TestTies$" },
+	{ "\t\t}},", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tvar names = []string{", "^TestTies$" },
+	{ "\t\t\"x\",", "^TestTies$/^x$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tfor _, n := range names {", "^TestTies$" },
+	{ "\t\tt.Run(n, f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "\tfor _, tt := range []T{", "^TestTies$" },
+	{ "\t\t{\"a\", \"b\"},", "^TestTies$" },
+	{ "\t\tT{name: \"typed\", f: func(t *testing.T) {", "^TestTies$/^typed$" },
+	{ "\t\t\tt.Run(\"in\", f)", "^TestTies$/^typed$/^in$" },
+	{ "\t\t}},", "^TestTies$/^typed$" },
+	{ "\t} {", "^TestTies$" },
+	{ "\t\tt.Run(tt.name, tt.f)", "^TestTies$" },
+	{ "\t}", "^TestTies$" },
+	{ "}", "^TestTies$" },
+	{ "func BenchmarkB(b *testing.B) {", "B^BenchmarkB$" },
+	{ "}", "B^BenchmarkB$" },
+	{ "func FuzzF(f *testing.F) {", "^FuzzF$" },
+	{ "}", "^FuzzF$" },
+	{ "func ExampleE() {", "^ExampleE$" },
+	{ "}", "^ExampleE$" },
+	{ "func (s *S) TestM() {", NULL },
+	{ "}", NULL },
+};
+
+static void go_keys(void)
+{
+	char p[PATH_MAX + 32], w[256];
+	CHECK(!chdir(T));
+	put("gbin/go", "#!/bin/sh\nprintf '%s\\n' \"$PWD|$*\" | sed \"s| -o $T/[^ ]*| OUT|; s| -o /dev/null| NUL|\" >> \"$T/log\"\n"
+	               "[ \"$2\" = -o ] && [ \"$3\" != /dev/null ] && printf '#!/bin/sh\\necho \"$PWD|ran$*\" >> \"$T/log\"\\n' > \"$3\" && chmod +x \"$3\"\ntrue\n");
+	CHECK(!chmod("gbin/go", 0755));
+	snprintf(p, sizeof p, "%s/gbin:/bin:/usr/bin", T);
+	setenv("PATH", p, 1);
+	Str s = { 0 };
+	enum { N = sizeof gotests / sizeof *gotests };
+	for (int i = 0; i < N; i++) str_addz(&s, gotests[i].line), str_addz(&s, "\n");
+	put("gm/go.mod", "module m\n");
+	put("gm/lib/a_test.go", s.s);
+	str_free(&s);
+	put("gm/lib/a.go", "// package main\npackage mainly\n");
+	put("gm/cmd/main.go", "// The program.\npackage main // it\n");
+
+	/* no program yet to run from a library */
+	CHECK(!core_edit_file(&e, "gm/lib/a.go", 0));
+	feed(" mr");
+	CHECK(!strcmp(e.msg, "go: not package main: SPC m r in the program's file first") && !*zlogged(0));
+	zkey("gm/lib/a.go", " mm", 1, "$T/gm|build NUL ./...");
+	zkey("gm/lib/a.go", " mt", 1, "$T/gm/lib|test -fullpath .");
+	zkey("gm/lib/a.go", " mT", 1, "$T/gm|test -fullpath ./...");
+	zkey("gm/cmd/main.go", " mr", 2, "$T/gm/cmd|build OUT . / $T/gm/cmd|ran");
+	/* now from the library and its test too */
+	zkey("gm/lib/a.go", " mr", 2, "$T/gm/cmd|build OUT . / $T/gm/cmd|ran");
+	zkey("gm/lib/a_test.go", " mr", 2, "$T/gm/cmd|build OUT . / $T/gm/cmd|ran");
+	/* a file alone */
+	put("it's/c.go", "package main\n");
+	zkey("it's/c.go", " mm", 1, "$T/it's|build NUL $T/it's/c.go");
+	zkey("it's/c.go", " mr", 2, "$T/it's|build OUT $T/it's/c.go / $T/it's|ran");
+	zkey("it's/c.go", " mt", 1, "$T/it's|test -fullpath $T/it's/c.go");
+	put("it's/c_test.go", "package main\n\nfunc TestC(t *testing.T) {}\n");   /* a test with what it tests */
+	zkey("it's/c.go", " mt", 1, "$T/it's|test -fullpath $T/it's/c.go $T/it's/c_test.go");
+	zkey("it's/c_test.go", "3G mn", 1, "$T/it's|test -v -run ^TestC$ $T/it's/c_test.go $T/it's/c.go");
+	/* a file and its test, the test new */
+	CHECK(!core_edit_file(&e, "gm/lib/a_test.go", 0));
+	feed(" ma");
+	CHECK(!strcmp(strrchr(e.buf->full, '/'), "/a.go"));
+	feed(" ma");
+	CHECK(!strcmp(strrchr(e.buf->full, '/'), "/a_test.go"));
+	CHECK(!core_edit_file(&e, "gm/cmd/main.go", 0));
+	feed(" ma");
+	CHECK(!strcmp(strrchr(e.buf->full, '/'), "/main_test.go"));
+
+	for (int i = 0; i < N; i++) {
+		char k[32];
+		const char *t = gotests[i].want;
+		snprintf(k, sizeof k, "%dG mn", i + 1);
+		if (!t) {
+			CHECK(!core_edit_file(&e, "gm/lib/a_test.go", 0));
+			feed(k);
+			if (strcmp(e.msg, "go: the cursor is in no test")) printf("line %d: %s\n", i + 1, e.msg);
+			CHECK(!strcmp(e.msg, "go: the cursor is in no test") && !*zlogged(0));
+			continue;
+		}
+		if (*t == 'B') snprintf(w, sizeof w, "$T/gm/lib|test -run ^$ -benchmem -bench %s .", t + 1);
+		else snprintf(w, sizeof w, "$T/gm/lib|test -v -run %s .", t);
+		zkey("gm/lib/a_test.go", k, 1, w);
+	}
 }
 
 int main(void)
@@ -858,6 +1036,7 @@ int main(void)
 	}
 
 	zig_keys();
+	go_keys();
 	free(path0);
 	snprintf(path, sizeof path, "rm -rf %s", T);
 	CHECK(!system(path));

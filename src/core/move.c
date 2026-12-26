@@ -27,7 +27,8 @@ static int p_sms;
 static size_t digits(size_t n) { size_t d = 1; while (n >= 10) { n /= 10; d++; } return d; }
 
 /* 'signcolumn' auto, Neovim's default: two cells while the buffer has a
-   sign: a diagnostic's (vim.diagnostic's signs), gitsigns' or nvim-dap's */
+   sign: a diagnostic's (vim.diagnostic's signs) or nvim-dap's; for
+   gitsigns' from the first frame of a file in a repository (git_signs) */
 int win_signw(const Win *w)
 {
 	int n;
@@ -555,7 +556,7 @@ static void curs_columns(Editor *e, Win *w, int may_scroll)
 	size_t vcol = b.folded ? (start = end = w->left) : win_vcol(e, w, &start, &end);
 	if (b.folded) {   /* VALID_VIRTCOL, which keys' validate_virtcol() reads */
 		w->vc.line = w->line, w->vc.col = w->col, w->vc.v = vcol;
-		w->vc.mode = e->mode, w->vc.ok = 1;
+		w->vc.mode = e->mode, w->vc.ok = 3;
 	}
 	int extra = win_numw(w);
 	long wcol = (long)vcol + extra, endcol = (long)end + extra;

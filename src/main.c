@@ -57,14 +57,17 @@ static Tab *tab_of(int id)
 	return NULL;
 }
 
-/* Every buffer's journal due is made durable, all pending ones if now; the
-   ms until the next is due, -1 if nothing is pending. */
+/* Every buffer's journal due is made durable, all pending ones if now, or
+   E297 says it is not; the ms until the next is due, -1 if nothing is
+   pending. */
 static int journals(int now)
 {
 	int r = -1;
 	for (Buf *f = e.bufs; f; f = f->next) {
 		int d = f->journal ? journal_due(f->journal) : -1;
-		if (!d || (now && d > 0)) journal_sync(f->journal);
+		if (!d || (now && d > 0)) {
+			if (journal_sync(f->journal)) core_msg(&e, "E297: Write error in journal"), core_changed = 1;
+		}
 		else if (d > 0 && (r < 0 || d < r)) r = d;
 	}
 	return r;
@@ -146,6 +149,10 @@ static void follow(int was)
 	}
 }
 
+/* a key to run now; one the git window holds stays first in the queue, but
+   a picker or the terminal over it takes every key */
+static int ready(void) { return qn && (tools_open() || !git_hold(&e, q[qh])); }
+
 /* One key from window w.  A focus change acts as Focus.tla's rule says;
    KEY_CLOSE closes its window's tab page, the last one as :qa (keys); a
    mouse key's cell is in its window's layout, so one from a tab page not
@@ -217,7 +224,7 @@ int main(int argc, char **argv)
 	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
-		for (int i = 0; i < BATCH && qn && !e.quit && !lost; i++, dirty = 1) {
+		for (int i = 0; i < BATCH && ready() && !e.quit && !lost; i++, dirty = 1) {
 			int k = q[qh], w = qw[qh];
 			qh = (qh + 1) % QMAX;
 			qn--;
@@ -277,7 +284,7 @@ int main(int argc, char **argv)
 		/* the journal is made durable at most a second after a change; only
 		   then is there a timeout, so an idle editor is never woken */
 		int due = journals(0);
-		if (loop_once(qn || syn || draw ? 0 : due)) { lost = 1; break; }
+		if (loop_once(ready() || syn || draw || core_changed ? 0 : due)) { lost = 1; break; }
 		if (core_changed) { core_changed = 0; dirty = 1; }
 	}
 out:

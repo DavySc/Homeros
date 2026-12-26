@@ -1,0 +1,5 @@
+DIFF text="    \n\t; c ( [(= #| \"\\\" é\n#t |a (define\n[ \\ 42\n" keys=["/", "$", "<CR>", "o", "<Esc>", "l", "O", "<C-o>", "x", "  ", "  ", ".", "\"", "<Esc>", "]}", "2", "0", "\"", "a", "1", "==", "gi", "<Esc>", "1", "go", "r", "[", "g~", "1", "][", "\"", "_", "2", "g;"] .rkt
+  nvim  ['   [', '    ."', '', '; C ( [(= #| "\\" É', '#T |A (DEFINE', '        [ \\ 42'] [1, 3]
+  ours  ['   [', '    ."', '', '; C ( [(= #| "\\" É', '#T |A (DEFINE', '        [ \\ 42'] [4, 0]
+3200 sequences (seed 34601): 1 differ from Neovim (2 where Neovim wrote a split character), 2 more are known differences (tests/conform-known.json)
+make: *** [Makefile:144: conform] Error 1

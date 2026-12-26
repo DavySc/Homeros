@@ -1,0 +1,7 @@
+# gq on one line: what else changes
+$ mkdir -p m && printf 'module m\n\ngo 1.26\n' > m/go.mod && printf 'package main\n\nfunc main() {\n    a( 1 )\n}\n\nfunc a(x int) {\n    _ =   x\n}\n' > m/main.go
+start m/main.go
+see NORMAL
+keys /a( 1<CR>gqq
+$ sleep 2; false
+end

@@ -1,0 +1,7 @@
+# a file outside a module: SPC m t and SPC m n
+$ mkdir -p x && printf 'package x\n\nfunc Twice(x int) int { return 2 * x }\n' > x/x.go && printf 'package x\n\nimport "testing"\n\nfunc TestTwice(t *testing.T) {\n\tif Twice(2) != 4 {\n\t\tt.Fatal("no")\n\t}\n}\n' > x/x_test.go
+start x/x_test.go
+see NORMAL
+keys <Space>mt
+$ sleep 6; false
+end

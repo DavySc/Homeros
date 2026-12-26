@@ -475,13 +475,20 @@ static void test_sway(void)
 		}
 	}
 	g.crow = 5;
+	/* a face's italic draws from the family's italic font, in the same span
+	   as regular text: the same letter inks other pixels */
+	grid_clear(&g);
+	grid_puts(&g, 0, 0, g.cols, "a a", 3, ATTR_NONE, FACE_NONE);
+	g.c[2].face = FACE_COMMENT;   /* italic in the theme */
+	show();
+	CHECK(ink(0, 0, cellw(), cellh(), 2) != ink(2 * cellw(), 0, cellw(), cellh(), 2));
 
 	/* keys, with the Control transformation and the keys keys.h names */
 	k0 = nkeys;
-	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt -k F8 -k F9 -k F10 -k F11 -M shift -k F5 -k F11 -m shift -M ctrl -k F10 -k F9 -M shift -k F10 -k F9 -m ctrl -k F9 -m shift");
+	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt -k F8 -k F9 -k F10 -k F11 -M shift -k F5 -k F11 -m shift -M ctrl -k F10 -k F9 -M shift -k F10 -k F9 -m ctrl -k F9 -m shift -k Home -k End -k Prior -k Next");
 	pump(50);
 	int want[] = { 'a', 0xE9, KEY_ESC, KEY_BS, KEY_CTRL_R, KEY_UP, KEY_ENTER, KEY_TAB, KEY_S_TAB, KEY_S_TAB, KEY_CTRL_DOT, '.', KEY_F5, KEY_BREAK, KEY_BREAK,
-	              KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_F9, KEY_CS_F10, KEY_CS_F9, KEY_F9 };
+	              KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_F9, KEY_CS_F10, KEY_CS_F9, KEY_F9, KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN };
 	int nw = (int)(sizeof want / sizeof *want);
 	if (nkeys - k0 != nw)
 		for (int i = k0; i < nkeys; i++) fprintf(stderr, "key %d: %#x\n", i - k0, (unsigned)keys[i]);
@@ -749,6 +756,20 @@ static void test_sway(void)
 	/* frames: a second window (tab page 1), mapped by its first frame,
 	   gets the keyboard: a focus change, and its keys say so.  Its frame
 	   callback is its own (Frames.tla) */
+	/* Ctrl+= makes the text bigger (a resize, no key), Ctrl+0 its first size */
+	{
+		int zw, zh, bw, bh;
+		backend_wl.cell(0, &zw, &zh);
+		k0 = nkeys;
+		run("wtype -M ctrl = -m ctrl");
+		pump(100);
+		backend_wl.cell(0, &bw, &bh);
+		CHECK(bh > zh && count(KEY_RESIZE, k0) == 1 && nkeys - k0 == 1);
+		run("wtype -M ctrl 0 -m ctrl");
+		pump(100);
+		backend_wl.cell(0, &bw, &bh);
+		CHECK(bw == zw && bh == zh);
+	}
 	run(SWAYMSG "move position 0 0");   /* the resize above grew it past the output's top left */
 	pump(100);
 	draw();

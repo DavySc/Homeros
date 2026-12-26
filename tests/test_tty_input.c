@@ -9,9 +9,11 @@
    as long as the buffer does not stall.  An Esc alone is Esc after
    'ttimeoutlen' (Neovim: 50 ms), and an Esc followed by a key at once is
    two keys without that wait. */
+#define _XOPEN_SOURCE 700     /* posix_openpt */
 #include <fcntl.h>
 #include <poll.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -36,7 +38,7 @@ static void put(size_t *n, const char *s) { memcpy(in + *n, s, strlen(s)); *n +=
 /* appends one random key's bytes to in and its keys (or none) to want */
 static void token(size_t *n, int *nw, int last)
 {
-	static const char *const csi[] = { "\x1b[1;5A", "\x1b[3;5~", "\x1b[2~", "\x1b[200~", "\x1b[?1u", "\x1b[H", "\x1b[15;5~", "\x1b[24~" };
+	static const char *const csi[] = { "\x1b[1;5A", "\x1b[3;5~", "\x1b[2~", "\x1b[200~", "\x1b[?1u", "\x1b[1;5H", "\x1b[15;5~", "\x1b[24~" };
 	/* not UTF-8: overlong, surrogate, past U+10FFFF (0x110000 would be
 	   KEY_UP), a lead cut by another lead; each byte is U+FFFD */
 	static const char *const bad[] = { "\xf4\x90\x80\x80", "\xf4\x90\x80\x84", "\xed\xa0\x80", "\xc0\x80",
@@ -50,12 +52,14 @@ static void token(size_t *n, int *nw, int last)
 		static const int cp[] = { 0xE9, 0x2200, 0x1D4DD, 0x6F22, 0x10FFFF };
 		unsigned i = rnd(5);
 		put(n, u[i]); want[(*nw)++] = cp[i];
-	} else if (t < 8) {                /* arrows, Delete, Shift-Tab, F5, F8 to F11, Shift+F5, Shift+F11, Ctrl+F10, Ctrl+Shift+F10, Ctrl+Shift+F9 */
-		unsigned i = rnd(16);
+	} else if (t < 8) {                /* arrows, Delete, Shift-Tab, F5, F8 to F11, Shift+F5, Shift+F11, Ctrl+F10, Ctrl+Shift+F10, Ctrl+Shift+F9, Home and End three ways, Page Up, Page Down */
+		unsigned i = rnd(24);
 		put(n, (const char *[]){ "\x1b[A", "\x1b[B", "\x1b[C", "\x1b[D", "\x1b[3~", "\x1b[Z", "\x1b[15~", "\x1b[19~",
-		                         "\x1b[20~", "\x1b[21~", "\x1b[23~", "\x1b[15;2~", "\x1b[23;2~", "\x1b[21;5~", "\x1b[21;6~", "\x1b[20;6~" }[i]);
+		                         "\x1b[20~", "\x1b[21~", "\x1b[23~", "\x1b[15;2~", "\x1b[23;2~", "\x1b[21;5~", "\x1b[21;6~", "\x1b[20;6~",
+		                         "\x1b[H", "\x1b[F", "\x1b[1~", "\x1b[4~", "\x1b[7~", "\x1b[8~", "\x1b[5~", "\x1b[6~" }[i]);
 		want[(*nw)++] = (int[]){ KEY_UP, KEY_DOWN, KEY_RIGHT, KEY_LEFT, KEY_DEL, KEY_S_TAB, KEY_F5, KEY_F8,
-		                         KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9 }[i];
+		                         KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9,
+		                         KEY_HOME, KEY_END, KEY_HOME, KEY_END, KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN }[i];
 	} else if (t < 9) {                /* a sequence that is no key: dropped */
 		put(n, csi[rnd(8)]);
 	} else if (t < 10) {
@@ -184,6 +188,13 @@ int main(void)
 		same(feed(2, 0, few, 0, got), 2, -1);
 		CHECK(first - t < 40);
 	}
+	/* no terminal: main says so and exits, it does not run on one that is not there */
+	CHECK(freopen("/dev/null", "r", stdin) && backend_tty.open() == -1);
+	/* nor where only the keys come from one (homeros -t >file) */
+	int m = posix_openpt(O_RDWR | O_NOCTTY), out = dup(1), nul = open("/dev/null", O_WRONLY);
+	CHECK(m >= 0 && !grantpt(m) && !unlockpt(m) && freopen(ptsname(m), "r+", stdin) && isatty(0));
+	fflush(stdout);
+	CHECK(out >= 0 && dup2(nul, 1) == 1 && backend_tty.open() == -1 && dup2(out, 1) == 1);
 	puts("test_tty_input: 400 random key streams cut anywhere give the same keys, bytes that are not UTF-8 give U+FFFD, "
 	     "150 byte soups do not depend on slot counts, a 302-byte sequence does not stall; Esc alone waits 50 ms, Esc then a key does not");
 	return 0;

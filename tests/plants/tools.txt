@@ -62,7 +62,7 @@ main: homeros without a file is a usage error~test TESTS=shada~~src/main.c~	if (
 main: a file session never measures "loaded in", so :Dashboard shows 0.0ms (start.py)~test TESTS=shada~~src/main.c~	tools_dash(&e, (long long)t0~	if (!file) tools_dash(&e, (long long)t0
 dashboard: a second tools_dash forgets the startup time~test TESTS=tools_dash~~src/tools/dash.c~	D.ms = ms;~	D.ms = 0 * ms;
 dashboard: "loaded in" measured only when the first draw shows it~test TESTS=tools_dash~~src/tools/dash.c~	if (D.start) {~	if (D.start && shown(e)) {
-keys: :Dashboard is not a command (start.py)~test TESTS=shada~~src/keys/keys.c~	default: dashboard(E);~	default: break;
+keys: :Dashboard is not a command (start.py)~test TESTS=shada~~src/keys/keys.c~	case 11: dashboard(E); break;~	case 11: break;
 keys: SPC D is not mapped (start.py)~test TESTS=shada~~src/keys/keys.c~	{ " D", "Dashboard" },¶~¶
 keys: :Dashboard opens over the file, so it closes at once (start.py)~test TESTS=shada~~src/keys/keys.c~if (!core_edit_file(e, "", 0)) tools_dash(e, 0);~tools_dash(e, 0);
 dashboard: stays over the file brought back after :Dashboard (CTRL-^, SPC ,)~test TESTS=tools_dash~~src/tools/dash.c~e->buf != D.buf || ~
@@ -94,7 +94,7 @@ terminal: invisible text shown~test TESTS=tools_term~~src/tools/term.c~	if (st.f
 terminal: strikethrough dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTTY_STYLE_FLAG_STRIKETHROUGH ? FACE_STRIKE : 0~0
 terminal: undercurl drawn as an underline~test TESTS=tools_term~~src/tools/term.c~ul == GHOSTTY_SGR_UNDERLINE_CURLY ? FACE_UNDERCURL~ul == 99 ? FACE_UNDERCURL
 terminal: wheel scrolls the wrong way~test TESTS=tools_term~~src/tools/term.c~m == KEY_WHEEL_UP ? -3 : 3~m == KEY_WHEEL_UP ? 3 : -3
-terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL) {~} else if (k == KEY_DEL + 99) {
+terminal: Delete sends nothing~test TESTS=tools_term~~src/tools/term.c~} else if (k == KEY_DEL || ~} else if (
 terminal: a key leaves the view in the scrollback~test TESTS=tools_term~~src/tools/term.c~	ghostty_terminal_scroll_viewport(p->t, (GhosttyTerminalScrollViewport){ .tag = GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM });¶~
 terminal: the OSC title is not shown~test TESTS=tools_term~~src/tools/term.c~&& title.len && title.len < sizeof tl - 2~&& title.len && 0
 terminal: hidden output redraws the editor~test TESTS=tools_term~~src/tools/term.c~if (T.open >= 0 || !stream) core_changed = 1;~core_changed = 1;
@@ -157,7 +157,7 @@ file manager on Windows: a link to a directory deleted as a file~win WIN=tools~~
 oil: a directory changed outside not shown again (watch_for_changes)~test TESTS=tools_oilbuf~~src/tools/oil.c~	render(e, b, *name ? name : NULL, 2);~	if (0) render(e, b, *name ? name : NULL, 2);
 oil: no watch on a directory's buffer~test TESTS=tools_oilbuf~~src/tools/oil.c~	return core_buf_watch(e, b, os);~	return (void)e, (void)b, (void)os, -1;
 oil: the watch reads only the current buffer again~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (b->watch == fd && dir_of(b)~		if (b == e->buf && b->watch == fd && dir_of(b)
-oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !core_modified(b)) refresh(e, b);¶}~dir_of(b)) refresh(e, b);¶}
+oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !(b->changed = 2 * core_modified(b))) refresh~dir_of(b)) refresh
 oil: the watch keeps the cursor's line, not its entry~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (v > 0) snprintf(name, sizeof name, "%s", E[v].name), off~	if (0) snprintf(name, sizeof name, "%s", E[v].name), off
 oil: a listing the watch finds the same filled again~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (fetch == 2 && text_len(b->text) == n~	if (0 && fetch == 2 && text_len(b->text) == n
 picker: the walk lists hidden files~test TESTS=tools_pick~~src/tools/oil.c~		if (de->d_name[0] == '.' || k~		if ((de->d_name[0] == '.' && (!de->d_name[1] || !strcmp(de->d_name, ".."))) || k
@@ -303,20 +303,25 @@ zig: a test closed by its } still holds the lines after it~test TESTS=tools_cmak
 zig: a } deeper than the test's closes it~test TESTS=tools_cmake~~src/tools/cmake.c~|| in >= closed) continue;~|| closed != SIZE_MAX) continue;
 zig: a test's name keeps Zig's \" escapes, which zig test never matches~test TESTS=tools_cmake~~src/tools/cmake.c~nm[k++] = *b == '\\' && b[1] ? *++b : *b;~nm[k++] = *b;
 zig: a decltest's name runs to the line's end~test TESTS=tools_cmake~~src/tools/cmake.c~while (*b && *b != ' ' && *b != '{' && k + 1 < cap)~while (*b && k + 1 < cap)
-zig: the cursor's own line is not looked at~test TESTS=tools_cmake~~src/tools/cmake.c~	for (size_t i = cur + 1; i-- > 0; ) {~	for (size_t i = cur; i-- > 0; ) {
+zig: the cursor's own line is not looked at~test TESTS=tools_cmake~~src/tools/cmake.c~	for (size_t i = cur + 1; i-- > 0; ) {¶		size_t in = line_at~	for (size_t i = cur; i-- > 0; ) {¶		size_t in = line_at
 zig: a project's command runs in the editor's directory, not build.zig's~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? NULL : singledir, key
 zig: a file alone builds where the editor is~test TESTS=tools_cmake~~src/tools/cmake.c~	return run(e, &c, pr ? zroot : singledir, key~	return run(e, &c, pr ? zroot : NULL, key
 zig: SPC m t builds and tests nothing~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "zig build test" : "zig build"~key == 't' ? "zig build" : "zig build"
 zig: SPC m r runs nothing after the build~test TESTS=tools_cmake~~src/tools/cmake.c~key != 'r' ? NULL : pr ? zrun : ran);~key != 'r' || 1 ? NULL : pr ? zrun : ran);
 zig: the file is not written before zig reads it~test TESTS=tools_cmake~~src/tools/cmake.c~	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	const char *f = e->buf->full;~	const char *f = e->buf->full;
 zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);~	if (key && ft && !strcmp(ft, "zag")) return zig(e, key);
-keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0CC.O"[fmt_kind()]
+keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()]~"\0\0\0CC.O\0G"[fmt_kind()]
 zig: a name with \t is passed on as t, so zig runs no test and says all passed~test TESTS=tools_cmake~~src/tools/cmake.c~return esc ? -2 : 0;~return 0;
 zig: a test's { must end its line, so `test "c" { // why` is not found~test TESTS=tools_cmake~~src/tools/cmake.c~		b += *b == '"';¶		b += strspn(b, " ");¶~		b += strlen(b) - 1;¶
 zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~(b[1 + strspn(b + 1, " ")] == '}' && i < cur)~(b[1 + strspn(b + 1, " ")] == '}' && i < cur && 0)
 zig: the file's path reaches zig test unquoted~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addz(&c, "zig test");¶		quote(&c, f);~		str_addz(&c, "zig test "), str_addz(&c, f);
 zig: SPC m r on a file alone runs under the debugger after F5~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args~	strcpy(args
 zig: SPC m r on a file alone runs with the last run's arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	debugs = 0, strcpy(args, pr ? "build run" : "");~	debugs = 0; if (pr) strcpy(args, "build run");
+tools: the picker's preview without its file's colours (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~if (at[r] != SIZE_MAX) syntax_faces(~if (0) syntax_faces(
+tools: the picker's preview draws a Tab as one blank (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~c += 8 - (c - x0) % 8;~c += 1 + 0 * x0;
+tools: the picker's preview without line numbers (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~int nw = P.what == PICK_SNIPPETS ? 0 :~int nw = 1 ? 0 :
+tools: the picker says nothing when nothing matches (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~if (!P.nshown && P.plen && P.done)~if (0)
+tools: the start screen's tilde column back under the menu (tools_dash)~test TESTS=tools_dash~~src/tools/dash.c~for (int c = 0; c < g->cols; c++) cell(g, r, c, " ", 1, 1, 0);~for (int c = 0; c < g->cols; c++) cell(g, r, c, c || r < h / 2 ? " " : "\x7e", 1, 1, 0);
 zig: zig build run after a C# key runs dotnet (net left on)~test TESTS=tools_cmake~~src/tools/cmake.c~static void zrun(Editor *e) { net = 0; exec~static void zrun(Editor *e) { exec
 dotnet: Directory.Build.props not read~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!file_root(f, props, d)) b =~		if (!file_root(f, props, d) && 0) b =
 dotnet: the props' OutputType wins over the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	char *o = strstr(p, "<outputtype>") ? p : b && strstr(b, "<outputtype>") ? b : NULL;~	char *o = b && strstr(b, "<outputtype>") ? b : strstr(p, "<outputtype>") ? p : NULL;
@@ -324,6 +329,22 @@ dotnet: the props' IsTestProject ignored~test TESTS=tools_cmake~~src/tools/cmake
 dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") ||
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+picker: typing into an empty list sorts no array~test TESTS=tools_pick~~src/tools/pick.c~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (P.nshown && sorting())~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (sorting())
+terminal: End sends Home~test TESTS=tools_term~~src/tools/term.c~k == KEY_HOME ? 'H' : 'F'~'H'
+terminal: Page Up sends Page Down~test TESTS=tools_term~~src/tools/term.c~: k == KEY_PGUP ? ~: k == KEY_PGDN ? 
+go: a Run of one argument, as a server's, taken for a subtest~test TESTS=tools_cmake~~src/syntax/go.c~&& !ts_node_is_null(go_nth(a, 1))) return~) return
+go: a row whose name is its second field runs by the first~test TESTS=tools_cmake~~src/syntax/go.c~w++ == found)~w++ == found * 0)
+go: a subtest whose name is computed is not run whole~test TESTS=tools_cmake~~src/syntax/go.c~if (go_level(re, s + ts_node_start_byte(name))) str_free(re);~go_level(re, s + ts_node_start_byte(name));
+go: a name's parentheses are a regular expression's~test TESTS=tools_cmake~~src/syntax/go.c~if (strchr("\\.+*?()|[]{}^$", *s))~if (0)
+go: SPC m r in a library builds the library~test TESTS=tools_cmake~~src/tools/cmake.c~		f = last;¶~
+go: SPC m r takes package mainly for main~test TESTS=tools_cmake~~src/tools/cmake.c~strchr(" \t\r\n/", o[12])~1
+go: SPC m m builds the buffer's package alone~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'm' || key == 'T' ? " ./..." : " ."~key == 'T' ? " ./..." : " ."
+go: a file outside a module is built as a package~test TESTS=tools_cmake~~src/tools/cmake.c~	if (mod) str_addz(&c, key == 'm'~	if (mod || 1) str_addz(&c, key == 'm'
+go: a test's file goes to its own test's test~test TESTS=tools_cmake~~src/tools/cmake.c~test ? ".go" : "_test.go"~"_test.go"
+go: a string of any list above a t.Run is run as a subtest~test TESTS=tools_cmake~~src/syntax/go.c~	if (ts_node_is_null(loop)) return none;~	if (ts_node_is_null(loop)) return go_nth(el, 0);
+go: a subtest in an untied row's function is run without the row~test TESTS=tools_cmake~~src/syntax/go.c~re->s && !loose ? re->s~re->s ? re->s
+go: a subtest outside a module lacks the file it tests~test TESTS=tools_cmake~~src/tools/cmake.c~if (key != 'm' && key != 'r' && !stat(pair, &st)) quote(&c, pair);~(void)st;
+go: a row's name is taken from a loop over another list~test TESTS=tools_cmake~~src/syntax/go.c~go_same(s, go_kid(v, "right"), n)) loop = at;~n.id) loop = at;
 dotnet: SPC m n says the server's error as a format~test TESTS=tools_cmake~~src/tools/cmake.c~	} else core_msg(e, "%s", n < 0 && v ? v->text~	} else core_msg(e, n < 0 && v ? v->text
 dotnet: a name outside ASCII ends at its first letter's first byte~test TESTS=tools_cmake~~src/tools/cmake.c~ || (unsigned char)w[j] >= 0x80)) j++;~)) j++;
 dotnet: a generic class's filter without its arity~test TESTS=tools_cmake~~src/tools/cmake.c~		if (g) str_addf(&f, "`%zu", g);¶~¶
@@ -339,3 +360,6 @@ oil: blanks before the icon column~test TESTS=tools_oil~~src/tools/oil.c~	while 
 oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/oil.c~i < C.n && !err; i++~i < C.n; i++
 oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
 oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
+oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
+oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
+go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;

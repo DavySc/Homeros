@@ -1,0 +1,78 @@
+# requirements (design/FEATURES.md): F5.11
+# Lua as Davy writes it, a Neovim plugin (2026-12-24: "Add support for
+# lua"): LuaLS from the editor's loop (lsp.h) with my-nvim's settings, so
+# Neovim's own functions and vim.pack's plugins are known; StyLua on gq
+# and on every :w (keys.h).
+$ mkdir -p "$XDG_DATA_HOME/nvim/site/pack/core/opt/cat.nvim/lua/cat" && printf -- '-- The cat.\nlocal M = {}\n---Strokes the cat.\nfunction M.stroke() end\nreturn M\n' > "$XDG_DATA_HOME/nvim/site/pack/core/opt/cat.nvim/lua/cat/init.lua"
+$ mkdir -p p/lua && printf 'column_width = 50\n' > p/stylua.toml && printf 'local cat = require("cat")\ncat.stroke()\nvim.api.nvim_buf_get_lines(0, 0, -1, false)\nSnacks.picker()\nlocal  a  =  1\nlocal  b  =  2\nprint(a,  b)\n' > p/lua/a.lua
+# (the editor below the stylua.toml, which only stylua's search upward finds)
+cd p/lua
+start a.lua
+see NORMAL
+# an error as you type; vim and Snacks are not among them
+keys /print<CR>izz<Esc>
+see Undefined global `zzprint`
+# (a diagnostic's text shows on the cursor's line only, once zzprint's came)
+keys gg/vim.api<CR>
+not Undefined global
+keys gg/Snacks<CR>
+not Undefined global
+# mended, once the next answer (zzfrog's) is in
+keys G0xxggOzzfrog()<Esc>
+see Undefined global `zzfrog`
+keys G
+not Undefined global
+keys ggdd
+# K on a function of Neovim's: the runtime of the nvim on PATH
+keys gg/get_lines<CR>K
+see Gets a line-range from the buffer
+# gd into a plugin vim.pack installed
+keys <Esc>gg/stroke<CR>gd
+see Strokes the cat.
+keys <C-o>
+see Snacks.picker()
+# stylua on gq: the operator's lines alone
+keys gg/local  b<CR>gqq
+see local b = 2
+see local  a  =  1
+see print(a,  b)
+# and all of it on every :w, as the stylua.toml above says
+keys Gocat.stroke("one", "two", "three", "four", "five", "six")<Esc>:w<CR>
+see local a = 1
+see "one",
+not "one", "two"
+$ grep -q 'local a = 1' a.lua
+# a text stylua cannot read is written as it is
+keys Goif<Esc>:w<CR>
+$ sleep 1 && grep -q '^if' a.lua
+keys :q!<CR>
+end
+cd ../..
+# a .luarc.json wins over the editor's settings, and a .styluaignore keeps
+# :w from formatting
+$ mkdir q && printf '{ "diagnostics": { "globals": ["frog"] } }' > q/.luarc.json && printf 'a.lua\n' > q/.styluaignore && printf 'frog()\nSnacks.x()\nlocal  a  =  1\n' > q/a.lua
+start q/a.lua
+see NORMAL
+keys /Snacks<CR>
+see Undefined global `Snacks`
+keys gg
+not Undefined global
+keys Goprint( a )<Esc>:w<CR>
+see written
+$ grep -q 'local  a  =  1' q/a.lua
+keys :q!<CR>
+end
+# a file with no mark above it: LuaLS is told of no folder, so another
+# file's global stays unknown, and vim is still known
+$ mkdir r && printf 'frog = 1\n' > r/b.lua && printf 'vim.cmd()\nprint(frog)\n' > r/a.lua
+start r/a.lua
+see NORMAL
+# (LuaLS checks such a file from its first change on, once it is ready:
+# its log says when)
+$ timeout 60 sh -c 'until grep -q "Preload finish at:.*fallback" "$XDG_CACHE_HOME/lua-language-server/log/service.log"; do sleep 0.2; done'
+keys GA<Space>-- x<Esc>
+see Undefined global `frog`
+keys gg
+not Undefined global
+keys :q!<CR>
+end

@@ -45,7 +45,8 @@ size_t file_crlf(char *data, size_t n);
 
 enum {
 	SAVE_OK,
-	SAVE_CHANGED,  /* changed on disk since it was loaded or saved: nothing written */
+	SAVE_CHANGED,  /* changed on disk since it was loaded or saved (a file deleted
+	                  since is made again): nothing written */
 	SAVE_KEPT,     /* written, but what it replaced was not what we loaded; that
 	                  version is kept at the path written to kept */
 	SAVE_ERR       /* nothing replaced; errno set */
@@ -132,6 +133,8 @@ int  journal_edit(Journal *j, size_t pos, size_t ndel, const char *ins,
                   size_t nins, unsigned state);
 void journal_saved(Journal *j);       /* after a save: empty, base again at the next change */
 int  journal_due(const Journal *j);   /* ms until journal_sync is due, -1 if nothing is pending */
-void journal_sync(Journal *j);        /* fdatasync what was appended */
+/* fdatasync what was appended.  0 ok, -1 not durable: warn, and call
+   journal_base before the next change. */
+int  journal_sync(Journal *j);
 void journal_close(Journal *j);       /* clean exit: removes the journal */
 #endif

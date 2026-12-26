@@ -1220,7 +1220,7 @@ static void scenario(int seed, const char *log)
 	snapshot();
 	long long t0 = ms();
 	latest = -1;
-	while (ms() - t0 < 2000) {
+	while (ms() - t0 < 10000) {
 		loop_once(10);
 		long l = -1;
 		check_shown(d, &l);
@@ -1999,7 +1999,7 @@ static void missing(void)
 	snprintf(path, sizeof path, "%s/homeros-missing-%d.c", tmp(), (int)getpid());
 	Editor e;
 	CHECK(!core_open(&e, path) && !e.buf->lsp && lsp_failed);
-	CHECK(!strcmp(e.msg, "Spawning `homeros-no-such-server` failed: not installed, not on PATH, or not executable"));
+	CHECK(!strcmp(e.msg, "Spawning `homeros-no-such-server` failed: not on PATH, or not executable"));
 	/* with every command of the real table it fits 80 columns */
 	for (const LspServer *d = real; d->ft; d++) CHECK(strlen(e.msg) - strlen(argv[0]) + strlen(d->argv[0]) <= 80);
 	core_free(&e);

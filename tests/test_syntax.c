@@ -3,8 +3,8 @@
    tests/test_syntax.lua): random windows of real C, Lua, Markdown, Rust
    (ripgrep's printer), GLSL (glslang's test shaders), Nix (nixpkgs'
    writers), CMake (its modules), SystemVerilog (Verilator's tests), C++
-   (fmt's tests), C# (Pinta's effects), Racket (its racket collection) and Odin (its core
-   library) files, then random
+   (fmt's tests), C# (Pinta's effects), Racket (its racket collection), Odin (its core
+   library) and Go (its net/http) files, then random
    edits applied incrementally with parses in between.  Neovim replays the same edits and parses, and its highlighter's captures, with
    its predicates, injections and #set! priority, must give the same face
    for every byte (per byte the highest priority wins, the later capture on
@@ -32,8 +32,8 @@
 #include "../src/syntax/lmatch.h"
 static size_t r1, r2;   /* syntax_update's fold rows, read where a test needs them */
 
-enum { NL = 12, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
-static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc", "cs", "rkt", "odin" };
+enum { NL = 13, MAXCASES = 300, EDITS = 25, MAXT = 1 << 15 };
+static const char *const ext[NL] = { "c", "lua", "md", "rs", "frag", "nix", "cmake", "sv", "cc", "cs", "rkt", "odin", "go" };
 static int CASES = 40;   /* per language; CASES and SEED in the environment */
 
 static char dir[] = "/tmp/test_syntax_XXXXXX";
@@ -98,6 +98,7 @@ static const char *const snip[NL][16] = {
 	{ "\n", "//", "/*", "*/", "\"", "{", "}", "x", "\xc3\xa9", "$\"{x}\"", "@\"", "\"\"\"", "#region A\n", "#endregion\n", "record R(int X);", "x switch { _ => 1 }" },
 	{ "\n", ";", "#|", "|#", "\"", "(", ")", "[", "]", "x", "\xc3\xa9", "#lang racket\n", "(define (f x) ", "#;", "'(1 #:a 2)", "(\xce\xbb (x) #\\a)" },
 	{ "\n", "//", "/*", "*/", "\"", "`", "{", "}", "x", "\xc3\xa9", "package main\n", "f :: proc(x: int) -> int ", "#partial switch ", "defer ", "@(private)", "when ODIN_OS == .Linux " },
+	{ "\n", "//", "/*", "*/", "\"", "`", "{", "}", "x", "\xc3\xa9", "package main\n", "func f[T any](x T) (n int, err error) ", "switch v := x.(type) ", "case ", "fmt.Printf(\"%d\\n\", <-c)", "go func() " },
 };
 
 static int stops_left;
@@ -711,7 +712,7 @@ static void filetypes(void)
 		"a.glsl", "a.vert", "a.frag", "a.comp", "a.geom", "a.tesc", "a.tese", "a.sv", "a.svh", "a.cmake", "a.lean", "a.cs", "a.org", "a.SQL",
 		"a.cpp", "a.hpp", "a.cc", "a.hh", "a.cxx", "a.hxx",
 		"a.c++", "a.ipp", "a.tcc", "a.inl", "a.moc", "a.C", "a.H", "a.ccm", "a.cppm", "a.cxxm", "a.c++m", "a.mpp", "a.ixx", "a.tlh",
-		"a.rkt", "a.rktl", "a.rktd", "a.odin",
+		"a.rkt", "a.rktl", "a.rktd", "a.odin", "a.go",
 	};
 	char cmd[2048] = "nvim --headless --clean -l /dev/stdin <<'E'\nfor _, n in ipairs({", want[64];
 	for (size_t i = 0; i < sizeof names / sizeof *names; i++) snprintf(cmd + strlen(cmd), sizeof cmd - strlen(cmd), "[[%s]],", names[i]);
@@ -736,6 +737,9 @@ static void filetypes(void)
 	static const char odin[] = "package main\n";
 	unsigned char fodin[sizeof odin];
 	colour("a.odin", odin, fodin);
+	CHECK(fodin[0] != 0);
+	/* and a .go by Go's */
+	colour("a.go", odin, fodin);
 	CHECK(fodin[0] != 0);
 	FILE *p = popen(cmd, "r");
 	CHECK(p);
@@ -763,6 +767,9 @@ static void filetypes(void)
 		                             && !strcmp(v->roots[0], ".git") && !v->roots[1] && !v->lean));
 		/* and ols Neovim's odin */
 		CHECK(strcmp(want, "odin") || (v && !strcmp(v->argv[0], "ols") && !strcmp(v->lang, "odin")));
+		/* and LuaLS Neovim's lua */
+		CHECK(strcmp(want, "lua") || (v && !strcmp(v->argv[0], "lua-language-server") && !strcmp(v->lang, "lua")));
+		CHECK(strcmp(want, "go") || (v && !strcmp(v->argv[0], "gopls") && !strcmp(v->lang, "go")));
 	}
 	/* every ending lsp.c's table had when it was keyed by endings, and its
 	   server now: the same, but .vh, which Neovim gives no file type (and a
@@ -845,6 +852,32 @@ static size_t window(const char *src, size_t sn, size_t a)
 	return z;
 }
 
+/* syntax_go_test: the pattern of the test around a byte, of the tree the
+   last parse left; none outside a test, in a buffer too small for it, or in
+   Lua, whose tree looks alike.  tests/test_tools_cmake.c has
+   the tables and t.Run blocks. */
+static void go_test_pattern(void)
+{
+	static const char src[] = "package a\n\nfunc TestA(t *testing.T) {\n\tt.Run(\"b c\", f)\n}\n\nfunc g() {}\n";
+	static const char lua[] = "function TestA() end\n";
+	char re[32];
+	size_t at = (size_t)(strstr(src, "b c") - src);
+	Text *t = text_new(src, sizeof src - 1);
+	Syntax *s = syntax_open("a_test.go", t);
+	CHECK(s && syntax_go_test(s, t, at, re, sizeof re));   /* no parse yet */
+	syntax_update(s, t, NULL, &r1, &r2);
+	CHECK(!syntax_go_test(s, t, at, re, sizeof re) && !strcmp(re, "^TestA$/^b c$"));
+	CHECK(syntax_go_test(s, t, at, re, 13) && syntax_go_test(s, t, 0, re, sizeof re) && syntax_go_test(s, t, sizeof src - 5, re, sizeof re));
+	syntax_free(s);
+	text_free(t);
+	t = text_new(lua, sizeof lua - 1);
+	s = syntax_open("a.lua", t);
+	syntax_update(s, t, NULL, &r1, &r2);
+	CHECK(syntax_go_test(s, t, 10, re, sizeof re) && syntax_go_test(NULL, t, 5, re, sizeof re));
+	syntax_free(s);
+	text_free(t);
+}
+
 int main(void)
 {
 	if (getenv("SEED")) rng = 2 * strtoull(getenv("SEED"), NULL, 10) + 1;   /* distinct seeds stay distinct */
@@ -860,6 +893,7 @@ int main(void)
 	self_injection(dir);
 	folds_follow_edits(dir);
 	filetypes();
+	go_test_pattern();
 	static char wide[3 * MAXT / 2];   /* lines of MAXT / 2: two are past the bound */
 	for (size_t i = 0; i < sizeof wide; i++) wide[i] = i % (MAXT / 2) == MAXT / 2 - 1 ? '\n' : 'x';
 	CHECK(window(wide, sizeof wide, 0) == MAXT / 2);
@@ -885,6 +919,7 @@ int main(void)
 	add_dir(11, "build/syntax/src/corpus/odin/fmt", ".odin");
 	add_dir(11, "build/syntax/src/corpus/odin/mem", ".odin");
 	add_dir(11, "build/syntax/src/corpus/odin/math", ".odin");
+	add_dir(12, "build/syntax/src/corpus/go", ".go");
 	for (int l = 0; l < NL; l++) CHECK(ncorpus[l]);
 	v_files(dir);
 

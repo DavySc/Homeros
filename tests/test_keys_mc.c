@@ -10,6 +10,7 @@
 #include "check.h"
 #include "core.h"
 #include "keys.h"
+#include "loop.h"
 
 static Editor e;
 
@@ -250,6 +251,19 @@ int main(void)
 	fresh("i\nab\ncd");
 	feed("\"qylddQjl@q\x7f\x1b");
 	CHECK(is("ab\nd\n", 0, 1) && e.mode == MODE_NORMAL);
+
+	/* an error message ends the macro at its own cursor only */
+	fresh("abcd\nabcd\nabcd\nabcd");
+	feed("qqx:s/zz/y/\rxqjQjQj@q");
+	CHECK(is("cd\nbcd\nbcd\nbcd\n", 0, 2));
+
+	/* Ctrl-C stops the command at the cursors it has not reached */
+	fresh("ab\nab");
+	feed("Qjv");
+	loop_int = 1;
+	feed("~");
+	loop_int = 0;
+	CHECK(is("ab\nAb\n", 0, 1));
 
 	/* the register "" uses is the primary's: its d} took a line (1), the
 	   replay's a word ("-); Neovim's CTRL-L would join each cursor's own

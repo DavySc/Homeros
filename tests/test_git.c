@@ -949,6 +949,103 @@ static void stale_check(void)
 	git_free();
 }
 
+/* keys in one burst: each waits as long as main.c would keep it */
+static void burst(const char *k, int slowly)
+{
+	for (; *k; k++) {
+		for (int i = 0; i < 400 && git_hold(&e, *k); i++) CHECK(loop_once(50) == 0);
+		git_key(&e, *k);
+		if (slowly) settle();
+	}
+	settle();
+}
+
+static void staged_is(const char *name, const char *keys, const char *want)
+{
+	char *o = run("cd '%s' && '%s' --no-optional-locks diff --cached --name-only", repo, realgit);
+	if (strcmp(o, want)) fail(name, keys, "staged: %s, echo \"%s\"", o, e.msg);
+	free(o);
+}
+
+/* Git.tla Kept and Lands (Davy, 2026-12-23: "Stage, move down, stage again
+   always stages both"), and what does not wait */
+static void hold_check(void)
+{
+	for (int slowly = 1; slowly >= 0; slowly--) {
+		free(run("rm -rf '%s' && sh src/git/mkrepo.sh '%s' 2>&1 && cd '%s' && printf 'x\n' > d.txt", repo, repo, repo));
+		git_free();
+		CHECK(git_status(&e, repo) == 0);
+		settle();
+		burst("\n\ns\n\n\n\ns", slowly);
+		staged_is(slowly ? "slowly" : "hold", "s s", "a.txt\nb.txt\nd.txt\n");
+	}
+	/* the refresh after an outside change is not our command's: no wait */
+	free(run("cd '%s' && echo more >> a.txt", repo));
+	for (int i = 0; i < 400 && !R()->busy; i++) CHECK(loop_once(20) == 0);
+	CHECK(R()->busy && !git_hold(&e, 10));
+	settle();
+	/* an outside change before the first: neither acts (ActsOnSeen) */
+	free(run("sh src/git/mkrepo.sh '%s' 2>&1", repo));
+	git_free();
+	CHECK(git_status(&e, repo) == 0);
+	settle();
+	git_key(&e, 10); git_key(&e, 10);
+	git_key(&e, 's');
+	CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C));
+	/* a key that is not for the git window goes on: a : line's, a map's or
+	   an operator's second */
+	e.mode = MODE_CMDLINE; CHECK(!git_hold(&e, 's')); e.mode = MODE_NORMAL;
+	e.ks.pending = 1; CHECK(!git_hold(&e, 's')); e.ks.pending = 0;
+	git_key(&e, KEY_CTRL_C);                   /* git not heard of again: the way out */
+	CHECK(R()->busy && !git_hold(&e, 10) && !git_hold(&e, 's'));
+	settle();
+	CHECK(!git_hold(&e, 10));
+	git_key(&e, 'l'); git_key(&e, 'l');        /* the log, still being read: the same */
+	CHECK(git_hold(&e, 10));
+	git_key(&e, KEY_CTRL_C);
+	settle();
+	CHECK(!git_hold(&e, 10));
+	git_key(&e, 'q');
+	git_key(&e, 'u');
+	settle();
+	free(run("cd '%s' && echo more >> a.txt", repo));
+	burst("sss", 0);                           /* nor a third, on the list as read again */
+	staged_is("hold-outside", "s s s", "b.txt\n");
+	free(run("cd '%s' && echo more >> a.txt", repo));
+	burst("s\n\n\ns", 0);
+	staged_is("hold-outside", "s s", "b.txt\n");
+	/* chosen while the list is read again (g r), then an outside change: it
+	   is dropped, and the keys after it do not wait to act on a list not seen */
+	git_key(&e, 'g'), git_key(&e, 'r'), git_key(&e, 's');
+	CHECK(R()->busy && R()->qn == 1);
+	free(run("cd '%s' && echo more >> a.txt", repo));
+	for (int i = 0; i < 400 && R()->qn; i++) CHECK(loop_once(20) == 0);
+	CHECK(R()->busy && !git_hold(&e, 10));
+	settle();
+#ifndef _WIN32
+	/* Ctrl-C ends a diff's git that hangs (the shim), or settle() waits a minute */
+	free(run("touch '%s'.hang", gitlog));
+	git_key(&e, 'd'); git_key(&e, 'u');
+	for (int i = 0; i < 20; i++) CHECK(loop_once(20) == 0);
+	CHECK(git_hold(&e, 10));
+	git_key(&e, KEY_CTRL_C);
+	settle();
+	git_key(&e, 'q');
+#endif
+	/* a commit's message is being written: s is refused, movements and Ctrl-C pass */
+	burst("cc", 0);
+	for (int i = 0; i < 400 && R()->editing != 2; i++) CHECK(loop_once(20) == 0);
+	CHECK(!git_hold(&e, 's') && !git_hold(&e, 10));
+	git_key(&e, 's');
+	if (strcmp(e.msg, "git: finish or cancel the commit message first")) fail("hold-commit", "s", "echo \"%s\"", e.msg);
+	git_editor_done(R(), 0);
+	CHECK(R()->editing == 3 && git_hold(&e, 's') && !git_hold(&e, 10) && !git_hold(&e, KEY_CTRL_C));
+	git_key(&e, 'g'); CHECK(!git_hold(&e, 's')); git_key(&e, 's');   /* gs: a movement */
+	settle();
+	CHECK(!git_hold(&e, 's'));
+	git_free();
+}
+
 #ifndef _WIN32
 /* The one list (Davy, 2026-12-11) against git itself, on random files: a
    file's base (HEAD), index and work tree each edited from the one before;
@@ -1299,7 +1396,7 @@ int main(void)
 	snprintf(shim, sizeof shim, "%s/git", bin);
 	FILE *sh = fopen(shim, "w");
 	CHECK(sh);
-	fprintf(sh, "#!/bin/sh\necho \"$*\" >> '%s'\nexec '%s' \"$@\"\n", gitlog, realgit);
+	fprintf(sh, "#!/bin/sh\necho \"$*\" >> '%s'\nrm '%s'.hang 2>&- && exec sleep 60\nexec '%s' \"$@\"\n", gitlog, gitlog, realgit);
 	fclose(sh);
 	CHECK(!chmod(shim, 0700));
 	snprintf(path, sizeof path, "%s:%s", bin, getenv("PATH") ? getenv("PATH") : "/usr/bin:/bin");
@@ -1416,6 +1513,7 @@ int main(void)
 		lock_check();
 #endif
 		stale_check();
+		hold_check();
 		prompt_check(1);
 		prompt_check(0);
 		gone_check();

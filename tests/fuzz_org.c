@@ -235,6 +235,7 @@ static void check_struct(const char *s, size_t n, size_t pos, int cmd)
 		long c[256] = { 0 };
 		for (size_t i = 0; i < n; i++) c[(unsigned char)s[i]]++;
 		for (size_t i = 0; i < m; i++) c[(unsigned char)t[i]]--;
+		if (c['x'] > 0) c['X'] += c['x'], c['x'] = 0;   /* a box [x] is written [X], as Org's (measured) */
 		for (int i = 0; i < 256; i++)
 			if (c[i] && (cmd == 'K' || cmd == 'J' ? !(i == '\n' && m - n <= 2 && c[i] == (long)n - (long)m) : i > ' ' && !strchr("0123456789-+*.)[]X/%:TOD", i))) abort();
 	}

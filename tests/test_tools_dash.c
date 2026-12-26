@@ -107,7 +107,11 @@ int main(void)
 				col[n++] = colour(x);
 			}
 			text[k] = col[n] = 0;
-			if (strcmp(text, cases[i].row[r].text) || strcmp(col, cases[i].row[r].colour)) {
+			/* snacks' "~" past the end is blank here (Davy, 2026-12-20: the
+			   UI audit's start screen) */
+			int b = *cases[i].row[r].text == '~';
+			CHECK(*text != '~');
+			if (strcmp(text + b, cases[i].row[r].text + b) || strcmp(col, cases[i].row[r].colour)) {
 				fprintf(stderr, "case %zu (%dx%d) row %d\n got  |%s|\n want |%s|\n got  |%s|\n want |%s|\n", i,
 				        cases[i].cols, cases[i].rows, r, text, cases[i].row[r].text, col, cases[i].row[r].colour);
 				CHECK(0);

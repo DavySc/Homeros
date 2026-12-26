@@ -1,0 +1,24 @@
+same same "\\t\u597d\\nab\\n" <C-v> j I <Right> <Del> q <Esc> 
+same same "\\t\u597d\\n" <C-v> I <Right> <Del> q <Esc> 
+same same "\\t\u597d\\n" <C-v> c <Right> <Del> q <Esc> 
+same same "\\t\u597d\\n" <C-v> c <Right> <Right> <Del> q <Esc> 
+DIFF DIFF "a\\t\u597d\\n" <C-v> c <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 2]
+   pr346 ['q\u597d'] [1, 0] 
+   pr344 ['q  '] [1, 0] 
+DIFF DIFF "a\\t\u597d\\n" <C-v> I <Right> <Right> <Del> q <Esc> 
+   nvim ['a\\udce5\\udca5q  '] [1, 1]
+   pr346 ['aq\u597d'] [1, 1] 
+   pr344 ['aq  '] [1, 1] 
+DIFF DIFF "a\\t\u597d\\n" <C-v> s <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 2]
+   pr346 ['q\u597d'] [1, 0] 
+   pr344 ['q  '] [1, 0] 
+DIFF DIFF "\\n\\t\u597d\\n" <C-v> c <Del> <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 2]
+   pr346 ['q\u597d'] [1, 0] 
+   pr344 ['q  '] [1, 0] 
+DIFF DIFF "\\n\\t\u597d\\n" <C-v> I <Del> <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 0]
+   pr346 ['q\u597d'] [1, 0] 
+   pr344 ['q  '] [1, 0] 

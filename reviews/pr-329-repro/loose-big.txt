@@ -1,0 +1,8 @@
+$ mkdir -p q && printf 'vim.cmd()\nzzq()\n' > q/a.lua && for i in 1 2 3 4 5 6; do cp -r $VIMRUNTIME/lua q/c$i; done
+start q/a.lua
+see NORMAL
+keys G
+see Undefined global `zzq`
+$ sleep 20; ps -C lua-language-server -o rss=,cputime= > /tmp/rss-big.txt
+keys :q!<CR>
+end

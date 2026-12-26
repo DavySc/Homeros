@@ -1,0 +1,12 @@
+# a folder with @v in its name is taken for the module cache
+$ mkdir -p a 'proj-v2' && printf 'module a\n\ngo 1.26\n' > a/go.mod && printf 'package main\n\nfunc main() {\n}\n' > a/main.go
+$ printf 'module p\n\ngo 1.26\n' > 'proj-v2/go.mod' && printf 'package main\n\nfunc main() {\n\tzz()\n}\n' > 'proj-v2/main.go'
+$ pkill -x gopls; true
+start a/main.go
+see NORMAL
+keys :e proj-v2/main.go<CR>
+keys /zz<CR>
+see undefined: zz
+$ for p in $(pgrep -x gopls); do readlink /proc/$p/cwd; done | grep "^$FLOW_DIR" | grep -vc telemetry > n.txt; cat n.txt; test "$(cat n.txt)" = 2
+keys :q!<CR>
+end

@@ -1181,7 +1181,7 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 /* watch_for_changes (view.lua): a directory changed on disk.  An oil
    buffer on screen (only those are watched) is read again, the cursor on
    the entry and column it was on, which oil leaves to the line; a modified
-   one stays.  On Linux the watch is every directory's, so a listing that
+   one stays until u takes its edits back (Davy, 2026-12-23).  On Linux the watch is every directory's, so a listing that
    is the same is left as it is. */
 static void refresh(Editor *e, Buf *b)
 {
@@ -1197,7 +1197,7 @@ static void refresh(Editor *e, Buf *b)
 void tools_watch(Editor *e, int fd)
 {
 	for (Buf *b = e->bufs; b; b = b->next)
-		if (b->watch == fd && dir_of(b) && !core_modified(b)) refresh(e, b);
+		if (b->watch == fd && dir_of(b) && !(b->changed = 2 * core_modified(b))) refresh(e, b);   /* 2: missed, no W11 */
 }
 
 /* w:oil_original_buffer, for q: what a window showed before oil */

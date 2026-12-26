@@ -30,3 +30,5 @@ font: a font's file kept after font_close~test TESTS=font~~src/font/font.c~FT_Do
 font: every left block drawn full~test TESTS=font~~src/font/sprite.c~rect(0, 0, (w * (int)(0x2590 - c) + 4) / 8, h, 255);~rect(0, 0, w, h, 255);
 font: half blocks and quadrants split the cell at different columns~test TESTS=font~~src/font/sprite.c~int mx = (w + 1) / 2, my = h / 2;~int mx = w / 2, my = h / 2;
 font: font_close leaves the other sizes open (test_font)~test TESTS=font~~src/font/font.c~	for (int i = 0; i < SIZES - 1; i++) {¶		cur = old[i];~	for (int i = 0; i < 0; i++) {¶		cur = old[i];
+font: every style drawn in regular (window italics)~test TESTS=font~~src/font/font.c~void font_style(int s) { style = s & 3; }~void font_style(int s) { style = 0 & s; }
+font: a styled run's missing character not fallen back~test TESTS=font~~src/font/font.c~run[i].font < nfont ? run[i].font : 0~run[i].font

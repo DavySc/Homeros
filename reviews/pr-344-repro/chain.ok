@@ -1,0 +1,17 @@
+ok compilers
+FAIL test
+ok dupes
+ok unused
+ok trace
+ok stack
+ok cost
+ok mcdc
+ok commands
+ok conform SEED=34401
+ok lean
+ok frama
+ok fuzz FUZZ_SECONDS=60
+ok specs
+ok tsan
+ok debug-dirs
+CHAIN-END

@@ -130,7 +130,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 	if (stat_id(tmp, &mine)) { DeleteFileW(tmp); return SAVE_ERR; }
 	/* Check, as late as it can be: just before Rename */
 	if (stat_id(w, &now)) { DeleteFileW(tmp); return SAVE_ERR; }
-	if (!force && !file_same(id, &now)) { DeleteFileW(tmp); return SAVE_CHANGED; }
+	if (!force && now.exists && !file_same(id, &now)) { DeleteFileW(tmp); return SAVE_CHANGED; }
 	/* Rename; a new file only where there is still none, unless :w! */
 	if (!MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH | (now.exists || force ? MOVEFILE_REPLACE_EXISTING : 0))) {
 		DWORD e = GetLastError();

@@ -14,6 +14,15 @@ struct Buf;
    took it (a magit key that is not a Vim motion, ZZ or ZQ in the commit
    message buffer, a git prompt's input), 0 to pass it on. */
 int  git_key(struct Editor *e, int key);
+/* Nonzero while key must wait (main.c keeps it and those after it): in a
+   git buffer whose own last command has not ended or is not shown yet, so
+   s j s stages both: magit runs these commands with Emacs waiting
+   (magit-call-git), so keys typed meanwhile act after them.  A commit,
+   fetch, pull or push, which magit runs beside Emacs, holds only the keys
+   that start another command.  The queue is one line: keys behind a held
+   one wait too, whatever window they are for.  Ctrl-C is never held and
+   lets the rest go, the way out when git hangs. */
+int  git_hold(struct Editor *e, int key);
 /* SPC g <key> (g and s status, l log, L file log, d diff, b branches,
    B open on GitHub) and SPC h <key> (hunks: s stage, r reset, S stage
    buffer, u unstage, p preview); prefix is 'g' or 'h'; keys call it.
@@ -28,9 +37,11 @@ void git_attach(const struct Buf *b);
    the core's sign column.  No I/O, no allocation: 0 for a buffer never
    attached. */
 int  git_sign(const struct Buf *b, size_t l);
-/* Nonzero when some line of b has a gutter sign: 'signcolumn' auto asks
-   it at every width query.  O(1) while b stays the buffer git_sign last
-   looked up; no I/O, no allocation. */
+/* Nonzero when b's file is in a repository, so may get gutter signs: the
+   sign column is kept from the first frame, before git's diff arrives, so
+   the text does not jump two cells (LazyVim's signcolumn "yes", in a
+   repository only).  O(1) while b stays the buffer git_sign last looked
+   up; no I/O, no allocation. */
 int  git_signs(const struct Buf *b);
 /* lualine's branch for the status line: the branch of b's repository
    (.git/HEAD's ref name, a short hash when detached), NULL outside one, for

@@ -1,0 +1,10 @@
+# .styluaignore above the file: :w must not format
+$ mkdir -p p/lua && printf 'column_width = 60\n' > p/stylua.toml && printf 'lua/\n' > p/.styluaignore && printf 'local  a  =  1\n' > p/lua/a.lua
+start p/lua/a.lua
+see NORMAL
+keys Goprint( a )<Esc>:w<CR>
+see written
+see local  a  =  1
+$ grep -q 'local  a  =  1' p/lua/a.lua
+keys :q!<CR>
+end

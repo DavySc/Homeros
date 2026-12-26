@@ -24,9 +24,10 @@ void  undo_free(Undo *u);
 int   undo_record(Undo *u, size_t pos, const char *del, size_t ndel,
                   const char *ins, size_t nins, UndoCursor cur, unsigned after);
 void  undo_close(Undo *u);               /* ends the open group, if any */
-/* Called before each change undo or redo makes to the text, while the old
-   text is still there (syntax_edit needs it; Neovim's one choke point is
-   extmark_splice in u_undoredo): at pos, ndel bytes become ins. */
+/* Called for each change undo or redo makes to the text, while the old text is
+   still there (syntax_edit needs it; Neovim's one choke point is
+   extmark_splice in u_undoredo): at pos, ndel bytes become ins, which already
+   stands in t at pos + ndel, so nothing can fail once this is told. */
 typedef void UndoHook(void *ctx, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins);
 void  undo_hook(Undo *u, UndoHook *fn, void *ctx);
 /* Close the open group, then undo (redo) one group.  1 done, 0 nothing to

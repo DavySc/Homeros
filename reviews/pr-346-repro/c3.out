@@ -1,0 +1,47 @@
+same same "\\t\u0301b\\n" 3 | <C-v> I x <Esc> 
+same same "\\t\u0301b\\n" 3 | <C-v> A x <Esc> 
+same same "a\\t\u0301b\\n" 4 | <C-v> I x <Esc> 
+same same "\\u0001\u0301b\\n" <C-v> A x <Esc> 
+same same "\\t\\u0001\u0301b\\n" <C-v> A x <Esc> 
+same same "\\t\\t\u0301b\\n" <C-v> A x <Esc> 
+same same "\\t\\t\u0301b\\n" <C-v> A <Esc> 
+same same "\\t\u0301b\\n" 3 | <C-v> r x 
+same same "\\t\u0301b\\n" 3 | <C-v> c x <Esc> 
+same same "\\t\u0301b\\nabcdefghijkl\\n" j 3 | <C-v> k I x <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> j $ A <Down> x <Del> q <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> j $ A <Down> x <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> j $ A <Down> <Del> <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> j A <Down> <Del> <Esc> 
+same same "a\\nb\\nc\\nd\\n" j <C-v> j A q <Up> <Del> <Esc> 
+same same "a\\nb\\nc\\nd\\n" j <C-v> j A q <Up> <Del> <Del> <Del> <Esc> 
+same DIFF "a\\nb\\nc\\n" <C-v> G A q <Del> <Del> <Esc> 
+   nvim ['aq', 'c'] [1, 0]
+   pr346 ['aq', 'c'] [1, 0] 
+   pr344 ['aq', 'cq'] [1, 0] 
+same same "a\\nb\\nc\\n" <C-v> G A q <Del> <Del> <CR> <Esc> 
+same same "a\\nb\\nc\\n" <C-v> G A q <Del> <Del> <CR> <CR> <Esc> 
+same same "a\\nb\\nc\\n" <C-v> G I q <End> <Del> <Esc> u 
+same DIFF "a\\nb\\nc\\n" <C-v> G I q <End> <Del> <Esc> u <C-r> 
+   nvim ['qab', 'c'] [1, 2]
+   pr346 ['qab', 'c'] [1, 2] 
+   pr344 ['qab', 'qac'] [1, 2] 
+same DIFF "a\\nb\\nc\\n" <C-v> G I q <End> <Del> <Esc> G . 
+   nvim ['qab', ''] [2, 0]
+   pr346 ['qab', ''] [2, 0] 
+   pr344 ['qab', 'ac'] [2, 0] 
+same same "a\\nb\\nc\\n" <C-v> G c q <End> <Del> <Del> <Esc> 
+same same "a\\nb\\nc\\n" <C-v> G $ A q <Del> <Esc> g v d 
+same DIFF "a\\nb\\nc\\n" <C-v> G A q <Del> <Esc> ` ] r z 
+   nvim ['aqz', 'c'] [1, 2]
+   pr346 ['aqz', 'c'] [1, 2] 
+   pr344 ['aqz', 'cqb'] [1, 2] 
+same DIFF "a\\nb\\nc\\n" <C-v> G A q <Del> <Esc> ` [ r z 
+   nvim ['azb', 'c'] [1, 1]
+   pr346 ['azb', 'c'] [1, 1] 
+   pr344 ['azb', 'cqb'] [1, 1] 
+DIFF DIFF "(b)\u2200\\n\\n" <C-v> $ A z <End> <Down> <Up> <Del> z <Esc> 
+   nvim ['zb)\u2200z', ''] [1, 0]
+   pr346 ['(b)\u2200zz'] [1, 0] 
+   pr344 ['(b)\u2200zz'] [1, 0] 
+same same "(b)\u2200\\n\\n" <C-v> $ A z <Down> <Up> <Del> z <Esc> u 
+same same "(b)\u2200\\n\\n" <C-v> $ A z <Del> z <Esc> u 

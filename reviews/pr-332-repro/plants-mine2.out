@@ -1,0 +1,4 @@
+caught        mine2: a row without field names is named by its first value   (37 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        mine2: outside a module a test runs without its pair   (29 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        mine2: Go's indent stops a tab short of a tab stop   (40 s): 2590 sequences: 79 differ from Neovim
+plants done

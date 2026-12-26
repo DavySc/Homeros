@@ -1288,6 +1288,7 @@ static void commit_run(const Foc *f, int editor, const char *a1, const char *a2,
 	if (a2) cmd_add(c, a2);
 	if (a3) cmd_add(c, a3);
 	W.commit = editor;
+	W.slow = 1;
 	wsend(f->r, f, "Git finished");
 }
 /* magit-commit-create, -extend, -amend, -reword */
@@ -1303,6 +1304,7 @@ static void remote_run(Editor *e, const Foc *f, const char *a1, const char *a2)
 		return;
 	}
 	wgit(a1, a2, NULL);
+	W.slow = 1;
 	wsend(f->r, f, "Git finished");
 }
 /* magit-fetch-from-upstream, -all; magit-pull-from-upstream; magit-push-current-to-upstream */
@@ -1408,6 +1410,19 @@ static const char HELP[] =
 	"A key with ... asks for a second key, listed at the bottom.\n"
 	"\xe2\x9c\x93 a staged line   \xe2\x97\x90 a file partly staged   \xe2\x97\x8b nothing staged";
 
+/* Git.tla: keys wait in order for our own command, movements too, then act
+   on the buffer as read again (magit runs the quick ones synchronously) */
+int git_hold(Editor *e, int k)
+{
+	Foc f;
+	/* a key git_key() does not get, or only ends a g */
+	if (P.kind || k == KEY_CTRL_C || e->mode != MODE_NORMAL || e->ks.pending || pend || !focus(e, &f)) return 0;
+	const Repo *r = f.r;
+	if (f.a && f.a->busy) return 1;
+	if (!r->own || !r->busy) return 0;   /* git_schedule() starts what waits at once */
+	return !r->w.slow || (r->editing != 1 && r->editing != 2 && k > 0 && k < 128 && strchr("sSuUxcbzfFp", k));
+}
+
 int git_key(Editor *e, int k)
 {
 	git_editor(e);
@@ -1429,6 +1444,11 @@ int git_key(Editor *e, int k)
 	}
 	Foc f;
 	if (!focus(e, &f) || e->mode != MODE_NORMAL) return 0;
+	if (k == KEY_CTRL_C) {   /* the keys after it do not wait (git_hold) */
+		f.r->own = 0;
+		if (f.a && f.a->busy) proc_kill(f.a->pid);
+		return pend = 0;
+	}
 	if (pend) { pend = 0; return g_key(e, &f, k); }
 	switch (k) {
 	case 'g': pend = 'g'; return 1;
@@ -1675,22 +1695,20 @@ int git_leader(Editor *e, int prefix, int key)
 }
 
 /* gitsigns' signs from the unstaged diff (block_at) */
-/* git_sign's cache: buffer (scnr), repository, build, file section, and
-   whether the section has a hunk (a mode change alone has none) */
+/* git_sign's cache: buffer (scnr), repository, build, file section */
 static Repo *scr;
 static unsigned long scgen;
-static int scfs = -1, sch;
+static int scfs = -1;
 /* b's file section in its repository's unstaged diff, or -1 */
 static int sfile(const Buf *b)
 {
 	if (b->nr != scnr || !scr || scr->gen != scgen) {
 		Of *o = find(b);
-		scnr = b->nr; scr = o ? o->r : NULL; scfs = -1; sch = 0;
+		scnr = b->nr; scr = o ? o->r : NULL; scfs = -1;
 		if (!scr || !o->rel) return -1;
 		scgen = scr->gen;
 		const View *v = &scr->src;
 		scfs = sec_file(v, sec_top(v, T_UNSTAGED), o->rel);
-		for (int h = scfs + 1; scfs >= 0 && h < v->sec[scfs].after; h = v->sec[h].after) sch |= line_is(v, v->sec[h].start, '@');
 	}
 	return scfs;
 }
@@ -1701,7 +1719,7 @@ int git_sign(const Buf *b, size_t l)
 	return sfile(b) < 0 ? 0 : block_at(&scr->src, scfs, (long)l + 1, &bk);
 }
 
-int git_signs(const Buf *b) { sfile(b); return sch; }
+int git_signs(const Buf *b) { sfile(b); return scr != NULL; }
 
 /* lualine's branch component (branch/git_branch.lua): the ref name, else
    HEAD's first 6 characters; from the status's # branch lines */

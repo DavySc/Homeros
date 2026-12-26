@@ -1,0 +1,100 @@
+diff --git a/tmp/rv/old.c b/tmp/rv/diag.c
+index b1978f2b..603924d3 100644
+--- a/tmp/rv/old.c
++++ b/tmp/rv/diag.c
+@@ -26,7 +26,7 @@
+ /* counts[i] += n, written out so that the first instruction torn by a trap byte does harm (Whole) */
+ static const char spin[] =
+ 	"#include <pthread.h>\n#include <signal.h>\n#include <stdio.h>\n#include <unistd.h>\n"
+-	"volatile long long counts[5], handled; volatile int quit;\n"
++	"volatile long long counts[5], handled, raising, returned; volatile int quit;\n"
+ 	"#define ADDER(name, n) void name(long long i); __asm__(\".text\\n\" #name \": lea counts(%rip), %rax\\n addq $\" #n \", (%rax,%rdi,8)\\n ret\\n\");\n"
+ 	"ADDER(first, 1) ADDER(second, 2) ADDER(third, 3)\n"
+ 	"static void *worker(void *a) { for (;;) first((long)a), second((long)a), third((long)a); }\n"
+@@ -36,12 +36,12 @@ static const char spin[] =
+ 	"  alarm(120);\n"   /* a failed test leaves no program spinning */
+ 	"  signal(SIGUSR1, on);\n"
+ 	"  FILE *f = fopen(argv[1], \"w\");\n"
+-	"  fprintf(f, \"spin %p %p %p %p %p %p\\n\", (void *)first, (void *)second, (void *)third, (void *)counts, (void *)&quit, (void *)&handled);\n"
++	"  fprintf(f, \"spin %p %p %p %p %p %p %p %p\\n\", (void *)first, (void *)second, (void *)third, (void *)counts, (void *)&quit, (void *)&handled, (void *)&raising, (void *)&returned);\n"
+ 	"  fclose(f);\n"
+ 	"  pthread_t t;\n"
+ 	"  for (long i = 0; i < 3; i += 1) pthread_create(&t, 0, worker, (void *)i);\n"
+ 	"  for (int n = 0; !quit; n += 1) {\n"
+-	"    if (n % 8 == 7) raise(SIGUSR1);\n"
++	"    if (n % 8 == 7) raising += 1, raise(SIGUSR1), returned += 1;\n"
+ 	"    for (int i = 0; i < 100000; i += 1) first(3), second(3);\n"
+ 	"    pthread_create(&t, 0, brief, (void *)4), pthread_join(t, 0);\n"
+ 	"  }\n"
+@@ -99,7 +99,7 @@ static long long ms(void)
+ 	return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
+ }
+ 
+-#define FAIL(...) do { printf("test_debug_target: round %u: ", round), printf(__VA_ARGS__), printf("\n"); return 1; } while (0)
++#define FAIL(...) do { printf("test_debug_target: round %u: ", round), printf(__VA_ARGS__), printf("\n"), fflush(stdout); return 1; } while (0)
+ 
+ static int stress(const char *exe, const char *where, uint32_t rounds, int attach)
+ {
+@@ -120,7 +120,7 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
+ 	if (!t) FAIL("cannot open the target");
+ 	if (image.kind != TARGET_MODULE || strcmp(image.text, exe) || !target_read(t, image.addr, elf, 4) || memcmp(elf, "\177ELF", 4))
+ 		FAIL("the program is not where the first event says (%s at %llx)", image.text, (unsigned long long)image.addr);
+-	unsigned long long fn[3] = {0}, counts = 0, quit = 0, handled = 0;
++	unsigned long long fn[3] = {0}, counts = 0, quit = 0, handled = 0, a_raising = 0, a_returned = 0; int miss = 0, last_swallowed = 0, would = 0;
+ 	uint32_t raised = 0, swallowed = 0;
+ 	uint64_t traps[4];
+ 	uint8_t own[3], now[3];
+@@ -150,6 +150,8 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
+ 			break;
+ 		}
+ 		/* every other signal swallowed: it never reaches the program (and is not counted) */
++		if (e.kind == TARGET_EXCEPTION && e.code == SIGUSR1) last_swallowed = swallowed < raised;
++		int sigstop = e.kind == TARGET_EXCEPTION && e.code == SIGUSR1;
+ 		if (e.kind == TARGET_EXCEPTION && e.code == SIGUSR1 && swallowed < raised) target_swallow(t), e.kind = TARGET_RUNNING, swallowed += 1;
+ 		raised += e.kind == TARGET_EXCEPTION && e.code == SIGUSR1;
+ 		if ((e.kind == TARGET_EXCEPTION && (e.code != SIGUSR1 || e.unhandled)) || e.kind == TARGET_EXIT || e.kind == TARGET_BREAK)
+@@ -169,7 +171,7 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
+ 				if (target_regs(t, ids[i], &regs) && regs.rip == traps[k] + 1) FAIL("thread %u stands behind a trap byte", ids[i]);
+ 		if (!fn[0]) {
+ 			FILE *f = fopen(where, "r");
+-			if (!f || !fgets(line, sizeof line, f) || sscanf(line, "spin %llx %llx %llx %llx %llx %llx", &fn[0], &fn[1], &fn[2], &counts, &quit, &handled) != 6) fn[0] = 0;
++			if (!f || !fgets(line, sizeof line, f) || sscanf(line, "spin %llx %llx %llx %llx %llx %llx %llx %llx", &fn[0], &fn[1], &fn[2], &counts, &quit, &handled, &a_raising, &a_returned) != 8) fn[0] = 0;
+ 			if (f) fclose(f);
+ 			continue;   /* this stop may have had traps of no run */
+ 		}
+@@ -177,6 +179,10 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
+ 		if (!known) {
+ 			if (!target_read(t, handled, &base, sizeof base)) FAIL("cannot read the target");
+ 			memcpy(own, now, 3), memcpy(first, before, sizeof first), known = 1, raised = e.kind == TARGET_EXCEPTION;
++			long long ra = 0, re = 0;
++			if (!target_read(t, a_raising, &ra, sizeof ra) || !target_read(t, a_returned, &re, sizeof re)) FAIL("cannot read the target");
++			miss = ra > re && !sigstop && !last_swallowed;
++			printf("DIAG %s known at round %u kind %d: raising %lld returned %lld handled %lld sigstop %d last_swallowed %d miss %d\n", attach ? "attached" : "started", round, e.kind, ra, re, base, sigstop, last_swallowed, miss), fflush(stdout);
+ 		}
+ 		if (memcmp(own, now, 3) != 0) FAIL("a trap byte is in memory while stopped");
+ 		for (int i = 0; step && i < 5; i += 1)
+@@ -209,7 +215,8 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
+ 			else if (e.kind == TARGET_EXCEPTION || e.kind == TARGET_EXIT || e.kind == TARGET_LATE) FAIL("event %d while signalled", e.kind);
+ 			if (got < sent) target_resume(t, NULL, 0, 0);
+ 		}
+-		if (!target_read(t, handled, &h1, sizeof h1) || h1 - base > raised + given) FAIL("a swallowed signal was handled");
++		if (!target_read(t, handled, &h1, sizeof h1) || h1 - base > raised + given + miss) FAIL("REAL: a swallowed signal was handled");
++		if (h1 - base > raised + given && !would) would = 1, printf("DIAG main's check fails here: h1-base %lld raised %u given %u miss %d\n", h1 - base, raised, given, miss), fflush(stdout);
+ 	}
+ 	raised += given, e.kind = TARGET_RUNNING;
+ 	/* steps halted at once, which the rounds meet rarely: a step's SIGTRAP may come after the halt, and is no event */
+@@ -243,11 +250,12 @@ static int stress(const char *exe, const char *where, uint32_t rounds, int attac
+ 	long long did = 0;
+ 	for (int more = 0; more < 200; more += 1) {
+ 		if (!target_read(t, handled, &did, sizeof did)) FAIL("cannot read the target");
+-		if (did - base == raised - (e.kind == TARGET_EXCEPTION)) break;
++		if (did - base == raised + miss - (e.kind == TARGET_EXCEPTION)) break;
+ 		target_resume(t, NULL, 0, 0);
+ 		if (target_wait(t, 5, &e)) raised += e.kind == TARGET_EXCEPTION; else target_halt(t), e.kind = TARGET_RUNNING;
+ 	}
+-	if (did - base != raised - (e.kind == TARGET_EXCEPTION)) FAIL("the program handled %lld of its %u signals", did - base, raised);
++	if (did - base != raised + miss - (e.kind == TARGET_EXCEPTION)) FAIL("REAL: the program handled %lld of its %u signals (miss %d)", did - base, raised, miss);
++	printf("DIAG end %s miss %d would %d\n", attach ? "attached" : "started", miss, would);
+ 	if (attach) {   /* the debugger goes while the program runs on its traps; it runs on without them, and quits when told (as its parent) */
+ 		int st, one = 1;
+ 		target_resume(t, all, 3, 0);
