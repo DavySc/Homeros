@@ -767,6 +767,9 @@ int swapchar(int op_type, Pos *pos)
 	   puts utf_char2bytes() over utf_ptr2len() bytes) */
 	const unsigned char *s = (const unsigned char *)ml_get(pos->lnum);
 	replace_bytes(pos->lnum, pos->col, (long)uni_len(s, (size_t)ml_len(pos->lnum), (size_t)pos->col), b, n);
+	/* ins_char() marks the change on this line, op_tilde() then moves that
+	   mark to its start: g; has one place more */
+	if ((c >= 0x80 || nc >= 0x80) && B->change_new) { int k = core_changing; changed(pos->lnum, pos->col); core_changing = k; }
 	return 1;
 }
 

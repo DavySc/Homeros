@@ -669,4 +669,5 @@ keys: a block A on a Tab replaces the wide character after it with spaces (test_
 keys: a block A on a Tab splits a 3-byte character after it (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~[idx] < 0x80 && (col~[idx] < 0xf0 && (col
 keys: a block A on a Tab leaves a control character after it whole (recorded traces)~test TESTS=~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~ml_get(l)[idx] == '\t' && (col
 keys: a block insert is repeated though a Delete joined its lines (recorded traces)~test TESTS=~~src/keys/ops.c~		if (oap->end.lnum < nlines()) block_insert(~		block_insert(
+keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (0)
 keys: a join keeps the column past the line's end that a block's c and Right left (recorded traces)~test TESTS=~~src/keys/ops.c~setcur((Pos){ l0, col, 0 });~setcur((Pos){ l0, col, cur().coladd });
