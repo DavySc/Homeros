@@ -46,7 +46,7 @@ static void code(const char *what, const uint8_t *bytes, size_t n, int64_t want)
 	uint8_t *copy = malloc(n);   /* exactly as long as it is, so that a read past its end is seen */
 	memcpy(copy, bytes, n);
 	r.s[RDI_LOCATION_BYTECODE] = (RdiSpan){copy, n};
-	bool ok = bytecode(&e, &r, 0, &regs, &got);
+	bool ok = bytecode(&e, &r, 0, &regs, false, &got);
 	if (ok != (want != -1) || (ok && got != (uint64_t)want)) printf("test_eval: %s: %s %llx, not %llx\n", what, ok ? "gives" : "refused, with", (unsigned long long)got, (unsigned long long)want), failed = 1;
 	free(copy);
 }
@@ -55,7 +55,7 @@ static void at(const char *what, const Rdi *r, uint64_t location, uint64_t voff,
 {
 	Engine e = {0};
 	EngineModule m = {.image = {.base = 0x140000000}, .rdi = *r};
-	EvalValue p = place(&e, &m, 7, location, voff, &regs);
+	EvalValue p = place(&e, &m, 7, location, voff, &regs, false);
 	if (p.kind != kind || (kind && (p.at != where || p.type.idx != 7 || p.type.stars || p.type.module != &m))) printf("test_eval: %s: kind %d at %llx, not %d at %llx\n", what, p.kind, (unsigned long long)p.at, kind, (unsigned long long)where), failed = 1;
 }
 
@@ -359,9 +359,9 @@ int main(void)
 		{{NULL, VOID, 1}, 0, 0, NULL}, {{NULL, S32, 1}, 1, 0, "x[0]"}, {{NULL, S32, 0}, 0, 0, NULL}, {{&types, 8, 1}, 0, 0, NULL}, {{&types, 8, 2}, 1, 0, "x[0]"}, {{&types, 1, 0}, 0, 0, NULL}};
 	for (uint32_t i = 0; i < sizeof below / sizeof *below; i += 1) {
 		EvalShape s = eval_shape(below[i].type);
-		ViewRow row = child("x", s, 77, below[i].i, 3);
-		if (view_parts(s) != below[i].count || (below[i].want && (strcmp(row.text, below[i].want) || row.parent != 77 || row.child != below[i].i || row.depth != 3 || row.label != 1)))
-			printf("test_eval: a row of type %u opens into %llu rows, number %llu is %s: not %llu and %s\n", i, (unsigned long long)view_parts(s), (unsigned long long)below[i].i, row.text, (unsigned long long)below[i].count, below[i].want ? below[i].want : "none"), failed = 1;
+		ViewRow row = child("x", s, NULL, 77, below[i].i, 3);
+		if (view_parts(NULL, NULL, "x", s) != below[i].count || (below[i].want && (strcmp(row.text, below[i].want) || row.parent != 77 || row.child != below[i].i || row.depth != 3 || row.label != 1)))
+			printf("test_eval: a row of type %u opens into %llu rows, number %llu is %s: not %llu and %s\n", i, (unsigned long long)view_parts(NULL, NULL, "x", s), (unsigned long long)below[i].i, row.text, (unsigned long long)below[i].count, below[i].want ? below[i].want : "none"), failed = 1;
 	}
 	static View opens;   /* VIEW_OPEN rows open and no more; an open one closes */
 	ViewRow one = {0};
@@ -371,7 +371,7 @@ int main(void)
 	char parent[VIEW_TEXT];   /* a row whose text has no room is empty: cut off it would be another expression */
 	for (uint32_t n = VIEW_TEXT - 6; n <= VIEW_TEXT - 4; n += 1) {
 		memset(parent, 'p', n), parent[n] = 0;
-		ViewRow row = child(parent, eval_shape((EvalType){&types, 4, 0}), 0, 2, 1);   /* adds [2] */
+		ViewRow row = child(parent, eval_shape((EvalType){&types, 4, 0}), NULL, 0, 2, 1);   /* adds [2] */
 		if (n <= VIEW_TEXT - 5 ? strlen(row.text) != n + 3 || row.label != n : row.text[0] || row.label) printf("test_eval: below a row of %u characters comes one of %u\n", n, (unsigned)strlen(row.text)), failed = 1;
 	}
 
