@@ -1,0 +1,9 @@
+$ mkdir -p p && touch p/stylua.toml && printf 'vim.cmd()\nzzq()\n' > p/a.lua
+start p/a.lua
+see NORMAL
+keys G
+see Undefined global `zzq`
+keys gg
+not Undefined global
+keys :q!<CR>
+end
