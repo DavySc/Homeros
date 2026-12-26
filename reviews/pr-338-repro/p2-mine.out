@@ -1,0 +1,4 @@
+NOT CAUGHT  S1 :q! in a split deletes a buffer without changes too  
+caught  S2 the file manager's test waits for nothing  : tests/test_tools_oilbuf.c:199: CHECK(find("aac") >= 0 && !core_modified(top) && core_changed && !remove("aac")) failed
+NOT CAUGHT  S3 :wa does not write the file manager's buffer  
+end

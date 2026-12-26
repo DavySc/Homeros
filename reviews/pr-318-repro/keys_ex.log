@@ -1,0 +1,17 @@
+built rc=0
+no plant:
+rc=0 309 s: test_keys_ex: 3000 random ranges, 3000 mark and jump sequences, 3000 searches, 3000 substitutions, 3000 answered and 3000 over folds, each as Neovim (cursor, error, text, 'hlsearch')
+phase 0 case 0:
+rc=1 10 s: 0 jllll:03|: line 3 col 3 [], Neovim 3 3 - (text differs)
+1 of 500 differ; cases in /tmp/test_keys_exXo5P6g (| is Enter, ~ Esc)
+phase 3 case 1750:
+rc=1 168 s: 1750 G:1,3s//\l/&|: line 7 col 0 [E476: Invalid command], Neovim 7 0 E476 (text differs)
+1 of 500 differ; cases in /tmp/test_keys_exJQLHuk (| is Enter, ~ Esc)
+phase 5 case 2999:
+rc=1 308 s: 2999 m' `a u: line 1 col 0 [Already at oldest change], Neovim 1 0 E20 (text differs)
+1 of 500 differ; cases in /tmp/test_keys_exgOKWww (| is Enter, ~ Esc)
+phase 4 case 2500:
+rc=1 287 s: 2500 :%s/\_./\0/gci|xa~~~~: line 29 col 0 [244 substitutions on 1 line], Neovim 29 0 - (text differs)
+1 of 500 differ; cases in /tmp/test_keys_exYezbKM (| is Enter, ~ Esc)
+nvim answers nothing:
+rc=1 7 s: tests/test_keys_ex_pl.c:349: CHECK(p->none < N / 100) failed

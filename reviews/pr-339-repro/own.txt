@@ -1,0 +1,10 @@
+own 1: @a copies its register for the whole count before it looks for Ctrl-C~test TESTS=keys_ex~~src/keys/normal.c~	while (cap->count1-- && !loop_breakcheck())¶		if (!do_execreg(cap->nchar))~	while (cap->count1--)¶		if (!do_execreg(cap->nchar))
+own 2: Q copies its register for the whole count before it looks for Ctrl-C~test TESTS=keys_ex~~src/keys/normal.c~	while (cap->count1-- && !loop_breakcheck())¶		if (!do_execreg(reg_recorded))~	while (cap->count1--)¶		if (!do_execreg(reg_recorded))
+own 3: a stopped J replaces all the lines by the ones it joined~test TESTS=keys_ex~~src/keys/ops.c~	count = t;¶~
+own 4: a stopped p in a line counts the whole put~test TESTS=keys_ex~~src/keys/ops.c~				totlen = b.n;¶				do {~				do {
+own 5: J looks for Ctrl-C before its second line~test TESTS=keys_ex~~src/keys/ops.c~t < count && (t < 2 || !loop_breakcheck())~t < count && !loop_breakcheck()
+own 6: gq looks for Ctrl-C before its first line~test TESTS=keys_ex~~src/keys/ops.c~count != 0 && (count == line_count || !loop_breakcheck())~count != 0 && !loop_breakcheck()
+own 7: every key read looks for Ctrl-C, typed ones too~test TESTS=keys_ex~~src/keys/keys.c~((tb.n || !stuff_empty()) && loop_breakcheck())~loop_breakcheck()
+own 8: a typed Ctrl-C keeps the insert's count, drops the block~test TESTS=keys_ex~~src/keys/edit.c~count_s = 0, insert_block_drop();~insert_block_drop();
+own 9: a typed Ctrl-C drops the count, keeps the block~test TESTS=keys_ex~~src/keys/edit.c~count_s = 0, insert_block_drop();~count_s = 0;
+own 10: Ctrl-V Shift-Tab writes nothing~test TESTS=~~src/keys/edit.c~		{ KEY_S_TAB, "<S-Tab>" }, { KEY_BS, "<BS>" } };~		{ KEY_BS, "<BS>" } };

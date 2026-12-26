@@ -1,0 +1,14 @@
+# a second project's LuaLS, started after nvim answered, has the libraries too
+$ mkdir -p p1 p2 && touch p1/stylua.toml p2/stylua.toml && printf 'vim.api.nvim_buf_get_lines(0, 0, -1, false)\nzzone()\n' > p1/a.lua && printf 'zztwo()\nvim.api.nvim_buf_get_lines(0, 0, -1, false)\n' > p2/b.lua
+start p1/a.lua
+see NORMAL
+keys G
+see Undefined global `zzone`
+keys :e p2/b.lua<CR>
+see Undefined global `zztwo`
+keys G
+not Undefined global
+keys /get_lines<CR>K
+see Gets a line-range from the buffer
+keys <Esc>:q!<CR>
+end

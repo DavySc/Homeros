@@ -18,9 +18,10 @@ static char dir[] = "/tmp/homeros-parkXXXXXX", logs[2][96];
 /* the server: keeps each file's text and logs a line for each initialize
    ("i"), didOpen ("p name"), didChange ("h name"), didClose ("l name"),
    didSave ("a name"), semantic tokens request ("n name") and Lean's RPC
-   ("r name"), with the text's first line as the server holds it; every
-   other request answered with null, and each version said elaborated
-   (Lean's $/lean/fileProgress), so the goals window asks */
+   ("r name"), with the text's first line as the server holds it; a rename
+   to NAME edits the file NAME, every other request is answered with null,
+   and each version said elaborated (Lean's $/lean/fileProgress), so the
+   goals window asks */
 static const char fake[] =
 	"import sys, json\n"
 	"r, w = sys.stdin.buffer, sys.stdout.buffer\n"
@@ -53,6 +54,8 @@ static const char fake[] =
 	"    log.flush()\n"
 	"    if 'id' in m and k:\n"
 	"        x = {'capabilities': {'semanticTokensProvider': {'legend': {'tokenTypes': ['keyword'], 'tokenModifiers': []}, 'full': True}}} if k == 'initialize' else {'data': []} if k.endswith('/full') else None\n"
+	"        if k == 'textDocument/rename':\n"
+	"            x = {'changes': {p['textDocument']['uri'].rsplit('/', 1)[0] + '/' + p['newName']: [{'range': {'start': {'line': 0, 'character': 0}, 'end': {'line': 0, 'character': 1}}, 'newText': 'z'}]}}\n"
 	"        b = json.dumps({'jsonrpc': '2.0', 'id': m['id'], 'result': x}).encode()\n"
 	"        w.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); w.flush()\n";
 
@@ -115,6 +118,10 @@ static void after(void)
 	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
 }
+
+static int applied;
+static int apply(const LspEdit *v, int n) { (void)v; applied = n; return 0; }
+static void none(void *ctx, const char *err) { (void)ctx; CHECK(!err); }
 
 static void show(int i)
 {
@@ -197,6 +204,16 @@ int main(void)
 	   others (f1 is shown no more) */
 	CHECK(!core_edit_file(&e, path(3), 1));
 	after();
+	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
+	/* a rename asked while f1 was closed to its server; f1 changed and
+	   shown before the answer: not applied */
+	lsp_apply = apply;
+	CHECK(!lsp_rename(e.buf->lsp, 0, "f1.lean", none, NULL));
+	CHECK(!core_edit_file(&e, path(1), 1) && !core_edit(&e, 0, 0, "w", 1));
+	after();
+	for (int i = 0; i < 500 && !applied; i++) loop_once(10);
+	CHECK(applied == -1);
+	show(3);
 	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
 	snprintf(cmd, sizeof cmd, "pkill -f '^python3 -c.*%s'", logs[0]);   /* not this sh */
 	CHECK(!system(cmd));

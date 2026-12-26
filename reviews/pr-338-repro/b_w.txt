@@ -1,0 +1,17 @@
+# :w makes a deleted file again; one another program made meanwhile stays
+$ echo one > a.txt
+start a.txt
+see one
+keys ccAAA<Esc>
+$ rm a.txt; sleep 0.5
+keys :w<CR>
+see written
+$ test "$(cat a.txt)" = AAA
+keys ccBBB<Esc>
+$ rm a.txt; sleep 0.5; echo theirs > a.txt; sleep 0.5
+keys :w<CR>
+not written
+$ test "$(cat a.txt)" = theirs
+$ cp /dev/null /tmp/rv/out/b_msg
+keys :q!<CR>
+end

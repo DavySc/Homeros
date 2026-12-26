@@ -116,12 +116,12 @@ static void send(Pane *p, int k)
 {
 	char u[8];
 	int n;
-	if (k >= KEY_UP && k <= KEY_RIGHT) {
+	if ((k >= KEY_UP && k <= KEY_RIGHT) || k == KEY_HOME || k == KEY_END) {
 		GhosttyTerminalModeConfig m = { .mode = GHOSTTY_MODE_CURSOR_KEYS };
 		ghostty_terminal_get(p->t, GHOSTTY_TERMINAL_DATA_MODE, &m);
-		u[0] = 27; u[1] = m.value ? 'O' : '['; u[2] = k == KEY_UP ? 'A' : k == KEY_DOWN ? 'B' : k == KEY_RIGHT ? 'C' : 'D';
+		u[0] = 27; u[1] = m.value ? 'O' : '['; u[2] = k == KEY_UP ? 'A' : k == KEY_DOWN ? 'B' : k == KEY_RIGHT ? 'C' : k == KEY_LEFT ? 'D' : k == KEY_HOME ? 'H' : 'F';
 		n = 3;
-	} else if (k == KEY_DEL) { memcpy(u, "\x1b[3~", 4); n = 4; }
+	} else if (k == KEY_DEL || k == KEY_PGUP || k == KEY_PGDN) { memcpy(u, k == KEY_DEL ? "\x1b[3~" : k == KEY_PGUP ? "\x1b[5~" : "\x1b[6~", 4); n = 4; }
 	else if (k == KEY_PASTE_START || k >= KEY_PASTE_END) {   /* a paste, its bytes as they come, marked if the program asked */
 		GhosttyTerminalModeConfig m = { .mode = GHOSTTY_MODE_BRACKETED_PASTE };
 		ghostty_terminal_get(p->t, GHOSTTY_TERMINAL_DATA_MODE, &m);
