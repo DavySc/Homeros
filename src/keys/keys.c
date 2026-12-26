@@ -159,7 +159,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " e", "File manager" },   /* Davy, 2026-12-01: "spc e like dired" */
 	{ " f", "+find" }, { " ff", "Find Files" }, { " fg", "Grep" }, { " fr", "Registers" },
 	{ " g", "+git" }, { " gb", "Git branches" }, { " gB", "Open on GitHub" }, { " gd", "Git diff (hunks)" },
-	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
+	{ " gg", "Stage and commit" },   /* my-nvim's "Neogit (magit)", named by what it does (Davy, 2026-12-20) */
+	{ " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },
@@ -452,11 +453,15 @@ static int typed(const char *m)
 	return j;
 }
 
-/* maps[i] is one key more than the keys typed: a row of the panel */
+/* maps[i] is one key more than the keys typed: a row of the panel.  SPC
+   l, L and r are SQL's: they still run elsewhere (SPC r shows a REPL's
+   interactions too), but are shown in a SQL buffer only, so a C file's
+   panel lists what applies to it */
 static int child(int i)
 {
 	const char *m = maps[i].lhs;
-	return usable(i) && typed(m) == nlead && m[nlead] && !m[nlead + 1];
+	return usable(i) && typed(m) == nlead && m[nlead] && !m[nlead + 1]
+	    && (m[0] != ' ' || m[2] || !strchr("lLr", m[1]) || is_ft(".sql"));
 }
 
 /* which-key.nvim's delay (200 ms, its default and Davy's): typed fast, a
@@ -908,7 +913,7 @@ static void ex(void)
 	/* :s[ubstitute] :& :~ (:&& is :& with the flag &), on the cursor's
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
-	/* :noh[lsearch], and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
+	/* :noh[lsearch], :sp, :vs, :new, :vne, and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
 	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
 	   :Debug {command line}, :Watch [expression], :Memory [expression] and :Break if [expression]
 	   (debug.h), :CMake [sub]
@@ -918,15 +923,24 @@ static void ex(void)
 	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), memo = k == 6 && !strncmp(p, "Memory", 6), brk = k == 5 && !strncmp(p, "Break", 5),
 	    cmk = k == 5 && !strncmp(p, "CMake", 5), dsm = k == 11 && !strncmp(p, "Disassembly", 11),
+	    sp = k >= 2 && k <= 5 && !strncmp(p, "split", k), vs = k >= 2 && k <= 6 && !strncmp(p, "vsplit", k),
+	    nw = k == 3 && !strncmp(p, "new", 3), vnw = k >= 3 && k <= 4 && !strncmp(p, "vnew", k),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || edit) && (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
+	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || sp || vs || nw || vnw || edit) &&
+	             (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
 		else if (nohl) no_hlsearch = 1;
 		/* :e[dit][!] [file] (ex_edit()): the file, made when written if
 		   it is not there yet; none is :e, the buffer read again */
 		else if (edit) core_edit_file(E, *a ? a : NULL, force);
+		/* :sp[lit] and :vs[plit] [file] (ex_splitview()): CTRL-W s or v,
+		   then :e file; :new and :vne[w] alone an empty buffer (core_new) */
+		else if (!*a && (nw || vnw)) core_new(E, vnw);
+		else if (sp || vs || nw || vnw) {
+			if (!core_split(E, vs || vnw, 0) && *a) core_edit_file(E, a, 0);
+		}
 		else if (make) tools_make(E, a);
 		else if (conn) sql_connect(E, a);
 		else if (use) sql_use(E, a);

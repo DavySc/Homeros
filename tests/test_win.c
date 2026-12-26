@@ -192,6 +192,19 @@ int main(void)
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
 	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
 	CHECK(input(k, 4) == 2 && k[0] == KEY_C_F10 && k[1] == KEY_F9);
+	/* Ctrl+= makes the text bigger (no key of its own), Ctrl+0 its first size */
+	int zw, zh, bw, bh;
+	b->cell(0, &zw, &zh);
+	PostMessageW(win, WM_KEYDOWN, VK_OEM_PLUS, 0);
+	int nz = input(k, 4);
+	for (int i = 0; i < nz; i++) CHECK(k[i] == KEY_RESIZE);
+	b->cell(0, &bw, &bh);
+	CHECK(bh > zh);
+	PostMessageW(win, WM_KEYDOWN, '0', 0);
+	nz = input(k, 4);
+	for (int i = 0; i < nz; i++) CHECK(k[i] == KEY_RESIZE);
+	b->cell(0, &bw, &bh);
+	CHECK(bw == zw && bh == zh);
 	ks[VK_CONTROL] = 0;
 	SetKeyboardState(ks);
 	for (int i = 0; i < 600; i++) PostMessageW(win, WM_CHAR, 'x', 0);
