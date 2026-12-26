@@ -38,6 +38,13 @@ static void parity(const Buf *b, size_t a, size_t z, unsigned char *f)
 	for (size_t i = a; i < z; i++) f[i - a] = i % 2 ? FACE_STRING : FACE_NUMBER;
 }
 
+/* Buf.bgs: all of the first line, its line break too, and the second's first byte */
+static void first(const Buf *b, size_t a, size_t z, unsigned char *f)
+{
+	size_t l = text_line_start(b->text, 1);
+	for (size_t i = a; i < z; i++) f[i - a] = i < l ? FACE_DIFF_ADD_BG : i == l ? FACE_DIFF_ADD_WORD : 0;
+}
+
 int main(void)
 {
 	static Editor e;
@@ -423,6 +430,29 @@ int main(void)
 	const unsigned char fs[] = { FACE_CUR_SEARCH, FACE_CUR_SEARCH, FACE_INC_SEARCH, FACE_SEARCH, FACE_SEARCH };
 	for (int c = 0; c < 5; c++) CHECK(g.c[win_numw(e.win) + c].bg == fs[c]);
 	e.ks.yank.type = 0;
+	/* Buf.bgs: over the cursor line, to the window's edge where the line
+	   break has one; a search match lies over it, and Visual over both */
+	CHECK((f = fopen(ey, "w")) && fputs("ab ab cd\nefg\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, ey, 1));
+	e.buf->faces = parity;
+	e.buf->bgs = first;
+	const int nw = win_numw(e.win);
+	for (int down = 0; down < 2; down++) {
+		for (const char *k = down ? "j" : "gg0"; *k; k++) keys_feed(&e, *k, 0);
+		core_draw(&e, NULL, &g);
+		for (int c = nw; c < e.win->w; c++) {
+			int m = c - nw;
+			CHECK(g.c[c].bg == (m == 0 || m == 1 || m == 3 || m == 4 ? FACE_SEARCH : FACE_DIFF_ADD_BG)
+			      || (!down && m < 2 && g.c[c].bg == FACE_CUR_SEARCH));
+			CHECK(g.c[g.cols + c].bg == (!m ? FACE_DIFF_ADD_WORD : down ? FACE_CURSOR_LINE : FACE_NONE));
+		}
+	}
+	for (const char *k = "gg03lv4l"; *k; k++) keys_feed(&e, *k, 0);
+	core_draw(&e, NULL, &g);
+	const unsigned char vs[] = { FACE_SEARCH, FACE_SEARCH, FACE_DIFF_ADD_BG, FACE_VISUAL, FACE_VISUAL, FACE_VISUAL, FACE_VISUAL };
+	for (int c = 0; c < 7; c++) CHECK(g.c[nw + c].bg == vs[c]);
+	keys_feed(&e, KEY_ESC, 0);
+	e.buf->bgs = NULL; e.buf->faces = NULL;
 	unlink(ey);
 	core_free(&e);
 	for (int i = 0; i < 4; i++) unlink(fn[i]);

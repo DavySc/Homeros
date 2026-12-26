@@ -25,7 +25,7 @@ P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, cs
 P14 | built | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138)
 P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list
 P16 | paused | Org | src/org | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export
-P17 | built | Git (magit) | src/git | status as one list, stage and unstage lines and hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs; the inbox of GitHub and Azure DevOps
+P17 | built | Git (magit) | src/git | status as one list, stage and unstage lines and hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs; the inbox of GitHub and Azure DevOps, a pull request to read, a User Story or issue to read and change, a build and its logs
 P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i
 P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations
 P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
@@ -93,7 +93,7 @@ F4.15 | partial | Debugger | | P23
 F4.16 | planned | Claude integration | |
 F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
-F4.19 | partial | GitHub and Azure DevOps | | P17; the inbox (SPC g i); a pull request, a story and a build open in the browser until their screens are built
+F4.19 | partial | GitHub and Azure DevOps | | P17; the inbox (SPC g i), a pull request to read, a story or issue to read and change, a build and its logs; reviewing a pull request happens in the browser until it is built
 F5.1 | partial | Lean | | see the Lean row of the languages
 F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t/T, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
 F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects

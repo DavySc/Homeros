@@ -20,11 +20,15 @@ typedef struct {
 	char web[800];             /* the repository's page, also the address of its login */
 } Site;
 int  forge_site(const char *remote, Site *s);   /* 0; -1: neither site's */
+#define GH_API "https://api.github.com/graphql"
+#define AZ_API "https://dev.azure.com/%s/%s/_apis/"   /* of org and proj */
+const char *forge_branch(const char *ref);      /* its name without "refs/heads/" */
 
 /* Text with a face per byte.  bad: out of memory, the text is not whole. */
 typedef struct { Str t, f; int bad; } Rich;
 void put(Rich *o, int face, const char *s, size_t n);
 void putz(Rich *o, int face, const char *s);
+void put_mixed(Rich *o, const char *s, const char *face, size_t n);   /* a face for each byte */
 void rich_free(Rich *o);
 
 /* An answer: which question it was (the screen's own kind and id), the
@@ -59,17 +63,17 @@ typedef struct Screen {
 	/* a key page.c does not take itself (Enter included): 1 taken */
 	int  (*key)(struct Editor *e, struct Page *p, View *v, int i, int k);
 	const char *(*hint)(struct Page *p, const View *v, int i);   /* the keys that work on section i */
-	void (*free)(struct Page *p);                                /* data */
+	void (*free)(struct Page *p);                                /* data; NULL: it has none */
 } Screen;
-enum { S_INBOX, S_PR, S_STORY, S_BUILD, NSCREEN };
+enum { S_INBOX, S_PR, S_STORY, S_BUILD, S_LOG, NSCREEN };
 extern const Screen *const forge_screens[NSCREEN];   /* NULL: not built yet, Enter opens the browser */
-extern const Screen inbox_screen;
+extern const Screen inbox_screen, pr_screen, story_screen, build_screen, log_screen;
 
 typedef struct Page {
 	const Screen *s;
 	Site site;
 	long long id, sub;         /* the pull request, story or build; the inbox 0.  sub: a part of it, a build's log */
-	int every;                 /* the view sets it: read again after so many seconds while in a window; 0 never */
+	int every;                 /* the view sets it when the answers say: read again after so many seconds while in a window; 0 never */
 	long now;                  /* the time ages count from */
 	char branch[256];          /* the local branch, "" when detached */
 	char me[128];              /* the site's name for you: GitHub's login, Azure DevOps' id; the screen reads it */
@@ -88,6 +92,7 @@ typedef struct Page {
 	int renew;                 /* of send: 1 Git is asked for a new login, 2 sent again with it */
 	int round, left, w;        /* round -1: git is asked for the login */
 	size_t at;                 /* the line the preview and the hints are for, + 1 */
+	int told;                  /* what became of a change is on the message line: it stays until the cursor moves */
 	int fresh;                 /* the login was asked for this reading */
 } Page;
 
@@ -126,6 +131,8 @@ void page_right(Page *p, const char *text, const char *face, size_t n, int w);  
 void page_text(Page *p, View *v, int face, const char *s, int w);
 /* a section's heading, with its count after it when n >= 0 */
 void page_heading(Page *p, View *v, const char *name, int n);
+/* why d is no answer to use, as one line, the site's own words when it gave any; NULL: it is one.  Valid until the next call */
+const char *page_why(Page *p, const Doc *d);
 /* what could not be read and why, a line each: the last lines of a page */
 void page_failed(Page *p, View *v, const char *(*what)(int kind));
 void page_free(Page *p);
@@ -143,12 +150,17 @@ int  az_field(const Doc *d, int item, const char *name);   /* a field ("System.T
    M_NONE removed */
 int  az_state(Page *p, const Doc *types, const Doc *d, int item);
 
+extern int page_second;            /* of Page.every, in ms */
 /* page.c: the screen s of item id (and its part sub, or 0) in the current window */
 struct Repo;
 struct Page *page_here(struct Editor *e, const Screen *s);   /* screen s's page in the current window, NULL when it is another */
 int  page_open(struct Editor *e, struct Repo *r, int s, long long id, long long sub);
 /* git diff a b in the diff buffer (keys.c); names the site gave are never options */
 void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
+/* Enter on a diff line or file: its place in your own file (keys.c) */
+void git_visit(struct Editor *e);
+/* q, then yes once it is answered with y */
+void page_confirm(struct Editor *e, struct Repo *r, void (*yes)(struct Editor *e, struct Repo *r, const char *a), const char *q);
 /* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
    "DELETE") with body (JSON, NULL none) of content type type (NULL: JSON).
    then gets the answer whatever its status; code 0: none came, and the

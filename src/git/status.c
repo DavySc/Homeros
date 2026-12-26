@@ -377,16 +377,19 @@ int git_on(int nr)
 	return e && nr && e->buf && e->buf->nr == nr;
 }
 
-/* the faces of a git buffer: its view's (sec_render) */
-static void view_faces(const Buf *b, size_t a, size_t z, unsigned char *f)
+/* what sec_render made of a git buffer's view: faces, or backgrounds */
+static void view_bytes(const Buf *b, size_t a, size_t z, unsigned char *f, int bg)
 {
 	const View *v = NULL;
 	for (Repo *r = git_repos; r && !v; r = r->next) {
 		if (r->bufnr == b->nr) v = &r->st;
 		for (Aux *x = r->aux; x && !v; x = x->next) if (x->bufnr == b->nr) v = &x->v;
 	}
-	for (size_t i = a; i < z; i++) f[i - a] = v && i < v->face.n ? (unsigned char)v->face.s[i] : FACE_NONE;
+	const Str *s = v ? bg ? &v->bg : &v->face : NULL;
+	for (size_t i = a; i < z; i++) f[i - a] = s && i < s->n ? (unsigned char)s->s[i] : FACE_NONE;
 }
+static void view_faces(const Buf *b, size_t a, size_t z, unsigned char *f) { view_bytes(b, a, z, f, 0); }
+static void view_bgs(const Buf *b, size_t a, size_t z, unsigned char *f) { view_bytes(b, a, z, f, 1); }
 
 /* every window on it gets the cursor line cur; no line numbers, as
    neogit's buffers, and magit's faces */
@@ -396,6 +399,7 @@ void git_fill(int nr, View *v, size_t cur)
 	if (!b) return;
 	core_buf_fill(git_ed(), b, v->text.s, v->text.n, cur);
 	b->faces = view_faces;
+	b->bgs = v->bg.n ? view_bgs : NULL;
 	b->nonumber = 1;
 }
 

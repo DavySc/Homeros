@@ -48,8 +48,30 @@ static int runs(void)
 	return n;
 }
 
+/* the places in a line, as each tool writes them */
+static void places(void)
+{
+	static const struct { const char *s, *path; long line, col; const char *msg; } t[] = {
+		{ "a.c:2:5: error: no", "a.c", 2, 5, "error: no" }, { " --> src/a.rs:3", "src/a.rs", 3, 1, "" },
+		{ "B.cs(2,3): error CS1002: ; expected", "B.cs", 2, 3, "error CS1002: ; expected" }, { "a.odin(4:9) Syntax", "a.odin", 4, 9, "Syntax" },
+		{ "D:\\a\\1\\x.c:7: bad", "D:\\a\\1\\x.c", 7, 1, "bad" }, { "  at A.B() in C:\\s\\T.cs:line 20", "C:\\s\\T.cs", 20, 1, "" },
+		{ "no place: 12 (3)", NULL, 0, 0, NULL }, { "x.c:0: none", NULL, 0, 0, NULL }, { "", NULL, 0, 0, NULL } };
+	for (size_t i = 0; i < sizeof t / sizeof *t; i++) {
+		Place p;
+		size_t at = 0, n = strlen(t[i].s);
+		int r = tools_place(t[i].s, n, &at, &p);
+		if (r != !!t[i].path || (r && (p.z - p.a != strlen(t[i].path) || memcmp(t[i].s + p.a, t[i].path, p.z - p.a) || p.line != t[i].line
+		                               || p.col != t[i].col || strcmp(t[i].s + p.msg, t[i].msg)))) {
+			fprintf(stderr, "places: %s\n", t[i].s);
+			exit(1);
+		}
+		CHECK(!r || !tools_place(t[i].s, n, &at, &p));
+	}
+}
+
 int main(void)
 {
+	places();
 	char dir[] = "/tmp/tools_makeXXXXXX";
 	CHECK(mkdtemp(dir) && !chdir(dir));
 	FILE *f = fopen("a.c", "w");
@@ -167,6 +189,21 @@ int main(void)
 	b = until("Compilation finished");
 	CHECK(!tools_qf(&e, 1) && strstr(e.msg, "(1 of 2): crlf") && e.msg[strlen(e.msg) - 1] == 'f');
 	CHECK(!tools_qf(&e, 1) && strstr(e.msg, "(2 of 2): tail"));
+
+	/* a list without its buffer (a build's errors): no window, nothing
+	   opened, ]q goes through it */
+	size_t nwin = 0, was = 0;
+	for (Win *w = e.wins; w; w = w->next) nwin++;
+	const Buf *here = e.buf;
+	tools_locs(&e, (LspLoc[]){ { .path = "a.c", .text = "one", .line = 1, .col = 2 }, { .path = "B.cs", .text = "two" } }, 2, 2);
+	for (Win *w = e.wins; w; w = w->next) was++;
+	CHECK(was == nwin && e.buf == here);
+	CHECK(!tools_qf(&e, 2) && !strcmp(e.buf->path, "B.cs") && strstr(e.msg, "(2 of 2): two"));
+	CHECK(!tools_qf(&e, -1) && !strcmp(e.buf->path, "a.c") && e.win->line == 1 && e.win->col == 2);
+	/* and a write still runs the command again */
+	CHECK(!core_write(&e, e.buf, 0));
+	b = until("Compilation finished");
+	CHECK(!tools_qf(&e, 1) && strstr(e.msg, "(1 of 2): crlf"));
 
 	/* stderr shows too */
 	CHECK(!tools_make(&e, "echo out; echo err >&2"));

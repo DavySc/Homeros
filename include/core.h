@@ -83,6 +83,12 @@ typedef struct Buf {
 	/* one FACE_* per byte of [a, z), drawn instead of syntax_faces (the
 	   goals window, lsp_faces for a buffer with a server); NULL: syntax_faces */
 	void (*faces)(const struct Buf *b, size_t a, size_t z, unsigned char *face);
+	/* a background a byte of [a, z): a FACE_*, or 0 for none.  The line
+	   break's goes on to the window's edge.  Visual, then a search match,
+	   lie over it, and it over the cursor line.  Asked only of a buffer
+	   with faces or a grammar.  NULL: none (thread 0's, agreed
+	   2026-12-24) */
+	void (*bgs)(const struct Buf *b, size_t a, size_t z, unsigned char *bg);
 	int nonumber;              /* setlocal nonumber norelativenumber (neogit's buffers) */
 	const char *concealcursor; /* 'concealcursor': the modes (n v i c) whose cursor
 	                              line is concealed too (oil's "nvic"); NULL: "" */

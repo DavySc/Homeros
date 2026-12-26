@@ -1,0 +1,11 @@
+review: a closed pull request keeps its read marks (test)~test TESTS=forge~~src/git/pr.c~	if (r->closed) marks_put(NULL, p, 0, 0);~
+review: an outdated comment says open (test)~test TESTS=forge~~src/git/pr.c~h->old ? "outdated" : "open"~"open"
+review: an outdated comment says open (flow)~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~h->old ? "outdated" : "open"~"open"
+review: Azure DevOps' pending comment counts as settled (test)~test TESTS=forge~~src/git/pr.c~!strcmp(s, "active") || !strcmp(s, "pending")~!strcmp(s, "active")
+review: a deleted Azure DevOps comment is shown (test)~test TESTS=forge~~src/git/pr.c~if (json_true(d->s.s, d->t, doc_at(d, c, "isDeleted")) || !strcmp~if (!strcmp
+review: s unmarks nothing, a second s leaves the file read (test)~test TESTS=forge~~src/git/pr.c~		if (!its) bad |= str_add(&o, s, (size_t)(z - s));~		bad |= str_add(&o, s, (size_t)(z - s));
+review: a file past 256 KB is coloured whole (test)~test TESTS=forge~~src/git/pr.c~any && t.n < 1 << 18 ? ~any ? 
+review: the diff asked with the user's external diff tool (test)~test TESTS=forge~~src/git/pr.c~git diff --no-ext-diff --no-color~git diff --no-color
+review: a git buffer without backgrounds keeps a stale callback (test)~test TESTS=forge~~src/git/status.c~b->bgs = v->bg.n ? view_bgs : NULL;~if (v->bg.n) b->bgs = view_bgs;
+review: a commit's name from the site is not checked, 2 (test)~test TESTS=forge~~src/git/pr.c~n >= 40 && n <= 64 && !s[n] ? s : ""~n < 9999 ? s : ""
+review: a commit's name from the site is not checked, 2 (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/pr.c~n >= 40 && n <= 64 && !s[n] ? s : ""~n < 9999 ? s : ""

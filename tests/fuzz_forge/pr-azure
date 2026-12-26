@@ -1,0 +1,33 @@
+�F{"pullRequestId":412,"title":"Batch the ledger import","createdBy":{"id":"22","displayName":"Anna"},"creationDate":"2027-01-13T08:00:00Z","description":"Batches of 500 rows.","sourceRefName":"refs/heads/import-batches","targetRefName":"refs/heads/main","mergeStatus":"succeeded","isDraft":false,"reviewers":[{"id":"11","displayName":"Sam","vote":0},{"id":"33","displayName":"Piet","vote":10},{"id":"22","displayName":"Anna","vote":10},{"id":"44","displayName":"Eva","vote":-5},{"id":"55","displayName":"Team","vote":10,"isContainer":true}],"status":"active","repository":{"project":{"id":"0a1b"}}}200
+{"value":[{"id":1,"sourceRefCommit":{"commitId":"0000000000000000000000000000000000000000"},"commonRefCommit":{"commitId":"0000000000000000000000000000000000000000"}},{"id":2,"sourceRefCommit":{"commitId":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},"commonRefCommit":{"commitId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}]}200
+{"value":[{"status":"queued","configuration":{"isEnabled":true,"isBlocking":true,"settings":{"minimumApproverCount":2},"type":{"id":"fa4e907d-c16b-4a4c-9dfa-4906e5d171dd","displayName":"Work item linking"}}},{"status":"running","configuration":{"isEnabled":true,"isBlocking":true,"settings":{"buildDefinitionId":7},"type":{"id":"0609b952-1397-4640-95ec-e00a01b2c241","displayName":"Work item linking"}}},{"status":"rejected","configuration":{"isEnabled":true,"isBlocking":true,"settings":{},"type":{"id":"40e92b44-2fe1-4dd6-b3d8-74a9c21d0c6e","displayName":"Work item linking"}}}]}200
+{"message":"No iteration"}400
+diff --git import.sql import.sql
+index 1111111111111111111111111111111111111111..2222222222222222222222222222222222222222 100644
+--- import.sql
++++ import.sql
+@@ -9998,6 +9998,8 @@ CREATE PROC dbo.import
+ DECLARE @n int = 0;
+-WHILE 1 = 1
+-	SELECT 'café one';
++WHILE @n < @total
++	SELECT 'cafè one';
+ BEGIN
+-	DELETE staging.ledger;
++	DELETE TOP (500)
++	FROM staging.ledger;
+ 	SET @n += 1;
+ END
+diff --git old name.txt notes.txt
+similarity index 90%
+rename from old name.txt
+rename to notes.txt
+index 3333333333333333333333333333333333333333..4444444444444444444444444444444444444444 100644
+--- old name.txt
++++ notes.txt
+@@ -1 +1 @@
+-one
+\ No newline at end of file
++two
+200
+{"value":[{"id":1,"status":"active","threadContext":{"filePath":"/import.sql","rightFileStart":{"line":2,"offset":1},"rightFileEnd":{"line":9999,"offset":9}},"comments":[{"author":{"id":"33","displayName":"Piet"},"commentType":"text","content":"What happens when @total is NULL?","publishedDate":"2027-01-15T06:00:00Z"}]},{"id":2,"status":"active","threadContext":{"filePath":"/import.sql","leftFileStart":{"line":2,"offset":1},"leftFileEnd":{"line":9999,"offset":9}},"comments":[{"author":{"id":"22","displayName":"Anna"},"commentType":"text","content":"It never ended.","publishedDate":"2027-01-15T06:00:00Z"}]},{"id":3,"status":"fixed","threadContext":{"filePath":"/notes.txt"},"comments":[{"author":{"id":"33","displayName":"Piet"},"commentType":"text","content":"Good idea.","publishedDate":"2027-01-15T06:00:00Z"}]},{"id":4,"status":"active","threadContext":null,"comments":[{"author":{"id":"22","displayName":"Anna"},"commentType":"system","content":"Piet voted 10","publishedDate":"2027-01-15T06:00:00Z"}]},{"id":9,"isDeleted":true,"status":"active","comments":[{"content":"Gone"}]}]}200
