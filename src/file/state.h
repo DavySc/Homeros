@@ -17,11 +17,17 @@ int fdatasync(int fd);
 #else
 #include <sys/uio.h>
 #endif
+/* The kind file's name for the absolute path abs ("": its directory).  0, or
+   -1 too long. */
+int state_name(const char *kind, const char *abs, char *out, size_t outsz);
 /* Opens (with flags, mode 0600) the kind file for the absolute path abs,
    creating the directories; its name goes to out.  fd, or -1 (errno set). */
 int state_open(const char *kind, const char *abs, char *out, size_t outsz, int flags);
+/* fn(ctx, name) for each file in the kind directory, by the name state_open
+   takes as its abs too. */
+void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void *ctx);
 /* The absolute path of path (symlinks resolved on Linux), which may not exist
-   yet: its directory must.  0 ok, -1 error. */
+   yet; a full path whose directory is gone stays as given.  0 ok, -1 error. */
 int state_abs(const char *path, char *out);
 /* Takes the exclusive lock on the file just opened as name: 0 held (*size
    its length), -1 another editor holds it (EWOULDBLOCK) or error, 1 the name

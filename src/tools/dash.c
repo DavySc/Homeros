@@ -181,6 +181,9 @@ int dash_key(Editor *e, int k)
 	if (!shown(e) || e->mode != MODE_NORMAL) return 0;
 	for (int i = 0; i < NKEY; i++) if (k == keys[i].key) { action(e, i); return 1; }
 	switch (k) {
+	/* what a crash left (DESIGN.md, Sessions); no item, since main() says so
+	   when there is any */
+	case 's': core_left(e, 1); return 1;
 	/* update_cursor: a move down or up lands on the next or previous item */
 	case 'j': case KEY_DOWN: if (D.sel < NKEY - 1) D.sel++; return 1;
 	case 'k': case KEY_UP: if (D.sel > 0) D.sel--; return 1;

@@ -27,6 +27,24 @@
 enum { SYNC_MS = 1000 };   /* DESIGN.md: fsync at most once per second */
 static const char MAGIC[8] = { 'h', 'o', 'm', 'e', 'r', 'o', 's', 2 };
 
+#ifdef _WIN32
+static const char SEP[] = "/\\:";
+#else
+static const char SEP[] = "/";
+#endif
+
+int state_name(const char *kind, const char *abs, char *out, size_t outsz)
+{
+	char sub[64];
+	snprintf(sub, sizeof sub, "/%s/", kind);
+	file_stdpath(out, outsz, 1, sub);
+	size_t k = strlen(out);
+	if (k + strlen(abs) + 1 >= outsz) { errno = ENAMETOOLONG; return -1; }
+	strcpy(out + k, abs);
+	for (char *c = out + k; *(c += strcspn(c, SEP)); ) *c = '%';
+	return 0;
+}
+
 struct Journal {
 	int fd;
 	int based;          /* the base is written (since open or journal_saved), and no record missing since */
@@ -97,9 +115,10 @@ static void take(Rd *r, void *out, size_t n)
 	r->p += n; r->n -= n;
 }
 
-/* A base at *r into *t, in place of the text there.  1 done, 0 not whole,
-   -1 out of memory, or another file's (EEXIST). */
-static int replay_base(Rd *r, const char *file, Text **t, unsigned *state, FileId *id)
+/* A base at *r into *t, in place of the text there; an empty file takes the
+   base's own.  1 done, 0 not whole, -1 out of memory, or another file's
+   or a newer build's (EEXIST). */
+static int replay_base(Rd *r, char *file, Text **t, unsigned *state, FileId *id)
 {
 	const char *b = r->p;
 	char m[8] = { 0 };   /* an empty journal is read no further */
@@ -108,6 +127,9 @@ static int replay_base(Rd *r, const char *file, Text **t, unsigned *state, FileI
 	uint32_t st, s;
 	take(r, m, 8);
 	take(r, &pl, 8);
+	/* a newer build's: not ours to read, nor to cut off or remove */
+	errno = EEXIST;
+	if (r->ok && !memcmp(m, MAGIC, 7) && m[7] > MAGIC[7]) return -1;
 	int old = m[7] == 1;
 	if (!r->ok || memcmp(m, MAGIC, (size_t)(8 - old)) || pl > r->n) return 0;
 	const char *p = r->p;
@@ -124,6 +146,7 @@ static int replay_base(Rd *r, const char *file, Text **t, unsigned *state, FileI
 	if (!old) sum_text(h, base, (size_t)len);
 	uint32_t want = str_hash(STR_HASH0, b, (size_t)((old ? r->p - 4 : base) - b));
 	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;
+	if (!*file && pl < PATH_MAX) memcpy(file, p, pl), file[pl] = 0;
 	errno = EEXIST;
 	if (pl != strlen(file) || memcmp(p, file, pl)) return -1;
 	text_free(*t);
@@ -136,7 +159,7 @@ static int replay_base(Rd *r, const char *file, Text **t, unsigned *state, FileI
 /* Replays the journal in b into *t (NULL: no whole base); *end is the length
    of the whole records that apply.  0 ok, -1 as replay_base: the journal is
    then left untouched. */
-static int replay(const char *b, size_t n, const char *file, Text **t, unsigned *state,
+static int replay(const char *b, size_t n, char *file, Text **t, unsigned *state,
                   FileId *id, size_t *end)
 {
 	Rd r = { b, n, 1 };
@@ -165,15 +188,17 @@ static int replay(const char *b, size_t n, const char *file, Text **t, unsigned 
 	}
 }
 
-int journal_open(const char *path, Journal **jp, Text **t, unsigned *state, FileId *id)
+/* the journal kept under name, of file ("": whichever its base names) */
+static int open_as(const char *name, const char *file, Journal **jp, Text **t, unsigned *state, FileId *id)
 {
 	Journal *j = calloc(1, sizeof *j);
 	long long size;
 	int l;
 	*jp = NULL; *t = NULL;
-	if (!j || state_abs(path, j->file)) goto fail;
+	if (!j) goto fail;
+	strcpy(j->file, file);
 	for (;;) {
-		j->fd = state_open("journal", j->file, j->name, sizeof j->name, O_RDWR | O_CREAT | O_APPEND);
+		j->fd = state_open("journal", name, j->name, sizeof j->name, O_RDWR | O_CREAT | O_APPEND);
 		if (j->fd < 0) goto fail;
 		if (!(l = state_lock(j->fd, j->name, &size))) break;
 		if (l < 0) goto fail_fd;
@@ -200,6 +225,58 @@ fail_fd:
 fail:
 	{ int e = errno; free(j); errno = e; }
 	return -1;
+}
+
+int journal_open(const char *path, Journal **j, Text **t, unsigned *state, FileId *id)
+{
+	char file[PATH_MAX];
+	return state_abs(path, file) ? -1 : open_as(file, file, j, t, state, id);
+}
+
+/* lets go of a journal, which stays for the next open */
+static void leave(Journal *j, Text *t)
+{
+	text_free(t);
+	close(j->fd);
+	free(j);
+}
+
+int journal_nameless(int n, Journal **j, Text **t, unsigned *state, FileId *id)
+{
+	char nr[16];
+	for (int i = n ? n : 1;; i++) {
+		snprintf(nr, sizeof nr, "%d", i);
+		int r = open_as(nr, nr, j, t, state, id);
+		if (n || !r || (r < 0 && errno != EWOULDBLOCK && errno != EEXIST)) return r;
+		if (r == 1) leave(*j, *t), *j = NULL, *t = NULL;   /* a crash's: not ours to write over */
+	}
+}
+
+typedef struct { void (*fn)(void *ctx, const char *path, int n); void *ctx; int n; } Left;
+
+static void left(void *ctx, const char *name)
+{
+	Left *l = ctx;
+	Journal *j;
+	Text *t;
+	unsigned st;
+	FileId id;
+	char path[PATH_MAX];
+	int r = open_as(name, "", &j, &t, &st, &id);
+	if (!r) journal_close(j);   /* no text in it: nobody misses it */
+	if (r != 1) return;
+	strcpy(path, j->file);
+	leave(j, t);
+	l->n++;
+	int n = atoi(name);   /* a path's name starts with no digit */
+	if (l->fn) l->fn(l->ctx, n ? NULL : path, n);
+}
+
+int journal_left(void (*fn)(void *ctx, const char *path, int n), void *ctx)
+{
+	Left l = { fn, ctx, 0 };
+	state_each("journal", left, &l);
+	return l.n;
 }
 
 int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)

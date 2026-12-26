@@ -235,15 +235,8 @@ int file_full(const char *path, char *out)
 int state_open(const char *kind, const char *abs, char *out, size_t outsz, int flags)
 {
 	(void)flags;   /* only the journal opens here: read, write, append, create */
-	char sub[64];
-	snprintf(sub, sizeof sub, "\\%s\\", kind);
-	file_stdpath(out, outsz, 1, sub);
-	size_t k = strlen(out);
-	if (k + 1 >= outsz || k + strlen(abs) >= outsz) { errno = ENAMETOOLONG; return -1; }
-	for (size_t i = 0; abs[i]; i++) out[k + i] = abs[i] == '\\' || abs[i] == '/' || abs[i] == ':' ? '%' : abs[i];
-	out[k + strlen(abs)] = 0;
 	wchar_t w[PATH_MAX];
-	if (wide(out, w)) return -1;
+	if (state_name(kind, abs, out, outsz) || wide(out, w)) return -1;
 	/* full sharing: a scanner or a backup reading a journal left by a crash
 	   must not look like a second editor (state_lock is the lock);
 	   FILE_SHARE_DELETE also lets state_close remove the name while open */
@@ -258,6 +251,17 @@ int state_open(const char *kind, const char *abs, char *out, size_t outsz, int f
 	int fd = _open_osfhandle((intptr_t)h, _O_APPEND);
 	if (fd < 0) CloseHandle(h);
 	return fd;
+}
+
+void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void *ctx)
+{
+	char d[PATH_MAX];
+	wchar_t w[PATH_MAX];
+	WIN32_FIND_DATAW f;
+	HANDLE h = state_name(kind, "*", d, sizeof d) || wide(d, w) ? INVALID_HANDLE_VALUE : FindFirstFileW(w, &f);
+	if (h == INVALID_HANDLE_VALUE) return;
+	do if (*f.cFileName != L'.' && !narrow(f.cFileName, d)) fn(ctx, d); while (FindNextFileW(h, &f));
+	FindClose(h);
 }
 
 int state_abs(const char *path, char *out)

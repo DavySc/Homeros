@@ -71,7 +71,7 @@ typedef struct Buf {
 	Journal *journal;          /* crash journal; NULL if it could not be opened (msg said why) */
 	int watch;                 /* file_watch fd for the loop, -1 if none */
 	int changed;               /* changed on disk since read or written: 1, then 2 once warned */
-	int jerr;                  /* a journal write failed during this command */
+	int jerr;                  /* during this command a journal write failed (1), or none could be opened (2; -1 once said) */
 	int noeol;                 /* file had no final newline (or was empty) */
 	int dos;                   /* 'fileformat' dos: saved with CR LF (file_eol) */
 	unsigned flags;            /* CORE_EMPTY */
@@ -330,6 +330,12 @@ void core_set_top(Win *w, size_t top);
    where it last was in that buffer.  0 ok, -1 not (msg set). */
 int  core_edit_file(Editor *e, const char *path, int force);
 int  core_buf_goto(Editor *e, int nr);        /* :b N */
+/* Every text a crash left that no editor holds (journal_left()): with open
+   each as a buffer, msg how many or what went wrong with one, else msg says
+   how many there are, after what it says already.  Neovim's swap files, those
+   of buffers without a name too: nvim -r lists them and :recover opens one.
+   Here a start lists them unasked and one key opens them all. */
+void core_left(Editor *e, int open);
 /* b current without a jump (buflist_getfile() without GETF_SETMARK): CTRL-O
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);

@@ -6,10 +6,14 @@
    an outside change reads a buffer without changes again (autoread) and
    gives one with changes W11 at the next edit, E13 at a plain :w, and a
    recovered buffer whose file changed since keeps the old identity, so :w
-   is refused there too. */
+   is refused there too.  And a text without a name: recovered by core_left,
+   which counts none it could not open; with no journal to be had it says E303
+   once, not at every key. */
 #define _GNU_SOURCE
+#include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <sys/file.h>
 #include <sys/inotify.h>
 #include <sys/syscall.h>
 #include <stdio.h>
@@ -426,6 +430,49 @@ static void before_watch(void)
 	puts("  an outside change between the load and the watch: W11 at the first edit");
 }
 
+/* the lock another editor takes just before the nth one here */
+static int taken;
+int flock(int fd, int op)
+{
+	if (taken && !--taken) { errno = EWOULDBLOCK; return -1; }
+	return (int)syscall(SYS_flock, fd, op);
+}
+
+static void nameless(const char *st)
+{
+	Editor a, e;
+	CHECK(!setenv("XDG_STATE_HOME", "/dev/null", 1) && !core_open(&e, NULL));
+	keys_feed(&e, 'i', 0);
+	keys_feed(&e, 'x', 0);
+	CHECK(!strncmp(e.msg, "E303: ", 6));
+	core_msg(&e, "%s", "");
+	keys_feed(&e, 'y', 0);
+	CHECK(!*e.msg);
+	core_free(&e);
+	CHECK(!setenv("XDG_STATE_HOME", st, 1) && !core_open(&a, NULL));
+	keys_feed(&a, 'i', 0);
+	keys_feed(&a, 'x', 0);
+	CHECK(a.buf->journal);
+	/* the crash: a's lock goes, its journal stays */
+	char one[700], two[700];
+	snprintf(one, sizeof one, "%s/homeros/journal/1", st);
+	snprintf(two, sizeof two, "%s/homeros/journal/2", st);
+	CHECK(!link(one, two));
+	core_free(&a);
+	CHECK(access(one, F_OK) && !rename(two, one));
+	CHECK(!core_open(&e, NULL));
+	core_left(&e, 0);
+	CHECK(strstr(e.msg, "a crash left unsaved text: 1"));
+	taken = 2;
+	core_left(&e, 1);
+	CHECK(!taken && !strncmp(e.msg, "E303: ", 6) && !e.buf->journal);
+	core_left(&e, 1);
+	CHECK(!strncmp(e.msg, "1 recovered", 11) && e.buf->journal && core_modified(e.buf) && text_len(e.buf->text) == 2);
+	core_free(&e);
+	CHECK(access(one, F_OK));
+	puts("  a text without a name comes back; one that cannot be opened is not counted; no journal to be had is said once");
+}
+
 int main(void)
 {
 	CHECK(mkdtemp(dir));
@@ -441,6 +488,7 @@ int main(void)
 	after_save();
 	firstchar();
 	before_watch();
+	nameless(st);
 	char cmd[300];
 	snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
 	CHECK(!system(cmd));

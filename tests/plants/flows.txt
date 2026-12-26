@@ -112,3 +112,7 @@ flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/synt
 flows: SPC m r in a .go file builds but runs nothing~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~root : singledir, key == 'r' ? ran : NULL);~root : singledir, NULL);
 flows: a module beside a VERSION file, or with @v in its path, gets no gopls of its own~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~return !strcmp(v, "go1") || (m && strchr(m, '@'));~return *v || strstr(abs, "@v");
 flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);
+flows: a text without a name gets no journal~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless~	if (0 && journal_nameless
+flows: the start does not say what a crash left (Session silent)~flows FLOWS=tests/flow_crash.txt~~src/main.c~	core_left(&e, 0);¶~
+flows: s on the start screen opens nothing~flows FLOWS=tests/flow_crash.txt~~src/tools/dash.c~	case 's': core_left(e, 1); return 1;~	case 's': return 1;
+flows: kill waits for an editor it has not ended~flows FLOWS=tests/flow_crash.txt~~tests/flow.c~CHECK(!kill(pid, SIGKILL) && waitpid(pid, NULL, 0) == pid);~CHECK(!kill(pid, 0) && waitpid(pid, NULL, WNOHANG) == pid);

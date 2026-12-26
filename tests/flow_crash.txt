@@ -1,0 +1,46 @@
+# requirements (design/FEATURES.md): F1.13
+# What is typed and not saved outlives a crash (DESIGN.md, Sessions): two texts
+# without a name, a file, and a file whose folder goes before the next start.
+# An editor started with a file says that something is left, s on the start
+# screen opens it all, and after a second crash it is all there again.  A text
+# thrown away by :q! stays gone.
+$ mkdir gone && printf 'on disk\n' > a.txt && printf 'far\n' > gone/b.txt
+start
+see Find File
+keys nfirst nameless<Esc>:new<CR>isecond nameless<Esc>
+keys :new<CR>ithrown away<Esc>:q!<CR>
+not thrown away
+keys :e a.txt<CR>
+see on disk
+keys Inot saved, <Esc>:e gone/b.txt<CR>
+see far
+keys Igone too, <Esc>
+see gone too, far
+kill
+$ rm -r gone
+start a.txt
+see not saved, on disk
+see a crash left unsaved text: 3
+kill
+start
+see a crash left unsaved text: 4
+keys s
+see 4 recovered from the crash journal
+keys <Space>,
+see [No Name]
+see b.txt
+see a.txt
+keys No Name<CR>
+see nameless
+kill
+start
+see a crash left unsaved text: 4
+keys s
+see 4 recovered
+keys :q!<CR>:q!<CR>:q!<CR>:q!<CR>
+end
+start
+see Find File
+not a crash left
+keys q
+end

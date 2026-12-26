@@ -150,3 +150,10 @@ journal: a torn second base takes the text before it along~test TESTS=file_journ
 journal: a refused sync cuts off what a crash left~test TESTS=file_journal~~src/file/journal.c~	if (*t && !fdatasync(j->fd)) j->durable = j->len;¶~
 journal: records go behind a torn tail that could not be cut off~test TESTS=file_journal~~src/file/journal.c~j->based = !ftruncate(j->fd, (off_t)j->len) && *t;~j->based = *t != NULL;¶	if (ftruncate(j->fd, (off_t)j->len)) {}
 journal: a journal the disk refuses when recovered counts as on it~test TESTS=file_journal~~src/file/journal.c~*t && !fdatasync(j->fd)~*t && fdatasync(j->fd) + 2
+journal: a text without a name takes the number of one a crash left (Session reuse)~test TESTS=file_journal~~src/file/journal.c~		if (n || !r ||~		if (n || r >= 0 ||
+journal: a file whose folder is gone has no journal~test TESTS=file_journal~~src/file/state.c~*path == '/' && strlen(path) < PATH_MAX ?~0 ?
+journal: what holds no text counts as left by a crash~test TESTS=file_journal~~src/file/journal.c~	if (r != 1) return;~	if (r) return;
+journal: looking at what a crash left removes it (Session sweep)~test TESTS=file_journal~~src/file/journal.c~	strcpy(path, j->file);¶	leave(j, t);~	strcpy(path, j->file);¶	text_free(t);¶	journal_close(j);
+journal: what a newer build wrote is cut off and removed~test TESTS=file_journal~~src/file/journal.c~	if (r->ok && !memcmp(m, MAGIC, 7) && m[7] > MAGIC[7]) return -1;¶~
+core: a text without a name asks for the journal it cannot have at every edit~test TESTS=file_core~~src/core/core.c~!b->nofile && b->jerr >= 0 && journal_nameless~!b->nofile && journal_nameless
+core: what a crash left counts as opened when its journal is not~test TESTS=file_core~~src/core/core.c~!= 1) { core_msg(e, NOJOURNAL); return; }~!= 1) { c->opened++; return; }

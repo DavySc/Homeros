@@ -13,11 +13,15 @@
       the first lives, and recovers once it is killed.
    5. A clean close leaves nothing; a new file and a name shared by two paths
       ('%' in a path) are handled.
+   7. What a crash leaves is listed, but for what an editor holds, with a text
+      without a name (its journal has a number, never one that holds a text)
+      and a file whose folder is gone since.
    6. Durable within a second: journal_due counts down from 1000 ms, and
       journal_sync calls fdatasync, and fsyncs the directory once. */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <signal.h>
 #include <sys/resource.h>
 #include <stdio.h>
@@ -284,7 +288,13 @@ static void torn(int old)
 	for (size_t at = 0; at < n; at++) {
 		copy[at] ^= 0x20;
 		put(copy, n);
-		recovers(whole(at));
+		if (at == 7 || (at > 7 && whole(at - 7) >= 0 && (size_t)end[whole(at - 7)] == at - 7 && !memcmp(copy + at - 7, "homeros", 7))) {   /* a newer build's now: refused */
+			Journal *j;
+			Text *t;
+			unsigned st;
+			FileId id;
+			CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == EEXIST);
+		} else recovers(whole(at));
 		copy[at] ^= 0x20;
 	}
 	/* and garbage after the end changes nothing */
@@ -440,6 +450,97 @@ static void names(void)
 	puts("  a new file journals; two paths sharing a journal name do not mix");
 }
 
+static char listed[8][256];
+static int nlisted;
+static void list(void *ctx, const char *p, int n)
+{
+	(void)ctx;
+	CHECK(nlisted < 8 && !p == (n > 0));
+	if (p) snprintf(listed[nlisted++], sizeof *listed, "%s", p);
+	else snprintf(listed[nlisted++], sizeof *listed, "%d", n);
+}
+static int lists(const char *p)
+{
+	for (int i = 0; i < nlisted; i++) if (!strcmp(listed[i], p)) return 1;
+	return 0;
+}
+
+static void crashed(void)
+{
+	char sub[300], file[310], was[sizeof jname];
+	Journal *j, *k;
+	Text *t, *x = text_new("x", 1);
+	unsigned st;
+	FileId id = { 0 };
+	snprintf(sub, sizeof sub, "%s/gone", dir);
+	snprintf(file, sizeof file, "%s/f", sub);
+	CHECK(!mkdir(sub, 0700));
+	CHECK(!journal_left(list, NULL) && !nlisted);
+	fflush(stdout);
+	pid_t p = fork();
+	if (!p) {
+		for (int i = 0; i < 4; i++) {   /* two without a name, a file, one without a base */
+			CHECK((i == 2 ? journal_open(file, &j, &t, &st, &id) : journal_nameless(0, &j, &t, &st, &id)) == 0);
+			CHECK(i == 3 || (!journal_base(j, x, 0, &id) && !journal_edit(j, 0, 0, "ab", (size_t)i, 0)));
+		}
+		_exit(0);
+	}
+	int w;
+	CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && !WEXITSTATUS(w));
+	CHECK(!rmdir(sub));
+	strcpy(was, jname);
+	strcpy(strrchr(jname, '/') + 1, "3");
+	CHECK(!access(jname, F_OK));
+	CHECK(journal_left(list, NULL) == 3 && nlisted == 3 && lists("1") && lists("2") && lists(file));
+	CHECK(access(jname, F_OK) && journal_left(NULL, NULL) == 3);
+	/* a new one takes no crash's number */
+	CHECK(!journal_nameless(0, &j, &t, &st, &id) && !t && !access(jname, F_OK));
+	CHECK(journal_nameless(2, &k, &t, &st, &id) == 1 && text_len(t) == 2);
+	text_free(t);
+	nlisted = 0;
+	CHECK(journal_left(list, NULL) == 2 && !lists("2"));
+	journal_close(k);
+	journal_close(j);
+	CHECK(journal_open(file, &j, &t, &st, &id) == 1 && text_len(t) == 3);
+	text_free(t);
+	journal_close(j);
+	CHECK(journal_nameless(1, &j, &t, &st, &id) == 1 && text_len(t) == 1);
+	text_free(t);
+	journal_close(j);
+	CHECK(!journal_left(NULL, NULL));
+	/* one an editor holds is passed over */
+	CHECK(!journal_nameless(0, &j, &t, &st, &id) && !journal_nameless(0, &k, &t, &st, &id));
+	journal_close(j);
+	journal_close(k);
+	/* a path no file can have, its sum right: left alone */
+	static char b[8 + 8 + PATH_MAX + 32 + 8 + 4 + 8 + 4] = "homeros\2";
+	const uint64_t pl = PATH_MAX, h[4] = { 0 };
+	memcpy(b + 8, &pl, 8);
+	uint32_t s = str_hash(str_hash(STR_HASH0, b, sizeof b - 4), h, sizeof h);
+	memcpy(b + sizeof b - 4, &s, 4);
+	put(b, sizeof b);
+	CHECK(!journal_left(NULL, NULL) && !unlink(jname));
+	/* a newer build's is not ours to remove, or to write in */
+	strcpy(strrchr(jname, '/') + 1, "1");
+	put("homeros\3 and a text", 20);
+	struct stat sb;
+	CHECK(!journal_left(NULL, NULL) && !stat(jname, &sb) && sb.st_size == 20);
+	CHECK(!journal_nameless(0, &j, &t, &st, &id) && !stat(jname, &sb) && sb.st_size == 20);
+	journal_close(j);
+	CHECK(!unlink(jname));
+	/* no state directory: an error, not a number higher */
+	static char longer[2 * PATH_MAX], home[PATH_MAX];
+	snprintf(home, sizeof home, "%s", getenv("XDG_STATE_HOME"));
+	CHECK(!setenv("XDG_STATE_HOME", "/dev/null", 1) && journal_nameless(0, &j, &t, &st, &id) == -1 && errno == ENOTDIR);
+	memset(longer, 'x', sizeof longer - 1);
+	CHECK(!setenv("XDG_STATE_HOME", longer, 1) && journal_nameless(0, &j, &t, &st, &id) == -1 && errno == ENAMETOOLONG);
+	CHECK(!journal_left(NULL, NULL) && !setenv("XDG_STATE_HOME", home, 1));
+	CHECK(journal_open("no/such/folder", &j, &t, &st, &id) == -1 && errno == ENOENT);
+	strcpy(jname, was);
+	text_free(x);
+	puts("  what a crash left is listed and opened: without a name, in a folder that is gone; what holds no text goes");
+}
+
 static void durable(void)
 {
 	Journal *j;
@@ -588,6 +689,7 @@ int main(void)
 	large();
 	locks();
 	names();
+	crashed();
 	durable();
 	puts("test_file_journal: recovered after kill -9, torn and corrupt tails dropped, one editor per file");
 	return 0;
