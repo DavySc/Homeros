@@ -84,12 +84,18 @@ status: out in FEATURES.md, not in status.txt~trace~python3 tools/trace.py --wri
 status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~P3 | built | Unicode kernels | src/uni |~P3 | built | Unicode kernels | src/uni |¶P3 | built | Unicode kernels | |
 status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
 status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶
+main: a failed poll exits as :qa does, every journal removed~test TESTS=exit_main~~src/main.c~draw || core_changed ? 0 : due)) { lost = 1; break; }~draw || core_changed ? 0 : due)) break;
+dupes: a thread outside the debugger's engine~dupes~~src/loop/timer.c~long long timer_run(void)~int pthread_create(unsigned long *, const void *, void *(*)(void *), void *);¶int timer_thread(unsigned long *id, void *(*f)(void *)) { return pthread_create(id, NULL, f, NULL); }¶¶long long timer_run(void)
+dupes: a thread in a deeper directory~dupes~~src/font/win/modules.h~FT_USE_MODULE( FT_Module_Class, autofit_module_class )~FT_USE_MODULE( FT_Module_Class, autofit_module_class )¶static inline void warm(void *(*f)(void *)) { unsigned long t; pthread_create(&t, 0, f, 0); }
+trace: a requirement named only in a test no plant shows can fail~trace~echo '/* F1.3 */' > tests/test_empty.c~tests/trace-known.txt~F1.3¶~
+commands: CTRL-W K stops working~commands~~src/keys/normal.c~	case 'H': case 'J': case 'K': case 'L': r = one~	case 'H': case 'J': case 'L': r = one
 conform: the driver's view of a wheel case one line off, which the recorded wheel traces must catch~test TESTS=~~tests/conform_drv.c~w->top + 1, w->left~w->top + 2, w->left
-main: a failed poll exits as :qa does, every journal removed~test TESTS=exit_main~~src/main.c~draw ? 0 : due)) { lost = 1; break; }~draw ? 0 : due)) break;
 main: a resize without memory exits as :qa does~test TESTS=exit_main~~src/main.c~return lost |= grid_resize~return grid_resize
 main: only the current buffer's journal is synced~test TESTS=exit_main~~src/main.c~f; f = f->next) {¶		int d~f; f = NULL) {¶		int d
 debug-dirs: the engine's thread calls an editor function through a prototype of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶long long loop_now(void);¶long long planted(void); long long planted(void) { return loop_now(); }
 dupes: the debugger's engine reads the clock itself, not loop_now~dupes~~src/debug/engine/pdb.c~#include "pdb.h"~#include "pdb.h"¶struct timespec; int clock_gettime(int, struct timespec *); int planted(void); int planted(void) { return clock_gettime(1, 0); }
 unused: main.c no longer tells the tools the cursor moved, so nothing calls them~unused~~src/main.c~				tools_moved(&e);¶~
 debug-dirs: the engine's thread sets an editor variable through a declaration of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶extern int core_changed;¶void planted(void);¶void planted(void) { core_changed = 1; }
-debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed;~int core_changed;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
+debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed, core_changing;~int core_changed, core_changing;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
+main: a key the git window holds spins the loop (tests/watch.py)~test TESTS=core_nomem~~src/main.c~loop_once(ready() || ~loop_once(qn || 
+main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn && !git_hold(&e, q[qh])

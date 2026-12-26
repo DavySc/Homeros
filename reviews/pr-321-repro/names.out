@@ -1,0 +1,234 @@
+▾ ora  127.0.0.1 Oracle 23.26
+  ▾ Schemas (34)
+    ▸ System schemas
+    ▸ HORA11
+    ▸ K2
+    ▸ PDBADMIN
+    ▾ RVU
+      ▸ Tables (1)
+        Views (0)
+        Packages (0)
+      ▸ Procedures and functions (1)
+    ▾ RVX
+      ▾ Tables (7)
+          LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+          MV1
+          Mixed
+          ONLYID
+          T1
+          a.b
+          a/b c
+      ▾ Views (2)
+          MV1
+          v w
+      ▾ Packages (1)
+          K2
+      ▾ Procedures and functions (7)
+          F0
+          FBOOL
+          FOUT
+          FPIPE
+          P0
+          PINV
+          PIO
+    ▸ h'x
+
+▾ ora  127.0.0.1 Oracle 23.26
+  ▾ Schemas (34)
+    ▸ System schemas
+    ▸ HORA11
+    ▸ K2
+    ▸ PDBADMIN
+    ▾ RVU
+      ▸ Tables (1)
+        Views (0)
+        Packages (0)
+      ▸ Procedures and functions (1)
+    ▾ RVX
+      ▾ Tables (7)
+          LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+          MV1
+          Mixed
+          ONLYID
+          T1
+          a.b
+          a/b c
+      ▾ Views (2)
+          MV1
+          v w
+      ▾ Packages (1)
+          K2
+      ▾ Procedures and functions (7)
+          F0
+          FBOOL
+          FOUT
+          FPIPE
+          P0
+          PINV
+          PIO
+    ▸ h'x
+
+=== LLLL key s pick SELECT: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "A"
+  FROM "RVX"."LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL";
+@ora ✓
+  │ A
+──┼──
+(0 rows)
+
+── Messages ────────
+
+Completion time: 12 ms
+
+=== LLLL key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE TABLE "RVX"."LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL" 
+   (	"A" NUMBER
+   ) SEGMENT CREATION DEFERRED 
+  PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 
+ NOCOMPRESS LOGGING
+  TABLESPACE "USERS" ;
+@ora ✓
+
+=== LLLL key E pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+SELECT * FROM "RVX"."LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL" FETCH FIRST 1000 ROWS ONLY;
+@ora ✓
+  │ A
+──┼──
+(0 rows)
+
+── Messages ────────
+
+Completion time: 58 ms
+
+=== LLLL key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+@ora ✓
+  │ OWNER │ OBJECT_NAME                              │ OBJECT_TYPE │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼───────┼──────────────────────────────────────────┼─────────────┼────────┼─────────────────────┼────────────────────
+1 │ RVX   │ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL… │ TABLE       │ VALID  │ 2026-12-24 15:00:18 │ 2026-12-24 15:00:18
+(1 row)
+
+  │ COLUMN_NAME │ TYPE   │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼────────┼──────────┼─────────────
+1 │ A           │ NUMBER │ Y        │ NULL
+(1 row)
+
+  │ INDEX_NAME │ UNIQUENESS │ INDEX_KEYS
+──┼────────────┼────────────┼───────────
+(0 rows)
+
+  │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+──┼─────────────────┼──────┼─────────────────┼────────────┼─────────────────
+(0 rows)
+
+        │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+────────┼─────────────┼───────────────┼────────┼───────────┼──────────
+(0 rows)
+
+── Messages ────────
+
+Completion time: 441 ms
+
+=== a.b
+ key s pick SELECT: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "A"
+  FROM "RVX"."a.b";
+@ora ✓
+  │ A
+──┼──
+(0 rows)
+
+── Messages ────────
+
+Completion time: 11 ms
+
+=== a.b
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE TABLE "RVX"."a.b" 
+   (	"A" NUMBER
+   ) SEGMENT CREATION DEFERRED 
+  PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 
+ NOCOMPRESS LOGGING
+  TABLESPACE "USERS" ;
+@ora ✓
+
+=== a.b
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."a.b"
+@ora ✓
+  │ OWNER │ OBJECT_NAME │ OBJECT_TYPE │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼───────┼─────────────┼─────────────┼────────┼─────────────────────┼────────────────────
+1 │ RVX   │ a.b         │ TABLE       │ VALID  │ 2026-12-24 15:00:18 │ 2026-12-24 15:00:18
+(1 row)
+
+  │ COLUMN_NAME │ TYPE   │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼────────┼──────────┼─────────────
+1 │ A           │ NUMBER │ Y        │ NULL
+(1 row)
+
+  │ INDEX_NAME │ UNIQUENESS │ INDEX_KEYS
+──┼────────────┼────────────┼───────────
+(0 rows)
+
+  │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+──┼─────────────────┼──────┼─────────────────┼────────────┼─────────────────
+(0 rows)
+
+  │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+──┼─────────────┼───────────────┼────────┼───────────┼──────────
+(0 rows)
+
+── Messages ────────
+
+Completion time: 335 ms
+
+=== a/b c
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE TABLE "RVX"."a/b c" 
+   (	"A" NUMBER
+   ) SEGMENT CREATION DEFERRED 
+  PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 
+ NOCOMPRESS LOGGING
+  TABLESPACE "USERS" ;
+@ora ✓
+
+=== a/b c
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP TABLE "RVX"."a/b c";
+@ora ✓
+
+=== v w
+ key g pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE OR REPLACE FORCE EDITIONABLE VIEW "RVX"."v w" ("A") AS 
+  select a from rvx.t1;
+@ora ✓
+── Messages ────────
+
+Completion time: 48 ms
+
+=== v w
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP VIEW "RVX"."v w";
+@ora ✓
+
+2185 sequences: 0 differ from Neovim
+pasted 40000 bytes (5000 lines); file has 40001 bytes (5001 lines): all there
+hang-up: exit status -1; after reopening, the file holds 'hello\n'
+start: with no file the start screen shows; its recent picker lists alpha.txt
+ctrlz: Ctrl+Z in the terminal stops the shell's job
+watch: a file given at start, changed outside while idle: shown, the next edit does not warn W11
+watch: a file opened from the start screen, changed outside while idle: shown, the next edit does not warn W11
+watch: a file with changes, changed outside while idle: not shown, the next edit warns W11
+watch: a file made in the file manager's directory while idle shows

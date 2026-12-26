@@ -1,0 +1,3 @@
+S1 :q! in a split deletes a buffer without changes too~test TESTS="core_contract keys_ex core_screens"~~src/core/win.c~	if (!force || !core_modified(b)) return 0;~	if (!force) return 0;
+S2 the file manager's test waits for nothing~test TESTS=tools_oilbuf~~src/core/core.c~			if (!strncmp(b->path, "oil://", 6)) { tools_watch(e, b->watch); continue; }¶~
+S3 :wa does not write the file manager's buffer~test TESTS="keys_gq tools_oilbuf tools_oil"~~src/core/core.c~	if (oil) core_write(e, oil, force);¶~	if (0 && oil) core_write(e, oil, force);¶

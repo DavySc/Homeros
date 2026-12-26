@@ -1,0 +1,20 @@
+import sys; sys.path.insert(0, "/tmp/rv/drv")
+from drv import *
+w = fresh("gitslow"); os.environ["GIT_CONFIG_GLOBAL"] = "/dev/null"
+real = shutil.which("git")
+os.makedirs("/tmp/rv/run/gitslow/bin")
+open("/tmp/rv/run/gitslow/bin/git", "w").write('#!/bin/sh\nfor a in "$@"; do case "$a" in fetch|push|pull) sleep 6;; esac; done\nexec %s "$@"\n' % real)
+os.chmod("/tmp/rv/run/gitslow/bin/git", 0o755)
+sh("git init -q --bare ../r.git && git init -q -b main && git config user.email t@t && git config user.name t && echo 1 > f.txt && git add f.txt && git commit -qm init && git remote add origin ../r.git && git push -q -u origin main && echo 2 >> f.txt && echo u > untracked.txt", w)
+os.environ["PATH"] = "/tmp/rv/run/gitslow/bin:" + os.environ["PATH"]
+e = Ed(["f.txt"], w); e.keys(" gs", 2.0)
+print(e.text()[:600]); print("----")
+e.keys("f", 0.5); print("after f:", e.text().splitlines()[-4:])
+e.keys(sys.argv[1], 0.5); t0 = time.time()
+print("after fetch key:", e.text().splitlines()[-2:])
+e.keys(sys.argv[2], 0.0)
+dt = e.until(sys.argv[3], 12)
+print("typed %r; %r seen after %s s" % (sys.argv[2], sys.argv[3], dt))
+print(e.text().splitlines()[-2:])
+e.read(7); print(e.text().splitlines()[-2:])
+e.kill()
