@@ -99,7 +99,7 @@ F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; 
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.8 | partial | Zig | | see the Zig row of the languages
-F5.9 | partial | C# and .NET | | SPC m m/r/t/b/g/T and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix); no debugger, test at the cursor or framework code on gd
+F5.9 | partial | C# and .NET | | SPC m m/r/t/b/g/T/n and :CMake build the solution with the dotnet CLI (errors and failed tests in quickfix), SPC m n the test at the cursor, gd into framework code (decompiled); no debugger
 F5.10 | partial | Odin | | see the Odin row of the languages
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
