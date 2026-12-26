@@ -1,0 +1,4 @@
+# Plants of the review, in tests/plants' format.  Neither is caught at acdea401.
+flows: stylua does not look for a stylua.toml above the file (3 of 3 runs pass)~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"stylua", "--search-parent-directories", "--respect-ignores",~"stylua", "--respect-ignores",
+# the PR's own, as it is in tests/plants/flows.txt: 2 of 2 runs pass
+flows: LuaLS does not know Snacks~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~[\"vim\",\"Snacks\"]~[\"vim\"]

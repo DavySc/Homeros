@@ -1,0 +1,9 @@
+m1: Oracle: every year before 1583 a leap year~test TESTS=sql~~src/sql/ora.c~y - 2000 - (y & 3)~y - 2000
+m2: Oracle: October 1582's gap closed the wrong way~test TESTS=sql~~src/sql/ora.c~d = off < 0 ? 4 : 15~d = off < 0 ? 15 : 4
+m3: Oracle: 1582 reckoned Gregorian~test TESTS=sql~~src/sql/ora.c~y < 1583 ? y~y < 1582 ? y
+m4: Oracle: an error at character 0 has no place~test TESTS=sql~~src/sql/ora.c~(at >= 0 && net_at~(at > 0 && net_at
+m5: Oracle: a name without a schema looked up in the login's, not the session's~test TESTS=sql_explore~~src/sql/sql.c~"SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')"~"USER"
+m6: Oracle: a package not looked up by owner~test TESTS=sql_explore~~src/sql/sql.c~'PROCEDURE', 'FUNCTION', 'PACKAGE'); IF o~'PROCEDURE', 'FUNCTION'); IF o
+m7: Oracle: a table after its materialized view's~test TESTS=sql_explore~~src/sql/sql.c~KEEP (DENSE_RANK FIRST ORDER BY object_type)~KEEP (DENSE_RANK LAST ORDER BY object_type)
+m8: Oracle: the lookup by name alone~test TESTS=sql_explore~~src/sql/sql.c~WHERE owner = s AND object_name = a~WHERE object_name = a
+m9: Oracle: DROP of anything written~test TESTS=sql_explore~~src/sql/sql.c~<Search Conditions,,>;' AS d FROM dual WHERE cols(1) IS NOT NULL~<Search Conditions,,>;' AS d FROM dual WHERE cols(3) IS NOT NULL
