@@ -1,0 +1,6 @@
+a comment goes to the item after the one it was written for~place(p, W.id, az ? "/comments~place(p, W.id + 1, az ? "/comments
+a choice is sent though its page shows another item by then~if (!p || p->id != C.page)~if (!p)
+an issue's text is changed though it could not be read again~if (page_why(p, d)) { *sent = 0; done(e, p, d); }~if (0) { }
+a task's state names the story's version~r |= az_choice(s, !strcmp(s, now), json_int(d->s.s, d->t, doc_at(d, n, "rev")), "System.State", s);~r |= az_choice(s, !strcmp(s, now), json_int(d->s.s, d->t, doc_at(d, 0, "rev")), "System.State", s);
+a task's change goes to the story~	return *s == 'w' ? last_number(s) : -1;¶}¶¶/* the text section~	return *s == 'w' ? p->id : -1;¶}¶¶/* the text section
+a text's version is the page's when it is sent, not the one it was begun on~else r = at_rev(b, W.rev)~else r = at_rev(b, json_int(page_doc(p, Q_ITEM, p->id)->s.s, page_doc(p, Q_ITEM, p->id)->t, doc_at(page_doc(p, Q_ITEM, p->id), 0, "rev")))
