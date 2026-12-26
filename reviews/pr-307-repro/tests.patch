@@ -1,0 +1,53 @@
+diff --git a/tests/test_debug_front.c b/tests/test_debug_front.c
+index 35dad061..5ad0ed09 100644
+--- a/tests/test_debug_front.c
++++ b/tests/test_debug_front.c
+@@ -1092,6 +1092,7 @@ int main(void)
+ 	redrawn();
+ 	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp && strstr(e.msg, "all breakpoints deleted") && redrawn() && !t_debug_sign(e.buf, 10) && !t_debug_sign(e.buf, 69));
+ 	CHECK(t_debug_key(&e, KEY_CS_F9) && strstr(e.msg, "no breakpoints"));
++	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && t_debug_sign(e.buf, 10) == 1);   /* over the first place: what was left there would leak */
+ 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
+ 	CHECK(!system(cmd));
+ 
+diff --git a/tests/test_win.c b/tests/test_win.c
+index 99213596..becd8368 100644
+--- a/tests/test_win.c
++++ b/tests/test_win.c
+@@ -180,7 +180,8 @@ int main(void)
+ 	SetKeyboardState(ks);
+ 	PostMessageW(win, WM_KEYDOWN, VK_F5, 0);
+ 	PostMessageW(win, WM_KEYDOWN, VK_F11, 0);
+-	CHECK(input(k, 4) == 2 && k[0] == KEY_S_F5 && k[1] == KEY_S_F11);
++	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);      /* Shift alone, and below Control alone: F9 still */
++	CHECK(input(k, 4) == 3 && k[0] == KEY_S_F5 && k[1] == KEY_S_F11 && k[2] == KEY_F9);
+ 	ks[VK_CONTROL] = 0x80;                        /* F10 with Control comes as a system key too */
+ 	SetKeyboardState(ks);
+ 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
+@@ -189,7 +190,8 @@ int main(void)
+ 	ks[VK_SHIFT] = 0;
+ 	SetKeyboardState(ks);
+ 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
+-	CHECK(input(k, 4) == 1 && k[0] == KEY_C_F10);
++	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
++	CHECK(input(k, 4) == 2 && k[0] == KEY_C_F10 && k[1] == KEY_F9);
+ 	ks[VK_CONTROL] = 0;
+ 	SetKeyboardState(ks);
+ 	for (int i = 0; i < 600; i++) PostMessageW(win, WM_CHAR, 'x', 0);
+diff --git a/tests/test_wl.c b/tests/test_wl.c
+index e10eeced..f0263a94 100644
+--- a/tests/test_wl.c
++++ b/tests/test_wl.c
+@@ -478,10 +478,10 @@ static void test_sway(void)
+ 
+ 	/* keys, with the Control transformation and the keys keys.h names */
+ 	k0 = nkeys;
+-	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt -k F8 -k F9 -k F10 -k F11 -M shift -k F5 -k F11 -m shift -M ctrl -k F10 -M shift -k F10 -k F9 -m shift -m ctrl");
++	run("LC_ALL=C.UTF-8 wtype aé -k Escape -k BackSpace -M ctrl r -m ctrl -k Up -k Return -k Tab -M shift -k Tab -m shift -k ISO_Left_Tab -M ctrl -k period -m ctrl -k period -k F5 -k Pause -M alt -k Pause -m alt -k F8 -k F9 -k F10 -k F11 -M shift -k F5 -k F11 -m shift -M ctrl -k F10 -k F9 -M shift -k F10 -k F9 -m ctrl -k F9 -m shift");
+ 	pump(50);
+ 	int want[] = { 'a', 0xE9, KEY_ESC, KEY_BS, KEY_CTRL_R, KEY_UP, KEY_ENTER, KEY_TAB, KEY_S_TAB, KEY_S_TAB, KEY_CTRL_DOT, '.', KEY_F5, KEY_BREAK, KEY_BREAK,
+-	              KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9 };
++	              KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_F9, KEY_CS_F10, KEY_CS_F9, KEY_F9 };
+ 	int nw = (int)(sizeof want / sizeof *want);
+ 	if (nkeys - k0 != nw)
+ 		for (int i = k0; i < nkeys; i++) fprintf(stderr, "key %d: %#x\n", i - k0, (unsigned)keys[i]);

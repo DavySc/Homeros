@@ -1,0 +1,18 @@
+mine 1: a static local's address four bytes on~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~6ull << 56 | (at - base) : 0;~6ull << 56 | (at - base + 4) : 0;
+mine 2: a variable in a register read from the next register~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~5ull << 56 | (uint64_t)(dw_gp[op - 0x50] + 1u) << 48 : 0;~5ull << 56 | (uint64_t)(dw_gp[op - 0x50] + 2u) << 48 : 0;
+mine 3: DW_OP_consts read as unsigned~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~op == 0x11 ? (uint64_t)dw_sleb(&r)~op == 0x11 ? dw_uleb(&r)
+mine 4: a bit field past the first byte keeps byte 0 (DWARF 5)~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~bit.cls == DW_CONSTANT ? bit.u / 8 : off.u + bit.u / 8~bit.cls == DW_CONSTANT ? 0 : off.u + bit.u / 8
+mine 5: a negative enumerator loses its sign~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~e.tag == DW_TAG_enumerator ? dw_attr(&u, &e, DW_AT_const_value).u : type~e.tag == DW_TAG_enumerator ? dw_attr(&u, &e, DW_AT_const_value).u & 0x7fffffff : type
+mine 6: a union's kind is a struct's~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~e.tag == DW_TAG_union_type ? 0x2002 : 0x2003;~e.tag == DW_TAG_union_type ? 0x2000 : 0x2003;
+mine 7: a declared record keeps its members~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~				if (declared) mine.owner = 0;~
+mine 8: the CFA of a caller's frame worked out as the innermost frame's~test TESTS=debug_view_linux~~src/debug/engine/eval.c~			if (!engine_unwind(e, &up, called)) return false;~			if (!engine_unwind(e, &up, called && false)) return false;
+mine 9: a block's variables given to the scope around it~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~.flags = e.tag == DW_TAG_formal_parameter, .container = in->scope,~.flags = e.tag == DW_TAG_formal_parameter, .container = ((RdiScope *)o.s[RDI_SCOPES].p)[in->scope].parent ? ((RdiScope *)o.s[RDI_SCOPES].p)[in->scope].parent : in->scope,
+mine 10: a parameter not marked as one~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~.flags = e.tag == DW_TAG_formal_parameter, .container~.flags = 0, .container
+mine 11: a .debug_loc expression's length read as one byte~test TESTS=debug_view_linux debug_dwarf~~src/debug/engine/dwarf.c~x.n = dw_u(&r, 2), x.p = r.s.p + r.at~x.n = dw_u(&r, 1), x.p = r.s.p + r.at
+mine 12: a location list's expression not bounded by its section~fuzz FUZZERS=debug_dwarf~~src/debug/engine/dwarf.c~r.bad |= x.n > r.s.n - r.at, r.at += r.bad ? 0 : x.n;~r.at += x.n;
+mine 13: a slice longer than 64 bytes shown whole, no dots~test TESTS=debug_view_linux~~src/debug/engine/view.c~return put(text, n, at, count > 64 ? "\"..." : "\"");~return put(text, n, at, "\"");
+mine 14: an optional by Zig's own backend read through LLVM's member~test TESTS=debug_view_linux~~src/debug/engine/view.c~m & SOME ? "some" : "has_value"~m & SOME ? "some" : "some"
+mine 15: an error union holding a value shows its error member~test TESTS=debug_view_linux~~src/debug/engine/view.c~return *part = v ? "%s.error" : m & PAYLOAD ? "%s.payload" : "%s.value"~return *part = v ? "%s.error" : m & PAYLOAD ? "%s.payload" : "%s.error"
+mine 16: a typedef's size not taken from its type~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~	if (y->kind == 0x2004) return size_of(o, y->b, depth + 1);~
+mine 17: DWARF 2's member offset (DW_OP_plus_uconst) not read~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~off.bytes.p[0] == 0x23) off.u~off.bytes.p[0] == 0x24) off.u
+mine 18: a location list's range starts one byte late~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~all ? 0 : first - c->base,~all ? 0 : first - c->base + 1,

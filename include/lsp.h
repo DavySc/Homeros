@@ -82,7 +82,9 @@ const char    *lsp_name(const LspDoc *d, int *work);
    the byte in it, and the text: the line's, or "[Kind] name" for a
    symbol.  line SIZE_MAX: the file alone (clangd's switchSourceHeader).
    a, z: signature help's active parameter, bytes [a, z) of text (a == z:
-   none); 0 otherwise. */
+   none); a documentSymbol's range, the lines [a, z) it spans (its end's
+   line too when the end is past that line's start: test at the cursor
+   asks what holds it); 0 otherwise. */
 typedef struct { char *path, *text; size_t line, col, a, z; } LspLoc;
 /* n -1: no answer: an error (v->text says it as Neovim's handlers do,
    "server: code: message") or the server died (v NULL).  v is freed
@@ -91,7 +93,10 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
 /* method's answer about byte pos of d's text (textDocument/definition,
    references, implementation, typeDefinition; documentSymbol about the
    file; clangd's textDocument/switchSourceHeader): locations sorted by
-   file and position as Neovim sorts them; symbols in the server's order,
+   file and position as Neovim sorts them (csharp-ls's framework code,
+   csharp:/ URIs: the first one's decompiled source, from csharp/metadata,
+   written to stdpath("state")/csharp/<assembly>/<symbol>.cs, its places
+   there, the others none); symbols in the server's order,
    their children after them; tag: places in the server's order, as
    vim.lsp.tagfunc takes them for C-]; references only from a list.  A
    file's lines come from its open document, else from the file (none if

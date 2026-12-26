@@ -21,6 +21,7 @@
 #include "debug.h"
 #include "file.h"
 #include "json.h"
+#include "lsp.h"
 #include "make.h"
 #include "str.h"
 #include "syntax.h"
@@ -358,16 +359,20 @@ static void startup(const char *f)
 	snprintf(X[nx++].path, sizeof X->path, "%.4000s", f);
 }
 
-/* project text p builds a program and is not a test project: its
-   OutputType, else its SDK's (Web and Worker set Exe; measured with dotnet
-   10's templates, which write none), compared without case as MSBuild
-   does (p is lowered) */
-static int program(char *p)
+/* project text p builds a program and is not a test project, b the
+   text of the nearest Directory.Build.props (NULL if none), which MSBuild
+   imports before the project's own: its OutputType, else the props', else
+   its SDK's, as Project Sdk= or an Sdk element (Web and Worker set Exe;
+   measured with dotnet 10's templates, which write none), compared without
+   case as MSBuild does (p and b are lowered) */
+static int program(char *p, char *b)
 {
 	for (char *c = p; *c; c++) *c = (char)tolower((unsigned char)*c);
-	if (strstr(p, "<istestproject>true<")) return 0;
-	if (strstr(p, "<outputtype>")) return strstr(p, "<outputtype>exe<") || strstr(p, "<outputtype>winexe<");
-	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") || strstr(p, "sdk=\"microsoft.net.sdk.worker\"");
+	for (char *c = b; c && *c; c++) *c = (char)tolower((unsigned char)*c);
+	if (strstr(p, "<istestproject>true<") || (b && strstr(b, "<istestproject>true<"))) return 0;
+	char *o = strstr(p, "<outputtype>") ? p : b && strstr(b, "<outputtype>") ? b : NULL;
+	if (o) return strstr(o, "<outputtype>exe<") || strstr(o, "<outputtype>winexe<");
+	return strstr(p, "microsoft.net.sdk.web\"") || strstr(p, "microsoft.net.sdk.worker\"");
 }
 
 /* The startup projects Visual Studio offers: the solution's .csproj
@@ -385,8 +390,11 @@ static void startups(void)
 		while (a > s && a[-1] != '"') a--;
 		snprintf(f, sizeof f, "%s/%.*s.csproj", P[cur].root, (int)(z - a < 2000 ? z - a : 2000), a);
 		for (char *c = f + k; *c; c++) if (*c == '\\') *c = '/';   /* a .sln's separators are Windows' */
-		if ((p = text_of(f)) && program(p)) startup(f);
-		free(p);
+		static const char *const props[] = { "Directory.Build.props", NULL };
+		char d[PATH_MAX + 32], *b = NULL;
+		if (!file_root(f, props, d)) b = text_of(strcat(d, "/Directory.Build.props"));
+		if ((p = text_of(f)) && program(p, b)) startup(f);
+		free(p), free(b);
 	}
 	free(s);
 }
@@ -501,6 +509,41 @@ static int zig(Editor *e, int key)
 	return run(e, &c, pr ? zroot : singledir, key != 'r' ? NULL : pr ? zrun : ran);
 }
 
+/* Visual Studio's Run Tests with the cursor in a test (Ctrl+R, T): the
+   innermost method, else class, whose range the server's symbols say
+   holds the cursor's line, named as dotnet test names it (namespace.Class,
+   a nested class after '+', then .Method; measured with xunit), each name
+   the buffer's text where the symbol's name starts; a class's tests
+   without those of the classes in it */
+static size_t nline;         /* the line SPC m n asked about */
+static void nearest(void *ctx, const LspLoc *v, int n)
+{
+	Editor *e = ctx;
+	Str f = { 0 };
+	int k = 0, meth = 0;   /* k: classes so far */
+	for (int i = 0; i < n && !meth; i++) {
+		const char *t = v[i].text;
+		if (!t) continue;
+		int ns = !strncmp(t, "[Namespace] ", 12), cl = !strncmp(t, "[Class] ", 8) || !strncmp(t, "[Interface] ", 12);
+		meth = !strncmp(t, "[Method] ", 9);
+		if (!(ns || cl || meth) || nline < v[i].a || nline >= v[i].z || strcmp(v[i].path, e->buf->full)) { meth = 0; continue; }
+		char w[256];
+		size_t m = text_read(e->buf->text, text_line_start(e->buf->text, v[i].line) + v[i].col, w, sizeof w - 1), j = 0, g = 0;
+		while (j < m && (w[j] == '_' || w[j] == '.' || isalnum((unsigned char)w[j]) || (unsigned char)w[j] >= 0x80)) j++;   /* a letter outside ASCII is UTF-8's bytes from 0x80 */
+		for (size_t q = j; cl && q < m && w[j] == '<' && w[q] != '>'; q++) g += w[q] == '<' || w[q] == ',';   /* a generic class's name is dotnet's Gen`1 */
+		str_addf(&f, "%s%.*s", !f.n ? "" : cl && k ? "+" : ".", (int)j, w), k += cl;
+		if (g) str_addf(&f, "`%zu", g);
+	}
+	if (k) {
+		Str c = { 0 }, q = { 0 };
+		str_addf(&q, "FullyQualifiedName%s%s%s", meth ? "=" : "~", f.s, meth ? "" : ".");
+		str_addz(&c, "test --filter"), quote(&c, q.s);   /* a generic class's ` is the shell's */
+		tools_cmake(e, 0, c.s);
+		str_free(&c), str_free(&q);
+	} else core_msg(e, "%s", n < 0 && v ? v->text : "dotnet: no test class or method at the cursor");   /* the server's text is no format */
+	str_free(&f);
+}
+
 /* Odin's SPC m m, r and t (F5.10): a package is its folder, so odin
    build, odin build then the program on a terminal of its own, and odin
    test, of the buffer's folder (odin's own "odin run ." and ols's
@@ -528,7 +571,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		snprintf(sub, sizeof sub, "%.*s", n < sizeof sub ? (int)n : (int)sizeof sub - 1, cmd);
 		rest = cmd + n + strspn(cmd + n, " \t");
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
-	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : key == 'T' ? "test" : "type");
+	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : key == 'T' ? "test" : key == 'n' ? "nearest" : "type");
 	const char *ft = syntax_filetype(e->buf->path, NULL);
 	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);
 	if (key && ft && !strcmp(ft, "odin")) return odin(e, key);
@@ -554,6 +597,12 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		if (net) core_msg(e, "solution: %s  configuration: %s  startup: %s", P[cur].sln, t, *P[cur].target ? P[cur].target : "(unset)");
 		else core_msg(e, "root: %s  build: %s/build  type: %s  target: %s", P[cur].root, P[cur].root, t, *P[cur].target ? P[cur].target : "(unset)");
 		return 0;
+	}
+	if (!strcmp(sub, "nearest")) {
+		nline = e->win->line;
+		if (net && !lsp_locs(e->buf->lsp, "textDocument/documentSymbol", 0, 0, nearest, e)) return 0;
+		core_msg(e, net ? "dotnet: no language server to find the test at the cursor" : "cmake: test at the cursor is C#'s");
+		return -1;
 	}
 	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }
 	if (!net && !strcmp(sub, "configure")) { typed(e, P[cur].type); return 0; }
