@@ -11,6 +11,7 @@ run=wine; [ "${OS:-}" = Windows_NT ] && run=
 for t in zig $run; do
 	command -v $t >/dev/null || { echo "src/loop/check.sh: $t is not on PATH"; exit 2; }
 done
+export LANG=C.UTF-8   # as src/lsp/check.sh
 mkdir -p build/win
 [ -z "$run" ] || [ -n "${XDG_RUNTIME_DIR:-}" ] || { export XDG_RUNTIME_DIR=$PWD/build/win/run; mkdir -p -m 700 "$XDG_RUNTIME_DIR"; }
 # a prefix of its own, as package 11's: a Wine server left running without

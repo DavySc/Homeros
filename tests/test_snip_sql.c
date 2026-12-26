@@ -41,25 +41,35 @@ static const char *after(const char *path, const char *k)
 	return b;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	int host = sql_host(argc, argv);   /* the names' child is this program */
+	if (host >= 0) return host;
 	const char *pg = getenv("SQL_PG_PASSWORD");
 	if (!pg) { fprintf(stderr, "test_snip_sql: SQL_PG_PASSWORD: start the test server as src/sql/README.md says\n"); return 1; }
 	char dir[] = "/tmp/snip_sqlXXXXXX", f[1024];
-	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700));
+	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700) && !mkdir("ms", 0700) && !mkdir("w", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
-	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\ndir %s/ora o\ndir %s/db2 i\n", pg, pg, pg, dir, dir, dir);
+	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\nw pg 127.0.0.1 postgres template1 trust pass=%s\ndir %s pg\ndir %s/w w\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\nm mssql 127.0.0.1:1 me X trust pass=x\ndir %s/ora o\ndir %s/db2 i\ndir %s/ms m\n", pg, pg, pg, pg, dir, dir, dir, dir, dir);
 	put("homeros/sql", f);
 	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); "
-	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); commit; begin\n");
+	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); create schema if not exists \"Sc 3\"; create table if not exists \"Sc 3\".solo (i int); commit; begin\n");
 	put("q.sql", "select * from app a join scat d on d");
 	put("r.sql", "select * from scat where");
-	CHECK(!core_open(&e, "q.sql"));
-	CHECK(!strcmp(after("q.sql", "."), ""));   /* no login yet: the file has no columns of scat */
-	/* the tables first, on a connection of their own (its last BEGIN shows they are committed): a login reads the catalog once, beside its first query */
-	CHECK(!core_edit_file(&e, "make.sql", 0) && !sql_connect(&e, "mk") && sql_key(&e, KEY_F5) == 1);
+	/* the tables first, on a connection of their own (its last BEGIN shows they are committed): a file shown reads the catalog, once */
+	CHECK(!core_open(&e, "make.sql") && !sql_connect(&e, "mk") && sql_key(&e, KEY_F5) == 1);
 	for (int i = 0; i < 3000 && !sql_txn(&e); i++) loop_once(10);
-	CHECK(sql_txn(&e) && !core_edit_file(&e, "r.sql", 0) && sql_key(&e, KEY_F5) == 1);
+	CHECK(sql_txn(&e));
+	CHECK(!strcmp(after("q.sql", "."), ""));   /* no login yet: the file has no columns of scat */
+	/* a list that waits for the server does not open in the buffer gone to */
+	put("t.txt", "t\n"), put("w/q.sql", "select * from s x where x");
+	CHECK(!core_edit_file(&e, "w/q.sql", 0) && sql_status(&e, e.buf));
+	feed('A'), feed('.');
+	CHECK(!e.pum && !core_edit_file(&e, "t.txt", 1));
+	for (long long t = loop_now(); loop_now() - t < 200000000LL;) loop_once(20);
+	CHECK(!e.pum && !core_edit_file(&e, "q.sql", 1));
+	feed(KEY_ESC);
+	CHECK(!core_edit_file(&e, "r.sql", 0) && sql_key(&e, KEY_F5) == 1);
 	int n = 0;
 	for (int i = 0; i < 3000 && !strstr(after("q.sql", "."), "zone"); i++) loop_once(10), n = i;   /* the login and the catalog: 3 s was too short under CI's load (PR 270's run) */
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));
@@ -79,11 +89,15 @@ int main(void)
 	   schema public's tables do without; one name in two schemas, two tables */
 	CHECK(!strcmp(after("r.sql", "\nfrom ord"), "sc2.\"Order\" "));
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.ord"), "\"Order\" "));
-	CHECK(!strcmp(after(NULL, "\nfrom sc2.\"Order\" as o where o."), "plain \"Group\" \"MiXed\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.\"Order\" as o where o."), "\"Group\" \"MiXed\" plain "));
 	CHECK(!strcmp(after(NULL, "\nfrom twi"), "twin sc2.twin "));
+	CHECK(!strcmp(after(NULL, "\nfrom sol"), "\"Sc 3\".solo "));
 	CHECK(!strcmp(after(NULL, "\nfrom sc2.twin as t where t."), "theirs "));
 	CHECK(!strcmp(after(NULL, "\nfrom public.twin as t where t."), "mine "));
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));
+	/* ON CONFLICT's row, a join's USING */
+	CHECK(!strcmp(after("q.sql", ";\ninsert into public.twin (mine) values (1) on conflict (mine) do update set mine = excluded."), "mine "));
+	CHECK(!strncmp(after(NULL, ";\nselect * from scat_only join public.twin using (m"), "mine ", 5));
 	/* a [ is no quote in Postgres, a " is */
 	put("arr.sql", "create table arr (idx int);\nselect * from arr where tags[");
 	CHECK(!core_edit_file(&e, "arr.sql", 0) && sql_status(&e, e.buf));
@@ -96,8 +110,21 @@ int main(void)
 	   "", capitals none (from the file: neither server is there) */
 	static const char low[] = "create table t1 (PLAIN int, \"Mixed\" int, \"ORDER\" int);\nselect * from t1 o where o";
 	put("ora/q.sql", low), put("db2/q.sql", low);
-	CHECK(!strcmp(after("ora/q.sql", "."), "PLAIN \"Mixed\" \"ORDER\" "));
-	CHECK(!strcmp(after("db2/q.sql", "."), "PLAIN \"Mixed\" \"ORDER\" "));
+	CHECK(!strcmp(after("ora/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
+	CHECK(!strcmp(after("db2/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
+	/* SQL Server folds none and quotes with [] */
+	put("ms/q.sql", low);
+	CHECK(!strcmp(after("ms/q.sql", "."), "PLAIN Mixed [ORDER] "));
+	put("ms/a.sql", "create table arr (idx int);\nselect * from arr where [");
+	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_status(&e, e.buf));
+	feed('G'), feed('A'), feed('i'), feed('d'), feed(25);
+	got = (const char *)core_line(&e, 1, &len);
+	CHECK(len == 27 && !memcmp(got, "select * from arr where idx", 27));   /* the [ goes with it */
+	feed(KEY_ESC), feed('u');
+	/* each server's own words, the common first, none of T-SQL's; its functions */
+	CHECK(!strcmp(after("ora/q.sql", " rowt"), "rowtype ") && !strcmp(after(NULL, " nolock"), "") && strstr(after(NULL, " varc"), "varchar2 ") && !strcmp(after(NULL, " lista"), "listagg "));
+	CHECK(!strcmp(after("db2/q.sql", " varchar_f"), "varchar_format varchar_format_binary ") && !strcmp(after(NULL, " signa"), "signal ") && !strcmp(after(NULL, " varchar2"), ""));
+	CHECK(!strncmp(after("q.sql", " val"), "values valid value ", 19) && !strcmp(after(NULL, " timestampt"), "timestamptz ") && !strcmp(after(NULL, " nolock"), ""));
 	CHECK(!core_edit_file(&e, "q.sql", 0));
 	/* :Connect to a connection with no login yet: none of pg's columns */
 	CHECK(!sql_connect(&e, "pg2"));

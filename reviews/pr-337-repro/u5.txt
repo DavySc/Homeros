@@ -1,0 +1,9 @@
+select rv.t1.| from rv.t1 t
+select * from rv.t1 t where rv.t1.|
+select * from rv.s2 s where s.|
+select * from msdb.dbo.sysjobs j where j.|
+select * from msdb.dbo.|
+select * from rv.t1 t join rv.zlast z on t.id = z.i where |
+create trigger rv.tr on rv.t1 after update as select i.| from inserted i
+create trigger rv.tr on rv.t1 after update as select d.| from deleted d
+select d.| from deleted d

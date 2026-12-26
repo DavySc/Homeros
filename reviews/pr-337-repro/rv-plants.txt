@@ -1,0 +1,27 @@
+rv1 a CTE seen past its statement~src/snip/scope.c~if (y->end < x->at && x->at < y->z && ~if (y->end < x->at && 
+rv2 an ON sees another comma item's tables~src/snip/scope.c~(l.item < 0 || x->item == l.item)~(l.item < 0 || 1)
+rv3 schema.table found through its alias~src/snip/scope.c~(!schema || (x->as == NONE && x->part[1] != NONE~(!schema || (x->part[1] != NONE
+rv4 a bare name's home schema not first~src/snip/scope.c~at_home(o->schema) ? 1 : system_schema(o->schema) ? 3 : 2;~at_home(o->schema) ? 2 : system_schema(o->schema) ? 3 : 1;
+rv5 a synonym of a synonym not followed~src/snip/scope.c~if (*l.to && depth < 4) {~if (*l.to && depth < 1) {
+rv6 scope_quote writes past its buffer~src/snip/scope.c~*w && k < 125; w++)~*w && k < 127; w++)
+rv7 bare writes past its buffer~src/snip/scope.c~i + 1 < n && k < 127; i++)~i + 1 < n && k < 128; i++)
+rv8 TOP n taken for a column~src/snip/scope.c~	if (kw(q, i) == K_TOP) {~	if (0 && kw(q, i) == K_TOP) {
+rv9 Oracle's blank fields kept~src/sql/names.c~			if (!strcmp(f[i], " ")) *f[i] = 0;   /* Oracle has no empty text */~
+rv10 an object's type from any first part~src/sql/names.c~str_add(&n->s, *f[3] == 'r' ? f[5] : "", *f[3] == 'r' ? strlen(f[5]) + 1 : 1)~str_add(&n->s, f[5], strlen(f[5]) + 1)
+rv11 a reread fills the names being served~src/sql/sql.c~c->to = c->n.at.n ? &c->in : &c->n;~c->to = &c->n;
+rv13 no wait while the first read is out~src/sql/sql.c~0 : !k->n.at.n ? -1 : names_each~0 : !k->n.at.n ? 0 : names_each
+rv14 an INSERT's values see its table~src/snip/scope.c~	if (blk(q, f->own)->kind == 'I' && f->clause != C_BACK) return~	if (0 && blk(q, f->own)->kind == 'I' && f->clause != C_BACK) return
+rv15 ORDER BY after a UNION sees the tables~src/snip/scope.c~blk(q, f->own)->first != f->own) l.b = -1;~blk(q, f->own)->first != f->own) l.b = l.b;
+rv16 GROUP BY takes the list's names on every server~src/snip/scope.c~if (clause == C_GROUP && dia == 'p' && own >= 0)~if (clause == C_GROUP && own >= 0)
+rv17 the waiting list opens again anywhere~src/snip/snip.c~	if (W.b != e->buf || e->mode != MODE_INSERT) return;~	if (e->mode != MODE_INSERT) return;
+rv19 a star of stars reads without end~src/snip/scope.c~	if (depth > 40 || !left) return;~	if (depth > 40) return;
+rv20 a package's routines bare~src/snip/scope.c~if (x->schemas > 1 || (dia == 'o' && strchr("SP", o->kind) && !at_home(o->schema))) return;~if (x->schemas > 1) return;
+rv21 a later query's failure fails the read~src/sql/sql.c~		if (v && !c->q) {~		if (v) {
+rv25 no types after ::~src/snip/scope.c~ || (dia == 'p' && op(q, h - 1, ':') && op(q, h - 2, ':'))~
+rv26 the popup at a comment's start~src/snip/scope.c~&& p < a && a < end) return 0;~&& p + 1 < a && a < end) return 0;
+rv27 Ctrl-Space opens nothing in SQL~src/snip/snip.c~	if (!k && ins && ext(e->buf, ".sql")) { popup(e, 1); return 1; }~	if (!k && ins && ext(e->buf, ".sql")) { return 1; }
+rv28 a table after USING's parenthesis not the join's~src/snip/scope.c~if (src(q, i)->b == l.b && src(q, i)->at < h) first = i;~if (src(q, i)->b == l.b) first = i;
+rv29 inserted and deleted outside a trigger's table~src/snip/scope.c~	if (dia || (strcasecmp(name, "inserted") && strcasecmp(name, "deleted"))) return 0;~	if (dia || strcasecmp(name, "inserted")) return 0;
+rv30 another database's names from the buffer's own~src/snip/scope.c~		const char *db = part(q, &x, 2);~		const char *db = NULL;
+rv31 a column two tables have offered bare~src/snip/scope.c~two |= c[j].lv == c[i].lv && c[j].s != c[i].s;~two |= 0;
+rv32 the first read's names wait for the last query~src/sql/sql.c~if (k && k->n.at.n) return 0;~if (k && k->st == 2) return 0;

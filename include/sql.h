@@ -98,17 +98,34 @@ int  sql_txn(struct Editor *e);
    line up row for row (Davy, 2026-12-06: the same interface view across
    databases).  Two names at least.  0 ok, -1 msg set. */
 int  sql_compare(struct Editor *e, const char *names);
-/* The tables and views on b's connection and their columns (SSMS's
-   IntelliSense cache), for completion: with table NULL fn gets each
-   table once (column NULL), in schema and table order; else the columns
-   of the tables named table in any schema (ASCII case ignored), in
-   their order.  Read when a session on b's connection logs in (its
-   first F5: SSMS's IntelliSense needs a connected window), on a
-   connection of its own, in the background, and again at a later login
-   if that failed: until then, or with no connection, 0 and no message.
-   fn NULL drops it and reads it again (at once if b is logged in, else at
-   its login: SSMS's Ctrl+Shift+R).  Returns how many fn got. */
-int  sql_catalog(struct Editor *e, const struct Buf *b, const char *table, void (*fn)(void *ctx, const char *schema, const char *table, const char *column), void *ctx);
+/* A name a server knows.  kind: T table, V view, F function that gives
+   rows, S one that gives a value, P procedure, Y synonym (type: what it
+   stands for), Q sequence, U type, G Oracle package (its routines have its
+   name as schema), D database, H a schema its bare names are looked up in,
+   B a function of the server's own (f: one that gives rows); schema: "" for
+   D, H and B.  part: NULL for the object itself, else a column (pkind c) or
+   parameter (p) of it.  type: the part's or the value's, as the server
+   writes it. */
+typedef struct { char kind, pkind; const char *schema, *name, *part, *type; } SqlName;
+/* The names on b's connection (SSMS's IntelliSense cache), for
+   completion: with name NULL fn gets each object once, else the objects
+   named name in any schema (ASCII case ignored), each followed by its parts
+   in their order.  db: another database of that SQL Server ("" b's own).
+   Read when a buffer on b's connection is first shown (another database:
+   when first asked for), with a login of its own nobody asked for (Davy,
+   2026-12-25), in the background, and again at a session's login if that
+   failed.  Read again after a run that creates, alters or drops something
+   and after R in the explorer (Davy, 2026-12-23), the names before it
+   served until then, also when that read fails.  Returns how many fn got;
+   -1 while the first read is on its way; no message. */
+int  sql_catalog(struct Editor *e, const struct Buf *b, const char *db, const char *name, void (*fn)(void *ctx, const SqlName *n), void *ctx);
+/* main's first call.  "PROGRAM --sql-host HOST INSTANCE", the child
+   sql_catalog's login waits for: 0 when the server's name, and the named
+   instance's port ("" none), are found, else 1 and why not on stdout; it
+   waits in place, as the editor must not.  Any other command line: -1, and
+   only a program that got it here starts that child (another would start
+   itself without end). */
+int  sql_host(int argc, char **argv);
 /* :Declare @name type = value: the current SQL buffer's value for @name,
    put as "DECLARE @name type = value;" before every run that uses @name
    without declaring it (DataGrip's parameter prompt; Davy, 2026-11-27: a

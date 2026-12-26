@@ -90,6 +90,16 @@ see   FROM public.hkfv;
 keys <F8><F8>
 not ▾ 󰝰 Views (
 keys :e q.sql<CR>
+# completion as it is typed: a view's columns from the server, a common
+# table expression's from its query; Tab and Enter take one
+keys ccwith t as (select 1 as alpha, 2 as beta) select t.
+see beta  Column
+keys <Tab><Tab><CR> as took from t join hkfv as v on v.
+see one Column
+keys <Tab><CR> = 1<Esc>
+see t.beta as took
+keys <F5>
+see (1 row)
 # a wrong query: the server's error in the messages
 keys ccselect nope<Esc><F5>
 see column "nope" does not exist
@@ -99,4 +109,13 @@ see TRAN
 keys <C-w>o:w<CR>:q<CR>
 see holds an open transaction
 keys :q!<CR>:q!<CR>
+end
+# opened again: the server's names come with no F5 (Davy, 2026-12-25), into
+# the list that waits for them, which takes the editor started as its own
+# child to look the server up
+start q.sql
+see q.sql  pg 
+keys ccselect * from hkf
+see hkfv
+keys <Esc>:q!<CR>
 end

@@ -1,0 +1,30 @@
+select * from rv.|
+select * from rv.t1 t where t.|
+select * from rv."Mixed T" t where t.|
+select * from rv.ftab(1) f where f.|
+select * from rv.v1 where |
+select rv.|
+call rv.|
+call rv.p1(|
+select rv.fval(|
+select nextval('rv.sq'), 1::|
+select * from pg_catalog.pg_class c where c.|
+select * from pg_class c where c.|
+select * from information_schema.|
+select * from |
+select | from rv.t1
+with c as (update rv.t1 set id = 1 returning *) select c.| from c
+with c as (insert into rv.t1 (id) values (1) returning id, "Name" as nm) select c.| from c
+select * from rv.t1 t, lateral rv.ftab(t.|) f
+select * from generate_series(1, 3) g(n) where g.|
+select * from rv.t1 as t(p, q) where t.|
+select t.| from rv.t1 t tablesample system (10)
+select * from only rv.t1 t where t.|
+select x.| from json_to_record('{}') as x(a int, b text)
+select * from rv.t1 t where t.id = any(array(select | from rv.zlast))
+-- a comment about rv.|
+select $$ text | $$
+select 1 /* c | */
+select * from unnest(array[1,2]) with ordinality as u(v, n) where u.|
+select * from rv.t1 where id = 1 order by | limit 1
+table rv.|

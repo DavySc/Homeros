@@ -162,6 +162,8 @@ static void run(const char *path, const char *c, const char *s)
 	CHECK(!sql_disconnect(&e));
 }
 
+static void counted(void *n, const SqlName *o) { (void)o, ++*(int *)n; }
+
 /* s run on a connection of the test's own, to its end, without the
    loop: an answer the explorer has not read waits in its socket */
 static void aside(int ora, const char *s)
@@ -271,8 +273,10 @@ static double now(void)
 	return (double)t.tv_sec + t.tv_nsec / 1e9;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	int host = sql_host(argc, argv);   /* the names' child is this program */
+	if (host >= 0) return host;
 	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD"), *ora = getenv("SQL_ORA_PASSWORD");
 	if (!sa || !pg || !ora) { fprintf(stderr, "test_sql_explore: SQL_SA_PASSWORD, SQL_PG_PASSWORD and SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[512], f[4096];
@@ -364,6 +368,21 @@ int main(void)
 	CHECK(key('R') == 1 && (loop_once(0), nap(300), 1));
 	aside(0, "create table zexp.dbo.t5 (a int)");
 	CHECK(key('R') == 1 && seen("dbo.t5") && strstr(tree(), "Tables (5)"));
+	/* R reads completion's names again too (Davy, 2026-12-23): a table
+	   another program made is not seen until then */
+	aside(0, "drop table if exists master.dbo.zcomp");
+	put("ms5.sql", "select 1 as one\n");
+	CHECK(!core_edit_file(&e, "ms5.sql", 0) && !sql_connect(&e, "red") && sql_key(&e, KEY_F5) == 1);
+	const Buf *q = e.buf;
+	int new[2] = { 0 };
+	for (long long t = loop_now(); loop_now() - t < 1000000000;) loop_once(10);
+	aside(0, "create table master.dbo.zcomp (a int)");
+	for (int k = 0; k < 2; k++) {
+		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "", "zcomp", counted, &new[k]);
+		CHECK(!core_buf_goto(&e, k ? q->nr : xb->nr) && (k || (on("dbo.t1") && key('R') == 1)));
+	}
+	CHECK(!new[0] && new[1] == 2 && !sql_disconnect(&e));
+	aside(0, "drop table master.dbo.zcomp");
 	/* R on an object reads its folder; R on a database keeps open what was */
 	run("ms4.sql", "ms", "use zexp\ngo\ncreate table dbo.t6 (a int)\n");
 	CHECK(!core_buf_goto(&e, xb->nr) && on("dbo.t3") && key('R') == 1 && strstr(cursor(), "Tables (") && seen("dbo.t6") && strstr(tree(), "\xe2\x96\xbe Tables (6)\n          dbo.t1\n          dbo.t3\n          dbo.t4\n          dbo.t5\n          dbo.t6\n          s]x.t2\n") && strstr(cursor(), "dbo.t3"));
@@ -612,15 +631,15 @@ int main(void)
 	run("pgend2.sql", "pg", "drop schema \"n\nl\" cascade;\n");
 	/* Oracle: its schemas, its own in their folder; packages, and
 	   procedures and functions in one; a name that needs quotes */
-	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\n", ora);
+	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\norb oracle 127.0.0.1 hxr FREEPDB1 trust pass=Hxr_reads1\n", ora);
 	put("homeros/sql", f);
-	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication quota unlimited on users;\ngrant create table to \"h'x\";\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date, z number invisible);\ncreate table \"h'x\".\"t 2\" (id number generated always as identity);\ncreate index \"h'x\".t1 on \"h'x\".t1(\"d e\");\n"
-		"create materialized view \"h'x\".m1 as select a from \"h'x\".t1;\ncreate function \"h'x\".f2(\"o p\" out number) return number is begin return 1; end;\n/\ncreate or replace package system.\"h'x\" is x number; end;\n/\n"   /* a package of the login's named as the schema: not what "h'x"."T1" is in */
+	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\nbegin execute immediate 'drop user hxr'; exception when others then null; end;\n/\ncreate user hxr identified by \"Hxr_reads1\";\ngrant create session to hxr;\ncreate user \"h'x\" no authentication quota unlimited on users;\ngrant create table to \"h'x\";\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date, z number invisible);\ncreate table \"h'x\".\"t 2\" (id number generated always as identity);\ncreate index \"h'x\".t1 on \"h'x\".t1(\"d e\");\n"
+		"create materialized view \"h'x\".m1 as select a from \"h'x\".t1;\ngrant select on \"h'x\".m1 to hxr;\ncreate function \"h'x\".f2(\"o p\" out number) return number is begin return 1; end;\n/\ncreate or replace package system.\"h'x\" is x number; end;\n/\n"   /* a package of the login's named as the schema: not what "h'x"."T1" is in */
 		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate package body \"h'x\".k1 is y number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
 	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab\xbc ora", FACE_VARIABLE_BUILTIN) && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
 	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
-	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (3)\n      \xe2\x96\xb8 Views (2)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (3)\n"));
-	CHECK(on("Tables (3)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (3)\n          M1\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(3)\n          F1\n          F2\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
+	CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2\x96\xb8 Tables (2)\n      \xe2\x96\xb8 Views (2)\n      \xe2\x96\xb8 Packages (1)\n      \xe2\x96\xb8 Procedures and functions (3)\n"));
+	CHECK(on("Tables (2)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (2)\n          T1\n          t 2\n") && on("Procedures and") && key('l') == 1 && seen("P1") && strstr(tree(), "(3)\n          F1\n          F2\n          P1\n") && on("Packages (1)") && key('l') == 1 && seen("K1"));
 	/* its objects: Enter, K, gd and s, the statements run as they come */
 	CHECK(onin("h'x\n", "Views") && key('l') == 1 && seen("V1"));
 	CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr(f, "SELECT * FROM \"h'x\".\"T1\" FETCH FIRST 1000 ROWS ONLY;\n@ora \xe2\x9c\x93\n") && !strstr(f, "ORA-"));
@@ -661,6 +680,8 @@ int main(void)
 	aside(1, "drop package system.\"h'x\"");   /* PL/SQL reads "h'x"."F1" in it first */
 	pick = "EXECUTE";
 	CHECK(to(e.wins) && onin("h'x\n", "F1\n") && acted('s', "FROM dual", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nSELECT \"h'x\".\"F1\"(\"X\" => NULL) FROM dual;\n") && strstr(f, "(1 row)") && !strstr(f, "ORA-"));
+	/* a login that may only read a materialized view is shown its table alone */
+	CHECK(to(e.wins) && on("orb ") && key('l') == 1 && onin("orb ", "Schemas") && key('l') == 1 && seen("HXR") && onin("orb ", "h'x") && key('l') == 1 && seen("Tables (1)") && onin("orb ", "Tables (1)") && key('l') == 1 && seen("Tables (1)\n          M1\n"));
 	run("oraend.sql", "ora", "drop user \"h'x\" cascade;\n");
 	grid_free(&g);
 	core_free(&e);

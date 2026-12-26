@@ -69,6 +69,9 @@ int  proc_shell(const char *cmd, const char *dir, ProcFn fn, void *ctx);
 /* The user's shell, the one choice proc_shell and the terminal's proc_pty
    share: $SHELL when set and not empty, else sh; %COMSPEC%, else cmd.exe */
 const char *proc_shell_path(void);
+/* The running program's own path, to start it again as a child; in UTF-8
+   on Windows, whose _pgmptr loses what the ANSI code page has not */
+const char *proc_self(void);
 int  proc_write(int id, const void *b, size_t n);  /* queued, never blocks; 0 ok, -1 no memory or child gone */
 void proc_close(int id);                           /* EOF on stdin once the queue is written */
 void proc_kill(int id);                            /* SIGTERM, SIGKILL 2 s later (jobstop) */

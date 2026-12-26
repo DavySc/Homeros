@@ -71,6 +71,7 @@ static int child(char **argv)
 		while (ReadFile(in, b, sizeof b, &n, NULL) && n) if (!WriteFile(out, b, n, &n, NULL)) return 1;
 		return 0;
 	}
+	if (!strcmp(r, "self")) return put(out, proc_self()), 0;
 	if (!strcmp(r, "first")) {   /* writes 200 KB before it reads (dead.py) */
 		memset(b, 'z', sizeof b);
 		for (int k = 0; k < 200000; k += 50000) WriteFile(out, b, 50000, &n, NULL);
@@ -267,6 +268,16 @@ static void pipes(void)
 	run(&g, 5000);
 	static const char want[] = "a b\n\"q\"\nc:\\x\\\nd\\\\\"e\n\n\xc3\xbc\n";
 	CHECK(g.code == 0 && g.nout == sizeof want - 1 && !memcmp(g.out, want, sizeof want - 1));
+	free(g.out);
+
+	/* a program in a folder no ANSI code page holds the name of finds itself */
+	CHECK(CreateDirectoryW(L"build\\win\\\u4e2d\u00fc", NULL) || GetLastError() == ERROR_ALREADY_EXISTS);
+	wchar_t me[MAX_PATH];
+	CHECK(GetModuleFileNameW(NULL, me, MAX_PATH) && CopyFileW(me, L"build\\win\\\u4e2d\u00fc\\t.exe", FALSE));
+	memset(&g, 0, sizeof g);
+	CHECK(proc_spawn((char *[]){ "build\\win\\\xe4\xb8\xad\xc3\xbc\\t.exe", "self", NULL }, NULL, on_proc, &g) >= 0);
+	run(&g, 5000);
+	CHECK(g.code == 0 && g.nout > 15 && !memcmp(g.out + g.nout - 11, "\xe4\xb8\xad\xc3\xbc\\t.exe", 11));
 	free(g.out);
 
 	CHECK((id = spawn(&g, "cat", NULL)) >= 0 && proc_write(id, NULL, 0) == 0);

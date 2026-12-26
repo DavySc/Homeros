@@ -93,3 +93,4 @@ dupes: the debugger's engine reads the clock itself, not loop_now~dupes~~src/deb
 unused: main.c no longer tells the tools the cursor moved, so nothing calls them~unused~~src/main.c~				tools_moved(&e);¶~
 debug-dirs: the engine's thread sets an editor variable through a declaration of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶extern int core_changed;¶void planted(void);¶void planted(void) { core_changed = 1; }
 debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed;~int core_changed;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
+lean: a closing mark in a quoted name written once~lean~~design/proofs/Quote.lean~then z :: z :: double z s else~then z :: double z s else

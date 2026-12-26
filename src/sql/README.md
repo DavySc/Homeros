@@ -129,16 +129,32 @@ EXPLAIN's prefix taken off, so Enter lands on the query's character. A
 selection holding no statement Bombus reads (CREATE VIEW) says so. The
 BEGIN, ROLLBACK and EXPLAIN tags are not shown.
 
-Completion (package 19) asks `sql_catalog` for the tables of the buffer's
-connection, or one table's columns (its name in any case, in every schema),
-as SSMS's IntelliSense does: an index of each table's first row makes a
-call cost about 8 ns per table, not a copy (PR 173's review: 0.0105 ms at
-1,000 tables, 0.85 ms at 100,000). When a session on a
-connection logs in (its first F5: IntelliSense too needs a connected
-window), one `INFORMATION_SCHEMA.COLUMNS` query reads them on a connection
-of its own, in the background; every buffer on that connection shares them.
-They are read again at a later login if that failed, when completion asks
-(fn NULL), and after `:Connect`. `design/specs/SqlCat.tla` models it.
+Completion (package 19) asks `sql_catalog` for the names of the buffer's
+connection, or of another database on its server: one list, sorted, of the
+tables, views, routines, sequences, synonyms, types, schemas and databases
+with their columns and parameters (`names.c` holds each server's queries),
+so a word's first key takes 1.5 to 3.1 ms with 3,000 tables (**measured**).
+What a query's names mean, `src/snip/scope.c` works out: CTEs, derived
+tables, APPLY and LATERAL, `inserted`, `EXCLUDED`, aliases in ORDER BY,
+quoting. `tests/snip_scope.txt` holds 768 random queries with SQL Server
+2022's, PostgreSQL 16's and Oracle 23's own answers, and no name differs
+(**measured**; `src/snip/conform/scope.py` makes more); the rules for Db2 rest on
+IBM's manual (**hypothesis**). Quoted names read back as themselves
+(**proved**, `design/proofs/Quote.lean`). Ctrl-Space in Insert mode opens
+the list where no word is typed yet. When a buffer
+on a connection is first shown, with no F5 (Davy, 2026-12-25: "Yes it
+may"; IntelliSense needs a connected window), one query reads them on a
+connection of its own, in the background; every buffer on that connection
+shares them. Looking up a server's name, or a named instance's port, waits
+in place, so a child, `homeros --sql-host`, does it first. A login nobody
+asked for is made once: one that fails is tried again only at an F5's
+login or a `:Connect`, since a wrong password tried at every file would
+lock the account.
+They are read again at a later login if that failed, after `:Connect`,
+after a run whose text has CREATE, ALTER, DROP, RENAME, `sp_rename` or
+SELECT INTO (in a transaction: at the end of the run that ends it) and
+after R in the explorer (Davy, 2026-12-23); completion offers the names
+before until the new ones are in, also when that read fails. `design/specs/SqlCat.tla` models it.
 
 A buffer's connection comes from `$XDG_CONFIG_HOME/homeros/sql`
 (`~/.config/homeros/sql`). The longest `dir` line whose folder holds the file

@@ -1,0 +1,94 @@
+caught  sql: explorer Oracle object read as an index or a body of its name (review 22fa58c5 r1) (test_sql_explore)  | tests/test_sql_explore.c:627: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('K', "Completion time", 0, 0, f, sizeof f) == 2 &
+caught  sql: Oracle: a package's part looked up as a schema's object (review 321) (test_sql_editor)  | tests/test_sql_editor.c:275: CHECK(def("hk.q") && strstr(text_of(e.buf), "PACKAGE \"HED\".\"HK\"") && !core_buf_goto(&e, q->nr)) f
+caught  sql: Oracle: a name without a schema looked up in the login's (review 321) (test_sql_editor)  | tests/test_sql_editor.c:278: CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "VIEW") && !s
+caught  sql: Oracle: every year before 1583 a leap year (review 321) (test_sql)  | tests/test_sql.c:537: CHECK(is(&d, "select timestamp '1582-10-15 01:00:00 +02:00' a, timestamp '1582-10-04 23:00:00 -02:00' b, tim
+caught  m6: Oracle: a package not looked up by owner  | tests/test_sql_explore.c:648: CHECK(to(e.wins) && onin("h'x\n", "K1\n") && acted('g', "PACKAGE", 0, 1, f, sizeof f) == 2 && strstr
+caught  m7: Oracle: a table after its materialized view's  | tests/test_sql_explore.c:651: CHECK(to(e.wins) && onin("Views", "M1\n") && acted('g', "VIEW", 0, 0, f, sizeof f) == 1 && strstr(f,
+caught  m8: Oracle: the lookup by name alone  | tests/test_sql_explore.c:628: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('g', "CREATE TABLE", 0, 0, f, sizeof f) == 1 && s
+caught  sql: Oracle: 11g's verifier not padded (test_sql)  | tests/test_sql.c:566: CHECK(!db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "hora11", "hora 11", "FREEPDB1", 1) && !run(&d, DB_READY
+caught  sql: Oracle: 253 to 255 bytes in the short form (test_sql)  | tests/test_sql.c:546: CHECK(n > 249 && is(&d, big, "A\n1\n")) failed
+caught  sql: Oracle: Enter on an error stays (test_sql_editor)  | tests/test_sql_editor.c:251: CHECK(strstr(res, "ORA-00904") && enter_at("(at character ", 0) == 1 && e.buf == q && e.win->line == 
+caught  sql: Oracle: IF NOT EXISTS read as the name (test_sql)  | tests/test_sql.c:517: CHECK(is(&d, "drop procedure hora_p;\ncreate procedure if not exists hora_p is begin hnope; end;\n/\n", WARN
+caught  sql: Oracle: K leaves no object id (test_sql_editor)  | tests/test_sql_editor.c:267: CHECK(strstr(res, "HCAT") && strstr(res, "VARCHAR2(9)") && strstr(res, "NUMBER(9,0)") && strstr(res, 
+caught  sql: Oracle: SPC l sends a run (test_sql_editor)  | tests/test_sql_editor.c:245: CHECK(!sql_plan(&e, 0) && strstr(e.msg, "Oracle shows no query plans yet")) failed
+caught  sql: Oracle: SYS not as SYSDBA (test_sql)  | tests/test_sql.c:586: CHECK(!db_open(&d, DB_ORA, "127.0.0.1", 1521, NULL, "sys", pass, "FREEPDB1", 1) && !run(&d, DB_READY, 0) && 
+caught  sql: Oracle: a / after a ; runs nothing not known (test_sql)  | tests/test_sql.c:497: CHECK(is(&d, "select ';' a from dual; -- ; \n/* ; */ select q'[it's;]' b, nq'!;'!' c, 1 \";\" from dual;\n/\
+caught  sql: Oracle: a ; in q'[..]' ends the statement (test_sql)  | tests/test_sql.c:497: CHECK(is(&d, "select ';' a from dual; -- ; \n/* ; */ select q'[it's;]' b, nq'!;'!' c, 1 \";\" from dual;\n/\
+caught  sql: Oracle: a CREATE's schema not read (test_sql)  | tests/test_sql.c:515: CHECK(is(&d, "alter session set current_schema = outln;\ncreate or replace procedure system.hora_p is begin 
+caught  sql: Oracle: a block ends at its first ; (test_sql)  | tests/test_sql.c:498: CHECK(is(&d, "begin null; end;\n/\nwith function f return number is begin return 7; end; select f from dual\
+caught  sql: Oracle: a cancelled run ends at the first ended reply (OraCancel.tla) (test_sql)  | tests/test_sql.c:556: CHECK(!db_cancel(&d) && !run(&d, DB_READY, 0) && !db_out(&d)->n && is(&d, "select 2 b from dual", "B\n2\n"))
+caught  sql: Oracle: a compile error's place after its last line (test_sql)  | tests/test_sql.c:507: CHECK(!batch(&d, "create or replace procedure hora_p is begin if 1 then end;\n/\ndrop procedure hora_p", 0) 
+caught  sql: Oracle: a compile that fails outside CREATE says nothing (test_sql)  | tests/test_sql.c:505: CHECK(is(&d, "select 'é' a from dual;\ncreate or replace procedure hora_p is\nbegin\n  hnope;\nend;\n/\ndrop
+caught  sql: Oracle: a day over October 1582 not skipped (test_sql)  | tests/test_sql.c:537: CHECK(is(&d, "select timestamp '1582-10-15 01:00:00 +02:00' a, timestamp '1582-10-04 23:00:00 -02:00' b, tim
+caught  sql: Oracle: a login without the server's proof (test_sql)  | tests/test_sql.c:473: CHECK(pid > 0 && (db_open(&d, DB_ORA, "127.0.0.1", ntohs(a.sin_port), NULL, "system", pass, "FREEPDB1", 1) |
+caught  sql: Oracle: a mark's byte in a message kept (test_sql)  | tests/test_sql.c:499: CHECK(is(&d, "begin raise_application_error(-20001, 'a' || utl_raw.cast_to_varchar2('F9FAFBFC') || 'b'); end
+caught  sql: Oracle: a negative NUMBER's digits one low (test_sql)  | tests/test_sql_ora.py: 675 values, 11 differ
+caught  sql: Oracle: a package body's errors asked as the package's (test_sql)  | tests/test_sql.c:513: CHECK(is(&d, "create or replace package hora_k is procedure p; end;\n/\ncreate or replace package body hora_
+caught  sql: Oracle: a query with an XMLTYPE not asked again (test_sql)  | tests/test_sql.c:532: CHECK(is(&d, "select xmltype('<a>1</a>') x from dual; select sys.odcinumberlist(3) o from dual", "X\n<a>1</a
+caught  sql: Oracle: a refused login does not name its fix (test_sql_editor)  | tests/test_sql_editor.c:247: CHECK(!core_edit_file(&e, "ora/b.sql", 0) && !sql_connect(&e, "obad") && sql_key(&e, KEY_F5) == 1 && 
+caught  sql: Oracle: a region's number read as an offset (test_sql)  | tests/test_sql.c:534: CHECK(is(&d, "select timestamp '0001-01-01 00:00:00 +14:00' a, timestamp '0001-01-01 04:00:00 +00:00' at tim
+caught  sql: Oracle: a request's second packet not sent (test_sql)  | tests/test_sql.c:546: CHECK(n > 249 && is(&d, big, "A\n1\n")) failed
+caught  sql: Oracle: a time zone's offset not added (test_sql)  | tests/test_sql.c:534: CHECK(is(&d, "select timestamp '0001-01-01 00:00:00 +14:00' a, timestamp '0001-01-01 04:00:00 +00:00' at tim
+caught  sql: Oracle: a transaction not seen (test_sql)  | tests/test_sql.c:524: CHECK(!db_txn(&d) && is(&d, "insert into hora_t values (1, 'long'); insert into hora_t select 2, null from d
+caught  sql: Oracle: a year 0 (test_sql)  | tests/test_sql.c:534: CHECK(is(&d, "select timestamp '0001-01-01 00:00:00 +14:00' a, timestamp '0001-01-01 04:00:00 +00:00' at tim
+caught  sql: Oracle: an error's place in the query asked again (test_sql)  | tests/test_sql.c:522: CHECK(is(&d, "select json('{}') j, 1/0 x from dual", "J\tX\nORA-01476: divisor is equal to zero\n")) failed
+caught  sql: Oracle: an error's two later fields not read (test_sql)  | 
+caught  sql: Oracle: any proof of the server's taken (test_sql)  | tests/test_sql.c:473: CHECK(pid > 0 && (db_open(&d, DB_ORA, "127.0.0.1", ntohs(a.sin_port), NULL, "system", pass, "FREEPDB1", 1) |
+caught  sql: Oracle: completion reads the server's own schemas too (test_sql_editor)  | tests/test_sql_editor.c:262: CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && f5("ora/t.sql", "select 1 as one from dual\n") && 
+caught  sql: Oracle: gd's buffer without its schema (test_sql_editor)  | tests/test_sql_editor.c:271: CHECK(def("h p") && strstr(text_of(e.buf), "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && str
+caught  sql: Oracle: gd's text not ended by its ; or / (test_sql_editor)  | tests/test_sql_editor.c:271: CHECK(def("h p") && strstr(text_of(e.buf), "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\n") && str
+caught  sql: Oracle: more rows than one fetch left there (test_sql)  | tests/test_sql.c:529: CHECK(!batch(&d, "select 'same' s, mod(level, 2) m, rpad('y', 4000, 'y') y from dual connect by level < 2501
+caught  sql: Oracle: no DBMS_OUTPUT (test_sql)  | tests/test_sql.c:502: CHECK(raw(&d, "begin dbms_output.put_line('a' || chr(9) || 'é'); dbms_output.put_line(''); end;", NET_END "a
+caught  sql: Oracle: no compilation errors (test_sql)  | tests/test_sql.c:505: CHECK(is(&d, "select 'é' a from dual;\ncreate or replace procedure hora_p is\nbegin\n  hnope;\nend;\n/\ndrop
+caught  sql: Oracle: no output after CALL (test_sql)  | tests/test_sql.c:521: CHECK(is(&d, "call dbms_output.put_line('called')", "called\n") && !batch(&d, "insert into hora_t values ('x
+caught  sql: Oracle: no pass= sends an empty password (test_sql_editor)  | tests/test_sql_editor.c:244: CHECK(item("ora \xe2\x9c\x93", &d) != -3 && strstr(d, "Oracle 23.") && item("op", &d) != -3 && strstr
+caught  sql: Oracle: port 1521 not the default (test_sql_editor)  | tests/test_sql_editor.c:243: CHECK(strstr(f5("ora/a.sql", "select 1 as one from dual;\nbegin dbms_output.put_line('said'); end;\n/
+caught  sql: Oracle: rows affected after a failed statement (test_sql)  | tests/test_sql.c:521: CHECK(is(&d, "call dbms_output.put_line('called')", "called\n") && !batch(&d, "insert into hora_t values ('x
+caught  sql: Oracle: the cells equal to the last row's read from the reply (test_sql)  | tests/test_sql.c:525: CHECK(is(&d, "select * from hora_t order by a; rollback", "A\tL\n1\tlong\n2\tNULL\n2\tNULL\n") && !db_txn(&d
+caught  sql: Oracle: the cursor before left open (test_sql)  | tests/test_sql.c:548: CHECK(cursors(&d) < open + 4) failed
+caught  sql: Oracle: the explorer's Oracle below a server read as SQL Server (test_sql_explore)  | tests/test_sql_explore.c:622: CHECK(on("h'x") && key('l') == 1 && seen("Tables (") && strstr(tree(), "\xe2\x96\xbe h'x\n      \xe2
+caught  sql: Oracle: the explorer's packages are procedures (test_sql_explore)  | tests/test_sql_explore.c:623: CHECK(on("Tables (3)") && key('l') == 1 && seen("T1") && strstr(tree(), "Tables (3)\n          M1\n 
+caught  sql: Oracle: the explorer's schema's ' not doubled (test_sql_explore)  | tests/test_sql_explore.c:409: CHECK(on("h'x") && key('l') == 1 && seen("Tables (2)\n        \xe2\x96\xb8 Views (1)\n        \xe2\x
+caught  sql: Oracle: the offset's day in the Gregorian calendar (test_sql)  | tests/test_sql.c:537: CHECK(is(&d, "select timestamp '1582-10-15 01:00:00 +02:00' a, timestamp '1582-10-04 23:00:00 -02:00' b, tim
+caught  sql: Oracle: the password kept past the login (test_sql)  | tests/test_sql.c:561: CHECK(!*d.o.pass) failed
+caught  sql: an abandoned explorer prompt takes :Connect's answer (review 273 pass 2, A) (test_sql_explore)  | tests/test_sql_explore.c:400:2: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught  sql: explorer EXECUTE script of a procedure without parameters empty (test_sql_explore)  | tests/test_sql_explore.c:460: CHECK(to(e.wins) && onin("red ", "dbo.p1") && acted('s', "EXECUTE", 0, 1, f, sizeof f) == 2 && strst
+caught  sql: explorer Enter on an Oracle table selects all its rows (test_sql_explore)  | tests/test_sql_explore.c:626: CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr
+caught  sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)  | tests/test_sql_explore.c:663: CHECK(to(e.wins) && onin("h'x\n", "F1\n") && acted('s', "FROM dual", 0, 1, f, sizeof f) == 2 && strs
+caught  sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)  | tests/test_sql_explore.c:647: CHECK(to(e.wins) && onin("h'x\n", "P1\n") && acted('s', "BEGIN", 0, 0, f, sizeof f) == 1 && strstr(f
+caught  sql: explorer Oracle INSERT sets the columns Oracle computes (test_sql_explore)  | tests/test_sql_explore.c:633: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "VALUES", 0, 0, f, sizeof f) == 1 && strstr(
+caught  sql: explorer Oracle INSERT without a column (test_sql_explore)  | tests/test_sql_explore.c:659: CHECK(tools_key(&e, KEY_ENTER) && said("no definition of \"h'x\".\"t 2\" on ora")) failed
+caught  sql: explorer Oracle K shows no columns of a materialized view (test_sql_explore)  | tests/test_sql_explore.c:652: CHECK(to(e.wins) && onin("Views", "M1\n") && acted('K', "Completion time", 0, 0, f, sizeof f) == 2 &
+caught  sql: explorer Oracle SELECT from a function with an OUT parameter (test_sql_explore)  | tests/test_sql_explore.c:650: CHECK(to(e.wins) && onin("h'x\n", "F2\n") && acted('s', "END", 0, 0, f, sizeof f) == 1 && strstr(f, 
+caught  sql: explorer Oracle UPDATE sets by place (test_sql_explore)  | tests/test_sql_explore.c:635: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "WHERE", 0, 0, f, sizeof f) == 1 && strstr(f
+caught  sql: explorer Oracle UPDATE without a column (test_sql_explore)  | tests/test_sql_explore.c:659: CHECK(tools_key(&e, KEY_ENTER) && said("no definition of \"h'x\".\"t 2\" on ora")) failed
+caught  sql: explorer Oracle folders take SQL Server's scripts (test_sql_explore)  | tests/test_sql_explore.c:628: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('g', "CREATE TABLE", 0, 0, f, sizeof f) == 1 && s
+caught  sql: explorer Oracle function's result kept nowhere (test_sql_explore)  | tests/test_sql_explore.c:650: CHECK(to(e.wins) && onin("h'x\n", "F2\n") && acted('s', "END", 0, 0, f, sizeof f) == 1 && strstr(f, 
+caught  sql: explorer Oracle materialized view read as its table (test_sql_explore)  | tests/test_sql_explore.c:651: CHECK(to(e.wins) && onin("Views", "M1\n") && acted('g', "VIEW", 0, 0, f, sizeof f) == 1 && strstr(f,
+caught  sql: explorer Oracle object looked for in the login's schema first (test_sql_explore)  | tests/test_sql_explore.c:627: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('K', "Completion time", 0, 0, f, sizeof f) == 2 &
+caught  sql: explorer Oracle object without its schema (test_sql_explore)  | tests/test_sql_explore.c:626: CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr
+caught  sql: explorer Oracle package's menu with EXECUTE (review 22fa58c5 r8) (test_sql_explore)  | tests/test_sql_explore.c:655: CHECK(to(e.wins) && onin("Views", "V1\n") && lacks("INSERT") && onin("h'x\n", "K1\n") && lacks("EXEC
+caught  sql: explorer Oracle query names its schema as a database (test_sql_explore)  | tests/test_sql_explore.c:626: CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, sizeof f) == 2 && strstr
+caught  sql: explorer Oracle scripts name an invisible column (review 22fa58c5 r2) (test_sql_explore)  | tests/test_sql_explore.c:631: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "FROM", 0, 1, f, sizeof f) == 2 && strstr(f,
+caught  sql: explorer Oracle view's menu with INSERT (review 22fa58c5 r9) (test_sql_explore)  | tests/test_sql_explore.c:655: CHECK(to(e.wins) && onin("Views", "V1\n") && lacks("INSERT") && onin("h'x\n", "K1\n") && lacks("EXEC
+caught  sql: explorer R takes the answer of a read asked before it (SqlExplore Fresh, rv1) (test_sql_explore)  | tests/test_sql_explore.c:366: CHECK(key('R') == 1 && seen("dbo.t5") && strstr(tree(), "Tables (5)")) failed
+caught  sql: explorer a server gone keeps its connection (test_sql_explore)  | tests/test_sql_explore.c:160: CHECK(0) failed
+caught  sql: explorer function's menu with EXECUTE (test_sql_explore)  | tests/test_sql_explore.c:487: CHECK(lacks("EXECUTE") && strstr(cursor(), "f1")) failed
+caught  sql: explorer gd refuses an Oracle table (test_sql_explore)  | tests/test_sql_explore.c:628: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('g', "CREATE TABLE", 0, 0, f, sizeof f) == 1 && s
+caught  sql: explorer gd with no answer closes the query window (test_sql_explore)  | 
+caught  sql: explorer gd with no answer keeps its connection (test_sql_explore)  | tests/test_sql_explore.c:160: CHECK(0) failed
+caught  sql: explorer gd with no answer keeps its empty buffer (test_sql_explore)  | tests/test_sql_explore.c:475: CHECK(said("no definition of [dbo].[p1] on red/zexp") && !core_buf_find(&e, pb->nr) && query->buf ==
+caught  sql: explorer gd with no answer shows the explorer twice (test_sql_explore)  | tests/test_sql_explore.c:601: CHECK(said("no definition of [dbo].[p1]") && !e.wins->next && e.buf == xb) failed
+caught  sql: explorer gd's answer into the current buffer (test_sql_explore)  | tests/test_sql_explore.c:485: CHECK(onin("hx2", "  g\n") && acted('G', "CREATE OR REPLACE FUNCTION", 0, 0, f, sizeof f) == 1 && st
+caught  sql: explorer icon Oracle's as SQL Server's (test_sql_explore)  | tests/test_sql_explore.c:620: CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab
+caught  sql: explorer icon Oracle's not red (test_sql_explore)  | tests/test_sql_explore.c:620: CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab
+caught  sql: explorer icons gone (test_sql_explore)  | tests/test_sql_explore.c:420: CHECK(strstr(raw, "\xee\x9c\x86 red ") && strstr(raw, "\xee\x9d\xae pg ") && strstr(raw, "\xe2\x96\x
+caught  sql: explorer keeps the last answer's rows for the next (rv23) (test_sql_explore)  | tests/test_sql_explore.c:345: CHECK(on("Tables (2)") && key('l') == 1 && seen("dbo.t1") && strstr(tree(), "\xe2\x96\xbe Tables (2)
+caught  sql: explorer s on a heading opens a menu (test_sql_explore)  | tests/test_sql_explore.c:446: CHECK(to(e.wins) && on("Production") && key('s') == 1 && e.buf == xb && strstr(e.msg, "s scripts a t
+caught  sql: explorer s on a table offers no DROP (test_sql_explore)  | tests/test_sql_explore.c:457: CHECK(to(e.wins) && onin("red ", "dbo.t1\n") && acted('s', "DROP", 0, 0, f, sizeof f) == 1 && strstr
+caught  sql: explorer the password answered does not read the node (test_sql_explore)  | tests/test_sql_explore.c:396: CHECK(seen("\xe2\x96\xbe nopw") && strstr(strstr(tree(), "nopw"), "Databases (") && !strstr(tree(), 
+caught  sql: explorer view's menu without SELECT (test_sql_explore)  | tests/test_sql_explore.c:464: CHECK(to(e.wins) && onin("red ", "dbo.v1") && acted('s', "FROM", 0, 0, f, sizeof f) == 1 && strstr(f
+END
+NOT CAUGHT  m10: Oracle: a sequence or a type not looked up by owner  | 
+caught  m11: Oracle: every dotted name is the resolver's  | tests/test_sql_editor.c:268: CHECK((core_goto(&e, 2, 11), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "PROCEDURE") 
+END

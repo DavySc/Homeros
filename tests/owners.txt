@@ -15,6 +15,9 @@ line-split | if \(\w+\[\w+\] *!= *'\\n'\) | src/str/*
 cursor-goto | \bcore_set_want\s*\( | src/core/* src/keys/*
 # a run of digits to a number (match_num); keys counts a typed count key by key
 number-parse | \* *10 *\+ *\(?\*?\w+(\[[^]]*\])? *- *'0' | src/tools/match.c src/keys/normal.c
+# the running program's own path (proc_self); infoview.c looks beside it,
+# with what readlink says
+self-path | "/proc/self/exe"|\b_pgmptr\b|\bGetModuleFileName | src/loop/* src/infoview/infoview.c
 # starting a process (proc_spawn).  wl.c: the clipboard's double fork, so a
 # stalled reader never blocks the editor; git/os.c: git's blocking mv, as
 # Emacs waits too; target.c: the debugged program, traced from its start
