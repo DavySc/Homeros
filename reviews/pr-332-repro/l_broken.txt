@@ -1,0 +1,7 @@
+# SPC m n in a file that does not parse
+$ mkdir -p m && printf 'module m\n\ngo 1.26\n' > m/go.mod && printf 'package m\n\nimport "testing"\n\nfunc TestA(t *testing.T) {\n\tt.Run("sub", func(t *testing.T) {\n\t\tt.Log("x"\n\t})\n}\n\nfunc TestB(t *testing.T) {\n\tt.Log("b")\n}\n' > m/m_test.go
+start m/m_test.go
+see NORMAL
+keys /"b"<CR><Space>mn
+$ sleep 5; false
+end

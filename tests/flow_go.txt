@@ -1,0 +1,75 @@
+# requirements (design/FEATURES.md): F5.12
+# Go as GoLand has it (Davy, 2026-12-25: "I want go support to be elite"):
+# gopls from the editor's loop (lsp.h) for errors as you type, gd and K,
+# one gopls for the module and the libraries; goimports on every :w
+# (keys.h); SPC m runs go (cmake.c), its errors the quickfix list (make.c).
+$ mkdir -p m/lib && printf 'module m\n\ngo 1.26\n' > m/go.mod && printf 'package main\n\nimport (\n\t"fmt"\n\t"time"\n\n\t"m/lib"\n)\n\nfunc main() {\n\tfmt.Println("twice 21 is", lib.Twice(21))\n\ttime.Sleep(200 * time.Millisecond)\n}\n' > m/main.go
+$ printf 'package lib\n\n// Twice is x and x.\nfunc Twice(x int) int {\n\treturn x * 2\n}\n' > m/lib/lib.go && printf 'package lib\n\nimport "testing"\n\nfunc TestTwice(t *testing.T) {\n\tfor _, tt := range []struct {\n\t\tname    string\n\t\tx, want int\n\t}{\n\t\t{"two is four", 2, 4},\n\t\t{"three is seven", 3, 7},\n\t} {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tif got := Twice(tt.x); got != tt.want {\n\t\t\t\tt.Errorf("got %%d", got)\n\t\t\t}\n\t\t})\n\t}\n}\n' > m/lib/lib_test.go
+start m/main.go
+see NORMAL
+# an error as you type
+keys /Twice<CR>izz<Esc>
+see undefined: lib.zzTwice
+keys u
+not undefined: lib
+# completion fills in the parameter's name
+keys Olib.Twi
+see func(x int) int
+keys <C-y>
+see lib.Twice(x int)
+keys <Esc><Esc>u
+not (x int)
+# gd from a call to the function, K its documentation
+keys gd
+see return x * 2
+keys gg/Twice(x<CR>K
+see Twice is x and x.
+# a file changed on disk by another program: gopls sees it
+$ printf 'package lib\n\nfunc Thrice(x int) int { return x * 3 }\n' > m/lib/thrice.go
+keys <Esc>:e m/main.go<CR>/Sleep<CR>Olib.Thrice("1")<Esc>
+see cannot use "1"
+keys hxhhx
+# :w: gofmt's layout, the import missing added, the one unused dropped
+keys o  os.Exit( 0 )<Esc>jdd:w<CR>
+see "os"
+see os.Exit(0)
+not "time"
+$ grep -q '^	os.Exit(0)$' m/main.go
+# gd into Go's own library: the same gopls answers there
+keys /Println<CR>gd
+see func Println(a ...any)
+keys /Fprintln(os<CR>K
+see and writes to w. Spaces
+$ ! readlink /proc/[0-9]*/cwd | grep "go/src$"
+keys <Esc>:e! m/main.go<CR>/os.Exit<CR>dd:w<CR>
+# SPC m r: go build, then the program on a terminal of its own
+keys <Space>mr
+see twice 21 is 42
+$ sleep 1
+# SPC m n in a table: the row the cursor is in, alone
+keys :e m/lib/lib_test.go<CR>/two is<CR><Space>mn
+see PASS: TestTwice/two_is_four
+not three_is_seven
+# SPC m T: every package's tests, a failure's line in the quickfix list
+keys gg<Space>mT
+see got 6
+see exited abnormally
+keys gg]qIQQ<Esc>
+see QQt.Errorf
+keys u
+# SPC m a: the file it tests; SPC m m: an error anywhere in the module
+keys <Space>ma
+see Twice is x and x.
+keys :%s/Twice(/Double(/<CR>:w<CR><Space>mm
+see undefined: lib.Twice
+see exited abnormally
+keys gg]qiQQ<Esc>
+see lib.QQTwice(21)
+# another module is no library for a VERSION file beside it or a @v in its
+# path: a gopls of its own (PR 332's review)
+$ mkdir -p b/svc@v2 && echo go2 > b/VERSION && printf 'module svc\n\ngo 1.26\n' > b/svc@v2/go.mod && printf 'package main\n\nfunc main() {\n\tzz()\n}\n' > b/svc@v2/main.go
+keys :e! b/svc@v2/main.go<CR>/zz<CR>
+see undefined: zz
+$ readlink /proc/[0-9]*/cwd | grep -q "/b/svc@v2$"
+keys :q!<CR>:q!<CR>:q!<CR>
+end
