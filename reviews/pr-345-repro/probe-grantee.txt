@@ -1,0 +1,15 @@
+# a login with only SELECT on another schema's materialized views opens that schema in the explorer
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ora oracle 127.0.0.1 rv345b FREEPDB1 trust pass=%s\ndir %s ora\n' "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select 1 from dual;\n" > o.sql
+start o.sql
+see o.sql  ora 
+keys <F8>
+see ora  127.0.0.1 Oracle
+keys ljl
+see System schemas
+keys /RV345$<CR>l
+see Tables (
+keys jl
+see T1
+keys jjjl
+see ZZZSCREEN

@@ -1,0 +1,3 @@
+m1 the owner dropped from the materialized view condition~test TESTS=sql_explore~~src/sql/sql.c~(owner, object_name) NOT IN (SELECT owner, object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW')~object_name NOT IN (SELECT object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW')
+m2 a compile error's place one character on~test TESTS=sql~~src/sql/ora.c~(long)(p + (size_t)c - 1)~(long)(p + (size_t)c)
+m3 a compile error's place with no line found still placed~test TESTS=sql~~src/sql/ora.c~l > 0 && c > 0 ? (long)(p~c > 0 ? (long)(p
