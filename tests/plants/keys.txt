@@ -579,5 +579,4 @@ keys: a press where a quick drag ended is a double click (test_core_drag)~test T
 keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)
 keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		E->drag = NULL;¶~
 keys: the window losing the focus lets go of the line (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~k < KEY_MOUSE && k != KEY_FOCUS)~k < KEY_MOUSE)
-
 keys: F5 in an Odin file builds and debugs nothing (PR 348's review, 13)~test TESTS=tools_cmake~~src/keys/keys.c~(fmt_kind() == 4 || fmt_kind() == 5)) return tools_cmake~fmt_kind() >= 4) return tools_cmake

@@ -325,7 +325,6 @@ dotnet: F5 builds but never debugs the assembly MSBuild names~test TESTS=tools_c
 dotnet: F5 asks MSBuild for the Debug assembly whatever the configuration~test TESTS=tools_cmake~~src/tools/cmake.c~"-p:Configuration=%s", configs[P[cur].type & 1]~"-p:Configuration=%s", configs[0]
 keys: F5 in a C# file does nothing (C and C++ only)~flows FLOWS=tests/flow_cs_debug.txt~~src/keys/keys.c~ || fmt_kind() == 5)) return tools_cmake~)) return tools_cmake
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~		debugged(&c, exe);~		quote(&c, exe), str_addf(&c, " %s", args);
-
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 dotnet: SPC m n says the server's error as a format~test TESTS=tools_cmake~~src/tools/cmake.c~	} else core_msg(e, "%s", n < 0 && v ? v->text~	} else core_msg(e, n < 0 && v ? v->text
 dotnet: a name outside ASCII ends at its first letter's first byte~test TESTS=tools_cmake~~src/tools/cmake.c~ || (unsigned char)w[j] >= 0x80)) j++;~)) j++;
@@ -344,5 +343,4 @@ oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=to
 oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
 dotnet: a generic class's arity counted past its >~test TESTS=tools_cmake~~src/tools/cmake.c~in && q < m && w[q] != '>'; q++)~in && q < m; q++)
 dotnet: a generic class written Gen <T> loses its arity~test TESTS=tools_cmake~~src/tools/cmake.c~		while (q < m && w[q] == ' ') q++;   /* Gen <T> too */¶~¶
-
 dotnet: F5 says nothing when MSBuild names no assembly (PR 348's review, 9)~test TESTS=tools_cmake~~src/tools/cmake.c~	if (stream) return;¶	if (path_of.s)~	if (stream || !path_of.s) return;¶	if (path_of.s)

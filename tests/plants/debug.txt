@@ -1568,7 +1568,6 @@ debug win: any event ends the early part~win WIN=debug STEP=win~~src/debug/engin
 debug win: a started target early too~win WIN=debug STEP=win~~src/debug/engine/target.c~.early = !command_line, ~.early = true, 
 debug linux (target): a halt says it did none~test TESTS=debug_target~~src/debug/engine/target.c~	traps_out(t);¶	return true;~	traps_out(t);¶	return false;
 debug test: a halt the target refused reported as a stop~test TESTS=debug_session~~src/debug/engine/engine.c~if (e->halt && e->halt(e->halt_arg) && target_halt(e->target)) return (TargetEvent){.kind = TARGET_HALT};~if (e->halt && e->halt(e->halt_arg)) return target_halt(e->target), (TargetEvent){.kind = TARGET_HALT};
-
 clr: a string of more than 64 characters read past what GetString gave (PR 348's review, 1)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~utf8(w, n < 64 ? n : 64, t, sizeof t)~utf8(w, n, t, sizeof t)
 clr: a string of 64 characters shown as cut (PR 348's review, 1)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~n > 64 ? "..." : "\""~n >= 64 ? "..." : "\""
 clr: Shift+F5 while the program runs terminates it without stopping it first (PR 348's review, 2)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (state == RUNNING && !CALL(process, 3,~if (0 && !CALL(process, 3,
