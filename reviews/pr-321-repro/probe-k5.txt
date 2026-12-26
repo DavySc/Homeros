@@ -1,0 +1,8 @@
+# probe
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\\ndir %s ora\\n" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select 1 from dual\\n" > o.sql
+start o.sql
+see o.sql  ora 
+keys ggdGisyn1<Esc>K
+see VARCHAR2(10)
+see ZZZSCREEN
