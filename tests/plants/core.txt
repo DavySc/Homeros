@@ -324,6 +324,7 @@ core: a drag past the window's top scrolls a line too many (recorded traces)~tes
 core: while dragging on the last line the top row does not scroll back (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */~		(void)0;
 core: a nofile buffer counts as unsaved (test_core_contract)~test TESTS=core_contract~~src/core/core.c~b->undo && !b->nofile && undo_seq~b->undo && undo_seq
 core: core_below goes into a buffer already shown (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (w && !go) return 0;¶~
+core: no room for a tool's buffer below a window of one line (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!w && e->layout->set && e->win->h < 3) core_resize(e, 0, e->rows / 3, 1);¶~
 core: core_buf_edit leaves the last line's window behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (0 && w->buf == b && w->line >= last) w->line
 core: core_buf_edit moves a window above the last line to the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;¶~
 core: :w of the file manager's buffer saves a file named oil://~test TESTS=tools_oilbuf~~src/core/core.c~	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);~	(void)0;
