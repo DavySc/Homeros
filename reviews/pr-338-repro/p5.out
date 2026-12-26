@@ -1,0 +1,43 @@
+caught  core: multiple cursors: undo leaves the cursors where the inverse edits put them (test_keys_mc)  : tests/test_keys_mc.c:61: CHECK(c[0].at == 0 && c[1].at == 8) failed
+caught  core: multiple cursors: an edit does not move the cursors (conform-mc replay)  : tests/test_keys_mc.c:56: CHECK(is("X bar X baz X\n", 12, 2)) failed
+caught  core: multiple cursors: a cursor draws as text (test_keys_mc)  : tests/test_keys_mc.c:82: CHECK(cs == 1 && *grid_text(&g.c[at]) == 'X' && at < 6) failed
+caught  core: multiple cursors: a cursor past a line's end draws nothing (test_keys_mc)  : tests/test_keys_mc.c:93: CHECK(cs == 1 && at > 0 && *grid_text(&g.c[at - 1]) == 'o') failed
+caught  core: multiple cursors: undo leaves the cursors out of place order (test_keys_mc)  : tests/test_keys_mc.c:139: CHECK(is("ab cd\nef\n", 1, 2) && cursor(0) == 0 && cursor(1) == 2) failed
+caught  keys: multiple cursors: a typed edit does not run again at the cursors (test_keys_mc)  : tests/test_keys_mc.c:56: CHECK(is("X bar X baz X\n", 12, 2)) failed
+caught  keys: multiple cursors: <C-n> places no cursor at the word (test_keys_mc)  : tests/test_keys_mc.c:54: CHECK(is("foo bar foo baz foo\n", 16, 2)) failed
+caught  keys: multiple cursors: a command that changed nothing (a case swap of blanks) runs again at the cursors (conform-mc replay)  : 2535 sequences: 1 differ from Neovim
+caught  keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)  : 2535 sequences: 0 differ from Neovim
+caught  keys: multiple cursors: J moves the cursors as one edit of the lines, not joint by joint (conform-mc replay)  : 2535 sequences: 0 differ from Neovim
+caught  keys: multiple cursors: an insert that typed nothing leaves the cursor the primary stood on behind (test_keys_mc)  : tests/test_keys_mc.c:128: CHECK(is("foo bar\n", 3, 1) && cursor(0) == 3) failed
+caught  keys: multiple cursors: the overlap cursor stays where the primary's own edit moved it (test_keys_mc)  : tests/test_keys_mc.c:114: CHECK(is("efghij\n", 3, 2) && cursor(0) == 0 && cursor(1) == 3) failed
+caught  keys: multiple cursors: the cursors left on one place stay two (conform-mc replay)  : tests/test_keys_mc.c:108: CHECK(is("cd\nef\n", 0, 0)) failed
+caught  keys: multiple cursors: CTRL-L keeps the cursors (test_keys_mc)  : tests/test_keys_mc.c:67: CHECK(is("foo bar foo baz foo\n", 16, 0)) failed
+caught  keys: multiple cursors: ]C after CTRL-L steps to the primary's place then out of their order on the lines (conform-mc replay)  : 2535 sequences: 0 differ from Neovim
+caught  keys: multiple cursors: a replay starts from the registers the replay before it left (test_keys_mc)  : tests/test_keys_mc.c:134: CHECK(is("aa ab ac\n", 1, 2) && cursor(0) == 4 && cursor(1) == 7) failed
+caught  keys: multiple cursors: of two cursors an edit puts on one place the later on the lines stays (test_keys_mc)  : tests/test_keys_mc.c:103: CHECK(is("ab\ncd\nef\n", 0, 1) && cursor(0) == 0) failed
+caught  keys: multiple cursors: a cursor a replay moves goes after those at its new place (test_keys_mc)  : tests/test_keys_mc.c:123: CHECK(is("ab\ncd\nef\ngh\nij\nkl\n", 1, 1) && cursor(0) == 1) failed
+caught  keys: multiple cursors: the cursors run in the marktree's order, not as they were placed (conform-mc replay)  : tests/test_keys_mc.c:121: CHECK(is("ef\ngh\nkl\n", 1, 1) && cursor(0) == 1) failed
+caught  keys: multiple cursors: a replay that leaves the cascade's window or buffer goes on there (test_keys_mc)  : ==26277==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000010 (pc 0x56190930e455 bp 0x7ffd7e831b70 sp 0x7ffd7e831b60 T0)
+caught  keys: multiple cursors: a Visual command runs again from its redo buffer (test_keys_mc)  : tests/test_keys_mc.c:145: CHECK(is("foo \nfoo \nfoo \n", 3, 2)) failed
+caught  keys: multiple cursors: a reload keeps the cursors (test_keys_mc)  : tests/test_keys_mc.c:276: CHECK(e.buf->mc.n == 0) failed
+caught  keys: multiple cursors: a buffer filled anew keeps the cursors (test_keys_mc)  : tests/test_keys_mc.c:279: CHECK(e.buf->mc.n == 0) failed
+caught  keys: multiple cursors: gQ restores cursors past the text's end (test_keys_mc)  : tests/test_keys_mc.c:227: CHECK(is("a\n", 0, 0)) failed
+caught  keys: multiple cursors: gQ in a recording restores (test_keys_mc)  : tests/test_keys_mc.c:224: CHECK(is("a\nb\nc\n", 0, 0)) failed
+caught  keys: multiple cursors: ]C sets no jump mark (test_keys_mc)  : tests/test_keys_mc.c:230: CHECK(e.win->line == 2) failed
+caught  keys: multiple cursors: ]C leaves the cursor on the line break (test_keys_mc)  : tests/test_keys_mc.c:236: CHECK(is("a\n", 0, 0) && e.win->col == 0) failed
+caught  keys: multiple cursors: 3Q toggles a cursor (test_keys_mc)  : tests/test_keys_mc.c:220: CHECK(is("a\nb\nc\n", 0, 0)) failed
+caught  keys: multiple cursors: Q in a recording toggles (test_keys_mc)  : tests/test_keys_mc.c:222: CHECK(is("a\nb\nc\n", 0, 0)) failed
+caught  keys: multiple cursors: d[C with cursors is not refused (test_keys_mc)  : tests/test_keys_mc.c:232: CHECK(is("a\nb\nc\n", 0, 1) && e.win->line == 2) failed
+caught  keys: multiple cursors: every replay writes the clipboard (test_keys_mc)  : tests/test_keys_mc.c:196: CHECK(clips == 1) failed
+caught  keys: multiple cursors: the register "" uses is the last replay's (test_keys_mc)  : tests/test_keys_mc.c:264: CHECK(is("\na\nb \n", 0, 0) && e.win->line == 1) failed
+caught  keys: multiple cursors: the primary's Visual and Insert marks are the last replay's (test_keys_mc)  : tests/test_keys_mc.c:166: CHECK(e.win->line == 2) failed
+caught  keys: multiple cursors: the view's top line is the last replay's (test_keys_mc)  : tests/test_keys_mc.c:184: CHECK(e.win->top == 93 && e.win->line == 99) failed
+caught  keys: multiple cursors: the column j keeps is the last replay's (test_keys_mc)  : tests/test_keys_mc.c:174: CHECK(is("abcdfgh\nab\nabcdefgh\nbcdefgh\n", 4, 1) && e.win->line == 2) failed
+caught  keys: multiple cursors: a command that edits another buffer than it began in cascades there (test_keys_mc)  : tests/test_keys_mc.c:210: CHECK(!strcmp(e.buf->path, third) && text_len(e.buf->text) == 5 && e.buf->mc.n == sizeof(MCursor) && !e.buf->mclast.n) failed
+caught  keys: multiple cursors: <C-n> searches the string unescaped (test_keys_mc)  : tests/test_keys_mc.c:243: CHECK(is(".. ,, ..\n", 6, 1)) failed
+caught  keys: multiple cursors: <C-n>'s pattern keeps the last search's offset (test_keys_mc)  : tests/test_keys_mc.c:246: CHECK(e.win->line == 1 && e.win->col == 0) failed
+caught  keys: multiple cursors: a replay its register's beep leaves in Insert mode stays there (test_keys_mc)  : tests/test_keys_mc.c:192: CHECK(is("xa\x0f" "fzX\x1b\nbzz\n\n", 2, 1)) failed
+caught  keys: an error message does not end a macro, so a counted one deletes the whole buffer (recorded traces)  : 2535 sequences: 44 differ from Neovim
+caught  keys: an error in a repeat drops a macro's keys, not the repeat's own  : tests/test_core_contract.c:70: CHECK(e.win->line == 0 && strstr(e.msg, "E21")) failed
+caught  keys: multiple cursors: an error at one cursor drops the next one's macro (test_keys_mc)  : tests/test_keys_mc.c:257: CHECK(is("cd\nbcd\nbcd\nbcd\n", 0, 2)) failed
+end

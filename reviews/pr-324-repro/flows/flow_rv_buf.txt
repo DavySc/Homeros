@@ -1,0 +1,22 @@
+# requirements (design/FEATURES.md): F2.1
+# g; after coming back to a buffer: Neovim goes to that buffer's newest change (line 5)
+$ printf 'a1 yy\na2 yy\na3 yy\n' > a.txt && printf 'b1 xx\nb2 xx\nb3 xx\nb4 xx\nb5 xx\nb6 xx\n' > b.txt
+start a.txt
+see a1 yy
+keys :e b.txt<CR>
+see b6 xx
+keys xjxjxjxjx:w<CR>
+see 5 xx
+not b5 xx
+keys :e a.txt<CR>
+see a1 yy
+keys x:w<CR>
+see 1 yy
+not a1 yy
+keys :e b.txt<CR>
+see 6 xx
+keys ggg;D
+not 5 xx
+see 1 xx
+keys :w<CR>ZZ
+end

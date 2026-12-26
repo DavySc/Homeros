@@ -206,18 +206,30 @@ static void span(const Head *g, size_t len, int undo, UndoWhere *w)
 	w->flags = undo ? g->cur.flags : g->after;
 }
 
-/* u_undoredo(): the text part, then where we are for g-, :earlier Nf and
-   :earlier Ns */
-static int undoredo(Undo *u, Text *t, int undo, UndoWhere *w)
+/* One edit of a group, undone or redone.  The new bytes go in first, after
+   the old: only that needs memory, so a failure leaves the text as it was and
+   the hook untold (NoMemory.tla).  0 ok, -1 out of memory. */
+static int step(Undo *u, Text *t, const Edit *e, int undo)
 {
-	Head *h = u->curhead;
-	for (size_t k = 0; k < h->n; k++) {
-		Edit *e = &h->e[undo ? h->n - 1 - k : k];
-		size_t nd = undo ? e->nins : e->ndel, ni = undo ? e->ndel : e->nins;
-		const char *ins = undo ? e->b : e->b + e->ndel;
-		if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);
-		if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
-	}
+	size_t nd = undo ? e->nins : e->ndel, ni = undo ? e->ndel : e->nins;
+	const char *ins = undo ? e->b : e->b + e->ndel;
+	if (text_insert(t, e->pos + nd, ins, ni)) return -1;
+	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);
+	text_delete(t, e->pos, nd);
+	return 0;
+}
+
+/* u_undoredo() of h: the text part, then where we are for g-, :earlier Nf and
+   :earlier Ns */
+static int undoredo(Undo *u, Text *t, Head *h, int undo, UndoWhere *w)
+{
+	for (size_t k = 0; k < h->n; k++)
+		if (step(u, t, &h->e[undo ? h->n - 1 - k : k], undo)) {
+			/* the group stays as it was, so its edits so far go back; the
+			   memory they gave up is what that needs (hypothesis) */
+			while (k--) step(u, t, &h->e[undo ? h->n - 1 - k : k], !undo);
+			return -1;
+		}
 	span(h, text_len(t), undo, w);
 	/* after an undo we are just above the undone change, so that
 	   ":earlier 1s" works (Neovim's comment) */
@@ -237,8 +249,9 @@ int undo_undo(Undo *u, Text *t, UndoWhere *w)
 		u->curhead = u->oldhead;   /* stick curhead at the end */
 		return 0;
 	}
+	if (undoredo(u, t, h, 1, w)) return -1;
 	u->curhead = h;
-	return undoredo(u, t, 1, w) ? -1 : 1;
+	return 1;
 }
 
 /* u_doit(), redoing */
@@ -248,7 +261,7 @@ int undo_redo(Undo *u, Text *t, UndoWhere *w)
 	u->phase = 0;
 	Head *h = u->curhead;
 	if (!h) return 0;
-	if (undoredo(u, t, 0, w)) return -1;
+	if (undoredo(u, t, h, 0, w)) return -1;
 	if (!h->prev) u->newhead = h;
 	u->curhead = h->prev;
 	return 1;
@@ -362,8 +375,8 @@ int undo_step(Undo *u, Text *t, UndoWhere *w)
 	if (u->phase == 1) {
 		Head *h = u->curhead ? u->curhead->next : u->newhead;
 		if (h && !(u->target > 0 && h->walk != u->mark) && !(h->seq == u->target && !u->above)) {
+			if (undoredo(u, t, h, 1, w)) return -1;
 			u->curhead = h;
-			if (undoredo(u, t, 1, w)) return -1;
 			if (u->target > 0) h->walk = u->nomark;   /* don't go back down here */
 			return 1;
 		}
@@ -393,7 +406,7 @@ int undo_step(Undo *u, Text *t, UndoWhere *w)
 		u->seq_cur = (long)u->target - 1;   /* Neovim's number, even off a branch */
 		return 0;
 	}
-	if (undoredo(u, t, 0, w)) return -1;
+	if (undoredo(u, t, h, 0, w)) return -1;
 	if (!h->prev) u->newhead = h;
 	u->curhead = h->prev;
 	if (h->seq != u->target && h->prev && h->prev->walk == u->mark) u->phase = 2;

@@ -1,0 +1,4 @@
+rv10: every run takes the buffer to its end~test TESTS=sql_editor~~src/sql/sql.c~int all = z == text_len(b->text), p~int all = 1, p
+rv11: U+DFFF passes~test TESTS=sql_editor~~src/sql/sql.c~(c >= 0xD800 && c < 0xE000) ||~(c >= 0xD800 && c < 0xDFFF) ||
+rv12: U+110000 passes~test TESTS=sql_editor~~src/sql/sql.c~if (c >= 0x110000 || (c >= 0xD800~if (c > 0x110000 || (c >= 0xD800
+rv13: the end never taken again~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~

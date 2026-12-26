@@ -42,14 +42,14 @@ win: Alt+Break sends nothing~win WIN=win~~src/win/backend.c~		if (w == VK_PAUSE)
 win: every Alt key taken from the system~win WIN=win~~src/win/backend.c~		break;¶	case WM_KEYDOWN:~	case WM_KEYDOWN:
 win: a changed row not sent to the window~win WIN=win~~src/win/backend.c~if (dirty[r]) BitBlt~if (dirty[r] && r < 0) BitBlt
 win: a whole redraw not sent to the window~win WIN=win~~src/win/backend.c~if (all) BitBlt(dc, 0, 0, w->dw, w->dh, w->mem, 0, 0, SRCCOPY);~if (all) {}
-win: the font not sized for the window's DPI~win WIN=win~~src/win/backend.c~MulDiv(PT, w->dpi, 72)~MulDiv(PT, 96, 72)
+win: the font not sized for the window's DPI~win WIN=win~~src/win/backend.c~MulDiv(PT * (10 + zoom), w->dpi, 720)~MulDiv(PT * (10 + zoom), 96, 720)
 win: only the first family tried (test_win_font)~win WIN=win~~src/font/dwrite.c~*s && !n; s += *s == ','~*s && !n && s == family; s += *s == ','
 win: no scan when Windows' list has nothing (test_win_font)~win WIN=win~~src/font/dwrite.c~i < 0 && !color && at < nf; at++~i < -1 && !color && at < nf; at++
 win: dim text in the normal colour~win WIN=win~~src/paint/paint.c~x->attr == ATTR_DIM ? DIM : FG~0 ? DIM : FG
 win: syntax faces ignored~win WIN=win~~src/paint/paint.c~f->style & FACE_FG ? rgb(f->fg) :~0 ? rgb(f->fg) :
 win: a wide character drawn one cell wide~win WIN=win~~src/paint/paint.c~int w = c + 1 < g->cols && !x[c + 1].len ? 2 : 1;~int w = 1;
 win: the cursor is not drawn reversed~win WIN=win~~src/paint/paint.c~if (x->attr == ATTR_REV || cur) { *fg = *bg; *bg = t; }~if (x->attr == ATTR_REV + 0 * cur) { *fg = *bg; *bg = t; }
-win: no glyph drawn, only cell backgrounds~win WIN=win~~src/paint/paint.c~if (a[j]) p[j] = a[j] == 255 ? fg : mix(p[j], fg, a[j]);~if (0 * a[j]) p[j] = mix(p[j], fg, a[j]);
+win: no glyph drawn, only cell backgrounds~win WIN=win~~src/paint/paint.c~if (q[j]) p[j] = q[j] == 255 ? fg : mix(p[j], fg, q[j]);~if (0 * q[j]) p[j] = mix(p[j], fg, q[j]);
 win: an underline one pixel short~win WIN=win~~src/paint/paint.c~fill(px, c * cw, ye - 1, w * cw, 1, sp);~fill(px, c * cw, ye - 1, w * cw - 1, 1, sp);
 win: no family installed opens no font~win WIN=win~~src/font/dwrite.c~	if (!n) {   /* none installed~	if (0) {   /* none installed
 win: every focus is a focus change, the same window back from another program too~win WIN=win~~src/win/backend.c~		if (x->id != focused) {~		if (1) {
@@ -78,6 +78,10 @@ win: every mouse move with the button down is a drag~win WIN=win~~src/win/backen
 win: a move after the release is a drag~win WIN=win~~src/win/backend.c~case WM_MOUSEMOVE: if (GetCapture() == h) mouse(~case WM_MOUSEMOVE: if (1) mouse(
 win: Ctrl+Shift+F10 sends Ctrl+F10~win WIN=win~~src/win/backend.c~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F10~0 ? KEY_CS_F10
 win: F8 sends nothing~win WIN=win~~src/win/backend.c~case VK_F8: put(KEY_F8, x->id); return 0;~case VK_F8: break;
+win: Page Down sends nothing~win WIN=win~~src/win/backend.c~		case VK_NEXT: put(KEY_PGDN, x->id); return 0;¶~
+win: End sends Home~win WIN=win~~src/win/backend.c~case VK_END: put(KEY_END,~case VK_END: put(KEY_HOME,
+win: Ctrl+= changes nothing (test_win)~win WIN=win~~src/win/backend.c~int z = k == VK_OEM_PLUS || k == VK_ADD ? zoom + 1~int z = k == VK_OEM_PLUS || k == VK_ADD ? zoom
+win: Ctrl+0 leaves the text zoomed (test_win)~win WIN=win~~src/win/backend.c~: k == '0' || k == VK_NUMPAD0 ? 0 : 99;~: k == '0' || k == VK_NUMPAD0 ? zoom : 99;
 win: the sideways wheel ignored~win WIN=win~~src/win/backend.c~case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL: {~case WM_MOUSEWHEEL: {
 win: the sideways wheel sent as up and down~win WIN=win~~src/win/backend.c~int a = m == WM_MOUSEHWHEEL, *d~int a = 0, *d
 win: the pointer over a separator shows it moves up and down~win WIN=win~~src/win/backend.c~a == ATTR_COL_LINE ? IDC_SIZEWE~a == ATTR_COL_LINE ? IDC_SIZENS

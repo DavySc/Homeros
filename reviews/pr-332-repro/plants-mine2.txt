@@ -1,0 +1,3 @@
+mine2: a row without field names is named by its first value~test TESTS=tools_cmake~~src/tools/cmake.c~go_is(f, "literal_element") && w++ == found)~go_is(f, "literal_element") && w++ == 0 * found)
+mine2: outside a module a test runs without its pair~test TESTS=tools_cmake~~src/tools/cmake.c~if (key != 'm' && key != 'r' && !stat(pair, &st)) quote(&c, pair);~if (key != 'm' && key != 'r' && stat(pair, &st)) quote(&c, pair);
+mine2: Go's indent stops a tab short of a tab stop~test TESTS=~~src/keys/motion.c~tabs && v - v % 8 + 8 <= to;~tabs && v - v % 8 + 8 < to;

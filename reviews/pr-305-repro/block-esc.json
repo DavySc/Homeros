@@ -1,0 +1,7 @@
+[
+{"text":"ab\n\n","keys":["j","$","<C-v>","A","xyz","<Up>","<Up>","<Esc>"]},
+{"text":"abcd\nab\n\nabcd\n","keys":["$","<C-v>","j","A","x","<Down>","<Esc>"]},
+{"text":"ab\nabcd\n\n","keys":["j","$","<C-v>","j","c","xyz","<Up>","<Esc>"]},
+{"text":"\n.\n. .\n.\n","keys":["G","k","$","<C-v>","I","xyz","<Up>","<Esc>"]},
+{"text":"abcd\nab\n\nabcd\n","keys":["j","$","<C-v>","A","xyz","<Up>","<Up>","<Esc>"]}
+]

@@ -1,0 +1,18 @@
+# SPC m n by the tree: rows of a named type, a broken file, a map
+$ mkdir -p m && printf 'module m\n\ngo 1.26\n' > m/go.mod && printf 'package m\n\nimport "testing"\n\ntype tc struct {\n\tin, name string\n}\n\nfunc TestNamed(t *testing.T) {\n\ttests := []tc{\n\t\t{"1+1", "sum"},\n\t\t{in: "2*2", name: "product"},\n\t}\n\tfor _, tt := range tests {\n\t\tt.Run(tt.name, func(t *testing.T) {\n\t\t\tt.Log(tt.in)\n\t\t})\n\t}\n}\n\nfunc TestMap(t *testing.T) {\n\tfor name, in := range map[string]string{\n\t\t"a b": "x",\n\t\t"c":   "y",\n\t} {\n\t\tt.Run(name, func(t *testing.T) {\n\t\t\tt.Log(in)\n\t\t})\n\t}\n}\n\nfunc TestShadow(t *testing.T) {\n\ttests := []struct{ name string }{{"one"}, {"two"}}\n\tfor _, tt := range tests {\n\t\ttt := tt\n\t\tt.Run("x"+tt.name, func(t *testing.T) {})\n\t}\n}\n' > m/m_test.go
+start m/m_test.go
+see NORMAL
+keys /1+1<CR><Space>mn
+see --- PASS: TestNamed/sum
+see --- PASS: TestNamed/product
+keys /2\*2<CR><Space>mn
+see -run '^TestNamed$/^product$'
+see --- PASS: TestNamed/product
+not TestNamed/sum
+keys /"c"<CR><Space>mn
+see -run '^TestMap$/^c$'
+see --- PASS: TestMap/c
+keys /{"one"<CR><Space>mn
+see --- PASS: TestShadow/xtwo
+keys :q!<CR>:q!<CR>
+end

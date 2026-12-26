@@ -20,6 +20,7 @@ let
   c_sharp = keep ts.builtGrammars.c_sharp;
   racket = keep ts.builtGrammars.racket;
   odin = keep ts.builtGrammars.odin;
+  go = keep ts.builtGrammars.go;
 in
 pkgs.runCommandLocal "homeros-syntax-src" { } ''
   mkdir -p $out/c $out/lua $out/markdown
@@ -29,7 +30,7 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   tar xzf ${p.markdown.src} -C $out/markdown --strip-components=1
   mkdir -p $out/queries
   for l in c lua markdown markdown_inline; do ln -s ${nv}/share/nvim/runtime/queries/$l $out/queries/$l; done
-  for l in rust glsl nix cmake systemverilog cpp c_sharp racket odin; do ln -s ${ts}/runtime/queries/$l $out/queries/$l; done
+  for l in rust glsl nix cmake systemverilog cpp c_sharp racket odin go; do ln -s ${ts}/runtime/queries/$l $out/queries/$l; done
   # Neovim bundles no JSON grammar: tests/test_json.c checks JSON's colours
   # against tree-sitter-json and nvim-treesitter's colours for it
   ln -s ${pkgs.tree-sitter-grammars.tree-sitter-json}/parser $out/json.so
@@ -43,6 +44,7 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   ln -s ${c_sharp}/src $out/c_sharp
   ln -s ${racket}/src $out/racket
   ln -s ${odin}/src $out/odin
+  ln -s ${go}/src $out/go
   mkdir -p $out/nvim/parser $out/nvim/queries $out/corpus
   ln -s ${rust}/parser $out/nvim/parser/rust.so
   ln -s ${glsl}/parser $out/nvim/parser/glsl.so
@@ -53,7 +55,8 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   ln -s ${c_sharp}/parser $out/nvim/parser/c_sharp.so
   ln -s ${racket}/parser $out/nvim/parser/racket.so
   ln -s ${odin}/parser $out/nvim/parser/odin.so
-  for l in rust glsl nix cmake systemverilog cpp c_sharp racket odin; do ln -s ${ts}/runtime/queries/$l $out/nvim/queries/$l; done
+  ln -s ${go}/parser $out/nvim/parser/go.so
+  for l in rust glsl nix cmake systemverilog cpp c_sharp racket odin go; do ln -s ${ts}/runtime/queries/$l $out/nvim/queries/$l; done
   # Zig is coloured by Zig's own parser (zig.zig); Neovim's side of
   # tests/test_syntax_zig.c is nvim-treesitter's Zig grammar and queries,
   # and the corpus the std of the Zig release nixpkgs builds
@@ -78,4 +81,6 @@ pkgs.runCommandLocal "homeros-syntax-src" { } ''
   ln -s ${pkgs.racket-minimal}/share/racket/collects/racket $out/corpus/racket
   # Odin's own core library, as the Odin release nixpkgs builds ships it
   ln -s ${pkgs.odin}/share/core $out/corpus/odin
+  # Go's own net/http, as the Go release nixpkgs builds ships it
+  ln -s ${pkgs.go}/share/go/src/net/http $out/corpus/go
 ''
