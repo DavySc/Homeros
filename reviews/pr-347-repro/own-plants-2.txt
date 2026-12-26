@@ -1,0 +1,9 @@
+rv: a frame resize keeps hold of a dragged line~	e->layout->fitted = 1;¶	e->drag = NULL;~	e->layout->fitted = 1;
+rv: a drag on the smaller frame leaves the frame marked fitted~	if (e->layout->fitted) keep(e->layout);¶	e->layout->fitted = 0;~	if (e->layout->fitted) keep(e->layout);
+rv: a share's edge may take the room of the frames after it~			if (end > size - need) end = size - need;¶~
+rv: a share may fall below its frame's minimum~			if (end < at + m) end = at + m;¶~
+rv: fit works from the sizes on screen when not fitted~	if (!e->layout->fitted) keep(e->layout);¶	e->layout->fitted = 1;~	e->layout->fitted = 1;
+rv2: a resize of the columns fits the rows again too~	if (e->layout->size[ROWS] != rows - ch - top) fit(~	fit(
+rv2: entering a window is not noted~	e->layout->entered = 1;¶~
+rv2: an entry long ago still counts after sizes were chosen again~	f->entered = 0;¶~
+rv2: a line back at the press is left where it was~	if (!f || (!by && e->layout->fitted)) return;~	if (!f || !by) return;

@@ -1,0 +1,9 @@
+rv: a frame resize keeps hold of a dragged line -> core_drag:FAILS(CHECK(!e.drag) failed) core_screens:pass core_contract:pass
+rv: a drag on the smaller frame leaves the frame marked fitted -> core_drag:FAILS(CHECK(WIDTHS(61, 29, 88)) failed) core_screens:pass core_contract:pass
+rv: a share's edge may take the room of the frames after it -> core_drag:FAILS(CHECK(snap(now) == e.layout->size[ROWS] * e.layout->size[COLS]) failed) core_screens:pass core_contract:pass
+rv: a share may fall below its frame's minimum -> core_drag:FAILS(CHECK(snap(now) == e.layout->size[ROWS] * e.layout->size[COLS]) failed) core_screens:pass core_contract:FAILS(CHECK(k < 5 && w->w == wd[k]) failed)
+rv: fit works from the sizes on screen when not fitted -> core_drag:FAILS(CHECK(WIDTHS(20, 24, 44)) failed) core_screens:FAILS() core_contract:FAILS()
+rv2: a resize of the columns fits the rows again too -> core_drag:pass core_screens:pass core_contract:pass
+rv2: entering a window is not noted -> core_drag:FAILS(CHECK(e.win->w == 20) failed) core_screens:FAILS(2 of 4106 screens differ) core_contract:pass
+rv2: an entry long ago still counts after sizes were chosen again -> core_drag:FAILS(CHECK(WIDTHS(2, 56, 30)) failed) core_screens:FAILS(2 of 4106 screens differ) core_contract:pass
+rv2: a line back at the press is left where it was -> core_drag:FAILS(CHECK(WIDTHS(59, 59, 60)) failed) core_screens:pass core_contract:pass
