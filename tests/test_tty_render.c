@@ -253,10 +253,12 @@ int main(void)
 	at = outn;
 	while (at > 0 && !has(at, outn, "\x1b[?1049")) at--;
 	CHECK(has(at, outn, "\x1b[?1049l"));
+	/* the mouse reports asked for at the start are off again */
+	CHECK(has(0, 64, "\x1b[?1002h\x1b[?1006h") && has(at - 32, outn, "\x1b[?1002l\x1b[?1006l\x1b[?1049l"));
 	core_free(&e2);
 	grid_free(&g);
 	unlink(path);
-	printf("test_tty_render: %d keys in %d frames, each a whole-key screen at most %d keys apart; resize, Ctrl-Z and a resize while stopped redraw whole; the terminal is cooked again after :q!\n",
+	printf("test_tty_render: %d keys in %d frames, each a whole-key screen at most %d keys apart; resize, Ctrl-Z and a resize while stopped redraw whole; the terminal is cooked again, its mouse reports off, after :q!\n",
 	       NKEYS + 1, nf, BATCH_RULE);
 	return 0;
 }

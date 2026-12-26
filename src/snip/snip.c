@@ -801,7 +801,7 @@ static int walk(const Text *t, size_t p, size_t end, const Mark_ (*u)[2], size_t
 		if (e <= p) break;
 		n = e - p;
 		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < e) break;
-		if (k == TQ_SPACE || k == TQ_COMMENT || (p >= a && p < z)) continue;
+		if (k == TQ_SPACE || k == TQ_COMMENT || (e > a && p < z)) continue;
 		if (p >= a && !got) got = 1, ctx[0] = r[i], ctx[1] = r[(i + 2) % 3];
 		for (; ui < nu && u[ui][1].at <= p; ui++) flush(&refs, &pairs, NULL);
 		i = (i + 1) % 3;
@@ -885,7 +885,7 @@ static void column(void *ctx, const char *schema, const char *table, const char 
 static void scan(Editor *e, size_t a, size_t z)
 {
 	const Text *t = e->buf->text;
-	size_t (*u)[2], nu = sqlfmt_units(t, &u);
+	size_t (*u)[2], nu = sqlfmt_units(e->buf->path, t, &u);
 	Tok ctx[2];
 	dia = sql_dialect(t);
 	pool.n = facts.n = I.u.n = I.np = 0, I.nf = 0, I.b = NULL;
@@ -935,7 +935,7 @@ static int collect(Editor *e, size_t a, size_t z)
 	Tok ctx[2] = { 0 };
 	Str here = { 0 };
 	if (!walk(t, s[0][0].at, s[0][1].at, s, 1, a, z, ctx, &here)) { str_free(&here); return 0; }
-	char c0 = 0, q[128], x[128];   /* q: the qualifier, out of the pool (fact() moves it) */
+	char c0 = 0, q[128], bq[128];   /* q: the qualifier, out of the pool (fact() moves it) */
 	size_t sc = (size_t)-1;   /* its schema */
 	text_read(t, a, &c0, a < z);
 	int dot = sym(&ctx[0], '.') && ctx[0].s + 1 == a, at = c0 == '@', tabs = !dot && (ctx[0].f & (TABLES | FROM | JOIN));
@@ -947,13 +947,13 @@ static int collect(Editor *e, size_t a, size_t z)
 	   its table count and the columns it gives), so a switch or :Connect
 	   needs no copy made again: Q.'s columns, or schema Q's tables; the
 	   tables; the columns of the statement's tables */
-	if (dot ? !sql_catalog(e, e->buf, bare(x, q), column, NULL) : tabs) sql_catalog(e, e->buf, NULL, column, NULL);
+	if (dot ? !sql_catalog(e, e->buf, bare(bq, q), column, NULL) : tabs) sql_catalog(e, e->buf, NULL, column, NULL);
 	for (int i = 0; !dot && !tabs && !at && i < NCAND(here); i++)
-		if (*CAND(here, i).kind == 'T') snprintf(q, sizeof q, "%s", pool.s + CAND(here, i).of), sql_catalog(e, e->buf, bare(x, q), column, NULL);
+		if (*CAND(here, i).kind == 'T') snprintf(q, sizeof q, "%s", pool.s + CAND(here, i).of), sql_catalog(e, e->buf, bare(bq, q), column, NULL);
 	sort_facts(I.nf);
 	/* the index's facts and the statement's, merged by name, a word of a
 	   kind once */
-	const Cand *last = NULL;
+	const Cand *last[2] = { 0 };   /* taken last: a bare name, one with its schema */
 	for (int x = 0, y = I.nf, nf = NCAND(facts); x < I.nf || y < nf;) {
 		const Cand *c = &CAND(facts, y == nf || (x < I.nf && by_fact(&CAND(facts, x), &CAND(facts, y)) <= 0) ? x++ : y++);
 		int scope = 0;
@@ -961,11 +961,13 @@ static int collect(Editor *e, size_t a, size_t z)
 		if (!(dot ? (c->kind[0] == 'C' || c->kind[0] == 'T') && is_of(c, q, sc) : tabs ? c->kind[0] == 'T' : at ? c->kind[0] == 'V' : scope)) continue;
 		/* after FROM a table with its schema, unless a bare name finds it
 		   (Db2's list is the default schema's alone) */
-		char w[260] = "";
-		if (tabs && c->of != (size_t)-1 && dia != 'd' && !is_of(c, dia == 'p' ? "public" : "dbo", (size_t)-1)) snprintf(w, sizeof w, "%s.%s", pool.s + c->of, pool.s + c->w);
-		if (!*w && last && !strcmp(last->kind, c->kind) && !strcasecmp(pool.s + last->w, pool.s + c->w)) continue;
-		if (*w) cand(&cands, w, strlen(w), c->of, c->kind, NULL, 0);
-		else str_add(&cands, (const char *)c, sizeof *c), last = c;
+		char w[260];
+		int full = tabs && c->of != (size_t)-1 && dia != 'd' && !is_of(c, dia == 'p' ? "public" : "dbo", (size_t)-1);
+		const Cand *l = last[full];
+		if (l && !strcmp(l->kind, c->kind) && !strcasecmp(pool.s + l->w, pool.s + c->w) && (!full || is_of(c, pool.s + l->of, (size_t)-1))) continue;
+		last[full] = c;
+		if (full) snprintf(w, sizeof w, "%s.%s", pool.s + c->of, pool.s + c->w), cand(&cands, w, strlen(w), c->of, c->kind, NULL, 0);
+		else str_add(&cands, (const char *)c, sizeof *c);
 	}
 	if (words) {
 		if (!tabs && here.n) str_add(&cands, here.s, here.n);
@@ -1112,8 +1114,10 @@ static int accept(Editor *e, int s)
 	if (!strcmp(c.kind, "Snippet")) return expand(e, body_of(w), a, z, NULL, 0);
 	for (size_t i = 0, m = text_read(e->buf->text, a, t, z - a < sizeof t ? z - a : sizeof t); i < m; i++)
 		big |= t[i] >= 'A' && t[i] <= 'Z', small |= t[i] >= 'a' && t[i] <= 'z';
-	char q;   /* a [ or " typed before a name goes with it */
-	if ((*c.kind == 'C' || *c.kind == 'T') && a && text_read(e->buf->text, a - 1, &q, 1) && (q == '[' || q == '"')) a--;
+	/* a " or T-SQL's [ typed before a name goes with it, and what closes it */
+	char q, y;
+	if ((*c.kind == 'C' || *c.kind == 'T') && a && text_read(e->buf->text, a - 1, &q, 1) && (q == '"' || (q == '[' && !dia)))
+		a--, z += text_read(e->buf->text, z, &y, 1) && y == (q == '[' ? ']' : q);
 	if (big && !small && (*c.kind == 'K' || *c.kind == 'F'))
 		for (char *p = w; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
 	if (core_edit(e, a, z - a, w, n)) return -1;

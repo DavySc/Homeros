@@ -1,0 +1,33 @@
+# real csharp-ls 0.28.0, dotnet 10: SPC m n and gd into framework code
+$ cp -r /tmp/rv/cs1/X /tmp/rv/cs1/N /tmp/rv/cs1/M /tmp/rv/cs1/All.slnx . && rm -rf X/bin X/obj N/bin N/obj M/bin M/obj && dotnet restore All.slnx > restore.log 2>&1
+start X/UnitTest1.cs
+see public class CartTests
+$ sleep 25
+keys 9G
+keys <Space>mn
+see dotnet test
+see Shop.Tests.CartTests.Adds
+see Compilation finished
+keys :cclose<CR>
+keys 16G<Space>mn
+see CartTests.Twice
+see Compilation finished
+keys 20G<Space>mn
+see CartTests+Nested.Inner
+see Compilation finished
+keys 29G<Space>mn
+see Gen
+see Compilation
+$ sleep 3
+keys 34G<Space>mn
+see berpr
+see Compilation
+$ sleep 3
+keys 9G0fs
+keys gd
+see String
+$ sleep 2
+keys :echo expand('%:p')<CR>
+$ sleep 1
+keys :q!<CR>:q!<CR>:q!<CR>
+end

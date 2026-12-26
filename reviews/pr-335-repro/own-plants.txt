@@ -1,0 +1,10 @@
+own: a struct is no test class~test TESTS=tools_cmake~~src/tools/cmake.c~ || !strncmp(t, "[Struct] ", 9);~;
+own: the line asked about is the cursor's when the answer comes~test TESTS=tools_cmake~~src/tools/cmake.c~nline < v[i].a || nline >= v[i].z~e->win->line < v[i].a || e->win->line >= v[i].z
+own: a method that does not hold the cursor ends the search~test TESTS=tools_cmake~~src/tools/cmake.c~ || strcmp(v[i].path, e->buf->full)) { meth = 0; continue; }~ || strcmp(v[i].path, e->buf->full)) continue;
+own: csharp/metadata asked with the last request's parameters~test TESTS=tools_cmake~~src/lsp/lsp.c~			q.n = 0;¶			str_lit(&q, "{\"textDocument\":{\"uri\":\""); str_addq(&q, w->meta~			str_lit(&q, "{\"textDocument\":{\"uri\":\""); str_addq(&q, w->meta
+own: a call hierarchy's csharp:/ place asks for metadata~test TESTS=tools_cmake~~src/lsp/lsp.c~for (int i = 0; i < nhits && !w->calls; i++) {~for (int i = 0; i < nhits; i++) {
+own: a failed write of the decompiled source still opens the file~test TESTS=tools_cmake~~src/lsp/lsp.c~	if (o && fclose(o)) *f = 0;~	if (o) fclose(o);
+own: the first answer's hits leak when metadata is asked~test TESTS=tools_cmake~~src/lsp/lsp.c~			for (int k = 0; k < nhits; k++) free(hits[k].uri), free(hits[k].text);¶~
+own: a place in another csharp:/ file moved to the first's source~test TESTS=tools_cmake~~src/lsp/lsp.c~if (*w->file && !strcmp(hits[i].uri, w->meta)) free~if (*w->file) free
+own: a Directory.Build.props above the nearest one read~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return (b && strstr(b, "microsoft.net.sdk.web\"")) || strstr(p, "microsoft.net.sdk.web\"") ||
+own: no answer from csharp/metadata loses the Ask~test TESTS=tools_cmake~~src/lsp/lsp.c~	else w->loc(w->ctx, NULL, -1), ask_free(w);~	else w->loc(w->ctx, NULL, -1);
