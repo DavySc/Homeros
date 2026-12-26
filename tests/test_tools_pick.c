@@ -193,6 +193,7 @@ static void projects(void)
 	CHECK(!system("cd proj && { echo '/*'; seq 99 | sed 's/^/filler /'; echo 'deepneedle */'; } > sub/d.c"));
 	CHECK(!tools_pick(&e, PICK_GREP));
 	type("deepneedle");
+	for (long long t0 = ms(); !drawn("filler 99") && ms() - t0 < 10000; ) loop_once(100);   /* rg's pace (until_rows) */
 	CHECK(cell_of("filler 99") && cell_of("filler 99")->face == FACE_COMMENT);
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	CHECK(!tools_pick(&e, PICK_SMART) && drawn(" Files ") && !drawn("No matches"));
