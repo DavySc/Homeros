@@ -37,9 +37,10 @@ static inline bool view_toggle(View *view, const ViewRow *row)
 	view->open[view->count].parent = row->parent, view->open[view->count++].child = row->child;
 	return true;
 }
-/* How many rows a value of this shape opens into: a record's members, an array's elements, what an address leads to (1, or
-   0 for void's and a function's). */
-uint64_t view_parts(EvalShape s);
+/* How many rows the value of `expression`, of this shape, opens into: a record's members, an array's elements, what an
+   address leads to (1, or 0 for void's and a function's); a Zig slice's elements, an optional's value (0 when null), an
+   error union's error or value (with e NULL, a Zig record's members) */
+uint64_t view_parts(const Engine *e, const EvalFrame *frame, const char *expression, EvalShape s);
 /* The rows from number `first` on, at most `most` of them, of the roots with all that is open below them; how many were
    written to *shown. Gives the number of all rows. Rows outside the window cost nothing unless they are open. */
 uint64_t view_rows(const View *view, const Engine *e, const EvalFrame *frame, const char *const *roots, uint32_t root_count,

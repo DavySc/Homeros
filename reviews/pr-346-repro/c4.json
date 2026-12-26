@@ -1,0 +1,16 @@
+[{"text":"\t\u0001b\n","keys":["<C-v>","A","x","<Esc>"]},
+{"text":"\t\u0001b\n","keys":["<C-v>","A","<Esc>"]},
+{"text":"\t\u0001\u0301b\n","keys":["<C-v>","A","x","<Esc>"]},
+{"text":"\t\u0301b\n","keys":["3","|","<C-v>","I","x","<Esc>"]},
+{"text":"\t\u0301\u0302b\n","keys":["3","|","<C-v>","A","x","<Esc>"]},
+{"text":"\t\u0301b\nabcdefghijkl\n","keys":["3","|","<C-v>","j","I","x","<Esc>"]},
+{"text":"a\t\u0301b\n","keys":["l","<C-v>","4","|","c","x","<Esc>"]},
+{"text":"\u0001\u0301b\n\t\n","keys":["j","4","|","<C-v>","k","A","x","<Esc>"]},
+{"text":"\t\u0301b\n","keys":["3","|","<C-v>","<Esc>","i","x","<Esc>"]},
+{"text":"\t\u0301b\n","keys":["3","|","<C-v>","r","x"]},
+{"text":"\t\u0301b\n","keys":["3","|","<C-v>","x"]},
+{"text":"\t\u0301b\n","keys":["3","|","<C-v>","I","<Del>","<Esc>"]},
+{"text":"\t\u0301b\n","keys":["<C-v>","c","<Right>","<Del>","<Esc>"]},
+{"text":"\t\u0301b\n","keys":["<C-v>","c","<Right>","q","<Esc>"]},
+{"text":"\t\u0301b\n","keys":["<C-v>","$","A","<Home>","<Right>","q","<Esc>"]}
+]

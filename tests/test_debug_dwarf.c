@@ -146,14 +146,16 @@ static void reader(const char *exe, const Dwarf *d)
 }
 
 static uint64_t *got_ranges, ngot, cap_got;
-static void range_of(void *ctx, uint64_t first, uint64_t opl)
+static void range_of(void *ctx, uint64_t first, uint64_t opl, DwSpan no)
 {
-	(void)ctx;
+	(void)ctx, (void)no;
+	if (first >= opl || opl == UINT64_MAX) return;   /* empty, or everywhere: llvm-dwarfdump prints no pair for them */
 	if (ngot + 2 > cap_got) CHECK(got_ranges = realloc(got_ranges, (cap_got = cap_got * 2 + 64) * sizeof *got_ranges));
 	got_ranges[ngot++] = first, got_ranges[ngot++] = opl;
 }
 
-/* Every entry's DW_AT_ranges, as llvm-dwarfdump resolves them, against ours (DWARF 4's .debug_ranges, 5's lists) */
+/* Every entry's DW_AT_ranges and location list, as llvm-dwarfdump resolves them, against ours (DWARF 4's .debug_ranges
+   and .debug_loc, 5's lists) */
 static void ranges(const char *exe, const Dwarf *d)
 {
 	char cmd[1024], line[4400];
@@ -165,12 +167,15 @@ static void ranges(const char *exe, const Dwarf *d)
 	DwUnit u;
 	DwDie e;
 	for (uint64_t at = 0; dw_unit(d, &at, &u); dw_unit_free(&u))
-		for (uint64_t e_at = u.entries; dw_die(&u, &e_at, &e); ) if (e.tag && dw_attr(&u, &e, DW_AT_ranges).cls) dw_ranges(&u, &e, range_of, NULL);
+		for (uint64_t e_at = u.entries; dw_die(&u, &e_at, &e); ) if (e.tag) {
+			if (dw_attr(&u, &e, DW_AT_ranges).cls) dw_ranges(&u, &e, range_of, NULL);   /* not low_pc's one range */
+			dw_places(&u, &e, range_of, NULL);
+		}
 	for (bool in = false; fgets(line, sizeof line, p); ) {
 		unsigned long long a, b;
-		in = in || strstr(line, "DW_AT_ranges");
+		in = in || strstr(line, "DW_AT_ranges") || (strstr(line, "DW_AT_location") && strstr(line, "(0x"));
 		char *pair = strchr(line, '[');
-		if (in && pair && !strchr(pair, ':') && sscanf(pair, "[0x%llx, 0x%llx)", &a, &b) == 2 && a < b) {   /* a location list's entry has ": DW_OP_" */
+		if (in && pair && sscanf(pair, "[0x%llx, 0x%llx)", &a, &b) == 2 && a < b) {
 			if (want + 2 > ngot || got_ranges[want] != a || got_ranges[want + 1] != b) {
 				printf("test_debug_dwarf: %s range %llu: llvm-dwarfdump's [%llx, %llx), ours [%llx, %llx)\n", exe, (unsigned long long)want / 2, a, b,
 				       want + 2 > ngot ? 0ull : (unsigned long long)got_ranges[want], want + 2 > ngot ? 0ull : (unsigned long long)got_ranges[want + 1]);
@@ -181,7 +186,7 @@ static void ranges(const char *exe, const Dwarf *d)
 		in = in && !strstr(line, "))");
 	}
 	CHECK(pclose(p) == 0 && want == ngot);
-	printf("test_debug_dwarf: %s: %llu ranges agree\n", exe, (unsigned long long)want / 2);
+	printf("test_debug_dwarf: %s: %llu ranges and places agree\n", exe, (unsigned long long)want / 2);
 }
 
 static int by_addr(const void *a, const void *b)
@@ -368,7 +373,10 @@ static void broken(void)
 	g = moved(f, size, DW_ABBREV, (const uint8_t[]){1, 0x11, 0, 3, 0x16, 0, 0, 0}, 8, &n);
 	h = moved(g, n, DW_INFO, many, sizeof many, &m);
 	free(rdi_from_dwarf(h, m, &n)), free(g), free(h), free(f);
-	printf("test_debug_dwarf: 6 broken inputs end\n");
+	/* 24 unnamed unions whose type is the record itself (unnamed-fan.s): 24^8 members if only the depth bounded them */
+	CHECK((f = load("tests/fuzz_debug_dwarf/gcc-unnamed-fan", &size)) && (g = rdi_from_dwarf(f, size, &n)) && n < 64 << 20);
+	free(g), free(f);
+	printf("test_debug_dwarf: 7 broken inputs end\n");
 }
 
 static void one(const char *exe, const char *dir)

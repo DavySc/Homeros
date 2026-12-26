@@ -22,14 +22,20 @@ typedef struct {
 	int x, y;                 /* pixels from that cluster's cell origin on the baseline; y up */
 } Placed;
 
-/* Opens family (a font name, "JetBrains Mono"; on Windows a list, the
-   first installed one taken) at px pixels per em.  0 ok; -1 if the system
+/* Opens family (font names, comma-separated, the first installed one
+   taken) at px pixels per em.  0 ok; -1 if the system
    has no font at all, or out of memory; a family it lacks gets its best
    match, as in foot.  Called again with a size still open, it switches to
    that size and keeps its cell and its caches.  Up to 4 sizes stay open,
    because frames can sit on monitors with different scales; the least
    recently used one closes.  family is the same in every call. */
 int  font_open(const char *family, int px);
+/* The family both windows ask for: JetBrains Mono's Nerd Font builds
+   first (DESIGN.md), so the icons and the status line's rounded ends come
+   from the main font, not from whichever font the system's fallback ranks
+   first for the private use area (Inter draws subscripts there) */
+#define FONT_FAMILY "JetBrainsMono Nerd Font Mono,JetBrainsMono NFM,JetBrainsMono Nerd Font,JetBrains Mono"
+
 void font_close(void);
 /* The cell, from the first font: width, height, baseline from the top. */
 void font_cell(int *w, int *h, int *baseline);

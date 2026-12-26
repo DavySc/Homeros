@@ -1,0 +1,26 @@
+--- /home/claude/exp/tests/test_tools_win.c	2026-12-23 07:58:05.513735687 +0000
++++ /home/claude/winp/tests/test_tools_win.c	2026-12-23 08:14:51.464090918 +0000
+@@ -246,6 +246,23 @@
+ 	DWORD da = GetFileAttributesA("z.txt"), dn = GetFileAttributesA("nd"), dw = GetFileAttributesA("new.txt");
+ 	CHECK(da != INVALID_FILE_ATTRIBUTES && GetFileAttributesA("a.txt") == INVALID_FILE_ATTRIBUTES && GetFileAttributesA("b.txt") == INVALID_FILE_ATTRIBUTES);
+ 	CHECK(dn != INVALID_FILE_ATTRIBUTES && (dn & FILE_ATTRIBUTE_DIRECTORY) && dw != INVALID_FILE_ATTRIBUTES && !core_modified(e.buf));
++	/* review: a rename onto a file made after the listing keeps both */
++	CHECK((i = ends(" z.txt")) >= 0);
++	l = (const char *)core_line(&e, (size_t)i, &n);
++	CHECK(!core_edit(&e, core_line_start(&e, (size_t)i) + n - 5, 1, "q", 1));   /* z.txt -> q.txt */
++	{
++		DWORD wr;
++		HANDLE h = CreateFileA("q.txt", GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
++		CHECK(h != INVALID_HANDLE_VALUE && WriteFile(h, "other", 5, &wr, NULL) && CloseHandle(h));
++		CHECK(!core_write(&e, e.buf, 0));
++		CHECK(tools_key(&e, 'y'));
++		fprintf(stderr, "review msg: %s\n", e.msg);
++		WIN32_FILE_ATTRIBUTE_DATA fa;
++		CHECK(GetFileAttributesA("z.txt") != INVALID_FILE_ATTRIBUTES);
++		CHECK(GetFileAttributesExA("q.txt", GetFileExInfoStandard, &fa) && fa.nFileSizeLow == 5);
++		DeleteFileA("q.txt");
++		fprintf(stderr, "review: windows rename-over case done\n");
++	}
+ 	CHECK((i = ends(" sub/")) >= 0);
+ 	core_goto(&e, (size_t)i, 0);
+ 	CHECK(tools_key(&e, KEY_ENTER) && strstr(e.buf->path, "/sub/"));

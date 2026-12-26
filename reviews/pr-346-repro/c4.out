@@ -1,0 +1,27 @@
+same DIFF same "\\t\\u0001b\\n" <C-v> A x <Esc> 
+   nvim ['\\tx  b'] [1, 1]
+   pr346 ['\\tx  b'] [1, 1] 
+   m3 ['\\tx\\x01b'] [1, 1] 
+   m4 ['\\tx  b'] [1, 1] 
+same DIFF same "\\t\\u0001b\\n" <C-v> A <Esc> 
+   nvim ['\\t  b'] [1, 0]
+   pr346 ['\\t  b'] [1, 0] 
+   m3 ['\\t\\x01b'] [1, 0] 
+   m4 ['\\t  b'] [1, 0] 
+same DIFF same "\\t\\u0001\u0301b\\n" <C-v> A x <Esc> 
+   nvim ['\\tx  \u0301b'] [1, 1]
+   pr346 ['\\tx  \u0301b'] [1, 1] 
+   m3 ['\\tx\\x01\u0301b'] [1, 1] 
+   m4 ['\\tx  \u0301b'] [1, 1] 
+same same same "\\t\u0301b\\n" 3 | <C-v> I x <Esc> 
+same same same "\\t\u0301\u0302b\\n" 3 | <C-v> A x <Esc> 
+same same same "\\t\u0301b\\nabcdefghijkl\\n" 3 | <C-v> j I x <Esc> 
+same same same "a\\t\u0301b\\n" l <C-v> 4 | c x <Esc> 
+same same same "\\u0001\u0301b\\n\\t\\n" j 4 | <C-v> k A x <Esc> 
+same same same "\\t\u0301b\\n" 3 | <C-v> <Esc> i x <Esc> 
+same same same "\\t\u0301b\\n" 3 | <C-v> r x 
+same same same "\\t\u0301b\\n" 3 | <C-v> x 
+same same same "\\t\u0301b\\n" 3 | <C-v> I <Del> <Esc> 
+same same same "\\t\u0301b\\n" <C-v> c <Right> <Del> <Esc> 
+same same same "\\t\u0301b\\n" <C-v> c <Right> q <Esc> 
+same same same "\\t\u0301b\\n" <C-v> $ A <Home> <Right> q <Esc> 

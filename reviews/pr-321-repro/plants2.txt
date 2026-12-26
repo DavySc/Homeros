@@ -1,0 +1,92 @@
+sql: explorer Oracle object read as an index or a body of its name (review 22fa58c5 r1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~"; IF o
+sql: Oracle: a package's part looked up as a schema's object (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.ora && dots > 1) v[2].n = 0;~(void)dots;
+sql: Oracle: a name without a schema looked up in the login's (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~? "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')" : "CURRENT SCHEMA"~? "USER" : "CURRENT SCHEMA"
+sql: Oracle: every year before 1583 a leap year (review 321) (test_sql)~test TESTS=sql~~src/sql/ora.c~y - 2000 - (y & 3)~y - 2000
+m6: Oracle: a package not looked up by owner~test TESTS=sql_explore~~src/sql/sql.c~'FUNCTION', 'PACKAGE', 'SEQUENCE'~'FUNCTION', 'SEQUENCE'
+m7: Oracle: a table after its materialized view's~test TESTS=sql_explore~~src/sql/sql.c~KEEP (DENSE_RANK FIRST ORDER BY object_type)~KEEP (DENSE_RANK LAST ORDER BY object_type)
+m8: Oracle: the lookup by name alone~test TESTS=sql_explore~~src/sql/sql.c~WHERE owner = s AND object_name = a~WHERE object_name = a
+sql: Oracle: 11g's verifier not padded (test_sql)~test TESTS=sql~~src/sql/ora.c~memset(h + 20, 0, 4)~memset(h + 20, 1, 4)
+sql: Oracle: 253 to 255 bytes in the short form (test_sql)~test TESTS=sql~~src/sql/ora.c~if (n <= 252) return~if (n <= 255) return
+sql: Oracle: Enter on an error stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int pg = s->spec.pg || s->spec.ora ||~int pg = s->spec.pg ||
+sql: Oracle: IF NOT EXISTS read as the name (test_sql)~test TESTS=sql~~src/sql/ora.c~if (sql_word(s, n, i, "IF")) i = sql_past~if (0) i = sql_past
+sql: Oracle: K leaves no object id (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SET_ACTION(id)~SET_ACTION(NULL)
+sql: Oracle: SPC l sends a run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan && (s->spec.db2 || s->spec.ora))~if (plan && s->spec.db2)
+sql: Oracle: SYS not as SYSDBA (test_sql)~test TESTS=sql~~src/sql/ora.c~(strcasecmp(o->user, "sys") ? 0 : 0x20)~0
+sql: Oracle: a / after a ; runs nothing not known (test_sql)~test TESTS=sql~~src/sql/ora.c~(s[i] == ';' || s[i] == '/')~s[i] == ';'
+sql: Oracle: a ; in q'[..]' ends the statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(s[i - 1] | 32) == 'q'~(s[i - 1] | 32) == 'Q'
+sql: Oracle: a CREATE's schema not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (np || i >= n || s[i] != '.') break;~break;
+sql: Oracle: a block ends at its first ; (test_sql)~test TESTS=sql~~src/sql/ora.c~c == ';' && !block~c == ';' && block < 2
+sql: Oracle: a cancelled run ends at the first ended reply (OraCancel.tla) (test_sql)~test TESTS=sql~~src/sql/ora.c~	if (o->broke) return 0;~	if (0) return 0;
+sql: Oracle: a compile error's place after its last line (test_sql)~test TESTS=sql~~src/sql/ora.c~size_t l = e ? (size_t)(e - s) : n;~size_t l = e && at < 0 ? (size_t)(e - s) : n;
+sql: Oracle: a compile that fails outside CREATE says nothing (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && warned && str_addz~if (0 && warned && str_addz
+sql: Oracle: a day over October 1582 not skipped (test_sql)~test TESTS=sql~~src/sql/ora.c~d > 4 && d < 15) d =~d > 15 && d < 15) d =
+sql: Oracle: a login without the server's proof (test_sql)~test TESTS=sql~~src/sql/ora.c~if (!o->proved) return dead~if (0) return dead
+sql: Oracle: a mark's byte in a message kept (test_sql)~test TESTS=sql~~src/sql/ora.c~j < n && s[j] < 0xF8; j++~j < n; j++
+sql: Oracle: a negative NUMBER's digits one low (test_sql)~test TESTS=sql~~src/sql/ora.c~neg ? 101 - s[i] : s[i] - 1~neg ? 100 - s[i] : s[i] - 1
+sql: Oracle: a package body's errors asked as the package's (test_sql)~test TESTS=sql~~src/sql/ora.c~body ? " BODY" : ""~""
+sql: Oracle: a query with an XMLTYPE not asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~c->type == T_JSON || c->type == T_OBJECT ||~c->type == T_JSON ||
+sql: Oracle: a refused login does not name its fix (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || strstr(m, "ORA-01017")~
+sql: Oracle: a region's number read as an offset (test_sql)~test TESTS=sql~~src/sql/ora.c~off = zone && !(s[11] & 0x80) ?~off = zone ?
+sql: Oracle: a request's second packet not sent (test_sql)~test TESTS=sql~~src/sql/ora.c~} while (!bad && at < b->n);~} while (0);
+sql: Oracle: a time zone's offset not added (test_sql)~test TESTS=sql~~src/sql/ora.c~s[5] - 1 + off;~s[5] - 1;
+sql: Oracle: a transaction not seen (test_sql)~test TESTS=sql~~src/sql/ora.h~(o->status & 2) != 0~(o->status & 4) != 0
+sql: Oracle: a year 0 (test_sql)~test TESTS=sql~~src/sql/ora.c~ y = y ? y : off < 0 ? -1 : 1,~
+sql: Oracle: an error's place in the query asked again (test_sql)~test TESTS=sql~~src/sql/ora.c~at > 0 && o->odd < 2 ?~at > 0 ?
+sql: Oracle: an error's two later fields not read (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->late) skip(r, 2);~
+sql: Oracle: any proof of the server's taken (test_sql)~test TESTS=sql~~src/sql/ora.c~ || memcmp(d + 16, "SERVER_TO_CLIENT", 16)) return dead~) return dead
+sql: Oracle: completion reads the server's own schemas too (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ORDER BY 1, 2, column_id~ORDER BY 1, 2, 3
+sql: Oracle: gd's buffer without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ALTER SESSION SET CURRENT_SCHEMA = %s;\n"~"-- %s\n"
+sql: Oracle: gd's text not ended by its ; or / (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'SQLTERMINATOR', TRUE~'SQLTERMINATOR', FALSE
+sql: Oracle: more rows than one fetch left there (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && !failed && more) return fetch(o); break;~if (on && !failed && more > 1) return fetch(o); break;
+sql: Oracle: no DBMS_OUTPUT (test_sql)~test TESTS=sql~~src/sql/ora.c~return on && o->plsql ? ours~return 0 && o->plsql ? ours
+sql: Oracle: no compilation errors (test_sql)~test TESTS=sql~~src/sql/ora.c~if (on && warned && o->src)~if (0 && warned && o->src)
+sql: Oracle: no output after CALL (test_sql)~test TESTS=sql~~src/sql/ora.c~"BEGIN", "DECLARE", "CALL", NULL~"BEGIN", "DECLARE", NULL
+sql: Oracle: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("mod", a[1][0])~strchr("md", a[1][0])
+sql: Oracle: port 1521 not the default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->ora ? 1521~o->ora ? 1522
+sql: Oracle: rows affected after a failed statement (test_sql)~test TESTS=sql~~src/sql/ora.c~(o->dml && !failed && str_addf~(o->dml && str_addf
+sql: Oracle: the cells equal to the last row's read from the reply (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->nsent && !(o->sent[i / 8] >> i % 8 & 1))~if (0)
+sql: Oracle: the cursor before left open (test_sql)~test TESTS=sql~~src/sql/ora.c~if (o->cursor && !def) bad = call(o, &b, 17, 105) || net_put(&b, 1, 1) || num(&b, 1) || num(&b, o->cursor), ~if (!def) 
+sql: Oracle: the explorer's Oracle below a server read as SQL Server (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[j].ora = X[i].ora, ~
+sql: Oracle: the explorer's packages are procedures (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'PACKAGE'"~"'PROCEDURE'"
+sql: Oracle: the explorer's schema's ' not doubled (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~*p == '\'' ? "''" : p, *p == '\'' ? 2 : 1~p, 1
+sql: Oracle: the offset's day in the Gregorian calendar (test_sql)~test TESTS=sql~~src/sql/ora.c~y < 1583 ? y~y < 0 && 0 ? y
+sql: Oracle: the password kept past the login (test_sql)~test TESTS=sql~~src/sql/ora.c~OPENSSL_cleanse(o->pass, sizeof o->pass), ~
+sql: an abandoned explorer prompt takes :Connect's answer (review 273 pass 2, A) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(askx = 0, askpass(e, c.user))~askpass(e, c.user)
+sql: explorer EXECUTE script of a procedure without parameters empty (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'EXECUTE \1' + isnull(' ' + string_agg~'EXECUTE \1' + (' ' + string_agg
+sql: explorer Enter on an Oracle table selects all its rows (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"SELECT * FROM %s FETCH FIRST 1000 ROWS ONLY;\n"~"SELECT * FROM %s;\n"
+sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE WHEN object_type = 'FUNCTION' AND~CASE WHEN object_type = 'NONE' AND
+sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE in_out WHEN 'IN' THEN~CASE WHEN 1 = 1 THEN
+sql: explorer Oracle INSERT sets the columns Oracle computes (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(p = 0 OR (virtual_column = 'NO' AND identity_column = 'NO'))~p >= 0
+sql: explorer Oracle INSERT without a column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~cols(2) || ');' AS d FROM dual WHERE cols(1) IS NOT NULL~cols(2) || ');' AS d FROM dual
+sql: explorer Oracle K shows no columns of a materialized view (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW'))~AND object_type IN ('TABLE', 'VIEW'))
+sql: explorer Oracle SELECT from a function with an OUT parameter (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~NVL(INSTR(args, '=> <'), 0) = 0~1 = 1
+sql: explorer Oracle UPDATE sets by place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE p WHEN 3 THEN ' = ' END~CASE p WHEN 4 THEN ' = ' END
+sql: explorer Oracle UPDATE without a column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~<Search Conditions,,>;' AS d FROM dual WHERE cols(1) IS NOT NULL~<Search Conditions,,>;' AS d FROM dual
+sql: explorer Oracle folders take SQL Server's scripts (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"TVPF" + 4 * (X[f].ora + 2 * X[f].db2)~"TVPF" + 8 * X[f].db2
+sql: explorer Oracle function's result kept nowhere (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE object_type WHEN 'FUNCTION' THEN '<Result,,> := ' END~NULL
+sql: explorer Oracle materialized view read as its table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE'~'VIEW', 'PROCEDURE'
+sql: explorer Oracle object looked for in the login's schema first (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~IF o IS NOT NULL THEN RETURN o; END IF;~
+sql: explorer Oracle object without its schema (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT object_name, '\"' || owner || '\".\"' || object_name~SELECT object_name, '\"' || object_name
+sql: explorer Oracle package's menu with EXECUTE (review 22fa58c5 r8) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "016", "056", "056", "012346"
+sql: explorer Oracle query names its schema as a database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 && !X[i].ora && !X[i].db2~d = s >= 0 && !X[i].db2
+sql: explorer Oracle scripts name an invisible column (review 22fa58c5 r2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND hidden_column = 'NO' AND (p = 0~AND (p = 0
+sql: explorer Oracle view's menu with INSERT (review 22fa58c5 r9) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "0126", "06", "056", "012346"
+sql: explorer R takes the answer of a read asked before it (SqlExplore Fresh, rv1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (c && (!c->ready || c->id == X[i].id)) xclose(c);~if (c && !c->ready) xclose(c);
+sql: explorer a server gone keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (j == nX) xclose(c);~(void)j;
+sql: explorer function's menu with EXECUTE (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"056", "06", "012346"~"056", "056", "012346"
+sql: explorer gd refuses an Oracle table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~key == 'g' && *m != '0'~key == 'g' && X[f].kind == 'T'
+sql: explorer gd with no answer closes the query window (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~while (s->into == 1 && (k = core_buf_shown(E, s->nr)) && !core_win_goto(E, 'w', k) && E->win->alt && !core_buf_alt(E)) ;~(void)k;
+sql: explorer gd with no answer keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~, core_buf_delete(E, s->nr, 1), hang(s);~, core_buf_delete(E, s->nr, 1);
+sql: explorer gd with no answer keeps its empty buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_goto(E, 'w', me), core_buf_delete(E, s->nr, 1), hang(s);~core_win_goto(E, 'w', me);
+sql: explorer gd with no answer shows the explorer twice (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	while (s->into == 1 && (k~	while ((k
+sql: explorer gd's answer into the current buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!oom) core_buf_fill(E, into, w.s, w.n, 0);~if (!oom) core_buf_fill(E, into != q ? into : E->buf, w.s, w.n, 0);
+sql: explorer icon Oracle's as SQL Server's (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].ora ? 'O' :~0 ? 'O' :
+sql: explorer icon Oracle's not red (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_FUNCTION, FACE_VARIABLE_BUILTIN, FACE_STRING,~FACE_FUNCTION, FACE_FUNCTION, FACE_STRING,
+sql: explorer icons gone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_COMMENT) || xicon(i, folder)~FACE_COMMENT) || (0 && xicon(i, folder))
+sql: explorer keeps the last answer's rows for the next (rv23) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~o->n = 0, c->id = 0, c->ready = 1;~c->id = 0, c->ready = 1;
+sql: explorer s on a heading opens a menu (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~key == 's' ? "sql: s scripts~key == 0 ? "sql: s scripts
+sql: explorer s on a table offers no DROP (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xmenu[] = { "12346",~xmenu[] = { "12345",
+sql: explorer the password answered does not read the node (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (askx = 0, i >= 0) xask((size_t)i, 0), xshow();~else askx = 0, (void)i;
+sql: explorer view's menu without SELECT (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~{ "12346", "016",~{ "12346", "06",
+m10: Oracle: a sequence or a type not looked up by owner~test TESTS=sql_editor~~src/sql/sql.c~'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~'FUNCTION', 'PACKAGE'); IF o
+m11: Oracle: every dotted name is the resolver's~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.ora && dots > 1) v[2].n = 0;~if (s->spec.ora && dots > 0) v[2].n = 0;
