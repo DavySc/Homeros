@@ -1853,7 +1853,7 @@ static void execute(Cmdarg *cap)
 	case 15: cap->count1 = -cap->count1; nv_pcmark(cap); break;   /* nv_ctrlo() */
 	default:
 		if (c < KEY_MOUSE) break;
-		if (is_wheel(c)) do_mousescroll(cap->oap, c, NULL);   /* nv_mousescroll() */
+		if (is_wheel(c)) do_mousescroll(cap->oap, c);   /* nv_mousescroll() */
 		else do_mouse(cap->oap, c);   /* nv_mouse() */
 	}
 }

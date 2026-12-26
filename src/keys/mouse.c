@@ -155,18 +155,13 @@ static int screen_col(int k) { return mouse_col(k) < E->cols ? mouse_col(k) : E-
 
 /* k.h; nv_mousescroll(), ins_mousescroll() and do_mousescroll() with
    'mousescroll' "ver:3,hor:6", Neovim's default */
-int do_mousescroll(Oparg *oap, int k, Pos *was)
+int do_mousescroll(Oparg *oap, int k)
 {
 	int what = mouse_what(k), row = screen_row(k), col = screen_col(k);
 	Win *w = core_mouse_win(E, &row, &col);
+	Pos p = cur();
 	/* Insert mode's completion popup keeps its window still */
 	if (!w || (!oap && w == W && E->npum)) return 0;
-	/* ins_mousescroll()'s orig_cursor is the scrolled window's cursor,
-	   which it then compares with the current window's: over another
-	   window the insert ends at that window's cursor, a line it never
-	   touched, which loses its autoindent (Neovim's own, copied) */
-	Pos p = w == W ? cur() : (Pos){ (long)w->line, (long)w->col, 0 };
-	if (was) *was = p;
 	long left = (long)w->left + (what == KEY_WHEEL_RIGHT ? 6 : -6);
 	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) {
 		if (!oap || !checkclearop(oap)) core_wheel(E, w, 0, what == KEY_WHEEL_DOWN ? 3 : -3);   /* nv_scroll_line() */
