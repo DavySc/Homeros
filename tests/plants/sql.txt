@@ -768,7 +768,7 @@ sql: a connection lost in K's query speaks of batches~test TESTS=sql_editor~~src
 sql: the batches finished leave out GO's times~test TESTS=sql_editor~~src/sql/sql.c~done += i <= s->i ? s->q.b[i].count : 0;~done += i <= s->i;
 sql: Oracle's statements finished counted from the run before~test TESTS=sql_editor~~src/sql/sql.c~	s->i = 0, s->ended = 0, ~	s->i = 0, 
 sql: :Disconnect or :Connect in a run says it succeeded~test TESTS=sql_editor~~src/sql/sql.c~	if (s->q.n) s->bad |= 1;¶~
-sql: no names while they are read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (!st) c->cols.n = c->tabs.n = 0;
+sql: no names while they are read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (!st) names_free(&c->n);
 sql: the names read again inside a transaction, unseen by others, not at its end (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->names && (s->fd < 0 || !db_txn(&s->db)))~if (s->names)
 sql: INSERT INTO reads the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !sql_word(t->s, t->n, i, "INSERT");~;
 sql: SELECT INTO does not read the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~sql_word(t->s, t->n, i, "INTO"))) return 1;~0)) return 1;
@@ -802,7 +802,7 @@ sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_
 sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
 sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
 sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p
-sql: a second read of the names that fails empties completion (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (st < 0) c->cols.n = c->tabs.n = 0;
+sql: a second read of the names that fails empties completion (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (st < 0) names_free(&c->n);
 sql: an error for an answer counts as names read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *v = c->st == 3 ? failure(o) : NULL, *q;~const char *v = NULL, *q;
 specs: SqlCat keeping a read whose query is out when a run changes names~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "skipreading"
 sql: explorer Oracle object looked for in the login's schema first (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~IF o IS NOT NULL THEN RETURN o; END IF;~
