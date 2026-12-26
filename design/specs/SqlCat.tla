@@ -19,8 +19,9 @@
 \*           (Davy, 2026-12-23: completion refreshes by itself; also after R
 \*           in the object explorer, which is Drop here)
 \*   Again   that read does start: it is not left waiting
-\*   Served  the names read last are offered until newer ones are in: only a
-\*           :Connect, or a read that failed, takes them away
+\*   Kept    the names read last are offered until newer ones are in: only a
+\*           :Connect takes them away, not a read that failed (the review of
+\*           PR 325)
 \* A run's change counts from its end (RunEnd), when the read is asked again,
 \* also when one is under way, which may have looked before the change (one
 \* still logging in has not, and is kept).  In
@@ -32,11 +33,12 @@
 \* before 5c54708e); "noretry" reads at the first login only (PR 168 at
 \* f88dda11, finding C); "keykeeps" does not clear the pick on a key,
 \* "underterm" opens it under the terminal (PR 179's review, finding 4).
-\* "never" does not read again by itself (sql.c before); "skip" does not
-\* while a read is under way; "atstart" reads at F5, before the change is
+\* "never" does not read again by itself (sql.c before); "skipreading"
+\* does not while a read is under way; "atstart" reads at F5, before the change is
 \* made; "intxn" reads at the end of the run that changed, transaction or
-\* not, and not at the COMMIT's, which itself changes nothing; "blank" drops
-\* the names when it asks for them again.
+\* not, and not at the COMMIT's, which itself changes nothing; "dropfirst"
+\* drops the names when it asks for them again (sql.c before PR 325), "faildrops"
+\* when a read fails (PR 325 before its review).
 \* Other programs' changes are not seen before R or the next read.
 \* Residual: keys the terminal took and that it gave back before the read
 \* ended are not seen (the terminal is shut by then).
@@ -68,7 +70,7 @@ Init == sess = "out" /\ st = "none" /\ conn = "closed" /\ rows = "none" /\ login
         /\ pick = "none" /\ keyed = FALSE /\ term = FALSE /\ picks = 0
         /\ ver = 0 /\ seen = 0 /\ run = "no" /\ txn = "none" /\ due = FALSE /\ alters = 0
 
-Read == st' = "login" /\ conn' = "auth" /\ rows' = (IF Variant = "blank" THEN "none" ELSE rows)   \* catread: dial
+Read == st' = "login" /\ conn' = "auth" /\ rows' = (IF Variant = "dropfirst" THEN "none" ELSE rows)   \* catread: dial
 
 \* the session logs in (wake): catread unless read or reading
 Login == sess = "out" /\ logins < Logins /\ sess' = "in" /\ logins' = logins + 1
@@ -83,8 +85,8 @@ Logout == sess = "in" /\ sess' = "out" /\ txn' = "none" /\ run' = (IF run = "goi
 \* reread: a read still logging in finds the change, one further is begun again
 Reread == IF st = "login" THEN UNCHANGED <<st, conn, rows, bad>>
           ELSE /\ (IF sess = "in" \/ st = "reading" THEN Read
-                   ELSE st' = "none" /\ conn' = "closed" /\ rows' = (IF Variant = "blank" THEN "none" ELSE rows))
-               /\ bad' = (IF rows # "none" /\ rows' = "none" THEN "Served" ELSE bad)
+                   ELSE st' = "none" /\ conn' = "closed" /\ rows' = (IF Variant = "dropfirst" THEN "none" ELSE rows))
+               /\ UNCHANGED bad
 \* R in the object explorer
 Drop == drops < Drops /\ drops' = drops + 1 /\ Reread /\ UNCHANGED <<sess, logins, pv, nv>>
 
@@ -102,7 +104,7 @@ EndTxn == /\ run = "no" /\ sess = "in" /\ txn # "none" /\ txn' = "none" /\ run' 
 \* end(): the run is over, or its connection went
 RunEnd == /\ run = "done" /\ run' = "no"
           /\ LET read == /\ due /\ (txn = "none" \/ Variant = "intxn")
-                         /\ Variant \notin {"never", "atstart"} /\ (Variant = "skip" => conn = "closed")
+                         /\ Variant \notin {"never", "atstart"} /\ (Variant = "skipreading" => conn = "closed")
              IN /\ (IF read THEN Reread ELSE UNCHANGED <<st, conn, rows, bad>>)
                 /\ due' = (due /\ txn # "none" /\ Variant # "intxn")
           /\ UNCHANGED <<sess, logins, drops, pv, ver, seen, txn, alters>>
@@ -124,7 +126,7 @@ Idle(from) == IF st = "login" /\ (Variant # "loginbatch" \/ from = "auth")
 Auth == conn = "auth" /\ ((conn' = "own" /\ UNCHANGED <<st, rows, pick, bad, seen>>) \/ Idle("auth")) /\ UNCHANGED <<sess, logins, drops, keyed, term, picks, ver, run, txn, due, alters>>
 Own == conn = "own" /\ Idle("own") /\ UNCHANGED <<sess, logins, drops, keyed, term, picks, ver, run, txn, due, alters>>
 Answer == conn = "busy" /\ Idle("busy") /\ UNCHANGED <<sess, logins, drops, keyed, term, picks, ver, run, txn, due, alters>>
-Fail == conn # "closed" /\ st' = "failed" /\ conn' = "closed" /\ rows' = "none" /\ Ended(FALSE) /\ UNCHANGED <<sess, logins, drops, keyed, term, picks, nv>>
+Fail == conn # "closed" /\ st' = "failed" /\ conn' = "closed" /\ rows' = (IF Variant = "faildrops" THEN "none" ELSE rows) /\ Ended(FALSE) /\ UNCHANGED <<sess, logins, drops, keyed, term, picks, nv>>
 
 \* :Connect on the server alone (sql_connect): its catalog read again
 \* (uncat, then catread), the pick waiting; a pick before closes the read
@@ -142,10 +144,10 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Auth) /\ WF_vars(Own) /\ WF_vars(Answer
 
 Rows   == (st = "read" => rows = "answer") /\ rows # "other"
 Retry  == bad # "Retry"
-Served == bad # "Served"
 Pick   == bad # "Pick"
 Safe   == bad = "" /\ Rows   \* all of them, and Shown
-Fresh == (st = "read" /\ run = "no" /\ txn = "none") => seen = ver
+Kept   == [][rows # "none" /\ rows' = "none" => picks' > picks]_vars
+Fresh  == (st = "read" /\ run = "no" /\ txn = "none") => seen = ver
 Ends == conn # "closed" ~> conn = "closed"
 Again == run # "no" ~> run = "no"
 ====
