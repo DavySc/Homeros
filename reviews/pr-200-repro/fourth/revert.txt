@@ -1,0 +1,1 @@
+the fix reverted~	LI[k].box = checkbox ? ' ' : 0, LI[k].ca = 0;~
