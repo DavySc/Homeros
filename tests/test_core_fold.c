@@ -287,6 +287,14 @@ static void edits(const char *dir)
 	parse(&e);
 	CHECK(fold_closed(e.win->fold, 7, &a, &z) && a == 7 && z == 8 && !fold_closed(e.win->fold, 9, &a, &z));
 	core_free(&e);
+	/* in a closed fold the cursor is in column 0 (w_virtcol), so after a
+	   linewise yank there j goes to it: 2,7 zc yy j ends on 9,0 (measured) */
+	CHECK(!core_open(&e, h));
+	parse(&e);
+	core_goto(&e, 1, 7);
+	feed(&e, "zcyyj");
+	CHECK(e.win->line == 8 && e.win->col == 0);
+	core_free(&e);
 	/* a window moved to a frame keeps its folds (win_init()'s
 	   copyFoldingState()), and every frame's windows free theirs: CTRL-W
 	   T, then SPC 5 m back into the first frame (ASan's leak check) */
