@@ -198,6 +198,17 @@ int main(void)
 	for (int j = 0; j < n; j++) CHECK(o[j].cluster == 0);
 	CHECK(shape("\xe2\x9d\xa4") == 1 && !o[0].g->color);
 
+	/* bold and italic come from the family's own fonts, and a character
+	   they lack still falls back; back to regular, the regular glyphs */
+	unsigned long long reg = hash(shape("af")), arrow = hash(shape("\xe2\x9f\xb9"));
+	font_style(FONT_ITALIC);
+	unsigned long long it = hash(shape("af"));
+	CHECK(it != reg && hash(shape("\xe2\x9f\xb9")) == arrow);
+	font_style(FONT_BOLD);
+	CHECK(hash(shape("af")) != reg && hash(shape("af")) != it);
+	font_style(FONT_REGULAR);
+	CHECK(hash(shape("af")) == reg);
+
 	/* -> is a ligature: neither glyph is the one - or > gets alone */
 	shape("-");
 	const Glyph *minus = o[0].g;

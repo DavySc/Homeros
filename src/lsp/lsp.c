@@ -65,6 +65,11 @@ static const char *const zls_roots[] = { "zls.json", "build.zig", ".git", NULL }
    folder, which file_root gives when neither is found */
 static const char *const ols_argv[] = { "ols", NULL };
 static const char *const ols_roots[] = { "ols.json", ".git", NULL };
+/* nvim-lspconfig's lua_ls, but the nearest mark wins: there a .luarc.json
+   beats a nearer stylua.toml */
+static const char *const luals_argv[] = { "lua-language-server", NULL };
+static const char *const luals_roots[] = { ".emmyrc.json", ".luarc.json", ".luarc.jsonc", ".luacheckrc",
+	".stylua.toml", "stylua.toml", "selene.toml", "selene.yml", ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -76,6 +81,7 @@ static const LspServer table[] = {
 	{ "sql", "sql", bombus_argv, no_roots, 0 },
 	{ "zig", "zig", zls_argv, zls_roots, 0 },
 	{ "odin", "odin", ols_argv, ols_roots, 0 },
+	{ "lua", "lua", luals_argv, luals_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -93,6 +99,8 @@ typedef struct Srv {
 	char *root;
 	int proc;               /* -1: not running */
 	int ready;              /* initialize answered: messages may go */
+	int loose;              /* no mark above its files: told of no folder */
+	int asks;               /* initialize waits for nvim (on_dirs()) */
 	int closing;            /* its last file closed: freed once it exits */
 	Str in, held;           /* bytes read and not yet handled; messages waiting for ready */
 	Str init;               /* a Lean server's answer to initialize, for a bridge opened later */
@@ -308,6 +316,37 @@ static void open_doc(LspDoc *d)
 	tokens(d);
 }
 
+static int is_lua(const Srv *s) { return s->def->argv == luals_argv; }
+
+/* Where Neovim keeps the Lua that LuaLS should know, a JSON array: its
+   runtime and the folder of vim.pack's plugins, loaded or not (my-nvim
+   lists that folder's own; LuaLS finds a module at any depth).  Asked of
+   nvim once, while the first LuaLS starts: median 12 ms (10 to 28, 7
+   runs), but over a second from a cold disk (measured in PR 329's review
+   and after), so
+   LuaLS's initialize waits for the answer and the editor does not.  None
+   without nvim, or from one that says other things, which would leave
+   LuaLS an answer it cannot read. */
+static Str nvim_dirs;
+static int nvim_asked;   /* an nvim runs: its answer is for every LuaLS waiting */
+static void hello(Srv *s);
+static void on_dirs(void *ctx, int stream, const char *b, size_t n)
+{
+	(void)ctx;
+	if (stream == 1 && b) str_add(&nvim_dirs, b, n);
+	if (stream) return;
+	nvim_asked = 0;
+	if (nvim_dirs.n && strncmp(nvim_dirs.s, "[\"", 2)) nvim_dirs.n = 0;
+	for (Srv *s = srvs; s; s = s->link)
+		if (s->asks && !s->closing) hello(s);
+}
+static int ask_nvim(void)
+{
+	char *argv[] = { "nvim", "--headless", "--clean", "+lua io.write(vim.json.encode({ vim.env.VIMRUNTIME, vim.fn.stdpath('data') .. '/site/pack/core/opt' }))", "+q", NULL };
+	if (!nvim_asked && !nvim_dirs.n) nvim_asked = proc_spawn(argv, NULL, on_dirs, NULL) >= 0;
+	return nvim_asked;
+}
+
 static void start(Srv *s)
 {
 	s->ready = s->ntypes = 0;
@@ -316,22 +355,30 @@ static void start(Srv *s)
 	s->work = -1;
 	s->proc = builtin(s) ? -1 : proc_spawn((char *const *)s->def->argv, s->root, out, s);
 	if (s->proc < 0) return;
+	s->asks = is_lua(s) && ask_nvim();
+	if (!s->asks) hello(s);
+}
+
+/* The initialize request */
+static void hello(Srv *s)
+{
+	s->asks = 0;
 	char *u = uri(s->root);
 	o.n = 0;
-	str_addf(&o, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\",\"params\":{\"processId\":%ld,\"rootUri\":\"", (long)getpid());
-	if (u) str_add(&o, u, strlen(u));
+	str_addf(&o, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\",\"params\":{\"processId\":%ld", (long)getpid());
 	/* Neovim's workspace_folders, the root its name: ZLS runs its
 	   build-on-save only for a workspace folder (research/zig.md: none
 	   without it, 5 of 5 runs) */
-	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");
-	if (u) str_add(&o, u, strlen(u));
-	str_lit(&o, "\",\"name\":\"");
-	str_addq(&o, s->root, strlen(s->root));
+	if (!s->loose) {
+		str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\":[{\"uri\":\"%s\",\"name\":\"", u ? u : "", u ? u : "");
+		str_addq(&o, s->root, strlen(s->root));
+		str_lit(&o, "\"}]");
+	}
 	free(u);
 	/* Lean: incremental diagnostics (else 420 MB of JSON, measured in
 	   kittymax) and widgets (the infoview, package 14); $/progress for the
 	   status line (lualine's lsp_status) */
-	str_lit(&o, "\"}],\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
+	str_lit(&o, ",\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
 	        "\"hover\":{\"contentFormat\":[\"markdown\",\"plaintext\"]},\"synchronization\":{\"didSave\":true},"
 	        /* Neovim's: links (a definition's name, not its whole range) and nested symbols */
 	        "\"definition\":{\"linkSupport\":true},\"typeDefinition\":{\"linkSupport\":true},\"implementation\":{\"linkSupport\":true},"
@@ -343,7 +390,10 @@ static void start(Srv *s)
 	        "\"signatureHelp\":{\"signatureInformation\":{\"activeParameterSupport\":true,\"parameterInformation\":{\"labelOffsetSupport\":true}}},"
 	        "\"rename\":{},\"codeAction\":{\"isPreferredSupport\":true,\"codeActionLiteralSupport\":{\"codeActionKind\":{\"valueSet\":"
 	        "[\"\",\"quickfix\",\"refactor\",\"refactor.extract\",\"refactor.inline\",\"refactor.rewrite\",\"source\",\"source.organizeImports\"]}}}},"
-	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true},"
+	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}");
+	/* LuaLS asks for its settings (handle()) only of a client that says it has some */
+	if (is_lua(s)) str_lit(&o, ",\"configuration\":true");
+	str_lit(&o, "},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true},"
 	        /* csharp-ls: framework code's definitions as csharp:/ URIs (none without, measured with 0.28.0) */
 	        "\"experimental\":{\"csharp\":{\"metadataUris\":true}}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
@@ -465,7 +515,7 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	for (char *p = r; *p; p++) if (*p == '\\') *p = '/';   /* as abs */
 #endif
 	if (ok && !strncmp(abs, r, strlen(r))) return NULL;
-	if (ok) file_root(abs, def->roots, r);
+	int none = ok && file_root(abs, def->roots, r);
 	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
 	LspDoc *d = calloc(1, sizeof *d);
 	/* no $/lean/fileProgress yet; versions from 1, since a version 0 an
@@ -477,6 +527,9 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	if (!s) {
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
 		s->def = def; s->root = root;
+		/* as Neovim: LuaLS reads every Lua file of a folder it is told
+		   of (1,983 MB beside 850 files, 242 MB alone, 1 run each) */
+		s->loose = is_lua(s) && none;
 		start(s);
 		if (s->proc < 0 && !builtin(s)) {
 			/* Neovim's message (vim/lsp/_transport.lua), shortened: Neovim
@@ -484,7 +537,7 @@ LspDoc *lsp_open(const char *path, const Text *t)
 			   line would cut the reason off at 80 columns (review of PR 264);
 			   this one fits there with every server in the table */
 			fail.n = 0;
-			str_addf(&fail, "Spawning `%s` failed: not installed, not on PATH, or not executable", def->argv[0]);
+			str_addf(&fail, "Spawning `%s` failed: not on PATH, or not executable", def->argv[0]);
 			lsp_failed = fail.s;
 			free(root); free(s); free(d); free(u); return NULL;
 		}
@@ -881,7 +934,13 @@ static void handle(Srv *s, const char *m, size_t n)
 		o.n = 0;
 		str_lit(&o, "{\"jsonrpc\":\"2.0\",\"id\":");
 		putraw(&o, m, id);
-		if (ok < 0) str_lit(&o, ",\"result\":null}");
+		/* Davy's settings (my-nvim lua/lang/lua.lua), which a .luarc.json
+		   in the root overrides; the first item asked for is the section
+		   Lua, the others are VS Code's own and stay unanswered */
+		if (is_lua(s) && is(m, meth, "workspace/configuration"))
+			str_addf(&o, ",\"result\":[{\"runtime\":{\"version\":\"LuaJIT\"},\"diagnostics\":{\"globals\":[\"vim\",\"Snacks\"]},"
+			         "\"workspace\":{\"library\":%s,\"checkThirdParty\":false},\"telemetry\":{\"enable\":false}}]}", nvim_dirs.n ? nvim_dirs.s : "[]");
+		else if (ok < 0) str_lit(&o, ",\"result\":null}");
 		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");
 		send(s);
 		/* Lean answers with what it has elaborated, then asks again, in
