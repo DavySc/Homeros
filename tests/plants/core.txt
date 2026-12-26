@@ -69,8 +69,7 @@ core: bullets do not cycle with the nesting level (test_core_markdown)~test TEST
 core: an ordered item keeps its number 1 or 0 (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~x > 1 ? x : md->index~x
 core: a [-] box gets the checked icon (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~md->task == 'x' ? 1 : 2~md->task == 'x' ? 1 : 1
 core: a checkbox item gets a bullet, not a box (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (md->task) {~	if (0) {
-core: a box's right_pad not drawn (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ " ", 1, 1, FACE_NONE, cl);~ " ", 0, 1, FACE_NONE, cl);
-core: a box on the cursor line without its background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~&md, a0, a1, b1, t0, cl);~&md, a0, a1, b1, t0, 0);
+core: a box's right_pad not drawn (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~ " ", 1, 1, FACE_NONE, 0);~ " ", 0, 1, FACE_NONE, 0);
 core: a code block's background not drawn (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (md->code == 2) bar(~	if (md->code == 9) bar(
 core: the cursor line drops a code block's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~md.code = md.code == 2 ? 2 : 0;~md.code = 0;
 core: the cursor line drawn rendered (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~	if (in->rm == 1) md.head~	if (0) md.head
@@ -121,14 +120,14 @@ core: the replace pill's ends and location in insert's colour (test_core_status)
 core: the replace mode's pill shows insert (test_core_status)~test TESTS=core_status~~src/core/draw.c~e->mode == MODE_INSERT ? 4 + !!e->ks.replace~e->mode == MODE_INSERT ? 4
 core: the visual modes share one name (test_core_status)~test TESTS=core_status~~src/core/draw.c~: e->ks.visual == 'V' ? 2 : e->ks.visual ? 3 : 0;~: e->ks.visual ? 1 : 0;
 core: the command-line mode's pill shows normal (test_core_status)~test TESTS=core_status~~src/core/draw.c~e->mode == MODE_CMDLINE ? 6 :~e->mode == MODE_CMDLINE ? 0 :
-core: the mode pill without its left end (test_core_status)~test TESTS=core_status~~src/core/draw.c~		stl_add(&t, L, mb[m], 0);¶		stl_add(&t, mode[m], ma[m], 0);~		stl_add(&t, mode[m], ma[m], 0);
-core: %< before the mode pill's right end (test_core_status)~test TESTS=core_status~~src/core/draw.c~		stl_add(&t, R, mb[m], 0);¶		cut = t.n;~		cut = t.n;¶		stl_add(&t, R, mb[m], 0);
+core: the mode pill without its left end (test_core_status)~test TESTS=core_status~~src/core/draw.c~		stl_add(&t, L, mb[m], u0);¶		stl_add(&t, mode[m], ma[m], 0);~		stl_add(&t, mode[m], ma[m], 0);
+core: %< before the mode pill's right end (test_core_status)~test TESTS=core_status~~src/core/draw.c~		stl_add(&t, R, mb[m], u0);¶		cut = t.n;~		cut = t.n;¶		stl_add(&t, R, mb[m], u0);
 core: the status line cut from its start (no %<) (test_core_status)~test TESTS=core_status~~src/core/draw.c~		cut = t.n;¶~
-core: another window shows the mode and the pills (test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (cur) {¶		stl_add(&t, L, mb[m], 0);~	if (1) {¶		stl_add(&t, L, mb[m], 0);
+core: another window shows the mode and the pills (test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (cur) {¶		stl_add(&t, L, mb[m], u0);~	if (1) {¶		stl_add(&t, L, mb[m], u0);
 core: the file name with its directory (test_core_status)~test TESTS=core_status~~src/core/draw.c~			if (*p == '/') name = p + 1;~			if (0) name = p + 1;
 core: no dot on a modified buffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~core_modified(b) ? " \xe2\x97\x8f " : " "~" "
 core: utf-8 for a buffer not read from a file (test_core_status)~test TESTS=core_status~~src/core/draw.c~if (cur && b->id.exists) stl_add(~if (cur) stl_add(
-core: the location pill's left end on surface0 (test_core_status)~test TESTS=core_status~~src/core/draw.c~stl_add(&t, L, FACE_STATUS_INFO, FACE_STATUS_LINE);~stl_add(&t, L, FACE_STATUS_INFO, 0);
+core: the location pill's left end on surface0 (test_core_status)~test TESTS=core_status~~src/core/draw.c~stl_add(&t, L, FACE_STATUS_INFO, c);~stl_add(&t, L, FACE_STATUS_INFO, 0);
 core: the location's column counts bytes (test_core_status)~test TESTS=core_status~~src/core/draw.c~at += k) ch++;~at += k) ch += k;
 core: the location without lualine's widths (test_core_status)~test TESTS=core_status~~src/core/draw.c~" %3zu:%-2zu "~" %zu:%zu "
 core: the location on mantle (test_core_status)~test TESTS=core_status~~src/core/draw.c~cur ? mb[m] : c, cur ? FACE_STATUS_INFO : 0);~cur ? mb[m] : c, 0);
@@ -136,7 +135,7 @@ core: the progress pill's left end on mantle (test_core_status)~test TESTS=core_
 core: no Top on the first line (test_core_status)~test TESTS=core_status~~src/core/draw.c~if (l == 1) stl_add(&t, " Top "~if (l == 0) stl_add(&t, " Top "
 core: no Bot on the last line (test_core_status)~test TESTS=core_status~~src/core/draw.c~else if (l == lines) stl_add~else if (0) stl_add
 core: the progress in integers (test_core_status)~test TESTS=core_status~~src/core/draw.c~(int)((double)l / (double)lines * 100)~(int)(l * 100 / lines)
-core: another window's status line in the current one's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char c = cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;~unsigned char c = FACE_STATUS_LINE;
+core: another window's status line in the current one's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char c = held ? FACE_STATUS_LINE_HELD : cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;~unsigned char c = held ? FACE_STATUS_LINE_HELD : FACE_STATUS_LINE;
 core: '<' in the face of the first character dropped (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char fc = f[cut + k - 1], lc = bl[cut + k - 1];~unsigned char fc = f[cut], lc = bl[cut];
 core: the backgrounds not moved with the text after '<' (test_core_status)~test TESTS=core_status~~src/core/draw.c~			memmove(bl + cut + 1, bl + cut + k, n - cut - k);¶~
 core: '>' one cell late (test_core_status)~test TESTS=core_status~~src/core/draw.c~for (int x = uni_width(u, n, p); x < maxw;~for (int x = uni_width(u, n, p); x <= maxw && p + 1 < n;
@@ -144,17 +143,17 @@ core: the fill in the face after it (test_core_status)~test TESTS=core_status~~s
 core: the sections' backgrounds not drawn (test_core_status)~test TESTS=core_status~~src/core/draw.c~				if (z) z->bg = bl[i];~				(void)z;
 core: the cell under a separator always the separator (test_core_status)~test TESTS=core_status~~src/core/draw.c~int on = stl_connected(w);~int on = !stl_connected(w);
 core: the cursor line's number in LineNr (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char face = rel ? FACE_LINE_NR : FACE_CURSOR_LINE_NR;~unsigned char face = FACE_LINE_NR;
-core: the cursor line drawn in Visual mode (test_core_status)~test TESTS=core_status~~src/core/draw.c~!(w == typing && e->ks.visual) ? FACE_CURSOR_LINE : 0;~1 ? FACE_CURSOR_LINE : 0;
-core: the cursor line only in the current window (test_core_status)~test TESTS=core_status~~src/core/draw.c~in->cl = l == w->line && ~in->cl = w == e->win && l == w->line && 
+core: the cursor line drawn in Visual mode (test_core_status)~test TESTS=core_status~~src/core/draw.c~!e->ks.visual ? FACE_CURSOR_LINE : 0;~1 ? FACE_CURSOR_LINE : 0;
+core: every window draws its cursor line (test_core_status)~test TESTS=core_status~~src/core/draw.c~in->cl = in->cur && ~in->cl = l == w->line && 
 core: the cursor line only under its text (test_core_status)~test TESTS=core_status~~src/core/draw.c~for (int k = 0; cl && k < line_rows(w, l)~for (int k = 0; cl && k < 0
 core: the end-of-buffer filler in NonText (test_core_status)~test TESTS=core_status~~src/core/draw.c~FACE_END_OF_BUFFER);~FACE_NON_TEXT);
 core: '@' in EndOfBuffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, w->h - 1, c, "@", FACE_NON_TEXT);~wputs(g, w, w->h - 1, c, "@", FACE_END_OF_BUFFER);
 core: "<<<" in the number's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, r, sg + d, "<<<", FACE_NON_TEXT);~wputs(g, w, r, sg + d, "<<<", face);
-core: the separator without its face (test_core_status)~test TESTS=core_status~~src/core/draw.c~paint(g, w->y + r, w->x + w->w, 1, FACE_WIN_SEPARATOR);~paint(g, w->y + r, w->x + w->w, 1, FACE_NONE);
+core: the separator without its face (test_core_status)~test TESTS=core_status~~src/core/draw.c~					paint(g, w->y + r, w->x + w->w, 1, f);~					(void)f;
 core: the popup's scrollbar all thumb (test_core_status)~test TESTS=core_status~~src/core/draw.c~? FACE_PMENU_THUMB : FACE_PMENU_SBAR~? FACE_PMENU_THUMB : FACE_PMENU_THUMB
 core: the '>' filler on the cursor line's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~wputs(g, w, row, c, ">", FACE_NON_TEXT);   /* not in the area (measured) */~{ wputs(g, w, row, c, ">", FACE_NON_TEXT); Cell *z = wcell(g, w, row, c); if (z) z->bg = cl; }
 core: the '<' filler off the cursor line's background (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~if (z) z->bg = from < v && vis ? vis : sb;~if (z) z->bg = from < v && vis ? vis : 0;
-core: the cursor line's background under skipcol's "<<<" (test_core_markdown)~test TESTS=core_markdown~~src/core/draw.c~for (int c = k || cover < nw ? nw : cover;~for (int c = nw;
+core: the cursor line's background under skipcol's "<<<" (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~for (int c = k || cover < nw ? nw : cover;~for (int c = nw;
 core: the status line's backgrounds written past a shrunk grid (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~Cell *z = wcell(g, w, w->h, x + k);~Cell *z = &g->c[r * g->cols + w->x + x + k];
 core: a read file not handed to git, so no branch (test_core_status)~test TESTS=core_status~~src/core/core.c~	git_attach(b);¶	if (j < 0) core_msg(e, "E303~	if (j < 0) core_msg(e, "E303
 core: a new buffer numbered after its load, so git looks up the wrong one (test_core_status)~test TESTS=core_status~~src/core/core.c~	b->nr = top_file_num + 1;¶	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	top_file_num++;~	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	b->nr = ++top_file_num;
@@ -361,6 +360,17 @@ core: a server's start failure not shown when a file opens (test_lsp missing)~te
 core: a server's start failure hides the journal's E303 (test_lsp missing; review of PR 264, B1)~test TESTS=lsp~~src/core/core.c~	if (j < 0) core_msg(e,~	if (lsp_failed) core_msg(e, "%s", lsp_failed);¶	else if (j < 0) core_msg(e,
 core: a server's start failure hides "recovered from the crash journal" (test_lsp missing; review of PR 264, second pass)~test TESTS=lsp~~src/core/core.c~	else if (core_modified(b))~	else if (!lsp_failed && core_modified(b))
 core: the connection on its colour's pill (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, conn, c, 0);
+core: CTRL-E or the wheel in Visual mode keeps the cursor off the line's end, where 'selection' inclusive may go (recorded traces)~test TESTS=~~src/core/move.c~return e->mode == MODE_INSERT || e->ks.visual; }~return e->mode == MODE_INSERT; }
+core: a drag below the text moves the top back to fill the window, as Neovim does only when not dragging (recorded traces)~test TESTS=~~src/core/move.c~if (b.bot == nlines(w) && !e->dragging) {~if (b.bot == nlines(w)) {
+core: the wheel sideways past the cursor line's end leaves the cursor there, not on the longest line in view (recorded traces)~test TESTS=~~src/core/move.c~if (e->ks.visual != 22 && left > scroll_line_len(e, w, w->line)) {~if (0) {
+core: the wheel sideways in a Visual block moves the cursor to the longest line too (recorded traces)~test TESTS=~~src/core/move.c~if (e->ks.visual != 22 && left > scroll_line_len~if (left > scroll_line_len
+core: the longest line in view taken as the first, not the nearest the cursor (recorded traces)~test TESTS=~~src/core/move.c~(n > max || (n == max && labs(l - cur) < labs(best - cur)))~(n > max)
+core: the wheel sideways leaves the window's first line as it was, where Neovim's update_topline() looks again (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = 0;   /* changed_cline_bef_curs()~	(void)0;   /* changed_cline_bef_curs()
+core: the wheel over another window scrolls it as the current one, through its scrolloff (recorded traces)~test TESTS=~~src/core/move.c~else if (w != ow) scroll_redraw(~else if (0) scroll_redraw(
+core: the wheel sideways keeps the window's left column where the cursor's character starts left of it (recorded traces)~test TESTS=~~src/core/move.c~if (!advance(e, w, (long)x + 1)) w->left = s;~advance(e, w, (long)x + 1);
+core: the wheel sideways leaves a character that ends past the window's right edge under the cursor (recorded traces)~test TESTS=~~src/core/move.c~if ((long)x > last) moved = 1, advance(e, w, (long)s - 1);~if (0) moved = 1, advance(e, w, (long)s - 1);
+core: the wheel over another window scrolls it a line less, which the live conform must see past its known rules (PR 282 review)~conform CONFORM_N=1000 SEED=1~~src/core/move.c~else if (w != ow) scroll_redraw(e, w, n > 0, n > 0 ? n : -n);~else if (w != ow) scroll_redraw(e, w, n > 0, (n > 0 ? n : -n) - 1);
+core: the wheel sideways scrolls a window with 'wrap' (test_keys_clip)~test TESTS=keys_clip~~src/core/move.c~if (w->wrap || (long)w->left == left) return 0;~if ((long)w->left == left) return 0;
 core: a group the keys open saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~"", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap, &b->mc);~"", 0, "", 0, c, b->flags)) umarks_new(b, seq ? undo_seq(b->undo) : undo_seq(b->undo), snap, &b->mc);
 core: a group an edit opens saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~				umarks_new(b, seq, snap, mcs);~				(void)seq, (void)mcs;
 core: multiple cursors: undo leaves the cursors where the inverse edits put them (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~if (s[k].id == a[i].id) a[i].at = s[k].at;~if (s[k].id == a[i].id) (void)0;
@@ -392,3 +402,17 @@ core: a line break's background stops at the text's end (test_core_contract)~tes
 core: the line memo keys a line without its backgrounds (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (w->buf->bgs) {¶		if (memo_put~	if (0) {¶		if (memo_put
 core: the line memo keys a line without its extra cursors (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (memo_putz(m, in->nmc)) return -1;¶	for (size_t i = 0; i < in->nmc; i++)¶		if (memo_putz(m, in->mv[i] - ls)) return -1;¶~
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
+core: a line stays held when the layout changes, its window freed (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->drag = NULL;   /* the sizes at the press no longer hold */¶~
+core: a line stays held when another tab page is entered (test_core_drag)~test TESTS=core_drag~~src/core/win.c~void tab_use(Editor *e, Tab *t)¶{¶	e->drag = NULL;¶~void tab_use(Editor *e, Tab *t)¶{¶
+core: another frame drawn lets go of the line (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->drag = drag;¶~	(void)drag;¶
+core: a drag starts from the last drag's sizes, as Neovim's (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	int a = f->parent->layout == FR_ROW ? COLS : ROWS, back = by < 0,~	keep(e->layout);¶	int a = f->parent->layout == FR_ROW ? COLS : ROWS, back = by < 0,
+core: windows inside a dragged one share it by their size now, not at the press (test_core_drag)~test TESTS=core_drag~~src/core/win.c~			cum += c->was[a];~			cum += c->size[a];
+core: a drag shrinks only the nearest window (conform)~conform CONFORM_N=300 SEED=1~~src/core/win.c~	for (Frame *c = back ? f : f->next; c; c = back ? c->prev : c->next) {~	for (Frame *c = back ? f : f->next; c; c = NULL) {
+core: the line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~line_frame(w, 1) == e->drag ? ~0 ? 
+core: a double click that evens nothing keeps hold of the line (test_core_drag)~test TESTS=core_drag~~src/core/win.c~		e->drag = NULL;   /* even already, no size changed */¶~
+core: a line stays held when its windows change places (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->drag = NULL;¶	switch (how) {¶	case 'x'~	switch (how) {¶	case 'x'
+core: a share's edge is cut, not rounded (test_core_drag)~test TESTS=core_drag~~src/core/win.c~(2 * cum * size + sum) / (2 * sum)~(2 * cum * size) / (2 * sum)
+core: the status line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	int held = line && line == e->drag;~	int held = 0;
+core: the last status line looks movable (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (line && r < g->rows)~	if (r < g->rows)
+core: the pointer over a separator is the text's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~3, 1, ATTR_COL_LINE)~3, 1, ATTR_NONE)
+specs: Drag with a line kept through a change of the layout~specs~find design/specs -name '*.cfg' ! -name Drag_ok.cfg -delete~design/specs/Drag_ok.cfg~ Variant = "ok"~ Variant = "keep"

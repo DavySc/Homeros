@@ -240,9 +240,9 @@ int main(void)
 	core_draw(&e, NULL, &g);
 	z = &g.c[e.wins->x + e.wins->w];
 	CHECK(z->ch[0] == 0xe2 && z->face == FACE_WIN_SEPARATOR);
-	/* another window keeps its own cursor line */
+	/* the current window alone shows its cursor line */
 	o = e.wins == e.win ? e.win->next : e.wins;
-	for (int c = o->x + nw; c < o->x + o->w; c++) CHECK(g.c[g.cols + c].bg == FACE_CURSOR_LINE);
+	for (int c = o->x + nw; c < o->x + o->w; c++) CHECK(!g.c[g.cols + c].bg);
 	CHECK(!core_only(&e));
 	f = fopen("l1", "w");
 	CHECK(f && fputs("a\n", f) >= 0);
