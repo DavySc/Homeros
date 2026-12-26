@@ -1,0 +1,11 @@
+A at 90: 40 47 1
+A after a slide along the line: 40 47 1
+A back at 180 (want 40 49 89): 40 47 91
+B back at 180 after press, Esc (want 40 49 89): 40 47 91
+C back at 180 after a click (want 40 49 89): 40 47 91
+D at 45, first window entered: 40 2 1
+D at 46 (current window is the first): 40 2 2
+E four windows in 40 columns: 9 7 1 20
+E after the frame lost 6 rows: 9 7 1 20
+E first window entered ('winwidth' 20): 20 1 1 15
+E after the frame gained 20 rows, no column (want as the line above): 20 1 1 15
