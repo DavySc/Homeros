@@ -500,6 +500,11 @@ int main(void)
 	int gone = bn;
 	CHECK(!core_buf_delete(&e, bn, 1));
 	CHECK(!core_below(&e, &bn, 0) && bn != gone && core_buf_shown(&e, bn) && e.buf->nr != bn);
+	/* from a window of one line, with a size set by hand: it gets room
+	   (test_sql_explore's F5 in Windows's leftover results, E36 once) */
+	CHECK(!core_below(&e, &bn, -1) && e.wins->next);
+	core_resize(&e, 0, 1, 1);
+	CHECK(e.win->h == 1 && !core_below(&e, &bn, 0) && core_buf_shown(&e, bn) && e.buf->nr != bn);
 
 	/* core_buf_edit on a buffer that is not current (Racket's output):
 	   the window at its end follows it, one above the edit stays on its

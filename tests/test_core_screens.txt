@@ -83059,3 +83059,228 @@ S f0 [+]                                    1,2            All
 R
 M - - -
 E
+C 10 14
+F 09e1839020780a202020206c6f6e676572776f7264206c6f6e676572776f726420666f6f
+F 
+F 
+T w:s
+T wrap
+T k:$
+T sp
+T new
+T w:K
+P
+S 1           ა
+S   1     longer
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S <          All
+S 
+M - - -
+P
+R
+R
+R
+S <          All
+S 1           ა
+S   1     longer
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S     x
+S   1     longer
+S     word lo@@@
+S <          Top
+S :set wrap
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+S <1         Top
+R
+M - - -
+P
+R
+R
+S <          All
+S 1           ა
+S     x
+S <1         Top
+S 1           ა
+S     x
+R
+S :sp
+M - - -
+P
+R
+S <          Top
+S 1           ა
+S     x
+S <1         Top
+S 1<<<x
+S <1         Top
+S 1
+S <          All
+S :new
+M - - -
+P
+S 1
+S <          All
+R
+S <          Top
+S 1           ა
+S     x
+R
+S 1<<<x
+S <1         Top
+R
+M - - -
+E
+C 15 40
+F 6c696e652031206f66207468652066696c65207769746820736f6d6520776f72647320696e20697420746f20777261702061726f756e64207768656e206e6172726f770a6c696e652032206f66207468652066696c65207769746820736f6d6520776f72647320696e20697420746f20777261702061726f756e64207768656e206e6172726f770a6c696e652033206f66207468652066696c65207769746820736f6d6520776f72647320696e20697420746f20777261702061726f756e64207768656e206e6172726f770a6c696e652034206f66207468652066696c65207769746820736f6d6520776f72647320696e20697420746f20777261702061726f756e64207768656e206e6172726f770a6c696e652035206f66207468652066696c65207769746820736f6d6520776f72647320696e20697420746f20777261702061726f756e64207768656e206e6172726f770a6c696e652036206f66207468652066696c65207769746820736f6d6520776f72647320696e20697420746f20777261702061726f756e64207768656e
+T vs
+T vs
+T vs
+T size:9:40
+T w:t
+T size:29:40
+P
+S 1   line 1 of the file with some words i
+S   1 line 2 of the file with some words i
+S   2 line 3 of the file with some words i
+S   3 line 4 of the file with some words i
+S   4 line 5 of the file with some words i
+S   5 line 6 of the file with some words i
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,1            All
+S 
+M - - -
+P
+S 1   line 1 of the f│1   line 1 of the fi
+S   1 line 2 of the f│  1 line 2 of the fi
+S   2 line 3 of the f│  2 line 3 of the fi
+S   3 line 4 of the f│  3 line 4 of the fi
+S   4 line 5 of the f│  4 line 5 of the fi
+S   5 line 6 of the f│  5 line 6 of the fi
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <1,1            All < 1,1            All
+S :vs
+M - - -
+P
+S 1   line │1   line │1   line 1 of the fi
+S   1 line │  1 line │  1 line 2 of the fi
+S   2 line │  2 line │  2 line 3 of the fi
+S   3 line │  3 line │  3 line 4 of the fi
+S   4 line │  4 line │  4 line 5 of the fi
+S   5 line │  5 line │  5 line 6 of the fi
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S <     All <     All < 1,1            All
+R
+M - - -
+P
+S 1   line │1   lin│1│1   line 1 of the fi
+S   1 line │  1 lin│ │  1 line 2 of the fi
+S   2 line │  2 lin│ │  2 line 3 of the fi
+S   3 line │  3 lin│ │  3 line 4 of the fi
+S   4 line │  4 lin│ │  4 line 5 of the fi
+S   5 line │  5 lin│ │  5 line 6 of the fi
+S ~        │~      │~│~
+S ~        │~      │~│~
+S ~        │~      │~│~
+S ~        │~      │~│~
+S ~        │~      │~│~
+S ~        │~      │~│~
+S ~        │~      │~│~
+S <     All <   All < < 1,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S <     All <   All < < 1,1            All
+S 
+M - - -
+P
+S 1   line 1 of the fi│1│1│1   line 1 of t
+S   1 line 2 of the fi│ │ │  1 line 2 of t
+S   2 line 3 of the fi│ │ │  2 line 3 of t
+S   3 line 4 of the fi│ │ │  3 line 4 of t
+S   4 line 5 of the fi│ │ │  4 line 5 of t
+S   5 line 6 of the fi│ │ │  5 line 6 of t
+S ~                   │~│~│~
+S < 1,1            All < < <           All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S ~                   │~│~│~
+S < 1,1            All < < <           All
+S 
+M - - -
+E
