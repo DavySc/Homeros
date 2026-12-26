@@ -53,6 +53,7 @@ src/sql/tds.c:put_val input sql/tds: an sql_variant inside an sql_variant, which
 src/syntax/syntax.c:parse input syntax: injections nested in the text (a markdown fence in a fence)
 src/syntax/syntax.c:edit_ltree input syntax: the injection tree's depth
 src/syntax/syntax.c:free_ltree input syntax: the injection tree's depth
+src/syntax/syntax.c:faces_pairs input syntax: the injection tree's depth
 src/syntax/syntax.c:faces_tree input syntax: the injection tree's depth
 src/syntax/syntax.c:widen input syntax: the injection tree's depth
 src/syntax/syntax.c:fold_tree input syntax: the injection tree's depth

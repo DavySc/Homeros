@@ -68,7 +68,10 @@ local function faces(hl, buf, n)
     local _, _, er, ec = root:range()
     local region = tstree:included_ranges(true)
     for id, node, md in q:iter_captures(root, buf, 0, er, { start_col = 0, end_col = ec }) do
-      local fc = face(q.captures[id])
+      local cap = q.captures[id]
+      -- a table's braces get a level as other brackets do (render() in test_syntax.c)
+      if cap == 'constructor' and ltree:lang() == 'lua' then cap = 'punctuation.bracket' end
+      local fc = face(cap)
       if fc > 0 then
         local p = tonumber(md.priority or (md[id] and md[id].priority)) or 100
         local r = vim.treesitter.get_range(node, buf, md[id])

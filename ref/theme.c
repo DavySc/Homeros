@@ -240,4 +240,13 @@ Face faces[FACES] = {
 	/* the line the mouse holds: lavender, and base on it (Davy's pick of the tiling design) */
 	{ {180, 190, 254}, {0, 0, 0}, FACE_FG, {0} },             /* win separator held */
 	{ {30, 30, 46}, {180, 190, 254}, FACE_FG | FACE_BG, {0} },  /* status line held */
+	/* brackets by level: catppuccin/emacs's rainbow-delimiters */
+	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 1: red */
+	{ {250, 179, 135}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 2: peach */
+	{ {249, 226, 175}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 3: yellow */
+	{ {166, 227, 161}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 4: green */
+	{ {116, 199, 236}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 5: sapphire */
+	{ {180, 190, 254}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 6: lavender */
+	{ {203, 166, 247}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 7: mauve */
+	{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 8: maroon */
 };

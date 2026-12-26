@@ -23,7 +23,7 @@ static char code(unsigned char f)
 	return f == FACE_BOOLEAN ? 'B' : f == FACE_CONSTANT_BUILTIN ? 'L' : f == FACE_NUMBER ? 'N'
 	     : f == FACE_PROPERTY ? 'P' : f == FACE_STRING ? 'S' : f == FACE_STRING_ESCAPE ? 'E'
 	     : f == FACE_COMMENT ? 'C' : f == FACE_PUNCTUATION_DELIMITER ? 'D'
-	     : f == FACE_PUNCTUATION_BRACKET ? 'R' : f == FACE_NONE ? '.' : '?';
+	     : f == FACE_PUNCTUATION_BRACKET || BRACKET(f) ? 'R' : f == FACE_NONE ? '.' : '?';
 }
 
 /* our letters for the n bytes of b, the lines read from the last up with

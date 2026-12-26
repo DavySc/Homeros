@@ -146,12 +146,14 @@ static void faces_split(Syntax *s, size_t n, unsigned char *out)
 	}
 }
 
-/* the faces as Neovim's side writes them: one char per byte, '\n' kept */
+/* the faces as Neovim's side writes them: one char per byte, '\n' kept; a
+   bracket's level (test_syntax_pairs.c checks those) is @punctuation.bracket
+   there (test_syntax.lua makes a Lua table's braces so) */
 static void render(const Text *t, const unsigned char *f, char *out)
 {
 	static char b[MAXT];
 	size_t n = text_read(t, 0, b, sizeof b);
-	for (size_t i = 0; i < n; i++) out[i] = b[i] == '\n' ? '\n' : (char)('0' + f[i]);
+	for (size_t i = 0; i < n; i++) out[i] = b[i] == '\n' ? '\n' : (char)('0' + NVIM_FACE(f[i]));
 	out[n] = 0;
 }
 

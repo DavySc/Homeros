@@ -18,7 +18,8 @@ static size_t r1, r2;   /* syntax_update's changed fold rows, unused here */
 /* K keyword, S string, C comment, F system function, T system table, view
    or schema, P stored procedure, N number, o operator, . plain; Soufflé's
    M modifier, Y type, w keyword operator, B boolean, L constant, V
-   directive, E escape, D delimiter, R bracket */
+   directive, E escape, D delimiter, R a bracket that closes nothing, 1 to
+   8 a bracket pair's level, BEGIN and END's too */
 static char code(unsigned char f)
 {
 	return f == FACE_KEYWORD ? 'K' : f == FACE_STRING ? 'S' : f == FACE_COMMENT ? 'C'
@@ -26,7 +27,7 @@ static char code(unsigned char f)
 	     : f == FACE_NUMBER ? 'N' : f == FACE_OPERATOR ? 'o' : f == FACE_NONE ? '.'
 	     : f == FACE_KEYWORD_MODIFIER ? 'M' : f == FACE_TYPE ? 'Y' : f == FACE_KEYWORD_OPERATOR ? 'w'
 	     : f == FACE_BOOLEAN ? 'B' : f == FACE_CONSTANT_BUILTIN ? 'L' : f == FACE_KEYWORD_DIRECTIVE ? 'V'
-	     : f == FACE_STRING_ESCAPE ? 'E' : f == FACE_PUNCTUATION_DELIMITER ? 'D' : f == FACE_PUNCTUATION_BRACKET ? 'R' : '?';
+	     : f == FACE_STRING_ESCAPE ? 'E' : f == FACE_PUNCTUATION_DELIMITER ? 'D' : BRACKET(f) ? (char)('1' + f - FACE_BRACKET_1) : f == FACE_PUNCTUATION_BRACKET ? 'R' : '?';
 }
 
 static void faces_of(const char *path, const char *src, char *out)
@@ -53,10 +54,10 @@ static const char *const lines[][2] = {
 	{ "INNER JOIN t ON a LIKE b AND NOT c IS NULL", "ooooo.oooo...KK...oooo...ooo.ooo...oo.oooo" },
 	/* a word in two lists has one colour (hypothesis but for LEFT JOIN, day
 	   and DAY(, which Davy's screenshot shows) */
-	{ "LEFT JOIN t; LEFT(x, 2)", "oooo.oooo..o.ooooo.o.No" },
-	{ "DATEADD(day, 1, x), DAY(x)", "FFFFFFFoFFFo.No..oo.FFFo.o" },
-	{ "SELECT GETDATE(), COUNT (*), @@ROWCOUNT, @@nope", "KKKKKK.FFFFFFFooo.FFFFF.oooo.FFFFFFFFFFo......." },
-	{ "CHAR(10) + CONVERT(int, x); DECLARE @c char", "KKKKoNNo.o.FFFFFFFoKKKo..oo.KKKKKKK....KKKK" },
+	{ "LEFT JOIN t; LEFT(x, 2)", "oooo.oooo..o.oooo1.o.N1" },
+	{ "DATEADD(day, 1, x), DAY(x)", "FFFFFFF1FFFo.No..1o.FFF1.1" },
+	{ "SELECT GETDATE(), COUNT (*), @@ROWCOUNT, @@nope", "KKKKKK.FFFFFFF11o.FFFFF.1o1o.FFFFFFFFFFo......." },
+	{ "CHAR(10) + CONVERT(int, x); DECLARE @c char", "KKKK1NN1.o.FFFFFFF1KKKo..1o.KKKKKKK....KKKK" },
 	{ "FROM sys.objects o JOIN INFORMATION_SCHEMA.TABLES", "KKKK.TTTTTTTTTTT...oooo.TTTTTTTTTTTTTTTTTTTTTTTTT" },
 	{ "EXEC sp_executesql @q; EXEC dbo.usp_x", "KKKK.PPPPPPPPPPPPP...o.KKKK.........." },
 	/* sp_ alone is a name; a word of 22 bytes is looked up; sys at byte 0 */
@@ -75,15 +76,15 @@ static const char *const lines[][2] = {
 	{ "    @customer_id int,", ".................KKKo" },
 	{ "    @since datetime2 = NULL", "...........KKKKKKKKK.o.oooo" },
 	{ "AS", "KK" },
-	{ "BEGIN", "KKKKK" },
+	{ "BEGIN", "11111" },
 	{ "    SET NOCOUNT ON;", "....KKK.KKKKKKK.KKo" },
 	{ "    DECLARE @n int = 0;  -- row count", "....KKKKKKK....KKK.o.No..CCCCCCCCCCCC" },
-	{ "    SELECT TOP (10) o.id, o.total, ISNULL(o.note, N'none') AS [note]", "....KKKKKK.KKK.oNNo.....o........o.FFFFFFo......o.SSSSSSSo.KK......." },
+	{ "    SELECT TOP (10) o.id, o.total, ISNULL(o.note, N'none') AS [note]", "....KKKKKK.KKK.1NN1.....o........o.FFFFFF1......o.SSSSSSS1.KK......." },
 	{ "    FROM dbo.orders AS o", "....KKKK............KK.." },
 	{ "    LEFT JOIN dbo.customers c ON c.id = o.customer_id", "....oooo.oooo.................KK......o.............." },
 	{ "    WHERE o.customer_id = @customer_id", "....KKKKK...............o............." },
-	{ "      AND o.created >= COALESCE(@since, DATEADD(day, -30, GETDATE()))", "......ooo...........oo.FFFFFFFFo......o.FFFFFFFoFFFo.oNNo.FFFFFFFoooo" },
-	{ "      AND o.status NOT IN ('void', 'it''s')", "......ooo...KKKKKK.ooo.oo.oSSSSSSo.SSSSSSSo" },
+	{ "      AND o.created >= COALESCE(@since, DATEADD(day, -30, GETDATE()))", "......ooo...........oo.FFFFFFFF1......o.FFFFFFF2FFFo.oNNo.FFFFFFF3321" },
+	{ "      AND o.status NOT IN ('void', 'it''s')", "......ooo...KKKKKK.ooo.oo.1SSSSSSo.SSSSSSS1" },
 	{ "    ORDER BY o.created DESC;", "....KKKKK.KK...........KKKKo" },
 	{ "    SET @n = @@ROWCOUNT;", "....KKK....o.FFFFFFFFFFo" },
 	{ "    IF @n = 0 EXEC sp_executesql N'PRINT ''none''';", "....KK....o.N.KKKK.PPPPPPPPPPPPP.SSSSSSSSSSSSSSSSSo" },
@@ -92,36 +93,57 @@ static const char *const lines[][2] = {
 	{ "GO", "KK" },
 	/* the lines of ssms-check-2.sql (words in two lists) as his SSMS colours
 	   them (screenshot of 2026-11-18, 16:31 UTC) */
-	{ "DECLARE @c char(10) = CHAR(65), @n nchar(5) = NCHAR(66);", "KKKKKKK....KKKKoNNo.o.KKKKoNNoo....KKKKKoNo.o.KKKKKoNNoo" },
-	{ "CREATE TABLE #t (id int IDENTITY(1, 1), at datetime DEFAULT CURRENT_TIMESTAMP);", "KKKKKK.KKKKK....o...KKK.KKKKKKKKoNo.Noo.KK.KKKKKKKK.KKKKKKK.FFFFFFFFFFFFFFFFFoo" },
-	{ "SELECT CONVERT(int, '5'), TRY_CONVERT(int, 'x'), YEAR(GETDATE()), MONTH(GETDATE()),", "KKKKKK.FFFFFFFoKKKo.SSSoo.FFFFFFFFFFFoKKKo.SSSoo.FFFFoFFFFFFFoooo.FFFFFoFFFFFFFoooo" },
-	{ "       DATEPART(year, GETDATE()), DATEPART(month, GETDATE()), LOG(10),", ".......FFFFFFFFoFFFFo.FFFFFFFoooo.FFFFFFFFoFFFFFo.FFFFFFFoooo.FFFoNNoo" },
-	{ "       RIGHT('abc', 2), REPLACE('a', 'b', 'c'), NULLIF(1, 1), CHECKSUM(1),", ".......ooooooSSSSSo.Noo.FFFFFFFoSSSo.SSSo.SSSoo.FFFFFFoNo.Noo.FFFFFFFFoNoo" },
+	{ "DECLARE @c char(10) = CHAR(65), @n nchar(5) = NCHAR(66);", "KKKKKKK....KKKK1NN1.o.KKKK1NN1o....KKKKK1N1.o.KKKKK1NN1o" },
+	{ "CREATE TABLE #t (id int IDENTITY(1, 1), at datetime DEFAULT CURRENT_TIMESTAMP);", "KKKKKK.KKKKK....1...KKK.KKKKKKKK2No.N2o.KK.KKKKKKKK.KKKKKKK.FFFFFFFFFFFFFFFFF1o" },
+	{ "SELECT CONVERT(int, '5'), TRY_CONVERT(int, 'x'), YEAR(GETDATE()), MONTH(GETDATE()),", "KKKKKK.FFFFFFF1KKKo.SSS1o.FFFFFFFFFFF1KKKo.SSS1o.FFFF1FFFFFFF221o.FFFFF1FFFFFFF221o" },
+	{ "       DATEPART(year, GETDATE()), DATEPART(month, GETDATE()), LOG(10),", ".......FFFFFFFF1FFFFo.FFFFFFF221o.FFFFFFFF1FFFFFo.FFFFFFF221o.FFF1NN1o" },
+	{ "       RIGHT('abc', 2), REPLACE('a', 'b', 'c'), NULLIF(1, 1), CHECKSUM(1),", ".......ooooo1SSSSSo.N1o.FFFFFFF1SSSo.SSSo.SSS1o.FFFFFF1No.N1o.FFFFFFFF1N1o" },
 	{ "       CURRENT_USER, SESSION_USER, SYSTEM_USER, CURRENT_TIME, \"quoted\"", ".......FFFFFFFFFFFFo.FFFFFFFFFFFFo.FFFFFFFFFFFo.FFFFFFFFFFFFo........." },
 	{ "FROM dbo.a RIGHT JOIN dbo.b ON a.id = b.id", "KKKK.......ooooo.oooo.......KK......o....." },
-	{ "CROSS APPLY OPENJSON(N'[1]') j", "ooooo.ooooo.KKKKKKKKoSSSSSSo.." },
+	{ "CROSS APPLY OPENJSON(N'[1]') j", "ooooo.ooooo.KKKKKKKK1SSSSSS1.." },
 	{ "GROUP BY a.id", "KKKKK.KK....." },
-	{ "OPTION (RECOMPILE);", "KKKKKK.oKKKKKKKKKoo" },
+	{ "OPTION (RECOMPILE);", "KKKKKK.1KKKKKKKKK1o" },
+	/* BEGIN and END by level with the parentheses, TRY and CATCH with them */
+	{ "BEGIN IF (1=1) BEGIN x END END", "11111.KK.2NoN2.22222...222.111" },
+	{ "begin try x end try begin catch end catch", "11111.111...111.111.11111.11111.111.11111" },
+	/* a CASE's END is not a block's, wherever its level */
+	{ "begin case when (a) then (case x end) end end", "11111.KKKK.KKKK.3.3.KKKK.3KKKK...KKK3.KKK.111" },
+	/* not blocks: transactions, Service Broker, PL/SQL's END IF; and so on */
+	{ "begin tran begin end", "KKKKK.KKKK.11111.111" },
+	{ "BEGIN /* c */ DISTRIBUTED x (", "KKKKK.CCCCCCC.KKKKKKKKKKK...1" },
+	{ "begin conversation x end conversation y (", "KKKKK.KKKKKKKKKKKK...KKK.KKKKKKKKKKKK...1" },
+	{ "begin end if; end loop a; end", "11111.KKK.KKo.KKK.KKKK..o.111" },
+	{ "begin case x end case; end", "11111.KKKK...KKK.KKKKo.111" },
+	/* but in T-SQL an IF or WHILE after END is the next statement */
+	{ "begin end if (1=1) begin end", "11111.111.KK.1NoN1.11111.111" },
+	{ "begin end\n while (a) x", "11111.111..KKKKK.1.1.." },
+	/* a parenthesis left open ends with its block, any block with its batch;
+	   an END or ) too many is plain */
+	{ "begin (a end begin) end", "11111.2..111.11111o.111" },
+	{ "end ) (", "KKK.o.1" },
+	{ "begin (\nGO\n(", "11111.2.KK.1" },
+	/* the ninth level is the first again */
+	{ "((((((((()))))))))", "123456781187654321" },
 	/* CONCAT_WS as CONCAT (Davy, 2026-11-19), and the other newer built-ins */
-	{ "SELECT CONCAT(a), CONCAT_WS(',', a), DATEDIFF_BIG(day, a, b)", "KKKKKK.FFFFFFo.oo.FFFFFFFFFoSSSo..oo.FFFFFFFFFFFFoFFFo..o..o" },
+	{ "SELECT CONCAT(a), CONCAT_WS(',', a), DATEDIFF_BIG(day, a, b)", "KKKKKK.FFFFFF1.1o.FFFFFFFFF1SSSo..1o.FFFFFFFFFFFF1FFFo..o..1" },
 };
 
 /* Soufflé's, by scanner.ll's tokens (hypothesis: the faces, which no
    reference editor gives); a dot before a directive's word is the
    directive's, wherever it is */
 static const char *const dlines[][2] = {
-	{ ".decl edge(x:number, y:symbol)", "KKKKK.PPPPR.DYYYYYYD..DYYYYYYR" },
+	{ ".decl edge(x:number, y:symbol)", "KKKKK.PPPP1.DYYYYYYD..DYYYYYY1" },
 	{ ".output path // done", "KKKKKKK......CCCCCCC" },
-	{ "path(x, y) :- edge(x, z), !path(z, \"a\\\"b\").", "PPPPR.D..R.oo.PPPPR.D..RD.oPPPPR.D.SSEESSRD" },
-	{ ".decl r(a:unsigned) eqrel btree output brie", "KKKKK.PR.DYYYYYYYYR.MMMMM.MMMMM.MMMMMM.MMMM" },
-	{ "n(c) :- c = count : { e(_, _) }, c >= 0x1F, c != 1.5, 10.0.0.1 < 7u.", "PR.R.oo...o.FFFFF.D.R.PR.D..R.RD...oo.NNNND...oo.NNND.NNNNNNNN.o.NND" },
-	{ "x = cat(to_string(a), \"s\") band 3 bshru 1 as number", "..o.FFFRFFFFFFFFFR.RD.SSSR.wwww.N.wwwww.N.ww.YYYYYY" },
+	{ "path(x, y) :- edge(x, z), !path(z, \"a\\\"b\").", "PPPP1.D..1.oo.PPPP1.D..1D.oPPPP1.D.SSEESS1D" },
+	{ ".decl r(a:unsigned) eqrel btree output brie", "KKKKK.P1.DYYYYYYYY1.MMMMM.MMMMM.MMMMMM.MMMM" },
+	{ "n(c) :- c = count : { e(_, _) }, c >= 0x1F, c != 1.5, 10.0.0.1 < 7u.", "P1.1.oo...o.FFFFF.D.1.P2.D..2.1D...oo.NNNND...oo.NNND.NNNNNNNN.o.NND" },
+	{ "x = cat(to_string(a), \"s\") band 3 bshru 1 as number", "..o.FFF1FFFFFFFFF2.2D.SSS1.wwww.N.wwwww.N.ww.YYYYYY" },
 	{ "#include \"base.dl\"\n.type T <: symbol | Count", "VVVVVVVVVVVVVVVVVV.KKKKK...oo.YYYYYY.o......" },
 	{ "/* a\n b */ true false nil __LINE__ type -> .x x.decl", "CCCCCCCCCC.BBBB.BBBBB.LLL.LLLLLLLL......oo.D...KKKKK" },
-	{ ".comp C<X> { .init c = C<number> }", "KKKKK..o.o.R.KKKKK...o..oYYYYYYo.R" },
+	{ ".comp C<X> { .init c = C<number> }", "KKKKK..o.o.1.KKKKK...o..oYYYYYYo.1" },
 	/* a relation's paren may follow blanks on its line; a string spans lines */
-	{ "a (b) :- c\t(d).", "P.R.R.oo.P.R.RD" },
-	{ "a\n(b).", "..R.RD" },
+	{ "a (b) :- c\t(d).", "P.1.1.oo.P.1.1D" },
+	{ "a\n(b).", "..1.1D" },
 	{ "\"a\nb\" x", "SSSSS.." },
 };
 
@@ -164,7 +186,7 @@ static const struct { const char *src; size_t pos, end; int kind; } toks[] = {
 static const char *const snip[] = {
 	"\n", " ", "'", "N'", "''", "\"", "[", "]", "/*", "*/", "--", "(", ")", ",", ";", ".",
 	"<>", "SELECT", " FROM ", "sys", "LEFT", "GETDATE", "@@ERROR", "@x", "#t", "sp_who", "12", "\xc3\xa9", "e", "+", "0x", "as",
-	"BEGIN\n  SET NOCOUNT ON;\n", "END\nGO\n", "x",
+	"BEGIN\n  SET NOCOUNT ON;\n", "END\nGO\n", "x", "begin ", "end ", "case ", " try ", " tran ", " if ", " loop",
 }, *const jsnip[] = {
 	"\n", " ", "\"", "\\", "\\\"", "{", "}", "[", "]", ",", ":", "//", "/*", "*/", "-", "1", "2.5", "e", "E",
 	"true", "null", "fals", "\"key\": ", "x", "\xc3\xa9", "0",
