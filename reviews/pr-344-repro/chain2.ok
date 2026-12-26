@@ -1,0 +1,17 @@
+ok compilers
+ok test
+ok flows
+ok dupes
+ok unused
+ok trace
+ok stack
+ok cost
+ok mcdc
+ok commands
+FAIL conform
+ok undo-diff
+ok lean
+ok frama
+ok fuzz
+ok wincc
+CHAIN-END

@@ -1,0 +1,22 @@
+core: :q! in a split deletes a buffer without changes too (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force || !core_modified(b)) return 0;~	if (!force) return 0;
+core: :wa does not write the file manager's buffer (test_tools_oilbuf)~test TESTS=tools_oilbuf~~src/core/core.c~	if (oil) core_write(e, oil, force);¶~	if (0 && oil) core_write(e, oil, force);¶
+keys: multiple cursors: an error at one cursor drops the next one's macro (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	core_error = 0;   /* one at another~	if (!mc_replay) core_error = 0;   /* one at another
+core: a write skips the BufWritePre (test_keys_gq's format on :w)~test TESTS=keys_gq~~src/core/core.c~	keys_write_pre(e);¶~
+core: a moved buffer forgets a change from outside, so :w overwrites it~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	file_id(path, &b->id);
+core: :wa stops at the first buffer that fails (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				n += !str_addf(&err, "%s\n", e->msg);~				n += !str_addf(&err, "%s\n", e->msg);¶				break;
+core: :wa hides a failed write behind the next message (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n) core_msg(e, "%.*s"~	if (0) core_msg(e, "%.*s"
+core: :wa formats the current buffer, not the one it writes (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~		e->buf = b, e->win = bw ? bw : &w;~
+core: :wa leaves the buffer it wrote current (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	e->buf = ob, e->win = ow;¶	/* an empty~	/* an empty
+core: :wa tells only the first failure (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n > 1) core_float(~	if (0) core_float(
+core: :wa does not say which buffer has no name (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				if (!b->path) core_msg(e, "E141~				if (0) core_msg(e, "E141
+core: followers hear of an edit before its memory is there~test TESTS=core_nomem~~src/core/core.c~	based(b);¶	/* all that~	based(b);¶	if (b->journal) journal_edit(b->journal, pos, ndel, ins, nins, js);¶	/* all that
+core: written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (*said) core_msg(~	if (*said && *said == *wrote) core_msg(
+core: an undo back to no changes reads a file its writer has only truncated~test TESTS=file_core~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
+core: :wa puts one file's message before the next one's~test TESTS=keys_gq~~src/core/core.c~	*e->msg = 0;¶	keys_write_pre(e);~	keys_write_pre(e);
+core: :wa formats a hidden file with another file's cursor~test TESTS=keys_gq~~src/core/core.c~w.buf = b, w.line = w.col = 0;~w.buf = b;
+core: :wa formats a file apart from the window that shows it, whose cursor slips~test TESTS=keys_gq~~src/core/core.c~*bw = e->wins;~*bw = NULL;
+core: :wa does not tell where another program's version is kept~test TESTS=keys_gq~~src/core/core.c~	return r == SAVE_KEPT;~	return 0;
+core: :wa leaves an unlisted buffer unsaved~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;
+core wiring: an undo back to no changes leaves the file it missed unread~test TESTS=file_core~~src/core/core.c~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);¶~
+core wiring: a file that only grew read with an undo step~test TESTS=file_core~~src/core/core.c~if (reloading != 2 && undo_record(~if (undo_record(
+core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶

@@ -457,6 +457,8 @@ int main(void)
 	strcpy(path + sizeof path - 11, "XXXXXX");   /* not SQL */
 	fd = mkstemp(path);
 	CHECK(fd >= 0 && write(fd, "abcb\n", 5) == 5 && !close(fd) && !core_open(&d, path));
+	feed(&d, "grn");                           /* no server here */
+	CHECK(!strcmp(d.msg, "vim.lsp: method \"textDocument/rename\" is not supported by any server activated for this buffer"));
 	int ntab = 0;
 	feed(&d, "\x1b 52");                       /* make-frame (Esc: the c above left an operator) */
 	for (Tab *t = d.tabs; t; t = t->next) ntab++;
@@ -608,6 +610,12 @@ int main(void)
 	core_set_wrap(&d, 1);
 	keys_input(&d, 'j', 0);
 	CHECK(d.win->line == 4 && d.win->col == 7);
+	/* a block A before a wide character keeps it whole (Neovim splits its bytes) */
+	feed(&d, "gg3ddjdG");
+	for (int i = 0; i < 2; i++) {
+		feed(&d, "0lDa"), keys_input(&d, i ? 0x1F4BB : 0x597D, 0), feed(&d, "\0330\x16" "Ax\033");
+		CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1));
+	}
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

@@ -143,5 +143,5 @@ see Query was cancelled by user.
 keys ggdGiSELECT 'AFTER' FROM T<Esc><F5>
 see after the cancel
 $ ! grep NEVER sql
-keys <F8><F8>:q!<CR>:q!<CR>
+keys <F8><F8>:q!<CR>:q!<CR>:q!<CR>:q!<CR>
 end
