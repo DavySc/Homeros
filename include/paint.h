@@ -10,7 +10,7 @@
 
 /* A backend's own attr after grid.h's: its input method's preedit, drawn
    underlined (Wayland's text-input-v3) */
-enum { PAINT_PRE = ATTR_IMAGE + 1 };
+enum { PAINT_PRE = ATTR_ROW_LINE + 1 };
 /* The window's base colour (Catppuccin Mocha's), 0xRRGGBB */
 enum { PAINT_BASE = 0x1e1e2e };
 

@@ -7,7 +7,7 @@
 bool dwarf_open(Dwarf *d, const void *data, uint64_t size)
 {
 	static const char *const names[DW_SECTIONS] = {".debug_info", ".debug_abbrev", ".debug_line", ".debug_line_str", ".debug_str",
-	                                               ".debug_str_offsets", ".debug_addr", ".debug_rnglists", ".debug_ranges", ".eh_frame"};
+	                                               ".debug_str_offsets", ".debug_addr", ".debug_rnglists", ".debug_ranges", ".eh_frame", ".debug_loclists", ".debug_loc"};
 	const uint8_t *f = data;
 	*d = (Dwarf){0};
 	if (size < 64 || memcmp(f, "\177ELF\2\1", 6)) return false;           /* 64 bits, little-endian */
@@ -35,6 +35,8 @@ bool dwarf_open(Dwarf *d, const void *data, uint64_t size)
 }
 
 /* ---- reading ---- */
+
+const uint8_t dw_gp[16] = {0, 2, 1, 3, 6, 7, 5, 4, 8, 9, 10, 11, 12, 13, 14, 15};
 
 uint64_t dw_u(DwRead *r, unsigned bytes)
 {
@@ -241,8 +243,8 @@ bool dw_unit(const Dwarf *d, uint64_t *at, DwUnit *u)
 	DwDie e;
 	uint64_t first = u->entries;
 	if (dw_die(u, &first, &e) && e.tag) {
-		DwValue s = dw_attr(u, &e, DW_AT_str_offsets_base), x = dw_attr(u, &e, DW_AT_addr_base), g = dw_attr(u, &e, DW_AT_rnglists_base);
-		u->str_offsets = s.cls ? s.u : 8, u->addr = x.cls ? x.u : 8, u->rnglists = g.cls ? g.u : 0;
+		DwValue s = dw_attr(u, &e, DW_AT_str_offsets_base), x = dw_attr(u, &e, DW_AT_addr_base), g = dw_attr(u, &e, DW_AT_rnglists_base), l = dw_attr(u, &e, DW_AT_loclists_base);
+		u->str_offsets = s.cls ? s.u : 8, u->addr = x.cls ? x.u : 8, u->rnglists = g.cls ? g.u : 0, u->loclists = l.cls ? l.u : 0;
 		u->low = dw_attr(u, &e, DW_AT_low_pc).u;   /* read once the bases are: it can be an index into .debug_addr */
 	}
 	return true;
@@ -250,28 +252,32 @@ bool dw_unit(const Dwarf *d, uint64_t *at, DwUnit *u)
 
 /* ---- ranges ---- */
 
-bool dw_ranges(const DwUnit *u, const DwDie *e, void (*each)(void *ctx, uint64_t first, uint64_t opl), void *ctx)
+/* A list of ranges (DW_AT_ranges) or, with `places`, a location list (each range with an expression): before DWARF 5
+   pairs, a first of all ones setting the base, (0, 0) ending (.debug_ranges, .debug_loc: an expression of 2-byte length);
+   from 5 the entries of .debug_rnglists or .debug_loclists, whose kinds differ only in loclists' default location (5) */
+static bool walk(const DwUnit *u, DwValue v, bool places, DwEach each, void *ctx)
 {
-	DwValue lo = dw_attr(u, e, DW_AT_low_pc), hi = dw_attr(u, e, DW_AT_high_pc), rg = dw_attr(u, e, DW_AT_ranges);
-	if (lo.cls == DW_ADDRESS && hi.cls) {
-		uint64_t opl = hi.cls == DW_ADDRESS ? hi.u : lo.u + hi.u;
-		if (lo.u < opl) each(ctx, lo.u, opl);
-		return true;
-	}
-	if (!rg.cls) return false;
-	uint64_t base = u->low, max = u->addr_size == 4 ? 0xffffffffu : ~0ull;
-	if (u->version < 5) {   /* .debug_ranges: pairs; a first of all ones sets the base; (0, 0) ends */
-		for (DwRead r = {u->d->s[DW_RANGES], rg.u, false};;) {
-			uint64_t a = dw_u(&r, u->addr_size), b = dw_u(&r, u->addr_size);
+	uint64_t base = u->low, max = u->addr_size == 4 ? 0xffffffffu : ~0ull, a = 0, b = 0;
+	if (v.cls == DW_BLOCK && places) return each(ctx, 0, ~0ull, v.bytes), true;
+	if (v.cls != DW_OFFSET && v.cls != DW_LIST && v.cls != DW_CONSTANT) return false;   /* DWARF 2 and 3: an offset as data4 or data8 */
+	if (u->version < 5) {
+		for (DwRead r = {u->d->s[places ? DW_LOC : DW_RANGES], v.u, false};;) {
+			DwSpan x = {0};
+			a = dw_u(&r, u->addr_size), b = dw_u(&r, u->addr_size);
+			if (places && a != max && (a || b)) x.n = dw_u(&r, 2), x.p = r.s.p + r.at, r.at += x.n, r.bad |= r.at > r.s.n;
 			if (r.bad || (!a && !b)) return true;
 			if (a == max) base = b;
-			else if (a < b) each(ctx, base + a, base + b);
+			else if (a < b) each(ctx, base + a, base + b, x);
 		}
 	}
-	uint64_t at = rg.cls == DW_LIST ? u->rnglists + indexed(u, DW_RNGLISTS, u->rnglists, rg.u, u->offset_size) : rg.u;
-	for (DwRead r = {u->d->s[DW_RNGLISTS], at, false};;) {   /* DW_RLE_* */
-		uint64_t a = 0, b = 0;
-		switch (dw_u(&r, 1)) {
+	int k = places ? DW_LOCLISTS : DW_RNGLISTS;
+	uint64_t list_base = places ? u->loclists : u->rnglists, at = v.cls == DW_LIST ? list_base + indexed(u, k, list_base, v.u, u->offset_size) : v.u;
+	for (DwRead r = {u->d->s[k], at, false};;) {
+		uint64_t kind = dw_u(&r, 1);
+		DwSpan x = {0};
+		if (places && kind == 5) kind = 8, a = 0, b = ~0ull;   /* a default location: everywhere (no other is written beside one here) */
+		else if (places && kind > 5) kind -= 1;
+		switch (kind) {
 		case 1: base = indexed(u, DW_ADDR, u->addr, dw_uleb(&r), u->addr_size); continue;
 		case 2: a = indexed(u, DW_ADDR, u->addr, dw_uleb(&r), u->addr_size), b = indexed(u, DW_ADDR, u->addr, dw_uleb(&r), u->addr_size); break;
 		case 3: a = indexed(u, DW_ADDR, u->addr, dw_uleb(&r), u->addr_size), b = a + dw_uleb(&r); break;
@@ -279,12 +285,27 @@ bool dw_ranges(const DwUnit *u, const DwDie *e, void (*each)(void *ctx, uint64_t
 		case 5: base = dw_u(&r, u->addr_size); continue;
 		case 6: a = dw_u(&r, u->addr_size), b = dw_u(&r, u->addr_size); break;
 		case 7: a = dw_u(&r, u->addr_size), b = a + dw_uleb(&r); break;
+		case 8: break;
 		default: return true;   /* 0 ends the list; anything else is not known */
 		}
+		if (places) x.n = dw_uleb(&r), x.p = r.s.p + r.at, r.bad |= x.n > r.s.n - r.at, r.at += r.bad ? 0 : x.n;
 		if (r.bad) return true;
-		if (a < b) each(ctx, a, b);
+		if (a < b) each(ctx, a, b, x);
 	}
 }
+
+bool dw_ranges(const DwUnit *u, const DwDie *e, DwEach each, void *ctx)
+{
+	DwValue lo = dw_attr(u, e, DW_AT_low_pc), hi = dw_attr(u, e, DW_AT_high_pc);
+	if (lo.cls == DW_ADDRESS && hi.cls) {
+		uint64_t opl = hi.cls == DW_ADDRESS ? hi.u : lo.u + hi.u;
+		if (lo.u < opl) each(ctx, lo.u, opl, (DwSpan){0});
+		return true;
+	}
+	return walk(u, dw_attr(u, e, DW_AT_ranges), false, each, ctx);
+}
+
+bool dw_places(const DwUnit *u, const DwDie *e, DwEach each, void *ctx) { return walk(u, dw_attr(u, e, DW_AT_location), true, each, ctx); }
 
 /* ---- line programs ---- */
 

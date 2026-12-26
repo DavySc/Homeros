@@ -1188,8 +1188,11 @@ static int params(Sess *s, const Buf *b)
 	return r;
 }
 
-/* the dialect of connection c (sql_dialect) */
+/* the dialect of connection c, 0 SQL Server's; dialect(): sql_dialect's,
+   't' SQL Server's, 0 none found yet (an oracle line without a password
+   gives its dialect alone) */
 static int kind(const Spec *c) { return c->pg ? 'p' : c->db2 ? 'd' : c->ora ? 'o' : 0; }
+static int dialect(const Spec *c) { return kind(c) ? kind(c) : c->name[0] ? 't' : 0; }
 
 /* s may start a run: none running, its connection known.  0 yes, -1 msg set */
 static int idle(Sess *s, const Buf *b)
@@ -1197,7 +1200,7 @@ static int idle(Sess *s, const Buf *b)
 	if (s->q.n) { core_msg(E, s->cancel ? "sql: the server has not answered the cancel yet" : "sql: a query is running (Ctrl-C or Alt+Break cancels)"); return -1; }
 	if (s->spec.name[0]) return 0;
 	if (lookup("", b->full, &s->spec, NULL)) return -1;
-	if (kind(&s->spec)) lsp_restart(b->lsp);   /* asked before the status line did: checked in its dialect */
+	if (dialect(&s->spec)) lsp_restart(b->lsp);   /* asked before the status line did: checked in its dialect */
 	return 0;
 }
 
@@ -1221,7 +1224,7 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	s->q.n = 0;
 	if (plan && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
 	if (kind(&s->spec)) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
-		size_t (*u)[2], nu = plan ? sqlfmt_units(b->text, &u) : 0;
+		size_t (*u)[2], nu = plan ? sqlfmt_units(b->path, b->text, &u) : 0;
 		SqlBatch *q = realloc(s->q.b, (nu + 1) * sizeof *q);
 		if (!q) return -1;
 		s->q.b = q, s->q.cap = nu + 1;   /* sql_split's own, after a :Connect to SQL Server */
@@ -1576,7 +1579,7 @@ static void opendef(Sess *s)
 	if (oom) { core_msg(E, "sql: out of memory"); return; }
 	Sess *ns = s->into ? NULL : sess(E->buf->nr, 1);   /* the explorer's is on its connection already */
 	if (ns) ns->spec = s->spec;
-	if (ns && kind(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */
+	if (ns && dialect(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */
 	core_msg(E, "sql: %s from %s (:w writes it, F5 runs it)", s->defn, s->spec.name);
 }
 
@@ -1779,9 +1782,9 @@ int sql_connect(Editor *e, const char *name)
 	Cat *k = cat(name, 0);
 	if (k) uncat(k, 0);   /* read again at its next login: the file may name another server now */
 	drop(s);
-	int was = kind(&s->spec);
+	int was = dialect(&s->spec);
 	s->spec = c;
-	if (kind(&c) != was) lsp_restart(e->buf->lsp);   /* checked again in its dialect */
+	if (dialect(&c) != was) lsp_restart(e->buf->lsp);   /* checked again in its dialect */
 	core_msg(e, "sql: %s (%s%s)%s", c.name, c.host, c.trust ? ", trust" : "", c.alone ? ": its databases come in the picker" : "");
 	if (c.alone) snprintf(pickfor, sizeof pickfor, "%s", c.name), pickuse = 0, catread(&c);
 	return 0;
@@ -1885,7 +1888,7 @@ static Sess *conn(const Buf *b)
 		if (!folder(b->full, &c)) s->spec = c;
 		else s->spec.ora = c.ora;   /* no password yet: its dialect all the same, or :w formats it as T-SQL */
 		s->looked = 1;
-		if (kind(&s->spec)) loop_timer(recheck, (void *)(intptr_t)b->nr, 0);
+		if (dialect(&s->spec)) loop_timer(recheck, (void *)(intptr_t)b->nr, 0);
 	}
 	return s && s->spec.name[0] ? s : NULL;
 }
@@ -2133,7 +2136,7 @@ int sql_dialect(const Text *t)
 	/* through the live buffer: a deleted one's text may be another's now */
 	for (size_t i = 0; i < nS; i++) {
 		const Buf *b = core_buf_find(E, S[i]->nr);
-		if (b && b->text == t) return kind(&S[i]->spec);
+		if (b && b->text == t) return dialect(&S[i]->spec);
 	}
 	return 0;
 }

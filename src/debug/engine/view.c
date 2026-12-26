@@ -16,22 +16,24 @@ static uint32_t put(char *text, uint32_t n, uint32_t at, const char *format, ...
 
 /* ---- a type as text ---- */
 
-static uint32_t type_text(EvalType t, char *text, uint32_t n, uint32_t at)
+/* depth: a type that names itself, or one deeper than anyone reads, ends in "..." (not in the engine thread's stack) */
+static uint32_t type_text(EvalType t, char *text, uint32_t n, uint32_t at, uint32_t depth)
 {
 	static const char *const basic[] = {[1] = "void", [4] = "char", [7] = "unsigned char", [0xb] = "unsigned short", [0xc] = "unsigned int", [0xd] = "unsigned long long",
 	                                    [0x11] = "signed char", "short", "int", "long long", [0x18] = "bool", [0x1b] = "float", [0x1e] = "double"};
 	const Rdi *r = t.module ? &t.module->rdi : NULL;
 	const RdiType *y = r ? rdi_at(r, RDI_TYPE_NODES, RdiType, t.idx) : NULL;
 	uint32_t kind = y ? y->kind : t.idx, element = t.idx;
+	if (depth > 64) return put(text, n, at, "...");
 	if (kind == 0x1004) {   /* an array: what its innermost elements are, then every count from the outermost in */
 		for (uint32_t hops = 0; rdi_at(r, RDI_TYPE_NODES, RdiType, element)->kind == 0x1004 && hops < 64; hops += 1) element = rdi_at(r, RDI_TYPE_NODES, RdiType, element)->a;
-		at = put(text, n, type_text((EvalType){t.module, element, 0}, text, n, at), " ");
+		at = put(text, n, type_text((EvalType){t.module, element, 0}, text, n, at, depth + 1), " ");
 		for (uint32_t hops = 0; y->kind == 0x1004 && hops < 64; hops += 1, y = rdi_at(r, RDI_TYPE_NODES, RdiType, y->a)) at = put(text, n, at, "[%u]", y->b);
 	} else if (kind >= 0x2000 && kind < 0xf000) {
 		RdiSpan name = rdi_str(r, y->a);
 		at = put(text, n, at, "%.*s", (int)name.n, name.p);
 	} else if (kind == 0x1000 || kind == 0x1001 || kind == 0xf000) {   /* const and the like are not shown */
-		at = type_text((EvalType){t.module, y->a, 0}, text, n, at);
+		at = type_text((EvalType){t.module, y->a, 0}, text, n, at, depth + 1);
 		t.stars += kind == 0x1001;
 		if (kind == 0xf000) at = put(text, n, at, " : %u", y->c);
 	} else at = put(text, n, at, "%s", kind < sizeof basic / sizeof *basic && basic[kind] ? basic[kind] : kind == 0x1005 ? "function" : "?");
@@ -39,7 +41,7 @@ static uint32_t type_text(EvalType t, char *text, uint32_t n, uint32_t at)
 	return at;
 }
 
-void view_type(EvalType type, char *text, uint32_t n) { type_text(type, text, n, 0); }
+void view_type(EvalType type, char *text, uint32_t n) { type_text(type, text, n, 0, 0); }
 
 /* ---- rows ---- */
 
@@ -55,8 +57,45 @@ static uint64_t mix(uint64_t parent, uint64_t child)
 typedef struct { const View *view; const Engine *e; const EvalFrame *frame;
 								 uint64_t at, first; ViewRow *rows; uint32_t most, n; } Walk;
 
-/* The row that the i-th member, element or pointed-at of `text` (a row of this shape) is. */
-static ViewRow child(const char *text, EvalShape s, uint64_t key, uint64_t i, uint32_t depth)
+/* Zig's slices, optionals and error unions, which its compilers write as records (LLVM: ptr and len; payload and
+   some; error and payload. Zig's own backend: has_value, and ? in a variant; is_error, error and value), are shown as
+   Zig's debugger scripts show them (tools/lldb_pretty_printers.py): a slice by its elements, []u8 as text; an optional
+   as null or its value; an error union as its error or its value. ZIG_ERROR: one holding an error, ZIG_PAYLOAD: one
+   holding its value. *count: its rows, *part: the format of a row's expression. 0: none of them, or one not read. */
+enum { ZIG_SLICE = 1, ZIG_TEXT, ZIG_OPTIONAL, ZIG_ERROR, ZIG_PAYLOAD };
+
+/* the value of a whole-number member of the record `expression` */
+static bool member_value(const Engine *e, const EvalFrame *frame, const char *expression, const char *member, uint64_t *value)
+{
+	char text[VIEW_TEXT];
+	const char *error;
+	if (put(text, VIEW_TEXT, 0, "(%s).%s", expression, member) == VIEW_TEXT - 1) return false;
+	EvalValue v = eval(e, frame, text, &error);
+	if (v.kind) v = eval_load(e, frame, v, &error);
+	return v.kind && eval_shape(v.type).form == EVAL_INT && (*value = v.at, true);
+}
+
+static int zig(const Engine *e, const EvalFrame *frame, const char *expression, EvalShape s, uint64_t *count, const char **part)
+{
+	static const char *const words[] = {"ptr", "len", "payload", "some", "has_value", "error", "value"};
+	enum { PTR = 1, LEN = 2, PAYLOAD = 4, SOME = 8, HAS_VALUE = 16, ERROR = 32, VALUE = 64 };
+	if (s.form != EVAL_RECORD || !e) return 0;
+	const Rdi *r = &s.to.module->rdi;
+	RdiSpan name = rdi_str(r, rdi_at(r, RDI_TYPE_NODES, RdiType, rdi_at(r, RDI_UDTS, RdiUdt, s.to.idx)->self_type)->a);
+	unsigned m = 0;
+	for (unsigned k = 0; k < sizeof words / sizeof *words; k += 1) m |= (unsigned)eval_has(s, words[k]) << k;
+	uint64_t v = 0;
+	if (name.n > 2 && !memcmp(name.p, "[]", 2) && (m & (PTR | LEN)) == (PTR | LEN) && member_value(e, frame, expression, "len", count))
+		return *part = "%s.ptr[%llu]", (name.n == 4 && !memcmp(name.p, "[]u8", 4)) || (name.n == 10 && !memcmp(name.p, "[]const u8", 10)) ? ZIG_TEXT : ZIG_SLICE;
+	if (name.n > 1 && *(const char *)name.p == '?' && m & (SOME | HAS_VALUE) && member_value(e, frame, expression, m & SOME ? "some" : "has_value", &v))
+		return *part = "%s.?", *count = v != 0, ZIG_OPTIONAL;
+	if (memchr(name.p, '!', name.n) && m & ERROR && m & (PAYLOAD | VALUE) && member_value(e, frame, expression, "error", &v))
+		return *part = v ? "%s.error" : m & PAYLOAD ? "%s.payload" : "%s.value", *count = 1, v ? ZIG_ERROR : ZIG_PAYLOAD;
+	return 0;
+}
+
+/* The row that the i-th member, element or pointed-at of `text` (a row of this shape; part: a Zig one's, zig()) is. */
+static ViewRow child(const char *text, EvalShape s, const char *part, uint64_t key, uint64_t i, uint32_t depth)
 {
 	ViewRow row = {key, i, depth, (uint32_t)strlen(text), {0}};
 	RdiSpan members = s.form == EVAL_RECORD ? eval_members(s) : (RdiSpan){0}, name = {0};
@@ -64,15 +103,17 @@ static ViewRow child(const char *text, EvalShape s, uint64_t key, uint64_t i, ui
 		const RdiMember *b = (const RdiMember *)members.p + m;
 		if (b->kind == 1 && data++ == i) name = rdi_str(&s.to.module->rdi, b->name);
 	}
-	uint32_t end = s.form == EVAL_RECORD ? put(row.text, VIEW_TEXT, 0, "%s.%.*s", text, (int)name.n, name.p)
-																			 : put(row.text, VIEW_TEXT, 0, "%s[%llu]", text, (unsigned long long)i);
+	uint32_t end = part ? put(row.text, VIEW_TEXT, 0, part, text, (unsigned long long)i)
+	             : s.form == EVAL_RECORD ? put(row.text, VIEW_TEXT, 0, "%s.%.*s", text, (int)name.n, name.p)
+	             : put(row.text, VIEW_TEXT, 0, "%s[%llu]", text, (unsigned long long)i);
 	if (end == VIEW_TEXT - 1) row.text[0] = 0, row.label = 0;   /* cut off it would be another expression */
 	return row;
 }
 
-uint64_t view_parts(EvalShape s)
+uint64_t view_parts(const Engine *e, const EvalFrame *frame, const char *expression, EvalShape s)
 {
 	uint64_t count = 0;
+	if (zig(e, frame, expression, s, &count, &(const char *){0})) return count;
 	RdiSpan members = s.form == EVAL_RECORD ? eval_members(s) : (RdiSpan){0};
 	for (uint64_t m = 0; m < members.n; m += 1) count += ((const RdiMember *)members.p + m)->kind == 1;
 	if (s.form == EVAL_ROW) count = eval_shape(s.to).size ? s.size / eval_shape(s.to).size : 0;
@@ -84,10 +125,12 @@ uint64_t view_parts(EvalShape s)
 
 typedef struct { const Engine *e; const EvalFrame *frame; char *text; uint32_t n; } Show;
 
+/* char, signed or unsigned: not a byte (Zig's u8 and i8, which are numbers) */
 static bool characters(EvalType t)
 {
 	EvalShape s = eval_shape(t);
-	return s.form == EVAL_INT && s.size == 1 && !s.truth;
+	uint32_t kind = s.to.module ? rdi_at(&s.to.module->rdi, RDI_TYPE_NODES, RdiType, s.to.idx)->kind : s.to.idx;
+	return s.form == EVAL_INT && (kind == 4 || kind == 7);
 }
 
 /* Writes the expression's value from text[at] on; where the text then ends. */
@@ -98,10 +141,25 @@ static uint32_t show(const Show *w, const char *expression, uint32_t at)
 	uint32_t n = w->n, start = at;
 	EvalValue v = eval(w->e, w->frame, expression, &error);
 	EvalShape s = eval_shape(v.type);
-	if (v.kind && (s.form == EVAL_RECORD || (s.form == EVAL_ROW && !characters(s.to)))) {   /* each part is the expression of its row */
-		at = put(text, n, at, s.form == EVAL_ROW ? "[" : "{");
-		for (uint64_t i = 0, count = view_parts(s); i < count && at < n - 1; i += 1) at = show(w, child(expression, s, 0, i, 0).text, put(text, n, at, "%s", i ? ", " : ""));
-		return put(text, n, at, s.form == EVAL_ROW ? "]" : "}");
+	uint64_t count = 0;
+	const char *part = NULL;
+	int z = v.kind ? zig(w->e, w->frame, expression, s, &count, &part) : 0;
+	if (z == ZIG_OPTIONAL && !count) return put(text, n, at, "null");
+	if (z >= ZIG_OPTIONAL) return show(w, child(expression, s, part, 0, 0, 0).text, at);   /* an error is named error.Name already */
+	if (z == ZIG_TEXT) {   /* its bytes, as many as it has (up to 64) */
+		uint8_t c;
+		at = put(text, n, at, "\"");
+		for (uint64_t i = 0; i < count && i < 64; i += 1) {
+			EvalValue p = eval(w->e, w->frame, child(expression, s, part, 0, i, 0).text, &error);
+			if (!p.kind || !target_read(w->e->target, p.at, &c, 1)) return put(text, n, at, "\" cannot be read");
+			at = put(text, n, at, "%c", c < ' ' || c > '~' ? '.' : c);
+		}
+		return put(text, n, at, count > 64 ? "\"..." : "\"");
+	}
+	if (v.kind && (z || s.form == EVAL_RECORD || (s.form == EVAL_ROW && !characters(s.to)))) {   /* each part is the expression of its row */
+		at = put(text, n, at, s.form == EVAL_RECORD && !z ? "{" : "[");
+		for (uint64_t i = 0, parts = view_parts(w->e, w->frame, expression, s); i < parts && at < n - 1; i += 1) at = show(w, child(expression, s, part, 0, i, 0).text, put(text, n, at, "%s", i ? ", " : ""));
+		return put(text, n, at, s.form == EVAL_RECORD && !z ? "}" : "]");
 	}
 	if (v.kind) v = eval_load(w->e, w->frame, v, &error), s = eval_shape(v.type);
 	double d = 0;
@@ -155,15 +213,18 @@ static void walk(Walk *w, const char *text, uint64_t key, uint32_t depth)
 	const char *error;
 	EvalValue v = eval(w->e, w->frame, text, &error);
 	EvalShape s = eval_shape(v.type);
-	uint64_t count = v.kind ? view_parts(s) : 0;
+	uint64_t count = 0;
+	const char *part = NULL;
+	int z = v.kind ? zig(w->e, w->frame, text, s, &count, &part) : 0;
+	if (v.kind && !z) count = view_parts(NULL, NULL, text, s);
 	for (uint64_t i = 0; i < count;) {
 		uint64_t next = count;   /* the first open one from i on */
 		for (uint32_t k = 0; k < w->view->count; k += 1)
 			if (w->view->open[k].parent == key && w->view->open[k].child >= i && w->view->open[k].child < next) next = w->view->open[k].child;
 		uint64_t end = next < count ? next + 1 : count, skip = w->at < w->first ? w->first - w->at : 0;   /* skip: so many rows from here on come before the window */
-		for (uint64_t j = i + skip; skip < end - i && j < end && w->n < w->most; j += 1) w->rows[w->n++] = child(text, s, key, j, depth);
+		for (uint64_t j = i + skip; skip < end - i && j < end && w->n < w->most; j += 1) w->rows[w->n++] = child(text, s, part, key, j, depth);
 		w->at += end - i, i = end;
-		if (next < count) walk(w, child(text, s, key, next, depth).text, mix(key, next), depth + 1);
+		if (next < count) walk(w, child(text, s, part, key, next, depth).text, mix(key, next), depth + 1);
 	}
 }
 

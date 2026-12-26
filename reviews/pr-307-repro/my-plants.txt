@@ -1,0 +1,12 @@
+R1 all deleted by forgetting the count, strings kept~test TESTS=debug_front~~src/debug/debug.c~		while (nbp) drop(0);¶~		nbp = 0;¶
+R2 only one deleted~test TESTS=debug_front~~src/debug/debug.c~		while (nbp) drop(0);¶~		if (nbp) drop(0);¶
+R3 a dropped breakpoint keeps its path~test TESTS=debug_front~~src/debug/debug.c~free(bp[i].path), free(bp[i].cond), free(bp[i].say)~free(bp[i].cond), free(bp[i].say)
+R4 a dropped breakpoint keeps its message~test TESTS=debug_front~~src/debug/debug.c~free(bp[i].path), free(bp[i].cond), free(bp[i].say)~free(bp[i].path), free(bp[i].cond)
+R5 the key is not taken~test TESTS=debug_front~~src/debug/debug.c~		return core_changed = 1, 1;¶	}~		return core_changed = 1, 0;¶	}
+R6 the message after the deleting~test TESTS=debug_front~~src/debug/debug.c~		core_msg(e, nbp ? "debug: all breakpoints deleted" : "debug: no breakpoints");¶		while (nbp) drop(0);~		while (nbp) drop(0);¶		core_msg(e, nbp ? "debug: all breakpoints deleted" : "debug: no breakpoints");
+R7 drop leaves the last in place~test TESTS=debug_front~~src/debug/debug.c~free(bp[i].say), bp[i] = bp[--nbp]; }~free(bp[i].say), --nbp; }
+R8 tty: Ctrl+F9 deletes all~test TESTS=tty_input~~src/tty/tty.c~"21;6~", "20;6~" };~"21;6~", "20;5~" };
+R9 wl: F9 with Control or Shift deletes all~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_CTRL) || held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9
+R10 wl: F9 with Shift alone deletes all~test TESTS=wl~~src/wl/wl.c~held(XKB_MOD_NAME_CTRL) && held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9~held(XKB_MOD_NAME_SHIFT) ? KEY_CS_F9
+R11 win: F9 with Control or Shift deletes all~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9
+R12 win: F9 with Shift alone deletes all~win WIN=win~~src/win/backend.c~GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9~GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9

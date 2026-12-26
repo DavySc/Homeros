@@ -188,6 +188,16 @@ def command(r, keys, depth=0):
 # after CTRL-W v), since dragging them to resize a window is not built; a
 # drag goes anywhere.
 MOUSE = ['<LeftMouse:%d,%d>', '<LeftDrag:%d,%d>', '<LeftRelease:%d,%d>']
+# The wheel ('mousescroll' ver:3,hor:6) scrolls the window under it, a
+# press or not, so it goes anywhere: down and sideways more than back, so a
+# long text and line get scrolled through; with an operator before it, and
+# in Insert mode.  Its cases also compare each window's view and cursor.
+WHEEL = ['<ScrollWheel%s:%%d,%%d>' % d for d in ('Up', 'Down', 'Left', 'Right')]
+def wheel(r, keys):
+    p = cell(r)
+    for _ in range(r.randint(1, 6)):
+        if r.random() < .2: p = cell(r)
+        keys.append(r.choice(WHEEL + WHEEL[1::2]) % p)
 def cell(r, split=None):
     while True:
         p = (r.choice([0, 0, 21, 22, 23, r.randint(0, 23), r.randint(0, 23)]),
@@ -213,24 +223,54 @@ def gesture(r, keys, split):
     elif x < .9:
         keys += [r.choice(['d', 'y', 'c', 'gU']), MOUSE[0] % p, MOUSE[2] % p]
         if keys[-3] == 'c': insert(r, keys, False)
-    else:
+    elif x < .96:
         keys += [r.choice(['i', 'a', 'o']), r.choice(INS), MOUSE[0] % p]
         if r.random() < .5: keys.append(MOUSE[1] % cell(r))
         keys += [MOUSE[2] % p, r.choice(INS), '<Esc>']
+    else:
+        keys += [r.choice(['i', 'a', 'o']), r.choice(INS)]
+        wheel(r, keys)
+        keys += [r.choice(INS), '<Esc>']
 
 def gen_mouse(r):
     lines = []
     for _ in range(r.randint(1, 60)):
         lines.append(r.choice(['', '    ', '\t']) + ' '.join(r.choice(WORDS) for _ in range(r.randint(0, 8))))
+    for _ in range(r.randint(0, 3)):   # lines wider than the window, to scroll sideways
+        lines.insert(r.randint(0, len(lines)), ' '.join(r.choice(WORDS) for _ in range(r.randint(20, 60))))
     split = r.choice(['s', 'v']) if r.random() < .3 else ''
     keys = ['<C-w>' + split] if split else []
     for _ in range(r.randint(1, 8)):
-        if r.random() < .6: gesture(r, keys, split)
+        x = r.random()
+        if x < .15:
+            op = r.choice(['d', 'y', 'c', '<', 'gU', 'v', 'V', '<C-v>']) if r.random() < .3 else ''
+            if op: keys.append(op)
+            wheel(r, keys)
+            if op == 'c': insert(r, keys, False)
+        elif x < .6: gesture(r, keys, split)
         else:   # command() writes Normal mode's keys: a gesture's Visual mode ends first
             keys.append('<Esc>')
             command(r, keys, 1)
     # go is Davy's gg (FEATURES.md), which Neovim gets as gg
     return {'text': '\n'.join(lines) + '\n', 'keys': ['gg' if k == 'go' else k for k in keys]}
+
+# One line between windows dragged, once a press: a second drag of the same
+# press differs on purpose (core_drag() starts from the sizes at the press,
+# Neovim from the last drag's, so what was squeezed stays so), and the last
+# status line stays where Neovim would raise 'cmdheight'.  80 x 24, up to
+# four windows along one axis, whose lines gen_line knows where to find.
+def gen_line(r):
+    how, n = r.choice('sv'), r.randint(1, 3)
+    keys = ['<C-w>' + how] * n
+    lines = {('s', 1): [10], ('s', 2): [6, 14], ('s', 3): [4, 10, 16],
+             ('v', 1): [39], ('v', 2): [26, 53], ('v', 3): [19, 39, 59]}[how, n]
+    p = r.choice(lines)
+    q = r.choice([x for x in range(24 if how == 's' else 80) if x != p])   # no backend sends a drag within a cell
+    o = r.randint(0, 20)
+    at = (lambda x: (x, o)) if how == 's' else (lambda x: (o, x))
+    keys += [MOUSE[0] % at(p), MOUSE[1] % at(q), MOUSE[2] % at(q)]
+    if r.random() < .5: keys += ['<C-w>' + r.choice('wx=+-<>'), 'x']
+    return {'text': ''.join('%d x\n' % i for i in range(60)), 'keys': keys}
 
 # --mc: Neovim 0.13's multiple cursors (src/keys/mc.c), against the nvim in
 # $NVIM (0.13): cursors placed, cleared, restored and jumped among, with
@@ -325,6 +365,21 @@ local function run(i)
   local function done()
     if ns then vim.on_key(nil, ns) end
     out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = vim.api.nvim_win_get_cursor(0)}
+    local ws = vim.api.nvim_tabpage_list_wins(0)
+    -- a wheel case: each window's first line, leftcol and cursor, as drawn
+    if mouse and c.feed:find('ScrollWheel') then
+      vim.api.nvim__redraw({flush = true})
+      out[#out].view = vim.tbl_map(function(w)
+        -- not winsaveview() through nvim_win_call(), whose check_cursor()
+        -- would move another window's cursor (win_execute_before())
+        local i, c = vim.fn.getwininfo(w)[1], vim.api.nvim_win_get_cursor(w)
+        return {i.topline, i.leftcol, c[1], c[2]}
+      end, ws)
+    end
+    -- the windows' sizes where a line between them may have been dragged
+    if mouse and #ws > 1 then
+      out[#out].size = vim.tbl_map(function(w) return {vim.api.nvim_win_get_height(w), vim.api.nvim_win_get_width(w)} end, ws)
+    end
     if c.mc then
       local mc = {}
       for _, m in ipairs(vim.api.nvim_buf_get_extmarks(b, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1, {})) do
@@ -380,29 +435,36 @@ SETUP = ('set noswapfile nomore expandtab shiftwidth=4 softtabstop=4 autoindent 
          ' splitbelow splitright'
          ' scrolloff=6')   # FEATURES.md's scrolloff, which the core keeps
 
-MOUSE_KEY = re.compile(r'<Left(Mouse|Drag|Release):(\d+),(\d+)>$')
+MOUSE_KEY = re.compile(r'<(LeftMouse|LeftDrag|LeftRelease|ScrollWheelUp|ScrollWheelDown|ScrollWheelLeft|ScrollWheelRight):(\d+),(\d+)>$')
+
+MOUSE_NAMES = ['LeftMouse', 'LeftDrag', 'LeftRelease', 'ScrollWheelUp', 'ScrollWheelDown', 'ScrollWheelLeft', 'ScrollWheelRight']
 
 def mouse_feed(keys):
     if not any(MOUSE_KEY.match(k) for k in keys): return None
     out, at, last, n = [], 0, None, 0
-    if keys[0].startswith('<C-w>'):   # a window's offset on the screen is set when it is drawn (win_grid_alloc())
-        out, at, keys = [keys[0], '<Cmd>redraw<CR>'], 2, keys[1:]
+    while keys[0].startswith('<C-w>'):   # a window's offset on the screen is set when it is drawn (win_grid_alloc())
+        out, keys = out + [keys[0], '<Cmd>redraw<CR>'], keys[1:]
+        at = len(out)
     for k in keys:
         m = MOUSE_KEY.match(k)
         if not m:
             out.append('<lt>' if k == '<' else k)
             continue
         p = (int(m[2]), int(m[3]))
-        if m[1] == 'Mouse': n = n + 1 if p == last and n != 4 else 1
-        last = p
         out.insert(at, '<Cmd>lua vim.api.nvim_input_mouse("move", "", "", 0, %d, %d)<CR>' % p)
+        if m[1].startswith('Scroll'):   # no click count: the wheel is no click (check_multiclick())
+            out.append('<%s>' % m[1])
+            at = len(out)
+            continue
+        if m[1] == 'LeftMouse': n = n + 1 if p == last and n != 4 else 1
+        last = p
         # drags and releases keep the count.  do_mouse() reads the key after
         # a drag, to merge drags, and puts it back: an <Ignore> with the
         # count is that key, as no key follows at once from a person, so
         # the drag keeps its count and no key is lost when feedkeys()'s
         # 'x' stops at the put-back one
         c = '%d-' % n if n > 1 else ''
-        out.append('<%sLeft%s>' % (c, m[1]) + ('<%sIgnore>' % c if m[1] == 'Drag' else ''))
+        out.append('<%s%s>' % (c, m[1]) + ('<%sIgnore>' % c if m[1] == 'LeftDrag' else ''))
         at = len(out)
     return ''.join(out)
 
@@ -432,7 +494,7 @@ def nvim(cases):
 def code(t):
     m = MOUSE_KEY.match(t)
     if m:   # conform_drv.c packs it with key_mouse()
-        return '%d %s %s' % (-1 - ['Mouse', 'Drag', 'Release'].index(m[1]), m[2], m[3])
+        return '%d %s %s' % (-1 - MOUSE_NAMES.index(m[1]), m[2], m[3])
     return str(CODES[t]) if t in CODES else str(ord(t))
 
 def ours(drv, c):
@@ -458,7 +520,8 @@ def known_rule(known, c, crash=False):
     return None
 
 def same(g, w):
-    return g.get('lines') == w['lines'] and g.get('cursor') == w['cursor'] and g.get('mc') == w.get('mc', g.get('mc'))
+    # (cases recorded before lines could be dragged have no size)
+    return g.get('lines') == w['lines'] and g.get('cursor') == w['cursor'] and g.get('view') == w.get('view') and g.get('mc') == w.get('mc', g.get('mc')) and w.get('size') in (None, g.get('size'))
 
 def main():
     a = sys.argv[1:]
@@ -478,6 +541,8 @@ def main():
         cases = [(gen_mc if mc else gen_case)(r) for _ in range(n)]
         rm = random.Random(seed * 7919 + 1)   # its own stream: the cases above stay as they were
         cases += [] if mc else [gen_mouse(rm) for _ in range(n // 5)]
+        rl = random.Random(seed * 7919 + 4)   # +2 and +3: gen_macro and gen_code
+        cases += [] if mc else [gen_line(rl) for _ in range(n // 10)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]
@@ -504,9 +569,10 @@ def main():
         else:
             bad += 1
             if bad <= int(os.environ.get('SHOW', 5)):
-                print('DIFF text=%s keys=%s\n  nvim  %r %r%s\n  ours  %r %r%s' % (
+                print('DIFF text=%s keys=%s\n  nvim  %r %r%s %r\n  ours  %r %r%s %r' % (
                     json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False), w['lines'], w['cursor'],
-                    ' %r' % w['mc'] if 'mc' in w else '', g.get('lines'), g.get('cursor') or g, ' %r' % g.get('mc') if 'mc' in w else ''))
+                    ' %r' % w['mc'] if 'mc' in w else '', w.get('view'), g.get('lines'), g.get('cursor') or g,
+                    ' %r' % g.get('mc') if 'mc' in w else '', g.get('view')))
     split = sum(1 for w in want if any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l))
     print('%d sequences%s: %d differ from Neovim%s%s%s' % (len(cases), '' if seed is None else ' (seed %d)' % seed, bad,
           ' (%d crashed Neovim, a known crash, not compared)' % crashed if crashed else '',

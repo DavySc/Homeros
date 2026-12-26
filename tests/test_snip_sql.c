@@ -32,6 +32,7 @@ static const char *after(const char *path, const char *k)
 {
 	static char b[4096];
 	CHECK(!path || !core_edit_file(&e, path, 0));
+	sql_status(&e, e.buf);   /* a drawing asks for the buffer's connection first */
 	feed('G'), feed('A');
 	for (; *k; k++) feed(*k);
 	b[0] = 0;
@@ -45,11 +46,12 @@ int main(void)
 	const char *pg = getenv("SQL_PG_PASSWORD");
 	if (!pg) { fprintf(stderr, "test_snip_sql: SQL_PG_PASSWORD: start the test server as src/sql/README.md says\n"); return 1; }
 	char dir[] = "/tmp/snip_sqlXXXXXX", f[1024];
-	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700));
+	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
-	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n", pg, pg, pg, dir);
+	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\ndir %s/ora o\ndir %s/db2 i\n", pg, pg, pg, dir, dir, dir);
 	put("homeros/sql", f);
-	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); commit; begin\n");
+	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); "
+	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); commit; begin\n");
 	put("q.sql", "select * from app a join scat d on d");
 	put("r.sql", "select * from scat where");
 	CHECK(!core_open(&e, "q.sql"));
@@ -73,7 +75,30 @@ int main(void)
 	CHECK(strstr(after("r.sql", " qty"), "qty_left "));
 	CHECK(!strcmp(after(NULL, "\nfrom scat_o"), "scat_only "));
 	CHECK(!strcmp(after(NULL, "\nfrom public.scat_o"), "scat_only "));
+	/* names as a query must write them: "" where Postgres needs them, the
+	   schema public's tables do without; one name in two schemas, two tables */
+	CHECK(!strcmp(after("r.sql", "\nfrom ord"), "sc2.\"Order\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.ord"), "\"Order\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.\"Order\" as o where o."), "plain \"Group\" \"MiXed\" "));
+	CHECK(!strcmp(after(NULL, "\nfrom twi"), "twin sc2.twin "));
+	CHECK(!strcmp(after(NULL, "\nfrom sc2.twin as t where t."), "theirs "));
+	CHECK(!strcmp(after(NULL, "\nfrom public.twin as t where t."), "mine "));
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));
+	/* a [ is no quote in Postgres, a " is */
+	put("arr.sql", "create table arr (idx int);\nselect * from arr where tags[");
+	CHECK(!core_edit_file(&e, "arr.sql", 0) && sql_status(&e, e.buf));
+	feed('G'), feed('A'), feed('i'), feed('d'), feed(25);
+	size_t len;
+	const char *got = (const char *)core_line(&e, 1, &len);
+	CHECK(len >= 32 && !memcmp(got, "select * from arr where tags[idx", 32));
+	feed(KEY_ESC), feed('u');
+	/* Oracle and Db2 for i fold a bare name to capitals: small letters need
+	   "", capitals none (from the file: neither server is there) */
+	static const char low[] = "create table t1 (PLAIN int, \"Mixed\" int, \"ORDER\" int);\nselect * from t1 o where o";
+	put("ora/q.sql", low), put("db2/q.sql", low);
+	CHECK(!strcmp(after("ora/q.sql", "."), "PLAIN \"Mixed\" \"ORDER\" "));
+	CHECK(!strcmp(after("db2/q.sql", "."), "PLAIN \"Mixed\" \"ORDER\" "));
+	CHECK(!core_edit_file(&e, "q.sql", 0));
 	/* :Connect to a connection with no login yet: none of pg's columns */
 	CHECK(!sql_connect(&e, "pg2"));
 	CHECK(!strcmp(after(NULL, "."), ""));

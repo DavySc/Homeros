@@ -1,0 +1,21 @@
+# requirements (design/FEATURES.md): F3.9
+# A folder's own SQL style (Davy, 2026-12-22: Homeros uses a bombus.toml
+# when a folder has one): the keys' :w and the built-in SQL server's
+# findings both read the nearest bombus.toml through sqlfmt.h, from the
+# file's folder up (not the editor's), again after it changes.
+$ mkdir sub && printf 'keyword-case = "upper"\nlint.caps = "off"\n' > sub/bombus.toml
+$ printf 'select MyCol from t where a=1\n' > sub/q.sql
+start sub/q.sql
+see space: no space between these tokens
+keys :w<CR>
+see written
+$ grep -qx 'SELECT MyCol FROM t WHERE a = 1' sub/q.sql
+# a mistake in it: nothing is formatted, and it shows as an error
+keys :e sub/bombus.toml<CR>
+keys ggf"ci"loud<Esc>:w<CR>:e sub/q.sql<CR>
+keys Aselect 2<Esc>:w<CR>
+see written
+see bombus.toml:1:16: config: keyword-case
+$ grep -qx 'SELECT MyCol FROM t WHERE a = 1select 2' sub/q.sql
+keys :q<CR>
+end

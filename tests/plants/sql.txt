@@ -524,7 +524,7 @@ sql: gd's view without its schema (review 258 finding 1) (test_sql_editor)~test 
 sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;~	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;¶	if (idle(s, b)) return -1;
 sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0, s->k = 1; return; }
 sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;¶	if (m) s->mk = m,~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);¶	if (m && r) s->mk = m,
-sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && kind(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
+sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && dialect(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
 sql: gd takes a materialized view for a view (rv4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ and c.relkind = 'v')) as d",~)) as d",
 sql: gd leaves an upper-case CREATE as it is (rv9) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strncasecmp(v + p, "create", 6)~!strncmp(v + p, "create", 6)
 sql: gd's SQL Server name not a Unicode string (rv20) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~object_definition(object_id(N'\1')) as d~object_definition(object_id('\1')) as d
@@ -766,7 +766,7 @@ sql: the dialect's re-check of a buffer that went (test_sqlfmt_dialect)~test TES
 # Not planted: core_buf_fill telling syntax_edit that nothing was deleted (the review of PR 294, q1).  588 fills (four languages, seven texts each way, an edit at either end after) coloured the text the same with it as without (measured).
 sql: Db2 for i's comments do not nest (test_sql_db2)~test TESTS=sql_db2~~src/sql/run.c~else if (nest && ~else if (0 && nest && 
 sql: a (SELECT ..) UNION .. run for no rows on Db2 for i (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~*s == '(' || ANY~ANY
-sql: F5 before the status line leaves a file checked as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (kind(&s->spec)) lsp_restart(b->lsp);   /* asked before~	/* asked before
+sql: F5 before the status line leaves a file checked as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~	if (dialect(&s->spec)) lsp_restart(b->lsp);   /* asked before~	/* asked before
 sql: Db2 for i's split: a routine's body is no statement (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~head = HEAD, prev = i, i = j;~i = j;
 sql: Db2 for i's split: a labelled block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~start = named;~start = named && 0;
 sql: Db2 for i's split: a column BEGIN as a block (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~in = was || (head == HEAD~in = 1 || (head == HEAD

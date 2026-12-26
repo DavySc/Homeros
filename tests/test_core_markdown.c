@@ -147,6 +147,13 @@ int main(int argc, char **argv)
 				int diff = !skip && e.mode != MODE_CMDLINE && (g.crow != xr || g.ccol != xc);
 				if (diff && (!bad || verbose))
 					fprintf(stderr, "case %d cursor: nvim %d,%d core %d,%d\n", ncase, xr, xc, g.crow, g.ccol);
+				/* the recording has 'cursorline' in every window; ours draws it in
+				   the current one alone (the tiling design), so the others' C cells
+				   must show nothing under the text */
+				const Win *cw = e.win;
+				for (int r = 0; r < nrow; r++)
+					for (int c = 0; want[r][1][c]; c++)
+						if (want[r][1][c] == 'C' && (r < cw->y || r >= cw->y + cw->h || c < cw->x || c >= cw->x + cw->w)) want[r][1][c] = '.';
 				/* every row but the status lines (mini.statusline's, test_core_status) */
 				for (int r = 0; r < nrow && !diff && !skip; r++)
 					for (int k = 0; k < 3 && !diff && !status_row(&e, r); k++)
