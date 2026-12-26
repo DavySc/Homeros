@@ -15,10 +15,14 @@ struct Buf;
    message buffer, a git prompt's input), 0 to pass it on. */
 int  git_key(struct Editor *e, int key);
 /* SPC g <key> (g and s status, l log, L file log, d diff, b branches,
-   B open on GitHub) and SPC h <key> (hunks: s stage, r reset, S stage
-   buffer, u unstage, p preview); prefix is 'g' or 'h'; keys call it.
-   0 ok, -1 not (msg set). */
+   B open on GitHub or Azure DevOps, i their inbox) and SPC h <key> (hunks:
+   s stage, r reset, S stage buffer, u unstage, p preview); prefix is 'g'
+   or 'h'; keys call it.  0 ok, -1 not (msg set). */
 int  git_leader(struct Editor *e, int prefix, int key);
+/* After every key (main.c): the inbox's second window and its key hints
+   follow the cursor.  Nothing to do unless a page of GitHub or Azure DevOps
+   is open.  Not tools_moved's work: the tools never call git. */
+void git_moved(struct Editor *e);
 /* A file was read into b, or b got a new name (gitsigns' attach on
    BufRead): finds its repository and starts its status read.  Attaching b
    again replaces what it had. */

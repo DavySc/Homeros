@@ -112,8 +112,15 @@ int sec_line(View *v, const char *s, size_t n)
 	/* a newline in a file's name would end the line: shown as NUL (^@),
 	   as Vim swaps the two in memory */
 	for (char *p = v->pool.s + off; (p = memchr(p, '\n', (size_t)(v->pool.s + off + n - p))); ) *p = 0;
-	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1, 0, 0 };
+	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1, 0, 0, 0 };
 	return 0;
+}
+
+int sec_linef(View *v, const char *s, const char *face, size_t n)
+{
+	if (sec_line(v, s, n)) return -1;
+	v->ln[v->nln - 1].face = v->pool.n;
+	return str_add(&v->pool, face, n);
 }
 
 static int sec_linez(View *v, const char *s) { return sec_line(v, s, strlen(s)); }
@@ -175,6 +182,10 @@ static int paint(View *v, size_t l, const char *s, size_t n)
 	else if (file && n >= 3 && !memcmp(s, PART, 3)) { mark = 3; m = FACE_MARKUP_HEADING_3; }
 	else if (file && n >= 3 && !memcmp(s, NOT, 3)) { mark = 3; m = FACE_COMMENT; }
 	else if (hunk && v->ln[l].src && n >= 4) mark = 4;
+	if (v->ln[l].face) {
+		if (str_add(&v->face, v->pool.s + v->ln[l].face, v->ln[l].len)) return -1;
+		k = v->ln[l].len;
+	}
 	for (; k < mark; k++) if (str_add(&v->face, (const char *)&m, 1)) return -1;
 	char c = k < n ? s[k] : 0;
 	unsigned char f = top ? FACE_MARKUP_HEADING : !hunk ? FACE_NONE
@@ -839,7 +850,7 @@ out:
 /* --- the log buffer (magit-log-mode) ------------------------------------------ */
 
 /* magit--age: the first unit the age reaches at least once, rounded */
-static int age(long now, long at, Str *out)
+int sec_age(long now, long at, Str *out)
 {
 	static const struct { const char *one, *many; unsigned long w; } u[] = {
 		{ "year", "years", 31556952 }, { "month", "months", 2629746 }, { "week", "weeks", 604800 },
@@ -856,7 +867,7 @@ static int age(long now, long at, Str *out)
 }
 
 /* columns of UTF-8 text: code points (wide characters count one; hypothesis) */
-static size_t cols(const char *s, size_t n)
+size_t sec_cols(const char *s, size_t n)
 {
 	size_t c = 0;
 	for (size_t i = 0; i < n; i++) c += ((unsigned char)s[i] & 0xc0) != 0x80;
@@ -864,7 +875,7 @@ static size_t cols(const char *s, size_t n)
 }
 
 /* the first bytes of s that fill at most w columns */
-static size_t fit(const char *s, size_t n, size_t w)
+size_t sec_fit(const char *s, size_t n, size_t w)
 {
 	size_t i = 0, c = 0;
 	while (i < n) {
@@ -901,15 +912,15 @@ int parse_logbuf(View *v, const char *s, size_t n, const Branch *b, int width, l
 		    || ref_labels(d, b, &refs)) goto out;
 		if (refs.n && (str_add(&t, refs.s, refs.n) || str_add(&t, " ", 1))) goto out;
 		if (str_add(&t, sub.p, sub.n)) goto out;
-		size_t c = cols(t.s, t.n);
-		if (c > text) t.n = fit(t.s, t.n, text);
+		size_t c = sec_cols(t.s, t.n);
+		if (c > text) t.n = sec_fit(t.s, t.n, text);
 		for (; c < text; c++) if (str_add(&t, " ", 1)) goto out;
-		size_t an = fit(au.p, au.n, 18), ac = cols(au.p, an);
+		size_t an = sec_fit(au.p, au.n, 18), ac = sec_cols(au.p, an);
 		if (str_add(&t, au.p, an)) goto out;
 		for (; ac < 19; ac++) if (str_add(&t, " ", 1)) goto out;
 		char num[32];
 		snprintf(num, sizeof num, "%.*s", (int)(at.n < 31 ? at.n : 31), at.p);
-		if (age(now, strtol(num, NULL, 10), &t)) goto out;
+		if (sec_age(now, strtol(num, NULL, 10), &t)) goto out;
 		if (sec_open(v, T_COMMIT, hash.p, hash.n, 0) < 0 || sec_line(v, t.s, t.n)) goto out;
 		sec_close(v);
 	}

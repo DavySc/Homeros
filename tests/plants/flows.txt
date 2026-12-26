@@ -74,6 +74,7 @@ flows: a Db2 for i table and routine of one name, the routine first (flow_sql_db
 flows: a " in a Db2 for i name not doubled (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~REPLACE(" x ", '\"', '\"\"')~(" x ")
 flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'i') ;
 flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	close_doc(d);¶	reopen(d);¶}~	close_doc(d);¶}
+flows: the second window no longer follows the cursor in the inbox~flows FLOWS=tests/flow_inbox.txt~~src/main.c~git_moved(&e);~(void)0;
 flows: eval asks the unwinder for no CFA, so the locals gcc places from it have none~flows FLOWS=tests/flow_project.txt~~src/debug/engine/eval.c~			if (!engine_unwind(e, &up, called)) return false;~			if (!engine_unwind(e, &up, called) || 1) return false;
 flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside)~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~	
 flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~loop_timer(recheck, (void *)(intptr_t)b->nr, 0);~recheck((void *)(intptr_t)b->nr);

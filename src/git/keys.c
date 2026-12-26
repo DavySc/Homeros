@@ -16,6 +16,7 @@
 #include "loop.h"
 #include "uni.h"
 #include "gitint.h"
+#include "forge.h"
 
 int git_headless;
 static Repo *hr;                   /* headless: the view keys go to */
@@ -868,6 +869,7 @@ static void one_discard(Editor *e, const Foc *f)
 void git_aux_free(Aux *a)
 {
 	if (a->busy) proc_kill(a->pid);
+	page_gone(a);
 	view_free(&a->v);
 	cmd_free(&a->cmd);
 	str_free(&a->out);
@@ -893,11 +895,19 @@ static void aux_done(Aux *a)
 	}
 	if (!rc) rc = sec_line(v, "", 0);
 	if (!rc) sec_close(v);
-	if (rc || sec_render(v)) { view_clear(v); view_free(&old); return; }
+	if (rc) { view_clear(v); view_free(&old); return; }
+	git_aux_put(a, &old);
+}
+
+void git_aux_put(Aux *a, View *old)
+{
+	Editor *e = git_ed();
+	View *v = &a->v;
+	if (sec_render(v)) { view_clear(v); view_free(old); return; }
 	size_t cur = git_on(a->bufnr) ? e->win->line : a->cur;
-	cur = old.nvis ? git_successor(&old, cur, v) : 0;
-	git_remark(a->bufnr, ha == a, &old, v);
-	view_free(&old);
+	cur = old->nvis ? git_successor(old, cur, v) : 0;
+	git_remark(a->bufnr, ha == a, old, v);
+	view_free(old);
 	a->cur = cur;
 	git_fill(a->bufnr, v, cur);
 	core_changed = 1;
@@ -928,6 +938,7 @@ int git_aux_shown(const Aux *a)
 void git_aux_fill(Aux *a)
 {
 	char *argv[CMD_MAX];
+	if (!a->cmd.argc) return;          /* a screen of page.c: read when you ask, never after a write */
 	if (a->busy) { a->again = 1; return; }
 	if (a->r->busy == BUSY_WRITE) return;
 	char *p = a->cmd.args.s;
@@ -942,31 +953,41 @@ void git_aux_fill(Aux *a)
 }
 
 /* magit-log-setup-buffer, magit-diff-setup-buffer: one buffer of each kind
-   per repository; a diff opens in a window above (magit-display-buffer-traditional) */
-static void aux_open(Editor *e, Repo *r, int type, int dt, Cmd *c)
+   per repository */
+Aux *git_aux_open(Editor *e, Repo *r, int type, int split, const char *name)
 {
 	Aux *a = NULL;
 	for (Aux *x = r->aux; x; x = x->next) if (x->type == type) a = x;
 	if (!a) {
-		if (!(a = calloc(1, sizeof *a))) { cmd_free(c); return; }
+		if (!(a = calloc(1, sizeof *a))) return NULL;
 		a->r = r; a->type = type; a->pid = -1;
 		a->next = r->aux; r->aux = a;
 	}
+	if (git_headless) { hr = r; ha = a; }
+	else if (git_buf(a->bufnr) && split < 'l') {
+		if (!git_on(a->bufnr) && core_buf_goto(e, a->bufnr)) return NULL;
+	} else {
+		int made = split && !core_split(e, split == 'l', split == 'l' ? e->win->w * 2 / 5 : 0);
+		if (made && split == 'k') core_win_goto(e, 'k', 1);
+		split = made;
+		if (git_buf(a->bufnr) ? core_buf_goto(e, a->bufnr) : core_edit_file(e, "", 0)) { if (split) core_close(e, 1); return NULL; }
+		a->bufnr = e->buf->nr;
+		a->split = split;
+	}
+	if (!git_headless) e->buf->status = name;
+	return a;
+}
+
+/* a diff opens in a window above (magit-display-buffer-traditional) */
+static void aux_open(Editor *e, Repo *r, int type, int dt, Cmd *c)
+{
+	Aux *a = git_aux_open(e, r, type, type == T_DIFF ? 'k' : 0,
+	                      type == T_LOG ? "git log" : dt == T_COMMIT ? "git commit" : dt == T_STASH ? "git stash" : "git diff");
+	if (!a) { cmd_free(c); return; }
 	cmd_free(&a->cmd);
 	a->cmd = *c;
 	a->dtype = dt;
 	a->cur = 0;
-	if (git_headless) { hr = r; ha = a; }
-	else if (git_buf(a->bufnr)) {
-		if (!git_on(a->bufnr) && core_buf_goto(e, a->bufnr)) return;
-	} else {
-		int split = type == T_DIFF && !core_split(e, 0, 0);
-		if (split) core_win_goto(e, 'k', 1);
-		if (core_edit_file(e, "", 0)) { if (split) core_close(e, 1); return; }
-		a->bufnr = e->buf->nr;
-		a->split = split;
-		e->buf->status = type == T_LOG ? "git log" : dt == T_COMMIT ? "git commit" : dt == T_STASH ? "git stash" : "git diff";
-	}
 	git_aux_fill(a);
 }
 
@@ -983,16 +1004,34 @@ static void log_open(Editor *e, Repo *r, const char *rev, const char *rev2, cons
 	aux_open(e, r, T_LOG, -1, &c);
 }
 
-/* git diff (magit-diff-unstaged, -staged, -working-tree), one file or all */
+/* c, git diff's subcommand and what it compares, in the diff buffer; one file or all */
+static void diff_run(Editor *e, Repo *r, int dt, const char *file, Cmd *c)
+{
+	cmd_add(c, "--stat"); cmd_add(c, "--no-prefix"); cmd_add(c, "--ita-visible-in-index");
+	cmd_add(c, "--no-ext-diff"); cmd_add(c, "--");
+	if (file) cmd_add(c, file);
+	aux_open(e, r, T_DIFF, dt, c);
+}
+
+/* git diff (magit-diff-unstaged, -staged, -working-tree) */
 static void diff_open(Editor *e, Repo *r, int dt, const char *file)
 {
 	Cmd c;
 	cmd_git(&c, 1);
 	git_diff(&c, dt);
-	cmd_add(&c, "--stat"); cmd_add(&c, "--no-prefix"); cmd_add(&c, "--ita-visible-in-index");
-	cmd_add(&c, "--no-ext-diff"); cmd_add(&c, "--");
-	if (file) cmd_add(&c, file);
-	aux_open(e, r, T_DIFF, dt, &c);
+	diff_run(e, r, dt, file, &c);
+}
+
+/* magit-diff-range.  T_DIFF: neither staged nor unstaged, so nothing of it can be staged */
+void page_diff(Editor *e, Repo *r, const char *a, const char *b)
+{
+	Cmd c;
+	Str s = { 0 };
+	if (*a == '-' || str_addf(&s, "%s..%s", a, b)) return;
+	cmd_git(&c, 1);
+	cmd_add(&c, "diff"); cmd_add(&c, "-p"); cmd_add(&c, s.s);
+	diff_run(e, r, T_DIFF, NULL, &c);
+	str_free(&s);
 }
 
 /* magit-show-commit (magit-revision-sections-hook) and magit-stash-show
@@ -1000,7 +1039,7 @@ static void diff_open(Editor *e, Repo *r, int dt, const char *file)
    NUL-ended (sec.c parse_revbuf, parse_stashbuf) */
 /* A shell script with one argument ($1), run by git's own shell as an
    alias: Windows has no sh on PATH, only git's */
-static void cmd_sh(Cmd *c, const char *script, const char *a)
+void cmd_sh(Cmd *c, const char *script, const char *a)
 {
 	char s[2048];
 	snprintf(s, sizeof s, "alias.homeros=!s() { %s; }; s", script);
@@ -1025,6 +1064,7 @@ static void show_open(Editor *e, Repo *r, const char *rev, int stash)
 /* magit-mode-bury-buffer */
 static void bury(Editor *e, const Foc *f)
 {
+	if (f->a && page_close(e, f->a)) return;
 	if (git_headless) {
 		if (f->a) ha = NULL; else hr = NULL;
 		core_changed = 1;
@@ -1365,6 +1405,7 @@ static int vim_key(int k)
 static void refresh(const Foc *f)
 {
 	git_unmark(f->r);
+	if (f->a && f->a->type >= T_PREVIEW) { page_read(git_ed(), f->a); return; }
 	if (f->a) git_aux_fill(f->a);
 	f->r->dirty = 1;
 	git_schedule(f->r);
@@ -1412,20 +1453,22 @@ int git_key(Editor *e, int k)
 {
 	git_editor(e);
 	if (P.kind) { prompt_key(e, k); return 1; }
+	Repo *w = NULL;                    /* whose message this buffer is */
 	for (Repo *r = git_repos; r; r = r->next) {
 		/* with-editor: a message buffer killed otherwise than by ZZ or ZQ cancels */
 		if (r->editing == 2 && r->msgnr && !git_buf(r->msgnr)) git_editor_done(r, 0);
-		if (git_on(r->msgnr) && r->editing == 2) {
-			/* with-editor-finish (ZZ) and -cancel (ZQ) */
-			if (pend == 'Z') {
-				pend = 0;
-				if (k == 'Z' || k == 'Q') git_editor_done(r, k == 'Z');
-				return 1;
-			}
-			if (k != 'Z' || e->mode != MODE_NORMAL) return 0;
-			pend = 'Z';
+		if (git_on(r->msgnr) && r->editing == 2) w = r;
+	}
+	if (w || page_writing()) {
+		/* with-editor-finish (ZZ) and -cancel (ZQ) */
+		if (pend == 'Z') {
+			pend = 0;
+			if (k == 'Z' || k == 'Q') w ? git_editor_done(w, k == 'Z') : page_wrote(e, k == 'Z');
 			return 1;
 		}
+		if (k != 'Z' || e->mode != MODE_NORMAL) return 0;
+		pend = 'Z';
+		return 1;
 	}
 	Foc f;
 	if (!focus(e, &f) || e->mode != MODE_NORMAL) return 0;
@@ -1435,13 +1478,17 @@ int git_key(Editor *e, int k)
 	case KEY_TAB: toggle(e, &f); return 1;
 	case 10: sec_forward(e, &f); return 1;
 	case 11: sec_backward(e, &f); return 1;
+	case 'q': bury(e, &f); return 1;
+	}
+	/* a text to read: Vim's words, finds and scrolls too, with the key they wait for */
+	if (f.a && f.a->type >= T_PREVIEW) return page_key(e, f.a, cur_get(e, &f), k) || !(vim_key(k) || strchr("wbefFtTz", k));
+	switch (k) {
 	case KEY_ENTER: visit(e, &f); return 1;
 	case 's': stage(e, &f, 0); return 1;
 	case 'S': stage_modified(e, f.r); return 1;
 	case 'u': stage(e, &f, 1); return 1;
 	case 'U': unstage_all(e, f.r); return 1;
 	case 'x': discard(e, &f); return 1;
-	case 'q': bury(e, &f); return 1;
 	case 'c': popup(e, &f, &COMMIT); return 1;
 	case 'b': popup(e, &f, &BRANCH); return 1;
 	case 'z': popup(e, &f, &STASH); return 1;
@@ -1615,30 +1662,37 @@ static int hunk_leader(Editor *e, int k)
 	return 0;
 }
 
-/* SPC g B: the file on GitHub at the cursor's line, in the browser */
-static int browse(Editor *e)
+int git_url(const Repo *r, char *out, size_t n)
 {
-	Of *o = tracked(e);
-	if (!o) return -1;
-	char p[PATH_MAX], line[1024], url[2048] = "";
-	snprintf(p, sizeof p, "%s/config", o->r->common);
+	char p[PATH_MAX], line[1024];
+	snprintf(p, sizeof p, "%s/config", r->common);
 	FILE *fp = fopen(p, "r");
 	int in = 0;
+	*out = 0;
 	while (fp && fgets(line, sizeof line, fp)) {
 		if (line[0] == '[') in = !strncmp(line, "[remote \"origin\"]", 17);
-		char *u = strstr(line, "url = ");
-		if (in && u) snprintf(url, sizeof url, "%s", u + 6);
+		const char *u = line + strspn(line, " \t");   /* not pushurl */
+		if (in && !strncmp(u, "url = ", 6)) snprintf(out, n, "%s", u + 6);
 	}
 	if (fp) fclose(fp);
-	url[strcspn(url, "\n")] = 0;
-	char *h = strstr(url, "github.com");
-	if (!h) { core_msg(e, "No GitHub remote"); return -1; }
-	h += 11;
-	size_t n = strlen(h);
-	if (n > 4 && !strcmp(h + n - 4, ".git")) h[n - 4] = 0;
-	char full[4096];
-	snprintf(full, sizeof full, "https://github.com/%s/blob/%s/%s#L%zu", h,
-	         o->r->br.head ? o->r->br.head : o->r->br.oid ? o->r->br.oid : "HEAD", o->rel, e->win->line + 1);
+	out[strcspn(out, "\r\n")] = 0;
+	return *out ? 0 : -1;
+}
+
+/* SPC g B: the file on its site at the cursor's line, or a screen's page, in the browser */
+static int browse(Editor *e)
+{
+	Foc f;
+	if (focus(e, &f) && f.a && f.a->page) { page_browse(e, f.a, cur_get(e, &f)); return 0; }
+	Of *o = tracked(e);
+	if (!o) return -1;
+	char url[2048], full[8192];
+	Site s;
+	if (git_url(o->r, url, sizeof url) || forge_site(url, &s)) { core_msg(e, "No GitHub or Azure DevOps remote"); return -1; }
+	const char *b = o->r->br.head ? o->r->br.head : o->r->br.oid ? o->r->br.oid : "HEAD";
+	if (s.az) snprintf(full, sizeof full, "%s?path=/%s&version=G%c%s&line=%zu&lineEnd=%zu&lineStartColumn=1&lineEndColumn=1", s.web, o->rel,
+	                   o->r->br.head ? 'B' : 'C', b, e->win->line + 1, e->win->line + 2);
+	else snprintf(full, sizeof full, "%s/blob/%s/%s#L%zu", s.web, b, o->rel, e->win->line + 1);
 	if (proc_open(full)) { core_msg(e, "Cannot open %s", full); return -1; }
 	return 0;
 }
@@ -1669,6 +1723,7 @@ int git_leader(Editor *e, int prefix, int key)
 		return 0;
 	case 'd': diff_open(e, r, T_UNSTAGED, o && o->rel ? o->rel : NULL); return 0;
 	case 'b': branch_checkout(e, &f); return 0;
+	case 'i': return page_open(e, r, S_INBOX, 0, 0);
 	}
 	core_msg(e, "No such git command");
 	return -1;

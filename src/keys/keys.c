@@ -158,8 +158,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " D", "Dashboard" },
 	{ " e", "File manager" },   /* Davy, 2026-12-01: "spc e like dired" */
 	{ " f", "+find" }, { " ff", "Find Files" }, { " fg", "Grep" }, { " fr", "Registers" },
-	{ " g", "+git" }, { " gb", "Git branches" }, { " gB", "Open on GitHub" }, { " gd", "Git diff (hunks)" },
-	{ " gg", "Neogit (magit)" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
+	{ " g", "+git" }, { " gb", "Git branches" }, { " gB", "Open in the browser" }, { " gd", "Git diff (hunks)" },
+	{ " gg", "Neogit (magit)" }, { " gi", "GitHub/Azure inbox" }, { " gl", "Git log" }, { " gL", "Git log (file)" }, { " gs", "Git status" },
 	{ " h", "+hunks" }, { " hp", "Preview hunk" }, { " hr", "Reset hunk" }, { " hs", "Stage hunk" },
 	{ " hS", "Stage buffer" }, { " hu", "Undo stage hunk" },
 	{ " i", "+insert" }, { " is", "Snippet" },

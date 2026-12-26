@@ -30,6 +30,8 @@ src/core/win.c:keep 512 core: frame depth, as layout_free
 src/core/win.c:fit 512 core: frame depth, as layout_free
 src/git/os.c:watch_dir 66 git: stops past 64 directories deep
 src/git/write.c:finish 3 git: each git_start_write takes one of QMAX (2) queued writes
+src/git/page.c:ask 2 git: reads again only with a login kept from before (fresh), then page_read asks Git for one and returns
+src/git/inbox.c:line 5 git: items nest while deep < 4
 keys_feed 2 keys: :Declare feeds a command line, which never runs a query again
 src/keys/keys.c:map 2 keys: keys_input feeds a which-key list's remaining keys once
 src/fold/fold.c:copy 21 fold: folds nest at most MAX_LEVEL (20) deep

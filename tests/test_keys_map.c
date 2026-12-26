@@ -288,7 +288,7 @@ int main(void)
 	feed(&e, "g");                             /* shown: at once */
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 22, " SPC \xc2\xbb +git ") && row_has(&g, 18, "b \xe2\x9e\x9c Git branches") && row_has(&g, 19, "B \xe2\x9e\x9c Open on GitHub") && row_has(&g, 18, "s \xe2\x9e\x9c Git status"));
+	CHECK(row_has(&g, 22, " SPC \xc2\xbb +git ") && row_has(&g, 18, "b \xe2\x9e\x9c Git branches") && row_has(&g, 19, "B \xe2\x9e\x9c Open in the browser") && row_has(&g, 19, "s \xe2\x9e\x9c Git status"));
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);

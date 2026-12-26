@@ -48,6 +48,8 @@ utf16-encode | 0xD800 *\+ | src/uni/*
 fnv-hash | 16777619 | src/str/*
 # a mouse key's cell packed into the key (key_mouse() and its parts)
 mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
+# the sites' login and their requests: one place holds a secret (Davy: nothing may leak)
+forge-login | [^ ]=true credential fill|write-out = | src/git/page.c
 # a place that follows an edit with a gravity, as an extmark (text_follow:
 # the core's cursors, snippet stops)
 mark-follow | \?\s*\w*pos\s*\+\s*\w*nins\s*:\s*\w*pos\b | include/text.h

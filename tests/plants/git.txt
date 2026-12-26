@@ -67,7 +67,7 @@ git: Visual mode stays on after a write (region check, magit traces)~test TESTS=
 git: a change outside ends a line selection (visual check)~test TESTS=git~~src/git/status.c~		keys_visual(e, e->ks.visual, git_successor(old, e->ks.vline, v));~		keys_visual(e, 0 * (int)git_successor(old, e->ks.vline, v), 0);
 git: a refresh keeps the selection's other end on its old line (visual check)~test TESTS=git~~src/git/status.c~		git_remark(r->bufnr, !git_ha, &r->old, v);¶~
 git: hunks of two files taken as siblings (diff-region check)~test TESTS=git~~src/git/keys.c~ && v->sec[x].parent == v->sec[y].parent~
-git: a diff buffer read again keeps the cursor's line (diff-region check)~test TESTS=git~~src/git/keys.c~cur = old.nvis ? git_successor(&old, cur, v) : 0;~cur = cur < v->nvis ? cur : 0;
+git: a diff buffer read again keeps the cursor's line (diff-region check)~test TESTS=git~~src/git/keys.c~cur = old->nvis ? git_successor(old, cur, v) : 0;~cur = cur < v->nvis ? cur : 0;
 git: a write ends Visual in keys' copy only, keys turns it back on at the next key (visual check)~test TESTS=git~~src/git/status.c~	if (e && on) keys_visual(e, 0, 0);~	if (e && on) e->ks.visual = 0;
 git: a re-read moves the selection's other end in keys' copy only (visual check)~test TESTS=git~~src/git/status.c~		keys_visual(e, e->ks.visual, git_successor(old, e->ks.vline, v));~		e->ks.vline = git_successor(old, e->ks.vline, v);
 git: git_signs says no sign beside a hunk (git_signs)~test TESTS=git_signs~~src/git/keys.c~sfile(b); return sch;~sfile(b); return 0;
@@ -103,4 +103,41 @@ git: a staged change with no staged line (a mode, a rename, an empty file) marke
 git: a staged line's last line without its newline keeps its marker with lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == post) was = 0;~			if (0) was = 0;
 git: a kept last line without its newline joins the selected lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == ' ') {~			if (0 && more && t == ' ') {
 git: u takes only files with no unstaged change, not an intent to add (kinds check)~test TESTS=git~~src/git/keys.c~in = un ? sec_file(src, ts, x) >= 0 :~in = un ? sec_file(src, tu, x) < 0 :
+# GitHub and Azure DevOps (tests/test_forge.c, tests/fuzz_forge.c)
+forge: a host that only starts with github.com is taken for it~test TESTS=forge~~src/git/forge.c~	if (!strcmp(host, "github.com")) {~	if (!strncmp(host, "github.com", 10)) {
+forge: an address with a quote is taken from a remote~test TESTS=forge~~src/git/forge.c~strchr("\"\\\x7f", remote[i])~strchr("\x7f", remote[i])
+forge: a line wrapped inside a word~test TESTS=forge~~src/git/forge.c~			if (b > 1) k = b - 1;~			if (0) k = b - 1;
+forge: a resolved or answered comment still needs you~test TESTS=forge~~src/git/inbox.c~	if (m < 0 || !strcmp(page_str(p, d, doc_at(d, m, "author.login")), p->me)~	if (m < 0
+forge: a review whose build failed needs you~test TESTS=forge~~src/git/inbox.c~build == M_BAD ? G_WAITS : G_NEEDS~build == M_BAD ? G_NEEDS : G_NEEDS
+forge: a task stands beside its story~test TESTS=forge~~src/git/inbox.c~	while (i < in->n && !(x->up > 0 && inside(x, &in->it[i]))) i++;~	while (i < in->n && !(x->up < 0 && inside(x, &in->it[i]))) i++;
+forge: a change is not sent again when the login had ended~test TESTS=forge~~src/git/page.c~	if (!p->renew && page_no_login(d.code) && !ask_login(p, k)) {~	if (0 && !ask_login(p, k)) {
+forge: a change is sent while the page is read or another is out~test TESTS=forge~~src/git/page.c~	if (!a || a->reading || k->pid >= 0) {~	if (!a) {
+forge: a kept login that ended is not asked for again on reading~test TESTS=forge~~src/git/page.c~	if (!p->fresh && denied(p)) {~	if (0 && denied(p)) {
+forge: a page closed while curl runs is written to (ASan)~test TESTS=forge~~src/git/page.c~	*q = NULL;¶	for~	for
+forge: ZQ keeps the text it dropped~test TESTS=forge~~src/git/page.c~	if (!ok || !n) file_remove(T.path);~	if (!ok || !n) ;
+forge: a text is sent to another item than it was written for~test TESTS=forge~~src/git/page.c~	else if (p && p->id == T.id) T.then(e, p, s);~	else if (p) T.then(e, p, s);
+forge: q leaves the second window open~test TESTS=forge~~src/git/page.c~	if (a->type < T_PAGE || git_headless) return 0;¶	shut(e, a);~	if (a->type < T_PAGE || git_headless) return 0;
+forge: a site's answer writes a line of curl's config~test TESTS=forge~~src/git/forge.c~*s == '\n' ? "n" : s~s
+forge: a site's answer writes a line of curl's config (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/forge.c~*s == '\n' ? "n" : s~s
+forge: Azure DevOps' login without the rights for work items and builds~test TESTS=forge~~src/git/page.c~git -c credential.azreposUseLegacyClientId=true credential fill~git credential fill
+forge: a page closed while its curl runs gets into the one after it~test TESTS=forge~~src/git/page.c~.no = ++no,~.no = no + (uintptr_t)p / 16,
+forge: a text that starts with @ sends a file~test TESTS=forge~~src/git/forge.c~data-raw = ~data = 
+forge: a log writes the next question's answer~test TESTS=forge~~src/git/forge.c~!memcmp(e + 1, p->mark, k) && ~
+forge: a login goes to the site origin moved to~test TESTS=forge~~src/git/page.c~ && !strcmp(p->repo->login_web, p->site.web)~
+forge: Enter opens any address~test TESTS=forge~~src/git/page.c~|| strncmp(u.s, "https://", 8) ~
+forge: 203 is not a missing login~test TESTS=forge~~src/git/forge.c~ || code == 203~
+forge: 302 is not a missing login~test TESTS=forge~~src/git/forge.c~ || code == 302~
+forge: Azure DevOps' redirect to its login page is followed~test TESTS=forge~~src/git/page.c~ && !p->site.az && str_addz(&in, "location~ && str_addz(&in, "location
+forge: GitHub's redirect to a log is not followed~test TESTS=forge~~src/git/page.c~location\n~
+forge: Git asks for a login in Homeros' terminal~test TESTS=forge~~src/git/page.c~export GIT_TERMINAL_PROMPT=0; ~
+forge: a blank in a remote's address~test TESTS=forge~~src/git/forge.c~(unsigned char)remote[i] <= ' '~(unsigned char)remote[i] < ' '
+forge: a host after the first slash of a remote's address~test TESTS=forge~~src/git/forge.c~if (at && at < p + strcspn(p, "/"))~if (at)
+forge: a push address is taken for origin's~test TESTS=forge~~src/git/keys.c~const char *u = line + strspn(line, " \t");   /* not pushurl */~const char *u = strstr(line, "url"); if (!u) continue;
+forge: a question too many is left out unsaid~test TESTS=forge~~src/git/forge.c~	if (!p->more) return;~	if (1) return;
+forge: a numbered entity stays as written~test TESTS=forge~~src/git/forge.c~*s == '&' && s[1] == '#' && ~0 && 
+forge: a style sheet is shown as text~test TESTS=forge~~src/git/forge.c~!strncasecmp(s, "<style", 6) || ~
+forge: a right end wider than the window~test TESTS=forge~~src/git/forge.c~	if (grid_width(text, n) > w - w / 3 - 2) n =~	if (0) n =
+forge: an old text is shown as if it were new~test TESTS=forge~~src/git/page.c~old ? "Your text from~0 ? "Your text from
 git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os.c~{ file_remove(info); return -1; }~{ remove(info); return -1; }
+forge: a key Vim waits after is taken by the page~test TESTS=forge~~src/git/keys.c~ || strchr("wbefFtTz", k))~)
+forge: a new text is called an old one~test TESTS=forge~~src/git/page.c~old ? "Your text from~1 ? "Your text from
