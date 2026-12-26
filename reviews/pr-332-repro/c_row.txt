@@ -1,0 +1,8 @@
+# SPC m n on a line that starts with a string, in a test with a t.Run below
+$ mkdir -p m && printf 'module m\n\ngo 1.26\n' > m/go.mod && printf 'package m\n\nimport "testing"\n\nfunc TestServer(t *testing.T) {\n\targs := []string{\n\t\t"--port",\n\t\t"8080",\n\t}\n\t_ = args\n\tt.Run("get", func(t *testing.T) {\n\t\tt.Log("ran get")\n\t})\n}\n' > m/m_test.go
+start m/m_test.go
+see NORMAL
+keys /--port<CR><Space>mn
+see --- PASS: TestServer/get
+keys :q!<CR>:q!<CR>
+end
