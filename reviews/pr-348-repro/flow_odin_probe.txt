@@ -1,0 +1,8 @@
+$ mkdir e && printf 'package m\n' > e/m.odin
+start e/m.odin
+see package m
+$ sleep 3; cp /tmp/rv/odin.log /tmp/rv/odin-before.log 2>/dev/null; true
+keys <F5>
+$ sleep 3
+keys :q!<CR>
+end
