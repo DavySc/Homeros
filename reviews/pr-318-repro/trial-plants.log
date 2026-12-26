@@ -1,0 +1,19 @@
+16:42:28
+16:51:33 caught        str_hash: another start value, so journals written before are refused (test_str)   (make test TESTS=str): tests/test_str.c:70: CHECK(str_hash(STR_HASH0, "", 0) == 0x811c9dc5u && str_hash(STR_HASH0, "a", 1) == 0xe40c292cu && str_hash(STR_HASH0, "foobar", 6) == 0xbf9cf968u) failed
+16:51:36 caught        str: a text longer than the room is left cut   (make test TESTS=str): tests/test_str.c:47: CHECK(!str_addf(&s, "%d", 42) && s.n == 2 && !strcmp(s.s, "42")) failed
+16:52:25 NOT CAUGHT    MINE no-op after two caught plants (expect NOT CAUGHT)   (make test TESTS=str passed)
+16:53:16 NOT CAUGHT    MINE real bug, source made older than its object (expect NOT CAUGHT with the new script, caught with the old)   (make test TESTS=str passed)
+16:54:15 NOT CAUGHT    MINE Str's fields reordered in the header (same verdict as the old script)   (make test TESTS=str passed)
+16:54:16 FAILED OTHERWISE  MINE does not compile (expect FAILED OTHERWISE)   (make test TESTS=str): make: *** [Makefile:72: san-objs] Error 2
+16:54:19 caught        text: shared nodes lose their newline count (fuzz)   (make fuzz FUZZERS=text_rope FUZZ_SECONDS=30): ==27989== ERROR: libFuzzer: deadly signal
+16:54:32 NOT CAUGHT    MINE no-op, fuzz (expect NOT CAUGHT)   (make fuzz FUZZERS=text_rope FUZZ_SECONDS=10 passed)
+16:54:37 caught        dupes: a function copied into a second file   (make dupes): FAIL copied: src/loop/timer.c:21 src/loop/timer.c:30   (src/loop/timer.c src/loop/timer.c 6580c22d)
+16:54:42 NOT CAUGHT    MINE no-op, dupes (expect NOT CAUGHT)   (make dupes passed)
+16:54:43 NOT CAUGHT    MINE no-op, trace (expect NOT CAUGHT)   (make trace passed)
+16:54:57 NOT CAUGHT    MINE no-op, stack (expect NOT CAUGHT)   (make stack passed)
+16:54:58 NOT CAUGHT    MINE no-op, debug-dirs (expect NOT CAUGHT)   (make debug-dirs passed)
+16:56:30 NOT CAUGHT    MINE no-op, tsan (expect NOT CAUGHT)   (make tsan passed)
+16:56:33 NOT CAUGHT    MINE no-op, flows (expect NOT CAUGHT)   (make flows FLOWS=tests/flow_project.txt passed)
+16:57:53 caught        syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)   (make test TESTS=syntax): tests/test_syntax.c:729: CHECK(fcs[0] != 0) failed
+exit 1
+16:57:54
