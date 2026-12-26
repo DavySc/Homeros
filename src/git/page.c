@@ -522,7 +522,8 @@ void page_draft_done(Page *p, const char *name)
 
 int page_write(Editor *e, Page *p, const char *name, const char *start, void (*then)(Editor *, Page *, const char *))
 {
-	if (git_buf(T.nr)) { core_below(e, &T.nr, 1); core_msg(e, "Finish this text first: Z Z to send, Z Q to drop"); return -1; }
+	static ToolPane pane = { .how = 'j' };
+	if (git_buf(T.nr)) { core_pane(e, &T.nr, &pane, 1); core_msg(e, "Finish this text first: Z Z to send, Z Q to drop"); return -1; }
 	T.nr = 0; T.from = e->buf->nr; T.id = p->id; T.s = p->s; T.then = then;
 	draft(p, name, T.path);
 	FileId id;
@@ -532,7 +533,7 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	int r = t && file_save(T.path, t, text_len(t), 0, &id, 1, kept, sizeof kept) != SAVE_OK;
 	text_free(t);
 	if (r) { core_msg(e, "Cannot write %s", T.path); return -1; }
-	if (core_below(e, &T.nr, 1)) return -1;
+	if (core_pane(e, &T.nr, &pane, 1)) return -1;
 	if (core_edit_file(e, T.path, 0)) { core_close(e, 1); return -1; }
 	T.nr = e->buf->nr;
 	/* a newer text of the site can stand behind it */

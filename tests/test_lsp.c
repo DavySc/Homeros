@@ -1363,6 +1363,15 @@ static int gtree(int make)
 	return f ? fclose(f) : -1;
 }
 
+/* the frame drawn at a size, as a compositor's resize does it */
+static void frame(Editor *e, int rows, int cols)
+{
+	Grid g = { 0 };
+	CHECK(!grid_resize(&g, rows, cols));
+	core_draw(e, NULL, &g);
+	grid_free(&g);
+}
+
 static void goals(const char *log)
 {
 	static char exe[4096], *const roots[] = { "root.mark", NULL };
@@ -1383,7 +1392,7 @@ static void goals(const char *log)
 	Editor e;
 	snprintf(path, sizeof path, "%s/sub/x.txt", groot);
 	CHECK(!core_open(&e, path) && e.buf->lsp);
-	e.rows = 40; e.cols = 160;
+	frame(&e, 40, 160);
 	const char *init = "one\n\n\xCE\xBB x \xF0\x9D\x93\x9D\ndone it!\nfin?\n%\n#\n&\n";
 	CHECK(!core_edit(&e, 0, 0, init, strlen(init)));
 	lsp_flush(e.buf->lsp);
@@ -1696,11 +1705,11 @@ static void goals(const char *log)
 	CHECK(!memmem(got, ng, "\xE2\x96\xBC", 3));   /* gone at once, the cursor still */
 	gcheck(&e, &w, got);
 	/* closed by \i: it stays closed; opened on a tall screen: below, a
-	   third of the height */
+	   third of the height, the cursor still in the file */
 	lsp_goals_toggle(&e);
 	lsp_goals(&e);
 	CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1);
-	e.cols = 60;
+	frame(&e, 40, 60);
 	lsp_goals_toggle(&e);
 	b = gwin_buf(&e, &nwin);
 	iv = lean->next ? lean->next : e.wins;

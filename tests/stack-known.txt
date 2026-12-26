@@ -23,6 +23,7 @@ core_close 2 core: as core_buf_delete
 layout_free 512 core: frames nest only on a change of direction, each taking 2 rows or columns of a grid under 1024 x 1024
 src/core/win.c:comp_pos 512 core: frame depth, as layout_free
 src/core/win.c:minsize 512 core: frame depth, as layout_free
+src/core/win.c:fixed 512 core: frame depth, as layout_free
 src/core/win.c:new_size 512 core: frame depth, as layout_free
 src/core/win.c:setsize 512 core: frame depth, as layout_free
 src/core/win.c:has_win 512 core: frame depth, as layout_free

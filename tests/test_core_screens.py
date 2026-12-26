@@ -119,6 +119,7 @@ def nvim_keys(t):
     if t.startswith('tabe:'): return ':tabnew %s<CR>' % t[5:]
     if t.startswith('tabm:'): return '<Cmd>lua MOVE(%s)<CR>' % t[5:]
     if t.startswith('m:'): return 'm' + t[2]
+    if t.startswith('fix'): return '<Cmd>setlocal winfix%s nowinfix%s<CR>' % (('width', 'height') if t[3] == 'w' else ('height', 'width'))
     cmds = {'sp', 'vs', 'new', 'vnew', 'close', 'q', 'only', 'bn', 'bp', 'enew', 'bd', 'tabnew', 'tabclose', 'tabonly'}
     if t in cmds: return ':%s<CR>' % t
     i = 0
@@ -199,6 +200,9 @@ for i, ks in ipairs(c.keys) do
   -- 'noequalalways' in that tab page until CTRL-W = or one window is left
   local tab, tabs = vim.api.nvim_get_current_tabpage(), #vim.api.nvim_list_tabpages()
   set[tab] = (set[tab] or k1:match('<C%-w>[-+<>_|]$')) and k1:sub(-6) ~= '<C-w>=' and #vim.api.nvim_tabpage_list_wins(0) > 1
+  -- (switching it on evens the windows, which must not happen twice: a
+  -- tool pane's size depends on the last one)
+  if k1 == '<C-w>=' and not vim.o.equalalways then ks = {} end
   vim.o.equalalways = not set[tab]
   -- and every window keeps its share of a resized screen, where Neovim's
   -- last one takes all of it: not compared where windows share the size
@@ -242,6 +246,21 @@ def gen_case(r):
     return {'rows': r.choice([6, 10, 15, 24, 30]), 'cols': r.choice([20, 40, 60, 80]),
             'files': [gen_text(r) for _ in range(nf)], 'tokens': gen_tokens(r, nf)}
 
+def panes(cases, seed):
+    """A third of the cases get a tool pane or two, and windows opened, moved
+    and closed beside them; its own stream: the cases stay as they were.
+    40 columns at least: where the current window cannot have 'winwidth',
+    win_equal_rec() gives a fixed window the size it last worked out for it,
+    0 at first (measured), and here it gets the minimum."""
+    rp = random.Random(seed * 7919)
+    for c in cases:
+        if rp.random() < .3:
+            c['cols'] = max(c['cols'], 40)
+            t = c['tokens'] = [x for x in c['tokens'] if x[:3] != 'pum' and x[:4] != 'size']
+            t += [rp.choice(['w:s', 'w:v', 'sp', 'vs', 'new', 'vnew', 'w:c', 'w:=', 'w:o', 'w:w', 'w:W', 'w:p', 'w3:+', 'w5:<', 'w7:>', 'w2:-',
+                             'w9:_', 'w9:|', 'w:_', 'w:x', 'w:H', 'w:J', 'w:K', 'w:L', 'b:1', 'b:2']) for _ in range(rp.randint(4, 14))]
+            for _ in range(rp.randint(1, 2)): t.insert(rp.randint(0, len(t)), 'fix' + rp.choice('wh'))
+
 def write_cases(path, cases):
     """One case per block: C rows cols, F hex (one per file), T token (one
     per token), then each screen (the initial one, then one after each
@@ -267,6 +286,7 @@ def main():
     n = int(a[0]); seed = int(a[1]) if len(a) > 1 and a[1][0] != '-' else 1
     r = random.Random(seed)
     cases = [gen_case(r) for _ in range(n)]
+    panes(cases, seed)
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         for c, s in zip(cases, ex.map(run_nvim, cases)):
             c['screens'], c['marks'] = s['screens'], s['marks']

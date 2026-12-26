@@ -129,6 +129,11 @@ static void token(Editor *e, Grid *g, const char *t)
 	}
 	if (!strncmp(t, "k:", 2)) { feed(e, t + 2); return; }
 	if (!strncmp(t, "m:", 2)) { e->buf->mark[t[2] - 'a'] = (Mark){ w->line, w->col, 1 }; return; }
+	if (!strncmp(t, "fix", 3)) {   /* its windows keep their width (w) or height */
+		static ToolPane pane[2] = { { .how = 'j' }, { .how = 'l' } };
+		w->pane = &pane[t[3] == 'w'];
+		return;
+	}
 	if (!strncmp(t, "size:", 5)) {
 		int r, c;
 		CHECK(sscanf(t + 5, "%d:%d", &r, &c) == 2 && !grid_resize(g, r, c));

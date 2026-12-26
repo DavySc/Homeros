@@ -83284,3 +83284,15521 @@ S < 1,1            All < < <           All
 S 
 M - - -
 E
+C 15 60
+F 
+F 202020206261725f31200920e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a
+F 6162e6bca2206162e6bca20ae6bca20a
+T k:60G
+T w9:|
+T w:s
+T w:x
+T fixh
+T w:o
+T w:c
+T w:L
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        0,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S f0                                        0,0-1          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 30 80
+F e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220e183902020cebb7820e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220292e20666f6f0a09e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792206261725f310a6261725f3120e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a
+T k:2gg
+T alt
+T k:<C-r>
+T w9:|
+T w:H
+T fixw
+T sp
+T new
+T w2:-
+T w:p
+T w:=
+T w:x
+T w:H
+T b:1
+T w5:<
+T w:H
+P
+S 1   全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S   1         全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S   2 bar_1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            1,1            All
+S 
+M - - -
+P
+S   1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S 2           全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S   1 bar_1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            2,1-8          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already at newest change
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            2,1-8          All
+S   1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S 2           全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S   1 bar_1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            2,1-8          All
+S   1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S 2           全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S   1 bar_1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
+S ~
+S ~
+S ~
+S ~
+R
+S f0                                                            2,1-8          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]                                                     0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+S f0                                                            2,1-8          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            2,1-8          All
+S 1
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 1
+S ~
+S ~
+R
+R
+R
+R
+R
+S [No Name]                                                     0,0-1          All
+S   1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S 2           全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S   1 bar_1 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
+R
+R
+R
+R
+R
+R
+S f0                                                            2,1-8          All
+R
+M - - -
+P
+S 1                                       │  1 全角全角全角全角全角全角全角全角全>
+S ~                                       │2           全角全角全角全角全角全角全>
+S ~                                       │  1 bar_1 全角全角全角全角全角全角全角>
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │f0                   2,1-8          All
+S ~                                       │  1 全角全角全角全角全角全角全角全角全>
+S ~                                       │2           全角全角全角全角全角全角全>
+S ~                                       │  1 bar_1 全角全角全角全角全角全角全角>
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S [No Name]             0,0-1          All f0                   2,1-8          All
+R
+M - - -
+P
+S 1   全角全角全角全角全角全角全角全角全角│  1 全角全角全角全角全角全角全角全角全>
+S   1         全角全角全角全角全角全角全角│2           全角全角全角全角全角全角全>
+S   2 bar_1 全角全角全角全角全角全角全角全│  1 bar_1 全角全角全角全角全角全角全角>
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                    1,1            All f0                   2,1-8          All
+S :b 1
+M - - -
+P
+S 1   全角全角全角全角全角全角全角全>│  1 全角全角全角全角全角全角全角全角全角全角
+S   1         全角全角全角全角全角全>│2           全角全角全角全角全角全角全角全角
+S   2 bar_1 全角全角全角全角全角全角>│  1 bar_1 全角全角全角全角全角全角全角全角全
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │f0                        2,1-8          All
+S ~                                  │  1 全角全角全角全角全角全角全角全角全角全角
+S ~                                  │2           全角全角全角全角全角全角全角全角
+S ~                                  │  1 bar_1 全角全角全角全角全角全角全角全角全
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S ~                                  │~
+S f0               1,1            All f0                        2,1-8          All
+R
+M - - -
+P
+S 1   全角全角全角全角全角全角全角全角全角│  1 全角全角全角全角全角全角全角全角全>
+S   1         全角全角全角全角全角全角全角│2           全角全角全角全角全角全角全>
+S   2 bar_1 全角全角全角全角全角全角全角全│  1 bar_1 全角全角全角全角全角全角全角>
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │f0                   2,1-8          All
+S ~                                       │  1 全角全角全角全角全角全角全角全角全>
+S ~                                       │2           全角全角全角全角全角全角全>
+S ~                                       │  1 bar_1 全角全角全角全角全角全角全角>
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S f0                    1,1            All f0                   2,1-8          All
+R
+M - - -
+E
+C 15 60
+F 202020200a0120e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220280ac3a920f09f98800a6c6f6e676572776f726420cebb7820010a09206c6f6e676572776f72642061616161616161616161616161616161616161616161616161616161616120c3a92020f09f988020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a
+T k:2G
+T new
+T w:W
+T fixh
+T w:_
+T w:W
+T b:1
+P
+S 1
+S   1 ^A 全角全角全角全角全角全角全角全角全角全角全角全角全角>
+S   2 é 😀
+S   3 longerword λx ^A
+S   4          longerword aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa é  😀
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        1,4            All
+S 
+M - - -
+P
+S   1
+S 2   ^A 全角全角全角全角全角全角全角全角全角全角全角全角全角>
+S   1 é 😀
+S   2 longerword λx ^A
+S   3          longerword aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa é  😀
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                        2,3-4          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S f0                                        2,3-4          All
+S 1
+R
+R
+R
+R
+R
+S [No Name]                                 0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+R
+R
+R
+S f0                                        2,3-4          All
+S 1
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                        1,1            Top
+S :b 1
+M - - -
+E
+C 24 80
+F 20f09f988020666f6f0a2020202028207f0a20202020e183900a2c0a666f6f207f0a2c20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920ae6bca220f09f98800a20202020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792200920c3a90a202020202d2d206c6f6e676572776f726420616161616161616161616161616161616161616161616161616161616161202c206c6f6e676572776f7264200120f09f9880207f0a09292e20666f6f0a2c20780a
+F 20202020e6bca20a2c206162e6bca2207f2001202c0a6261725f31207f0a
+F 090a
+T k:^
+T nowrap
+T w9:_
+T w:L
+T w:s
+T w:p
+T fixh
+T w:s
+T fixh
+T sp
+T vnew
+P
+S 1    😀 foo
+S   1     ( ^?
+S   2     ა
+S   3 ,
+S   4 foo ^?
+S   5 , 全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全
+S   6 漢 😀
+S   7     全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+S   8     -- longerword aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa , longerword ^A 😀 ^?
+S   9         ). foo
+S  10 , x
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            1,2            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set nowrap
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,2            Top
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S f0                                                            1,2            Top
+S 1    😀 foo
+S   1     ( ^?
+S   2     ა
+S   3 ,
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,2            Top
+S 1    😀 foo
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+S f0                                                            1,2            Top
+S 1    😀 foo
+S   1     ( ^?
+S f0                                                            1,2            Top
+S 1    😀 foo
+R
+R
+R
+S :sp
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S 1    😀 foo                            │1
+S f0                   1,2            Top [No Name]             0,0-1          All
+R
+R
+S :vnew
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 15 80
+F 09e6bca2207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+F 202020206261725f310acebb7820292e20280a096261725f310a20202020292e202c0a09e1839020f09f98800a09e6bca2207f20e1839020f09f988020207820c3a920282001206162e6bca20a0a78202d2d20780a
+F 20202020f09f9880206c6f6e676572776f726420c3a920e6bca20a
+T fixh
+T k:^
+T bp
+T k:2gT
+T enew
+T 3L
+T tabsp
+T bd
+T w:c
+T sp
+T vs
+T new
+T w:s
+T sp
+T w:W
+T w:J
+T w:p
+T w:L
+T w9:_
+P
+S 1           漢 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            1,2-9          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :bp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]                                                     0,0-1          All
+S :enew
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  [No Name]  [No Name]                                                          X
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :tab split
+M - - -
+P
+S 1           漢 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,2-9          All
+S :bd
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S f0                                                            1,2-9          All
+S 1           漢 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+R
+R
+R
+R
+R
+R
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S 1           漢 zzzzzzzzzzzzzzzzzzzzzzzz│1           漢 zzzzzzzzzzzzzzzzzzzzzzzzz
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S f0                   1,2-9          All f0                    1,2-9          All
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~                                      │f0                    1,2-9          All
+S ~                                      │1
+R
+R
+S f0                   1,2-9          All [No Name]             0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~                                      │[No Name]             0,0-1          All
+S ~                                      │1
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S f0                                                            1,2-9          All
+S 1           漢 zzzzzzzzzzzzzzzzzzzzzzzz│1           漢 zzzzzzzzzzzzzzzzzzzzzzzzz
+S ~                                      │f0                    1,2-9          All
+S ~                                      │1
+S ~                                      │[No Name]             0,0-1          All
+R
+R
+R
+R
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                   1,2-9          All [No Name]             0,0-1          All
+S 1
+S [No Name]                                                     0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1           漢 zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz│1
+S ~                                                    │~
+S ~                                                    │~
+S ~                                                    │~
+S ~                                                    │~
+S f0                                 1,2-9          All│~
+S 1           漢 zzzzzzzzzzz│1           漢 zzzzzzzzzzz│~
+S ~                         │~                         │~
+S ~                         │f0      1,2-9          All│~
+S ~                         │1                         │~
+S f0      1,2-9          All <Name]  0,0-1          All│~
+S 1                                                    │~
+S ~                                                    │~
+S [No Name]                          0,0-1          All <Name]  0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+S f0                                 1,2-9          All│~
+S 1           漢 zzzzzzzzzzz│1           漢 zzzzzzzzzzz│~
+S ~                         │f0      1,2-9          All│~
+S ~                         │1                         │~
+S f0      1,2-9          All <Name]  0,0-1          All│~
+S 1                                                    │~
+S [No Name]                          0,0-1          All <Name]  0,0-1          All
+S 
+S 
+S 
+S 
+S 
+M - - -
+E
+C 15 80
+F 2d2d207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+F 0920206c6f6e676572776f72640a
+T m:c
+T C-b
+T w3:x
+T w:K
+T close
+T gk
+T k:3^
+T e:f0
+T w2:w
+T fixh
+T k:7$
+T w:L
+T b:1
+T w9:_
+T w2:-
+P
+S 1   -- zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :e f0
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,1            All
+S 
+S 
+S 
+S 
+S 
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,1            All
+S 
+S 
+R
+R
+R
+R
+R
+M - - 0:0
+E
+C 6 80
+F 202020206261725f3120206261725f310a2d2d20616161616161616161616161616161616161616161616161616161616161200120f09f988020292e2020202c0a202020207f20cebb780af09f988020e6bca220666f6f0a09280a20202020cebb782078206162e6bca20a6162e6bca2206161616161616161616161616161616161616161616161616161616161610a666f6f0a
+F 6261725f31206261725f310a7f206161616161616161616161616161616161616161616161616161616161610ae585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a20202020292e200120292e207f20292e20c3a920e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792202820cebb78206161616161616161616161616161616161616161616161616161616161610a20202020cebb78206161616161616161616161616161616161616161616161616161616161610a2c20292e0a2c20292e20012061616161616161616161616161616161616161616161616161616161616120f09f9880207820cebb78206c6f6e676572776f72640a
+T w:=
+T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
+T m:c
+T w:L
+T nowrap
+T wrap
+T k:Ayyyyyyyyyyyyyyy<Esc>
+T 7C-e
+T fixh
+T w:c
+T w:x
+T w:_
+T w3:+
+T w:=
+T w9:_
+T w:W
+P
+S 1       bar_1  bar_1
+S   1 -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ^A 😀 ).   ,
+S   2     ^? λx
+S   3 😀 漢 foo
+S f0                                                            1,5            Top
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S   1 aaaaaaaaaaa ^A 😀 ).   ,
+S   2
+S   3
+S f0 [+]                                                        1,97           Top
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+S :set nowrap
+M - - 0:96
+P
+S 1       bar_1  bar_1yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyyyyyyy
+S   1 -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ^A 😀 ).   ,
+S   2     ^? λx
+R
+S :set wrap
+M - - 0:96
+P
+R
+S     yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+S f0 [+]                                                        1,112          Top
+S 
+M - - 0:96
+P
+S 8   foo
+S ~
+S ~
+S ~
+S f0 [+]                                                        8,3            Bot
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+P
+R
+R
+R
+R
+R
+R
+M - - 0:96
+E
+C 6 60
+F 
+F 20202020292e207820292e202c20292e20e183900a
+T 2H
+T close
+T wrap
+T tabnew
+T m:c
+T k:100G
+T bd
+T w2:=
+T vnew
+T w:v
+T new
+T w:x
+T b:1
+T w:J
+T fixh
+T fixh
+T w2:-
+P
+S 1
+S ~
+S ~
+S ~
+S f0                                        0,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S :set wrap
+M - - -
+P
+S  f0  [No Name]                                             X
+S 1
+R
+R
+S [No Name]                                 0,0-1          All
+S :tabnew
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+S 1
+S ~
+R
+R
+S f0                                        0,0-1          All
+S :bd
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1                            │1
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S f0         0,0-1          All [No Name]   0,0-1          All
+S :vnew
+M - - -
+P
+S 1                  │1                  │1
+S ~                  │~                  │~
+S ~                  │~                  │~
+S ~                  │~                  │~
+S <0,0-1          All <0,0-1          All < 0,0-1          All
+R
+M - - -
+P
+R
+R
+S ~                  │~                  │< 0,0-1          All
+S ~                  │~                  │1
+R
+S :new
+M - - -
+P
+R
+S ~                  │~                  │< 0,0-1          All
+S ~                  │~                  │1
+S ~                  │~                  │~
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S :b 1
+M - - -
+P
+R
+S ~                  │~                  │~
+S <0,0-1          All <0,0-1          All < 0,0-1          All
+S 1
+S f0                                        0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 6 80
+F 090120010a202020200a
+F 0a20202020e6bca220cebb780a
+F 096261725f31206261725f310ae585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a
+T fixw
+T w:J
+T k:3l
+T 7gj
+T fixw
+T nowrap
+T k:0
+T w3:_
+T w:=
+T k:gT
+T k:h
+T k:2^
+T k:2gT
+T k:Ayyyyyyyyy<Esc>
+T m:c
+T k:gt
+T w:v
+T w:=
+T w:c
+T vs
+T b:2
+P
+S 1           ^A ^A
+S   1
+S ~
+S ~
+S f0                                                            1,2-9          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S f0                                                            1,4-12         All
+R
+M - - -
+P
+S   1         ^A ^A
+S 2
+R
+R
+S f0                                                            2,4            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S :set nowrap
+M - - -
+P
+R
+R
+R
+R
+S f0                                                            2,1            All
+R
+M - - -
+P
+R
+R
+R
+S f0                                                            2,1            All
+S 
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+S f0                                                            2,4            All
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S 2       yyyyyyyyy
+R
+S f0 [+]                                                        2,13           All
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - 1:12
+P
+R
+R
+R
+R
+R
+R
+M - - 1:12
+P
+S   1         ^A ^A                      │  1         ^A ^A
+S 2       yyyyyyyyy                      │2       yyyyyyyyy
+S ~                                      │~
+S f0 [+]               2,13           All f0 [+]                2,13           All
+R
+R
+M - - 1:12
+P
+R
+R
+R
+R
+R
+R
+M - - 1:12
+P
+S   1         ^A ^A
+S 2       yyyyyyyyy
+S ~
+S f0 [+]                                                        2,13           All
+R
+R
+M - - 1:12
+P
+S   1         ^A ^A                      │  1         ^A ^A
+S 2       yyyyyyyyy                      │2       yyyyyyyyy
+S ~                                      │~
+S f0 [+]               2,13           All f0 [+]                2,13           All
+S :vs
+R
+M - - 1:12
+P
+R
+R
+R
+R
+S 
+R
+M - - 1:12
+E
+C 30 80
+F 20202020780a20202020f09f9880206161616161616161616161616161616161616161616161616161616161610a292e202c20e1839020282020e1839020c3a9206162e6bca2206c6f6e676572776f72640a202020200a2020202061616161616161616161616161616161616161616161616161616161616120e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a
+T tabclose
+T nowrap
+T tabe:f0
+T k:2gg
+T k:3k
+T k:k
+T wrap
+T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
+T k:7l
+T k:gt
+T tabsp
+T tabe:f0
+T k:$
+T 3C-d
+T w:r
+T w:c
+T vs
+T w:_
+T fixw
+T w:L
+T w:K
+T vs
+T b:1
+T w:L
+T w:p
+T vnew
+T b:2
+T fixh
+T sp
+T w:s
+P
+S 1       x
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 ). , ა (  ა é ab漢 longerword
+S   3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            1,5            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set nowrap
+M - - -
+P
+S  f0  f0                                                                        X
+S 1       x
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 ). , ა (  ა é ab漢 longerword
+S   3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :tabnew f0
+M - - -
+P
+R
+S   1     x
+S 2       😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   1 ). , ა (  ა é ab漢 longerword
+S   2
+S   3     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            2,5            All
+R
+M - - -
+P
+R
+S 1       x
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 ). , ა (  ა é ab漢 longerword
+S   3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,5            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S     全角全角全角全角全角全角全角全角全角全角 全角全角全角全角全角全角全角全角全>
+S     角全角全角全角全角全角全角全角全角全角全角全角
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set wrap
+M - - -
+P
+S  + f0  + f0                                                                    X
+S 1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyy
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 ). , ა (  ა é ab漢 longerword
+S   3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+S     全角全角全角全角全角全角全角全角全角全角 全角全角全角全角全角全角全角全角全>
+S     角全角全角全角全角全角全角全角全角全角全角全角
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,91           All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 ). , ა (  ა é ab漢 longerword
+S   3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+S ~
+S ~
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,5            All
+R
+M - - -
+P
+S  + f0  + f0  + f0                                                              X
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :tab split
+M - - -
+P
+S  + f0  + f0  + f0  + f0                                                        X
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :tabnew f0
+M - - -
+P
+R
+S 1   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S   1 aaaaaaaaaaaaaaaaaaaaaa
+S   2 b漢 longerword
+R
+S   4 aaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角全角全角全角全角
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,91           All
+R
+M - - -
+P
+R
+S   3  xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S   2  😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   1 , ა (  ა é ab漢 longerword
+S 4
+S   1  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角全角
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        4,4            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  + f0  + f0  + f0                                                              X
+S 1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyy
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 ). , ა (  ა é ab漢 longerword
+S   3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+S     全角全角全角全角全角全角全角全角全角全角 全角全角全角全角全角全角全角全角全>
+S     角全角全角全角全角全角全角全角全角全角全角全角
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,91           All
+R
+M - - -
+P
+S  + f0  + f0  2+ f0                                                             X
+S 1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy│1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy│    yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyyyyyyy              │    yyyyyyyyyyyyyyyyyyy
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaa│  1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S     aa                                 │    a
+S   2 ). , ა (  ა é ab漢 longerword      │  2 ). , ა (  ა é ab漢 longerword
+S   3                                    │  3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa │  4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >
+S     全角全角全角全角全角全角全角全角全>│    全角全角全角全角全角全角全角全角全角
+S     角全角全角全角全角全角全角全角全角>│    全角全角全角全角全角全角全角全角全角
+S     全角全角全角 全角全角全角全角全角全│    全角全角 全角全角全角全角全角全角全>
+S     角全角全角全角全角全角全角全角全角>│    角全角全角全角全角全角全角全角全角全
+S     全角全角全角全角全角全角           │    角全角全角全角全角
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S f0 [+]               1,91           All f0 [+]                1,91           All
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S 1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyy
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 ). , ა (  ა é ab漢 longerword
+S   3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 全角全角全角全角全角全角全角全角全角全角>
+S     全角全角全角全角全角全角全角全角全角全角 全角全角全角全角全角全角全角全角全>
+S     角全角全角全角全角全角全角全角全角全角全角全角
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                                                        1,91           All
+S 1<<<yyyyyyyyyyyyyyy
+S f0 [+]                                                        1,91           Top
+R
+M - - -
+P
+S  + f0  + f0  3+ f0                                                             X
+S 1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy│1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy│    yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyyyyyyy              │    yyyyyyyyyyyyyyyyyyy
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaa│  1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S     aa                                 │    a
+S   2 ). , ა (  ა é ab漢 longerword      │  2 ). , ა (  ა é ab漢 longerword
+S   3                                    │  3
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa │  4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa >
+S     全角全角全角全角全角全角全角全角全>│    全角全角全角全角全角全角全角全角全角
+S     角全角全角全角全角全角全角全角全角>│    全角全角全角全角全角全角全角全角全角
+S     全角全角全角 全角全角全角全角全角全│    全角全角 全角全角全角全角全角全角全>
+S     角全角全角全角全角全角全角全角全角>│    角全角全角全角全角全角全角全角全角全
+S     全角全角全角全角全角全角           │    角全角全角全角全角
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S f0 [+]               1,91           All f0 [+]                1,91           All
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]               1,91           All│~
+S 1<<<yyyyyyyyyyyyyyyyyyyyy              │~
+S f0 [+]               1,91           Top f0 [+]                1,91           All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  + f0  + f0  4+ [No Name]                                                      X
+S 1       xyyyyyyyyyyyyyyyyyyyyyyyyyyyyy│1                   │1       xyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy│~                   │    yyyyyyyyyyyyyyyy
+S     yyyyyyyyyyyyyyyyyyyyyyy           │~                   │    yyyyyyyyyyyyyyyy
+S   1     😀 aaaaaaaaaaaaaaaaaaaaaaaaaaa│~                   │    yyyyyyyyyyyyyyyy
+S     aaa                               │~                   │    yyyyyyyyyyyyyyyy
+S   2 ). , ა (  ა é ab漢 longerword     │~                   │    yyyyyyyyyyy
+S   3                                   │~                   │  1     😀 aaaaaaaaa
+S   4     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│~                   │    aaaaaaaaaaaaaaaa
+S      全角全角全角全角全角全角全角全角>│~                   │    aaaaa
+S     全角全角全角全角全角全角全角全角全│~                   │  2 ). , ა (  ა é ab
+S     角全角全角全角 全角全角全角全角全>│~                   │    漢 longerword
+S     角全角全角全角全角全角全角全角全角│~                   │  3
+S     全角全角全角全角全角全角全角      │~                   │  4     aaaaaaaaaaaa
+S ~                                     │~                   │    aaaaaaaaaaaaaaaa
+S ~                                     │~                   │    aa 全角全角全角>
+S ~                                     │~                   │    全角全角全角全角
+S ~                                     │~                   │    全角全角全角全角
+S ~                                     │~                   │    全角全角全角全角
+S ~                                     │~                   │    全角全角全角全角
+S ~                                     │~                   │    全角 全角全角全>
+S ~                                     │~                   │    角全角全角全角全
+S ~                                     │~                   │    角全角全角全角全
+S ~                                     │~                   │    角全角全角全角全
+S ~                                     │~                   │    角全角全角全角全
+S ~                                     │~                   │    角全角
+S f0 [+]              1,91           All < 0,0-1          All│~
+S 1<<<yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy                   │~
+S f0 [+]                                   1,91           Top < 1,91           All
+S :vnew
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 2
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  + f0  + f0  5+ [No Name]                                                      X
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S     全角全角全角全角全角全角全角      │< 0,0-1          All│  4     aaaaaaaaaaaa
+S ~                                     │1                   │    aaaaaaaaaaaaaaaa
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :sp
+M - - -
+P
+S  + f0  + f0  6+ [No Name]                                                      X
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~                                     │< 0,0-1          All│    全角全角全角全角
+S ~                                     │1                   │    全角 全角全角全>
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 6 60
+F 
+T k:7^
+T k:G
+T tabsp
+T k:gt
+T M
+T w3:_
+T k:<C-r>
+T e:f0
+T gj
+T k:ix<Esc>
+T k:2gT
+T m:c
+T k:23G
+T enew
+T w:K
+T k:7j
+T vs
+T w:c
+T new
+T fixh
+T w:L
+T w:o
+T w:v
+T w:w
+T b:2
+T b:1
+T w:L
+T fixh
+T w9:_
+T w:H
+P
+S 1
+S ~
+S ~
+S ~
+S f0                                        0,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  f0  f0                                                    X
+S 1
+R
+R
+R
+S :tab split
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S Already at newest change
+M - - -
+P
+R
+R
+R
+R
+R
+S :e f0
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  + f0  + f0                                                X
+S 1   x
+R
+R
+S f0 [+]                                    1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+S  [No Name]  + f0                                           X
+S 1
+R
+R
+S [No Name]                                 0,0-1          All
+S :enew
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  2 [No Name]  + f0                                         X
+S 1                            │1
+S ~                            │~
+S ~                            │~
+S [No Name]  0,0-1          All [No Name]   0,0-1          All
+S :vs
+M - - -
+P
+S  [No Name]  + f0                                           X
+S 1
+S ~
+S ~
+S [No Name]                                 0,0-1          All
+R
+M - - -
+P
+S  2 [No Name]  + f0                                         X
+R
+S [No Name]                                 0,0-1          All
+S 1
+R
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S 1                            │1
+S ~                            │~
+S ~                            │~
+S [No Name]  0,0-1          All [No Name]   0,0-1          All
+R
+M - - -
+P
+S  [No Name]  + f0                                           X
+S 1
+S ~
+S ~
+S [No Name]                                 0,0-1          All
+R
+M - - -
+P
+S  2 [No Name]  + f0                                         X
+S 1                            │1
+S ~                            │~
+S ~                            │~
+S [No Name]  0,0-1          All [No Name]   0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S :b 2
+M - - -
+P
+S  2+ f0  + f0                                               X
+S 1   x                        │1
+R
+R
+S f0 [+]     1,1            All [No Name]   0,0-1          All
+S :b 1
+M - - 0:0
+P
+R
+S 1                            │1   x
+R
+R
+S [No Name]  0,0-1          All f0 [+]      1,1            All
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+S 1   x                         │1
+S ~                             │~
+S ~                             │~
+S f0 [+]      1,1            All [No Name]  0,0-1          All
+R
+M - - 0:0
+E
+C 6 80
+F 09f09f9880202c206162e6bca2202820666f6f0a20202020e183900a202020200a
+F 2020202020e18390202d2d20292e0ae1839020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220c3a920cebb78206162e6bca220616161616161616161616161616161616161616161616161616161616161200120090ae18390202d2d20e6bca220292e206c6f6e676572776f726420e6bca2206261725f31202c20c3a920e6bca20a20202020e6bca220280a0928202d2d20280a202020200a61616161616161616161616161616161616161616161616161616161616120cebb7820f09f98802001206261725f3120c3a92020616161616161616161616161616161616161616161616161616161616161207f20e1839020e183900a097f20c3a920c3a920e6bca2206261725f3120666f6f207f20202d2d20010a
+F 78206162e6bca220292e202d2d202820010a
+T alt
+T k:gT
+T nowrap
+T m:b
+T vs
+T w:c
+T w:J
+T fixh
+T w7:>
+T w:=
+T w:J
+T w:v
+T w:J
+T w:x
+T w5:<
+P
+S 1           😀 , ab漢 ( foo
+S   1     ა
+S   2
+S ~
+S f0                                                            1,2-9          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S :set nowrap
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - 0:1 -
+P
+S 1           😀 , ab漢 ( foo            │1           😀 , ab漢 ( foo
+S   1     ა                              │  1     ა
+S   2                                    │  2
+S ~                                      │~
+S f0                   1,2-9          All f0                    1,2-9          All
+S :vs
+M - 0:1 -
+P
+S 1           😀 , ab漢 ( foo
+S   1     ა
+S   2
+S ~
+S f0                                                            1,2-9          All
+R
+M - 0:1 -
+P
+R
+R
+R
+R
+R
+R
+M - 0:1 -
+P
+R
+R
+R
+R
+R
+R
+M - 0:1 -
+P
+R
+R
+R
+R
+R
+R
+M - 0:1 -
+P
+R
+R
+R
+R
+R
+R
+M - 0:1 -
+P
+R
+R
+R
+R
+R
+R
+M - 0:1 -
+P
+S 1           😀 , ab漢 ( foo            │1           😀 , ab漢 ( foo
+S   1     ა                              │  1     ა
+S   2                                    │  2
+S ~                                      │~
+S f0                   1,2-9          All f0                    1,2-9          All
+R
+M - 0:1 -
+P
+S 1           😀 , ab漢 ( foo
+S f0                                                            1,2-9          Top
+S 1           😀 , ab漢 ( foo
+S   1     ა
+S f0                                                            1,2-9          Top
+R
+M - 0:1 -
+P
+R
+S   1     ა
+S f0                                                            1,2-9          Top
+S 1           😀 , ab漢 ( foo
+R
+R
+M - 0:1 -
+P
+R
+R
+R
+R
+R
+R
+M - 0:1 -
+E
+C 30 40
+F 202020202d2d207820666f6f0a096c6f6e676572776f7264206162e6bca2200920666f6f20292e206261725f31206162e6bca220282061616161616161616161616161616161616161616161616161616161616120e6bca220666f6f0a
+F 20202020e18390200920206c6f6e676572776f7264202820e6bca2200a202020200a2020202061616161616161616161616161616161616161616161616161616161616120282061616161616161616161616161616161616161616161616161616161616120666f6f207f20e18390207f0a61616161616161616161616161616161616161616161616161616161616120c3a920292e20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792202820292e20c3a920012061616161616161616161616161616161616161616161616161616161616120206261725f310a0a2c206c6f6e676572776f72640a202020202061616161616161616161616161616161616161616161616161616161616120e18390200a202020202d2d0a
+T k:x
+T bd
+T w:T
+T w:T
+T w:T
+T fixw
+T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
+T k:x
+T k:u
+T b:2
+T vs
+T w:c
+T w:J
+T b:1
+T w7:>
+T new
+T w:L
+T w:L
+T w5:<
+T w3:+
+T fixw
+T w:w
+T vnew
+P
+S 1       -- x foo
+S   1         longerword ab漢          foo
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,5            All
+S 
+M - - -
+P
+S 1       - x foo
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,5            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already only one window
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S   1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaa 漢 foo
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,89           All
+S 
+M - - -
+P
+S 1   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,88           All
+R
+M - - -
+P
+S 1   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,89           All
+S 1 change; be...0 seconds ago
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 
+M - - -
+P
+S 1   yyyyyyyy       │1   yyyyyyyyy
+S   1 aa 漢 foo      │  1 aaa 漢 foo
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <1,89           All < 1,89           All
+S :vs
+M - - -
+P
+S 1   yyyyyyyy
+S   1 aa 漢 foo
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                1,89           All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,89           All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]             0,0-1          All
+S :new
+M - - -
+P
+S 1   yyyyyyyy       │1
+S   1 aa 漢 foo      │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <1,89           All < 0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1   yyyyyyyy            │1
+S   1 aa 漢 foo           │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S < [+] 1,89           All <1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1   yyyyyyyy    │1                   │1
+S   1 aa 漢 foo   │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S ~               │~                   │~
+S <9           All < 0,0-1          All <l
+S :vnew
+M - - -
+E
+C 10 40
+F 6261725f312001207f0a616161616161616161616161616161616161616161616161616161616161202c2061616161616161616161616161616161616161616161616161616161616120f09f988020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220e18390202820e1839020c3a92028202c0a
+F 20202020206c6f6e676572776f7264202d2d0a20202020e183900a6c6f6e676572776f7264202c0a6c6f6e676572776f726420e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220e6bca20a0a09c3a90a
+T k:2gT
+T w:|
+T new
+T only
+T w:K
+T k:60G
+T w3:s
+T k:gt
+T nowrap
+T k:ix<Esc>
+T w:-
+T k:u
+T fixh
+T L
+T 3L
+T fixh
+T tabclose
+T gk
+T w:L
+T w5:<
+T vs
+T w:p
+T vnew
+T new
+T w3:+
+T w:s
+T vs
+T w:v
+T w:H
+T w:x
+P
+S 1   bar_1 ^A ^?
+S   1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa , aaa
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+S f0                    1,1            All
+S 1
+R
+R
+R
+S [No Name]             0,0-1          All
+S :new
+M - - -
+P
+S 1
+S ~
+R
+S ~
+S ~
+R
+R
+R
+R
+S :only
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S [No Name]             0,0-1          All
+S 1
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set nowrap
+M - - -
+P
+S 1   x
+R
+R
+R
+S [No Name] [+]         1,1            All
+S 1   x
+R
+R
+S [No Name] [+]         1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+S ~
+S [No Name] [+]         1,1            All
+S 1   x
+R
+R
+R
+M - - -
+P
+S 1
+R
+R
+R
+R
+S [No Name]             0,0-1          All
+S 1
+R
+S [No Name]             0,0-1          All
+S 1 line less;...0 seconds ago
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1                  │1
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <0,0-1          All < 0,0-1          All
+R
+M - - -
+P
+S 1                       │1
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S ~                       │~
+S <me]  0,0-1          All <1          All
+R
+M - - -
+P
+S 1                │1│1
+S ~                │~│~
+S ~                │~│~
+S ~                │~│~
+S ~                │~│~
+S ~                │~│~
+S ~                │~│~
+S ~                │~│~
+S <0-1          All < < 0,0-1          All
+S :vs
+M - - -
+P
+S 1                │1                   │1
+S ~                │~                   │~
+S ~                │~                   │~
+S ~                │~                   │~
+S ~                │~                   │~
+S ~                │~                   │~
+S ~                │~                   │~
+S ~                │~                   │~
+S <0-1          All < 0,0-1          All <
+R
+M - - -
+P
+S 1              │1│1                   │1
+S ~              │~│~                   │~
+S ~              │~│~                   │~
+S ~              │~│~                   │~
+S ~              │~│~                   │~
+S ~              │~│~                   │~
+S ~              │~│~                   │~
+S ~              │~│~                   │~
+S <1          All < < 0,0-1          All <
+S :vnew
+M - - -
+P
+R
+R
+R
+S ~              │~│< 0,0-1          All│~
+S ~              │~│1                   │~
+R
+R
+R
+R
+S :new
+M - - -
+P
+R
+S ~              │~│< 0,0-1          All│~
+S ~              │~│1                   │~
+S ~              │~│~                   │~
+S ~              │~│~                   │~
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S ~              │~│< 0,0-1          All│~
+S ~              │~│1                   │~
+R
+R
+R
+R
+M - - -
+P
+S 1            │1│1                     │1
+S ~            │~│<]  0,0-1          All│~
+S ~            │~│1                     │~
+S ~            │~│~                     │~
+S ~            │~│<]  0,0-1          All│~
+S ~            │~│1│1                   │~
+S ~            │~│~│~                   │~
+S ~            │~│~│~                   │~
+S <         All < < < 0,0-1          All <
+S :vs
+M - - -
+P
+S 1          │1│1                       │1
+S ~          │~│<me]  0,0-1          All│~
+S ~          │~│1                       │~
+S ~          │~│~                       │~
+S ~          │~│<me]  0,0-1          All│~
+S ~          │~│1│1│1                   │~
+S ~          │~│~│~│~                   │~
+S ~          │~│~│~│~                   │~
+S <       All < < < < 0,0-1          All <
+R
+M - - -
+P
+S 1                   │1  │1  │1      │1
+S ~                   │~  │~  │<   All│~
+S ~                   │~  │~  │1      │~
+S ~                   │~  │~  │~      │~
+S ~                   │~  │~  │<   All│~
+S ~                   │~  │~  │1  │1  │~
+S ~                   │~  │~  │~  │~  │~
+S ~                   │~  │~  │~  │~  │~
+S < 0,0-1          All <ll <ll <ll <ll <ll
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 15 40
+F 0a20202020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792206162e6bca220780a09e18390202c0a2020202061616161616161616161616161616161616161616161616161616161616120090a
+T wrap
+T k:oa<CR>b<CR>c<Esc>
+T k:7G
+T fixh
+T w:J
+T w:s
+T w:w
+T w:c
+T w:o
+T fixh
+T w:W
+T w:o
+T w:v
+P
+S 1
+S   1     全角全角全角全角全角全角全角全角
+S   2         ა ,
+S   3     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,0-1          All
+S 
+M - - -
+P
+R
+R
+S     全角全角全角全角全角全角全角全角全角
+S     全角全角全角 ab漢 x
+S   2         ა ,
+S   3     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S 
+R
+R
+R
+R
+R
+R
+R
+S :set wrap
+M - - -
+P
+S   3
+S   2 a
+S   1 b
+S 4   c
+S   1     全角全角全角全角全角全角全角全角
+S     全角全角全角全角全角全角全角全角全角
+S     全角全角全角 ab漢 x
+S   2         ა ,
+S   3     aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S 
+R
+R
+R
+S f0 [+]                4,1            All
+S 
+M - - -
+P
+S   6
+S   5 a
+S   4 b
+S   3 c
+S   2     全角全角全角全角全角全角全角全角
+R
+R
+S   1         ა ,
+S 7       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+R
+R
+R
+R
+S f0 [+]                7,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   2     全角全角全角全角全角全角全角全角
+S     全角全角全角全角全角全角全角全角全角
+S     全角全角全角 ab漢 x
+S   1         ა ,
+S 7       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S 
+S f0 [+]                7,1            Bot
+S   2     全角全角全角全角全角全角全角全角
+S     全角全角全角全角全角全角全角全角全角
+S     全角全角全角 ab漢 x
+S   1         ა ,
+S 7       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S 
+S f0 [+]                7,1            Bot
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   6
+S   5 a
+S   4 b
+S   3 c
+S   2     全角全角全角全角全角全角全角全角
+S     全角全角全角全角全角全角全角全角全角
+S     全角全角全角 ab漢 x
+S   1         ა ,
+S 7       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S 
+S ~
+S ~
+S ~
+S f0 [+]                7,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   4 b              │  5 a
+S   3 c              │  4 b
+S   2     全角全角全>│  3 c
+S     角全角全角全角>│  2     全角全角全角
+S     全角全角全角全>│    全角全角全角全角
+S     角全角全角全角>│    全角全角全角全角
+S     全角全角全角全>│    全角全角全角全角
+S     角全角全角全角 │    全角全角全角全角
+S     ab漢 x         │    全角 ab漢 x
+S   1         ა ,    │  1         ა ,
+S 7       aaaaaaaaaaa│7       aaaaaaaaaaaa
+S     aaaaaaaaaaaaaaa│    aaaaaaaaaaaaaaaa
+S     aaaa           │    aa
+S <7,1            Bot < 7,1            Bot
+R
+M - - -
+E
+C 30 40
+F 09cebb7820e18390207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+F 20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a09c3a9200920e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792200120292e20292e0a090a6261725f312061616161616161616161616161616161616161616161616161616161616120f09f988020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792202d2d20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792206162e6bca220292e20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a
+T w:v
+T tabm:2
+T k:ix<Esc>
+T w:J
+T fixw
+T w:c
+T w:H
+T new
+T w:v
+T w:H
+T w:_
+T b:1
+T vnew
+T w9:_
+T w:o
+T w:w
+T w:w
+P
+S 1           λx ა zzzzzzzzzzzzzzzzzzzzzzz
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,2-9          All
+S 
+M - - -
+P
+S 1           λx ა zz│1           λx ა zzz
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <1,2-9          All < 1,2-9          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1           xλx ა z│1           xλx ა zz
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1           xλx ა zzzzzzzzzzzzzzzzzzzzzz
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                1,2-9          All
+S 1           xλx ა zzzzzzzzzzzzzzzzzzzzzz
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                1,2-9          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,2-9          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]             0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 1                  │1
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <0,0-1          All < 0,0-1          All
+R
+M - - -
+P
+S 1                   │1           xλx ა z
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │<1,2-9          All
+S ~                   │1
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S < 0,0-1          All <0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1           xλx ა zz│1           xλx ა z
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S < 1,2-9          All <0,0-1          All
+S :b 1
+M - - -
+P
+S 1     xλx│1                   │1
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │<     All
+S ~        │~                   │1
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S <     All < 0,0-1          All <     All
+S :vnew
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S ~        │~                   │<     All
+S ~        │~                   │1
+S <     All < 0,0-1          All <     All
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+M - - -
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S [No Name]             0,0-1          All
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 24 40
+F 
+T m:a
+T 3gj
+T fixh
+T k:4gt
+T tabe:f0
+T w:p
+T w:L
+T w:W
+T fixh
+T w:o
+T w:c
+T b:1
+T w:s
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    0,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+S  f0  f0                                X
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :tabnew f0
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+S 1
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                    0,0-1          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+E
+C 10 60
+F e183902028207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+F f09f9880202c20207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+F 090a
+T k:0
+T k:2h
+T fixh
+T k:x
+T zb
+T k:gt
+T w7:>
+T new
+T w:o
+T w:_
+T w:K
+T w:K
+T w:H
+T w5:<
+T w7:>
+P
+S 1   ა ( zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1    ( zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                    1,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+S f0 [+]                                    1,1            All
+S 1
+R
+R
+R
+S [No Name]                                 0,0-1          All
+S :new
+M - - -
+P
+S 1
+R
+R
+S ~
+S ~
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 30 80
+F 2d2d20782061616161616161616161616161616161616161616161616161616161616120292e20c3a9202d2d2001202d2d207820cebb78206161616161616161616161616161616161616161616161616161616161610a
+F 096162e6bca2202d2d20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a0901206161616161616161616161616161616161616161616161616161616161610a202020200a78200a
+F 7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
+T fixh
+T k:<C-r>
+T tabm:1
+T enew
+T k:oa<CR>b<CR>c<Esc>
+T 2M
+T k:x
+T tabm:3
+T w2:r
+T k:l
+T fixw
+T w:p
+T m:c
+T k:G
+T k:<C-r>
+T m:c
+T C-b
+T w5:<
+T w7:>
+T b:1
+T w:=
+T w:p
+T w7:>
+T w:K
+T b:1
+T sp
+T sp
+T vs
+T w2:-
+T sp
+P
+S 1   -- x aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ). é -- ^A -- x λx aaaaaaaaaaaaaaaaaaaaa
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            1,1            All
+S 
+M - - -
+P
+S 1    é -- ^A -- x λx aaaaaaaaaaaaaaaaaaaaaaaaaaaaaayyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,114-113      All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already at newest change
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]                                                     0,0-1          All
+S :enew
+M - - -
+P
+S   3
+S   2 a
+S   1 b
+S 4   c
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name] [+]                                                 4,1            All
+S 
+M - - -
+P
+S   1
+S 2   a
+R
+S   2 c
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name] [+]                                                 2,1            All
+R
+M - - -
+P
+R
+S 2
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name] [+]                                                 2,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 1:0
+P
+S   3
+S   2
+R
+S 4   c
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name] [+]                                                 4,1            All
+R
+M - - 1:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already at newest change
+M - - 1:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 3:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 3:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 3:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 3:0
+P
+S 1   . é -- ^A -- x λx aaaaaaaaaaaaaaaaaaaaaaaaaaaaaayyyyyyyyyyyyyyyyyyyyyyyyyyyy
+S ~
+S ~
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,114-113      All
+S :b 1
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,114-113      All
+S 1   . é -- ^A -- x λx aaaaaaaaaaaaaaaaaaaaaaaaaaaaaayyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                                        1,114-113      All
+S 1   . é -- ^A -- x λx aaaaaaaaaaaaaaaaaaaaaaaaaaaaaayyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+S ~
+S ~
+R
+R
+R
+S f0 [+]                                                        1,114-113      All
+S 1   . é -- ^A -- x λx aaaaaaaaaaaaaaaaaaaaaaaaaaaaaayyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 1   yyyyyyyyyyyyyyyyyy                 │1   yyyyyyyyyyyyyyyyyyy
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S f0 [+]               1,114-113      All f0 [+]                1,114-113      All
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+S f0 [+]                                                        1,114-113      All
+S 1   yyyyyyyyyyyyyyyyyy                 │1   yyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~                                      │f0 [+]                1,114-113      All
+S ~                                      │1   yyyyyyyyyyyyyyyyyyy
+R
+R
+R
+S :sp
+M - - -
+E
+C 10 60
+F 0a20202020f09f98800a202020206261725f312061616161616161616161616161616161616161616161616161616161616120cebb78207820f09f9880207f202d2d0a202020200ae6bca20a090a097f206162e6bca2200120092028206162e6bca2206c6f6e676572776f72642028206162e6bca20a2d2d20f09f98800a
+F 
+F 0120c3a920666f6f20cebb7820782078207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+T k:ix<Esc>
+T m:a
+T b:1
+T w:s
+T fixw
+T w:_
+T w:J
+T w:J
+T w5:<
+P
+S 1
+S   1     😀
+S   2     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa λx x 😀 ^? --
+S   3
+S   4 漢
+S   5
+S   6         ^? ab漢 ^A       ( ab漢 longerword ( ab漢
+S   7 -- 😀
+S f0                                        1,0-1          All
+S 
+M - - -
+P
+S 1   x
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                    1,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M 0:0 - -
+P
+R
+R
+R
+S f0 [+]                                    1,1            Top
+S 1   x
+S   1     😀
+S   2     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa λx x 😀 ^? --
+S   3
+S f0 [+]                                    1,1            Top
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+S f0 [+]                                    1,1            Top
+S 1   x
+S   1     😀
+S   2     bar_1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa λx x 😀 ^? --
+S   3
+S   4 漢
+S   5
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+E
+C 10 40
+F 0909202d2d202820c3a920292e20cebb78207f207820207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+F 282078206c6f6e676572776f726420e18390202d2d202c20207f200120f09f9880200920e183900a7820e1839020e183900a09616161616161616161616161616161616161616161616161616161616161206c6f6e676572776f72640a090acebb78207820e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792202d2d0a20202020666f6f20c3a9206261725f3120e6bca22028206162e6bca220292e20e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220f09f988020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792200a09cebb7820e6bca2206c6f6e676572776f7264206261725f3120e6bca2202d2d0a0a
+F 2820666f6f200a
+T m:c
+T w:T
+T k:G
+T k:oa<CR>b<CR>c<Esc>
+T wrap
+T e:f2
+T w2:l
+T m:a
+T k:2gT
+T vnew
+T b:1
+T w3:+
+T w:c
+T w:c
+T w:x
+T vs
+T fixw
+T w:W
+T w:W
+P
+S 1                    -- ( é ). λx ^? x
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,4-18         All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:3
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already only one window
+M - - 0:3
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:3
+P
+S   3                  -- ( é ). λx ^? x
+S   2                  a
+S   1                  b
+S 4                    c
+R
+R
+R
+R
+S f0 [+]                4,18           All
+S 
+M - - 0:3
+P
+S   2                  a
+S   1                  b
+S 4                    c
+S ~
+R
+R
+R
+R
+S f0 [+]                4,18           Bot
+S :set wrap
+M - - 0:3
+P
+S 1   ( foo
+S ~
+S ~
+R
+R
+R
+R
+R
+S f2                    1,1            All
+S :e f2
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+S 1   ( foo          │1
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <1,1            All < 0,0-1          All
+S :vnew
+M - - -
+P
+S 1   ( foo          │  2
+S ~                  │     a
+S ~                  │  1
+S ~                  │     b
+S ~                  │4
+S ~                  │     c
+R
+R
+S <1,1            All < 4,18           Bot
+S :b 1
+M - - 0:3
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:3
+P
+S 1   ( foo
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f2                    1,1            All
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+S 1   ( foo          │1   ( foo
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <1,1            All < 1,1            All
+S :vs
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+S 1   ( foo           │1   ( foo
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S < 1,1            All <1,1            All
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+E
+C 6 80
+F 6261725f31202d2d0a
+F 
+T vs
+T fixw
+T w:W
+T w:r
+T k:3gt
+T k:7h
+T fixw
+T k:2gT
+T k:3l
+P
+S 1   bar_1 --
+S ~
+S ~
+S ~
+S f0                                                            1,1            All
+S 
+M - - -
+P
+S 1   bar_1 --                           │1   bar_1 --
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S f0                   1,1            All f0                    1,1            All
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1   bar_1 --                            │1   bar_1 --
+S ~                                       │~
+S ~                                       │~
+S ~                                       │~
+S f0                    1,1            All f0                   1,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S f0                    1,1            All f0                   1,4            All
+R
+M - - -
+E
+C 10 60
+F 7f20206c6f6e676572776f72642001202d2d206161616161616161616161616161616161616161616161616161616161610a
+F 202020206261725f3120010a09e6bca22009206161616161616161616161616161616161616161616161616161616161612020e183902028206c6f6e676572776f726420666f6f0a202020207820292e206c6f6e676572776f726420e6bca2202d2d20cebb78207f20616161616161616161616161616161616161616161616161616161616161206261725f312028207f206162e6bca20a202020200920e18390202c202820cebb7820e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a
+T new
+T C-b
+T k:3h
+T k:2gT
+T k:2gT
+T tabonly
+T k:ix<Esc>
+T zz
+T k:gT
+T 3C-d
+T w7:j
+T zt
+T fixh
+T w:b
+T vnew
+T sp
+T w:o
+T w:J
+T w:s
+T new
+T w3:+
+T w9:_
+T b:1
+T new
+T w:c
+P
+S 1   ^?  longerword ^A -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        1,1            All
+S 
+M - - -
+P
+R
+R
+R
+S f0                                        1,1            All
+S 1
+R
+R
+R
+S [No Name]                                 0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already only one tab page
+M - - -
+P
+R
+R
+R
+R
+S 1   x
+R
+R
+R
+S [No Name] [+]                             1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S 1   x                        │1
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S <Name] [+] 1,1            All [No Name]   0,0-1          All
+S :vnew
+M - - -
+P
+R
+R
+S f0                                        1,1            All
+S 1   x                        │1
+S ~                            │~
+S ~                            │[No Name]   0,0-1          All
+S ~                            │1
+R
+R
+S :sp
+M - - -
+P
+S 1
+R
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S [No Name]                                 0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+S [No Name]                                 0,0-1          All
+S 1
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+S [No Name]                                 0,0-1          All
+S 1
+S ~
+S [No Name]                                 0,0-1          All
+S 1
+R
+R
+S :new
+M - - -
+P
+R
+S [No Name]                                 0,0-1          All
+S 1
+S [No Name]                                 0,0-1          All
+S 1
+S ~
+S ~
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S 1   ^?  longerword ^A -- aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+R
+R
+R
+S f0                                        1,1            All
+S :b 1
+M - - -
+P
+R
+R
+R
+R
+R
+S f0                                        1,1            All
+S 1
+R
+S [No Name]                                 0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+S ~
+S ~
+R
+S f0                                        1,1            All
+R
+M - - -
+E
+C 15 60
+F 
+F 20202020cebb7820206162e6bca2206261725f31207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+T tabclose
+T w:_
+T q
+T m:c
+T w:J
+T nowrap
+T tabclose
+T nowrap
+T w:t
+T k:7j
+T vs
+T tabclose
+T alt
+T w:h
+T w:w
+T k:gt
+T fixw
+T new
+T w:H
+T w:H
+T w9:|
+T w9:|
+T w:J
+T w:_
+T w2:-
+T w:J
+T w:_
+T b:1
+T w:W
+T w2:-
+T w2:-
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        0,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set nowrap
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set nowrap
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+S 1                            │1
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S f0         0,0-1          All f0          0,0-1          All
+S :vs
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S E23: No alternate file
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+S ~                            │f0          0,0-1          All
+S ~                            │1
+R
+R
+R
+R
+R
+S f0         0,0-1          All [No Name]   0,0-1          All
+S :new
+M - - -
+P
+S 1                   │1       │1
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S ~                   │~       │~
+S < 0,0-1          All <    All f0          0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1        │1                  │1
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S ~        │~                  │~
+S <     All <0,0-1          All f0          0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1                            │1
+S f0         0,0-1          All f0          0,0-1          All
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S [No Name]                                 0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S ~                            │~
+S ~                            │~
+S f0         0,0-1          All f0          0,0-1          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S f0         0,0-1          All f0          0,0-1          All
+S 1
+S ~
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                        0,0-1          All
+S :b 1
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:0
+E
+C 24 60
+F 092c20010a090a666f6f20280a7f20666f6f206261725f310a09e6bca20a
+F 
+T k:2gT
+T w:p
+T k:3h
+T tabclose
+T sp
+T fixh
+T w:s
+T w:W
+T w7:>
+T w:J
+T w5:<
+T w7:>
+T w:_
+T b:1
+T w5:<
+T w:=
+T w:c
+T w:s
+T sp
+T fixh
+P
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        1,2-9          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                        1,1-8          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                        1,1-8          All
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+R
+R
+R
+R
+R
+R
+R
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S f0                                        1,1-8          Top
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        1,1-8          All
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+S   4         漢
+S ~
+S ~
+S ~
+S f0                                        1,1-8          All
+S 1           , ^A
+S f0                                        1,1-8          Top
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S f0                                        1,1-8          Top
+S 1           , ^A
+S f0                                        1,1-8          Top
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+S ~
+S ~
+S ~
+S ~
+R
+S f0                                        1,1-8          All
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S f0                                        1,1-8          All
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+S ~
+S f0                                        1,1-8          All
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S f0                                        1,1-8          All
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+S f0                                        1,1-8          All
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S f0                                        1,1-8          Top
+S 1           , ^A
+S   1
+S   2 foo (
+S   3 ^? foo bar_1
+S   4         漢
+R
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 15 40
+F 202020200920cebb7820616161616161616161616161616161616161616161616161616161616161200120c3a90a
+F 0a2020202020092061616161616161616161616161616161616161616161616161616161616120207820e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a0a09c3a9202d2d0a0a
+T zb
+T k:<C-r>
+T nowrap
+T w:t
+T k:Onew line<Esc>
+T w7:r
+T k:3G
+T k:^
+T tabsp
+T w3:+
+T w9:|
+T w:o
+T w:w
+T w:K
+T b:2
+T w:W
+T fixw
+T w:K
+T w2:-
+T w5:<
+P
+S 1            λx aaaaaaaaaaaaaaaaaaaaaaaa
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,7-10         All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already at newest change
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set nowrap
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1            new line
+S   1          λx aaaaaaaaaaaaaaaaaaaaaaaa
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,17           All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   1          new line
+S 2            λx aaaaaaaaaaaaaaaaaaaaaaaa
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                2,15-17        All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                2,7-10         All
+R
+M - - -
+P
+S  + f0  + f0                            X
+S   1          new line
+S 2            λx aaaaaaaaaaaaaaaaaaaaaaaa
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :tab split
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                2,7-10         All
+S 
+S 
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 10 40
+F 20202020666f6f200a
+T m:a
+T k:gT
+T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
+T k:^
+T b:1
+T e:f0
+T k:gt
+T w2:=
+T tabm:4
+T fixw
+T k:3k
+T fixh
+T k:l
+T w:T
+T w:c
+T w:L
+T q
+T bp
+T w:H
+T w:x
+T w:x
+T w2:-
+T w7:>
+T w:p
+P
+S 1       foo
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,5            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+S 1   yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,52           All
+R
+M 0:4 - -
+P
+S 1   foo yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,5            All
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,6            All
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already only one window
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :bp
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,6            All
+S 
+S 
+S 
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:4 - -
+E
+C 30 60
+F f09f98800ac3a920e6bca20a202020200a
+F 0a09cebb7820292e206161616161616161616161616161616161616161616161616161616161610a09010a
+T tabonly
+T k:gt
+T fixh
+T k:^
+T m:a
+T tabm:3
+T k:oa<CR>b<CR>c<Esc>
+T k:ix<Esc>
+T w3:_
+T nowrap
+T m:a
+T wrap
+T w:l
+T w:T
+T w:T
+T w:w
+T w:v
+T vnew
+T b:1
+P
+S 1   😀
+S   1 é 漢
+S   2
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already only one tab page
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+S   3 😀
+S   2 a
+S   1 b
+S 4   c
+S   1 é 漢
+S   2
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                    4,1            All
+S 
+M 0:0 - -
+P
+R
+R
+R
+S 4   xc
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+S   1 b
+S 4   xc
+S   1 é 漢
+S f0 [+]                                    4,1            66%
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+S 
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+S :set nowrap
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 0:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+P
+R
+R
+R
+R
+S :set wrap
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+P
+R
+R
+R
+R
+S Already only one window
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+P
+S   1 b                        │  1 b
+S 4   xc                       │4   xc
+S   1 é 漢                     │  1 é 漢
+S f0 [+]     4,1            66% f0 [+]      4,1            66%
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+P
+S   1 b              │  1 b              │1
+S 4   xc             │4   xc             │~
+S   1 é 漢           │  1 é 漢           │~
+S <4,1            66% <4,1            66% < 0,0-1          All
+S :vnew
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   1 b              │  1 b              │1   😀
+S 4   xc             │4   xc             │  1 a
+S   1 é 漢           │  1 é 漢           │  2 b
+S <4,1            66% <4,1            66% < 1,1            Top
+S :b 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M 3:0 - -
+E
+C 10 40
+F 0a
+F 666f6f0a092c206261725f31200920c3a92028202c202820666f6f206c6f6e676572776f726420cebb780a
+F 202020207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+T m:b
+T w:x
+T w7:s
+T k:Onew line<Esc>
+T k:4gt
+T zb
+T k:G
+T w:t
+T C-e
+T vs
+T w:H
+T bn
+T wrap
+T w9:_
+T sp
+T w:L
+T w:L
+T fixw
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 0:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 0:0 -
+P
+R
+S f0                    1,0-1          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+M - 0:0 -
+P
+S   1 new line
+S f0 [+]                2,0-1          Top
+S 1   new line
+S   1
+R
+R
+R
+R
+S f0 [+]                1,8            All
+R
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 1:0 -
+P
+R
+R
+S   1 new line
+S 2
+R
+R
+R
+R
+S f0 [+]                2,0-1          All
+R
+M - 1:0 -
+P
+S 2
+S f0 [+]                2,0-1          Bot
+R
+R
+R
+R
+R
+R
+R
+R
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 1:0 -
+P
+S 2                  │2
+S <2,0-1          Bot < 2,0-1          Bot
+R
+R
+R
+R
+R
+R
+R
+S :vs
+M - 1:0 -
+P
+S   1 new line        │2
+S 2                   │<2,0-1          Bot
+S ~                   │  1 new line
+S ~                   │2
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S < 2,0-1          All <2,0-1          All
+R
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :bn
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set wrap
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 1:0 -
+P
+R
+R
+R
+S < 2,0-1          All│2
+S   1 new line        │~
+S 2                   │~
+R
+R
+R
+S :sp
+M - 1:0 -
+P
+S   1 new l│2        │  1 new line
+S     ine  │~        │2
+S 2        │~        │~
+S ~        │~        │~
+S ~        │<     Bot│~
+S ~        │  1 new l│~
+S ~        │2        │~
+S ~        │~        │~
+S <     All <     All < 2,0-1          All
+R
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 1:0 -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - 1:0 -
+E
+C 30 80
+F 20202020616161616161616161616161616161616161616161616161616161616161
+F 61616161616161616161616161616161616161616161616161616161616120e6bca22061616161616161616161616161616161616161616161616161616161616120202d2d0a202020202d2d20292e206c6f6e676572776f7264206c6f6e676572776f726420780a20202020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792202d2d200920f09f9880206162e6bca220e6bca220cebb78202c20c3a90a202020206c6f6e676572776f72642078200a2c20f09f9880202c20292e0ae18390206161616161616161616161616161616161616161616161616161616161610a6261725f3120c3a9202820c3a92009202d2d202820e183900a
+T m:c
+T k:45G
+T fixw
+T k:h
+T w:L
+T w:w
+T w:p
+T w:_
+T new
+T w:v
+T w:c
+T w:w
+P
+S 1       aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            1,5            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,4            All
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            1,4            All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]                                                     0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 1                                      │1
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S [No Name]            0,0-1          All [No Name]             0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S [No Name]                                                     0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - 0:4
+E
+C 15 40
+F e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220292e207f2001206162e6bca22078202c0a0a20202020292e20e6bca220292e202d2d0a61616161616161616161616161616161616161616161616161616161616120666f6f0a20202020090a0af09f988020e6bca220c3a920666f6f20e6bca220666f6f20e1839020e18390206261725f31202d2d0a
+F 0a666f6f2078202d2d0ae1839020666f6f2061616161616161616161616161616161616161616161616161616161616120c3a90a202020200a0af09f98802028206261725f3120206162e6bca220c3a920e183902028206c6f6e676572776f726420206c6f6e676572776f7264206162e6bca20ae183900a0909207f20780acebb780a28207820780acebb78206261725f3120cebb782061616161616161616161616161616161616161616161616161616161616120e6bca220292e0a
+T k:2G
+T k:gt
+T sp
+T b:2
+T w:=
+T vs
+T fixh
+T new
+T w3:+
+T vs
+T w:H
+T w:=
+T w9:|
+T w9:_
+P
+S 1   全角全角全角全角全角全角全角全角全角
+S   1
+S   2     ). 漢 ). --
+S   3 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa foo
+S   4
+S   5
+S   6 😀 漢 é foo 漢 foo ა ა bar_1 --
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,1            All
+S 
+M - - -
+P
+S   1 全角全角全角全角全角全角全角全角全角
+S 2
+S   1     ). 漢 ). --
+S   2 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa foo
+S   3
+S   4
+S   5 😀 漢 é foo 漢 foo ა ა bar_1 --
+R
+R
+R
+R
+R
+R
+S f0                    2,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+S f0                    2,0-1          Top
+S   1 全角全角全角全角全角全角全角全角全角
+S 2
+S   1     ). 漢 ). --
+S   2 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa foo
+S   3
+S   4
+S f0                    2,0-1          Top
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S   1 全角全角全角全>│  1 全角全角全角全角
+S 2                  │2
+S   1     ). 漢 ). --│  1     ). 漢 ). --
+S   2 aaaaaaaaaaaaaaa│  2 aaaaaaaaaaaaaaaa
+S   3                │  3
+S   4                │  4
+S <2,0-1          Top < 2,0-1          Top
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 2
+S   1     ). 漢 ). --
+S   2 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa foo
+S   3
+S f0                    2,0-1          33%
+S   1 全角全角全角全>│  1 全角全角全角全角
+S 2                  │2
+S   1     ). 漢 ). --│  1     ). 漢 ). --
+S   2 aaaaaaaaaaaaaaa│  2 aaaaaaaaaaaaaaaa
+S   3                │  3
+S   4                │  4
+S   5 😀 漢 é foo 漢 │< 2,0-1          Top
+S ~                  │1
+S <2,0-1          All < 0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+S   1 全角全角全角全>│2
+S 2                  │  1     ). 漢 ). --
+S   1     ). 漢 ). --│  2 aaaaaaaaaaaaaaaa
+S   2 aaaaaaaaaaaaaaa│< 2,0-1          25%
+S   3                │1
+S   4                │~
+S   5 😀 漢 é foo 漢 │~
+S ~                  │~
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S   1 全角全角全角全│2
+S 2                 │  1     ). 漢 ). --
+S   1     ). 漢 ). -│  2 aaaaaaaaaaaaaaaaa
+S   2 aaaaaaaaaaaaaa│<  2,0-1          25%
+S   3               │1│1
+S   4               │~│~
+S   5 😀 漢 é foo 漢│~│~
+S ~                 │~│~
+S <,0-1          All < <0,0-1          All
+S :vs
+M - - -
+P
+S 1                   │2
+S ~                   │  1     ). 漢 ). --
+S ~                   │  2 aaaaaaaaaaaaaaa
+S ~                   │  3
+S ~                   │<2,0-1          33%
+S ~                   │  1 全角>│2
+S ~                   │2        │  1     )
+S ~                   │  1     )│  2 aaaaa
+S ~                   │  2 aaaaa│<     25%
+S ~                   │  3      │1
+S ~                   │  4      │~
+S ~                   │  5 😀 漢│~
+S ~                   │~        │~
+S < 0,0-1          All <     All <     All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1        │2
+S ~        │  1     ). 漢 ). --
+S ~        │  2 aaaaaaaaaaaaaaaaaaaaaaaaaa
+S ~        │  3
+S ~        │f0          2,0-1          33%
+S ~        │  1 全角>│2
+S ~        │2        │  1     ). 漢 ). --
+S ~        │  1     )│  2 aaaaaaaaaaaaaaaa
+S ~        │  2 aaaaa│< 2,0-1          25%
+S ~        │  3      │1
+S ~        │  4      │~
+S ~        │  5 😀 漢│~
+S ~        │~        │~
+S <     All <     All < 0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S ~        │2        │2
+S ~        │  1     )│  1     ). 漢 ). --
+S ~        │  2 aaaaa│< 2,0-1          20%
+S ~        │  3      │1
+S <     All <     33% < 0,0-1          All
+S 
+S 
+S 
+S 
+S 
+M - - -
+E
+C 30 40
+F 
+T alt
+T 3C-y
+T 7C-e
+T k:G
+T H
+T fixw
+T tabe:f0
+T zz
+T k:7$
+T b:1
+T w:J
+T w:W
+T w9:|
+T vnew
+T w:v
+T w9:|
+T sp
+T w2:-
+T w:v
+T w:=
+T fixw
+T w:w
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    0,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  f0  f0                                X
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :tabnew f0
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  f0  2 [No Name]                       X
+S 1                  │1
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <0,0-1          All < 0,0-1          All
+S :vnew
+M - - -
+P
+S  f0  3 [No Name]                       X
+S 1        │1        │1
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S <     All <     All < 0,0-1          All
+R
+M - - -
+P
+R
+S 1        │1                   │1
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S ~        │~                   │~
+S <     All < 0,0-1          All <     All
+R
+M - - -
+P
+S  f0  4 [No Name]                       X
+S 1        │1        │1
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │< 0,0-1          All
+S ~        │~        │1
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │~
+S <     All <     All < 0,0-1          All
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~        │~        │~
+S ~        │~        │~
+S ~        │~        │< 0,0-1          All
+S ~        │~        │1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  f0  5 [No Name]                       X
+S 1        │1       │1
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │~
+S ~        │~       │<  0,0-1          All
+S ~        │~       │1│1
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S ~        │~       │~│~
+S <     All <    All < <0,0-1          All
+R
+M - - -
+P
+R
+S 1     │1     │1
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │~
+S ~     │~     │<Name]  0,0-1          All
+S ~     │~     │1    │1
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S ~     │~     │~    │~
+S <  All <  All < All < 0,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  f0  5 f0                              X
+S 1                   │1│1
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│~
+S ~                   │~│<0-1          All
+S ~                   │~│1    │1
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S ~                   │~│~    │~
+S < 0,0-1          All < < All <       All
+R
+M - - -
+E
+C 30 40
+F 6161616161616161616161616161616161616161616161616161616161610a
+F 
+T k:oa<CR>b<CR>c<Esc>
+T C-y
+T w2:+
+T vs
+T w:T
+T bn
+T vs
+T k:gT
+T bp
+T k:4gt
+T k:gg
+T k:gT
+T fixw
+T k:gT
+T k:dd
+T k:^
+T w:T
+T w:p
+T w7:>
+T w2:-
+T b:2
+T fixh
+T w:H
+T w:_
+T w:H
+T w:s
+T vnew
+T w:K
+P
+S 1   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,1            All
+S 
+M - - -
+P
+S   3 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 a
+S   1 b
+S 4   c
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                4,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   3 aaaaaaaaaaaaaaa│  3 aaaaaaaaaaaaaaaa
+S   2 a              │  2 a
+S   1 b              │  1 b
+S 4   c              │4   c
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <4,1            All < 4,1            All
+S :vs
+M - - -
+P
+S  + f0  + f0                            X
+S   3 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 a
+S   1 b
+S 4   c
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                4,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :bn
+M - - -
+P
+S  + f0  2+ f0                           X
+S   3 aaaaaaaaaaaaaaa│  3 aaaaaaaaaaaaaaaa
+S   2 a              │  2 a
+S   1 b              │  1 b
+S 4   c              │4   c
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <4,1            All < 4,1            All
+S :vs
+M - - -
+P
+R
+S   3 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   2 a
+S   1 b
+S 4   c
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                4,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :bp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S 1   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   1 a
+S   2 b
+S   3 c
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,1            All
+R
+M - - -
+P
+R
+S   3 aaaaaaaaaaaaaaa│  3 aaaaaaaaaaaaaaaa
+S   2 a              │  2 a
+S   1 b              │  1 b
+S 4   c              │4   c
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <4,1            All < 4,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S 1   aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   1 a
+S   2 b
+S   3 c
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                1,1            All
+R
+M - - -
+P
+R
+S 1   a
+S   1 b
+S   2 c
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already only one window
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,1            All
+S 
+S 
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 2
+S Error in VimEnter Autocommands for "*":
+S E86: Buffer 2 does not exist
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+S f0 [+]                1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  2+ f0  2+ f0                          X
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                1,1            All
+S 1   a
+S   1 b
+S   2 c
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  3+ [No Name]  2+ f0                   X
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 1   a              │1
+S   1 b              │~
+S   2 c              │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <1,1            All < 0,0-1          All
+S :vnew
+M - - -
+P
+R
+S 1
+S ~
+S ~
+R
+R
+R
+R
+R
+S [No Name]             0,0-1          All
+S 1   a
+S   1 b
+S   2 c
+R
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                1,1            All
+S 1   a
+S   1 b
+S   2 c
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0 [+]                1,1            All
+R
+M - - -
+E
+C 15 80
+F 
+F 09e6bca220e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792206162e6bca20a
+T w7:_
+T k:^
+T w2:k
+T tabclose
+T k:3h
+T w:r
+T q
+T w:L
+T w:c
+T sp
+T w:W
+T w:=
+T w7:>
+T w:L
+T w:w
+T fixh
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                            0,0-1          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+S f0                                                            0,0-1          All
+S 
+S 
+S 
+S 
+S 
+S 
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+S :tabclose
+S Error in VimEnter Autocommands for "*":
+S E784: Cannot close last tab page
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+S f0                                                            0,0-1          All
+S 1
+R
+R
+R
+S :sp
+S 
+S 
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1                                      │1
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S ~                                      │~
+S f0                   0,0-1          All f0                    0,0-1          All
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 6 40
+F 09202d2d20f09f988020292e2020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220292e20666f6f202d2d20666f6f2001207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+T tabm:4
+T k:2$
+T m:a
+T tabnew
+T k:oa<CR>b<CR>c<Esc>
+T k:gt
+T sp
+T k:100G
+T sp
+T k:Ayyyyyyyyyyyyyyyyyyyyyy<Esc>
+T fixw
+T w3:J
+T w:x
+T w:_
+T b:2
+T sp
+T w:K
+T new
+T w:w
+T w2:-
+T w:w
+T w3:+
+T w3:+
+T w:w
+T w:p
+P
+S 1            -- 😀 ).  全角全角全角全角>
+S ~
+S ~
+S ~
+S f0                    1,3-10         All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M 0:2 - -
+P
+S  f0  [No Name]                         X
+S 1
+R
+R
+S [No Name]             0,0-1          All
+S :tabnew
+M - - -
+P
+S  f0  + [No Name]                       X
+S   2 a
+S   1 b
+S 4   c
+S [No Name] [+]         4,1            Bot
+S 
+M - - -
+P
+R
+S 1            -- 😀 ).  全角全角全角全角>
+S ~
+S ~
+S f0                    1,3-10         All
+R
+M 0:2 - -
+P
+S  2 f0  + [No Name]                     X
+R
+S f0                    1,3-10         All
+S 1            -- 😀 ).  全角全角全角全角>
+R
+S :sp
+M 0:2 - -
+P
+R
+R
+R
+S 1   zzzzzzzzzzzzzzzzzzz
+S f0                    1,383-349      All
+R
+M 0:2 - -
+P
+R
+R
+R
+R
+R
+S 
+M 0:2 - -
+P
+S  2+ f0  + [No Name]                    X
+R
+S f0 [+]                1,3-10         All
+S 1   zzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyy
+S f0 [+]                1,405-371      All
+R
+M 0:2 - -
+P
+R
+R
+R
+R
+R
+R
+M 0:2 - -
+P
+R
+R
+R
+R
+R
+R
+M 0:2 - -
+P
+R
+S 1   zzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyy
+S f0 [+]                1,405-371      All
+S 1            -- 😀 ).  全角全角全角全角>
+S f0 [+]                1,3-10         All
+R
+M 0:2 - -
+P
+R
+R
+R
+R
+R
+R
+M 0:2 - -
+P
+S  2+ [No Name]  + [No Name]             X
+R
+R
+S 1
+S [No Name] [+]         1,0-1          Top
+S :b 2
+M - - -
+P
+R
+R
+R
+R
+R
+S 
+M - - -
+P
+R
+S 1
+S [No Name] [+]         1,0-1          Top
+S 1   zzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyy
+S f0 [+]                1,405-371      All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  2+ f0  + [No Name]                    X
+R
+R
+R
+R
+R
+M 0:2 - -
+P
+R
+R
+R
+R
+R
+R
+M 0:2 - -
+P
+S  2+ [No Name]  + [No Name]             X
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S  2+ f0  + [No Name]                    X
+R
+R
+R
+R
+R
+M 0:2 - -
+P
+S  2+ [No Name]  + [No Name]             X
+R
+R
+R
+R
+R
+M - - -
+E
+C 6 40
+F 0a0ae585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a7920a096162e6bca22028207f20f09f9880202061616161616161616161616161616161616161616161616161616161616120292e20c3a92078202d2d206161616161616161616161616161616161616161616161616161616161610a09010a666f6f206162e6bca2206162e6bca220cebb780a0a
+T 3C-y
+T wrap
+T k:Onew line<Esc>
+T k:oa<CR>b<CR>c<Esc>
+T w:W
+T k:3G
+T w:=
+T k:ix<Esc>
+T w:=
+T b:1
+T w:p
+T fixh
+T vs
+P
+S 1
+S   1
+S   2 全角全角全角全角全角全角全角全角全角
+S   3         ab漢 ( ^? 😀  aaaaaaaaaaaaaa
+S f0                    1,0-1          Top
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+S     全角全角全角全角全角全角全角全角@@@@
+R
+S :set wrap
+M - - -
+P
+S 1   new line
+R
+S   2
+S   3 全角全角全角全角全角全角全角全角@@@@
+S f0 [+]                1,8            Top
+S 
+M - - -
+P
+S   1 b
+S 4   c
+S   1
+S   2
+S f0 [+]                4,1            28%
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   1 a
+S 3   b
+S   1 c
+R
+S f0 [+]                3,1            14%
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S 3   xb
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S :b 1
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S   1 a              │  1 a
+S 3   xb             │3   xb
+S   1 c              │  1 c
+S   2                │  2
+S <3,1            14% < 3,1            14%
+S :vs
+M - - -
+E
+C 6 40
+F 20202020cebb78207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+F 0a
+F 20202020e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a792e585a8e8a79220280a
+T k:ix<Esc>
+T w:x
+T w:o
+T w9:|
+T fixh
+T sp
+T vs
+T w:K
+T vnew
+T w9:_
+P
+S 1       λx zzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+S ~
+S ~
+S ~
+S f0                    1,5            All
+S 
+M - - -
+P
+S 1       xλx zzzzzzzzzzzzzzzzzzzzzzzzzzzz
+R
+R
+R
+S f0 [+]                1,5            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+S f0 [+]                1,5            All
+S 1       xλx zzzzzzzzzzzzzzzzzzzzzzzzzzzz
+R
+R
+S :sp
+M - - -
+P
+R
+R
+S 1       xλx zzzzzzz│1       xλx zzzzzzzz
+S ~                  │~
+S <1,5            All < 1,5            All
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+S 
+M - - -
+P
+R
+R
+S 1       x│1       x│1
+S ~        │~        │~
+S <     All <     All < 0,0-1          All
+S :vnew
+M - - -
+P
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 24 60
+F 7f0a
+F 202020207a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a0a
+T k:gt
+T k:^
+T k:x
+T vs
+T new
+T w:K
+T w:_
+T w:s
+T b:2
+T fixh
+P
+S 1   ^?
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                        1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]                                    1,0-1          All
+R
+M - - -
+P
+S 1                            │1
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S ~                            │~
+S f0 [+]     1,0-1          All f0 [+]      1,0-1          All
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~                            │f0 [+]      1,0-1          All
+S ~                            │1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]     1,0-1          All [No Name]   0,0-1          All
+S :new
+M - - -
+P
+S 1
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S [No Name]                                 0,0-1          All
+S 1                            │1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0 [+]     1,0-1          All f0 [+]      1,0-1          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S [No Name]                                 0,0-1          All
+S 1                            │1
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]                                 0,0-1          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 2
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 15 40
+F 097f20280a
+F 010a09292e0a
+F 6162e6bca2206261725f3120780a
+T w2:<
+T alt
+T k:G
+T enew
+T fixh
+T wrap
+T k:Onew line<Esc>
+T zt
+T fixh
+T w2:H
+T w2:-
+T w:W
+T w:=
+T w9:|
+T w:x
+T w:=
+P
+S 1           ^? (
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,2-9          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]             0,0-1          All
+S :enew
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :set wrap
+M - - -
+P
+S 1   new line
+S   1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name] [+]         1,8            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name] [+]         1,8            All
+S 
+S 
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 30 40
+F 090ae1839020616161616161616161616161616161616161616161616161616161616161206261725f310a2d2d0a
+F 0a
+T k:k
+T k:u
+T new
+T w:p
+T w:L
+T w:L
+T w:p
+T w2:-
+T fixw
+T w:p
+T b:1
+T w:H
+T vnew
+T w:W
+T vs
+T w7:>
+P
+S 1
+S   1 ა aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bar
+S   2 --
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                    1,1-8          All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S Already at oldest change
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                    1,1-8          All
+S 1
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S [No Name]             0,0-1          All
+S :new
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1                  │1
+S ~                  │  1 ა aaaaaaaaaaaaaa
+S ~                  │  2 --
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <0,0-1          All < 1,1-8          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1                   │1
+S ~                   │  1 ა aaaaaaaaaaaaa
+S ~                   │  2 --
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S < 0,0-1          All <1,1-8          All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S < 0,0-1          All <1,1-8          All
+S 
+S 
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1                  │1
+S ~                  │  1 ა aaaaaaaaaaaaaa
+S ~                  │  2 --
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S ~                  │~
+S <0,0-1          All < 1,1-8          All
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :b 1
+R
+R
+M - - -
+P
+S 1                   │1
+S   1 ა aaaaaaaaaaaaaa│~
+S   2 --              │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S ~                   │~
+S < 1,1-8          All <0,0-1          All
+R
+R
+R
+M - - -
+P
+S 1 │1                   │1
+S   │~                   │~
+S   │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S ~ │~                   │~
+S <l < 0,0-1          All <-1          All
+S :vnew
+R
+R
+M - - -
+P
+S 1                   │1 │1
+S   1 ა aaaaaaaaaaaaaa│~ │~
+S   2 --              │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S ~                   │~ │~
+S < 1,1-8          All <l <-1          All
+R
+R
+R
+M - - -
+P
+S 1 │1                   │1│1
+S   │  1 ა aaaaaaaaaaaaaa│~│~
+S   │  2 --              │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S ~ │~                   │~│~
+S <l < 1,1-8          All < <          All
+S :vs
+R
+R
+M - - -
+P
+S 1 │1                          │1│1
+S   │  1 ა aaaaaaaaaaaaaaaaaaaaa│~│~
+S   │  2 --                     │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S ~ │~                          │~│~
+S <l f0       1,1-8          All < <   All
+R
+R
+R
+M - - -
+E

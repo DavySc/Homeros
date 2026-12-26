@@ -24,6 +24,7 @@ static void release(int r, int c) { mouse(KEY_MOUSE_RELEASE, r, c); }
 static void fresh(int rows, int cols)
 {
 	CHECK(!core_only(&e) && !grid_resize(&g, rows, cols));
+	e.win->pane = NULL;
 	draw();
 }
 /* the widths (vertical) or heights in window order are v[0..n) */
@@ -264,6 +265,75 @@ int main(void)
 	core_resize(&e, 1, 2, 1);
 	CHECK(core_split(&e, 1, 0) && !strncmp(e.msg, "E36:", 4) && WIDTHS(59, 117, 2));
 
+	/* a tool pane, left of all: 40 columns, the others even beside it,
+	   whatever is split, closed or evened out, and in a smaller frame */
+	static ToolPane left = { .how = 'H', .usual = 40 }, below = { .how = 'j' };
+	int ln = 0, bn = 0;
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0));
+	cw = e.win;
+	CHECK(!core_pane(&e, &ln, &left, 1) && e.win == e.wins && e.prev == cw && WIDTHS(40, 69, 69));
+	CHECK(!core_win_goto(&e, 'p', 1) && !core_split(&e, 1, 0) && WIDTHS(40, 46, 45, 46));
+	CHECK(!core_close(&e, 0) && WIDTHS(40, 69, 69));
+	core_equal(&e);
+	CHECK(WIDTHS(40, 69, 69));
+	frame(50, 121);
+	CHECK(WIDTHS(40, 39, 40));
+	frame(50, 70);   /* the others at 20 with their line: it gives way */
+	CHECK(WIDTHS(29, 19, 20));
+	frame(50, 180);
+	CHECK(WIDTHS(40, 69, 69));
+	/* dragged, it opens at that size from then on, but in a frame too
+	   small for it, which it does not take for a size set by hand */
+	press(5, 40);
+	drag(5, 52);
+	release(5, 52);
+	CHECK(WIDTHS(52, 57, 69) && !core_pane(&e, &ln, &left, -1) && WIDTHS(110, 69));
+	fresh(50, 60);
+	CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(39, 20) && !core_pane(&e, &ln, &left, -1));
+	fresh(50, 180);
+	CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127));
+	/* closed in a frame that squeezed it, it keeps its size too */
+	frame(50, 50);
+	CHECK(WIDTHS(29, 20) && !core_pane(&e, &ln, &left, -1));
+	fresh(50, 180);
+	CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127));
+	/* a double click gives it its usual size */
+	draw();
+	press(6, 52);
+	release(6, 52);
+	press(6, 52);
+	release(6, 52);
+	CHECK(WIDTHS(40, 139));
+	/* the room of a window closed beside it goes to the next one, or past it */
+	CHECK(!core_win_goto(&e, 'b', 1) && !core_split(&e, 1, 0) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'h', 1));
+	core_resize(&e, 1, 50, 1);
+	CHECK(WIDTHS(40, 50, 88, 88) && !core_close(&e, 0) && WIDTHS(40, 139, 139) && !core_win_goto(&e, 'b', 1) && !core_close(&e, 0));
+	CHECK(!core_win_move(&e, 'x', 0) && !core_win_goto(&e, 'b', 1) && e.win->pane && WIDTHS(139, 40));
+	CHECK(!core_split(&e, 1, 0));
+	core_resize(&e, 1, 30, 1);
+	CHECK(e.wins->next->pane && WIDTHS(108, 40, 30) && !core_close(&e, 0) && WIDTHS(138, 41));   /* its line too */
+	/* below: half the window, which a split beside it leaves alone, its
+	   usual size half of both; a window split off it is an ordinary one */
+	fresh(50, 180);
+	CHECK(!core_pane(&e, &bn, &below, 0) && HEIGHTS(23, 24) && !core_split(&e, 0, 0) && HEIGHTS(11, 11, 24));
+	CHECK(!core_close(&e, 0) && !core_win_goto(&e, 'b', 1));
+	core_resize(&e, 0, 12, 1);
+	CHECK(HEIGHTS(35, 12) && !core_pane(&e, &bn, &below, -1) && !core_pane(&e, &bn, &below, 0) && HEIGHTS(35, 12));
+	frame(20, 180);
+	CHECK(HEIGHTS(9, 8));
+	frame(50, 180);
+	CHECK(HEIGHTS(35, 12) && !core_win_goto(&e, 'b', 1) && !core_split(&e, 1, 0) && !e.win->pane);
+	/* the windows beside a pane keep its height with it, as :Compare's
+	   results: a window split and closed above, evened, and another pane
+	   opened and closed between */
+	int mn = 0;
+	static ToolPane other = { .how = 'j', .usual = 9 };
+	CHECK(!core_win_goto(&e, 't', 1) && !core_split(&e, 0, 0));
+	core_equal(&e);
+	CHECK(HEIGHTS(17, 17, 12, 12) && !core_close(&e, 0) && HEIGHTS(35, 12, 12));
+	CHECK(!core_pane(&e, &mn, &other, 1) && HEIGHTS(25, 9, 12, 12) && !core_close(&e, 0) && HEIGHTS(35, 12, 12));
+
 	/* the layout changes while the button is held: the line is let go of
 	   and the window it was may be gone (ASan) */
 	for (int how = 0; how < 6; how++) {
@@ -305,6 +375,7 @@ int main(void)
 		fresh(50, 180);
 		for (int i = (int)rnd(7) + 1; i--;) {
 			core_split(&e, (int)rnd(2), 0);
+			if (!rnd(4)) e.win->pane = rnd(2) ? &left : &below;
 			if (rnd(2)) core_resize(&e, (int)rnd(2), (long)rnd(30) - 15, 0);
 			core_win_goto(&e, 'w', 1 + (long)rnd(2));
 		}

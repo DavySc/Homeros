@@ -2206,12 +2206,12 @@ void lsp_goals(Editor *e)
 	int fresh = !G.off && !gbuf();
 	if (fresh) {
 		int v = 2 * e->cols > 5 * e->rows;      /* lean.nvim: wider than 2.5 times as tall */
-		if (core_new(e, v)) return;
-		core_resize(e, v, v ? e->cols / 3 : e->rows / 3, 1);
-		G.nr = e->buf->nr;
-		e->buf->nonumber = 1;
-		e->buf->faces = gfaces;
-		core_win_goto(e, 'p', 1);
+		static ToolPane pane;
+		if (pane.how != (v ? 'l' : 'j')) pane = (ToolPane){ .how = v ? 'l' : 'j' };   /* a width is no height */
+		pane.usual = (v ? e->cols : e->rows) / 3;
+		if (core_pane(e, &G.nr, &pane, 0)) return;
+		gbuf()->nonumber = 1;
+		gbuf()->faces = gfaces;
 	}
 	size_t pos = core_line_start(e, e->win->line) + e->win->col;
 	View *c = G.v;

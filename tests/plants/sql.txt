@@ -71,7 +71,7 @@ sql: GO n runs its batch once (test_sql_editor)~test TESTS=sql_editor~~src/sql/s
 sql: F5 runs the whole buffer, not the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual && qb == e->buf) core_visual~if (0 && qb == e->buf) core_visual
 sql: :Connect does not change the buffer's connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->spec = c;~	(void)c;
 sql: a refused GO line not named (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bad) core_msg(E, "sql: line~if (0) core_msg(E, "sql: line
-sql: SPC r never closes the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	return core_buf_shown(E, s->res) ? core_below(~	return 0 ? core_below(
+sql: SPC r never closes the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	return core_buf_shown(E, s->res) ? core_pane(~	return 0 ? core_pane(
 sql: Alt+Break's line not written (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~putz(s, "Query was cancelled by user.\n");   /* SSMS's line, at once */~/* SSMS's line, at once */
 win: a dir line never matches a Windows buffer's name (C:\ and backslashes)~win WIN=sql~~src/sql/sql.c~if (file_full(t, d)) snprintf~if (1) snprintf
 win: a password in the connections file refused on Windows (no mode bits there)~win WIN=sql~~src/sql/sql.c~	int open = 1;~	int open = 0;
@@ -170,7 +170,7 @@ sql: Enter taken in a half typed command~test TESTS=sql_editor~~src/sql/sql.c~s-
 sql: Enter taken outside the results~test TESTS=sql_editor~~src/sql/sql.c~return s && s->res == e->buf->nr &&~return s &&
 sql: a value wider than its column but within the cap cut~test TESTS=sql_editor~~src/sql/sql.c~size_t c, k = fit(p, n, CAP, &c);~size_t c, k = fit(p, n, (size_t)w, &c);
 sql: a wider value's row cells taken at the column's width~test TESTS=sql_editor~~src/sql/sql.c~	while (i < g->n - 1 && e + 3 <= n && memcmp(t + e, "\xe2\x94\x82", 3)) e++;¶~
-sql: each Enter a new Cell value buffer~test TESTS=sql_editor~~src/sql/sql.c~	if (i || core_below(E, &nr, 1)) return str_free(&v), 1;~	if (i || (nr = 0, core_below(E, &nr, 1))) return str_free(&v), 1;
+sql: each Enter a new Cell value buffer~test TESTS=sql_editor~~src/sql/sql.c~	if (i || core_pane(E, &nr, &pane, 1)) return str_free(&v), 1;~	if (i || (nr = 0, core_pane(E, &nr, &pane, 1))) return str_free(&v), 1;
 rv2: a trickling set never laid out early~test TESTS=sql_editor~~src/sql/sql.c~	else if (!r && s->in == 1 && loop_now() - s->t1 >= WAIT * 1000000LL) r = lay(s, 1);~	else if (0) r = lay(s, 1);
 rv2: SQL Server's statement end unmarked (editor)~test TESTS=sql_editor~~src/sql/tds.c~		if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;¶~
 rv2: a blank first line~test TESTS=sql_editor~~src/sql/sql.c~return (s->at || s->o.n) && add(s, "\n", 1);~return add(s, "\n", 1);
@@ -290,7 +290,7 @@ sql: a signal ends the Browser wait (test_sql)~test TESTS=sql~~src/sql/net.c~< 0
 sql: an instance name of 32 bytes refused (test_sql)~test TESTS=sql~~src/sql/net.c~if (qn > (int)sizeof q) {~if (qn >= (int)sizeof q) {
 sql: a signal starts the Browser's second again (test_sql)~test TESTS=sql~~src/sql/net.c~(w = poll(&p, 1, (int)(left / 1000000)))~(w = poll(&p, 1, BROWSE_MS))
 sql: F5 splits here though the results show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~else if (show(s, 1)) {~else if (show(s, 0)) {
-sql: SPC r does not show results here that show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_below(e, &s->res, -1) : show(s, 0);~core_below(e, &s->res, -1) : show(s, 1);
+sql: SPC r does not show results here that show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_pane(e, &s->res, &results, -1) : show(s, 0);~core_pane(e, &s->res, &results, -1) : show(s, 1);
 sql: Postgres's position counted in bytes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			a += uni_len(u, text_read(q->text, a, (char *)u, z - a < 4 ? z - a : 4), 0);~			a += text_read(q->text, a, (char *)u, 1);
 sql: an error's line counted from the run's first batch (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	struct Mark m = s->mk[lo - 1];~	struct Mark m = s->mk[0];
 sql: a procedure's line taken as the query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (commas > 3) return~	if (commas > 9) return
@@ -319,7 +319,7 @@ sql: a line's trust dropped on the way to pg (test_sql)~test TESTS=sql~~src/sql/
 sql: every pg connection opened with trust (test_sql)~test TESTS=sql~~src/sql/db.c~pg_open(&d->g, host, port, user, pass, db, trust)~pg_open(&d->g, host, port, user, pass, db, 1)
 sql: pg_open forgets the line's trust for a server without TLS (test_sql)~test TESTS=sql~~src/sql/pg.c~.port = port, .trust = trust };~.port = port, .trust = 0 };
 sql: pg_open takes a server without TLS whatever the line says (test_sql)~test TESTS=sql~~src/sql/pg.c~.port = port, .trust = trust };~.port = port, .trust = 1 };
-sql: :Compare's results not in the order named (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		Sess *s = G.s[i];¶		if (!i ? core_below~		Sess *s = G.s[n - 1 - i];¶		if (!i ? core_below
+sql: :Compare's results not in the order named (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		Sess *s = G.s[i];¶		if (!i ? core_pane~		Sess *s = G.s[n - 1 - i];¶		if (!i ? core_pane
 sql: :Compare's shared widths not applied (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->fix[k].w[i] > g->w[i]) g->w[i] = s->fix[k].w[i];~if (s->fix[k].w[i] > g->w[i]) g->w[i] = g->w[i];
 sql: :Compare lays out before every run is in (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!G.ready || G.s[i]->q.n) return;~if (!G.ready) return;
 sql: :Compare with one connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (n < 2 || n > 8)~if (n < 1 || n > 8)
@@ -573,8 +573,8 @@ sql: explorer F8 does not read the file again (rv21) (test_sql_explore)~test TES
 sql: explorer a server whose line is the same loses its tree (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (j < no) { if (!(r = xgrow(e - j)))~if (j < no && 0) { if (!(r = xgrow(e - j)))
 sql: explorer a server gone keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (j == nX) xclose(c);~(void)j;
 sql: explorer never names a failed login's fix (rv3) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~const char *f = c->ready || !m ? "" : fix(c->key, m);~const char *f = "";
-sql: explorer window not 40 columns (rv5) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);~core_win_move(e, 'H', 0);
-sql: explorer not moved to the far left (rv6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);~core_resize(e, 1, 40, 1);
+sql: explorer window not 40 columns (rv5) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~.how = 'H', .usual = 40 }~.how = 'H' }
+sql: explorer not moved to the far left (rv6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~.how = 'H', .usual~.how = 'l', .usual
 sql: explorer sends a second read while one runs (rv2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~c->ready && !c->id && i < nX~c->ready && i < nX
 sql: explorer Databases count leaves out the system ones (rv18) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].st = 2, X[i].n = n + (y ? X[y].n : 0);~X[i].st = 2, X[i].n = n;
 sql: explorer shows loading under a closed node (rv20) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (!r && x->open && (x->st == 1 || x->st == 3))~else if (!r && (x->st == 1 || x->st == 3))
