@@ -219,7 +219,7 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		if (LOWORD(l) != HTCLIENT || !GetCursorPos(&pt) || !ScreenToClient(h, &pt)) break;
 		pt.x -= pad(x), pt.y -= pad(x);   /* the margin is no cell: the I-beam */
 		int r = pt.y / x->ch, c = pt.x / x->cw, a = pt.x >= 0 && pt.y >= 0 && r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
-		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : IDC_IBEAM)));
+		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : a == ATTR_NAME ? IDC_HAND : IDC_IBEAM)));
 		return TRUE;
 	}
 	/* the button held captures the mouse, so the drag goes on outside the

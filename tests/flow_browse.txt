@@ -46,6 +46,10 @@ see L13x
 keys l<Esc>
 not Zoom (toggle)
 not (zoomed)
+# drag the right window by its name to the top of the left one: both are
+# as wide as the screen
+keys <LeftMouse:28,62><LeftDrag:15,50><LeftDrag:2,20><LeftRelease:2,20>
+see W14 W15 W16
 # m.txt, changed and hidden, stops the second :q! (E162), as in Neovim
 keys :q!<CR>:q!<CR>
 see E162

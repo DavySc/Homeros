@@ -841,10 +841,10 @@ void keys_input(Editor *e, int k, int pending)
 		return;
 	}
 	if (secret(e, k)) return;
-	/* a key while the mouse holds a line lets go of it, Esc putting the
+	/* a key while the mouse holds a line or a window lets go of it, Esc putting the
 	   line back first; KEY_FOCUS is no key: the pointer leaving the OS
 	   window during the drag can take the focus along */
-	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {
+	if ((e->drag || e->carry) && k < KEY_MOUSE && k != KEY_FOCUS) {
 		if (k == KEY_ESC) core_drag(e, 0);
 		core_drag_end(e);
 		if (k == KEY_ESC) return;

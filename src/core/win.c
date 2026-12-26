@@ -15,7 +15,7 @@ enum { WM = 1, STATUS = 1 };   /* winminheight, winminwidth */
 /* 'winheight' and 'winwidth': a split with a size sets them while it enters
    the new window, as win_split_ins() does */
 static int p_wsz[2] = { 1, 20 };
-enum { WSP_VERT = 1, WSP_TOP = 2, WSP_BOT = 4 };
+enum { WSP_VERT = 1, WSP_TOP = 2, WSP_BOT = 4, WSP_ABOVE = 8 };
 
 static Frame *frame_new(int layout)
 {
@@ -102,11 +102,18 @@ void core_unzoom(Editor *e)
 	win_comp_pos(e);
 }
 
+/* the mouse's line or window */
+static void let_go(Editor *e)
+{
+	e->drag = NULL;
+	e->carry = e->onto = NULL;
+}
+
 void core_zoom(Editor *e)
 {
 	Frame *t = e->layout, *f = e->win->frame;
 	if (t->zoom || t->win) { core_unzoom(e); return; }
-	e->drag = NULL;
+	let_go(e);
 	t->zoom = 1 + f->vsep;
 	f->vsep = 0;
 	for (int a = ROWS; a <= COLS; a++) win_new_size(e, e->win, t->size[a] - edge(f, a), a);
@@ -118,7 +125,7 @@ void core_zoom(Editor *e)
 static void sizes_changed(Editor *e)
 {
 	core_unzoom(e);
-	e->drag = NULL;
+	let_go(e);
 	e->layout->fitted = 0;
 }
 
@@ -314,12 +321,14 @@ static void win_equal(Editor *e, Win *next, int current, int dir)
 
 /* ---- window list ---- */
 
-static void win_unlink(Editor *e, Win *w)
+static Win **win_link(Editor *e, Win *w)
 {
 	Win **p = &e->wins;
 	while (*p != w) p = &(*p)->next;
-	*p = w->next;
+	return p;
 }
+
+static void win_unlink(Editor *e, Win *w) { *win_link(e, w) = w->next; }
 
 static void win_append(Editor *e, Win *after, Win *w)
 {
@@ -456,7 +465,7 @@ void layout_resize(Editor *e, int rows, int cols)
 	if (rows - ch - top < 2) ch = rows - top > 2 ? rows - top - 2 : 1;
 	if (!e->layout->fitted) keep(e->layout);
 	e->layout->fitted = 1;
-	e->drag = NULL;
+	let_go(e);
 	/* (the room a window entered since was given stays on the axis that does not change) */
 	if (e->layout->size[ROWS] != rows - ch - top) fit(e, e->layout, rows - ch - top, ROWS);
 	if (e->layout->size[COLS] != cols) fit(e, e->layout, cols, COLS);
@@ -556,7 +565,7 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 				break;
 			}
 	/* splitbelow and splitright: the new window goes after the old one */
-	int after = !(flags & WSP_TOP);
+	int after = !(flags & (WSP_TOP | WSP_ABOVE));
 	if (!new_wp) {
 		if (!(w = calloc(1, sizeof *w)) || !(w->frame = frame_new(FR_LEAF))) {
 			free(w);
@@ -582,7 +591,7 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 		before = flags & WSP_TOP;
 	} else {
 		cur = of;
-		before = 0;
+		before = !after;
 	}
 	int layout = vertical ? FR_ROW : FR_COL;
 	if (!cur->parent || cur->parent->layout != layout) {
@@ -979,19 +988,22 @@ static int rotate(Editor *e, int up, long count)
 	return 0;
 }
 
-/* win_splitmove(): CTRL-W H J K L; a count is the new size */
-static int splitmove(Editor *e, int flags, int size)
+/* win_splitmove(): CTRL-W H J K L, where a count is the new size; or w beside
+   window to, half of it (not Neovim's own height for a window above or below) */
+static int splitmove(Editor *e, Win *w, Win *to, int flags, int size)
 {
-	Win *w = e->win, *prev = win_prev(e, w);
+	Win *cur = e->win, *prev = win_prev(e, w);
 	int h = w->h, dir;
 	Frame *alt, *f = w->frame;
 	frame_take_out(e, w, &dir, &alt);
 	win_unlink(e, w);
 	win_comp_pos(e);
+	if (to) e->win = to;
 	/* curwin stays w, so win_enter() does nothing and 'winheight' /
 	   'winwidth' do not apply (measured: 7 CTRL-W K gives the equalized
 	   6 lines, in 15 rows) */
-	if (!split_ins(e, size, flags, w, dir, alt)) {
+	/* sizes set by hand stay: no win_equal() after a drop */
+	if (!split_ins(e, size, flags, w, to && e->layout->set ? 0 : dir, alt)) {
 		/* winframe_restore(): the frame back where it was, the room back */
 		if (f->prev) frame_append(f->prev, f);
 		else frame_insert(f->next, f);
@@ -1000,9 +1012,10 @@ static int splitmove(Editor *e, int flags, int size)
 		new_size(e, alt, alt->size[a] - f->size[a], alt == f->next, a);
 		win_comp_pos(e);
 		win_append(e, prev, w);
+		e->win = cur;
 		return -1;
 	}
-	if (!size && !(flags & WSP_VERT)) {
+	if (!to && !size && !(flags & WSP_VERT)) {
 		win_setsize(e, w, h, ROWS);
 		if (!e->layout->set) win_equal(e, e->win, e->win == w, 'v');
 	}
@@ -1016,12 +1029,53 @@ int core_win_move(Editor *e, int how, long count)
 	switch (how) {
 	case 'x': exchange(e, count); return 0;
 	case 'r': case 'R': return rotate(e, how == 'R', count ? count : 1);
-	case 'H': return splitmove(e, WSP_VERT | WSP_TOP, (int)count);
-	case 'L': return splitmove(e, WSP_VERT | WSP_BOT, (int)count);
-	case 'K': return splitmove(e, WSP_TOP, (int)count);
-	case 'J': return splitmove(e, WSP_BOT, (int)count);
+	case 'H': return splitmove(e, e->win, NULL, WSP_VERT | WSP_TOP, (int)count);
+	case 'L': return splitmove(e, e->win, NULL, WSP_VERT | WSP_BOT, (int)count);
+	case 'K': return splitmove(e, e->win, NULL, WSP_TOP, (int)count);
+	case 'J': return splitmove(e, e->win, NULL, WSP_BOT, (int)count);
 	}
 	return -1;
+}
+
+void core_carry(Editor *e, int row, int col)
+{
+	Win *t = core_mouse_win(e, &row, &col);
+	e->onto = NULL;
+	if (!t || t == e->carry || row > t->h) return;
+	/* how far from each side, in 1 / (2 h w) of the window */
+	int h = t->h + 1, w = t->w + 1, d[] = { (2 * col + 1) * h, (2 * (h - row) - 1) * w, (2 * row + 1) * w, (2 * (w - col) - 1) * h }, s = 0;
+	for (int i = 1; i < 4; i++) if (d[i] < d[s]) s = i;
+	e->onto = t;
+	e->dock = 2 * d[s] < h * w ? "HJKL"[s] : 'x';
+}
+
+void core_drop(Editor *e)
+{
+	Win *w = e->carry, *t = e->onto, *two[] = { w, t };
+	int d = e->dock, a = d == 'H' || d == 'L' ? COLS : ROWS;
+	sizes_changed(e);
+	if (d != 'x') {
+		splitmove(e, w, t, (a == COLS ? WSP_VERT : 0) | (d == 'H' || d == 'K' ? WSP_ABOVE : 0), w->pane && pane_axis(w->pane) == a ? *wsize(w, a) : 0);
+		return;
+	}
+	/* each takes the other's place, size and turn in the window order */
+	Frame *f = w->frame, *g = t->frame;
+	Win **p = win_link(e, w), **q = win_link(e, t), *n;
+	*p = t; *q = w;
+	n = w->next; w->next = t->next; t->next = n;
+	WinState s = f->s;
+	f->s = g->s; g->s = s;
+	f->win = t; t->frame = f;
+	g->win = w; w->frame = g;
+	int size[2];
+	for (int i = 0; i < 2; i++) if (two[i]->pane) size[i] = *wsize(two[i], pane_axis(two[i]->pane));
+	for (int i = 0; i < 2; i++)
+		for (a = ROWS; a <= COLS; a++) win_new_size(e, two[i], two[i]->frame->size[a] - edge(two[i]->frame, a), a);
+	win_comp_pos(e);
+	/* but a tool pane keeps its size, where windows beside it can have the rest */
+	for (int i = 0; i < 2; i++)
+		if (two[i]->pane && two[i]->frame->parent->layout == along(a = pane_axis(two[i]->pane))) win_setsize(e, two[i], size[i], a);
+	win_enter(e, w);
 }
 
 /* ---- sizes ---- */
@@ -1172,7 +1226,7 @@ void core_drag_start(Editor *e, Win *w, int vertical, int even)
 			if (c->win && fixed(c, vertical)) c->win->pane->size = 0, win_setsize(e, c->win, c->win->pane->usual, vertical);
 		equal_rec(e, e->win, 0, f->parent, vertical ? 'h' : 'v', (int[2]){ t->y, t->x }, f->parent->size);
 		win_comp_pos(e);
-		e->drag = NULL;   /* even already, no size changed */
+		let_go(e);   /* even already, no size changed */
 	} else if (!e->layout->fitted) keep(e->layout);
 }
 
@@ -1201,7 +1255,7 @@ void core_drag(Editor *e, int by)
 void core_drag_end(Editor *e)
 {
 	Frame *f = e->drag;
-	e->drag = NULL;
+	let_go(e);
 	if (!f || e->layout->fitted) return;   /* fitted: it did not move */
 	int a = f->parent->layout == FR_ROW ? COLS : ROWS;
 	if (f->size[a] != f->was[a]) pane_keep(f, a), pane_keep(f->next, a);
@@ -1217,7 +1271,7 @@ Win *tab_firstwin(const Editor *e, const Tab *t) { return t == e->tab ? e->wins 
    drawing another tab page and closing its windows look at it this way */
 void tab_use(Editor *e, Tab *t)
 {
-	e->drag = NULL;
+	let_go(e);
 	Tab *o = e->tab;
 	o->win = e->win; o->prev = e->prev; o->wins = e->wins; o->layout = e->layout;
 	o->rows = e->rows; o->cols = e->cols;
