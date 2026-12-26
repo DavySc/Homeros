@@ -1,0 +1,15 @@
+NOT CAUGHT    mine: any path under pkg/mod is a library, with no @   (make flows FLOWS=tests/flow_go.txt passed)
+NOT CAUGHT    mine: a message naming another server's document is taken   (make test TESTS="lsp lsp_locs lsp_park" passed)
+caught        mine: a server's own spelling of a URI is not decoded   (77 s): tests/flow_go.txt:72: FAIL see undefined: zz
+FAILED OTHERWISE  mine: a row without field names is named by its first value   (make test TESTS=tools_cmake): make: *** [Makefile:72: san-objs] Error 2
+caught        mine: a row no loop names keeps the levels below it   (43 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        mine: a map's value variable taken for its key   (36 s): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+FAILED OTHERWISE  mine: outside a module a test runs without its pair   (make test TESTS=tools_cmake): make: *** [Makefile:72: san-objs] Error 2
+caught        mine: a line starting with ) is not moved back in Go   (29 s): 2590 sequences: 4 differ from Neovim
+NOT CAUGHT    mine: Go's indent takes a tab one column early   (make test TESTS= passed)
+NOT CAUGHT    mine: ]] in Go stops at a line starting with function   (make test TESTS= passed)
+NOT CAUGHT    mine: a typed ] does not indent its line in Go   (make test TESTS= passed)
+NOT CAUGHT    mine: default with a comment after it is no case in Go   (make test TESTS= passed)
+caught        mine: ][ in Go goes to func   (41 s): 2590 sequences: 4 differ from Neovim
+caught        mine: Tab in Go's indent is no hand-made indent   (41 s): 2590 sequences: 5 differ from Neovim
+plants done
