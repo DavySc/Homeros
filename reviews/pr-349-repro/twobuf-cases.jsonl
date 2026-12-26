@@ -1,0 +1,150 @@
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "i", "<ScrollWheelUp:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelRight:5,60>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "o", "<ScrollWheelUp:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "j", "j", "O", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelDown:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "i", "<ScrollWheelRight:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelRight:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "i", "<ScrollWheelRight:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelUp:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelUp:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "k", "j", "j", "O", "<ScrollWheelRight:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "j", "j", "O", "<ScrollWheelUp:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "A", " ", " ", "<ScrollWheelDown:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "o", "<ScrollWheelRight:15,20>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "<C-w>", "k", "A", " ", " ", "<ScrollWheelUp:15,20>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "i", "<ScrollWheelRight:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelUp:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "o", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "k", "o", "<ScrollWheelUp:15,20>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelDown:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "A", " ", " ", "<ScrollWheelDown:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "i", "<ScrollWheelUp:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelUp:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "o", "<ScrollWheelDown:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "o", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelUp:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "A", " ", " ", "<ScrollWheelDown:15,20>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "o", "<ScrollWheelUp:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "<C-w>", "k", "o", "<ScrollWheelRight:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "j", "j", "O", "<ScrollWheelRight:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelUp:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "i", "<ScrollWheelRight:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "o", "<ScrollWheelDown:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelRight:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "i", "<ScrollWheelRight:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelRight:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "k", "j", "j", "O", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "o", "<ScrollWheelUp:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "o", "<ScrollWheelUp:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "j", "j", "O", "<ScrollWheelUp:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelRight:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelUp:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelDown:5,60>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:15,20>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelUp:15,20>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "i", "<ScrollWheelUp:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelRight:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelUp:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "o", "<ScrollWheelUp:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "i", "<ScrollWheelDown:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "A", " ", " ", "<ScrollWheelUp:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "o", "<ScrollWheelDown:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "o", "<ScrollWheelUp:5,60>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "o", "<ScrollWheelRight:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "A", " ", " ", "<ScrollWheelUp:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "j", "j", "O", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "j", "j", "O", "<ScrollWheelUp:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "A", " ", " ", "<ScrollWheelUp:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelDown:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelRight:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelUp:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "j", "j", "O", "<ScrollWheelDown:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelUp:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelRight:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "i", "<ScrollWheelRight:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "i", "<ScrollWheelRight:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelRight:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "i", "<ScrollWheelUp:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelRight:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "j", "j", "O", "<ScrollWheelUp:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "j", "j", "O", "<ScrollWheelUp:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "<C-w>", "k", "A", " ", " ", "<ScrollWheelRight:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelUp:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "A", " ", " ", "<ScrollWheelDown:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelRight:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelRight:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelDown:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelDown:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "A", " ", " ", "<ScrollWheelUp:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "i", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "j", "j", "O", "<ScrollWheelRight:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelDown:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "0", "G", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "A", " ", " ", "<ScrollWheelUp:5,60>", "<Esc>", "j", ".", "g", "i", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "o", "<ScrollWheelDown:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "o", "<ScrollWheelRight:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "o", "<ScrollWheelUp:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "i", "<ScrollWheelUp:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelUp:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelRight:5,60>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:15,20>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "<C-w>", "h", "o", "x", "<CR>", "<ScrollWheelDown:5,60>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "G", "$", "<C-w>", "k", "o", "x", "<CR>", "<ScrollWheelDown:15,20>", "<Esc>", "'", "]", "d", "d"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "j", "j", "O", "<ScrollWheelRight:5,60>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "A", " ", " ", "<ScrollWheelRight:5,60>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "h", "A", " ", " ", "<ScrollWheelUp:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "2", "G", "4", "0", "|", "<C-w>", "k", "o", "<ScrollWheelUp:15,20>", "<CR>", "z", "<Esc>"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "4", "G", "o", "<Tab>", "<CR>", "<ScrollWheelDown:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "5", "0", "G", "<C-w>", "k", "i", "<ScrollWheelDown:15,20>", "y", "<Esc>", "u"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":sp long.txt", "<CR>", "3", "G", "$", "<C-w>", "k", "A", " ", " ", "<ScrollWheelUp:15,20>", "<Esc>", "`", "]", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "3", "G", "$", "<C-w>", "h", "j", "j", "O", "<ScrollWheelDown:5,60>", "<Esc>", ".", "`", "[", "x"]}
+{"text": "    one  \n    two\t\n\tthree   \nfour\n    \n    six\n", "keys": [":vs long.txt", "<CR>", "5", "G", "$", "<C-w>", "h", "o", "<ScrollWheelDown:5,60>", "<Esc>", "'", "]", "d", "d"]}
