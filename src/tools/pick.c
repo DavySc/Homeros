@@ -231,7 +231,7 @@ static void rematch(void)
 {
 	P.nshown = 0;
 	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);
-	if (sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
+	if (P.nshown && sorting()) qsort(P.shown, P.nshown, sizeof *P.shown, cmp);
 	P.sel = P.top = 0;
 	over(1);
 }
@@ -724,6 +724,8 @@ static int edit(int k)
 static int list_height(Editor *e);
 
 static int key(Editor *e, int k);
+
+int tools_open(void) { return P.open || tools_term(); }
 
 int tools_key(Editor *e, int k)
 {

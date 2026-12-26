@@ -1,0 +1,69 @@
+#468  new-keys=True base=same-as-pr | short: O<CR><C-t><Esc><C-v>1Gawr" nvim [1, 0] ours [1, 0] lines differ base as-pr
+#1805  new-keys=True base=other | short: S<C-r>% nvim [1, 27] ours [1, 20] lines differ base other
+#2119  new-keys=False base=same-as-pr | <LeftMouse:0,79><LeftRelease:0,79><LeftMouse:0,79><LeftRelease:0,79><LeftMouse:0,79><LeftRelease:0,79>c<BS><BS><Esc><Esc>}<Esc>Ia<Esc>o<Right><LeftMou
+rules (differ, equal): {
+"CTRL-V on a Tab then ~ u U over a multibyte character: Neovi": [
+0,
+93
+],
+"go typed in Insert mode: tools/conform.py gives Neovim gg fo": [
+0,
+106
+],
+"an operator with g_ over trailing blanks after a multibyte c": [
+0,
+45
+],
+"Visual A (v, V, gn or the mouse) over a multibyte character:": [
+0,
+118
+],
+"an operator with v over a sentence that ends the buffer in a": [
+0,
+2
+],
+"\"gU is register g, then U (undo line), which is not built (s": [
+0,
+7
+],
+"CTRL-W Tab (CTRL-W CTRL-I, split and jump to a keyword's def": [
+0,
+5
+],
+"Visual A over a multibyte character typed earlier: Neovim wr": [
+0,
+5
+],
+"a counted insert, then Page Up or Page Down before Esc: Neov": [
+0,
+8
+],
+"R after r, then CTRL-U or BS back over the r (after up to fo": [
+0,
+13
+],
+"CTRL-R in Insert mode with a register holding CTRL-A (U+0001": [
+0,
+15
+],
+"a Visual block started on a Tab, then J: Neovim leaves the c": [
+0,
+10
+],
+"Visual gq that breaks a line, then gv: the '> mark past the ": [
+0,
+5
+],
+"block I, then Left or Home before the block's start and text": [
+0,
+2
+],
+"gg or G, then a Visual [] or { that finds nothing more, then": [
+0,
+1
+],
+"block > (CTRL-V, or a fourth click) over blanks that end in ": [
+0,
+1
+]
+}

@@ -1,0 +1,27 @@
+# :wa formats a hidden .sql buffer while the current window has folds and another shape
+$ python3 -c "open('big.c','w').write(''.join('int f%d(void)\n{\n\tif (1) {\n\t\treturn %d;\n\t}\n}\n\n'%(i,i) for i in range(300)))"
+$ python3 -c "open('x.sql','w').write('select   a,b,c from t where x=1 and y=2 or z in (select q from r where r.a=t.a);\n'*3000)"
+$ python3 -c "open('y.sql','w').write('select 1;\n')"
+start x.sql
+see select
+keys ix<Esc>x
+keys :e big.c<CR>
+see int f0
+keys zMGzozkix<Esc>x
+keys :wa<CR>
+see written
+$ ! grep -q 'select   a,b,c' x.sql && cp x.sql /tmp/rv/out/c3_r1.sql
+keys :e y.sql<CR>
+see select 1
+keys ix<Esc>x
+keys :e x.sql<CR>
+keys Gix<Esc>x
+$ sleep 0.3
+keys :e big.c<CR>
+keys ggix<Esc>
+keys :e y.sql<CR>
+keys :wa<CR>
+see written
+$ cp x.sql /tmp/rv/out/c3_r2.sql
+keys :q<CR>
+end
