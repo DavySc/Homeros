@@ -30,8 +30,8 @@ from concurrent.futures import ThreadPoolExecutor
 # 2-, 3- and 4-byte characters: Neovim's utf_class() calls é, λ, ა and 𐐀
 # word characters and ∀ and 𝓝 (Lean) punctuation; 'iskeyword' takes µ (its
 # '@'), and × and ÷ but in Racket.  No comment leaders at the start of a
-# line here ('comments' changes J with 'formatoptions' j); RKT_WORDS has
-# them.
+# line here ('comments' changes J with 'formatoptions' j); RKT_WORDS and
+# GO_WORDS have them.
 WORDS = ['foo', 'bar_1', 'x', '(', ').', ',', 'é', 'λx', 'ა', '𐐀x', '--', '', '∀', 'x𝓝', '0x1f', '-3', '7',
          '"a b"', "'c'", '{', '}', '[y]', '<z>', 'Foo.', 'ẞß', 'µ×÷',
          'x\u0300\u0301', 'e\u0301a', '\U0001F1F3\U0001F1F1', '\U0001F469\u200D\U0001F4BB', '\u0301']
@@ -66,7 +66,16 @@ NORM = MOTIONS + SIMPLE   # the keys whose count is generated
 RKT_WORDS = ['(define', '(let', '((x', '(λ', '(for/list', '(if', '(cond', '[(=', '(f', 'x', 'foo-bar', 'a->b',
              '(', ')', '[', ']', '))', '"a b"', '"(x"', '"\\"', '#\\(', '#\\)', '#\\[', "'(1", '#:key', '; c (',
              '; ]', ';', ';;', ';;; d', ';;;;;', '"a;b"', "';'", "'c'", 'R"x(', ')x"', '#|', '|#', '#;', '\t', 'a\tb', '\x01', '日本', '(日本', 'é(', '"', '#\\;', '\\', '#t', '42', 'é', 'λ', '|a', "#'f", '`(,x', '{', '}', 'x\\(', 'µ×÷']
-RKT = False   # the case being generated is a Racket one
+# n/10 more cases are a Go file, whose ftplugin and indent/go.vim give it
+# real tabs ('shiftwidth' and 'softtabstop' 0), 'indentexpr' GoIndent with
+# its 'indentkeys', and the leader // that J and gJ drop.  No gq either
+# ('formatprg' gofmt).
+GO_WORDS = ['func f() {', 'if x {', '} else {', 'else', '}', '{', ')', '(', 'f(', '})', 'case 1:', 'case', 'default:', 'default', 'switch x {',
+            'x', 'y := 1', '// c', '//', '//x {', '"a//b"', 'l:', ':', '\t', 'a\tb', 'é(', '日本', '#', '[', ']', '`', ',', '"a b"', 'caseé:', '42', 'type T', 'typed', 'funcs']
+LANG = {   # a language's words, and what is typed and what operates more often in it
+    '.rkt': (RKT_WORDS, ['(', ')', '[', ']', '"', ' ; c', ';', ';; ', '<CR>', '<CR>', '<CR>', '<C-u>', '<Tab>']),
+    '.go': (GO_WORDS, GO_WORDS + ['<CR>', '<CR>', '<CR>', '<CR>', '<Tab>', '<Tab>', '<BS>', '<C-u>'])}
+EXT = ''   # the language of the case being generated
 CODES = {'<Esc>': 27, '<CR>': 13, '<BS>': 127, '<Tab>': 9, '<C-r>': 18, '<C-w>': 23, '<C-u>': 21,
          '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-l>': 12, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009,
@@ -77,7 +86,7 @@ def gen_text(r):
     lines = []
     for _ in range(r.randint(0, 6)):
         ind = r.choice(['', '', '    ', '  ', '\t'])
-        w = [r.choice(RKT_WORDS if RKT else WORDS) for _ in range(r.randint(0, 5))]
+        w = [r.choice(LANG[EXT][0] if EXT else WORDS) for _ in range(r.randint(0, 5))]
         lines.append(ind + ' '.join(w))
     return '\n'.join(lines) + ('\n' if lines and r.random() < .8 else '')
 
@@ -94,7 +103,9 @@ def motion(r, keys, objects=True):
     x = r.random()
     if x < .12: keys += [r.choice(FIND), r.choice(CHARS)]
     elif objects and x < .27: keys.append(r.choice(OBJECTS))
-    else: keys.append(r.choice(MOTIONS))
+    else:
+        k = r.choice(MOTIONS)
+        keys.append('^' if k == '0' and keys and keys[-1].isdigit() else k)   # 0 would extend the count
 
 # typed text: with cursors, Neovim cascades the command that starts
 # Insert mode at once and then the text as it is typed (mc_ins_*); until
@@ -122,7 +133,7 @@ def insert(r, keys, cmd=True, sure=True, typed=False):
         # motion its keys reach Normal mode, where CTRL-O is the jump list,
         # not built yet (src/keys/README)
         elif x < .1 and sure: keys += ['<C-o>', r.choice(['l', 'h', '$', '0', 'w', 'x', 'dd', 'p', 'u'])]
-        else: keys.append(r.choice(INS + (['(', ')', '[', ']', '"', ' ; c', ';', ';; ', '<CR>', '<CR>', '<CR>', '<C-u>', '<Tab>'] if RKT else [])))
+        else: keys.append(r.choice(INS + (LANG[EXT][1] if EXT else [])))
     keys.append('<Esc>')
 
 def command(r, keys, depth=0):
@@ -136,7 +147,7 @@ def command(r, keys, depth=0):
     elif x < .65:
         if r.random() < .2: keys += ['"', r.choice(REGS)]
         count(r, keys)
-        op = r.choice([o for o in OPS if o != 'gq'] + ['=', '='] if RKT else OPS)
+        op = r.choice([o for o in OPS if o != 'gq'] + ['=', '='] if EXT else OPS)
         keys.append(op)
         count(r, keys)
         if r.random() < .1: keys.append(r.choice(['v', 'V']))
@@ -145,7 +156,7 @@ def command(r, keys, depth=0):
     elif x < .8:
         if r.random() < .15: keys += ['"', r.choice(REGS)]
         count(r, keys)
-        k = r.choice([o for o in SIMPLE if o != 'gqq'] + ['==', '==', 'J', 'J', 'o', 'O', '%', 'cc'] if RKT else SIMPLE)
+        k = r.choice([o for o in SIMPLE if o != 'gqq'] + ['==', '==', 'J', 'J', 'o', 'O', '%', 'cc'] if EXT else SIMPLE)
         keys.append(k)
         if k in ('C', 's', 'S', 'cc'): insert(r, keys, False, len(keys) < 2 or not keys[-2].isdigit())
     elif x < .9:
@@ -155,7 +166,7 @@ def command(r, keys, depth=0):
             motion(r, keys)
         if r.random() < .15: keys += ['"', r.choice(REGS)]
         count(r, keys)
-        op = r.choice([o for o in VOPS if o != 'gq'] + ['='] if RKT else VOPS)
+        op = r.choice([o for o in VOPS if o != 'gq'] + ['='] if EXT else VOPS)
         keys.append(op)
         if op == 'r': keys.append(r.choice(CHARS + ['<CR>']))
         if op in ('c', 'I', 'A', 's', 'S', 'C', 'R'): insert(r, keys, False)
@@ -340,12 +351,12 @@ def gen_mc(r):
     # (MC_SIMPLE, TYPED)
     return {'text': gen_text(r), 'keys': keys, 'mc': 1}
 
-def gen_case(r):
-    global RKT
-    RKT = r.random() < .25
+def gen_case(r, ext=None):
+    global EXT
+    EXT = ext or ('.rkt' if r.random() < .25 else '')
     c = {'text': gen_text(r), 'keys': gen_keys(r)}
-    if RKT: c['ext'] = '.rkt'
-    RKT = False
+    if EXT: c['ext'] = EXT
+    EXT = ''
     return c
 
 def gen_keys(r):
@@ -541,7 +552,8 @@ def ours(drv, c):
     with tempfile.NamedTemporaryFile('w', suffix=c.get('ext', '.txt'), delete=False) as f:
         f.write(c['text'])
     keys = ' '.join(code(t) for k in c['keys'] for t in re.findall('<[^<>]+>|.', k))
-    try: p = subprocess.run([drv, f.name], input=keys.encode(), capture_output=True, timeout=20)
+    # no gopls for each .go case: it is on PATH only in tools-env
+    try: p = subprocess.run([drv, f.name], input=keys.encode(), capture_output=True, timeout=20, env=dict(os.environ, PATH='/usr/bin:/bin'))
     except subprocess.TimeoutExpired: return {'error': 'timeout after 20 s'}   # a hang differs too
     finally: os.unlink(f.name)
     # a split character must show as a difference, not stop the run
@@ -588,6 +600,8 @@ def main():
             cases += [gen_code(rm) for _ in range(n // 5)]
             rm = random.Random(seed * 7919 + 4)
             cases += [gen_line(rm) for _ in range(n // 10)]
+            rm = random.Random(seed * 7919 + 5)
+            cases += [gen_case(rm, '.go') for _ in range(n // 10)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]

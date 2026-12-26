@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include "core.h"
 #include "file.h"
@@ -70,6 +71,9 @@ static const char *const ols_roots[] = { "ols.json", ".git", NULL };
 static const char *const luals_argv[] = { "lua-language-server", NULL };
 static const char *const luals_roots[] = { ".emmyrc.json", ".luarc.json", ".luarc.jsonc", ".luacheckrc",
 	".stylua.toml", "stylua.toml", "selene.toml", "selene.yml", ".git", NULL };
+/* nvim-lspconfig's gopls */
+static const char *const gopls_argv[] = { "gopls", NULL };
+static const char *const gopls_roots[] = { "go.work", "go.mod", ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -82,6 +86,7 @@ static const LspServer table[] = {
 	{ "zig", "zig", zls_argv, zls_roots, 0 },
 	{ "odin", "odin", ols_argv, ols_roots, 0 },
 	{ "lua", "lua", luals_argv, luals_roots, 0 },
+	{ "go", "go", gopls_argv, gopls_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -319,6 +324,24 @@ static void open_doc(LspDoc *d)
 }
 
 static int is_lua(const Srv *s) { return s->def->argv == luals_argv; }
+static int is_go(const Srv *s) { return s->def->argv == gopls_argv; }
+
+/* abs, of root root, is Go's own library (its go.mod is in GOROOT/src and
+   src/cmd, with a VERSION saying "go1..." beside src) or a dependency in the
+   module cache, GOPATH/pkg/mod/path@version/ (one moved by GOMODCACHE gets
+   a gopls of its own) */
+static int go_library(const char *abs, const char *root)
+{
+	char f[PATH_MAX + 32], v[4] = "";
+	for (int i = 0; i < 2 && strcmp(v, "go1"); i++) {
+		snprintf(f, sizeof f, "%s%s/../VERSION", root, i ? "/.." : "");
+		FILE *h = fopen(f, "r");
+		if (h) { if (!fgets(v, sizeof v, h)) *v = 0; fclose(h); }
+	}
+	const char *m = strstr(abs, "pkg/mod/");
+	if (!m) m = strstr(abs, "pkg\\mod\\");
+	return !strcmp(v, "go1") || (m && strchr(m, '@'));
+}
 
 /* Where Neovim keeps the Lua that LuaLS should know, a JSON array: its
    runtime and the folder of vim.pack's plugins, loaded or not (my-nvim
@@ -399,6 +422,12 @@ static void hello(Srv *s)
 	        /* csharp-ls: framework code's definitions as csharp:/ URIs (none without, measured with 0.28.0) */
 	        "\"experimental\":{\"csharp\":{\"metadataUris\":true}}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
+	/* completion fills in the parameters' names, as Davy has clangd do; no link to
+	   pkg.go.dev under K; and
+	   gopls watches the module's files itself, or a git checkout, a go get
+	   or generated code would leave it with the old ones (measured: it never
+	   saw a change on disk without this, in 1.6 s with it) */
+	if (is_go(s)) str_lit(&o, ",\"initializationOptions\":{\"usePlaceholders\":true,\"linksInHover\":false,\"fileWatcher\":\"fsnotify\"}");
 	str_lit(&o, "}}");
 	frame(s, 1);
 }
@@ -525,7 +554,11 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	if (d) d->prog.ver = -1, d->ver = 1;
 	if (!d || !root || !u) { free(d); free(root); free(u); return NULL; }
 	Srv *s = srvs;
-	while (s && (s->def->argv != def->argv || s->closing || strcmp(s->root, root))) s = s->link;
+	/* gd into a library stays with the gopls that led there, as
+	   nvim-lspconfig's root_dir has it: it has read the library already,
+	   and a second one would read it again */
+	int lib = def->argv == gopls_argv && go_library(abs, root);
+	while (s && (s->def->argv != def->argv || s->closing || (!lib && strcmp(s->root, root)))) s = s->link;
 	if (!s) {
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
 		s->def = def; s->root = root;
@@ -824,13 +857,26 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 	core_changed = 1;
 }
 
-static LspDoc *doc(Srv *s, const char *m, int uri)
+/* the open document of URI u, or NULL.  A server's own spelling of it is
+   ours again once decoded: gopls leaves an @ as it is (the module cache's
+   path@version), where uri() writes %40 */
+static LspDoc *doc_of(const char *u)
 {
-	for (LspDoc *d = s->docs; d; d = d->link) {
-		size_t l = strlen(d->uri);
-		if (uri >= 0 && tk[uri].type == 's' && tk[uri].z - tk[uri].a == l && !memcmp(m + tk[uri].a, d->uri, l)) return d;
-	}
-	return NULL;
+	LspDoc *d = NULL;
+	char *f = lsp_fname(u), *own = f ? uri(f) : NULL;
+	for (Srv *s = srvs; own && s && !d; s = s->link)
+		for (d = s->docs; d && strcmp(d->uri, own); d = d->link) ;
+	free(f); free(own);
+	return d;
+}
+
+/* the one of server s that token tok of m names */
+static LspDoc *doc(const Srv *s, const char *m, int tok)
+{
+	char *u = str(m, tok);
+	LspDoc *d = u ? doc_of(u) : NULL;
+	free(u);
+	return d && d->s == s ? d : NULL;
 }
 
 /* The face of each token type the server named in its legend, as Neovim
@@ -1058,15 +1104,6 @@ const char *lsp_name(const LspDoc *d, int *work)
 
 const char *lsp_uri(const LspDoc *d) { return d ? d->uri : NULL; }
 const char *lsp_init(const LspDoc *d, size_t *n) { *n = d ? d->s->init.n : 0; return *n ? d->s->init.s : NULL; }
-
-/* the open document of uri u, or NULL */
-static LspDoc *doc_of(const char *u)
-{
-	LspDoc *d = NULL;
-	for (Srv *s = srvs; s && !d; s = s->link)
-		for (d = s->docs; d && strcmp(d->uri, u); d = d->link) ;
-	return d;
-}
 
 int lsp_send(const char *u, const char *method, const char *params, size_t n, LspRawFn fn, void *ctx)
 {

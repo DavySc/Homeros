@@ -184,6 +184,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+.NET" }, { " mb", ".NET: select configuration" }, { " mg", ".NET: restore" }, { " mm", ".NET: build" },
 	{ " mr", ".NET: run" }, { " mt", ".NET: select startup project" }, { " mn", ".NET: test under cursor" }, { " mT", ".NET: run tests" },
 	{ " m", "+Odin" }, { " mm", "Odin: build" }, { " mr", "Odin: run" }, { " mt", "Odin: test" },
+	{ " m", "+Go" }, { " ma", "Go: file/its test" }, { " mm", "Go: build module" }, { " mn", "Go: test under cursor" }, { " mr", "Go: run" },
+	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -208,13 +210,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig, .NET, Odin: the first letter of the description after a +); in
+   (C or C++, Zig, .NET, Odin, Go: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])
+	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == "\0\0\0ZC.O\0G"[fmt_kind()])
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -663,7 +665,7 @@ static int map(Editor *e, int k)
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
 		if (*m == 14) { if (mc_next()) keys_feed(e, 'n', 0); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
-		if (*m == 'g' || !strcmp(m, " ma")) {
+		if (*m == 'g' || (!strcmp(m, " ma") && fmt_kind() == 4)) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
 			       : m[2] == 'i' ? "textDocument/implementation" : m[2] == 't' ? "textDocument/typeDefinition"
 			       : m[2] == 'c' ? "callHierarchy/incomingCalls" : m[2] == 'C' ? "callHierarchy/outgoingCalls"
@@ -835,8 +837,8 @@ void keys_feed(Editor *e, int k, int pending)
 
 /* k.h: the formatter that runs now.  conform.nvim's conditions in
    Davy's config: clang-format only under a .clang-format (gq, :Format and
-   :w alike), verible on :w only under a .slang, Bombus, zig fmt and
-   stylua always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
+   :w alike), verible on :w only under a .slang, Bombus, zig fmt,
+   stylua and goimports always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
    format on gq and :Format only; odinfmt on :w under an odinfmt.json, as
    clang-format under a .clang-format (Odin's own core library is not laid
    out as odinfmt's defaults), and on gq and :Format always */
@@ -846,7 +848,7 @@ int fmt_on(int save)
 	size_t n = 0;
 	int k = fmt_kind();
 	if (k == 5 && save) return 0;
-	if (k == 1 || k == 3 || k == 7 || !k || (!save && k != 4)) return k;
+	if (k == 1 || k == 3 || k == 7 || k == 8 || !k || (!save && k != 4)) return k;
 	const char *mark = k == 4 ? ".clang-format" : k == 6 ? "odinfmt.json" : ".slang";
 	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {
 		if (!getcwd(d, sizeof d - 1)) d[0] = 0;

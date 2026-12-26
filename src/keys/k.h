@@ -87,11 +87,14 @@ extern int beeped;
 
 /* motion.c */
 int  lisp(void);                     /* 'lisp': a Racket buffer */
+int  go_buf(void);                   /* a Go buffer: tabs, go_indent() */
 long sw(void);                       /* 'shiftwidth' and 'softtabstop' */
-long lisp_leader(const char *s, long n, int space);   /* its comment leader */
+long put_white(char *b, long v, long to);   /* white space from screen column v to to, as 'expandtab' has it; its length */
+long comment_leader(const char *s, long n, int space);   /* its comment leader */
 int  cls_of(int c);
 long get_lisp_indent(long l);
-void fix_indent(void);                /* edit.c: 'lisp' indents the cursor line */
+long go_indent(long l);
+void fix_indent(void);                /* edit.c: 'lisp' or Go's 'indentexpr' indents the cursor line */
 int  fwd_word(long count, int bigword, int eol);
 int  bck_word(long count, int bigword, int stop);
 int  end_word(long count, int bigword, int stop, int empty);

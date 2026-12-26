@@ -479,24 +479,19 @@ int del_lines(long l, long n)
 
 int is_empty_buf(void) { return (B->flags & CORE_EMPTY) != 0; }
 
-/* set_indent() with 'expandtab': the indent becomes spaces; no change when
-   it is already exactly that; 1 when it changed */
+/* set_indent(): the indent becomes 'expandtab''s spaces, or tabs then
+   spaces; no change when it is already exactly that; 1 when it changed */
 int set_indent(long l, long cols)
 {
 	const char *s = ml_get(l);
 	long i = 0;
 	while (s[i] == ' ' || s[i] == '\t') i++;
-	if (i == cols) {
-		long k = 0;
-		while (k < i && s[k] == ' ') k++;
-		if (k == i) return 0;
-	}
 	char *b = malloc((size_t)cols + 1);
 	if (!b) return -1;
-	memset(b, ' ', (size_t)cols);
-	int r = replace_bytes(l, 0, i, b, cols);
+	long n = put_white(b, 0, cols);
+	int same = n == i && !memcmp(b, s, (size_t)n), r = same ? 0 : replace_bytes(l, 0, i, b, n);
 	free(b);
-	return r ? r : 1;
+	return r ? r : !same;
 }
 
 /* u_save(a - 1, z): an undo step starts at line a even if nothing

@@ -55,7 +55,7 @@ keys: a repeated Visual operator starts its columns at a Tab's first cell, so v 
 keys: u after a gq that changed nothing puts the cursor on the first line, not back where gq was typed (recorded traces)~test TESTS=~~src/keys/ops.c~	u_save((size_t)oap->start.lnum, (size_t)oap->end.lnum + 1);~	u_save((size_t)oap->start.lnum, (size_t)oap->start.lnum);
 keys: the cursor below sqlfmt's edit does not move with it, so it lands on other text (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~p = p >= z ? p - (z - a) + n : p > a~p = p >= z ? p : p > a
 keys: undo or redo that finds nothing does not beep, so a macro goes on after it (recorded traces)~test TESTS=~~src/keys/normal.c~	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶	if (n && redo < 2) beep();¶~	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;¶
-keys: Insert mode drops a typed or register CTRL-L instead of inserting it (recorded traces)~test TESTS=~~src/keys/edit.c~if (c < ' ' && !has("\x02\x06\x0c\x1a\x1c\x1f", c)) break;~if (c < ' ' && c != 26) break;
+keys: Insert mode drops a typed or register CTRL-L instead of inserting it (recorded traces)~test TESTS=~~src/keys/edit.c~if (c < ' ' && !has("\t\x02\x06\x0c\x1a\x1c\x1f", c)) break;~if (c < ' ' && c != 26 && c != '\t') break;
 keys: CTRL-W g leaves the next key to run on its own, so CTRL-W g x deletes a character (recorded traces)~test TESTS=~~src/keys/normal.c~(ca.nchar == 'g' || ca.nchar == 7)) GET~(ca.nchar == 7)) GET
 keys: internal_format() does not validate w_virtcol on each line, so a stale textwidth column survives a gq that moved the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		W->col = (size_t)c;¶		validate_virtcol();~		W->col = (size_t)c;
 keys: a delete does not reach the clipboard (test_keys_clip)~test TESTS=keys_clip~~src/keys/ops.c~		if (did_yank) set_clipboard(oap->regname, reg);~		(void)did_yank;
@@ -305,7 +305,7 @@ keys: C-] guesses "^name(" without the spaces before (\s*)~test TESTS=lsp_locs~~
 keys: C-] failing in another file leaves the cursor at its start, not its first non-blank~test TESTS=lsp_locs~~src/keys/keys.c~core_goto(E, 0, 0), beginline(BL_WHITE | BL_FIX);~core_goto(E, 0, 0);
 keys: C-] failing in the same file leaves the cursor at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~			if (E->buf == b) core_goto(E, l, c);~			if (E->buf == b) core_goto(E, l, c * 0);
 keys: C-o to another buffer's entry beeps~test TESTS=lsp_locs~~src/keys/normal.c~	if (core_buf_enter(E, w->jump[w->jumpidx].buf)) { clearop(cap->oap); return; }~	if (w->jump[w->jumpidx].buf != B) { clearop(cap->oap); return; }
-keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()])~"\0\0\0Z\0.O"[fmt_kind()])
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()])~"\0\0\0Z\0.O\0G"[fmt_kind()])
 keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (top < 0 || H < 4) return;~if (H < 4) return;
 keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (hint && (k == 4 || k == 21)) {~if (0) {
 keys: which-key's <c-u> scrolls down (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(k == 4 ? wh + 1 : -wh) / 2;~(wh + 1) / 2;
@@ -354,13 +354,13 @@ keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~tes
 keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : k == 6~k == 4 ? "." : k == 6
 keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
 keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
-keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC.O"[fmt_kind()])~d[*d == '+'] != 'Z')
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC.O\0G"[fmt_kind()])~d[*d == '+'] != 'Z')
 keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k >= 5 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
 keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~k == 5 ? "No information available"~k == 5 ? "Empty hover response"
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
 keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
 keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
-keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || !k || !save) return k;
+keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7 || k == 8 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || !k || !save) return k;
 keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
 keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 :~is_ft(".odin") ? 6 :
 keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
@@ -409,10 +409,10 @@ keys: Racket's 'iskeyword' is the default one (recorded traces)~test TESTS=~~src
 keys: µ is not a word character (recorded traces)~test TESTS=~~src/keys/motion.c~c == '_' || c == 0xb5 || c >= 0xc0;¶		/* Racket's~c == '_' || c >= 0xc0;¶		/* Racket's
 keys: % looks for a bracket inside a Racket ; comment (recorded traces)~test TESTS=~~src/keys/motion.c~				if (lsp && comment_col != MAXCOL) pos.col = comment_col;~
 keys: % counts #\( as a bracket in Racket (recorded traces)~test TESTS=~~src/keys/motion.c~			if (lsp && strchr("(){}[]", c)~			if (0 && strchr("(){}[]", c)
-keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1) {~		if (1) {
+keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1 || go_buf()) {~		if (1) {
 keys: cc in Racket keeps the old indent (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->motion_type == MLINE) fix_indent();¶~¶
-keys: Enter after a Racket comment does not continue it (recorded traces)~test TESTS=~~src/keys/edit.c~	long lead = insert && lisp() ? lisp_leader(line, c, 1) : 0, lw = 0;~	long lead = 0, lw = 0;
-keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += lisp_leader(~			if (t > 0 && prev_comment > 1) curr += lisp_leader(
+keys: Enter after a Racket comment does not continue it (recorded traces)~test TESTS=~~src/keys/edit.c~	long lead = insert && lisp() ? comment_leader(line, c, 1) : 0, lw = 0;~	long lead = 0, lw = 0;
+keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += comment_leader(~			if (t > 0 && prev_comment > 1) curr += comment_leader(
 keys: a Lisp indent on an empty line stays when Insert mode ends (recorded traces)~test TESTS=~~src/keys/edit.c~	if (linewhite((long)W->line)) did_ai_flag = 1;~
 keys: CTRL-T and CTRL-D keep an unused autoindent (recorded traces)~test TESTS=~~src/keys/edit.c~	change_indent(n);¶	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;~	change_indent(n);
 keys: CTRL-U in Racket does not redo the indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if (fix) fix_indent();~	if (fix > 1) fix_indent();
@@ -425,7 +425,7 @@ keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	be
 keys: Replace mode's Enter does not stack the leader (recorded traces)~test TESTS=~~src/keys/edit.c~i < ind + lead; i++) replace_push_nul();~i < ind; i++) replace_push_nul();
 keys: = takes the line break like d (recorded traces)~test TESTS=~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_FORMAT && oap->end.lnum
 keys: regex word characters ignore Racket's 'iskeyword' (recorded traces)~test TESTS=~~src/keys/regex.c~static int wordc(int c) { return cls_of(c) >= 2; }~static int wordc(int c) { return c < 0x100 ? idc(c) : cls_of(c) >= 2; }
-keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : 4;~return lisp() ? 4 : 4;
+keys: a Racket buffer's 'shiftwidth' 2 (recorded traces)~test TESTS=~~src/keys/motion.c~return lisp() ? 2 : go_buf()~return lisp() ? 4 : go_buf()
 keys: :e {file} not an editor command~test TESTS=tools_oilbuf~~src/keys/keys.c~edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';~edit = 0, force = 0;
 keys: :e! does not force~test TESTS=tools_oilbuf~~src/keys/keys.c~core_edit_file(E, *a ? a : NULL, force)~core_edit_file(E, *a ? a : NULL, 0)
 keys: the view is not looked at before foldAdjustVisual() moves the cursor, so a drag onto a window's top row with a closed fold does not scroll (test_core_fold)~test TESTS=core_fold~~src/keys/normal.c~	if (VIsual_active && W->fold && stuff_empty()) core_update(E);~	(void)0;
@@ -439,7 +439,7 @@ keys: Enter in Insert mode opens a line after E21~test TESTS=tools_make~~src/key
 keys: block A past a short line in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~u_save_cursor();
 keys: block I past the end in a nomodifiable buffer goes on to Insert mode~test TESTS=tools_make~~src/keys/ops.c~			if (u_save_cursor()) return;¶			coladvance_force~			u_save_cursor();¶			coladvance_force
 keys: a refused block A leaves the cursor on the NUL~test TESTS=tools_make~~src/keys/ops.c~if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }~if (u_save_cursor()) return;
-keys: stop_arrow lets a typed character through (insert_key)~test TESTS=tools_make~~src/keys/edit.c~		if (!stop_arrow()) insertchar(c, pending, 0);~		stop_arrow();¶		insertchar(c, pending, 0);
+keys: stop_arrow lets a typed character through (insert_key)~test TESTS=tools_make~~src/keys/edit.c~		if (stop_arrow()) break;¶		insertchar(c, pending, 0);~		stop_arrow();¶		insertchar(c, pending, 0);
 keys: an empty change (op_delete's empty motion) reports success after E21~test TESTS=tools_make~~src/keys/ops.c~	if (oap->empty) return !u_save_cursor();~	if (oap->empty) { u_save_cursor(); return 1; }
 keys: c in an empty nomodifiable buffer goes on~test TESTS=tools_make~~src/keys/ops.c~	if (is_empty_buf() ? u_save_cursor() : !op_delete(oap)) return 0;~	if (is_empty_buf()) u_save_cursor();¶	else if (!op_delete(oap)) return 0;
 keys: stop_arrow keeps refusing after a cursor key once E21 was given~test TESTS=tools_make~~src/keys/edit.c~		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;~		u_save_cursor(); arrow_used = ins_need_undo = 0;
@@ -548,8 +548,8 @@ keys: multiple cursors: a command that edits another buffer than it began in cas
 keys: multiple cursors: <C-n> searches the string unescaped (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~(unsigned char)s[k])) *p++ = '\\';~(unsigned char)s[k])) {}
 keys: multiple cursors: <C-n>'s pattern keeps the last search's offset (test_keys_mc)~test TESTS=keys_mc~~src/keys/search.c~	search_regcomp(pat, RE_SEARCH, RE_SEARCH, -1, &msg);¶	off_reset();~	search_regcomp(pat, RE_SEARCH, RE_SEARCH, -1, &msg);
 keys: multiple cursors: a replay its register's beep leaves in Insert mode stays there (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);~
-keys: SPC m not mapped in a C# file~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()])~"\0\0\0ZC\0O"[fmt_kind()])
-keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's~test TESTS=keys_map~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0ZCCO"[fmt_kind()]
+keys: SPC m not mapped in a C# file~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()])~"\0\0\0ZC\0O\0G"[fmt_kind()])
+keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's~test TESTS=keys_map~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()]~"\0\0\0ZCCO\0G"[fmt_kind()]
 keys: :Disassembly takes what follows it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm && *a) core_msg(E, "E488: Trailing characters: %s", a);¶~
 keys: :Disassembly is no command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		else if (dsm) debug_disassembly(E);¶~
 keys: CTRL-R on the command line is ignored, so nothing can be pasted after :Connect (test_keys_clip)~test TESTS=keys_clip~~src/keys/keys.c~	if (k == KEY_CTRL_R) { reg = 1; return; }~	if (0) { reg = 1; return; }
@@ -682,6 +682,26 @@ keys: a block insert is repeated though a Delete joined its lines (recorded trac
 keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (0)
 keys: a change of case over plain letters on a later line leaves a place for g; too (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (B->change_new)
 keys: a join keeps the column past the line's end that a block's c and Right left (recorded traces)~test TESTS=~~src/keys/ops.c~setcur((Pos){ l0, col, 0 });~setcur((Pos){ l0, col, cur().coladd });
+keys: Go's Tab key inserts spaces (recorded traces)~test TESTS=~~src/keys/edit.c~		if (!go_buf()) { ins_tab(); break; }~		if (1) { ins_tab(); break; }
+keys: Go's indent is spaces (recorded traces)~test TESTS=~~src/keys/motion.c~	for (int tabs = go_buf(); tabs &&~	for (int tabs = 0; tabs &&
+keys: a line above that opens a block does not indent the next in Go (recorded traces)~test TESTS=~~src/keys/motion.c~(s[n - 1] == '(' || s[n - 1] == '{')) ind += sw();~s[n - 1] == '{') ind += sw();
+keys: a Go line above's comment hides its brace (recorded traces)~test TESTS=~~src/keys/motion.c~		n = c ? c - s : (long)strlen(s);~		n = c && !*c ? c - s : (long)strlen(s);
+keys: Go's case line stays at its body's indent (recorded traces)~test TESTS=~~src/keys/motion.c~if (go_case(s, n)) ind += i ? -sw() : sw();~if (go_case(s, n)) ind += i ? 0 : sw();
+keys: a typed } does not move back in Go (recorded traces)~test TESTS=~~src/keys/edit.c~&& go_key(c, white)) fix_indent();~&& go_key(c, white) && c != '}') fix_indent();
+keys: a : typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~	return c == ':' || (white~	return (white
+keys: else typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~(c == 'e' && W->col >= 4 &&~(c == 'e' && W->col >= 4000 &&
+keys: an indent made by hand in Go is redone by the } after it (recorded traces)~test TESTS=~~src/keys/edit.c~		if (white && (c == ' ' || c == '\t')) can_cindent = 0;¶~
+keys: Enter in Go keeps the line above's indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if ((lisp() && !lead) || go_buf()) {~	if (lisp() && !lead) {
+keys: BS deletes back to a tab stop in a Go line's text (recorded traces)~test TESTS=~~src/keys/edit.c~(in_indent || go_buf() ? in_indent :~(in_indent ? in_indent :
+keys: = does nothing in Go (recorded traces)~test TESTS=~~src/keys/normal.c~return lisp() || go_buf() ? OP_INDENT~return lisp() ? OP_INDENT
+keys: J in Go keeps the // of a joined comment line (recorded traces)~test TESTS=~~src/keys/ops.c~if (use_formatoptions && (lisp() || go_buf())) {~if (use_formatoptions && lisp()) {
+keys: ]] in Go finds braces, not func and type (recorded traces)~test TESTS=~~src/keys/normal.c~(cap->nchar == '[' || cap->nchar == ']') && go_buf()) {~(cap->nchar == '[' || cap->nchar == ']') && 0) {
+keys: [[ in Go does not stop at the start of the func the cursor is on the line of (recorded traces)~test TESTS=~~src/keys/normal.c~d > 0 ? 1 : W->col ? 0 : -1~d > 0 ? 1 : -1
+keys: >> in Go counts its tabs from the wrong column (recorded traces)~test TESTS=~~src/keys/ops.c~put_white(sp, v, v + total)~put_white(sp, v + 1, v + 1 + total)
+keys: a failed ]] in Go moves a block off the column it is in (recorded traces)~test TESTS=~~src/keys/normal.c~start = cap->nchar == cap->cmdchar;~start = cap->nchar == cap->cmdchar; coladd_reset();
+keys: a Go line indented below zero keeps its own mix of spaces and tabs (recorded traces)~test TESTS=~~src/keys/motion.c~return ind < 0 ? get_indent(l) : ind;~return ind;
+keys: ]] in Go stops at a line that starts with funcs or typed (recorded traces)~test TESTS=~~src/keys/normal.c~ || cls_of((unsigned char)s[4]) == 2 : *s~ : *s
+keys: a ] typed first in a Go line does not indent it (recorded traces)~test TESTS=~~src/keys/edit.c~has("{})]#", c)~has("{})#", c)
 keys: Esc leaves a dragged line where it is (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		if (k == KEY_ESC) core_drag(e, 0);¶~
 keys: a press where a quick drag ended is a double click (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~ && row == press_row && col == press_col~
 keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)
