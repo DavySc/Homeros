@@ -66,8 +66,9 @@ static long long wait_hint(Editor *e, Grid *g)
 
 int main(void)
 {
-	char path[] = "/tmp/keys_mapXXXXXX";   /* outside any Git repository */
-	int fd = mkstemp(path);
+	/* outside any Git repository; SQL, whose SPC l, L and r the panel shows */
+	char path[] = "/tmp/keys_mapXXXXXX.sql";
+	int fd = mkstemps(path, 4);
 	CHECK(fd >= 0 && write(fd, "abcb\n", 5) == 5 && !close(fd));
 	static Editor e;
 	CHECK(!core_open(&e, path));
@@ -453,9 +454,11 @@ int main(void)
 	CHECK(d.mode == MODE_NORMAL && at(&d, "* TODO a\n", 0));
 	core_free(&d);
 	/* frames (tab pages): Emacs's C-x 5 keys as SPC 5, gt, CTRL-W T */
-	memcpy(path + sizeof path - 7, "XXXXXX", 6);
+	strcpy(path + sizeof path - 11, "XXXXXX");   /* not SQL */
 	fd = mkstemp(path);
 	CHECK(fd >= 0 && write(fd, "abcb\n", 5) == 5 && !close(fd) && !core_open(&d, path));
+	feed(&d, "grn");                           /* no server here */
+	CHECK(!strcmp(d.msg, "vim.lsp: method \"textDocument/rename\" is not supported by any server activated for this buffer"));
 	int ntab = 0;
 	feed(&d, "\x1b 52");                       /* make-frame (Esc: the c above left an operator) */
 	for (Tab *t = d.tabs; t; t = t->next) ntab++;
@@ -515,8 +518,11 @@ int main(void)
 	CHECK(at(&d, "abcdefghij\n", 0) && d.tab->key == 'z' && !d.ks.pending);
 	feed(&d, "2 5zx");                         /* the count before goes with the jump */
 	CHECK(at(&d, "bcdefghij\n", 0) && !d.ks.pending);
-	feed(&d, " 5");
-	CHECK(!grid_resize(&g, 24, 80) && wait_hint(&d, &g) > 0);
+	feed(&d, " ");                             /* SPC l, L and r are SQL's: not shown here */
+	CHECK(!grid_resize(&g, 24, 80) && wait_hint(&d, &g) > 0 && row_has(&g, 22, "SPC"));
+	for (int r = 0; r < 24; r++) CHECK(!row_has(&g, r, "SQL"));
+	feed(&d, "\x1b 5");
+	CHECK(wait_hint(&d, &g) > 0);
 	feed(&d, "zuuu");                          /* the jump closes which-key's panel */
 	CHECK(wait_hint(&d, &g) < 0);
 	grid_free(&g);
@@ -596,7 +602,7 @@ int main(void)
 	/* a move onto a Tab leaves w_virtcol as it was (coladvance()), so the
 	   curswant a window option sets is the Tab's last cell: in nvim 0.12
 	   4G 4H :set wrap j ends on 5,7 (measured) */
-	memcpy(path + sizeof path - 7, "XXXXXX", 6);
+	strcpy(path + sizeof path - 11, "XXXXXX");   /* not SQL */
 	fd = mkstemp(path);
 	static const char tab[] = "a\nb\nc\n\t \nabcdefghijkl 5\nabcdefghijkl 6\n";
 	CHECK(fd >= 0 && write(fd, tab, sizeof tab - 1) == sizeof tab - 1 && !close(fd) && !core_open(&d, path));
@@ -604,6 +610,12 @@ int main(void)
 	core_set_wrap(&d, 1);
 	keys_input(&d, 'j', 0);
 	CHECK(d.win->line == 4 && d.win->col == 7);
+	/* a block A before a wide character keeps it whole (Neovim splits its bytes) */
+	feed(&d, "gg3ddjdG");
+	for (int i = 0; i < 2; i++) {
+		feed(&d, "0lDa"), keys_input(&d, i ? 0x1F4BB : 0x597D, 0), feed(&d, "\0330\x16" "Ax\033");
+		CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1));
+	}
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

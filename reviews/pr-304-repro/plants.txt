@@ -1,0 +1,19 @@
+R1 rename: the identity not taken again~test TESTS=tools_oilbuf~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	;
+R3 rename: a journal left under the new name is kept~test TESTS=tools_oilbuf~~src/core/core.c~	if (journal_open(path, &b->journal, &t, &st, &id) == 1) journal_saved(b->journal);~	journal_open(path, &b->journal, &t, &st, &id);
+R4 rename: the watch stays on the old name~test TESTS=tools_oilbuf~~src/core/core.c~	buf_unwatch(b);¶	core_buf_watch(e, b, path);¶	lsp_close~	lsp_close
+R5 rename: the server keeps the old document~test TESTS=tools_oilbuf~~src/core/core.c~	lsp_close(b->lsp);¶	b->lsp = lsp_open(path, b->text);¶	b->faces = b->lsp ? lsp_faces : NULL;¶	if (!was~	if (!was
+R6 rename: git not told~test TESTS=tools_oilbuf~~src/core/core.c~	git_attach(b);¶	return 0;¶}¶¶/* changed_common~	return 0;¶}¶¶/* changed_common
+R7 rename: onto another buffer's name~test TESTS=tools_oilbuf~~src/core/core.c~core_buf_path(e, path) ? NULL : buf_name(path, &full);~buf_name(path, &full);
+R8 rename: folds not redone~test TESTS=tools_oilbuf~~src/core/core.c~		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_folds(w, NULL);¶	}¶	git_attach(b);¶	return 0;~	}¶	git_attach(b);¶	return 0;
+R9 oil: a listed directory's buffer does not follow~test TESTS=tools_oilbuf~~src/tools/oil.c~		if (!d) os_path(p, url, sizeof url), core_buf_rename(e, x, url);¶		else {~		if (!d) os_path(p, url, sizeof url), core_buf_rename(e, x, url);¶		else if (0) {
+R10 oil: actions stop after the first~test TESTS=tools_oilbuf~~src/tools/oil.c~		for (int i = 0, done; i < C.n && !err; i++) {~		for (int i = 0, done; i < 1 && !err; i++) {
+R11 oil: actions go on after an error~test TESTS=tools_oilbuf~~src/tools/oil.c~		for (int i = 0, done; i < C.n && !err; i++) {~		for (int i = 0, done; i < C.n; i++) {
+R12 format: a text of blanks may not format to nothing~test TESTS=keys_gq~~src/keys/ops.c~	bad |= in[strspn(in, " \t\r\n")] && (!vout.n~	bad |= (!vout.n
+R13 format: a text with no last line end refused~test TESTS=keys_gq~~src/keys/ops.c~(in[len - 1] == '\n' && vout.s[vout.n - 1] != '\n')~(vout.s[vout.n - 1] != '\n')
+R14 move: a failed rename with flags falls back for any error~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶	/* a file system~	/* a file system
+R16 rename: the unsaved text not in the new journal when not modified check~test TESTS=tools_oilbuf~~src/core/core.c~(core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))~journal_base(b->journal, b->text, jstate(b), &b->id)
+R17 buf_name: full is the typed name~test TESTS=tools_oilbuf~~src/core/core.c~	*fullp = strcpy(name + pl, full);~	*fullp = strcpy(name + pl, path);
+R18 rename: old grammar test other way~test TESTS=tools_oilbuf~~src/core/core.c~	if (!was != !ft || (ft && strcmp(was, ft))) {~	if (!was != !ft) {
+R2b rename: the old journal not closed~test TESTS=tools_oilbuf~~src/core/core.c~	journal_close(old);¶	buf_unwatch(b);~	(void)old;¶	buf_unwatch(b);
+R19 rename: a file not changed on disk keeps the old identity when changed is set~test TESTS=tools_oilbuf~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	file_id(path, &b->id);
+R20 follow: files do not follow a moved directory~test TESTS=tools_oilbuf~~src/tools/oil.c~(path[n] && (a->etype != OIL_DIR || path[n] != '/'))) return 0;~path[n]) return 0;

@@ -1,0 +1,33 @@
+caught  core: undo loses deleted text (fuzz_keys)  : ==24122== ERROR: libFuzzer: deadly signal
+caught  flows: :w no longer formats before it writes  : tests/flow_zig.txt:16: FAIL see _ = twice(300);
+caught  flows: the main loop does not keep the keys the Git window holds  : tests/flow_git.txt:47: FAIL see ○ untracked  u.txt
+caught  git: a write acts on a repository it did not show (Git.tla ActsOnSeen)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: keys no longer wait for the git window's own command (hold_check)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: a movement does not wait for our own command (hold_check)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+NOT CAUGHT  git: the keys after a dropped command act on what was not seen (hold_check)  
+caught  git: a second command during a commit's message waits behind it (hold_check)  : tests/test_git.c:1032: CHECK(R()->editing == 3 && git_hold(&e, 's') && !git_hold(&e, 10) && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: s is held while a commit's message is written (hold_check)  : tests/test_git.c:1028: CHECK(!git_hold(&e, 's') && !git_hold(&e, 10)) failed
+caught  git: Ctrl-C waits like any key (hold_check)  : tests/test_git.c:994: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed
+caught  git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)  : tests/test_git.c:1000: CHECK(R()->busy && !git_hold(&e, 10) && !git_hold(&e, 's')) failed
+caught  git: a commit's end holds every key (hold_check)  : tests/test_git.c:1028: CHECK(!git_hold(&e, 's') && !git_hold(&e, 10)) failed
+caught  git: a third key after an outside change waits and acts on a list not seen (hold_check)  : 2 differences from magit
+caught  git: a : line's or a map's keys wait for a fetch (hold_check)  : tests/test_git.c:997: CHECK(!git_hold(&e, 's')) failed
+caught  git: a map's second key waits for a fetch (hold_check)  : tests/test_git.c:998: CHECK(!git_hold(&e, 's')) failed
+caught  git: gs waits for a commit's end (hold_check)  : tests/test_git.c:1033: CHECK(!git_hold(&e, 's')) failed
+caught  git: movements wait for a refresh our command did not start (hold_check)  : tests/test_git.c:985: CHECK(R()->busy && !git_hold(&e, 10)) failed
+caught  git: Ctrl-C leaves a diff's git that hangs running (hold_check)  : tests/test_git.c:144: CHECK(!"the repository never settled") failed
+caught  main: a picker over the git window waits for its fetch (flow_git)  : tests/flow_git.txt:54: FAIL command test ! -e "$FLOW_DIR/fetched"
+caught  keys: a refused edit not said (test_lsp_locs)  : test_lsp_locs: 28 of 1290 cases differ from Neovim
+caught  keys: a refused edit said but not drawn (test_lsp_locs)  : test_lsp_locs: 22 of 1290 cases differ from Neovim
+caught  lsp: a late edit applied to the text that moved on (test_lsp_locs)  : test_lsp_locs: 28 of 1290 cases differ from Neovim
+caught  lsp: workspace/applyEdit refused as newer answered not applied (test_lsp_locs)  : test_lsp_locs: 8 of 1290 cases differ from Neovim
+caught  lsp: an unversioned late edit applied (test_lsp_locs)  : test_lsp_locs: 16 of 1290 cases differ from Neovim
+caught  lsp: a code action's own late edit applied (test_lsp_locs)  : test_lsp_locs: 2 of 1290 cases differ from Neovim
+caught  lsp: workspace/applyEdit not checked against the command's version (test_lsp_locs)  : test_lsp_locs: 4 of 1290 cases differ from Neovim
+caught  lsp: a refused file's neighbours edited (test_lsp_locs)  : test_lsp_locs: 3 of 1290 cases differ from Neovim
+caught  lsp: a rename does not see a change in its other file, sent (test_lsp_locs)  : test_lsp_locs: 1 of 1290 cases differ from Neovim
+caught  lsp: a rename does not see a change in its other file, not sent (test_lsp_locs)  : test_lsp_locs: 15 of 1290 cases differ from Neovim
+caught  keys: a rename stops half done at a file that cannot change (test_lsp_locs)  : test_lsp_locs: 1 of 1290 cases differ from Neovim
+caught  keys: :Dashboard is not a command (start.py)  : 2561 sequences: 0 differ from Neovim
+caught  undo hook: told after the change instead of before  : ==23902== ERROR: libFuzzer: deadly signal
+end

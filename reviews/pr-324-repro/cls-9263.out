@@ -1,0 +1,66 @@
+rules (differ, equal): {
+"go typed in Insert mode: tools/conform.py gives Neovim gg fo": [
+1,
+116
+],
+"\"gU is register g, then U (undo line), which is not built (s": [
+0,
+10
+],
+"CTRL-V on a Tab then ~ u U over a multibyte character: Neovi": [
+0,
+94
+],
+"an operator with g_ over trailing blanks after a multibyte c": [
+0,
+60
+],
+"R after r, then CTRL-U or BS back over the r (after up to fo": [
+0,
+13
+],
+"Visual A over a multibyte character typed earlier: Neovim wr": [
+0,
+11
+],
+"Visual A (v, V, gn or the mouse) over a multibyte character:": [
+2,
+99
+],
+"block I, then Left or Home before the block's start and text": [
+0,
+1
+],
+"CTRL-R in Insert mode with a register holding CTRL-A (U+0001": [
+0,
+12
+],
+"a Visual block started on a Tab, then J: Neovim leaves the c": [
+0,
+2
+],
+"s on a Tab that ends its line, then Tab: Neovim's w_virtcol ": [
+0,
+1
+],
+"Insert mode CTRL-X then a CTRL key or s (CTRL-X s is CTRL-X ": [
+0,
+3
+],
+"CTRL-W Tab (CTRL-W CTRL-I, split and jump to a keyword's def": [
+0,
+4
+],
+"Visual gUU is gU then U, and U (undo line) is not in FEATURE": [
+0,
+5
+],
+"a counted insert, then Page Up or Page Down before Esc: Neov": [
+0,
+4
+],
+"block > (CTRL-V, or a fourth click) over blanks that end in ": [
+0,
+3
+]
+}

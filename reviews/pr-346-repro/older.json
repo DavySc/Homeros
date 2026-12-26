@@ -1,0 +1,930 @@
+[
+ {
+  "seed": 1,
+  "case": {
+   "text": "x\u0301\u0001\n \ta\n",
+   "keys": [
+    "dd",
+    "4",
+    "}",
+    "3",
+    "|",
+    "<C-v>",
+    "4",
+    "f\t",
+    "O",
+    "12",
+    "{",
+    "4",
+    "gg",
+    "2",
+    "F\t",
+    "p",
+    "gv",
+    "8",
+    "0",
+    "|",
+    ">",
+    "i",
+    "#",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "cursor": [
+    2,
+    4
+   ],
+   "lines": [
+    "       a",
+    "x\u0301\u0001#"
+   ]
+  },
+  "pr": {
+   "lines": [
+    "       a",
+    "x\u0301#\u0001"
+   ],
+   "cursor": [
+    2,
+    3
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "       a",
+    "x\u0301#\u0001"
+   ],
+   "cursor": [
+    2,
+    3
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 1,
+  "case": {
+   "text": "x\u0301\t\ud83d\udcbb(b)\n \t\ud83d\udcbb\t\t\ud83d\udcbb\u03bb\n\t\u597d-\n",
+   "keys": [
+    "e",
+    "^",
+    "4",
+    "|",
+    "<C-v>",
+    "y",
+    "P",
+    "2",
+    "k",
+    "<Del>",
+    "v",
+    "5",
+    "j",
+    "8",
+    "^",
+    "3",
+    "|",
+    "<Esc>",
+    "4",
+    ";",
+    "o",
+    "\ud83d\udcbb",
+    "z",
+    "z",
+    "<Esc>",
+    "i",
+    "#",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "cursor": [
+    4,
+    13
+   ],
+   "lines": [
+    "x\u0301       \ud83d\udcbb(b)",
+    " \t\ud83d\udcbb\t\t\ud83d\udcbb\u03bb",
+    "\t\u597d-",
+    "        \ud83d\udcbbz#z"
+   ]
+  },
+  "pr": {
+   "lines": [
+    "x\u0301\t\ud83d\udcbb(b)",
+    " \t\ud83d\udcbb\t\t\ud83d\udcbb\u03bb",
+    "\t\u597d-",
+    "        \ud83d\udcbbz#z"
+   ],
+   "cursor": [
+    4,
+    13
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "x\u0301\t\ud83d\udcbb(b)",
+    " \t\ud83d\udcbb\t\t\ud83d\udcbb\u03bb",
+    "\t\u597d-",
+    "        \ud83d\udcbbz#z"
+   ],
+   "cursor": [
+    4,
+    13
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 1,
+  "case": {
+   "text": "\n\t\u597d\n\ud801\udc00x\t\u597dx\u0301\u597d \n\u65e5\u672c(b)\u597d\n",
+   "keys": [
+    "<C-v>",
+    "|",
+    "|",
+    "c",
+    "<BS>",
+    "<Del>",
+    "<BS>",
+    "<Right>",
+    "<Del>",
+    "q",
+    "\u00e9",
+    "<CR>",
+    "<Esc>",
+    "4",
+    "$",
+    "4",
+    "G",
+    "4",
+    "f\t",
+    "5",
+    "f\t",
+    "gv",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "\udce5\udca5q\u00e9",
+    "",
+    "\ud801\udc00x\t\u597dx\u0301\u597d ",
+    "\u65e5\u672c(b)\u597d"
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr": {
+   "lines": [
+    "q\u00e9",
+    "\u597d",
+    "\ud801\udc00x\t\u597dx\u0301\u597d ",
+    "\u65e5\u672c(b)\u597d"
+   ],
+   "cursor": [
+    1,
+    0
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "q\u00e9",
+    "",
+    "\ud801\udc00x\t\u597dx\u0301\u597d ",
+    "\u65e5\u672c(b)\u597d"
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr_equals_base": false
+ },
+ {
+  "seed": 1,
+  "case": {
+   "text": "\u00e9\n",
+   "keys": [
+    "<End>",
+    "<C-v>",
+    "4",
+    "0",
+    "8",
+    "l",
+    "A",
+    "<Esc>",
+    "V",
+    "gJ",
+    "e",
+    "h",
+    "9",
+    "|"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "\u00e9                                                                                                                                                                                                                                                                                                                                                                                                                        "
+   ],
+   "cursor": [
+    1,
+    9
+   ]
+  },
+  "pr": {
+   "lines": [
+    "\u00e9                                                                                                                                                                                                                                                                "
+   ],
+   "cursor": [
+    1,
+    9
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "\u00e9                                                                                                                                                                                                                                                                "
+   ],
+   "cursor": [
+    1,
+    9
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 2,
+  "case": {
+   "text": "(b)\u2200\n\n",
+   "keys": [
+    "<C-v>",
+    "t\t",
+    "$A",
+    "z",
+    "<End>",
+    "<Down>",
+    "<Up>",
+    "<Del>",
+    "z",
+    "<Esc>",
+    "V",
+    "6",
+    "$",
+    "gg",
+    "u",
+    "|",
+    "4",
+    "h",
+    "x",
+    "4",
+    "<End>",
+    "yy"
+   ]
+  },
+  "nvim": {
+   "cursor": [
+    2,
+    0
+   ],
+   "lines": [
+    "b)\u2200z",
+    ""
+   ]
+  },
+  "pr": {
+   "lines": [
+    "b)\u2200zz"
+   ],
+   "cursor": [
+    1,
+    0
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "b)\u2200zz"
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 2,
+  "case": {
+   "text": "\u03bb\u2200(b)\nx\u0301\nx\u0301\t\n\ud801\udc00x\n",
+   "keys": [
+    "<C-v>",
+    "b",
+    "-",
+    "$A",
+    "<Down>",
+    "\u597d",
+    "<Del>",
+    "q",
+    "\u00e9",
+    "\ud83d\udcbb",
+    "<Esc>",
+    ">>",
+    "17",
+    "F\t",
+    "gJ",
+    "2",
+    "j",
+    "v",
+    "$",
+    "$",
+    "4",
+    "h",
+    "<Esc>",
+    "i",
+    "#",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "\u03bb\u2200(b)",
+    "    \u597dq\u00e9\ud83d\udcbbx\u0301\t",
+    "#\ud801\udc00x"
+   ],
+   "cursor": [
+    3,
+    0
+   ]
+  },
+  "pr": {
+   "lines": [
+    "\u03bb\u2200(b)",
+    "    x\u0301    \u597dq\u00e9\ud83d\udcbb#x\u0301\t\ud801\udc00x"
+   ],
+   "cursor": [
+    2,
+    21
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "\u03bb\u2200(b)",
+    "    x\u0301    \u597dq\u00e9\ud83d\udcbb#x\u0301\t\ud801\udc00x"
+   ],
+   "cursor": [
+    2,
+    21
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 3,
+  "case": {
+   "text": "\t\u597d\t\ud83d\udcbb\u00e9\nx\u0301x\u0301\n\n(b)(b)x\u0301\n",
+   "keys": [
+    "h",
+    "0",
+    "<C-v>",
+    "+",
+    "0",
+    "I",
+    "<Right>",
+    "<Del>",
+    "q",
+    "<Esc>",
+    "a",
+    "<End>",
+    "<Esc>",
+    "i",
+    "#",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "\udce5\udca5q  \t\ud83d\udcbb#\u00e9",
+    "\udce5x\u0301x\u0301",
+    "",
+    "(b)(b)x\u0301"
+   ],
+   "cursor": [
+    1,
+    10
+   ]
+  },
+  "pr": {
+   "lines": [
+    "q\u597d\t\ud83d\udcbb#\u00e9",
+    "x\u0301x\u0301",
+    "",
+    "(b)(b)x\u0301"
+   ],
+   "cursor": [
+    1,
+    9
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "q  \t\ud83d\udcbb#\u00e9",
+    "x\u0301x\u0301",
+    "",
+    "(b)(b)x\u0301"
+   ],
+   "cursor": [
+    1,
+    8
+   ]
+  },
+  "pr_equals_base": false
+ },
+ {
+  "seed": 3,
+  "case": {
+   "text": "x\u0301\nfoo\t\u597d  \t\t\t\n\t\ud83d\udcbb\t\u597d\t\ud83d\udcbb\n",
+   "keys": [
+    "j",
+    "<BS>",
+    "<C-v>",
+    "I",
+    "<Right>",
+    "<Home>",
+    "<End>",
+    "<Down>",
+    "<Down>",
+    "<Del>",
+    "q",
+    "\u00e9",
+    "<CR>",
+    "<Down>",
+    "<Left>",
+    "<End>",
+    "<Esc>",
+    "v",
+    "5",
+    "}",
+    "s",
+    "<Esc>",
+    "3",
+    "+",
+    "u",
+    "5",
+    "-",
+    "6",
+    "f\t"
+   ]
+  },
+  "nvim": {
+   "cursor": [
+    1,
+    0
+   ],
+   "lines": [
+    "x\u0301",
+    "foo\t\u597d  \t\t\t",
+    "\t\ud83d\udcbb\t\u597d\t\ud83d\udcbb      q\u00e9",
+    "        "
+   ]
+  },
+  "pr": {
+   "lines": [
+    "x\u0301",
+    "foo\t\u597d  \t\t\t",
+    "\t\ud83d\udcbb\t\u597d\t\ud83d\udcbbq\u00e9",
+    "        "
+   ],
+   "cursor": [
+    1,
+    0
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "x\u0301",
+    "foo\t\u597d  \t\t\t",
+    "\t\ud83d\udcbb\t\u597d\t\ud83d\udcbbq\u00e9",
+    "        "
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 3,
+  "case": {
+   "text": "\u0001\u65e5\u672c\na\ud83d\udcbb\u03bb\n\u03bb \u0001foo\n\n",
+   "keys": [
+    "<C-v>",
+    "gg",
+    "^",
+    "$A",
+    "<Tab>",
+    "z",
+    "\ud83d\udcbb",
+    "<Del>",
+    "q",
+    "\ud83d\udcbb",
+    "<Esc>",
+    "2",
+    "<End>",
+    "x",
+    "9",
+    "+",
+    "a",
+    "<Esc>",
+    "6",
+    "[]",
+    "6",
+    "0",
+    "4",
+    "f\t",
+    "<C-v>",
+    "<Esc>",
+    "2",
+    "l",
+    "2",
+    "l"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "\u0001\u65e5\u672c    z\ud83d\udcbbq\ud83d\udcbba\ud83d\udcbb\u03bb",
+    "\u03bb \u0001fo",
+    ""
+   ],
+   "cursor": [
+    3,
+    0
+   ]
+  },
+  "pr": {
+   "lines": [
+    "\u0001\u65e5\u672c  z\ud83d\udcbbq\ud83d\udcbba\ud83d\udcbb\u03bb",
+    "\u03bb \u0001fo",
+    ""
+   ],
+   "cursor": [
+    3,
+    0
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "\u0001\u65e5\u672c  z\ud83d\udcbbq\ud83d\udcbba\ud83d\udcbb\u03bb",
+    "\u03bb \u0001fo",
+    ""
+   ],
+   "cursor": [
+    3,
+    0
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 3,
+  "case": {
+   "text": "\u0001\t\ud83d\udcbb\n\u2200\t\t\ud801\udc00x \n",
+   "keys": [
+    "F\t",
+    "t\t",
+    "<C-v>",
+    "c",
+    "<Right>",
+    "<Right>",
+    "<Del>",
+    "q",
+    "\u00e9",
+    "<Del>",
+    "q",
+    "<Esc>",
+    "3",
+    "}",
+    "3",
+    "$",
+    "i",
+    "#",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "cursor": [
+    2,
+    10
+   ],
+   "lines": [
+    " \udcf0\udc9f\udc92q\u00e9q ",
+    "\u2200\t\t\ud801\udc00x# "
+   ]
+  },
+  "pr": {
+   "lines": [
+    " q\u00e9q",
+    "\u2200\t\t\ud801\udc00x# "
+   ],
+   "cursor": [
+    2,
+    10
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    " q\u00e9q ",
+    "\u2200\t\t\ud801\udc00x# "
+   ],
+   "cursor": [
+    2,
+    10
+   ]
+  },
+  "pr_equals_base": false
+ },
+ {
+  "seed": 3,
+  "case": {
+   "text": "\n \n",
+   "keys": [
+    "}",
+    "<C-v>",
+    "$A",
+    "<Up>",
+    "\u00e9",
+    "<BS>",
+    "<Del>",
+    "z",
+    "<Esc>",
+    "{",
+    "5",
+    "^"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "z "
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr": {
+   "lines": [
+    " z "
+   ],
+   "cursor": [
+    1,
+    1
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    " z "
+   ],
+   "cursor": [
+    1,
+    1
+   ]
+  },
+  "pr_equals_base": true
+ },
+ {
+  "seed": 3,
+  "case": {
+   "text": "-\u597d\t\u597d\n\u00e9-\t\u0001\t\u597d\n \ud83d\udcbb\ud83d\udcbb-\n",
+   "keys": [
+    "<C-v>",
+    "f\t",
+    "b",
+    "c",
+    "\u00e9",
+    "<Right>",
+    "<Del>",
+    "\u597d",
+    "<End>",
+    "<Del>",
+    "q",
+    "<Home>",
+    "<Esc>",
+    "v",
+    "5",
+    "<Home>",
+    "12",
+    "e",
+    "I",
+    "<Esc>",
+    "~",
+    "<C-v>",
+    "s",
+    "z",
+    "<Esc>",
+    "gv",
+    "{",
+    "<Esc>",
+    "i",
+    "#",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "#\u00c9z\udca5\u597d  q\u00e9-\t\u0001\t\u597d",
+    " \ud83d\udcbb\ud83d\udcbb-"
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr": {
+   "lines": [
+    "#\u00c9z\u597dq\u00e9-\t\u0001\t\u597d",
+    " \ud83d\udcbb\ud83d\udcbb-"
+   ],
+   "cursor": [
+    1,
+    0
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "#\u00c9z  q\u00e9-\t\u0001\t\u597d",
+    " \ud83d\udcbb\ud83d\udcbb-"
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr_equals_base": false
+ },
+ {
+  "seed": 4,
+  "case": {
+   "text": "\u0001  \u597d\n\t\u597d\u0001\t\u597d(b)\n",
+   "keys": [
+    "F\t",
+    "<C-v>",
+    "b",
+    "gg",
+    "c",
+    "<Right>",
+    "<Down>",
+    "<Del>",
+    "z",
+    "<Esc>",
+    "x",
+    "I",
+    "<BS>",
+    "<Esc>",
+    ".",
+    "yy",
+    "17",
+    "b",
+    "9",
+    "w",
+    "P",
+    "v",
+    "3",
+    "h",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "lines": [
+    "\u597d\udce5\udca5  \u0001\t\u597d(b)",
+    "\u597d\udce5\udca5  \u0001\t\u597d(b)"
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr": {
+   "lines": [
+    "\u597d\u597d\u0001\t\u597d(b)",
+    "\u597d\u597d\u0001\t\u597d(b)"
+   ],
+   "cursor": [
+    1,
+    0
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    "   \u597d\u0001\t\u597d(b)",
+    "   \u597d\u0001\t\u597d(b)"
+   ],
+   "cursor": [
+    1,
+    0
+   ]
+  },
+  "pr_equals_base": false
+ },
+ {
+  "seed": 4,
+  "case": {
+   "text": "\u03bb\u597d\t\t\n\n",
+   "keys": [
+    "G",
+    "k",
+    "<C-v>",
+    "<Home>",
+    " ",
+    "A",
+    "<Right>",
+    "<Right>",
+    "<Del>",
+    "z",
+    "<End>",
+    "<Esc>",
+    "8",
+    "G",
+    "12",
+    "{",
+    "u",
+    ">>",
+    "17",
+    "|",
+    "<C-r>",
+    "5",
+    "f\t",
+    "5",
+    "j",
+    "gv",
+    "X",
+    "o",
+    "<Esc>",
+    "i",
+    "#",
+    "<Esc>"
+   ]
+  },
+  "nvim": {
+   "cursor": [
+    2,
+    0
+   ],
+   "lines": [
+    " \u03bb\u597d  z   ",
+    "#",
+    ""
+   ]
+  },
+  "pr": {
+   "lines": [
+    " \u03bb\u597d\t\t",
+    "#",
+    ""
+   ],
+   "cursor": [
+    2,
+    0
+   ],
+   "error": "",
+   "stderr": ""
+  },
+  "base": {
+   "lines": [
+    " \u03bb\u597d\t\t",
+    "#",
+    ""
+   ],
+   "cursor": [
+    2,
+    0
+   ]
+  },
+  "pr_equals_base": true
+ }
+]
