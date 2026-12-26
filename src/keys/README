@@ -173,6 +173,8 @@ Neovim's own oddities, not copied:
   4-byte one ("-3 𐐀x"): Neovim writes a split character. Also when the
   character was typed, not in the text ("    ", s 𐐀 Esc v A 0), and when a
   block's sentence ends before one (";;;;;\né \t" in Racket, C-v is A).
+- C-v on a Tab then A before a wide character ("\t💻", C-v A): Neovim breaks
+  the character up as if it were a Tab, ours inserts before it.
 - C-v on a Tab then ~ u U over a multibyte character ("\té ab cd", C-v w ~;
   "\t𐐀X", C-v w u):
   Neovim moves the character to the end of the line (" ab cd É").  The Tab can be on another line of the block ("\t0x1f\n  ẞß", C-v ]] U).

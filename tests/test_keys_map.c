@@ -606,6 +606,9 @@ int main(void)
 	core_set_wrap(&d, 1);
 	keys_input(&d, 'j', 0);
 	CHECK(d.win->line == 4 && d.win->col == 7);
+	/* a block A before a wide character keeps it whole (Neovim splits its bytes) */
+	feed(&d, "gg3ddjdG$s"), keys_input(&d, 0x1F4BB, 0), feed(&d, "\0330\x16" "Ax\033");
+	CHECK(at(&d, "\tx\xf0\x9f\x92\xbb\n", 1));
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

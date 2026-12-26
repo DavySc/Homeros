@@ -217,7 +217,8 @@ void coladvance(long want)
 
 /* coladvance_force(): coladvance2() with addspaces, as 'virtualedit' does
    for an insert at a column past the text: spaces fill up to the column,
-   and a wide character or Tab under it becomes spaces */
+   and a Tab or control character under it becomes spaces.  Neovim's own
+   split a wide character's bytes; here it stays whole */
 void coladvance_force(long want)
 {
 	long l = (long)W->line, n = ml_len(l);
@@ -234,11 +235,11 @@ void coladvance_force(long want)
 		}
 	} else {
 		long csize = vcol_of(l, idx + clen(ml_get(l), n, idx)) - col;
-		if (col != want || csize > 1) {
+		if ((unsigned char)ml_get(l)[idx] < 0x80 && (col != want || csize > 1)) {
 			char *sp = malloc((size_t)csize);
 			if (!sp) return;
 			memset(sp, ' ', (size_t)csize);
-			replace_bytes(l, idx, clen(ml_get(l), n, idx), sp, csize);
+			replace_bytes(l, idx, 1, sp, csize);
 			free(sp);
 			idx += want - col;
 		}
@@ -259,7 +260,7 @@ void validate_virtcol(void)
 	static long coladd;   /* Win.vc has no coladd, which moves the cursor too */
 	int same = W->vc.line == W->line && W->vc.col == W->col && coladd == cur().coladd;
 	if (!same) W->vc.ok = 0, moved = 1;   /* core_set_want() cannot see a coladd dropped */
-	if (W->vc.ok & 1 && same && W->vc.mode == E->mode) return;
+	if (W->vc.ok & 1 && W->vc.mode == E->mode) return;
 	coladd = cur().coladd;
 	long v;
 	if (virtual_active()) v = getviscol();

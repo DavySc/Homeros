@@ -1107,7 +1107,8 @@ void insert_block_done(Pos insstart)
 		char *t = malloc((size_t)ins_len);
 		if (!t) return;
 		memcpy(t, ml_get(oap->start.lnum) + add, (size_t)ins_len);
-		block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
+		/* u_save() fails once a Delete joined the block's lines away */
+		if (oap->end.lnum < nlines()) block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
 		W->col = (size_t)oap->start.col;
 		check_cursor();
 		free(t);
