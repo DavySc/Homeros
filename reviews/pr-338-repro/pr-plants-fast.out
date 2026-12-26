@@ -1,0 +1,33 @@
+caught  core: a write skips the BufWritePre (test_keys_gq's format on :w)  : tests/test_keys_gq.c:422: CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1))) failed
+caught  core: a moved buffer forgets a change from outside, so :w overwrites it  : tests/test_core_rename.c:91: CHECK(core_write(&e, b, 0)) failed
+caught  core: :q! drops another buffer's changes (test_core_contract)  : tests/test_core_contract.c:178: CHECK(core_close(&e, 1) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb && core_modified(zb)) failed
+caught  core: :q! keeps the changes it should drop (test_core_contract)  : tests/test_core_contract.c:179: CHECK(b == zb || !core_modified(b)) failed
+caught  core: E162 does not show the buffer (test_core_contract)  : tests/test_core_contract.c:175: CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb) failed
+caught  core: :wa stops at the first buffer that fails (test_keys_gq)  : tests/test_keys_gq.c:452: CHECK(e.buf == cur && e.win->buf == cur && !core_modified(cur) && !strcmp(disk(txt), "")) failed
+caught  core: :wa hides a failed write behind the next message (test_keys_gq)  : tests/test_keys_gq.c:454: CHECK(!strcmp(disk(old), "other\n") && strstr(e.msg, "E13") && strstr(e.msg, "0.txt")) failed
+caught  core: :wa formats the current buffer, not the one it writes (test_keys_gq)  : tests/test_keys_gq.c:453: CHECK(!strcmp(disk(file), want(0, sizeof SRC - 1))) failed
+caught  core: :wa leaves the buffer it wrote current (test_keys_gq)  : ==20929==ERROR: AddressSanitizer: stack-use-after-return on address 0x7ff891988030 at pc 0x562bc3928177 bp 0x7ffd9b56bba0 sp 0x7ffd9b56bb90
+caught  core: :wa! does not overwrite (test_keys_gq)  : tests/test_keys_gq.c:464: CHECK(!strcmp(disk(old), "xold\n")) failed
+caught  core: :wa tells only the first failure (test_keys_gq)  : tests/test_keys_gq.c:460: CHECK(e.pop && (told[text_read(e.pop->buf->text, 0, told, sizeof told - 1)] = 0, 1) && strstr(told, "E13: ") && strstr(told, "0.txt\" changed") && strstr(told, "\nE141: No fi
+caught  core: :wa does not say which buffer has no name (test_keys_gq)  : tests/test_keys_gq.c:460: CHECK(e.pop && (told[text_read(e.pop->buf->text, 0, told, sizeof told - 1)] = 0, 1) && strstr(told, "E13: ") && strstr(told, "0.txt\" changed") && strstr(told, "\nE141: No fi
+caught  core: followers hear of an edit before its memory is there  : tests/test_core_nomem.c:66: CHECK(WEXITSTATUS(st) == 5 ? is(t, "ab int x;\n") : text_len(t) == sizeof big - 1 + 8) failed
+caught  core: written hides what the formatter said  : tests/test_keys_gq.c:243: CHECK(!strcmp(disk(cf), C) && strstr(e.msg, "clang-format failed; ") && strstr(e.msg, " written")) failed
+caught  core: an undo back to no changes reads a file its writer has only truncated  : tests/test_file_core.c:202: CHECK(core_lines(&e) == 4) failed
+caught  file: no check before saving (Save_nocheck)  : tests/test_file_save.c:261: CHECK(has || save(t, &id, kept) == SAVE_CHANGED) failed
+caught  file: a file deleted since is refused  : tests/test_file_save.c:283: CHECK(r == SAVE_OK && is(path, NEW)) failed
+caught  file: a deleted file made again over one that appeared meanwhile  : tests/test_file_save.c:284: CHECK(is(path, outside)) failed
+caught  file: in place, the backup a crash left overwritten (SaveInPlace reuse)  : tests/test_file_save.c:366: CHECK(save(t, &id, kept) == SAVE_OK && is(bk[0], OLD) && is(bk[1], OLD) && count_backups(state) == 2) failed
+caught  core wiring: an undo back to no changes leaves the file it missed unread  : tests/test_file_core.c:160: CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed) failed
+caught  core wiring: a file that only grew read with an undo step  : tests/test_file_core.c:244: CHECK(core_lines(&e) == 10003 && core_modified(e.buf)) failed
+caught  save: a move refused by the kernel is tried again without the check  : tests/test_file_save.c:390: CHECK(!unlink(path) && file_move(l, path) == -1 && access(path, F_OK) && !unlink(l)) failed
+caught  core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it  : tests/test_file_core.c:266: CHECK(!*e.msg) failed
+caught  keys: :w leaves a Zig file as typed (test_keys_gq, zig)  : tests/test_keys_gq.c:357: CHECK(!strcmp(disk(zf), F) && !strcmp(text(&e), F)) failed
+caught  lsp: versions jump by 2  : tests/test_lsp.c:1093: CHECK(answered) failed
+caught  oil: the watch drops a changed buffer's edits  : tests/test_tools_oilbuf.c:192: CHECK(find("aac") < 0 && core_modified(top) && !strstr(e.msg, "W11")) failed
+caught  oil: what a buffer with edits missed does not show after u  : tests/test_tools_oilbuf.c:199: CHECK(find("aac") >= 0 && !core_modified(top) && core_changed && !remove("aac")) failed
+caught  oil: a change it missed warns W11 at the next edit  : tests/test_tools_oilbuf.c:192: CHECK(find("aac") < 0 && core_modified(top) && !strstr(e.msg, "W11")) failed
+caught  Render drain: all input runs before a frame  : tests/test_tty_render.c:114: CHECK(0) failed
+caught  undo: a group undone first edit first  : tests/test_undo.c:41: CHECK(is(t, g - 1)) failed
+caught  undo: a failed undo counts as done  : tests/test_core_nomem.c:95: CHECK((r == 1 || r == -1) && undo_seq(u) == !back && text_len(t) == n) failed
+caught  undo: a group's first edits stay undone when a later one finds no memory  : tests/test_core_nomem.c:95: CHECK((r == 1 || r == -1) && undo_seq(u) == !back && text_len(t) == n) failed
+end

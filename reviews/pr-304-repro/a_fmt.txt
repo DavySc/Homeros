@@ -1,0 +1,12 @@
+# a formatter that prints nothing and exits 0: :w keeps the file
+$ printf 'BasedOnStyle: LLVM\n' > .clang-format && printf 'int main(void)\n{\n\treturn 0;\n}\n' > m.c && cp m.c m.orig
+start m.c
+see return 0
+keys :Format<CR>
+see clang-format failed
+see return 0
+keys ONEW<Esc>:w<CR>
+see failed
+$ sleep 0.3; cat m.c; grep -c . m.c
+keys :q!<CR>
+end

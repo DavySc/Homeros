@@ -83,6 +83,12 @@ int main(void)
 	put("repo/a.txt", "outside\n");
 	for (int i = 0; i < 200 && !text_has(b->text, 0, "outside\n", 8); i++) loop_once(20);
 	CHECK(text_has(b->text, 0, "outside\n", 8));
+	/* one the buffer has not taken is still refused after a move */
+	CHECK(!core_edit(&e, 0, 0, "x", 1));
+	put("repo/a.txt", "theirs\n");
+	for (int i = 0; i < 200 && !b->changed; i++) loop_once(20);
+	CHECK(b->changed && !rename("repo/a.txt", "c.txt") && !core_buf_rename(&e, b, "c.txt"));
+	CHECK(core_write(&e, b, 0));
 	core_free(&e);
 	return 0;
 }

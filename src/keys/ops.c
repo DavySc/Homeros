@@ -468,6 +468,7 @@ int op_delete(Oparg *oap)
 	}
 	if (oap->motion_type == MBLOCK) {
 		u_save_cursor();
+		core_changing = 1;
 		for (long l = (long)W->line; l <= oap->end.lnum; l++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, l, 1);
@@ -479,6 +480,7 @@ int op_delete(Oparg *oap)
 			replace_bytes(l, bd.textcol, bd.textlen, sp, ns < 64 ? ns : 64);
 		}
 		check_cursor_col();
+		changed((long)W->line, (long)W->col);
 		oap->line_count = 0;
 	} else if (oap->motion_type == MLINE) {
 		if (oap->op_type == OP_CHANGE) {
@@ -496,6 +498,7 @@ int op_delete(Oparg *oap)
 			did_ai_flag = 1;
 			long l = (long)W->line, c = (long)W->col, n = ml_len(l);
 			if (n > c) replace_bytes(l, c, n - c, "", 0);
+			else changed(l, c);   /* truncate_line() */
 		} else {
 			del_lines((long)W->line, oap->line_count);
 			check_cursor_lnum();   /* del_lines() */
@@ -508,8 +511,8 @@ int op_delete(Oparg *oap)
 			/* del_bytes() with fixpos backs up off the last character
 			   (not in a CTRL-O command: restart_edit) before the edit, so
 			   the core sees the cursor where it ends (the view keeps its
-			   top line: PR 20's review, rg1_84) */
-			if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
+			   top line: PR 20's review, rg1_84; c and Visual d too) */
+			if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)
 				W->col = (size_t)head(ml_get(l), c - 1);
 			/* del_bytes() refuses a count below 1 (E292): ]] with an
 			   operator past a last line that starts with "}" ends before
@@ -521,6 +524,7 @@ int op_delete(Oparg *oap)
 			long sl = oap->start.lnum;
 			size_t a = core_line_start(E, (size_t)sl) + (size_t)oap->start.col;
 			size_t z = core_line_start(E, (size_t)oap->end.lnum) + (size_t)line_end_of(oap);
+			changed(sl, oap->start.col);   /* truncate_line(), before the joined line's change list entries move here */
 			/* op_delete() ends with do_join(2): the last line's marks go to
 			   the start line, after its first start.col bytes */
 			core_mark_join(E, (size_t)oap->end.lnum, 0, sl - oap->end.lnum, oap->start.col, 0);
@@ -605,6 +609,7 @@ void change_done(void)
 	}
 	free(ins);
 	check_cursor();
+	if (oap->start.lnum + 1 < nlines()) changed(oap->start.lnum + 1, 0);
 	/* text that went in before the cursor (a line break typed in the
 	   block's first line puts the cursor on a copied line) can leave it
 	   inside a character: Neovim's cursor ends on its first byte (measured,
@@ -639,8 +644,8 @@ static void shift_block(Oparg *oap, long amount)
 		long tc = bd.textcol - col_pre;
 		char *sp = malloc((size_t)total + 1);
 		if (!sp) return;
-		memset(sp, ' ', (size_t)total);
-		replace_bytes(l, tc, ts - tc, sp, total);
+		long v = bd.start_vcol - bd.pre_whitesp;
+		replace_bytes(l, tc, ts - tc, sp, put_white(sp, v, v + total));
 		free(sp);
 	} else {
 		long nw = bd.textcol;
@@ -674,7 +679,8 @@ void op_shift(Oparg *oap, long amount)
 	long block_col = 0;
 	u_save_cursor();
 	if (oap->motion_type == MBLOCK) block_col = (long)W->col;
-	for (long i = oap->line_count - 1; i >= 0; i--) {
+	core_changing = 1;
+	for (long i = oap->line_count - 1; i >= 0 && !loop_breakcheck(); i--) {
 		long l = (long)W->line;
 		if (ml_len(l) == 0) W->col = 0;
 		else if (oap->motion_type == MBLOCK) shift_block(oap, amount);
@@ -694,28 +700,30 @@ void op_shift(Oparg *oap, long amount)
 		W->line = (size_t)oap->start.lnum;
 		beginline(BL_SOL | BL_FIX);
 	}
+	changed(oap->start.lnum, 0);   /* also when no line had an indent to lose: the view is looked at again */
 	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */
 	B->tick++;            /* its changed_lines(), also when no indent changed: the cursors' cascade sees an edit */
 	b_op_start = oap->start;
 	b_op_end.lnum = oap->end.lnum;
 	b_op_end.col = ml_len(oap->end.lnum);
 	if (b_op_end.col > 0) b_op_end.col--;
-	/* even when no indent changed: the view looks again (scrolloff) */
-	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);
 }
 
-/* op_reindent(oap, get_lisp_indent): = in a 'lisp' buffer; as Vi, the
-   first line keeps its indent unless it is the only one */
+/* op_reindent(oap, how): = in a 'lisp' buffer (as Vi, the first line then
+   keeps its indent unless it is the only one) or a Go one */
 void op_reindent(Oparg *oap)
 {
-	long start = (long)W->line;
+	long start = (long)W->line, first = -1;
+	core_changing = 1;
 	u_save((size_t)start, (size_t)(start + oap->line_count));
-	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
-		if (i != oap->line_count - 1 || oap->line_count == 1) {
-			long l = (long)W->line;
-			set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));
+	for (long i = oap->line_count - 1; i >= 0 && !loop_breakcheck(); i--, W->line++, W->col = 0)
+		if (i != oap->line_count - 1 || oap->line_count == 1 || go_buf()) {
+			long l = (long)W->line, n = linewhite(l) ? 0 : go_buf() ? go_indent(l) : get_lisp_indent(l);
+			if (n >= 0 && set_indent(l, n) > 0 && first < 0) first = l;
 		}
 	W->line = (size_t)start;
+	core_changing = 0;
+	if (first >= 0) changed(first, 0);
 	beginline(BL_SOL | BL_FIX);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
@@ -759,6 +767,9 @@ int swapchar(int op_type, Pos *pos)
 	   puts utf_char2bytes() over utf_ptr2len() bytes) */
 	const unsigned char *s = (const unsigned char *)ml_get(pos->lnum);
 	replace_bytes(pos->lnum, pos->col, (long)uni_len(s, (size_t)ml_len(pos->lnum), (size_t)pos->col), b, n);
+	/* ins_char() marks the change on this line, op_tilde() then moves that
+	   mark to its start: g; has one place more */
+	if ((c >= 0x80 || nc >= 0x80) && B->change_new) { int k = core_changing; changed(pos->lnum, pos->col); core_changing = k; }
 	return 1;
 }
 
@@ -807,8 +818,9 @@ void op_tilde(Oparg *oap)
 	u_save_cursor();
 	Pos pos = oap->start;
 	int did = 0;
+	core_changing = 1;
 	if (oap->motion_type == MBLOCK) {
-		for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
+		for (; pos.lnum <= oap->end.lnum && !loop_breakcheck(); pos.lnum++) {
 			Block bd = { 0 };
 			bprep(oap, &bd, pos.lnum, 0);
 			pos.col = bd.textcol;
@@ -825,10 +837,11 @@ void op_tilde(Oparg *oap)
 		else
 			for (;;) {
 				did |= swapchars(oap->op_type, &pos, pos.lnum == oap->end.lnum ? oap->end.col + 1 : ml_len(pos.lnum) - pos.col);
-				if (!lt(pos, oap->end) || inc(&pos) == -1) break;
+				if (!lt(pos, oap->end) || inc(&pos) == -1 || loop_breakcheck()) break;
 			}
 	}
-	if (did) core_changed_lines(E, (size_t)oap->start.lnum, oap->motion_type == MBLOCK ? 0 : (size_t)oap->start.col, 0);
+	core_changing = 0;
+	if (did) changed(oap->start.lnum, oap->motion_type == MBLOCK ? 0 : oap->start.col);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 }
@@ -841,6 +854,7 @@ int op_replace(Oparg *oap, int c)
 	u_save_cursor();
 	char cb[4];
 	long cn = uni_put((unsigned char *)cb, (unsigned)c);
+	core_changing = 1;
 	if (oap->motion_type == MBLOCK) {
 		int is_MAX = W->want == WANT_EOL;
 		for (; (long)W->line <= oap->end.lnum; W->line++) {
@@ -900,11 +914,12 @@ int op_replace(Oparg *oap, int c)
 					replace_bytes(p.lnum, p.col, ol, cb, cn);   /* a line break too (only via CTRL-V) */
 				}
 			}
-			if (inc_cursor() == -1) break;
+			if (inc_cursor() == -1 || loop_breakcheck()) break;
 		}
 	}
 	setcur(oap->start);
 	check_cursor();
+	changed(oap->start.lnum, oap->start.col);
 	b_op_start = oap->start;
 	b_op_end = oap->end;
 	return 1;
@@ -1014,7 +1029,10 @@ static void block_insert(Oparg *oap, const char *s, long slen, int b_insert, Blo
 		free(b.s);
 		if (l == oap->end.lnum) { b_op_end.lnum = oap->end.lnum; b_op_end.col = offset; }
 	}
+	if (oap->start.lnum < oap->end.lnum && oap->start.lnum + 1 < nlines()) changed(oap->start.lnum + 1, 0);
 }
+
+void insert_block_drop(void) { ins_block.active = change_block.active = 0; }
 
 /* the rest of op_insert() once Insert mode ends */
 void insert_block_done(Pos insstart)
@@ -1023,6 +1041,8 @@ void insert_block_done(Pos insstart)
 	ins_block.active = 0;
 	Oparg *oap = &ins_block.oa;
 	Block bd = ins_block.bd, bd2 = { 0 };
+	/* what was before the insert went too (CTRL-U, or a Tab made of it) */
+	if (oap->start.lnum == b_op_start_orig.lnum && lt(b_op_start_orig, oap->start)) oap->start = b_op_start_orig;
 	if ((long)W->line != oap->start.lnum) return;
 	const char *s = ml_get(oap->start.lnum);
 	long i = 0;
@@ -1090,7 +1110,8 @@ void insert_block_done(Pos insstart)
 		char *t = malloc((size_t)ins_len);
 		if (!t) return;
 		memcpy(t, ml_get(oap->start.lnum) + add, (size_t)ins_len);
-		block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
+		/* u_save() fails once a Delete joined the block's lines away */
+		if (oap->end.lnum < nlines()) block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
 		W->col = (size_t)oap->start.col;
 		check_cursor();
 		free(t);
@@ -1108,16 +1129,17 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	long col = 0, currsize = 0;
 	int endcurr1 = 0, endcurr2 = 0, prev_comment = 0;
 	bput(&b, "", 0);
-	for (long t = 0; t < count; t++) {
+	long t = 0;
+	for (; t < count && (t < 2 || !loop_breakcheck()); t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
-		/* 'formatoptions' j in a Racket buffer, for J and gJ only (Neovim
+		/* 'formatoptions' j in a Racket or Go buffer, for J and gJ only (Neovim
 		   passes use_formatoptions for those): after a comment line (one
-		   with a ; anywhere, as get_last_leader_offset() finds) a line
+		   with a ; or // anywhere, as get_last_leader_offset() finds) a line
 		   loses its leader (skip_comment()) */
-		if (use_formatoptions && lisp()) {
-			if (t > 0 && prev_comment) curr += lisp_leader(curr, ml_len(l0 + t), insert_space);
-			prev_comment = strchr(ml_get(l0 + t), ';') != NULL;
+		if (use_formatoptions && (lisp() || go_buf())) {
+			if (t > 0 && prev_comment) curr += comment_leader(curr, ml_len(l0 + t), insert_space);
+			prev_comment = strstr(ml_get(l0 + t), lisp() ? ";" : "//") != NULL;
 		}
 		long spaces = 0;
 		if (insert_space && t > 0) {
@@ -1151,6 +1173,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 			}
 		}
 	}
+	count = t;
 	/* one edit over the joined lines; core_mark_join() marks the step a
 	   join, so lines that join to nothing undo and redo as do_join()'s */
 	size_t z = core_line_start(E, (size_t)(l0 + count)) - 1;
@@ -1160,16 +1183,38 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	mc_hold(0);
 	replace_bytes(l0, 0, 0, "", 0);
 	free(b.s);
+	if (count == 1) changed(l0, len);   /* 3J on the last line joins nothing, yet g; goes there */
 	b_op_end.lnum = l0;
 	b_op_end.col = len;
-	W->line = (size_t)l0;
-	W->col = (size_t)col;
+	setcur((Pos){ l0, col, 0 });
 	check_cursor_col();
 	set_curswant = 1;
 	return 1;
 }
 
 /* ---- put ---- */
+
+/* PUT_FIXINDENT: lines l to end - 1 just put get the indent orig, each after
+   the first moved as far as it was (diff, kept for the count's next lines);
+   # lines go to column 0 where the file type sets 'cindent'
+   (preprocs_left()).  The bytes the last line lost. */
+static long put_indent(long l, long end, long orig, long *diff)
+{
+	long lost = 0;
+	const char *f = syntax_filetype(B->path, NULL);
+	int cindent = f && (!strcmp(f, "c") || !strcmp(f, "cpp") || !strcmp(f, "glsl"));
+	for (; l < end; l++) {
+		const char *s = ml_get(l);
+		long len = ml_len(l), n = 0;
+		if (len && (*s != '#' || !cindent)) {
+			if (*diff == MAXCOL) *diff = orig - get_indent(l);
+			n = get_indent(l) + *diff;
+		}
+		set_indent(l, n > 0 ? n : 0);
+		lost = len - ml_len(l);
+	}
+	return lost;
+}
 
 void do_put(int regname, int dir, long count, int flags)
 {
@@ -1246,6 +1291,7 @@ void do_put(int regname, int dir, long count, int flags)
 		goto end;
 	}
 	if (y_type == MBLOCK) {
+		core_changing = 1;
 		long col;
 		int c = gchar_cursor();
 		if (dir == FORWARD && c != 0) {
@@ -1286,7 +1332,7 @@ void do_put(int regname, int dir, long count, int flags)
 			if (spaces < 0) spaces = 0;
 			Sbuf b = { 0 };
 			bspaces(&b, startspaces);
-			for (long r = 0; r < count; r++) {
+			for (long r = 0; r < count && !loop_breakcheck(); r++) {
 				bput(&b, ys, yl);
 				if ((r < count - 1 || !shortline) && spaces > 0) bspaces(&b, spaces);
 			}
@@ -1297,6 +1343,7 @@ void do_put(int regname, int dir, long count, int flags)
 			W->line++;
 			if (ys == reg->s) W->col += (size_t)startspaces;
 		}
+		changed(lnum, 0);
 		b_op_start = cur();
 		b_op_start.lnum = lnum;
 		b_op_end.lnum = (long)W->line - 1;
@@ -1336,7 +1383,8 @@ void do_put(int regname, int dir, long count, int flags)
 				if (VIsual_active) lnum = end_lnum;
 			} else {
 				Sbuf b = { 0 };
-				for (long r = 0; r < count; r++) bput(&b, y0, yl0);
+				for (long r = 0; r < count && !loop_breakcheck(); r++) bput(&b, y0, yl0);
+				totlen = b.n;
 				do {
 					long oldlen = ml_len(lnum);
 					if (lnum > start_lnum) {
@@ -1359,7 +1407,8 @@ void do_put(int regname, int dir, long count, int flags)
 			if (totlen && (restart_edit || (flags & PUT_CURSEND))) W->col++;
 			else W->col -= (size_t)fbo;
 		} else {
-			long new_lnum = new_cursor.lnum;
+			long new_lnum = new_cursor.lnum, orig = get_indent((long)W->line), diff = MAXCOL, lost = 0;
+			core_changing = 1;
 			for (long cnt = 1; cnt <= count; cnt++) {
 				if (y_type == MCHAR) {
 					/* split the line: the first register line ends it, the
@@ -1373,27 +1422,31 @@ void do_put(int regname, int dir, long count, int flags)
 					append_lines(lnum, reg->s, reg->n);
 					lnum += y_size;
 					new_lnum += y_size;
-					if (flags & PUT_FIXINDENT) { /* ]p: later, with the indent package */ }
 				}
+				/* ]p; a charwise put's first line only got its end */
+				if (flags & PUT_FIXINDENT) lost = put_indent(lnum + 1 - y_size + (y_type == MCHAR), lnum + 1, orig, &diff);
 				if (cnt == 1) new_lnum = lnum;
+				if (loop_breakcheck()) break;   /* Neovim's goes on (measured) */
 			}
 			if (y_type == MLINE) {
 				b_op_start.col = 0;
 				if (dir == FORWARD) b_op_start.lnum++;
 			}
+			changed(b_op_start.lnum, b_op_start.col);
 			b_op_end.lnum = new_lnum;
 			long yll;
 			/* do_put(): '] is the start of the last character, col - 1 minus
 			   utf_head_off(); the register line has no NUL, so not head() */
 			const char *yle = reg_line(reg, y_size - 1, &yll);
-			b_op_end.col = yll > 1 ? (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)yll) : 0;
+			long end = yll - lost;
+			b_op_end.col = end < 2 ? 0 : end > yll ? end - 1 : (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)end);
 			if (flags & PUT_CURSEND) {
 				if (y_type == MLINE) {
 					W->line = (size_t)(lnum + 1 >= nlines() ? nlines() - 1 : lnum + 1);
 					W->col = 0;
 				} else {
 					W->line = (size_t)new_lnum;
-					W->col = (size_t)yll;
+					W->col = (size_t)(end > 0 ? end : 0);
 				}
 			} else if (y_type == MLINE) {
 				W->col = 0;
@@ -1516,6 +1569,7 @@ static int do_addsub(int op_type, Pos *pos, long length, long Prenum1, int visua
 	W->col = (size_t)col;
 	Pos startpos = cur();
 	did_change = 1;
+	long todel = length;
 	{
 		/* the old number goes; a hex number keeps the case of its last letter */
 		for (long i = 0; i < length; i++) {
@@ -1544,15 +1598,8 @@ static int do_addsub(int op_type, Pos *pos, long length, long Prenum1, int visua
 	if (firstdigit == '0') while (length-- > 0) buf1[b1++] = '0';
 	memcpy(buf1 + b1, buf2, (size_t)b2);
 	b1 += b2;
-	{
-		/* the deleted span: the sign if any, then the parsed digits */
-		int ov, p2;
-		long todel;
-		unsigned long long dummy;
-		str2nr(ptr + col, &p2, &todel, &dummy, maxlen, &ov);
-		replace_bytes(pos->lnum, col, todel, buf1, b1);
-		free(buf1);
-	}
+	replace_bytes(pos->lnum, col, todel, buf1, b1);
+	free(buf1);
 	W->col = (size_t)(col + b1);
 	Pos endpos = cur();
 	if (W->col) W->col--;
@@ -1571,11 +1618,13 @@ void op_addsub(Oparg *oap, long Prenum1, int g_cmd)
 	if (!VIsual_active) {
 		Pos pos = cur();
 		u_save_cursor();
-		do_addsub(oap->op_type, &pos, 0, amount, 0);
+		if (do_addsub(oap->op_type, &pos, 0, amount, 0)) changed(pos.lnum, 0);
 		return;
 	}
 	u_save_cursor();
 	Pos pos = oap->start;
+	int did = 0;
+	core_changing = 1;
 	for (; pos.lnum <= oap->end.lnum; pos.lnum++) {
 		long length;
 		if (oap->motion_type == MBLOCK) {
@@ -1600,17 +1649,20 @@ void op_addsub(Oparg *oap, long Prenum1, int g_cmd)
 		}
 		int one = do_addsub(oap->op_type, &pos, length, amount, 1);
 		if (g_cmd && one) amount += Prenum1;
+		did |= one;
 	}
+	core_changing = 0;
+	if (did) changed(oap->start.lnum, 0);
 }
 
 /* ---- recording and executing registers ---- */
 
-int reg_recording;
 static int execreg_lastc;
 
 /* keys as register bytes: specials as Neovim's K_SPECIAL triples */
 static const struct { int key; char a, b; } special[] = {
-	{ KEY_UP, 'k', 'u' }, { KEY_DOWN, 'k', 'd' }, { KEY_LEFT, 'k', 'l' }, { KEY_RIGHT, 'k', 'r' }, { KEY_BS, 'k', 'b' }, { KEY_DEL, 'k', 'D' },
+	{ KEY_UP, 'k', 'u' }, { KEY_DOWN, 'k', 'd' }, { KEY_LEFT, 'k', 'l' }, { KEY_RIGHT, 'k', 'r' }, { KEY_BS, 'k', 'b' }, { KEY_DEL, 'k', 'D' }, { KEY_S_TAB, 'k', 'B' },
+	{ KEY_HOME, 'k', 'h' }, { KEY_END, '@', '7' }, { KEY_PGUP, 'k', 'P' }, { KEY_PGDN, 'k', 'N' },
 };
 
 long key_to_bytes(int k, char *b)
@@ -1667,7 +1719,7 @@ void ops_reset(void)
 	free(last_cmdline);
 	last_cmdline = NULL;
 	recordbuff.n = recordbuff_last = 0;
-	reg_recording = execreg_lastc = 0;
+	execreg_lastc = 0;
 }
 
 void record_key(int k)
@@ -1681,10 +1733,10 @@ void record_key(int k)
 int do_record(int c)
 {
 	static int regname;
-	if (reg_recording == 0) {
+	if (E->ks.recording == 0) {
 		if (c < 0 || c >= 0x80 || !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '"'))
 			return 0;
-		reg_recording = c;
+		E->ks.recording = c;
 		regname = c;
 		recordbuff.n = 0;
 		return 1;
@@ -1692,7 +1744,7 @@ int do_record(int c)
 	/* get_recorded(): without the key that stopped the recording */
 	long n = recordbuff.n - recordbuff_last;
 	if (n < 0) n = 0;
-	reg_recording = 0;
+	E->ks.recording = 0;
 	Reg *keep = y_previous;
 	/* stuff_yank() */
 	if (regname == '"') regname = 0;
@@ -1860,12 +1912,13 @@ static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
    and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 4 c
    and cpp (clang-format; also the files clangd serves), 5 cs (dotnet
    format, Visual Studio's own; Davy, 2026-11-29: on a key, not on :w),
-   6 odin (conform.nvim's odinfmt), 0 none */
+   6 odin (conform.nvim's odinfmt), 7 lua (stylua), 8 go (goimports), 0 none */
 int fmt_kind(void)
 {
 	const char *f = syntax_filetype(B->path, NULL);
 	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
-	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : 0;
+	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : is_ft(".lua") ? 7
+	     : is_ft(".go") ? 8 : 0;
 }
 
 static Str vout;   /* the formatter's stdout */
@@ -1881,12 +1934,12 @@ static void on_fmt(void *ctx, int stream, const char *b, size_t n)
    where its output differs.  0 ok, -1 with the message set. */
 static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
 {
-	char lines[48], name[PATH_MAX + 20], dir[PATH_MAX];
+	char lines[48], end[24], name[PATH_MAX + 20], dir[PATH_MAX];
 	size_t l0 = text_line_of(B->text, a) + 1, l1 = text_line_of(B->text, z > a ? z - 1 : z) + 1;
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
 	   otherwise (measured) */
-	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL };
+	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
 	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
 	/* clang-format finds the .clang-format above the file it is told of */
 	if (k == 4) {
@@ -1908,6 +1961,22 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	/* odinfmt -stdin reads the odinfmt.json it finds from the folder it
 	   runs in upward: the file's (conform.nvim's runs in Neovim's) */
 	if (k == 6) argv[0] = "odinfmt", argv[1] = "-stdin", argv[2] = NULL;
+	/* conform.nvim's stylua: it finds the stylua.toml and .styluaignore
+	   above the file it is told of, from any folder (measured, 4 runs from
+	   /).  The whole text as a range gives what no range does (measured,
+	   225 files of Neovim's runtime and my-nvim) */
+	if (k == 7) {
+		snprintf(lines, sizeof lines, "%zu", a);
+		snprintf(end, sizeof end, "%zu", z);
+		char *v[] = { "stylua", "--search-parent-directories", "--respect-ignores", "--stdin-filepath", B->full,
+		              "--range-start", lines, "--range-end", end, "-", NULL };
+		memcpy(argv, v, sizeof v);
+	}
+	/* conform.nvim's goimports: gofmt, and the imports added and dropped, as
+	   GoLand and VS Code do on :w; -srcdir the file, whose module says
+	   which packages there are (11 ms on a small file, 48 with a missing
+	   import to find among a module's 14 dependencies; medians of 7) */
+	if (k == 8) argv[0] = "goimports", argv[1] = "-srcdir", argv[2] = B->full, argv[3] = NULL;
 	FileId fid = { 0 };
 	const char *f = B->full, *b = f + strlen(f);
 	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
@@ -2064,7 +2133,7 @@ static void format_lines(long line_count)
 	long tw = W->w - 1 < 79 ? W->w - 1 : 79, max_len = tw * 3, l = (long)W->line;
 	int next_is_not_par = fmt_check_par(l), is_not_par = 0, advance = 1, need_set_indent = 1, force_format = 0;
 	l--;
-	for (long count = line_count; count != 0; count--) {
+	for (long count = line_count; count != 0 && (count == line_count || !loop_breakcheck()); count--) {
 		if (advance) { l++; is_not_par = next_is_not_par; }
 		next_is_not_par = count == 1 || l == nlines() - 1 || fmt_check_par(l + 1);
 		advance = 1;
