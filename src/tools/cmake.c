@@ -258,7 +258,7 @@ static void targeted(void *ctx, int stream, const char *b, size_t n)
 	if (path_of.s) path_of.n = strcspn(path_of.s, "\r\n"), path_of.s[path_of.n] = 0;
 	Str c = { 0 };
 	if (!n && path_of.n && !str_addz(&c, "dotnet") && !debugged(&c, path_of.s)) debug_start(path_ed, c.s);
-	else core_msg(path_ed, "dotnet: no assembly to debug (msbuild -getProperty:TargetPath said %s)", n ? "it failed" : "nothing");
+	else core_msg(path_ed, "dotnet: no assembly to debug (msbuild -getProperty:TargetPath said %s)", n ? "it failed" : "nothing"), core_changed = 1;   /* drawn now, not at the next key */
 	str_free(&c), str_free(&path_of);
 }
 

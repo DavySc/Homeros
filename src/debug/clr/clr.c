@@ -210,8 +210,8 @@ static uint64_t where(Obj *t, Obj **module)
 
 /* the stepper of the step under way, its thread and kind (engine.h) */
 static Obj *stepper;
-static int step_how, over;
-static void unstep(void) { if (stepper) CALL0(stepper, 4), RELEASE(stepper), stepper = NULL; }   /* Deactivate: a step a stop cut short ends, as netcoredbg's */   /* over: stepping out of code stepped into that Visual Studio steps over */
+static int step_how, over;   /* over: stepping out of code stepped into that Visual Studio steps over */
+static void unstep(void) { if (stepper) CALL0(stepper, 4), RELEASE(stepper), stepper = NULL; }   /* Deactivate: a step a stop cut short ends, as netcoredbg's */
 
 /* A step of thread t from where it stands: over or into the line's IL range, or out of its frame (ICorDebugStepper's StepRange and StepOut,
    with its ranges in IL; no stop in code without a mapping, nor in the runtime's interceptors); a Just My Code stepper, as Visual Studio's

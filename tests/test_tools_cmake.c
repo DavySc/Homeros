@@ -501,9 +501,9 @@ int main(void)
 		for (int i = 0; i < 20; i++) loop_once(10);
 		if (f[1] ? !!e.msg[0] : !strstr(e.msg, "onnect")) { fprintf(stderr, "F5 in %s: %s\n", *f, e.msg); CHECK(0); }
 	}
-	{
-		char got[4][512];
-		CHECK(!logged(got, 4));
+	{   /* ols, where it is installed, runs odin root as the file opens: only a build counts */
+		char got[8][512];
+		for (int i = 0, n = logged(got, 8); i < n; i++) CHECK(!strstr(got[i], "odin build") && !strstr(got[i], "odin test"));
 	}
 	setenv("PATH", path1, 1), free(path1);
 	put("e/src/main.cpp", "int main(int argc, char **) { return argc; }\n");   /* its arguments reach it */
