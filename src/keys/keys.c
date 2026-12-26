@@ -594,7 +594,7 @@ static int map(Editor *e, int k)
 	}
 	if (!nlead && (e->mode != MODE_NORMAL || !normal_mappable(0))) return 0;
 	E = e;   /* for is_ft() and the maps that edit */
-	if (!nlead && k == KEY_F5 && fmt_kind() >= 4) return tools_cmake(e, 'd', NULL), 1;   /* Visual Studio's F5 with no session: build, then debug */
+	if (!nlead && k == KEY_F5 && (fmt_kind() == 4 || fmt_kind() == 5)) return tools_cmake(e, 'd', NULL), 1;   /* Visual Studio's F5 with no session: build, then debug */
 	/* which-key's <c-d> and <c-u> scroll the panel half its height
 	   (state.lua); any other key shows a list from its top */
 	if (hint && (k == 4 || k == 21)) {

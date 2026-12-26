@@ -29,22 +29,22 @@
    for its Go; anything else: no wait), then calls Continue once, unless the
    event was ExitProcess.  Detach is only asked while the process is
    stopped and the queue is empty, and then ends the engine.
-   The editor's Break (Shift+F5's neighbour, SESSION_HALT, 2026-12-22): the
-   engine calls Stop while the process runs, which stops it once more; it
-   tells the editor and waits for its Go like a breakpoint's stop, and owes
-   that stop one Continue (clr.c's owed), events queued meanwhile taken
-   after it.
    The editor's Stop Debugging (Shift+F5, SESSION_QUIT): the engine calls
-   ICorDebugProcess::Terminate, and Continue for the stop it owes (the
-   runtime dispatches ExitProcess only to a process that runs: its
-   documentation of Terminate); every event taken after is continued
-   without a word to the editor, until ExitProcess ends the engine.
+   ICorDebugProcess::Terminate, which the runtime takes only from a stopped
+   process (CORDBG_E_PROCESS_NOT_SYNCHRONIZED from a running one: measured
+   in PR 348's review, 5 runs), so a process that runs is stopped first
+   (Stop, which stops it once more and owes one Continue, as netcoredbg's
+   Stop then Terminate); then Continue for the stop it owes (the runtime
+   dispatches ExitProcess only to a process that runs: its documentation of
+   Terminate); every event taken after is continued without a word to the
+   editor, until ExitProcess ends the engine.
    Broken variants that must fail: "cbcontinue" (the callback continues as
    well as the engine), "early" (the engine continues as it takes an event,
    then decides), "exitcontinue" (Continue after ExitProcess), "haltowes"
-   (the Go after a Break continues nothing), "quitowes" (Terminate at a stop
-   without its Continue), "quitstops" (an event taken after Terminate waits
-   for a Go that never comes). *)
+   (the Stop before Terminate without its Continue), "quitowes" (Terminate at
+   a stop without its Continue), "quitrunning" (Terminate on a running
+   process, not stopped first: the runtime refuses it), "quitstops" (an
+   event taken after Terminate waits for a Go that never comes). *)
 EXTENDS Naturals, Sequences
 CONSTANTS MaxEv, Variant
 
@@ -61,7 +61,7 @@ VARIABLES pending,   \* events the runtime still holds back (dispatched by Conti
           conts,     \* Continue calls made
           exited,    \* ExitProcess dispatched
           made,      \* events the debuggee produced
-          halts,     \* Breaks made (Stop calls)
+          halts,     \* Stop calls (before a Terminate)
           quit       \* Terminate called
 vars == <<pending, rcet, q, stop, eng, cur, disp, done, conts, exited, made, halts, quit>>
 
@@ -107,31 +107,32 @@ Go == /\ eng = "user" /\ ~quit /\ eng' = "decide"     \* the editor's F5 (or a s
 Cont == /\ eng = "decide"
         /\ IF cur = "exit" /\ Variant # "exitcontinue"
              THEN eng' = "done" /\ UNCHANGED <<stop, conts>>
-           ELSE IF Variant = "early" \/ (Variant = "haltowes" /\ cur = "halt")
+           ELSE IF Variant = "early"
              THEN eng' = "wait" /\ UNCHANGED <<stop, conts>>
            ELSE /\ conts' = conts + 1
                 /\ stop' = IF stop > 0 THEN stop - 1 ELSE stop
                 /\ eng' = IF cur = "exit" THEN "done" ELSE "wait"
         /\ cur' = "none"
         /\ UNCHANGED <<pending, rcet, q, disp, done, exited, made, halts, quit>>
-\* the editor's Break while the engine waits on a running process (a Stop on an exited one fails: no stop)
-Halt == /\ eng = "wait" /\ ~exited /\ ~quit /\ halts < 2
-        /\ stop' = stop + 1 /\ halts' = halts + 1 /\ eng' = "user" /\ cur' = "halt"
-        /\ UNCHANGED <<pending, rcet, q, disp, done, conts, exited, made, quit>>
 \* the editor's Detach: only while stopped with nothing queued or held
 Detach == /\ eng = "user" /\ ~quit /\ q = <<>> /\ pending = <<>> /\ rcet = "idle"
           /\ eng' = "done" /\ cur' = "none"
           /\ UNCHANGED <<pending, rcet, q, stop, disp, done, conts, exited, made, halts, quit>>
-\* the editor's Stop Debugging, while the process is there: it is ended (its ExitProcess comes after what is held);
-\* at a stop the engine owes, Continue
+\* the editor's Stop Debugging, while the process is there: one that runs is stopped first (Stop: once more, a
+\* Continue owed); Terminate on a stopped process ends it (its ExitProcess comes after what is held), on a running
+\* one it fails (quitrunning: no Stop); then Continue for the stop the engine owes, at the editor's or its own
 Quit == /\ eng \in {"wait", "user"} /\ ~quit /\ ~exited
-        /\ quit' = TRUE /\ made' = MaxEv /\ pending' = Append(pending, "exit")
-        /\ IF eng = "user" /\ Variant # "quitowes"
-             THEN conts' = conts + 1 /\ stop' = stop - 1
-             ELSE UNCHANGED <<conts, stop>>
+        /\ LET halt == eng = "wait" /\ Variant # "quitrunning"
+                held == stop + (IF halt THEN 1 ELSE 0) > 0
+                owe  == (eng = "user" /\ Variant # "quitowes") \/ (halt /\ Variant # "haltowes") IN
+           /\ quit' = TRUE
+           /\ IF held THEN made' = MaxEv /\ pending' = Append(pending, "exit") ELSE UNCHANGED <<made, pending>>
+           /\ halts' = halts + (IF halt THEN 1 ELSE 0)
+           /\ conts' = conts + (IF owe THEN 1 ELSE 0)
+           /\ stop' = stop + (IF halt THEN 1 ELSE 0) - (IF owe THEN 1 ELSE 0)
         /\ eng' = "wait" /\ cur' = "none"
-        /\ UNCHANGED <<rcet, q, disp, done, exited, halts>>
-Engine == Take \/ Go \/ Cont \/ Detach \/ Halt \/ Quit
+        /\ UNCHANGED <<rcet, q, disp, done, exited>>
+Engine == Take \/ Go \/ Cont \/ Detach \/ Quit
 
 Next == Runtime \/ Engine \/ (eng = "done" /\ UNCHANGED vars)
 Spec == Init /\ [][Next]_vars /\ WF_vars(Dispatch \/ Return) /\ WF_vars(Take \/ Go \/ Cont)

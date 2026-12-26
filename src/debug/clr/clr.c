@@ -13,13 +13,14 @@
    offset in it: its MethodDef row times 2^32 plus the offset.  Lines and names come from the
    assembly's Portable PDB (../engine/ppdb.c) beside it; methods of other assemblies have none.
 
-   First slice: launch, F5 to breakpoints, F10, F11, Shift+F11, halt, the Call Stack and the
-   threads; Locals, Watch, Set Next Statement and conditions are not here yet (an ask of them has
-   an empty answer). */
+   First slice: launch, F5 to breakpoints, F10, F11, Shift+F11, Shift+F5, the Call Stack, the
+   threads, Locals and Watch; Set Next Statement, Run To Cursor, conditions, Memory and the
+   Disassembly are not here yet (an ask of them has an empty answer). */
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -60,7 +61,7 @@ enum { STEP_RETURN = 1, STEP_CALL = 2 };   /* CorDebugStepReason */
 
 /* The callbacks' events, noted (ClrStop.tla, Callback): the main thread takes them in turn */
 enum { NOTED = 256 };
-typedef struct { int kind; Obj *a, *b; int why; } Noted;
+typedef struct { int kind; Obj *a, *b; int why; } Noted;   /* why: a step's reason, an exception's unhandledness */
 static Noted noted[NOTED];
 static unsigned head, tail;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
@@ -78,8 +79,8 @@ static void note(int kind, Obj *a, Obj *b, int why)
 }
 
 /* ICorDebugManagedCallback's methods take the app domain (or the process) first; the ones looked at have the thread or the
-   module next and the breakpoint, the stepper or the exception's unhandledness after it, and a step's reason last */
-#define CB(n) static HR cb##n(Obj *s, Obj *d, Obj *a, Obj *b, int r) { (void)s, (void)d; note(n, n == EXIT_PROCESS ? d : a, b, n == STEP_COMPLETE ? r : 0); return 0; }
+   module next and the breakpoint, the stepper or the exception's unhandledness (a BOOL: its 32 bits alone) after it, and a step's reason last */
+#define CB(n) static HR cb##n(Obj *s, Obj *d, Obj *a, Obj *b, int r) { (void)s, (void)d; note(n, n == EXIT_PROCESS ? d : a, b, n == STEP_COMPLETE ? r : n == EXCEPTION ? (int)(uint32_t)(uintptr_t)b : 0); return 0; }
 #define CB2(n) static HR cbb##n(Obj *s, Obj *d, Obj *a) { (void)s, (void)d, (void)a; note(CALLBACK_2 + n, NULL, NULL, 0); return 0; }
 CB(0) CB(1) CB(2) CB(3) CB(4) CB(5) CB(6) CB(7) CB(8) CB(9) CB(10) CB(11) CB(12) CB(13) CB(14) CB(15) CB(16) CB(17) CB(18) CB(19) CB(20) CB(21) CB(22) CB(23) CB(24) CB(25)
 CB2(0) CB2(1) CB2(2) CB2(3) CB2(4) CB2(5) CB2(6) CB2(7)
@@ -209,8 +210,8 @@ static uint64_t where(Obj *t, Obj **module)
 
 /* the stepper of the step under way, its thread and kind (engine.h) */
 static Obj *stepper;
-static uint32_t step_thread;
-static int step_how, over;   /* over: stepping out of code stepped into that Visual Studio steps over */
+static int step_how, over;
+static void unstep(void) { if (stepper) CALL0(stepper, 4), RELEASE(stepper), stepper = NULL; }   /* Deactivate: a step a stop cut short ends, as netcoredbg's */   /* over: stepping out of code stepped into that Visual Studio steps over */
 
 /* A step of thread t from where it stands: over or into the line's IL range, or out of its frame (ICorDebugStepper's StepRange and StepOut,
    with its ranges in IL; no stop in code without a mapping, nor in the runtime's interceptors); a Just My Code stepper, as Visual Studio's
@@ -227,7 +228,7 @@ static int step(Obj *t, int how)
 		for (long i = 0; i < k; i += 1) if (v[i].il > p->il && v[i].il < range.z) range.z = v[i].il;   /* to the next point */
 	}
 	RELEASE(m);
-	RELEASE(stepper), stepper = NULL;
+	unstep();
 	Obj *jmc = NULL;
 	if (CALL(t, 12, HR (*)(Obj *, Obj **), &stepper)) return -1;   /* CreateStepper */
 	CALL(stepper, 5, HR (*)(Obj *, int), 0), CALL(stepper, 6, HR (*)(Obj *, int), 0), CALL(stepper, 10, HR (*)(Obj *, int), 1);   /* intercept none, stop unmapped none, ranges in IL */
@@ -494,10 +495,10 @@ static void shown(Obj *v, AskRow *r)
 	}
 	if (!(o = target(v, &null))) { strcpy(r->value, null ? "null" : "?"); return; }
 	v = o;
-	char16_t w[64];
-	if (et == 0x0e && !QI(v, &STRING, &x) && !CALL(x, 10, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 64, &n, w)) {   /* GetString */
+	char16_t w[65];   /* 64 units shown, and room for the runtime's 0 after them */
+	if (et == 0x0e && !QI(v, &STRING, &x) && !CALL(x, 10, HR (*)(Obj *, uint32_t, uint32_t *, char16_t *), 65, &n, w)) {   /* GetString: n is the string's whole length */
 		char t[sizeof r->value - 8];
-		snprintf(r->value, sizeof r->value, "\"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "\"");
+		snprintf(r->value, sizeof r->value, "\"%s%s", utf8(w, n < 64 ? n : 64, t, sizeof t), n > 64 ? "..." : "\"");
 	} else if (dims && !QI(v, &ARRAY, &x) && !CALL(x, 11, HR (*)(Obj *, uint32_t *), &n))   /* GetCount */
 		snprintf(r->value, sizeof r->value, "{%.*s[%u]%s}", (int)strlen(r->type) - 2 * dims, r->type, n, r->type + strlen(r->type) - 2 * (dims - 1));   /* {string[3]} */
 	else snprintf(r->value, sizeof r->value, "{%s}", *r->type ? r->type : "?");
@@ -616,15 +617,16 @@ static Obj *watched(const Ask *a, const char *s)
 static uint64_t unhandled(Obj *thread)
 {
 	Obj *x = NULL, *v, *g = NULL;
-	AskRow t = {0}, m = {.value = "\"\""};
+	AskRow t = {0}, m = {0};
 	uint32_t hr = 0;
 	if (CALL(thread, 10, HR (*)(Obj *, Obj **), &x) || !x) return 0;   /* GetCurrentException */
 	shown(x, &t);
 	if (CALL0(x, 1), (v = member(x, "_message"))) shown(v, &m), RELEASE(v);   /* AddRef: member releases what it is given */
 	if (CALL0(x, 1), (v = member(x, "_HResult")) && !QI(v, &GENERIC, &g)) CALL(g, 7, HR (*)(Obj *, void *), &hr);   /* GetValue */
 	size_t k = strlen(m.value);
-	char line[sizeof t.type + sizeof m.value + 32];
-	int n = snprintf(line, sizeof line, "Exception Unhandled: %s: '%.*s'", t.type, k > 1 ? (int)k - 2 : 0, m.value + 1);
+	char line[2 * sizeof t.type + sizeof m.value + 64];
+	int n = *m.value == '"' ? snprintf(line, sizeof line, "Exception Unhandled: %s: '%.*s'", t.type, (int)k - 1 - (k > 1 && m.value[k - 1] == '"'), m.value + 1)
+	                        : snprintf(line, sizeof line, "Exception Unhandled: %s: 'Exception of type '%s' was thrown.'", t.type, t.type);   /* no message: the one System.Exception makes */
 	memcpy(&out.ev + 1, line, (size_t)n);
 	tell((SessionEvent){.said = true, .answer = (uint32_t)n});
 	RELEASE(g), RELEASE(v), RELEASE(x);
@@ -663,13 +665,8 @@ static int ends(const char *s, const char *x) { size_t a = strlen(s), b = strlen
 /* OPEN: the program (a command line whose first .dll word is its assembly) started under dbgshim, its PDB read */
 static int open_program(const char *line)
 {
-	void *h = NULL;
 	const char *shim = getenv("HOMEROS_DBGSHIM");
-	char path[4096];
-	ssize_t k = readlink("/proc/self/exe", path, sizeof path - 32);
-	if (shim) h = dlopen(shim, RTLD_NOW);
-	if (!h && k > 0) path[k] = 0, strcpy(strrchr(path, '/') + 1, "libdbgshim.so"), h = dlopen(path, RTLD_NOW);   /* beside this program */
-	if (!h) h = dlopen("libdbgshim.so", RTLD_NOW);
+	void *h = dlopen(shim ? shim : "libdbgshim.so", RTLD_NOW);   /* a name alone: beside this program first (its RUNPATH $ORIGIN, build.mk) */
 	HR (*launch)(char16_t *, int, void *, const char16_t *, uint32_t *, void **) = h ? (HR (*)(char16_t *, int, void *, const char16_t *, uint32_t *, void **))dlsym(h, "CreateProcessForLaunch") : NULL;
 	HR (*reg)(uint32_t, void (*)(Obj *, void *, HR), void *, void **) = h ? (HR (*)(uint32_t, void (*)(Obj *, void *, HR), void *, void **))dlsym(h, "RegisterForRuntimeStartup") : NULL;
 	HR (*resume)(void *) = h ? (HR (*)(void *))dlsym(h, "ResumeProcess") : NULL;
@@ -694,12 +691,18 @@ static int open_program(const char *line)
 	char16_t wl[4096];
 	uint32_t i = 0;
 	void *rh, *token;
-	for (; line[i] && i + 1 < 4096; i += 1) wl[i] = (unsigned char)line[i];
+	size_t len = strlen(line);
+	for (size_t j = 0; j < len && i + 3 < 4096; j += uni_len((const unsigned char *)line, len, j))   /* UTF-8 as UTF-16 */
+		i += (uint32_t)uni_put16((unsigned short *)wl + i, uni_cp((const unsigned char *)line, len, j));
 	wl[i] = 0;
 	if (launch(wl, 1, NULL, NULL, &pid, &rh) || reg(pid, startup, NULL, &token)) return -1;
 	resume(rh);
+	/* the runtime's start, or the program's end before it (a runtime that is not installed: dotnet's 150, its words in Output) */
+	struct pollfd fds[2] = {{bell[0], POLLIN, 0}, {(int)syscall(SYS_pidfd_open, pid, 0), POLLIN, 0}};
 	char c;
-	while (started == 1 && read(bell[0], &c, 1) == 1) {}
+	while (started == 1 && poll(fds, 2, -1) >= 0 && !fds[1].revents) if (fds[0].revents && read(bell[0], &c, 1) != 1) break;
+	if (fds[1].fd >= 0) close(fds[1].fd);
+	if (started == 1) return -1;
 	if (started) return fprintf(stderr, "homeros-clr: the runtime did not start for debugging (0x%x)\n", (unsigned)started), -1;
 	handler.v = table1, handler2.v = table2;
 	if (CALL0(cordb, 3) || CALL(cordb, 5, HR (*)(Obj *, Obj *), &handler) || CALL(cordb, 8, HR (*)(Obj *, uint32_t, int, Obj **), pid, 0, &process)) return -1;   /* Initialize, SetManagedHandler, DebugActiveProcess */
@@ -761,7 +764,7 @@ int main(void)
 				else if (out || back) step(e.a, out ? ENGINE_STEP_OUT : step_how);   /* stepped into a property or an operator: out of it, then on with the line, as netcoredbg */
 				else if (e.kind == STEP_COMPLETE && m == app && p && p->line != PPDB_HIDDEN) stop.kind = TARGET_STEP;
 				else if (e.kind == STEP_COMPLETE) step(e.a, step_how);   /* compiler code (a hidden line), or none of the program's: on */
-				else if (e.kind == EXCEPTION && e.b) stop.kind = TARGET_EXCEPTION, stop.unhandled = 1, stop.code = quit ? 0 : unhandled(e.a);   /* the first chance passes, the unhandled stops */
+				else if (e.kind == EXCEPTION && e.why) stop.kind = TARGET_EXCEPTION, stop.unhandled = 1, stop.code = quit ? 0 : unhandled(e.a);   /* the first chance passes, the unhandled stops */
 			}
 			int st;
 			if (e.kind == EXIT_PROCESS) {   /* dbgshim's launch made it this program's child, which the runtime's debugging code reaps itself */
@@ -796,18 +799,22 @@ int main(void)
 				continue;
 			}
 			RELEASE(t);
-			step_thread = cmd.c.thread, state = RUNNING;
+			if (cmd.c.how == ENGINE_RUN) unstep();   /* F5 after a breakpoint that cut a step short runs on (Visual Studio) */
+			state = RUNNING;
 			if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */
-		} else if (cmd.c.kind == SESSION_HALT && state == RUNNING) {
-			if (!CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) state = HELD, owed = 1, tell((SessionEvent){.stop = {.kind = TARGET_HALT, .thread = step_thread}});
 		} else if (cmd.c.kind == SESSION_ASK) answer(n, state == HELD);
 		else if (cmd.c.kind == SESSION_QUIT) {
-			quit = 1;   /* Terminate, from any state the process is in: its ExitProcess comes (DONE), the events before it continued (ClrStop.tla, Quit) */
-			if (state == HELD || state == RUNNING) CALL(process, 10, HR (*)(Obj *, uint32_t), 0), state = RUNNING;   /* Terminate */
+			/* Terminate, which the runtime takes only from a stopped process (0x80131302 from a running one, measured): one that runs
+			   is stopped first, which owes a Continue as a stop does; its ExitProcess comes (DONE), the events before it continued
+			   (ClrStop.tla, Quit; netcoredbg's Stop, then Terminate) */
+			quit = 1;
+			if (state == RUNNING && !CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) state = HELD, owed = 1;   /* Stop */
+			HR hr = state == HELD ? CALL(process, 10, HR (*)(Obj *, uint32_t), 0) : 0;   /* Terminate */
+			if (hr) fprintf(stderr, "homeros-clr: Terminate failed (0x%x)\n", (unsigned)hr), kill((pid_t)pid, SIGKILL);
+			if (state == HELD) state = RUNNING;
 			if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* its ExitProcess comes to a process that runs */
 		}
 	}
 	if (cordb) CALL0(cordb, 4);   /* Terminate */
-	tell((SessionEvent){.gone = true});
-	return 0;
+	return 0;   /* the editor takes this program's end as the session's (debug.c, heard) */
 }

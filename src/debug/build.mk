@@ -7,7 +7,7 @@ LIBS += -pthread
 # waitpid (clr.c)
 CLR = src/debug/clr/clr.c src/debug/engine/ppdb.c $(call pick,uni)
 CLR_FLAGS = -D_GNU_SOURCE -rdynamic
-CLR_LIBS = -ldl -pthread
+CLR_LIBS = -ldl -pthread -Wl,-rpath,'$$ORIGIN'
 homeros: homeros-clr
 homeros-clr: $(CLR)
 	$(CC) $(WARN) $(CLR_FLAGS) $(CFLAGS) -o $@ $^ $(CLR_LIBS)

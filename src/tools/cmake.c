@@ -254,8 +254,8 @@ static void targeted(void *ctx, int stream, const char *b, size_t n)
 {
 	(void)ctx;
 	if (stream == 1 && b) str_add(&path_of, b, n);
-	if (stream || !path_of.s) return;
-	path_of.n = strcspn(path_of.s, "\r\n"), path_of.s[path_of.n] = 0;
+	if (stream) return;
+	if (path_of.s) path_of.n = strcspn(path_of.s, "\r\n"), path_of.s[path_of.n] = 0;
 	Str c = { 0 };
 	if (!n && path_of.n && !str_addz(&c, "dotnet") && !debugged(&c, path_of.s)) debug_start(path_ed, c.s);
 	else core_msg(path_ed, "dotnet: no assembly to debug (msbuild -getProperty:TargetPath said %s)", n ? "it failed" : "nothing");
@@ -643,6 +643,9 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	if (net) {
 		/* Ctrl+Shift+B, Run All Tests, Restore, Clean: the dotnet CLI on the
 		   solution; test and run build first, as Visual Studio does */
+#ifdef _WIN32
+		if (d) { core_msg(e, "dotnet: no C# debugger on Windows yet"); return -1; }   /* homeros-clr is Linux's alone */
+#endif
 		str_addf(&c, "dotnet %s", r ? "build" : !strcmp(sub, "configure") ? "restore" : sub);
 		quote(&c, P[cur].sln);
 		if (strcmp(sub, "configure")) str_addf(&c, " -c %s%s%s", t, ts ? " " : "", ts ? rest : "");

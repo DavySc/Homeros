@@ -1326,14 +1326,14 @@ clr: Call Stack's module its full path, cut to 31 bytes~flows FLOWS=tests/flow_c
 clr: a run after a stop never continues the program (the Continue owed forgotten)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */~if (0) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */
 ppdb: a local's scope taken to include its end offset~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~il < start || il - start >= len) continue;~il < start || il - start > len) continue;
 ppdb: the last scope's variables stop one short of the table's end~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~p->bigvar) : p->nvar + 1;~p->bigvar) : p->nvar;
-clr: Locals shows a string without its quotes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~"\"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "\"");~"%s%s", utf8(w, n, t, sizeof t), n == 64 ? "..." : "");
+clr: Locals shows a string without its quotes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~"\"%s%s", utf8(w, n < 64 ? n : 64, t, sizeof t), n > 64 ? "..." : "\"");~"%s%s", utf8(w, n < 64 ? n : 64, t, sizeof t), n > 64 ? "..." : "");
 clr: Locals asked of the innermost frame whatever frame is looked at~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~frames(a->thread, a->frame, 1, locals, &q);~frames(a->thread, 0, 0, locals, &q);
 debug: Locals' columns by bytes, not cells (a value not ASCII pushes its type)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~v = cells(r->value);~v = (int)strlen(r->value);
 clr: Locals leaves out an instance method's `this`~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (self) v = NULL, CALL(il, 16~if (0) v = NULL, CALL(il, 16
 clr: Locals reads a parameter as the argument before it (`this` not counted)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~), i - 1 + self, &v)~), i - 1, &v)
 clr: an array's type shown as its element's (string, not string[])~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~RELEASE(t), t = e, e = NULL, *dims += 1;~RELEASE(t), t = e, e = NULL;
 clr: C#'s keywords one CorElementType off (int named short)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~keyword[] = {[2] = "bool"~keyword[] = {[3] = "bool"
-clr: an object's members in the metadata's order, not by name (Roslyn's MemberNameComparer)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	qsort(p->f, p->n, sizeof *p->f, by_name);¶~¶
+clr: an object's members in the metadata's order, not by name (Roslyn's MemberNameComparer)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	qsort(p->f, p->n, sizeof *p->f, by_name);~	qsort(p->f, 0, sizeof *p->f, by_name);
 clr: an auto-property shown by its backing field's name~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~(end = strstr(f->name, ">k__BackingField"))) *end = 0~(end = strstr(f->name, ">k__BackingFieldX"))) *end = 0
 clr: static fields among an object's members~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~0, 0, 0, 0, 0) && !(attr & 0x10)) {~0, 0, 0, 0, 0)) {
 clr: an object's base class's fields left out~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL(t, 7, HR (*)(Obj *, Obj **), &b);   /* GetBase */~(void)0;
@@ -1345,7 +1345,7 @@ clr: Watch 1's [index] takes the element after~flows FLOWS=tests/flow_cs_debug.t
 clr: Watch 1's steps after the variable ignored~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	while (w.found && *s) {~	while (0 && w.found && *s) {
 clr: Watch 1 answers no rows~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~			root(&q, t, watched(a, t));~			RELEASE(watched(a, t));
 clr: Watch 1's variable looked for takes the first in scope, whatever its name~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~else if (!q->found && !strcmp(name, q->want)) q->found = v;~else if (!q->found) q->found = v;
-clr: Shift+F5 does not terminate the program, which runs on to its end~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL(process, 10, HR (*)(Obj *, uint32_t), 0), state = RUNNING;   /* Terminate */~state = RUNNING;   /* Terminate */
+clr: Shift+F5 does not terminate the program, which runs on to its end~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~HR hr = state == HELD ? CALL(process, 10, HR (*)(Obj *, uint32_t), 0) : 0;   /* Terminate */~HR hr = 0;   /* Terminate */
 debug front: K's value shown while it runs (test_debug_front part 10, DebugLook tipnostate)~test TESTS=debug_front~~src/debug/debug.c~if (state != STOPPED || ev->answer < 8 + sizeof r~if (ev->answer < 8 + sizeof r
 debug front: K's value shown where the cursor has gone (test_debug_front part 10, DebugLook tipnoplace)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->col != tip.col~
 debug front: K's value shown on another line (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->line != tip.line~
@@ -1520,9 +1520,9 @@ debug engine linux 6: .eh_frame found only through .eh_frame_hdr, so gcc -static
 debug dwarf null read: a read of no bytes from an empty section adds 0 to its null pointer~fuzz FUZZERS=debug_dwarf FUZZ_SECONDS=5~~src/debug/engine/dwarf.c~	if (bytes) memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;~	memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;
 clr: an unhandled exception's line in Output is not said~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	tell((SessionEvent){.said = true, .answer = (uint32_t)n});¶	RELEASE(g)~	(void)n;¶	RELEASE(g)
 clr: an unhandled exception's stop has no HRESULT~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	return hr;¶}~	return 0;¶}
-clr: an unhandled exception's message is cut by one character~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~k > 1 ? (int)k - 2 : 0~k > 2 ? (int)k - 3 : 0
-clr: F11 is not Just My Code, so the program's code that the framework's calls is stepped past~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	if (!QI(stepper, &STEPPER2, &jmc)) CALL(jmc, 3, HR (*)(Obj *, int), 1), RELEASE(jmc);~	(void)jmc;
-clr: the program's module is not marked as the user's code~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL0(e.a, 1), app = e.a, arm(), jmc(app);~CALL0(e.a, 1), app = e.a, arm();
+clr: an unhandled exception's message is cut by one character~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~(int)k - 1 - (k > 1 && m.value[k - 1] == '"')~(int)k - 2 - (k > 1 && m.value[k - 1] == '"')
+clr: F11 is not Just My Code, so the program's code that the framework's calls is stepped past~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	if (!QI(stepper, &STEPPER2, &jmc)) CALL(jmc, 3, HR (*)(Obj *, int), 1), RELEASE(jmc);~	if (!QI(stepper, &STEPPER2, &jmc)) CALL(jmc, 3, HR (*)(Obj *, int), 0), RELEASE(jmc);
+clr: the program's module is not marked as the user's code~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL(m2, 3, HR (*)(Obj *, int, uint32_t, void *), 1, 0, NULL)~CALL(m2, 3, HR (*)(Obj *, int, uint32_t, void *), 0, 0, NULL)
 clr: F11 steps into a property~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~attr & 0x800 && (!strncmp(name, "get_", 4)~attr & 0x800 && (0
 clr: out of a property stepped into, the step stops instead of going on with the line~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~e.why == STEP_RETURN && over;~e.why == STEP_RETURN && !over;
 debug view linux 1: a signed 4-byte DWARF base type read as unsigned~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~[5] = {[1] = 0x11, [2] = 0x12, [4] = 0x13, [8] = 0x14}~[5] = {[1] = 0x11, [2] = 0x12, [4] = 0x0c, [8] = 0x14}
@@ -1568,3 +1568,15 @@ debug win: any event ends the early part~win WIN=debug STEP=win~~src/debug/engin
 debug win: a started target early too~win WIN=debug STEP=win~~src/debug/engine/target.c~.early = !command_line, ~.early = true, 
 debug linux (target): a halt says it did none~test TESTS=debug_target~~src/debug/engine/target.c~	traps_out(t);¶	return true;~	traps_out(t);¶	return false;
 debug test: a halt the target refused reported as a stop~test TESTS=debug_session~~src/debug/engine/engine.c~if (e->halt && e->halt(e->halt_arg) && target_halt(e->target)) return (TargetEvent){.kind = TARGET_HALT};~if (e->halt && e->halt(e->halt_arg)) return target_halt(e->target), (TargetEvent){.kind = TARGET_HALT};
+
+clr: a string of more than 64 characters read past what GetString gave (PR 348's review, 1)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~utf8(w, n < 64 ? n : 64, t, sizeof t)~utf8(w, n, t, sizeof t)
+clr: a string of 64 characters shown as cut (PR 348's review, 1)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~n > 64 ? "..." : "\""~n >= 64 ? "..." : "\""
+clr: Shift+F5 while the program runs terminates it without stopping it first (PR 348's review, 2)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (state == RUNNING && !CALL(process, 3,~if (0 && !CALL(process, 3,
+clr: the Stop before Terminate owes no Continue (ClrStop haltowes)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~state = HELD, owed = 1;   /* Stop */~state = HELD;   /* Stop */
+clr: a program that ends before its runtime starts is waited for (PR 348's review, 3)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~poll(fds, 2, -1) >= 0 && !fds[1].revents~poll(fds, 1, -1) >= 0 && !fds[1].revents
+clr: F5 after a breakpoint cut a step short stops at the step's end (PR 348's review, 4)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (cmd.c.how == ENGINE_RUN) unstep();~if (0) unstep();
+clr: an exception without a message written as null (PR 348's review, 5)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~int n = *m.value == '"' ?~int n = 1 ?
+clr: the command line given to dotnet a byte a character (PR 348's review, 6)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~uni_cp((const unsigned char *)line, len, j))~(unsigned char)line[j])
+clr: an exception stops at its first chance~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~else if (e.kind == EXCEPTION && e.why) stop.kind~else if (e.kind == EXCEPTION) stop.kind
+clr: Shift+F11 steps no further than the next instruction~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~return how == ENGINE_STEP_OUT || !range.z ? (HR)CALL0(stepper, 9)~return how == ENGINE_STEP_OUT || !range.z ? CALL(stepper, 8, HR (*)(Obj *, int, const void *, uint32_t), 0, &range, 1)
+debug: homeros-clr's end not taken as the session's (PR 348's review, 8: its only end)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~if (!stream && clr >= 0) in.ev = (SessionEvent){.gone = true}, take(ctx);~if (0) in.ev = (SessionEvent){.gone = true}, take(ctx);
