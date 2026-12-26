@@ -836,3 +836,7 @@ sql: a lookup that failed is asked again at every drawing (test_sql_open)~test T
 sql: a named instance's child answers found when it is not (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~net_browse(host, 1434, inst, err, sizeof err) < 0 :~net_browse(host, 1434, inst, err, sizeof err) > 0 :
 sql: a host's child answers found when it is not (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~: net_known(host, err, sizeof err) != 0;~: net_known(host, err, sizeof err) == 7;
 sql: a list that waited for a server not found does not say why (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (r) fputs(err, stdout);¶~
+sql: Oracle: a sequence or type looked for in the login's schema first (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~'PACKAGE'); IF o
+sql: explorer Oracle materialized view hidden from a login that may only read it (review 345) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT owner, object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW'))~SELECT owner, mview_name FROM all_mviews))
+sql: explorer Oracle materialized view among the tables too (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(object_type <> 'TABLE' OR~(1 = 1 OR
+sql: Oracle: a compile error's place past a long (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~(long)(p + (size_t)c - 1)~(long)p + c - 1

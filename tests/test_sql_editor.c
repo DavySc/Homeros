@@ -272,7 +272,7 @@ static void oracle(const char *conf, const char *pass)
 	CHECK(strstr(f5("ora/m.sql", "begin execute immediate 'drop user hed cascade'; exception when others then null; end;\n/\nbegin execute immediate 'drop user hk cascade'; exception when others then null; end;\n/\nbegin execute immediate 'drop table system.hview'; exception when others then null; end;\n/\ncreate user hed no authentication quota unlimited on users;\n"
 		"create table hed.hcat (k number(9) primary key, \"v w\" varchar2(9 char) default 'x' not null, b date);\ncreate or replace synonym hed_s for hed.hcat;\n"
 		"create or replace view hed.hview as select k from hcat;\ncreate or replace procedure hed.\"h p\"(a in number, b out varchar2) is\nbegin\n  b := 'it''s';\nend;\n/\n"
-		"create package hed.hk is procedure q; end;\n/\ncreate user hk no authentication quota unlimited on users;\ncreate table hk.q (a number);\ncreate table hview (a number);\ncreate or replace package hed is x number; end;\n/\n")   /* names that take the ones asked for, if misread */, "Completion time") && !strstr(res, "ORA-"));
+		"create package hed.hk is procedure q; end;\n/\ncreate sequence hed.hseq;\ncreate type hed.htype as object (a number);\n/\ncreate user hk no authentication quota unlimited on users;\ncreate table hk.q (a number);\ncreate table hview (a number);\ncreate or replace package hed is x number; end;\n/\n")   /* names that take the ones asked for, if misread */, "Completion time") && !strstr(res, "ORA-"));
 	/* a transaction: TRAN on the status line, :Disconnect refused until it ends */
 	tran = 0, f5("ora/t.sql", "insert into hed.hcat (k) values (1)\n");
 	CHECK(strstr(res, "(1 row affected)") && tran && sql_txn(&e) && strstr(sql_status(&e, e.buf), "TRAN") && sql_disconnect(&e) && strstr(e.msg, "transaction"));
@@ -288,7 +288,7 @@ static void oracle(const char *conf, const char *pass)
 	CHECK(strstr(until("undone"), "\n2 statements finished. The next one may or may not have been carried out. Anything not committed is undone.\n"));
 #endif
 	/* K: the table through its synonym, a procedure's arguments; no such name: empty sets */
-	put("ora/k.sql", "select * from hed_s;\nselect * from hed.hview;\ncall hed.\"h p\"(1);\nselect * from hnone;\ncall hed.hk.q();\n", 0600);
+	put("ora/k.sql", "select * from hed_s;\nselect * from hed.hview;\ncall hed.\"h p\"(1);\nselect * from hnone;\ncall hed.hk.q();\nselect hed.hseq, hed.htype from dual;\n", 0600);
 	CHECK(!core_edit_file(&e, "ora/k.sql", 0) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1));
 	until("Completion time");
 	CHECK(strstr(res, "HCAT") && strstr(res, "VARCHAR2(9)") && strstr(res, "NUMBER(9,0)") && strstr(res, "primary key") && strstr(res, "UNIQUE") && !strstr(res, "ORA-"));
@@ -300,6 +300,8 @@ static void oracle(const char *conf, const char *pass)
 	CHECK(def("hview") && strstr(text_of(e.buf), "\"HED\".\"HVIEW\"") && !core_buf_goto(&e, q->nr));
 	CHECK(def("hed_s") && strstr(text_of(e.buf), "CREATE TABLE \"HED\".\"HCAT\"") && !core_buf_goto(&e, q->nr));
 	CHECK(def("hk.q") && strstr(text_of(e.buf), "PACKAGE \"HED\".\"HK\"") && !core_buf_goto(&e, q->nr));
+	CHECK(def("hseq") && strstr(text_of(e.buf), "CREATE SEQUENCE") && !core_buf_goto(&e, q->nr));
+	CHECK(def("htype") && strstr(text_of(e.buf), "TYPE \"HED\".\"HTYPE\"") && !core_buf_goto(&e, q->nr));
 	CHECK(!def("hnone") && strstr(e.msg, "no definition of hnone on ora"));
 	f5("ora/c.sql", "alter session set current_schema = hed;\nselect * from hview;\n");
 	CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "VIEW") && !strstr(res, "TABLE") && !strstr(res, "ORA-"));   /* the session's schema, not the login's */
