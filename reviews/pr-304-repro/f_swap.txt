@@ -1,0 +1,25 @@
+# two open files with unsaved text swap names
+$ mkdir d && echo A > d/a.txt && echo B > d/b.txt
+cd d
+start a.txt
+see A
+keys ccAA<Esc>:e b.txt<CR>
+see B
+keys ccBB<Esc>
+keys <Space>e
+see a.txt
+keys /a.txt<CR>Ctmp<Esc>/b.txt<CR>Ca.txt<Esc>/tmp<CR>Cb.txt<Esc>:w<CR>
+see a.txt
+keys y
+$ sleep 0.5; test "$(cat a.txt)" = B && test "$(cat b.txt)" = A
+keys :e a.txt<CR>
+see BB
+keys :w<CR>
+see written
+keys :e b.txt<CR>
+see AA
+keys :w<CR>
+see written
+$ test "$(cat a.txt)" = BB && test "$(cat b.txt)" = AA && ls
+keys :q!<CR>
+end

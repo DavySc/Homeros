@@ -1,0 +1,9 @@
+own 1: a torn later base loses the text of the base before it~test TESTS=file_journal~~src/file/journal.c~			if (k <= 0) return k;~			if (!k) text_free(*t), *t = NULL;¶			if (k <= 0) return k;
+own 2: a later base is replayed onto the text before it, not in place of it~test TESTS=file_journal~~src/file/journal.c~	text_free(*t);¶	if (!(*t = text_new(base, (size_t)len))) return -1;~	if (*t) return 1;¶	if (!(*t = text_new(base, (size_t)len))) return -1;
+own 3: a failed base leaves the journal's length where the torn piece ended~test TESTS=file_journal~~src/file/journal.c~	j->len = len;¶	if (ftruncate(j->fd, (off_t)len)) {}   /* the room it took */~	if (ftruncate(j->fd, (off_t)len)) {}   /* the room it took */
+own 4: a failed change leaves the journal's length where the torn piece ended~test TESTS=file_journal~~src/file/journal.c~	j->len = len;¶	j->based = 0;~	(void)len;¶	j->based = 0;
+own 6: a later base of another file is skipped, not refused~test TESTS=file_journal~~src/file/journal.c~	if (pl != strlen(file) || memcmp(p, file, pl)) return -1;~	if (pl != strlen(file) || memcmp(p, file, pl)) return *t ? 0 : -1;
+own 8: a failed read of the journal is taken as its end~test TESTS=file_journal~~src/file/journal.c~!= (size_t)-1) got += k;~!= (size_t)-1) got += k;¶	if (k == (size_t)-1) k = 0;
+own 9: a text recovered and then refused is not freed~test TESTS=file_journal~~src/file/journal.c~	{ int e = errno; text_free(*t); *t = NULL; close(j->fd); errno = e; }~	{ int e = errno; *t = NULL; close(j->fd); errno = e; }
+own 10: a refused sync is tried again at once~test TESTS=file_journal~~src/file/journal.c~	j->dirty = 0;~	if (!r) j->dirty = 0;
+own 11: a sync that works after a failed base counts the torn piece as durable~test TESTS=file_journal~~src/file/journal.c~	else j->durable = j->len;~	else j->durable = j->len + 1;

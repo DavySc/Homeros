@@ -1,0 +1,1 @@
+[{"text": "", "keys": ["s", "y", "<Esc>", "t", "]", "<C-v>", "r", "<CR>", "gi"]}, {"text": "\ud801\udc00x\n\n\u0301 { x\ud835\udcdd\n", "keys": ["<C-d>", "<C-o>"]}, {"text": "    bar_1\n    e\u0301a x\ud835\udcdd\n    ,\n    bar_1 'c' e\u0301a 7\n  \u2200 7\n\t\"a b\" 7 \u0301 \u2200\n", "keys": ["/", "^", "<CR>", "gN", "E", "gUU"]}]

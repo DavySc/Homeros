@@ -148,7 +148,8 @@ int main(void)
 	/* the change list and the jump list move the same way (the review of
 	   PR 52 measured them in nvim: lists.lua) */
 	e.buf->change[0] = (Mark){ 1, 2, 1 };
-	e.buf->nchange = 1;
+	e.buf->change[1] = (Mark){ 3, 0, 1 };      /* the newest: the edit's own */
+	e.buf->nchange = 2;
 	e.win->jump[0].buf = e.buf;
 	e.win->jump[0].m = (Mark){ 1, 3, 1 };
 	static Buf elsewhere;                     /* an entry in another buffer stays */
