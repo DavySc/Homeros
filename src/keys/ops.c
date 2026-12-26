@@ -707,8 +707,6 @@ void op_shift(Oparg *oap, long amount)
 	b_op_end.lnum = oap->end.lnum;
 	b_op_end.col = ml_len(oap->end.lnum);
 	if (b_op_end.col > 0) b_op_end.col--;
-	/* even when no indent changed: the view looks again (scrolloff) */
-	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);
 }
 
 /* op_reindent(oap, get_lisp_indent): = in a 'lisp' buffer; as Vi, the

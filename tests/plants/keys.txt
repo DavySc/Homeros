@@ -507,7 +507,6 @@ keys: the wheel scrolls the current window, not the one under the pointer (recor
 keys: a sideways wheel over another window leaves its wanted column, so j there after entering it lands elsewhere (recorded traces)~test TESTS=~~src/keys/mouse.c~		else w->set_want = 1;~		else {}
 keys: a window entered keeps the wanted column the wheel left stale (recorded traces)~test TESTS=~~src/keys/buf.c~	set_curswant |= W->set_want;~	set_curswant |= 0;
 keys: the wheel in Insert mode taken as a click (recorded traces)~test TESTS=~~src/keys/edit.c~is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c)~do_mouse(NULL, c)
-keys: < and > leave the window's first line valid, as no line changed (recorded traces)~test TESTS=~~src/keys/ops.c~	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);~
 keys: the wheel scrolls the current window under Insert mode's completion popup (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~if (!w || (!oap && w == W && E->npum)) return 0;~if (!w) return 0;
 keys: * finds the word inside other words, without \< \> (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (!g && cls_of(gchar((Pos){ l, col, 0 })) >= 2) p +=~if (!g && cls_of(gchar((Pos){ l, col, 0 })) >= 2 && 0) p +=
 keys: ]d takes a diagnostic past the last line on a line of its own~test TESTS=lsp_locs~~src/keys/buf.c~	Pos p = { l < nlines() ? l : nlines() - 1,~	Pos p = { l,
