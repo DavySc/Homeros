@@ -3,6 +3,7 @@
 #ifndef DBG_RDIMAKE_H
 #define DBG_RDIMAKE_H
 #include "rdi.h"
+#include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -54,6 +55,9 @@ uint64_t rm_pair(Buf *b, uint64_t first, uint64_t opl);   /* where it went, for 
 /* A scope of `proc` inside `parent`, covering the pairs [first, opl) written to the scope offsets since `start` */
 uint32_t rm_scope(Out *o, uint32_t proc, uint32_t parent, uint32_t inline_site, uint64_t start);
 uint32_t rm_type(Out *o, RdiType y);
+/* A location at a register (RDI_RegCodeX64, or RM_CFA: the CFA) plus an offset, or at the address stored there */
+enum { RM_CFA = 0xff };
+uint64_t rm_reg_plus(Out *o, uint64_t reg, int32_t off, bool indirect);
 /* A line table from records (offset, order, file, line), sorted here */
 uint32_t rm_lines(Out *o, Buf *lines);
 /* A procedure and its root scope, covering the pairs written to the scope offsets since `start` */
