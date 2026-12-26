@@ -48,9 +48,9 @@ int main(int argc, char **argv)
 	const char *pg = getenv("SQL_PG_PASSWORD");
 	if (!pg) { fprintf(stderr, "test_snip_sql: SQL_PG_PASSWORD: start the test server as src/sql/README.md says\n"); return 1; }
 	char dir[] = "/tmp/snip_sqlXXXXXX", f[1024];
-	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700) && !mkdir("w", 0700));
+	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700) && !mkdir("ms", 0700) && !mkdir("w", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
-	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\nw pg 127.0.0.1 postgres template1 trust pass=%s\ndir %s pg\ndir %s/w w\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\ndir %s/ora o\ndir %s/db2 i\n", pg, pg, pg, pg, dir, dir, dir, dir);
+	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\nw pg 127.0.0.1 postgres template1 trust pass=%s\ndir %s pg\ndir %s/w w\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\nm mssql 127.0.0.1:1 me X trust pass=x\ndir %s/ora o\ndir %s/db2 i\ndir %s/ms m\n", pg, pg, pg, pg, dir, dir, dir, dir, dir);
 	put("homeros/sql", f);
 	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); "
 	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); create schema if not exists \"Sc 3\"; create table if not exists \"Sc 3\".solo (i int); commit; begin\n");
@@ -112,6 +112,15 @@ int main(int argc, char **argv)
 	put("ora/q.sql", low), put("db2/q.sql", low);
 	CHECK(!strcmp(after("ora/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
 	CHECK(!strcmp(after("db2/q.sql", "."), "plain \"Mixed\" \"ORDER\" "));
+	/* SQL Server folds none and quotes with [] */
+	put("ms/q.sql", low);
+	CHECK(!strcmp(after("ms/q.sql", "."), "PLAIN Mixed [ORDER] "));
+	put("ms/a.sql", "create table arr (idx int);\nselect * from arr where [");
+	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_status(&e, e.buf));
+	feed('G'), feed('A'), feed('i'), feed('d'), feed(25);
+	got = (const char *)core_line(&e, 1, &len);
+	CHECK(len == 27 && !memcmp(got, "select * from arr where idx", 27));   /* the [ goes with it */
+	feed(KEY_ESC), feed('u');
 	/* each server's own words, the common first, none of T-SQL's; its functions */
 	CHECK(!strcmp(after("ora/q.sql", " rowt"), "rowtype ") && !strcmp(after(NULL, " nolock"), "") && strstr(after(NULL, " varc"), "varchar2 ") && !strcmp(after(NULL, " lista"), "listagg "));
 	CHECK(!strcmp(after("db2/q.sql", " varchar_f"), "varchar_format varchar_format_binary ") && !strcmp(after(NULL, " signa"), "signal ") && !strcmp(after(NULL, " varchar2"), ""));

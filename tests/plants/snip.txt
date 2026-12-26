@@ -74,7 +74,7 @@ snip: Tab in a snippet picks in the popup~test TESTS=snip~~src/snip/snip.c~	if (
 snip: a word's first key reads the file to its end~test TESTS=snip~~src/snip/scope.c~seg(j, t), a, z)) return 0;~text_len(t), a, z)) return 0;
 snip: an exact match not first~test TESTS=snip~~src/snip/snip.c~	if (ea != eb) return eb - ea;~	if (0 && ea != eb) return eb - ea;
 snip: the list kept for an empty word~test TESTS=snip~~src/snip/snip.c~	} else W.b = NULL;~	}
-snip: the file walked at every word start~test TESTS=snip~~src/snip/scope.c~	if (!fits(e->buf) || I.dia != sql_dialect(t)) index_all(~	index_all(
+snip: the file walked at every word start~test TESTS=snip~~src/snip/scope.c~	if (!fits(e->buf) || I.dia != scope_dialect(t)) index_all(~	index_all(
 snip: no popup yet taken for an open one: the timer wakes every second~test TESTS=snip~~src/snip/snip.c~	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);~	if (e->pum == items) loop_timer(idle, NULL, HOLD);
 snip: the index's statements stay where an edit moved the text~test TESTS=snip~~src/snip/scope.c~if (*k > pos + ndel) *k = *k - ndel + nins;~if (*k > pos + ndel) *k = *k - ndel + ndel;
 snip: the file read again at a key that edits nothing~test TESTS=snip~~src/snip/snip.c~&& !scope_indexed(e->buf)) loop_timer~&& scope_indexed(e->buf) < 2) loop_timer
@@ -170,7 +170,7 @@ snip: dbo's tables with their schema~test TESTS=snip~~src/snip/scope.c~strcpy(ho
 snip: public's tables with their schema~test TESTS=snip_sql~~src/snip/scope.c~snprintf(home[nhome++], sizeof *home, "%s", o->name)~snprintf(home[nhome++], sizeof *home, "%sx", o->name)
 snip: a name in brackets ranks by its bracket~test TESTS=snip~~src/snip/snip.c~{ return w + (*w == '[' || *w == '"'); }~{ return w; }
 snip: a [ typed before a picked name doubled~test TESTS=snip~~src/snip/snip.c~		a--, z += text_read(~		z += text_read(
-snip: a [ of Postgres's arrays taken for a quote~test TESTS=snip_sql~~src/snip/snip.c~(q == '[' && !sql_dialect(e->buf->text))~(q == '[')
+snip: a [ of Postgres's arrays taken for a quote~test TESTS=snip_sql~~src/snip/snip.c~(q == '[' && !scope_dialect(e->buf->text))~(q == '[')
 snip: a ] after a picked name kept~test TESTS=snip~~src/snip/snip.c~z += text_read(e->buf->text, z, &y, 1) && y ==~z += text_read(e->buf->text, z, &y, 1) && y == 1 && y ==
 snip: Oracle's and Db2's small letters without quotes~test TESTS=snip_sql~~src/snip/scope.c~ : d && *p >= 'a' && *p <= 'z');~ : 0);
 snip: Oracle's and Db2's reserved words without quotes~test TESTS=snip_sql~~src/snip/scope.c~r->pg : d ? r->any :~r->pg : d ? 0 :
@@ -217,7 +217,7 @@ snip: a table's [ left before its own~test TESTS=snip~~src/snip/snip.c~*c.kind !
 snip: a [ before a word goes~test TESTS=snip~~src/snip/snip.c~*c.kind != 'K' && *c.kind != 'F' && a &&~a &&
 scope: a plain table is every schema's~test TESTS=snip~~src/snip/scope.c~how || (sc || schema ? at_home(sc ? sc : schema) : 1)~how || 1
 scope: a schema's table by its case~test TESTS=snip~~src/snip/scope.c~? !strcasecmp(sc, schema) : how~? !strcmp(sc, schema) : how
-scope: another server's quotes after :Connect~test TESTS=sql_names~~src/snip/scope.c~if (!fits(e->buf) || I.dia != sql_dialect(t))~if (!fits(e->buf))
+scope: another server's quotes after :Connect~test TESTS=sql_names~~src/snip/scope.c~if (!fits(e->buf) || I.dia != scope_dialect(t))~if (!fits(e->buf))
 scope: a server's schema without its quotes~test TESTS=snip_sql~~src/snip/scope.c~scope_quote(s, o->schema, dia), scope_quote(w, o->name, dia)~(*s = 0, o->schema), scope_quote(w, o->name, dia)
 scope: a quoted name one byte too long~test TESTS=snip_scope~~src/snip/scope.c~*w && k < SCOPE_NAME - 3; w++~*w && k < SCOPE_NAME - 2; w++
 snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/scope.c~schema && sc ? !strcasecmp(sc, schema)~schema && sc ? 1
@@ -241,3 +241,5 @@ scope: deleted is no table of a trigger~test TESTS=sql_names~~src/snip/scope.c~(
 scope: another database's table looked up in the buffer's own~test TESTS=sql_names~~src/snip/scope.c~		const char *db = part(q, &x, 2);~		const char *db = NULL;
 snip: a list that waited opens in another buffer~test TESTS=snip_sql~~src/snip/snip.c~	if (W.b != e->buf || e->mode != MODE_INSERT) return;~	if (e->mode != MODE_INSERT) return;
 sql: a later query of the names that fails loses them all~test TESTS=sql_names~~src/sql/sql.c~		if (v && !c->q) {~		if (v) {
+snip: a SQL Server connection's names quoted as another server's (test_snip_sql)~test TESTS=snip_sql~~src/snip/scope.c~return d == 't' ? 0 : d; }~return d; }
+snip: a [ before a name stays on a SQL Server connection (test_snip_sql)~test TESTS=snip_sql~~src/snip/snip.c~!scope_dialect(e->buf->text)~!sql_dialect(e->buf->text)

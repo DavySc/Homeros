@@ -1,0 +1,14 @@
+$ printf 'static int twice(int x) { return 2 * x; }\n\nint main(void)\n{\n\treturn twice(4) - 8;\n}\n' > main.c && cc -g -o prog main.c
+start main.c
+see static int twice
+keys 4j<F9>
+see ● 5
+keys :Debug ./prog<CR>
+see → 5
+keys <F11>
+see prog!twice() Line 1
+see x  4  int
+keys <F5>
+see debug: the program ended with code 0
+keys :q!<CR>:q!<CR>
+end

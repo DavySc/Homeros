@@ -146,7 +146,8 @@ typedef struct { Str t, nm, b, s, c, f, u, v; int cur, n; Fr at; size_t ddl[2]; 
 #define TK(q, i) (&AT(Tk, (q)->t, i))
 #define NM(q, w) ((q)->nm.s + (w))
 
-static int dia;   /* the text's dialect (sql_dialect) */
+static int dia;   /* the text's dialect (scope_dialect) */
+int scope_dialect(const Text *t) { int d = sql_dialect(t); return d == 't' ? 0 : d; }
 static int small, low;   /* the statement read last, and the cursor's, writes small letters */
 
 static size_t intern(Str *to, const char *w, size_t n)
@@ -642,8 +643,8 @@ static void words_seen(const Q *q)
 static void index_all(const Buf *b, size_t a, size_t z)
 {
 	const Text *t = b->text;
-	size_t (*u)[2], nu = sqlfmt_units(t, &u), zero = 0;
-	dia = sql_dialect(t);
+	size_t (*u)[2], nu = sqlfmt_units(b->path, t, &u), zero = 0;
+	dia = scope_dialect(t);
 	I.b = NULL, I.at.n = I.nm.n = I.f.n = 0, memset(I.seen, 0, sizeof I.seen);
 	if (!nu || u[0][0]) push(&I.at, &zero, sizeof zero);
 	for (size_t i = 0; i < nu; i++) if (push(&I.at, &u[i][0], sizeof u[i][0]) < 0) return;
@@ -1104,7 +1105,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 	const char *p[3] = { NULL, NULL, NULL };   /* the names before the word's dots, nearest first */
 	int np = 0, j = 0, r = SCOPE_NAMES;
 	E = e, wait = nhome = 0, left = 20000, names.n = nn.n = 0;
-	if (!fits(e->buf) || I.dia != sql_dialect(t)) index_all(e->buf, a, z);
+	if (!fits(e->buf) || I.dia != scope_dialect(t)) index_all(e->buf, a, z);
 	dia = I.dia;
 	while (j < NSEG && seg(j, t) <= a) j++;
 	low = small = 0;

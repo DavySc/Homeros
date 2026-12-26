@@ -107,7 +107,7 @@ int main(void)
 		char path[32];
 		snprintf(path, sizeof path, "%s/q.sql", dirs[k]);
 		core_edit_file(&e, path, 1), sql_status(&e, e.buf);
-		int dia = sql_dialect(e.buf->text);
+		int dia = scope_dialect(e.buf->text);
 		for (int i = 1; i < base * base * base * base; i++) {
 			char w[5], o[SCOPE_NAME], q[200];
 			int m = 0;

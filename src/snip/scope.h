@@ -31,6 +31,8 @@ int  scope_edit(const struct Buf *b, size_t pos, size_t ndel, size_t nins);
 /* a name's bytes and its end: SQL Server's and Oracle's 128 characters, of
    up to three bytes, in quotes */
 enum { SCOPE_NAME = 400 };
+/* sql_dialect, 0 for T-SQL with a connection too */
+int scope_dialect(const struct Text *t);
 /* w as a query of t's dialect must write it: in [] or "" when it needs them */
 const char *scope_quote(char o[SCOPE_NAME], const char *w, int dialect);
 #endif

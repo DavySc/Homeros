@@ -807,7 +807,7 @@ static int accept(Editor *e, int s)
 		big |= t[i] >= 'A' && t[i] <= 'Z', small |= t[i] >= 'a' && t[i] <= 'z';
 	/* a " or T-SQL's [ typed before a name goes with it, and what closes it */
 	char q, y;
-	if (*c.kind != 'K' && *c.kind != 'F' && a && text_read(e->buf->text, a - 1, &q, 1) && (q == '"' || (q == '[' && !sql_dialect(e->buf->text))))
+	if (*c.kind != 'K' && *c.kind != 'F' && a && text_read(e->buf->text, a - 1, &q, 1) && (q == '"' || (q == '[' && !scope_dialect(e->buf->text))))
 		a--, z += text_read(e->buf->text, z, &y, 1) && y == (q == '[' ? ']' : q);
 	if (big && !small && (*c.kind == 'K' || *c.kind == 'F'))
 		for (char *p = w; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
