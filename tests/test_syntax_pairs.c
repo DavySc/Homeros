@@ -19,6 +19,7 @@ static const char *const cases[][3] = {
 	{ "a.nix", "{ a = [ (f { }) ]; }", "1     2 3  4 43 2  1" },
 	{ "a.rkt", "(define (f x) [g \"(\" x])", "1       2   2 2       21" },
 	{ "a.odin", "package a\nf :: proc() { g(a[0]) }", "                   11 1  2 3 32 1" },
+	{ "a.go", "func f(a []int) { g(a[0], T{1}, \"(\") }", "      1  22   1 1  2 3 3   3 3     2 1" },
 	/* a language in another starts from its own first level; a link's keep
 	   Markdown's */
 	{ "a.md", "[a](b)\n```c\nint a[(1)];\n```\n", "                 12 21" },

@@ -162,6 +162,8 @@ static void run(const char *path, const char *c, const char *s)
 	CHECK(!sql_disconnect(&e));
 }
 
+static void counted(void *n, const char *schema, const char *table, const char *column) { (void)schema, (void)table, (void)column, ++*(int *)n; }
+
 /* s run on a connection of the test's own, to its end, without the
    loop: an answer the explorer has not read waits in its socket */
 static void aside(int ora, const char *s)
@@ -402,6 +404,22 @@ int main(void)
 	CHECK(on("\nDown\n") && down() && key('R') == 1 && !strcmp(cursor(), "Down\n"));   /* R on a heading: the cursor on it, made anew */
 	/* R on a server reads its databases again */
 	CHECK(on("red ") && key('R') == 1 && strstr(tree(), "red  127.0.0.1 SQL Server 16") && strstr(tree(), ")\n    \xe2\x80\xa6 loading\n\xe2\x96\xb8 pg") && seen("zexp") && strstr(tree(), "Databases ("));
+	/* R reads completion's names again too (Davy, 2026-12-23): a table
+	   another program made is not seen until then.  After the check above, as
+	   this login gives the version too */
+	aside(0, "drop table if exists master.dbo.zcomp");
+	put("ms5.sql", "select 1 as one\n");
+	CHECK(!core_edit_file(&e, "ms5.sql", 0) && !sql_connect(&e, "red") && sql_key(&e, KEY_F5) == 1);
+	const Buf *q = e.buf;
+	int new[2] = { 0 };
+	for (long long t = loop_now(); loop_now() - t < 1000000000;) loop_once(10);
+	aside(0, "create table master.dbo.zcomp (a int)");
+	for (int k = 0; k < 2; k++) {
+		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "zcomp", counted, &new[k]);
+		CHECK(!core_buf_goto(&e, k ? q->nr : xb->nr) && (k || (on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("zexp"))));
+	}
+	CHECK(!new[0] && new[1] == 1 && !sql_disconnect(&e) && !core_buf_goto(&e, xb->nr));
+	aside(0, "drop table master.dbo.zcomp");
 	/* Postgres: databases, its schemas (those of its own), then the folders */
 	CHECK(on("pg ") && key('l') == 1 && on("Databases\n") && key('l') == 1 && seen("postgres") && !strstr(tree(), "template1"));
 	CHECK(on("    \xe2\x96\xb8 zexp2") && key('l') == 1 && seen("\xe2\x96\xb8 hx2\n") && !strstr(tree(), "zexp2\n      \xe2\x96\xb8 h'x"));   /* on a connection to it */
