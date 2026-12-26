@@ -1,0 +1,112 @@
+/* An open file under a random outside writer, saves, edits and undo, for
+   tests/follow/ReloadFollow.tla.  Usage: reload HISTORIES SEED.  Prints the
+   module with T, the histories, each step <<name, text, modified, changed>>.  A text is the number of
+   the file's version it equals, 100 more once edited, 999 any other. */
+#define _GNU_SOURCE
+#include <fcntl.h>
+#include <poll.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/syscall.h>
+#include <time.h>
+#include <unistd.h>
+#include "check.h"
+#include "core.h"
+#include "loop.h"
+
+static char dir[] = "/tmp/homeros-rtrace-XXXXXX", path[64], vers[100][64];
+static int ver;          /* the file's version now */
+static long long skew;   /* time passes only when the test says so */
+static Editor e;
+static const char *sep;
+
+int clock_gettime(clockid_t c, struct timespec *t)
+{
+	(void)c;
+	long long now = 1000000000000 + skew;
+	*t = (struct timespec){ now / 1000000000, now % 1000000000 };
+	return 0;
+}
+static void step(const char *s)
+{
+	char b[64] = "";
+	int v = 999;
+	b[text_read(e.buf->text, 0, b, sizeof b - 1)] = 0;
+	for (int i = 0; i <= ver; i++) if (!strcmp(b, vers[i])) v = i; else if (*b == 'x' && *vers[i] && !strcmp(b + 1, vers[i])) v = 100 + i;
+	printf("%s<<\"%s\", %d, %s, %s>>", sep, s, v, core_modified(e.buf) ? "TRUE" : "FALSE", e.buf->changed ? "TRUE" : "FALSE");
+	sep = ", ";
+}
+/* the watch's events read, as the loop does; 0: none there */
+static int wake(void)
+{
+	struct pollfd p = { e.buf->watch, POLLIN, 0 };
+	if (poll(&p, 1, 0) != 1) return 0;
+	core_watch(&e, e.buf->watch);
+	step("Wake");
+	return 1;
+}
+static void turn(const char *s) { wake(); loop_once(0); step(s); }
+
+int main(int argc, char **argv)
+{
+	CHECK(argc == 3 && mkdtemp(dir) && !setenv("XDG_STATE_HOME", dir, 1));
+	srand((unsigned)atoi(argv[2]));
+	snprintf(path, sizeof path, "%s/f", dir);
+	puts("---- MODULE FileReloadT ----\nT == {");
+	for (int h = atoi(argv[1]); h; h--) {
+		sep = "<<";
+		int fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644), part = 0, gone = 0;
+		ver = 0;
+		CHECK(write(fd, strcpy(vers[0], "v0\n"), 3) == 3 && !close(fd) && !core_open(&e, path));
+		for (int k = 16; k; k--) switch (rand() % 8) {
+		case 0: case 1:
+			if (part) {
+				ver++;
+				snprintf(vers[ver], sizeof *vers, "v%d\n", ver);
+				CHECK(write(fd, vers[ver], strlen(vers[ver])) > 0 && !close(fd));
+				step("OutsideData");
+			} else {
+				CHECK((fd = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644)) >= 0);
+				strcpy(vers[++ver], "?");   /* half written: no text may equal it */
+				gone = 0;
+				step("OutsideTrunc");
+			}
+			part = !part;
+			break;
+		case 2:
+			if (part || gone || rand() % 2) break;
+			CHECK(!unlink(path));
+			strcpy(vers[++ver], "?"), gone = 1;
+			step("OutsideDelete");
+			break;
+		case 3: case 4:
+			if (wake()) turn("Turn");
+			break;
+		case 5:
+			if (part) break;
+			wake();
+			skew += 100000000;
+			turn("Quiet");
+			break;
+		case 6:
+			if (core_modified(e.buf)) { keys_feed(&e, 'u', 0); step("Undo"); if (rand() % 2) turn("Turn"); break; }
+			for (const char *c = "ggIx"; *c; c++) keys_feed(&e, *c, 0);
+			keys_feed(&e, KEY_ESC, 0);
+			step("Edit");
+			break;
+		default:
+			if (part || !core_modified(e.buf)) break;
+			ver++;
+			vers[ver][text_read(e.buf->text, 0, vers[ver], sizeof *vers - 1)] = 0;
+			CHECK(!core_write(&e, e.buf, 1));
+			gone = 0;
+			step("Save");
+		}
+		if (part) close(fd);
+		printf("%s>>%s\n", *sep == '<' ? sep : "", h > 1 ? "," : "}\n====");
+		core_free(&e);
+		unlink(path);
+	}
+	return 0;
+}
