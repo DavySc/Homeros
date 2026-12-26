@@ -360,9 +360,9 @@ keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
 keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~(E->buf != asked.b || E->win->line~(E->win->line
 keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
-keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || !k || !save) return k;
+keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || !k || !save) return k;
 keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
-keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : 0~is_ft(".odin") ? 6 : 0
+keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 :~is_ft(".odin") ? 6 :
 keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
 keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, k == 5 ? 30000 : 1000)~proc_wait(id, 1000)
 keys: :w formats C# under a .slang (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 5 && save) return 0;¶~
@@ -500,6 +500,9 @@ keys: a secret takes the keys first (test_sql_editor)~test TESTS=sql_editor~~src
 keys: Enter answers a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_ENTER) fn(e, sec.t);~if (k == KEY_ENTER && 0) fn(e, sec.t);
 keys: BS in a secret (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~if (k == KEY_BS && sec.n) sec.n =~if (k == KEY_BS && 0) sec.n =
 keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~if (usable(j) && typed(maps[j].lhs) > i~if (typed(maps[j].lhs) > i
+keys: :vs splits above, not beside (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~if (!core_split(E, vs || vnw, 0)~if (!core_split(E, vnw, 0)
+keys: :new keeps the buffer (test_keys_ex)~test TESTS=keys_ex~~src/keys/keys.c~else if (!*a && (nw || vnw)) core_new(E, vnw);~else if (!*a && vnw) core_new(E, vnw);
+keys: SPC l, L and r shown in a C file's which-key panel (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~|| !strchr("lLr", m[1]) || is_ft(".sql"));~|| !strchr("lLr", m[1]) || 1);
 keys: the wheel up or down leaves an operator pending, so d then the wheel then j deletes lines (recorded traces)~test TESTS=~~src/keys/mouse.c~if (!oap || !checkclearop(oap)) core_wheel~if (1) core_wheel
 keys: the wheel scrolls 2 lines, not 'mousescroll' ver:3 (recorded traces)~test TESTS=~~src/keys/mouse.c~what == KEY_WHEEL_DOWN ? 3 : -3~what == KEY_WHEEL_DOWN ? 2 : -3
 keys: the wheel scrolls 5 columns sideways, not 'mousescroll' hor:6 (recorded traces)~test TESTS=~~src/keys/mouse.c~(what == KEY_WHEEL_RIGHT ? 6 : -6)~(what == KEY_WHEEL_RIGHT ? 5 : -6)

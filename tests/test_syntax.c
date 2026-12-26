@@ -763,6 +763,8 @@ static void filetypes(void)
 		                             && !strcmp(v->roots[0], ".git") && !v->roots[1] && !v->lean));
 		/* and ols Neovim's odin */
 		CHECK(strcmp(want, "odin") || (v && !strcmp(v->argv[0], "ols") && !strcmp(v->lang, "odin")));
+		/* and LuaLS Neovim's lua */
+		CHECK(strcmp(want, "lua") || (v && !strcmp(v->argv[0], "lua-language-server") && !strcmp(v->lang, "lua")));
 	}
 	/* every ending lsp.c's table had when it was keyed by endings, and its
 	   server now: the same, but .vh, which Neovim gives no file type (and a

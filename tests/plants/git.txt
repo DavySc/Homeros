@@ -70,8 +70,8 @@ git: hunks of two files taken as siblings (diff-region check)~test TESTS=git~~sr
 git: a diff buffer read again keeps the cursor's line (diff-region check)~test TESTS=git~~src/git/keys.c~cur = old.nvis ? git_successor(&old, cur, v) : 0;~cur = cur < v->nvis ? cur : 0;
 git: a write ends Visual in keys' copy only, keys turns it back on at the next key (visual check)~test TESTS=git~~src/git/status.c~	if (e && on) keys_visual(e, 0, 0);~	if (e && on) e->ks.visual = 0;
 git: a re-read moves the selection's other end in keys' copy only (visual check)~test TESTS=git~~src/git/status.c~		keys_visual(e, e->ks.visual, git_successor(old, e->ks.vline, v));~		e->ks.vline = git_successor(old, e->ks.vline, v);
-git: git_signs says no sign beside a hunk (git_signs)~test TESTS=git_signs~~src/git/keys.c~sfile(b); return sch;~sfile(b); return 0;
-git: git_signs keeps the last buffer's answer (git_signs)~test TESTS=git_signs~~src/git/keys.c~scfs = -1; sch = 0;~scfs = -1;
+git: git_signs keeps no sign column until git's diff comes, so the text jumps (core_signs)~test TESTS=core_signs~~src/git/keys.c~sfile(b); return scr != NULL;~sfile(b); return scfs >= 0;
+git: git_signs keeps the last buffer's answer (git_signs)~test TESTS=git_signs~~src/git/keys.c~scr = o ? o->r : NULL;~scr = o ? o->r : scr;
 git: the one list shows what the work tree gained before what the index lost (one_check)~test TESTS=git~~src/git/sec.c~	int ca = a->gap ? !a->staged : 2, cb = b->gap ? !b->staged : 2;~	int ca = a->gap ? a->staged : 2, cb = b->gap ? b->staged : 2;
 git: a staged line shown without its mark (one_check)~test TESTS=git~~src/git/sec.c~	int r = str_addz(&t, staged ? "  " STAGED " " : "    ")~	int r = str_addz(&t, "    ")
 git: a shown hunk counts H's lines as the index's (one_check)~test TESTS=git~~src/git/sec.c~			hc += !sa; wc += !ur;~			hc += 1; wc += !ur;
@@ -103,4 +103,5 @@ git: a staged change with no staged line (a mode, a rename, an empty file) marke
 git: a staged line's last line without its newline keeps its marker with lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == post) was = 0;~			if (0) was = 0;
 git: a kept last line without its newline joins the selected lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == ' ') {~			if (0 && more && t == ' ') {
 git: u takes only files with no unstaged change, not an intent to add (kinds check)~test TESTS=git~~src/git/keys.c~in = un ? sec_file(src, ts, x) >= 0 :~in = un ? sec_file(src, tu, x) < 0 :
+git: a finished git read asks for no redraw, so the branch shows only after a key (test_git_signs)~test TESTS=git_signs~~src/git/git.c~	git_show(r, &r->st);¶	core_changed = 1;~	git_show(r, &r->st);
 git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os.c~{ file_remove(info); return -1; }~{ remove(info); return -1; }
