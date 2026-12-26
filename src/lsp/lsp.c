@@ -173,17 +173,13 @@ static struct {
 } G;
 static Str q;                   /* a question's params */
 
-/* file:// and the absolute path, percent-encoded but for / and RFC 3986's
-   unreserved characters (VS Code's). */
+/* file:// and the absolute path, percent-encoded (VS Code's). */
 static char *uri(const char *abs)
 {
 	Str u = { 0 };
 	if (abs[0] == '/') str_lit(&u, "file://");
 	else str_lit(&u, "file:///");        /* C:/x is file:///C:/x (RFC 8089) */
-	for (const unsigned char *p = (const unsigned char *)abs; *p; p++)
-		if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || strchr("/-._~:", *p))
-			str_add(&u, (const char *)p, 1);
-		else str_addf(&u, "%%%02X", *p);
+	str_addurl(&u, abs);
 	return u.s;
 }
 

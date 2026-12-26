@@ -14,6 +14,7 @@
 #include "core.h"
 #include "file.h"
 #include "git.h"
+#include "kitten.h"
 #include "loop.h"
 #include "gitint.h"
 #include "forge.h"
@@ -24,7 +25,8 @@ static void on_run(void *ctx, int stream, const char *b, size_t n);
 
 static int ticking;                /* the timer of pages with every runs */
 static void tick(void *ctx);
-static void tick_start(const Page *p) { if (p->every && !ticking) ticking = !loop_timer(tick, NULL, p->every * 1000); }
+int page_second = 1000;            /* the tests shorten it */
+static void tick_start(const Page *p) { if (p->every && !ticking) ticking = !loop_timer(tick, NULL, p->every * page_second); }
 
 /* the screen of page no, NULL: gone.  A process is told the number, not the
    address (as git_live): a killed curl's end comes after its page is gone,
@@ -130,7 +132,8 @@ void git_moved(Editor *e)
 	char upto[32];
 	time_t t = (time_t)p->now;
 	if (!*left) strftime(upto, sizeof upto, "Up to date, %H:%M", localtime(&t)), left = upto;
-	show_hint(e, left, p->s->hint(p, &a->v, i), moved);
+	if (p->at && moved) p->told = 0;   /* at 0: a new page, not the cursor */
+	show_hint(e, left, p->s->hint(p, &a->v, i), moved && !p->told);
 	Aux *x = moved && p->s->preview ? preview_of(a) : NULL;
 	if (x) {
 		int own = p->w;                /* build sets it to the preview's */
@@ -151,24 +154,33 @@ static size_t first(const View *v)
 	return 0;
 }
 
+static int denied(const Page *p)
+{
+	for (int i = 0; i < p->ndoc; i++) if (page_no_login(p->doc[i].code)) return 1;
+	return 0;
+}
+
 static void show(Aux *a)
 {
 	Editor *e = git_ed();
 	Page *old = a->page, *p = a->page = a->reading;
 	size_t had = first(&a->v), now;
 	a->reading = NULL;
+	p->told = old->told;
 	build(a, p, p->s->view, width(e, a));
 	if (!had && (now = first(&a->v))) git_fill(a->bufnr, &a->v, a->cur = now - 1);
 	drop(&old);
+	if (denied(p)) p->every = 0;
+	tick_start(p);                     /* also when the cursor is elsewhere */
 	git_moved(e);
 }
 
 /* --- a page that changes by itself -------------------------------------------- */
 
-/* The pages in a window with every, read again (design/specs/Every.tla):
-   never beside a reading or a change being sent, which wait for the next
-   time.  With none in a window the timer ends; git_moved starts it again
-   when the cursor is back on one. */
+/* The pages in a window with every, read again (design/specs/Every.tla;
+   page_read keeps it from going beside a reading or a change).  With none in
+   a window the timer ends; git_moved starts it again when the cursor is back
+   on one. */
 static void tick(void *ctx)
 {
 	(void)ctx;
@@ -177,7 +189,7 @@ static void tick(void *ctx)
 		for (Aux *a = r->aux; a; a = a->next) {
 			if (!a->page || !a->page->every || !git_aux_shown(a)) continue;
 			tick_start(a->page);
-			if (!a->reading && a->page->send.pid < 0) page_read(git_ed(), a);
+			page_read(git_ed(), a);
 		}
 }
 
@@ -288,7 +300,9 @@ static void sent(Aux *a)
 		str_free(&d.s); free(d.t);
 		return;
 	}
+	*e->msg = 0;
 	p->then(e, p, &d);
+	p->told = !!*e->msg;
 	str_free(&d.s); free(d.t);
 	if (a->page == p && p->again && p->send.pid < 0) page_read(e, a);
 	core_changed = 1;
@@ -312,18 +326,13 @@ static void on_run(void *ctx, int stream, const char *b, size_t n)
 		if (login(p, &p->run[0].out)) {
 			core_msg(git_ed(), "Git has no login for %s: run git fetch in a terminal once", p->site.web);
 			core_changed = 1;
+			a->page->every = 0;    /* Git may have asked you: not again by itself */
 			drop(&a->reading);
 			return;
 		}
 		p->round = 0;
 	} else for (i = 0; i < NRUN; i++) if (p->run[i].n && page_answers(p, &p->run[i])) p->r.bad = 1;
 	ask(p);
-}
-
-static int denied(const Page *p)
-{
-	for (int i = 0; i < p->ndoc; i++) if (page_no_login(p->doc[i].code)) return 1;
-	return 0;
 }
 
 /* the round's questions, or the page when there are none left */
@@ -354,6 +363,7 @@ void page_read(Editor *e, Aux *a)
 	if (a->page->send.pid >= 0) { a->page->again = 1; return; }
 	Page *p = page_new(a->r, a->page->s, &a->page->site, a->page->id, a->page->sub);
 	if (!p) return;
+	p->every = a->page->every;         /* until an answer says otherwise */
 	snprintf(p->branch, sizeof p->branch, "%s", a->r->br.head ? a->r->br.head : "");
 	a->reading = p;
 	if (known(p)) { ask(p); git_moved(e); return; }
@@ -536,6 +546,7 @@ void page_wrote(Editor *e, int ok)
 	size_t n = text_len(b->text);
 	char *s = malloc(n + 1);
 	if (!s || (ok && core_modified(b) && core_write(e, b, 1))) { free(s); return; }
+	kitten_key();                      /* its "saved" would hide what the site says */
 	text_read(b->text, 0, s, n);
 	while (n && strchr("\n ", s[n - 1])) n--;
 	s[n] = 0;
