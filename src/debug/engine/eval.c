@@ -58,9 +58,9 @@ EvalShape eval_shape(EvalType t)
 
 /* The address that a location's bytecode computes: e_interpret, as far as the converter writes places (a register
    plus an offset too wide for the location itself: conv.c, reg_plus). Any other operation: no place. */
-static bool bytecode(const Engine *e, const Rdi *r, uint64_t at, const TargetRegs *regs, uint64_t *out)
+static bool bytecode(const Engine *e, const Rdi *r, uint64_t at, const TargetRegs *regs, bool called, uint64_t *out)
 {
-	enum { STOP = 0, MEM_READ = 4, REG_READ = 5, CONST_U8 = 11, CONST_U16, CONST_U32, CONST_U64, ADD = 21, TRUNC_SIGNED = 42, DEEP = 8 };
+	enum { STOP = 0, MEM_READ = 4, REG_READ = 5, CFA = 7, CONST_U8 = 11, CONST_U16, CONST_U32, CONST_U64, ADD = 21, TRUNC_SIGNED = 42, DEEP = 8 };
 	static const uint8_t operand[64] = {[MEM_READ] = 1, [REG_READ] = 4, [CONST_U8] = 1, [CONST_U16] = 2, [CONST_U32] = 4, [CONST_U64] = 8, [ADD] = 2, [TRUNC_SIGNED] = 1};
 	uint64_t stack[DEEP] = {0};
 	for (uint32_t n = 0, steps = 0; steps < 64; steps += 1) {
@@ -69,11 +69,15 @@ static bool bytecode(const Engine *e, const Rdi *r, uint64_t at, const TargetReg
 		uint64_t imm = 0, v = 0;
 		if (code == STOP) return *out = stack[0], n == 1;
 		RdiSpan p = code < 64 ? rdi_run(r, RDI_LOCATION_BYTECODE, at + 1, operand[code]) : (RdiSpan){0};
-		if (code >= 64 || !operand[code]) return false;   /* an operand cut short ends the bytecode: the next operation is none */
+		if (code >= 64 || (!operand[code] && code != CFA)) return false;   /* an operand cut short ends the bytecode: the next operation is none */
 		memcpy(&imm, p.p, p.n);
 		at += 1 + p.n;
 		if (code == REG_READ) {   /* the register's code, how many bytes of it (8 is all a place needs), from which byte on (0) */
 			if (imm >> 8 != 8 || !reg(regs, imm & 0xff, &v)) return false;
+		} else if (code == CFA) {   /* the caller's stack pointer: DWARF's canonical frame address (gdb: dwarf2_frame_cfa) */
+			TargetRegs up = *regs;
+			if (!engine_unwind(e, &up, called)) return false;
+			v = up.gp[4];
 		} else if (code == MEM_READ) {
 			if (n < 1 || imm > 8 || !target_read(e->target, stack[--n], &v, (uint32_t)imm)) return false;
 		} else if (code == ADD) {
@@ -90,7 +94,7 @@ static bool bytecode(const Engine *e, const Rdi *r, uint64_t at, const TargetReg
 }
 
 /* Where a location (RDI_Location, rdi.h) says a variable is, for code at voff (e_oplist_from_location). */
-static EvalValue place(const Engine *e, const EngineModule *m, uint32_t type, uint64_t l, uint64_t voff, const TargetRegs *regs)
+static EvalValue place(const Engine *e, const EngineModule *m, uint32_t type, uint64_t l, uint64_t voff, const TargetRegs *regs, bool called)
 {
 	EvalValue none = {0}, p = {EVAL_MEMORY, {m, type, 0}, 0};
 	if (l >> 56 == 9) {   /* a set: the case that holds at voff */
@@ -103,7 +107,7 @@ static EvalValue place(const Engine *e, const EngineModule *m, uint32_t type, ui
 	}
 	uint64_t rest = l & 0x00ffffffffffffff, base = 0;
 	switch (l >> 56) {
-	case 1: return bytecode(e, &m->rdi, rest, regs, &p.at) ? p : none;
+	case 1: return bytecode(e, &m->rdi, rest, regs, called, &p.at) ? p : none;
 	case 3: case 4:   /* at register + offset; 4: at the address stored there */
 		if (!reg(regs, rest >> 48, &base)) return none;
 		p.at = base + (uint64_t)(int16_t)(rest >> 32);
@@ -136,6 +140,7 @@ static bool eval_read(const Engine *e, const TargetRegs *frame, EvalValue v, voi
 typedef struct { const Engine *e; const TargetRegs *frame; const EngineModule *module; uint64_t voff; uint32_t scope;   /* the frame's instruction, and the innermost scope around it that is the frame's */
 								 bool entry;   /* the frame is at its function's first instruction (so the innermost: no call ends there): nothing of the frame is made yet */
 								 const char *p, *error;
+								 bool called;   /* the frame's rip is a return address */
 								 uint32_t dead,    /* not 0 inside a part whose value C does not work out (the right of a decided && or ||, the side of ? : not chosen, sizeof's): parsed and typed, nothing read */
 								          deep; } Parse;
 
@@ -184,10 +189,13 @@ static EvalValue load(Parse *P, EvalValue v)
 	if (!v.kind) return v;
 	if (s.form == EVAL_ROW && v.kind == EVAL_MEMORY) return (EvalValue){EVAL_VALUE, {s.to.module, s.to.idx, s.to.stars + 1}, v.at};
 	if (s.form != EVAL_INT && s.form != EVAL_REAL && s.form != EVAL_ADDRESS) return fail(P, "not a number");
-	if (!P->dead && !eval_read(P->e, P->frame, v, &bits, s.size)) return fail(P, "cannot be read");
+	uint32_t bytes = s.count ? (s.first + s.count + 7) / 8 : s.size;   /* a bit field: the bytes that hold it, as gdb reads it (a packed one crosses its type's unit) */
+	if (bytes > 8) return fail(P, "too wide to read");
+	if (!P->dead && !eval_read(P->e, P->frame, v, &bits, bytes)) return fail(P, "cannot be read");
 	if (!s.count) return (EvalValue){EVAL_VALUE, v.type, narrow(bits, s.size * 8, s.sign)};
-	/* a bit field of fewer bits than an int is an int (C's promotion); else it is its whole number's type */
-	return (EvalValue){EVAL_VALUE, s.count < 32 ? (EvalType){NULL, S32, 0} : s.to, narrow(bits >> (s.first & 63), s.count, s.sign)};
+	/* a bit field of fewer bits than an int is an int (C's promotion), a truth one (Zig's packed bool) a truth; else it is
+	   its whole number's type */
+	return (EvalValue){EVAL_VALUE, s.count < 32 && !s.truth ? (EvalType){NULL, S32, 0} : s.to, narrow(bits >> (s.first & 63), s.count, s.sign)};
 }
 
 /* The address held at v: what is there. */
@@ -364,7 +372,10 @@ static bool name(Parse *P, RdiSpan id, EvalValue *v)
 		RdiSpan is = rdi_str(&m->rdi, y->name);
 		/* only where the place is "in the frame" for the whole function, which is unoptimised MSVC: optimised code need not follow the
        convention (clang passes a static function's parameters as it likes), and says itself where things are at each instruction */
-		if (same(id, is.p, is.n)) return *v = settle(P, P->entry && y->flags & 1 && (y->location >> 56 == 3 || y->location >> 56 == 4) ? arrives(P, y->type, before) : place(P->e, m, y->type, y->location, P->voff, P->frame)), true;
+		/* on Linux a parameter at the first instruction is where System V passed it, which is not read: no place (a step
+		   into a function stops behind its prologue there: engine.c, engine_past_prologue) */
+		bool arriving = P->entry && y->flags & 1;
+		if (same(id, is.p, is.n)) return *v = settle(P, arriving && m->image.elf ? (EvalValue){0} : arriving && (y->location >> 56 == 3 || y->location >> 56 == 4) ? arrives(P, y->type, before) : place(P->e, m, y->type, y->location, P->voff, P->frame, P->called)), true;
 		before += y->flags & 1;   /* every compiler seen lists the parameters first: no check tells this from a plain count */
 	}
 	/* Visual Studio's names for what the functions returned that the last step ran to their end: $ReturnValue the last, $ReturnValue1 on
@@ -390,7 +401,7 @@ static bool name(Parse *P, RdiSpan id, EvalValue *v)
 		const EngineModule *g = nth(P, i / 2);
 		uint32_t idx = known(g, i % 2 ? RDI_NAMES_CONSTANTS : RDI_NAMES_GLOBALS, id);
 		const RdiSymbol *y = idx ? rdi_at(&g->rdi, i % 2 ? RDI_CONSTANTS : RDI_GLOBALS, RdiSymbol, idx) : NULL;
-		if (y) return *v = settle(P, place(P->e, g, y->type, y->location, 0, P->frame)), true;
+		if (y) return *v = settle(P, place(P->e, g, y->type, y->location, 0, P->frame, false)), true;
 	}
 	for (uint32_t i = 0; i < 18; i += 1)   /* a register of the frame, as RAD has them: a name no variable has */
 		if (same(id, eval_registers[i], strlen(eval_registers[i]))) return *v = i < 16 ? (EvalValue){EVAL_REGISTER, {NULL, U64, 0}, i} : value(U64, i == 16 ? P->frame->rip : P->frame->rflags), true;
@@ -402,6 +413,14 @@ RdiSpan eval_members(EvalShape record)
 	const Rdi *r = &record.to.module->rdi;
 	const RdiUdt *u = rdi_at(r, RDI_UDTS, RdiUdt, record.to.idx);
 	return rdi_run(r, RDI_MEMBERS, u->member_first, u->member_count);
+}
+
+bool eval_has(EvalShape record, const char *name)
+{
+	RdiSpan members = record.form == EVAL_RECORD ? eval_members(record) : (RdiSpan){0};
+	for (uint64_t m = 0; m < members.n; m += 1)
+		if (same(rdi_str(&record.to.module->rdi, ((const RdiMember *)members.p + m)->name), name, strlen(name))) return true;
+	return false;
 }
 
 /* The member of a name in a record. (Not built: members of what a C++ class is built on.) */
@@ -529,12 +548,14 @@ static EvalValue primary(Parse *P)
 	}
 	for (;;) {
 		if (eat(P, "[")) {
+			if (eval_shape(v.type).form == EVAL_RECORD) v = member(P, v, (RdiSpan){"ptr", 3});   /* a Zig slice's elements (C has no [] on a record) */
 			EvalValue i = load(P, ternary(P));
 			if (!eat(P, "]")) return fail(P, "a ] is missing");
 			v = deref(P, arith(P, '+', load(P, v), i));
 		} else if (eat(P, ".") || eat(P, "->")) {   /* either, on a record or on an address of one, as RAD has it */
 			RdiSpan id = word(P);
 			int form = eval_shape(v.type).form;
+			if (!id.n && eat(P, "?")) id = eval_has(eval_shape(v.type), "?") ? (RdiSpan){"?", 1} : (RdiSpan){"payload", 7};   /* Zig's .?: its own backend's member ?, LLVM's payload */
 			if (form == EVAL_ADDRESS || form == EVAL_ROW) v = deref(P, v);
 			v = member(P, v, id);
 		} else return v;
@@ -622,7 +643,7 @@ static EvalValue ternary(Parse *P)
 
 static Parse parse(const Engine *e, const EvalFrame *frame, const char *text)
 {
-	Parse P = {.e = e, .frame = &frame->regs, .module = engine_module(e, frame->regs.rip - frame->called), .p = text};
+	Parse P = {.e = e, .frame = &frame->regs, .called = frame->called, .module = engine_module(e, frame->regs.rip - frame->called), .p = text};
 	P.voff = P.module ? frame->regs.rip - frame->called - P.module->image.base : 0;
 	P.scope = P.module ? rdi_vmap(&P.module->rdi, RDI_SCOPE_VMAP, P.voff) : 0;
 	for (uint32_t inside = frame->inlined, hops = 0; inside && P.scope && hops < 256; hops += 1) {   /* out of the inlined calls that are frames inside this one */
