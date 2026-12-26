@@ -157,7 +157,7 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";38;2;108;112;134",                  /* line nr: overlay0 (theme.c: 3:1 on base, Davy 2026-12-20) */
 	";38;2;205;214;244;48;2;24;24;37",    /* status line */
 	";38;2;108;112;134;48;2;24;24;37",    /* status line nc */
-	";38;2;17;17;27",                     /* win separator */
+	";38;2;108;112;134",                  /* win separator */
 	";38;2;69;71;90",                     /* end of buffer */
 	";38;2;108;112;134",                  /* non text */
 	";1;48;2;69;71;90",                   /* visual */
@@ -237,6 +237,8 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";38;2;108;112;134;48;2;17;17;27",   /* TabLine: overlay0 on crust */
 	"",                                   /* TabLineSel: Normal */
 	";48;2;24;24;37",                     /* TabLineFill: mantle */
+	";38;2;180;190;254",                  /* win separator held */
+	";38;2;30;30;46;48;2;180;190;254",    /* status line held */
 };
 
 /* backend_present's output, through a file: a frame may be larger than a pipe holds */

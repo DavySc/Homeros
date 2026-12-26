@@ -16,6 +16,6 @@ $(BOMBUS): src/sqlfmt/bombus.nix
 build/bombus/libbombus.a build/bombus-win/libbombus.a: $(BOMBUS)
 	@mkdir -p $(@D)/o
 	rm -f $@
-	for f in $(BOMBUS)/src/*.c; do o=$(@D)/o/$$(basename $$f .c).o; \
+	for f in $(BOMBUS)/src/*.c $(BOMBUS)/tools/config.c; do o=$(@D)/o/$$(basename $$f .c).o; \
 	  $(if $(findstring win,$@),zig cc -target x86_64-windows-gnu,$(CC)) -std=c17 -O2 -I$(BOMBUS)/include -c $$f -o $$o && ar rcs $@ $$o || exit 1; \
 	done

@@ -575,9 +575,23 @@ static void test_sway(void)
 	pump(100);
 	cmd("cd %s && grim -c -t ppm -g '290,290 40x40' b.ppm # %s", dir);
 	CHECK(above(16));
+	/* over a line between windows the resize arrows, sideways or up and
+	   down; held, the pointer stays as it is until the button is let go */
+	Cell *lc = &g.c[310 / cellh() * g.cols + 310 / cellw()];
+	static const struct { int attr, held; char to; } sh[] = {   /* the shape each differs from is in the other file */
+		{ ATTR_COL_LINE, 0, 'a' }, { ATTR_ROW_LINE, 0, 'b' }, { ATTR_NONE, 1, 'a' }, { ATTR_NONE, 0, 'a' } };
+	for (int i = 0; i < 4; i++) {
+		if (sh[i].held) zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED), zwlr_virtual_pointer_v1_frame(vp), pump(50);
+		lc->attr = (unsigned char)sh[i].attr;
+		show();
+		if (i == 3) zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_RELEASED), zwlr_virtual_pointer_v1_frame(vp), pump(50);
+		for (int x = 311; x >= 310; x--) zwlr_virtual_pointer_v1_motion_absolute(vp, 0, (uint32_t)x, 310, 1280, 800), zwlr_virtual_pointer_v1_frame(vp), pump(50);
+		cmd(sh[i].to == 'a' ? "cd %s && grim -c -t ppm -g '290,290 40x40' a.ppm # %s" : "cd %s && grim -c -t ppm -g '290,290 40x40' b.ppm # %s", dir);
+		CHECK(above(40) == !sh[i].held);
+	}
 
 	/* the left button pressed, moved to another cell while held and let go,
-	   a wheel notch each way and a touchpad's 3 rows are keys at the
+	   a wheel notch each way and a touchpad's 3 rows or 6 columns are keys at the
 	   pointer's cell; a move within the cell and one after the release are
 	   none */
 	int mr = 300 / cellh(), mc = 500 / cellw();
@@ -604,12 +618,26 @@ static void test_sway(void)
 		zwlr_virtual_pointer_v1_axis(vp, 0, WL_POINTER_AXIS_VERTICAL_SCROLL, wl_fixed_from_double(1.5 * cellh()));
 		zwlr_virtual_pointer_v1_frame(vp);
 	}
+	/* sideways: a notch right and left, then half of 6 columns twice */
+	zwlr_virtual_pointer_v1_axis_source(vp, WL_POINTER_AXIS_SOURCE_WHEEL);
+	zwlr_virtual_pointer_v1_axis_discrete(vp, 0, WL_POINTER_AXIS_HORIZONTAL_SCROLL, wl_fixed_from_int(15), 1);
+	zwlr_virtual_pointer_v1_frame(vp);
+	zwlr_virtual_pointer_v1_axis_source(vp, WL_POINTER_AXIS_SOURCE_WHEEL);
+	zwlr_virtual_pointer_v1_axis_discrete(vp, 0, WL_POINTER_AXIS_HORIZONTAL_SCROLL, wl_fixed_from_int(-15), -1);
+	zwlr_virtual_pointer_v1_frame(vp);
+	for (int i = 0; i < 2; i++) {
+		zwlr_virtual_pointer_v1_axis_source(vp, WL_POINTER_AXIS_SOURCE_FINGER);
+		zwlr_virtual_pointer_v1_axis(vp, 0, WL_POINTER_AXIS_HORIZONTAL_SCROLL, wl_fixed_from_double(3 * cellw()));
+		zwlr_virtual_pointer_v1_frame(vp);
+	}
 	pump(100);
-	if (nkeys - k0 != 6)
+	if (nkeys - k0 != 9)
 		for (int i = k0; i < nkeys; i++) fprintf(stderr, "key %d: %#x\n", i - k0, (unsigned)keys[i]);
-	CHECK(nkeys - k0 == 6 && keys[k0] == key_mouse(KEY_MOUSE_LEFT, mr, mc) && keys[k0 + 1] == key_mouse(KEY_MOUSE_DRAG, mr + 2, mc)
+	CHECK(nkeys - k0 == 9 && keys[k0] == key_mouse(KEY_MOUSE_LEFT, mr, mc) && keys[k0 + 1] == key_mouse(KEY_MOUSE_DRAG, mr + 2, mc)
 	      && keys[k0 + 2] == key_mouse(KEY_MOUSE_RELEASE, mr + 2, mc) && keys[k0 + 3] == key_mouse(KEY_WHEEL_DOWN, mr, mc)
-	      && keys[k0 + 4] == key_mouse(KEY_WHEEL_UP, mr, mc) && keys[k0 + 5] == key_mouse(KEY_WHEEL_DOWN, mr, mc));
+	      && keys[k0 + 4] == key_mouse(KEY_WHEEL_UP, mr, mc) && keys[k0 + 5] == key_mouse(KEY_WHEEL_DOWN, mr, mc)
+	      && keys[k0 + 6] == key_mouse(KEY_WHEEL_RIGHT, mr, mc) && keys[k0 + 7] == key_mouse(KEY_WHEEL_LEFT, mr, mc)
+	      && keys[k0 + 8] == key_mouse(KEY_WHEEL_RIGHT, mr, mc));
 	/* the window hidden while the button is held: the release goes
 	   elsewhere, and the next press here is a press */
 	zwlr_virtual_pointer_v1_button(vp, 0, BTN_LEFT, WL_POINTER_BUTTON_STATE_PRESSED);

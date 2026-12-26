@@ -14,6 +14,7 @@
 #define engine_open t_engine_open
 #define engine_module t_engine_module
 #define engine_unwind t_engine_unwind
+#define engine_past_prologue t_engine_past_prologue
 #define engine_function t_engine_function
 #define engine_entry t_engine_entry
 #define engine_run t_engine_run
@@ -27,6 +28,7 @@
 #define eval_load t_eval_load
 #define eval_locals t_eval_locals
 #define eval_members t_eval_members
+#define eval_has t_eval_has
 #define eval_registers t_eval_registers
 #define eval_shape t_eval_shape
 #define view_parts t_view_parts
