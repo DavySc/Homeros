@@ -1,0 +1,6 @@
+{"text": "x̀́ 🇳🇱\n\t\tx̀́ -3 <z> µ×÷ éa\n", "keys": ["<C-w>s", "<ScrollWheelRight:0,79>", "A", "<CR>", "<ScrollWheelRight:9,5>", "<Esc>", "u"]}
+{"text": "    0x1f foo ẞß 👩‍💻 -3 λx ა\n\t\n", "keys": ["<C-w>s", "<ScrollWheelRight:3,0>", "<ScrollWheelRight:9,79>", "j", "S", "<ScrollWheelDown:3,38>", "<Esc>", "u"]}
+{"text": "\t\t( 𐐀x ∀ 🇳🇱\n", "keys": ["<C-w>s", "O", "<ScrollWheelDown:0,5>", "<Esc>", "u"]}
+{"text": "    ẞß \"a b\" -3 x { 7\n", "keys": ["<C-w>v", "O", "<ScrollWheelRight:21,5>", "<Esc>", "u"]}
+{"text": "\t\tა 🇳🇱\n", "keys": ["<C-w>v", "O", "<ScrollWheelUp:9,0>", "<Esc>", "u"]}
+{"text": "        \n\t7 <z> bar_1 𐐀x x̀́\n", "keys": ["<C-w>s", "cc", "<ScrollWheelDown:3,38>", "<CR>", "<ScrollWheelLeft:9,0>", "<Esc>", "u"]}

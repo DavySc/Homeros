@@ -1087,7 +1087,9 @@ static int scroll_horiz(Editor *e, Win *w, long left)
 		moved = 1;
 		if (!advance(e, w, (long)x + 1)) w->left = s;
 	}
-	w->frame->s.topvalid = 0;   /* changed_cline_bef_curs(): update_topline() looks again */
+	/* changed_cline_bef_curs(): update_topline() looks again, and the
+	   cursor's column is found again in the mode the next key finds */
+	w->frame->s.topvalid = w->vc.ok = 0;
 	return moved;
 }
 

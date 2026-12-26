@@ -253,10 +253,11 @@ Choices:
   but Neovim's split characters and older bugs the wheel only reaches
   (the same with j, or on main).  Known: in a Visual block Neovim's
   'virtualedit' block keeps the cursor inside a Tab or past a line's end
-  (coladd), which ours lacks; in Insert mode the wheel over another window
-  makes Neovim's ins_mousescroll() call start_arrow() with that window's
-  cursor, dropping the indent of a line the insert never touched (not
-  copied); after the wheel sideways over another window, a click into it
+  (coladd), which ours lacks; in Insert mode with an autoindent pending, the
+  wheel over another window makes Neovim's ins_mousescroll() call
+  start_arrow() with that window's cursor, deleting the whitespace at that
+  position in the buffer being typed in, outside its undo (not copied: it
+  changes a line the insert never touched); after the wheel sideways over another window, a click into it
   lands where Neovim has worked out its first line again (hypothesis: the
   changed_cline_bef_curs() left pending).  Not built: Shift or Ctrl with
   the wheel (a page), the middle and right

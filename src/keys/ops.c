@@ -508,8 +508,9 @@ int op_delete(Oparg *oap)
 			/* del_bytes() with fixpos backs up off the last character
 			   (not in a CTRL-O command: restart_edit) before the edit, so
 			   the core sees the cursor where it ends (the view keeps its
-			   top line: PR 20's review, rg1_84) */
-			if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
+			   top line: PR 20's review, rg1_84); op_change() too, which
+			   steps forward again after it */
+			if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)
 				W->col = (size_t)head(ml_get(l), c - 1);
 			/* del_bytes() refuses a count below 1 (E292): ]] with an
 			   operator past a last line that starts with "}" ends before

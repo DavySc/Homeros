@@ -341,7 +341,9 @@ local function run(i)
   f:write(c.text)
   f:close()
   local old = vim.api.nvim_get_current_buf()
-  vim.cmd('silent edit! ' .. vim.fn.fnameescape(F))
+  -- keepalt: :edit reusing the empty buffer would make it its own
+  -- alternate file, where `nvim file` has none (CTRL-W ^ then splits)
+  vim.cmd('silent keepalt edit! ' .. vim.fn.fnameescape(F))
   os.remove(F)
   local b = vim.api.nvim_get_current_buf()
   -- an empty unnamed buffer is reused by :edit
@@ -449,6 +451,13 @@ def mouse_feed(keys):
         m = MOUSE_KEY.match(k)
         if not m:
             out.append('<lt>' if k == '<' else k)
+            # . runs its mouse key again at mouse_row and mouse_col
+            # (nv_dot()), where the last mouse key was, since no terminal
+            # tells Neovim where an idle pointer is ('mousemoveevent' off):
+            # so the move goes after it.  A . typed in Insert mode then cuts
+            # Neovim's typeahead batch (insertchar()), as no person's typing
+            # is a batch: S . and two spaces then <BS> (2 in 40,000 cases)
+            if k == '.': at = len(out)
             continue
         p = (int(m[2]), int(m[3]))
         out.insert(at, '<Cmd>lua vim.api.nvim_input_mouse("move", "", "", 0, %d, %d)<CR>' % p)

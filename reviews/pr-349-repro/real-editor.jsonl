@@ -1,0 +1,5 @@
+{"text":"    one  \n    two\n","keys":["0","<C-w>","v","o","<ScrollWheelDown:5,10>","<Esc>"]}
+{"text":"    one  \n    two\n","keys":["0","<C-w>","v","o","<ScrollWheelDown:5,10>","x","<Esc>","u"]}
+{"text":"    one  \n    two\n","keys":["r","Z"]}
+{"text":"    one  \n    two\n","keys":[":vs long.txt","<CR>","5","0","G","<C-w>","h","o","x","<Esc>"]}
+{"text":"    one  \n    two\n","keys":[":vs long.txt","<CR>","<C-w>","h","o","<ScrollWheelDown:5,60>","<Esc>"]}
