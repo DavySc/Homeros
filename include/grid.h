@@ -14,8 +14,11 @@
    cell-sized tile of an inline image (image.h), not text; ch (len 4, set
    only by image_put) holds the image's number, the tile's column and row
    and its cache slot's generation, so grid_cell_eq and the backends' row
-   hashes see a changed or reused tile with no code of their own. */
-enum { ATTR_NONE, ATTR_DIM, ATTR_REV, ATTR_GUIDE, ATTR_IMAGE };
+   hashes see a changed or reused tile with no code of their own.
+   ATTR_COL_LINE and ATTR_ROW_LINE: part of a line between windows that the
+   mouse moves sideways, up or down: a window backend shows the pointer
+   that says so over it; drawn as ATTR_NONE. */
+enum { ATTR_NONE, ATTR_DIM, ATTR_REV, ATTR_GUIDE, ATTR_IMAGE, ATTR_COL_LINE, ATTR_ROW_LINE };
 /* Syntax faces (package 12): Neovim's standard tree-sitter captures
    (:help treesitter-highlight-groups), in its order, "." as "_"; a capture
    with a longer name takes its longest listed prefix, as Neovim's highlight
@@ -125,6 +128,8 @@ enum {
 	   other tab pages and the X), TabLineSel (the current one), TabLineFill
 	   (the rest of the row) */
 	FACE_TABLINE, FACE_TABLINE_SEL, FACE_TABLINE_FILL,
+	/* the line between windows while the mouse holds it (core_drag()) */
+	FACE_WIN_SEPARATOR_HELD, FACE_STATUS_LINE_HELD,
 	FACE_COUNT
 };
 /* The theme, once for every backend: a face's colours (FACE_FG, FACE_BG

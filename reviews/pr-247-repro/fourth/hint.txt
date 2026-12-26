@@ -1,0 +1,17 @@
+$ mkdir -p s && printf '<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n' > s/S.csproj && printf 'class P {}\n' > s/P.cs && printf 'int main(void) { return 0; }\n' > s/e.c
+start s/P.cs
+see class P
+keys <Space>m
+see .NET: build
+see .NET: run tests
+not C++:
+not Zig:
+not debug
+keys <Esc>:e s/e.c<CR>
+see int main
+keys <Space>m
+see C++: build
+see C++: debug
+not .NET:
+keys <Esc>:qa<CR>
+end

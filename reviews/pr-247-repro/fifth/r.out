@@ -1,0 +1,233 @@
+caught  core: closing a tab page enters the first one, not alt_tabpage() (test_keys_map) :: tests/test_keys_map.c:482: CHECK(d.tab == d.tabs->next && !d.tab->next) failed
+caught  core: a new tab page skips the status line's win_new_height() (test_keys_map) :: tests/test_keys_map.c:544: CHECK(d.win->top == 43 && d.win->line == 49) failed
+caught  core: :bd leaves the buffer's windows in other tab pages (test_keys_map) :: tests/test_keys_map.c:526: CHECK(!core_buf_delete(&d, nr, 0) && !d.tabs->next) failed
+caught  core: marks move only in the current tab page's windows (test_keys_map) :: tests/test_keys_map.c:480: CHECK(d.tabs->wins->line == 1) failed
+caught  core: entering a tab page forgets its previous window (CTRL-W p after gt) :: tests/test_keys_map.c:553: CHECK(d.tab == d.tabs && d.win == was) failed
+caught  core: another frame drawn with the command line and mode :: tests/test_keys_map.c:573: CHECK(!vis && !inc && row_has(&gf, 0, "hello") && !row_has(&gf, 0, "X") && !row_has(&gf, gf.rows - 1, ":")) failed
+caught  core: a window moved by SPC 5 m does not take its view :: tests/test_keys_map.c:549: CHECK(d.tab == d.tabs && d.win->line == 59 && d.wins->next) failed
+caught  core: the tabline drawn in an OS window too :: tests/test_keys_map.c:562: CHECK(row_has(&gf, 0, "hello")) failed
+caught  core: another frame drawn with the typing frame's Visual area and yank flash :: tests/test_keys_map.c:573: CHECK(!vis && !inc && row_has(&gf, 0, "hello") && !row_has(&gf, 0, "X") && !row_has(&gf, gf.rows - 1, ":")) failed
+caught  core: a refill clamps the current frame's windows only :: tests/test_keys_map.c:592: CHECK(first->win->line == 1 && row_has(&gf, 0, "x") && row_has(&gf, 1, "y")) failed
+caught  core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map) :: tests/test_keys_map.c:496: CHECK(!strcmp(ks, "abcdeghijklpqrstuvwxyz0")) failed
+caught  keys: :Memory is no command (test_keys_map) :: tests/test_keys_map.c:144: CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->nex
+caught  flows: SPC m r in a .odin file builds but runs nothing :: tests/flow_odin.txt:30: FAIL see twice 21 is 42
+caught  keys: a SPC that completes no map drops Space's own motion (test_keys_map) :: tests/test_keys_map.c:77: CHECK(at(&e, "bcb\n", 0)) failed
+caught  keys: the keys after a failed map skip the pickers, git and the maps, so SPC SPC ff moves and the dashboard's q records a macro (test_keys_map) :: tests/test_keys_map.c:89: CHECK(e.ks.pending && at(&e, "abcb\n", 1)) failed
+caught  keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map) :: tests/test_keys_map.c:168: CHECK(!tools_key(&e, KEY_ESC)) failed
+caught  keys: a map that runs leaves the count typed before it for the next command (test_keys_map) :: tests/test_keys_map.c:363: CHECK(at(&e, "bcb\n", 0)) failed
+caught  keys: SPC after an operator starts a map instead of being its motion (test_keys_map) :: tests/test_keys_map.c:365: CHECK(!tools_key(&e, KEY_ESC) && at(&e, "bcb\n", 0)) failed
+caught  keys: an incomplete map does not keep the next key, so a picker or git can take it (test_keys_map) :: tests/test_keys_map.c:89: CHECK(e.ks.pending && at(&e, "abcb\n", 1)) failed
+caught  keys: a register's name is taken as a map's first key, so "-p opens oil (test_keys_map) :: tests/test_keys_map.c:377: CHECK(at(&e, "bacb\n", 1)) failed
+caught  keys: <leader>uk does not turn the save kitten off (test_keys_map) :: tests/test_keys_map.c:113: CHECK(!strcmp(e.msg, "Kitten on save: off")) failed
+caught  keys: :KittenPaw does not play the kitten (test_keys_map) :: tests/test_keys_map.c:189: CHECK(drawn) failed
+caught  keys: SPC u p only turns conceal off (test_keys_map) :: tests/test_keys_map.c:182: CHECK(e.win->conceal == 2) failed
+caught  keys: cit and ciT wait for their keys in every buffer, not only .org (test_keys_map) :: tests/test_keys_map.c:453: CHECK(d.mode == MODE_NORMAL && at(&d, "* TODO a\n", 0)) failed
+caught  keys: a map's edit joins the previous command's undo step (test_keys_map) :: tests/test_keys_map.c:421: CHECK(at(&d, "* NEXT a b\n", 9)) failed
+caught  keys: ciT steps forward as cit does (test_keys_map) :: tests/test_keys_map.c:419: CHECK(at(&d, "* TODO a b\n", 9)) failed
+caught  keys: cit stamps CLOSED in UTC, not the local clock (test_keys_map) :: tests/test_keys_map.c:448: CHECK(!strncmp(got, want[0], strlen(want[0])) || !strncmp(got, want[1], strlen(want[1]))) failed
+caught  keys: keys_visual(e, 0) leaves Visual mode on (test_keys_map) :: tests/test_keys_map.c:388: CHECK(!e.ks.visual && e.buf->mark[MARK_GT].set) failed
+caught  keys: keys_visual() keeps the other end's column (test_keys_map) :: tests/test_keys_map.c:392: CHECK(e.ks.visual == 'v' && !e.ks.vline && !e.ks.vcol) failed
+caught  keys: keys_visual() leaves e->ks as it was (test_keys_map) :: tests/test_keys_map.c:388: CHECK(!e.ks.visual && e.buf->mark[MARK_GT].set) failed
+caught  keys: gT goes forward (test_keys_map) :: tests/test_keys_map.c:476: CHECK(d.tab == d.tabs->next) failed
+caught  keys: SPC 5 m moves into the frame after the letter's (test_keys_map) :: tests/test_keys_map.c:470: CHECK(d.tab == d.tabs->next && d.wins->next && !d.tabs->wins->next) failed
+caught  keys: a focus change leaves insert mode on (test_keys_map) :: tests/test_keys_map.c:532: CHECK(d.mode == MODE_NORMAL && at(&d, "aabcb\n", 0)) failed
+caught  keys: which-key's panel shows after 20 ms, not its 200 (test_keys_map) :: tests/test_keys_map.c:203: CHECK(wait_hint(&e, &g) >= 190000000LL) failed
+caught  keys: <BS> in which-key's panel closes it instead of going up a level (test_keys_map) :: tests/test_keys_map.c:259: CHECK(row_has(&n, 19, "l \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c") && !row_has(&n, 17, "\xe2\x9e\x9c")) failed
+caught  keys: <Esc> in which-key's panel keeps the count typed before Space (test_keys_map) :: tests/test_keys_map.c:299: CHECK(!e.ks.pending && !row_has(&g, 22, "SPC") && at(&e, "acb\n", 0)) failed
+caught  keys: a group's row (SPC g, +git) runs as a map (test_keys_map) :: tests/test_keys_map.c:79: CHECK(at(&e, "abcb\n", 3)) failed
+caught  keys: which-key's panel fills rows first, not columns (test_keys_map) :: tests/test_keys_map.c:206: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g, 15, "l \xe2\x9e\x9
+caught  keys: which-key's trail names a group by its key, not its name (test_keys_map) :: tests/test_keys_map.c:291: CHECK(row_has(&g, 22, " SPC \xc2\xbb +git ") && row_has(&g, 18, "b \xe2\x9e\x9c Git branches") && row_has(&g, 19, "B \xe2\x9e\x9c Ope
+caught  keys: which-key's panel stays shown after it closes, so the next Space shows it at once (test_keys_map) :: tests/test_keys_map.c:305: CHECK(!row_has(&g, 22, "SPC")) failed
+caught  keys: which-key's panel has no NormalFloat background (test_keys_map) :: tests/test_keys_map.c:209: CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[12 * 80].bg == FACE_NORMAL_FLOAT && g.c[11 * 80].bg != FACE_NORMAL_FLOAT && g.
+caught  keys: which-key's panel also opens after Org's c (test_keys_map) :: tests/test_keys_map.c:430: CHECK(wait_hint(&d, &g) < 0) failed
+caught  keys: a failed map leaves which-key's panel shown (test_keys_map) :: tests/test_keys_map.c:315: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe
+caught  keys: closing which-key's panel leaves its delay running (test_keys_map) :: tests/test_keys_map.c:308: CHECK(wait_hint(&e, &g) < 0) failed
+caught  keys: which-key's groups in the description's face (test_keys_map) :: tests/test_keys_map.c:208: CHECK(face_at(&g, 13, 5) == FACE_NORMAL_FLOAT && face_at(&g, 13, 7) == FACE_WK_SEPARATOR && face_at(&g, 13, 9) == FACE_WK_DESC && fac
+caught  keys: which-key's separator in the key's face (test_keys_map) :: tests/test_keys_map.c:208: CHECK(face_at(&g, 13, 5) == FACE_NORMAL_FLOAT && face_at(&g, 13, 7) == FACE_WK_SEPARATOR && face_at(&g, 13, 9) == FACE_WK_DESC && fac
+caught  keys: which-key's panel lists maps this mode cannot run (test_keys_map) :: src/keys/keys.c:449:39: runtime error: index -1 out of bounds for type '<unknown> [88]'
+caught  keys: which-key's panel is not cut to the screen (test_keys_map) :: tests/test_keys_map.c:339: CHECK(wait_hint(&e, &small) > 0 && row_has(&small, 4, "SPC") && row_has(&small, 1, "D \xe2\x9e\x9c") && row_has(&small, 2, "e \xe2\x9
+caught  keys: <BS> and <Esc> after Org's c act as which-key's, not as Vim's (test_keys_map) :: tests/test_keys_map.c:433: CHECK(at(&d, "* NEXTXc b\n", 6)) failed
+caught  keys: which-key's panel puts groups first (test_keys_map) :: tests/test_keys_map.c:206: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g, 15, "l \xe2\x9e\x9
+caught  keys: which-key's panel puts punctuation keys first (test_keys_map) :: tests/test_keys_map.c:206: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g, 15, "l \xe2\x9e\x9
+caught  keys: which-key's panel puts upper case first (test_keys_map) :: tests/test_keys_map.c:206: CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g, 15, "l \xe2\x9e\x9
+caught  keys: which-key's panel covers the command line (test_keys_map) :: tests/test_keys_map.c:203: CHECK(wait_hint(&e, &g) >= 190000000LL) failed
+caught  keys: which-key's panel has no blank row under the list (test_keys_map) :: tests/test_keys_map.c:204: CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC")) failed
+caught  keys: which-key's list may be 1 row high (test_keys_map) :: tests/test_keys_map.c:286: CHECK(row_has(&g, 19, "f \xe2\x9e\x9c Find Files            r \xe2\x9e\x9c Registers")) failed
+caught  keys: which-key's panel covers the cursor (test_keys_map) :: tests/test_keys_map.c:215: CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") && row_has(&g, 18, "f 
+caught  keys: which-key's panel moves for a cursor on the row above it too late (test_keys_map) :: tests/test_keys_map.c:281: CHECK(row_has(&g, 14, "D \xe2\x9e\x9c") && g.c[12 * 80].bg != FACE_NORMAL_FLOAT) failed
+caught  keys: which-key's panel moved for the cursor starts on the row under it (test_keys_map) :: tests/test_keys_map.c:215: CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") && row_has(&g, 18, "f 
+caught  keys: which-key's columns 10 wide, not its 20 (test_keys_map) :: tests/test_keys_map.c:286: CHECK(row_has(&g, 19, "f \xe2\x9e\x9c Find Files            r \xe2\x9e\x9c Registers")) failed
+caught  keys: z then a key past 255 reads past nv_zet()'s table (test_keys_map) :: src/keys/normal.c:1435:22: runtime error: index 5 out of bounds for type 'int [5]'
+caught  keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map) :: FAIL test_keys_map
+caught  keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map) :: tests/test_keys_map.c:225: CHECK(e.ks.pending && row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 21, "l \xe2\x9e\x9c") && row_has(&g, 22, "L \xe2\x9e\x9c")) fa
+caught  keys: which-key's <c-u> scrolls down (test_keys_map) :: tests/test_keys_map.c:233: CHECK(row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 22, "L \xe2\x9e\x9c")) failed
+caught  keys: which-key's <c-d> scrolls the whole height (test_keys_map) :: tests/test_keys_map.c:225: CHECK(e.ks.pending && row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 21, "l \xe2\x9e\x9c") && row_has(&g, 22, "L \xe2\x9e\x9c")) fa
+caught  keys: which-key's panel scrolls past its last line (test_keys_map) :: tests/test_keys_map.c:243: CHECK(row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && row_has(&g, 22, "5 \xe2\x9e\x9c")) failed
+caught  keys: which-key's panel scrolls above its first line (test_keys_map) :: tests/test_keys_map.c:238: CHECK(row_has(&g, 21, "D \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c")) failed
+caught  keys: which-key's next level keeps the scroll (test_keys_map) :: tests/test_keys_map.c:248: CHECK(row_has(&g, 21, "b \xe2\x9e\x9c Git branches")) failed
+caught  keys: which-key's help does not offer <c-d>/<c-u> on a cut panel (test_keys_map) :: tests/test_keys_map.c:219: CHECK(*grid_text(&g.c[23 * 80 + 19]) == '<' && row_has(&g, 23, "<esc> close  <bs> back  <c-d>/<c-u> scroll") && row_has(&g, 21, "D \x
+caught  keys: which-key's list is drawn under its footer (test_keys_map) :: tests/test_keys_map.c:238: CHECK(row_has(&g, 21, "D \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c")) failed
+caught  keys: which-key's <c-u> scrolls ceil(H/2) on an odd height, not its floor (test_keys_map) :: tests/test_keys_map.c:263: CHECK(row_has(&n, 19, "D \xe2\x9e\x9c")) failed
+caught  keys: which-key's scroll step from the list's height, not the panel's (test_keys_map) :: tests/test_keys_map.c:225: CHECK(e.ks.pending && row_has(&g, 20, "e \xe2\x9e\x9c") && row_has(&g, 21, "l \xe2\x9e\x9c") && row_has(&g, 22, "L \xe2\x9e\x9c")) fa
+caught  keys: which-key's scrolled-off rows are drawn above the panel (test_keys_map) :: tests/test_keys_map.c:259: CHECK(row_has(&n, 19, "l \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c") && !row_has(&n, 17, "\xe2\x9e\x9c")) failed
+caught  keys: which-key's cut panel's help is centred as the short one (test_keys_map) :: tests/test_keys_map.c:219: CHECK(*grid_text(&g.c[23 * 80 + 19]) == '<' && row_has(&g, 23, "<esc> close  <bs> back  <c-d>/<c-u> scroll") && row_has(&g, 21, "D \x
+caught  keys: which-key's <c-d>/<c-u> are taken when no panel shows (test_keys_map) :: tests/test_keys_map.c:197: CHECK(!e.ks.pending) failed
+caught  keys: which-key's help offers scroll on a panel that fits (test_keys_map) :: tests/test_keys_map.c:204: CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC")) failed
+caught  keys: which-key's panel keeps a scroll the screen no longer has (test_keys_map) :: tests/test_keys_map.c:272: CHECK(row_has(&n, 5, "D \xe2\x9e\x9c")) failed
+caught  keys: a typed NUL matches a map's end and the map is read past it (ASan) (test_keys_map) :: FAIL test_keys_map
+caught  keys: which-key's scroll stops one line early (test_keys_map) :: tests/test_keys_map.c:205: CHECK(!row_has(&g, 12, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c")) failed
+caught  keys: SPC r runs nothing (test_keys_map) :: tests/test_keys_map.c:121: CHECK(!strcmp(e.msg, "sql: no results yet (F5 runs the query)") && !e.ks.pending) failed
+caught  keys: :Connect is not a command (test_keys_map) :: tests/test_keys_map.c:123: CHECK(tools_key(&e, KEY_ESC) == 1 && tools_key(&e, KEY_ESC) == 1 && !tools_key(&e, KEY_ESC)) failed
+caught  keys: :Disconnect is not a command (test_keys_map) :: tests/test_keys_map.c:125: CHECK(!strncmp(e.msg, "sql: ", 5)) failed
+caught  keys: a focus change keeps Visual mode :: tests/test_keys_map.c:579: CHECK(!d.ks.visual) failed
+caught  keys: a focus change leaves which-key's panel up :: tests/test_keys_map.c:583: CHECK(wait_hint(&d, &gf) == -1) failed
+caught  keys: SPC 5 n gives SPC 5 f's letter (test_keys_map) :: tests/test_keys_map.c:501: CHECK(d.tab->key == 'c') failed
+caught  keys: SPC 5 n gives a key past z (test_keys_map) :: tests/test_keys_map.c:515: CHECK(at(&d, "abcdefghij\n", 0) && d.tab->key == 'z' && !d.ks.pending) failed
+caught  keys: SPC 5 m Ctrl-@ moves into the frame with no letter (test_keys_map) :: tests/test_keys_map.c:499: CHECK(d.tab == d.tabs->next->next && d.tab->wins) failed
+caught  keys: SPC 5 m with no frame's letter moves anyway (test_keys_map) :: tests/test_keys_map.c:472: CHECK(d.tab == d.tabs->next && d.wins->next) failed
+caught  keys: SPC 5 n gives another frame's letter (test_keys_map) :: tests/test_keys_map.c:501: CHECK(d.tab->key == 'c') failed
+caught  keys: SPC 5 n changes nothing (test_keys_map) :: tests/test_keys_map.c:492: CHECK(d.tab->key == 'a') failed
+caught  keys: SPC 5 {letter} enters the frame after it (test_keys_map) :: tests/test_keys_map.c:499: CHECK(d.tab == d.tabs->next->next && d.tab->wins) failed
+caught  keys: SPC 5 with no frame's key runs Space, 5 and the key (test_keys_map) :: tests/test_keys_map.c:515: CHECK(at(&d, "abcdefghij\n", 0) && d.tab->key == 'z' && !d.ks.pending) failed
+caught  keys: Visual SPC 5 {motion} beeps (test_keys_map) :: tests/test_keys_map.c:513: CHECK(at(&d, "abcdefghij\n", 6)) failed
+caught  keys: a map or SPC 5 {letter} keeps the count typed before (test_keys_map) :: tests/test_keys_map.c:363: CHECK(at(&e, "bcb\n", 0)) failed
+caught  keys: a map or SPC 5 {letter} leaves which-key's panel up (test_keys_map) :: tests/test_keys_map.c:308: CHECK(wait_hint(&e, &g) < 0) failed
+caught  keys: a map or SPC 5 {letter} leaves the keys pending (test_keys_map) :: tests/test_keys_map.c:97: CHECK(picked(&e) && !e.ks.pending) failed
+caught  keys: a lone operator or register is not pending (test_keys_map) :: tests/test_keys_map.c:83: CHECK(e.ks.pending) failed
+caught  keys: a lone register is not pending (test_keys_map) :: tests/test_keys_map.c:85: CHECK(e.ks.pending) failed
+caught  keys: :Declare is not a command (test_keys_map) :: tests/test_keys_map.c:128: CHECK(!strncmp(e.msg, "sql: ", 5)) failed
+caught  keys: :Watch goes to :Debug (test_keys_map) :: tests/test_keys_map.c:142: CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->nex
+caught  keys: :Debug is not a command (test_keys_map) :: tests/test_keys_map.c:138: CHECK(!strncmp(e.msg, "debug: ", 7)) failed
+caught  keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map) :: tests/test_keys_map.c:606: CHECK(d.win->line == 4 && d.win->col == 7) failed
+caught  keys: :Compare is not a command (test_keys_map) :: tests/test_keys_map.c:131: CHECK(!strncmp(e.msg, "sql: ", 5)) failed
+caught  keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map) :: tests/test_keys_map.c:133: CHECK(!strncmp(e.msg, "sql: ", 5) && !e.ks.pending) failed
+caught  keys: :CMake not a command :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  keys: SPC m's keys all build :: tests/test_tools_cmake.c:271: CHECK(!remove("a/ran1")) failed
+caught  keys: F5 in a C or C++ file with no session does nothing :: tests/test_tools_cmake.c:499: CHECK(0) failed
+caught  keys: F5 builds and debugs in any file :: tests/test_tools_cmake.c:491: CHECK(0) failed
+caught  keys: :Breakx goes to :Break (PR 243 review 2, R13) (test_keys_map) :: tests/test_keys_map.c:157: CHECK(!strstr(e.msg, ":Break if") && !strstr(e.msg, "no breakpoints")) failed
+caught  keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map) :: tests/test_keys_map.c:325: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head)) failed
+caught  keys: SPC m not mapped in a C# file :: tests/test_tools_cmake.c:279: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed
+caught  keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's :: tests/test_keys_map.c:325: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head)) failed
+caught  keys: :Disassembly takes what follows it (test_keys_map) :: tests/test_keys_map.c:151: CHECK(!strcmp(e.msg, "E488: Trailing characters: x") && !e.wins->next) failed
+caught  keys: :Disassembly is no command (test_keys_map) :: tests/test_keys_map.c:149: CHECK(!e.msg[0] && e.buf == here && e.wins->next && !core_win_goto(&e, 'w', 2) && !core_close(&e, 1) && e.buf == here && !e.wins->nex
+caught  snip: SPC i s not in Visual mode :: tests/test_keys_map.c:166: CHECK(picked(&e) && e.ks.visual) failed
+caught  snip: no SPC i s map :: tests/test_keys_map.c:166: CHECK(picked(&e) && e.ks.visual) failed
+caught  snip: SPC i s runs git's leader :: tests/test_keys_map.c:166: CHECK(picked(&e) && e.ks.visual) failed
+caught  sql: no host without a connections file (test_keys_map) :: tests/test_keys_map.c:160: CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file")) failed
+caught  cmake: the nearest CMakeLists.txt is the root, not the chain's top :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: the chain followed past a directory without CMakeLists.txt :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: one build type for every project :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: -G Ninja given again on an existing build directory :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: Ninja chosen without looking for it on $PATH :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: a build without a cache not configured first :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: the picked build type not kept :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: a .c file compiled as C++ :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: a ' in a file's name not escaped for sh :: tests/test_tools_cmake.c:96: CHECK(!"the make buffer never ended in the line expected") failed
+caught  cmake: the first compiler of the list whatever is on $PATH :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  cmake: an unknown subcommand builds :: tests/test_tools_cmake.c:301: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  make: a relative error path read in the editor's directory, not the command's :: tests/test_tools_cmake.c:414: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->full + strlen(T), "/e/src/CMakeLists.txt") && e.win->line == 1) failed
+caught  make: a command's directory not kept :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: the oldest index-*.json read, not the newest :: tests/test_tools_cmake.c:291: CHECK(picking()) failed
+caught  cmake: every configuration's targets, not the build type's :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  cmake: a library offered as a target :: tests/test_tools_cmake.c:301: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: targets in the reply's order, not by name :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  cmake: the target kept across a configure :: tests/test_tools_cmake.c:301: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: one target picked from a list of one :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  cmake: a missing executable run anyway :: tests/test_tools_cmake.c:301: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: run without building first :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  cmake: the program run in the editor's directory, not the project's :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: a file alone run in the editor's directory, not its own :: tests/test_tools_cmake.c:271: CHECK(!remove("a/ran1")) failed
+caught  cmake: SPC m t runs the target :: tests/test_tools_cmake.c:301: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  make: a rerun calls the first run's callback :: tests/test_tools_cmake.c:436: CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed
+caught  make: the callback called after a failed command :: tests/test_tools_cmake.c:423: CHECK(!tools_term() && stat("e/ran", &st)) failed
+caught  term: a program run without showing its pane :: tests/test_tools_cmake.c:430: CHECK(tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed
+caught  cmake: SPC m b configures instead of picking a build type :: tests/test_tools_cmake.c:291: CHECK(picking()) failed
+caught  cmake: SPC m t runs instead of picking the target :: tests/test_tools_cmake.c:279: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed
+caught  make: the same command again (SPC c c, Enter) runs in the editor's directory :: tests/test_tools_cmake.c:96: CHECK(!"the make buffer never ended in the line expected") failed
+caught  make: a plain :make keeps the callback of the run before it :: tests/test_tools_cmake.c:308: CHECK(logged(got, 24) == j) failed
+caught  cmake: SPC m r on a file alone does not write it first :: tests/test_tools_cmake.c:540: CHECK(!core_modified(e.buf)) failed
+caught  cmake: SPC m t keeps the old target without asking :: tests/test_tools_cmake.c:291: CHECK(picking()) failed
+caught  cmake: a reply string longer than its buffer copied anyway :: FAIL test_tools_cmake
+caught  cmake: a target named twice offered twice :: tests/test_tools_cmake.c:301: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: an unnamed buffer has no project (not the current directory's) :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  cmake: clean without a cache configures first :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: on_path reads only the first directory of $PATH :: tests/test_tools_cmake.c:405: CHECK(!stat("e/build/compile_commands.json", &st) && !stat("e/build/build.ninja", &st) && !stat("e/build/src/hi", &st)) failed
+caught  cmake: on_path takes a directory of that name :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: the build's end runs the project looked at last, not its own :: tests/test_tools_cmake.c:379: CHECK(logged(got, 24) == 2 && !strcmp(got[1], path)) failed
+caught  cmake: an absolute artifact path joined to build/ :: tests/test_tools_cmake.c:379: CHECK(logged(got, 24) == 2 && !strcmp(got[1], path)) failed
+caught  cmake: :CMake run's arguments not passed :: tests/test_tools_cmake.c:305: CHECK(!strcmp(got[j++], want[i])) failed
+caught  cmake: :CMake run outside a project compiles the file :: tests/test_tools_cmake.c:301: CHECK(!strcmp(m, want[i] + 2)) failed
+caught  cmake: a file alone's binary named without its path's hash :: tests/test_tools_cmake.c:546: CHECK(!system(path)) failed
+caught  cmake: :CMake reads its whole argument as the subcommand :: tests/test_tools_cmake.c:303: CHECK(logged(got, 24) > j) failed
+caught  term: a failed program's terminal closes at once :: tests/test_tools_cmake.c:430: CHECK(tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed
+caught  term: a program that ended with 0 leaves its terminal open :: tests/test_tools_cmake.c:271: CHECK(!remove("a/ran1")) failed
+caught  term: an older program's end closes the new one :: tests/test_tools_cmake.c:478: CHECK(tools_term()) failed
+caught  make: SPC c c with words added runs in the editor's directory :: tests/test_tools_cmake.c:96: CHECK(!"the make buffer never ended in the line expected") failed
+caught  cmake: any :CMake during a run's build takes its arguments :: tests/test_tools_cmake.c:456: CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 4) failed
+caught  term: Ctrl+. never brings the program's pane back :: tests/test_tools_cmake.c:473: CHECK(tools_term()) failed
+caught  term: a second run leaves the first program running :: tests/test_tools_cmake.c:470: CHECK(kill(pid, 0)) failed
+caught  cmake: SPC m d runs the program instead of debugging it :: tests/test_tools_cmake.c:499: CHECK(0) failed
+caught  cmake: :CMake debug's arguments not passed to the debugger :: tests/test_tools_cmake.c:499: CHECK(0) failed
+caught  cmake: F5 on a file alone says there is no project :: tests/test_tools_cmake.c:554: CHECK(0) failed
+caught  tools: :CMake test builds only, no CTest :: tests/test_tools_cmake.c:96: CHECK(!"the make buffer never ended in the line expected") failed
+caught  tools: :CMake test drops its arguments :: tests/test_tools_cmake.c:96: CHECK(!"the make buffer never ended in the line expected") failed
+caught  make: any command with the same first letter runs where the last ran :: tests/test_tools_cmake.c:96: CHECK(!"the make buffer never ended in the line expected") failed
+caught  cmake: ctest without --output-on-failure :: tests/test_tools_cmake.c:510: CHECK(has("no arguments")) failed
+caught  cmake: ctest for another build type than the project's (PR 222's review, M18) :: tests/test_tools_cmake.c:96: CHECK(!"the make buffer never ended in the line expected") failed
+caught  cmake: F5 on a file alone does not write it first :: tests/test_tools_cmake.c:556: CHECK(!strcmp(e.msg, "debug: the program ended with code 0") && !core_modified(e.buf)) failed
+caught  dotnet: a .sln is not a solution, only a .slnx :: tests/test_tools_cmake.c:279: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed
+caught  dotnet: the nearest .csproj wins over the solution above it :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: of two solutions the last by name :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the configuration picked is not passed :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: a test project is a startup project :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: a library is a startup project :: tests/test_tools_cmake.c:650: CHECK(!cs[i].hides || !strstr(shown, cs[i].hides)) failed
+caught  dotnet: a WinExe project is no startup project :: tests/test_tools_cmake.c:647: CHECK(picking()) failed
+caught  dotnet: a .sln's backslashes kept :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: run builds again (no --no-build) :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: run's arguments go to dotnet, not the program :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the program runs in the solution's directory :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: SPC m d builds and runs :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: restore is given a configuration :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: :CMake test's arguments dropped :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: a .cs file outside a project is compiled alone :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: the build's end runs the program as the buffer looked at last says :: tests/test_tools_cmake.c:659: CHECK(logged(got, 24) > j) failed
+caught  dotnet: SPC m T is not :CMake test :: tests/test_tools_cmake.c:659: CHECK(logged(got, 24) > j) failed
+caught  dotnet: a C# buffer is not .NET's :: tests/test_tools_cmake.c:279: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed
+caught  dotnet: OutputType compared with its case :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: a web project (no OutputType) is no startup project :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: a worker project (no OutputType) is no startup project :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  dotnet: a web SDK's Library is a startup project :: tests/test_tools_cmake.c:657: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  cmake: a file alone's run reads the project list (NULL before the first) :: src/tools/cmake.c:252:108: runtime error: member access within null pointer of type 'struct Proj'
+caught  cmake: a file alone's build end runs as the buffer looked at last says :: tests/test_tools_cmake.c:271: CHECK(!remove("a/ran1")) failed
+caught  cmake: a CMake project and a solution in one root share one project :: tests/test_tools_cmake.c:659: CHECK(logged(got, 24) > j) failed
+caught  dotnet: no startup project sorts a NULL list :: src/tools/cmake.c:416:2: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught  dotnet: a .sln wins over a .slnx beside it (review rv1) :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: a .sln wins over a .slnx beside it (review rv1) :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the topmost solution, not the nearest (review rv2) :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: a root's solution kept from its first look (review rv3) :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the configurations are CMake's four (review rv8) :: tests/test_tools_cmake.c:650: CHECK(!cs[i].hides || !strstr(shown, cs[i].hides)) failed
+caught  dotnet: the topmost .csproj, not the nearest (review rv9) :: tests/test_tools_cmake.c:661: CHECK(!strcmp(got[j++], cs[i].want)) failed
+caught  dotnet: the startup picker's title is CMake's (review rv12) :: tests/test_tools_cmake.c:649: CHECK(!cs[i].shows || strstr(shown, cs[i].shows)) failed
+caught  zig: a test closed by its } still holds the lines after it :: tests/test_tools_cmake.c:228: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught  zig: a } deeper than the test's closes it :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: a test's name keeps Zig's \" escapes, which zig test never matches :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: a decltest's name runs to the line's end :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: the cursor's own line is not looked at :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: a project's command runs in the editor's directory, not build.zig's :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: a file alone builds where the editor is :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: SPC m t builds and tests nothing :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: SPC m r runs nothing after the build :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: the file is not written before zig reads it :: tests/test_tools_cmake.c:212: CHECK(f && fgets(l, sizeof l, f) && !strcmp(l, "const x = 1;\n") && !fclose(f)) failed
+caught  zig: SPC m in a Zig buffer drives CMake :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  keys: a Zig buffer offers C++'s SPC m maps, not Zig's :: tests/test_tools_cmake.c:228: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught  zig: a name with \t is passed on as t, so zig runs no test and says all passed :: tests/test_tools_cmake.c:228: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught  zig: a test's { must end its line, so `test "c" { // why` is not found :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: a test of one line, {}, holds the lines after it :: tests/test_tools_cmake.c:228: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed
+caught  zig: the file's path reaches zig test unquoted :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: SPC m r on a file alone runs under the debugger after F5 :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: SPC m r on a file alone runs with the last run's arguments :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  zig: zig build run after a C# key runs dotnet (net left on) :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  cmake: F5 quotes the program for sh, which the debugger does not split :: tests/test_tools_cmake.c:499: CHECK(0) failed
+caught  rv23: Zig's keys only by the .zig ending again :: tests/test_tools_cmake.c:144: CHECK(!strcmp(got, want)) failed
+caught  rv24: .NET's maps show in a C file :: tests/test_lsp_locs.c:359: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->path) - 4, "/o.c")) failed

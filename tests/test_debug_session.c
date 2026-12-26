@@ -46,7 +46,8 @@ bool target_wait(Target *t, uint32_t ms, TargetEvent *e)
 	else if (t->trap && ((t->waits += 1) == 3 || hot)) e->kind = t->trap == GONE ? TARGET_EXIT : TARGET_TRAP, e->addr = t->rip = t->trap;
 	return !(t->running = e->kind == TARGET_RUNNING);
 }
-void target_halt(Target *t) { own(t, true), t->running = false; }
+static bool refuse;   /* the next halt is refused, as by an attached target before the system's breakpoint (target.h) */
+bool target_halt(Target *t) { return own(t, true), refuse ? (refuse = false) : (t->running = false, true); }
 void target_swallow(Target *t) { own(t, false); }
 bool target_read(Target *t, uint64_t addr, void *bytes, uint32_t n) { return own(t, false), (void)addr, (void)bytes, (void)n, false; }
 bool target_write(Target *t, uint64_t addr, const void *bytes, uint32_t n) { return own(t, false), (void)addr, (void)bytes, (void)n, false; }
@@ -187,6 +188,13 @@ int main(void)
 		if (now() - at > 250) FAIL("a halt took %.0f ms", now() - at);
 		worst = now() - at > worst ? now() - at : worst, halted += 1;
 	}
+	/* a halt the target refuses: the run goes on, the next halt stops it */
+	send(SESSION_RUN, 0, 0);
+	refuse = true;
+	send(SESSION_HALT, 0, 0);
+	if (take(&ev, 100)) FAIL("a refused halt stopped the run (event %d)", ev.stop.kind);
+	send(SESSION_HALT, 0, 0);
+	if (!take(&ev, 5000) || ev.stop.kind != TARGET_HALT) FAIL("a halt after a refused one did not stop the target");
 	/* hit count = 3: it stops at the third hit, and on from there at none (the first hit is 1, as Visual Studio counts) */
 	send_two(0x403000, 0x404000, (SessionBreak){0, SESSION_EQUAL, 3}, "", "");
 	if (!take(&ev, 5000) || ev.stop.kind != TARGET_TRAP || ev.answer != 8 || memcmp(answered, (uint32_t[]){0, 3}, 8)) FAIL("hit count = 3 stopped at hit %u", ev.answer == 8 ? ((uint32_t *)answered)[1] : 0);

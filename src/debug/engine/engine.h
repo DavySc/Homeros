@@ -46,12 +46,16 @@ bool engine_open(Engine *e, const char *command_line, uint32_t pid, uint32_t *fi
 bool engine_unwind(const Engine *e, TargetRegs *regs, bool caller);
 /* The module that holds addr, or null. */
 const EngineModule *engine_module(const Engine *e, uint64_t addr);
-/* Where the module's function of that name begins; 0 when it has none. */
+/* Behind the prologue of the ELF function that begins at addr, where its first line ends, as gdb stops there
+   (skip_prologue_using_sal): DWARF's places of its arguments hold from there on (MSVC's hold at its first instruction:
+   eval.c, arrives). Any other addr, and on Windows, addr itself. */
+uint64_t engine_past_prologue(const EngineModule *m, uint64_t addr);
+/* Where the module's function of that name begins (behind its prologue on Linux); 0 when it has none. */
 uint64_t engine_function(const EngineModule *m, const char *name, uint64_t n);
 /* Where the program's own code begins: WinMain, wWinMain, main or wmain, the first there is, else the entry its header names. */
 uint64_t engine_entry(const Engine *e);
 /* Lets the target run until it stops, and says why: TARGET_TRAP on a breakpoint (addr), TARGET_STEP when
-   the step of `thread` is done (addr: where it stands), TARGET_HALT when e->halt said so, or what else stopped it (target.h). how ENGINE_RUN: thread is not used. */
+   the step of `thread` is done (addr: where it stands), TARGET_HALT when e->halt said so and target_halt did it, or what else stopped it (target.h). how ENGINE_RUN: thread is not used. */
 TargetEvent engine_run(Engine *e, int how, uint32_t thread, const uint64_t *breakpoints, uint32_t count);
 void engine_close(Engine *e);
 #endif

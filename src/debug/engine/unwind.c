@@ -199,9 +199,6 @@ enum { SAME, AT, VALUE, REG, AT_EXPR, VALUE_EXPR };   /* unchanged (or undefined
 typedef struct { uint8_t how; int64_t n; DwSpan expr; } Rule;
 typedef struct { Rule reg[17]; uint64_t cfa_reg; int64_t cfa_off; DwSpan cfa_expr; } Row;   /* cfa_expr.p: the CFA is the expression's value */
 
-/* DWARF's x86-64 register numbers (rax, rdx, rcx, rbx, rsi, rdi, rbp, rsp, r8 to r15) as TargetRegs' */
-static const uint8_t gp_of[16] = {0, 2, 1, 3, 6, 7, 5, 4, 8, 9, 10, 11, 12, 13, 14, 15};
-
 /* v times the data alignment factor, as the instructions scale offsets (wrapping, as the address arithmetic does) */
 static int64_t scaled(uint64_t v, const Cie *c) { return (int64_t)(v * (uint64_t)c->data_align); }
 
@@ -266,7 +263,7 @@ static bool expr(TargetRead *read, Target *t, DwSpan e, const TargetRegs *regs, 
 		uint64_t op = dw_u(&r, 1);
 		if (n == 16) return false;
 		if (op >= 0x30 && op <= 0x4f) s[n++] = op - 0x30;   /* lit */
-		else if (op >= 0x70 && op <= 0x7f) s[n++] = regs->gp[gp_of[op - 0x70]] + (uint64_t)dw_sleb(&r);   /* breg 0 to 15 */
+		else if (op >= 0x70 && op <= 0x7f) s[n++] = regs->gp[dw_gp[op - 0x70]] + (uint64_t)dw_sleb(&r);   /* breg 0 to 15 */
 		else if (op == 0x80) s[n++] = regs->rip + (uint64_t)dw_sleb(&r);   /* breg16: the return address column, rip here */
 		else if (op == 0x08 || op == 0x0a || op == 0x0c) s[n++] = dw_u(&r, op == 0x08 ? 1 : op == 0x0a ? 2 : 4);   /* const1u, 2u, 4u */
 		else if (op == 0x11) s[n++] = (uint64_t)dw_sleb(&r);   /* consts */
@@ -298,16 +295,16 @@ static bool cfi_step(TargetRead *read, Target *t, const UnwindModule *m, TargetR
 	row = init;
 	if (!cfa_run(&f, &c, begin, pc, &row, &init) || c.ra > 16 || row.cfa_reg > 15) return false;
 	uint64_t cfa, v;
-	if (row.cfa_expr.p ? !expr(read, t, row.cfa_expr, regs, 0, false, &cfa) : (cfa = regs->gp[gp_of[row.cfa_reg]] + (uint64_t)row.cfa_off, false)) return false;
+	if (row.cfa_expr.p ? !expr(read, t, row.cfa_expr, regs, 0, false, &cfa) : (cfa = regs->gp[dw_gp[row.cfa_reg]] + (uint64_t)row.cfa_off, false)) return false;
 	TargetRegs was = *regs;
 	regs->gp[RSP] = cfa;
 	for (uint64_t i = 0; i < 17; i += 1) {
 		const Rule *u = &row.reg[i];
-		uint64_t *to = i == c.ra ? &regs->rip : i < 16 ? &regs->gp[gp_of[i]] : 0;
+		uint64_t *to = i == c.ra ? &regs->rip : i < 16 ? &regs->gp[dw_gp[i]] : 0;
 		if (!to || (u->how == SAME && i != c.ra)) continue;
 		if (u->how == SAME) { *to = 0; continue; }   /* the return address undefined: the outermost frame */
 		if (u->how == AT_EXPR || u->how == VALUE_EXPR) { if (!expr(read, t, u->expr, &was, cfa, true, &v)) return false; }
-		else v = u->how == REG ? ((uint64_t)u->n < 16 ? was.gp[gp_of[u->n]] : u->n == 16 ? was.rip : 0) : cfa + (uint64_t)u->n;
+		else v = u->how == REG ? ((uint64_t)u->n < 16 ? was.gp[dw_gp[u->n]] : u->n == 16 ? was.rip : 0) : cfa + (uint64_t)u->n;
 		if ((u->how == AT || u->how == AT_EXPR) && !read(t, v, &v, 8)) return false;
 		*to = v;
 	}
