@@ -405,7 +405,15 @@ core: a size chosen on the smaller frame is lost with its old size (test_core_dr
 core: a second resize starts from the sizes on screen (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!e->layout->fitted) keep(e->layout);¶	e->layout->fitted = 1;~	keep(e->layout);
 core: a click on a line of the smaller frame counts as a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	} else if (!e->layout->fitted) keep(e->layout);~	} else keep(e->layout);
 core: a drag on the smaller frame starts from the larger one's sizes (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (e->layout->fitted) keep(e->layout);¶~
-core: room made on entering a narrow window counts as a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->fitted = fitted;~	(void)fitted;
+core: room made on entering a narrow window counts as a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	t->fitted = fitted;~	(void)fitted;
+core: a resize forgets the room of the window entered (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	give_room(e);¶	win_comp_pos(e);~	win_comp_pos(e);
+core: a resize of the rows fits the columns again too (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (e->layout->size[COLS] != cols) fit(~	fit(
+core: a resize of the columns widens only a window whose kept size had room (test_core_drag)~test TESTS=core_drag~~src/core/win.c~(!fitted || t->entered || ~(!fitted || 
+core: a resize widens a window made narrow by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~t->entered || f->was[a] - edge(f, a) >= p_wsz[a])~t->entered || f->was[a])
+core: a line held still on the smaller frame counts as a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!f || (!by && e->layout->fitted)) return;~	if (!f) return;
+core: a line put back leaves the sizes set (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= by != 0;~	e->layout->set = 1;
+core: windows changing places on the smaller frame keep the larger one's sizes (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	sizes_changed(e);¶	switch (how) {¶	case 'x'~	e->drag = NULL;¶	switch (how) {¶	case 'x'
+core: a split on a fitted screen is no size chosen (test_core_screens)~test TESTS=core_screens~~src/core/win.c~old = old->next; }¶	sizes_changed(e);~old = old->next; }¶	e->drag = NULL;
 core: CTRL-W > leaves the splits even (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= !one_window(e);¶~
 core: a size of the only window counts (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= !one_window(e);~	e->layout->set = 1;
 core: a drag leaves the splits even (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= by != 0;¶~

@@ -179,10 +179,11 @@ function CAPTURE() captured = screen(false); cmarks = marks() end
 vim.cmd('normal! 1G^')
 local out, mk, nop, set = {screen()}, {marks()}, {}, {}
 for i, ks in ipairs(c.keys) do
-  local function split()
-    local n = 1
-    for _, t in ipairs(vim.api.nvim_list_tabpages()) do n = math.max(n, #vim.api.nvim_tabpage_list_wins(t)) end
-    return n > 1
+  -- are there windows side by side ('row'), or one below another ('col')?
+  local function split(how)
+    for t = 1, vim.fn.tabpagenr('$') do
+      if vim.inspect(vim.fn.winlayout(t)):find('"' .. how .. '"') then return true end
+    end
   end
   -- closing the last window would quit: the C side skips it too
   local last = #vim.api.nvim_tabpage_list_wins(0) == 1 and #vim.api.nvim_list_tabpages() == 1
@@ -200,16 +201,20 @@ for i, ks in ipairs(c.keys) do
   set[tab] = (set[tab] or k1:match('<C%-w>[-+<>_|]$')) and k1:sub(-6) ~= '<C-w>=' and #vim.api.nvim_tabpage_list_wins(0) > 1
   vim.o.equalalways = not set[tab]
   -- and every window keeps its share of a resized screen, where Neovim's
-  -- last one takes all of it: not compared, and the case ends where the
-  -- tabline takes or gives a row of split windows
-  if split() and k1:match('^:set lines') then ks = {}; nop[#nop + 1] = i end
+  -- last one takes all of it: not compared where windows share the size
+  -- that changes, and the case ends where the tabline takes or gives a row
+  -- of theirs
+  local rows, cols = k1:match('^:set lines=(%d+) columns=(%d+)')
+  if rows and ((tonumber(rows) ~= vim.o.lines and split('col')) or (tonumber(cols) ~= vim.o.columns and split('row'))) then
+    ks = {}; nop[#nop + 1] = i
+  end
   vim.v.errmsg = ''
   captured, cmarks = nil, nil
   pcall(vim.api.nvim_feedkeys, vim.api.nvim_replace_termcodes(table.concat(ks), true, false, true), 'xt', false)
   -- :set lines below what the windows need fails (E593) and changes
   -- nothing; a terminal resize (screen_resize()) cannot fail, so the C
   -- side, which resizes, skips it
-  if (tabs > 1) ~= (#vim.api.nvim_list_tabpages() > 1) and split() then break end
+  if (tabs > 1) ~= (#vim.api.nvim_list_tabpages() > 1) and split('col') then break end
   if vim.v.errmsg:match('^E593') then nop[#nop + 1] = i end
   out[#out + 1] = captured or screen()
   mk[#mk + 1] = cmarks or marks()

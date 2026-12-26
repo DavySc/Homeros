@@ -321,6 +321,7 @@ void layout_init(Editor *e, Win *w, int ch)
 static void keep(Frame *f)
 {
 	memcpy(f->was, f->size, sizeof f->was);
+	f->entered = 0;
 	for (Frame *c = f->child; c; c = c->next) keep(c);
 }
 
@@ -350,6 +351,19 @@ static void fit(Editor *e, Frame *f, int size, int a)
 	f->size[a] = size;
 }
 
+/* win_enter_ext(): the current window is at least winwidth wide, which is
+   no size chosen: on a resized frame the kept ones stay.  One that was
+   given less while it was the current one keeps that */
+static void win_setsize(Editor *e, Win *w, int size, int a);
+static void give_room(Editor *e)
+{
+	Frame *t = e->layout, *f = e->win->frame;
+	int fitted = t->fitted;
+	for (int a = ROWS; a <= COLS; a++)
+		if (*wsize(e->win, a) < p_wsz[a] && (!fitted || t->entered || f->was[a] - edge(f, a) >= p_wsz[a])) win_setsize(e, e->win, p_wsz[a], a);
+	t->fitted = fitted;
+}
+
 /* win_new_screensize(), and win_new_screen_rows() when the tabline comes
    or goes: the top frame takes the screen, the command line keeps its height */
 void layout_resize(Editor *e, int rows, int cols)
@@ -363,15 +377,16 @@ void layout_resize(Editor *e, int rows, int cols)
 	if (!e->layout->fitted) keep(e->layout);
 	e->layout->fitted = 1;
 	e->drag = NULL;
-	fit(e, e->layout, rows - ch - top, ROWS);
-	fit(e, e->layout, cols, COLS);
+	/* (the room a window entered since was given stays on the axis that does not change) */
+	if (e->layout->size[ROWS] != rows - ch - top) fit(e, e->layout, rows - ch - top, ROWS);
+	if (e->layout->size[COLS] != cols) fit(e, e->layout, cols, COLS);
+	give_room(e);
 	win_comp_pos(e);
 }
 
 /* ---- entering ---- */
 
 /* win_enter_ext(): prevwin, then make w current and at least winwidth wide */
-static void win_setsize(Editor *e, Win *w, int size, int a);
 void win_enter(Editor *e, Win *w)
 {
 	if (w == e->win) return;
@@ -383,9 +398,8 @@ void win_enter(Editor *e, Win *w)
 	   again with the window's real botline (review of PR 20, 6) */
 	w->frame->s.topvalid = 0;
 	/* (Neovim's "else if (w_height == 0)" is dead: winheight is at least 1) */
-	int fitted = e->layout->fitted;   /* room made on entering is no size chosen */
-	for (int a = ROWS; a <= COLS; a++) if (*wsize(w, a) < p_wsz[a]) win_setsize(e, w, p_wsz[a], a);
-	e->layout->fitted = fitted;
+	e->layout->entered = 1;
+	give_room(e);
 }
 
 /* ---- splitting ---- */
@@ -1008,8 +1022,7 @@ void core_drag_start(Editor *e, Win *w, int vertical, int even)
 void core_drag(Editor *e, int by)
 {
 	Frame *f = e->drag;
-	if (!f) return;
-	/* these sizes are chosen now; a click alone keeps those for the larger screen */
+	if (!f || (!by && e->layout->fitted)) return;   /* held still: the sizes for the larger screen stay */
 	if (e->layout->fitted) keep(e->layout);
 	e->layout->fitted = 0;
 	e->layout->set |= by != 0;

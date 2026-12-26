@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F2.5
+/* requirements (design/FEATURES.md): F1.10 F2.5
    Dragging the lines between windows (core_drag()), as the person does it:
    mouse keys at the lines' cells through keys_input().  Fixed scenes, then
    random layouts: whatever way the pointer took, the sizes are those of one
@@ -189,24 +189,70 @@ int main(void)
 	CHECK(e.win->w == 20);
 	frame(50, 180);
 	CHECK(WIDTHS(40, 49, 89));
+	/* nor does a line held still, or slid along, or put back by Esc */
 	frame(50, 90);
 	press(5, 20);
-	drag(5, 30);
-	release(5, 30);
+	drag(9, 20);
+	release(9, 20);
+	press(5, 20);
+	keys_input(&e, KEY_ESC, 0);
+	release(5, 20);
+	frame(50, 180);
+	CHECK(WIDTHS(40, 49, 89));
+	/* the room given on entering is there after the next resize too, also
+	   where only the rows change, and goes with the frame's old size */
+	frame(50, 45);
+	core_win_goto(&e, 't', 1);
+	CHECK(WIDTHS(20, 1, 22));
+	frame(40, 45);
+	CHECK(WIDTHS(20, 1, 22));
+	frame(40, 46);
+	CHECK(WIDTHS(20, 1, 23));
+	core_win_goto(&e, 'w', 2);
+	int w0 = e.wins->w;
+	CHECK(e.win->w == 20);
+	frame(50, 46);
+	CHECK(WIDTHS(w0, 20, 24 - w0));
+	core_win_goto(&e, 't', 1);
+	frame(50, 180);
+	CHECK(WIDTHS(40, 49, 89));
+	/* windows that change places on the smaller frame are a size chosen */
+	frame(50, 90);
+	CHECK(!core_win_move(&e, 'x', 0) && WIDTHS(24, 20, 44));
+	frame(50, 180);
+	CHECK(WIDTHS(49, 41, 88) && !core_win_move(&e, 'x', 0));
+	frame(50, 90);
+	press(7, e.wins->w);
+	drag(7, 30);
+	release(7, 30);
 	CHECK(WIDTHS(30, 14, 44));
 	frame(50, 180);
 	CHECK(WIDTHS(61, 29, 88));   /* 31, 15 and 44 of 90, twice, less the lines */
 	/* CTRL-W = evens the frame out, and splits stay even again */
 	core_equal(&e);
 	CHECK(WIDTHS(60, 59, 59) && !core_split(&e, 1, 0) && WIDTHS(44, 45, 44, 44));
+	press(5, 44);   /* a line put back is no size set */
+	keys_input(&e, KEY_ESC, 0);
+	release(5, 44);
+	CHECK(!core_close(&e, 0) && WIDTHS(60, 59, 59) && !core_split(&e, 1, 0) && WIDTHS(44, 45, 44, 44));
 	/* a drag sets a size too, and one window left has none */
-	press(5, 44);
-	drag(5, 50);
-	release(5, 50);
+	press(7, 44);
+	drag(7, 50);
+	release(7, 50);
 	CHECK(!core_win_goto(&e, 'b', 1) && !core_split(&e, 1, 0) && WIDTHS(50, 39, 44, 21, 22));
 	fresh(50, 180);
 	core_resize(&e, 1, 5, 1);   /* the only window has no size to set */
 	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 1, 0) && WIDTHS(59, 59, 60));
+	/* a window made narrow by hand gets room once it is entered on the
+	   smaller frame, and not by a resize while it was the current one */
+	core_win_goto(&e, 't', 1);
+	core_resize(&e, 1, 5, 1);
+	frame(50, 90);
+	CHECK(WIDTHS(2, 56, 30));
+	core_win_goto(&e, 'b', 1);
+	core_win_goto(&e, 't', 1);
+	frame(50, 91);
+	CHECK(e.win->w == 20);
 	/* CTRL-W K takes the window's height along */
 	fresh(50, 180);
 	CHECK(!core_split(&e, 0, 0));

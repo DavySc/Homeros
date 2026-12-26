@@ -25,7 +25,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.7](#F1.7) scrolloff | built | tests/test_core_screens.py |  |
 | [F1.8](#F1.8) :s preview | planned |  | :s works; no inccommand preview |
 | [F1.9](#F1.9) Visual block | built | tools/conform.py |  |
-| [F1.10](#F1.10) Splits | built | tests/test_core_screens.py |  |
+| [F1.10](#F1.10) Splits | built | tests/test_core_drag.c |  |
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |

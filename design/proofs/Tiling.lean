@@ -58,7 +58,7 @@ def edge (size sum cum need at_ m : Nat) : Nat :=
 mutual
 def Tree.fit : Tree → Nat → Tree
   | .leaf _ e, n => .leaf (max n (1 + e)) e
-  | .across s cs, n => .across (max n cs.maxmin) (cs.fitAcross (max n cs.maxmin))
+  | .across _ cs, n => .across (max n cs.maxmin) (cs.fitAcross (max n cs.maxmin))
   | .along s cs, n => .along (max n cs.summin) (cs.fitAlong (max n cs.summin) s 0 0)
 def Trees.fitAcross : Trees → Nat → Trees
   | .nil, _ => .nil
@@ -138,7 +138,7 @@ theorem fit_size (t : Tree) (n : Nat) : (t.fit n).size = max n t.min := by
 
 mutual
 theorem fit_good : (t : Tree) → (n : Nat) → t.Good → (t.fit n).Good
-  | .leaf s e, n, _ => by simp only [Tree.fit, Tree.Good, Tree.min]; omega
+  | .leaf s e, n, _ => by simp only [Tree.fit, Tree.Good]; omega
   | .across s cs, n, h => by
     simp only [Tree.Good] at h
     simp only [Tree.fit, Tree.Good]
@@ -190,7 +190,7 @@ mutual
 theorem fit_back : (t : Tree) → t.Good → t.fit t.size = t
   | .leaf s e, h => by
     simp only [Tree.Good] at h
-    simp only [Tree.fit, Tree.size, Tree.min, Tree.leaf.injEq, and_true]; omega
+    simp only [Tree.fit, Tree.size, Tree.leaf.injEq, and_true]; omega
   | .across s cs, h => by
     have m := (Tree.across s cs).min_le h
     simp only [Tree.Good] at h
