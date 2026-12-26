@@ -640,7 +640,6 @@ lacks :mkvimrc :mkv[imrc]  # write current mappings and settings to a file
 lacks :mkview :mkvie[w]  # write view of current window to a file
 lacks :mode :mod[e]  # show or change the screen mode
 lacks :next :n[ext]  # go to next file in the argument list
-lacks :new :new  # create a new empty window
 lacks :nmap :nm[ap]  # like ":map" but for Normal mode
 lacks :nmapclear :nmapc[lear]  # clear all mappings for Normal mode
 lacks :nmenu :nme[nu]  # add menu for Normal mode
@@ -772,7 +771,6 @@ lacks :spellrare :spellra[re]  # add rare word for spelling
 lacks :spellrepall :spellr[epall]  # replace all bad words like last |z=|
 lacks :spellundo :spellu[ndo]  # remove good or bad word
 lacks :spellwrong :spellw[rong]  # add spelling mistake
-lacks :split :sp[lit]  # split current window
 lacks :sprevious :spr[evious]  # split window and go to previous file in the argument list
 lacks :srewind :sre[wind]  # split window and go to first file in the argument list
 lacks :stop :st[op]  # suspend the editor or escape to a shell
@@ -857,10 +855,8 @@ lacks :view :vie[w]  # edit a file read-only
 lacks :vmap :vm[ap]  # like ":map" but for Visual+Select mode
 lacks :vmapclear :vmapc[lear]  # remove all mappings for Visual+Select mode
 lacks :vmenu :vme[nu]  # add menu for Visual+Select mode
-lacks :vnew :vne[w]  # create a new empty window, vertically split
 lacks :vnoremap :vn[oremap]  # like ":noremap" but for Visual+Select mode
 lacks :vnoremenu :vnoreme[nu]  # like ":noremenu" but for Visual+Select mode
-lacks :vsplit :vs[plit]  # split current window vertically
 lacks :vunmap :vu[nmap]  # like ":unmap" but for Visual+Select mode
 lacks :vunmenu :vunme[nu]  # remove menu for Visual+Select mode
 lacks :windo :wind[o]  # execute command in each window
