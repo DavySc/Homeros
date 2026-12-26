@@ -1,0 +1,15 @@
+same same same same "abc\\nd\\n  e\\n" j x k l r [ g~ 2 j 2 g; 
+same DIFF same same "ab\\na\\ne\\nb\\n" G x gg x g~ 2 j G 2 g; r # 
+   nvim ['B', 'A', 'E', ''] [4, 0]
+   p2 ['B', 'A', 'E', ''] [4, 0] 
+   m8 ['#', 'A', 'E', ''] [1, 0] 
+   m9 ['B', 'A', 'E', ''] [4, 0] 
+   m11 ['B', 'A', 'E', ''] [4, 0] 
+same same same same "ab\\na\\ne\\nb\\n" G x gg x j g~ 2 j G 2 g; r # 
+same same same same "ab\\na\\ne\\nb\\n" G x gg x j j ~ G 2 g; r # 
+same same same same "ab\\na\\n\xe9\\nb\\n" G x gg x j j ~ G 2 g; r # 
+same same same same "\xe9\\na\\n\xe9\\nb\\n" G x gg g~ 2 j G 2 g; r # 
+same same same same "\xe9\\na\\n\xe9\\nb\\n" G x gg g~ 2 j G g; r # 
+same same same same "\xe9\\na\\n\xe9\\nb\\n" G x gg g~ 2 j ` . r # 
+same same same same "a\\na\\na\xe9\\nb\\n" G x gg g~ 2 j G g; r # 
+same same same same "a\\na\\n                                                                                                    \xe9 \xe9\\nb\\n" 2 j x g~ g~ G 2 g; r # 

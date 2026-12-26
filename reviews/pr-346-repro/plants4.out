@@ -1,0 +1,8 @@
+caught      keys: >> leaves a closed fold shut (test_keys_ex): 4 of 500 differ; cases in /tmp/test_keys_exIURk9k (| is Enter, ~ Esc)
+caught      keys: = indents the first of several lines too (recorded traces): 3056 sequences: 19 differ from Neovim
+caught      keys: = leaves '[ and '] alone (recorded traces): 3056 sequences: 2 differ from Neovim
+caught      keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay): 963 sequences: 3 differ from Neovim
+caught      keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces): 3056 sequences: 11 differ from Neovim
+caught      keys: Ctrl-C does not stop > (test_keys_ex): tests/test_keys_ex.c:401: CHECK(!fprintf(stderr, "%s not stopped, or nothing done\n", T[i].keys)) failed
+caught      keys: = that changes no indent is a change for g; (recorded traces): 3056 sequences: 1 differ from Neovim
+PLANTS-END

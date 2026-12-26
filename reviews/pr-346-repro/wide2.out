@@ -1,0 +1,4 @@
+seed 1: 1500 cases, 1486 same on both, 3 fixed by the PR, 0 broken by the PR, 11 differ on both, 0 driver errors
+  of those on both: 7 match a known entry; of the broken: 0
+seed 5: 1500 cases, 1480 same on both, 4 fixed by the PR, 0 broken by the PR, 16 differ on both, 0 driver errors
+  of those on both: 14 match a known entry; of the broken: 0

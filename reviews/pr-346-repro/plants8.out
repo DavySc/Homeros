@@ -1,0 +1,3 @@
+caught      flows: SPC m r in a .odin file builds but runs nothing: tests/flow_odin.txt:30: FAIL see twice 21 is 42
+caught      flows: SPC m r in a .go file builds but runs nothing: tests/flow_go.txt:47: FAIL see twice 21 is 42
+PLANTS-END

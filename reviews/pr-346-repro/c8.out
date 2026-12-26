@@ -1,0 +1,155 @@
+DIFF DIFF "\\t\U0001f4bb\\n" <C-v> A <Esc> 
+   nvim ['\\t\\udcf0\\udc9f\\udc92  '] [1, 2]
+   p2 ['\\t\U0001f4bb'] [1, 0] 
+   pr346 ['\\t\U0001f4bb'] [1, 0] 
+DIFF DIFF "\\t\u597db\\n" <C-v> A <Esc> 
+   nvim ['\\t\\udce5\\udca5  b'] [1, 2]
+   p2 ['\\t\u597db'] [1, 0] 
+   pr346 ['\\t\u597db'] [1, 0] 
+DIFF DIFF "\\t\U0001f4bb\\n" <C-v> A x <Esc> 
+   nvim ['\\t\\udcf0\\udc9fx\\udc92  '] [1, 3]
+   p2 ['\\tx\U0001f4bb'] [1, 1] 
+   pr346 ['\\tx\U0001f4bb'] [1, 1] 
+DIFF DIFF "\\t\u597db\\n" <C-v> A x <Esc> 
+   nvim ['\\t\\udce5x\\udca5  b'] [1, 2]
+   p2 ['\\tx\u597db'] [1, 1] 
+   pr346 ['\\tx\u597db'] [1, 1] 
+same same "\\n\\t\\n\\n" <C-v> G A <Del> 
+same same "\\na\\n\\n" <C-v> G $ A <Del> 
+same same "\\n\\n\\n" <C-v> } I <Tab> <Del> 
+same same "\\t\u597db\\nabcdefghijk\\n" j 8 l <C-v> k h A x <Esc> 
+same same "\\t\u597db\\nabcdefghijk\\n" j 8 l <C-v> k h A <Esc> 
+same same "\\t\u597db\\nabcdefghijk\\n" j 9 l <C-v> k h h A x <Esc> 
+same same "\\t\u597db\\n" <C-v> I x <Esc> 
+same same "\\t\u597db\\n" <C-v> c x <Esc> 
+same same "\\t\u597db\\n" <C-v> r x 
+same same "\\t\u597db\\n" <C-v> $ A x <Esc> 
+same same "\\t\u597db\\n" <C-v> l A x <Esc> 
+same same "\\t\\u0001b\\n" <C-v> A x <Esc> 
+same same "\\t\\tb\\n" <C-v> A x <Esc> 
+DIFF DIFF "\\t
+b\\n" <C-v> A x <Esc> 
+   nvim ['\\tx\\udcc2    b'] [1, 1]
+   p2 ['\\tx\\x85b'] [1, 1] 
+   pr346 ['\\tx\\x85b'] [1, 1] 
+same same "\\t\u2200b\\n" <C-v> A x <Esc> 
+DIFF DIFF "\\t\u231ab\\n" <C-v> A x <Esc> 
+   nvim ['\\t\\udce2x\\udc8c  b'] [1, 2]
+   p2 ['\\tx\u231ab'] [1, 1] 
+   pr346 ['\\tx\u231ab'] [1, 1] 
+DIFF DIFF "\\t\U00020000b\\n" <C-v> A x <Esc> 
+   nvim ['\\t\\udcf0\\udca0x\\udc80  b'] [1, 3]
+   p2 ['\\tx\U00020000b'] [1, 1] 
+   pr346 ['\\tx\U00020000b'] [1, 1] 
+DIFF DIFF "\\t\ufe30b\\n" <C-v> A x <Esc> 
+   nvim ['\\t\\udcefx\\udcb8  b'] [1, 2]
+   p2 ['\\tx\ufe30b'] [1, 1] 
+   pr346 ['\\tx\ufe30b'] [1, 1] 
+DIFF DIFF "\\t\u8c48b\\n" <C-v> A x <Esc> 
+   nvim ['\\t\\udce8x\\udcb1  b'] [1, 2]
+   p2 ['\\tx\u8c48b'] [1, 1] 
+   pr346 ['\\tx\u8c48b'] [1, 1] 
+DIFF DIFF "\\t\u597db\\n\\t\u597db\\n" <C-v> j A x <Esc> 
+   nvim ['\\t\\udce5x\\udca5  b', '\\t\u597db'] [1, 2]
+   p2 ['\\tx\u597db', '\\tx\u597db'] [1, 1] 
+   pr346 ['\\tx\u597db', '\\tx\u597db'] [1, 1] 
+same same "a\\n\\t\u597db\\n" j <C-v> k A x <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> G A <Del> x <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> j A <Del> x <Esc> 
+same same "a\\nb\\nc\\nd\\n" j <C-v> G A <Del> x <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> G I <End> <Del> x <Esc> 
+same same "a\\nb\\nc\\nd\\n" j <C-v> G A x <Esc> u 
+same same "a\\nb\\nc\\nd\\n" <C-v> G A <Del> x <Esc> u 
+same same "a\\nb\\nc\\nd\\n" <C-v> G A <Del> x <Esc> j . 
+same same "a\\nb\\nc\\nd\\n" <C-v> G c <Del> x <Esc> 
+same same "a\\nb\\nc\\nd\\n" <C-v> G A <Del> <CR> x <Esc> 
+same same "a\\nb\\nc\\nd\\n" j <C-v> j A <Down> <Down> <Del> <Up> <Up> x <Esc> 
+same same "\\t\u597d\\nab\\n" <C-v> j I <Right> <Del> q <Esc> 
+same same "\\t\u597d\\n" <C-v> I <Right> <Del> q <Esc> 
+same same "\\t\u597d\\n" <C-v> c <Right> <Del> q <Esc> 
+same same "\\t\u597d\\n" <C-v> c <Right> <Right> <Del> q <Esc> 
+DIFF DIFF "a\\t\u597d\\n" <C-v> c <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 2]
+   p2 ['q\u597d'] [1, 0] 
+   pr346 ['q\u597d'] [1, 0] 
+DIFF DIFF "a\\t\u597d\\n" <C-v> I <Right> <Right> <Del> q <Esc> 
+   nvim ['a\\udce5\\udca5q  '] [1, 1]
+   p2 ['aq\u597d'] [1, 1] 
+   pr346 ['aq\u597d'] [1, 1] 
+DIFF DIFF "a\\t\u597d\\n" <C-v> s <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 2]
+   p2 ['q\u597d'] [1, 0] 
+   pr346 ['q\u597d'] [1, 0] 
+DIFF DIFF "\\n\\t\u597d\\n" <C-v> c <Del> <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 2]
+   p2 ['q\u597d'] [1, 0] 
+   pr346 ['q\u597d'] [1, 0] 
+DIFF DIFF "\\n\\t\u597d\\n" <C-v> I <Del> <Right> <Del> q <Esc> 
+   nvim ['\\udce5\\udca5q  '] [1, 0]
+   p2 ['q\u597d'] [1, 0] 
+   pr346 ['q\u597d'] [1, 0] 
+same same "\\t\\u0001b\\n" <C-v> A x <Esc> 
+same same "\\t\\u0001b\\n" <C-v> A <Esc> 
+same same "\\t\\u0001\u0301b\\n" <C-v> A x <Esc> 
+same same "\\t\u0301b\\n" 3 | <C-v> I x <Esc> 
+same same "\\t\u0301\u0302b\\n" 3 | <C-v> A x <Esc> 
+same same "\\t\u0301b\\nabcdefghijkl\\n" 3 | <C-v> j I x <Esc> 
+same same "a\\t\u0301b\\n" l <C-v> 4 | c x <Esc> 
+same same "\\u0001\u0301b\\n\\t\\n" j 4 | <C-v> k A x <Esc> 
+same same "\\t\u0301b\\n" 3 | <C-v> <Esc> i x <Esc> 
+same same "\\t\u0301b\\n" 3 | <C-v> r x 
+same same "\\t\u0301b\\n" 3 | <C-v> x 
+same same "\\t\u0301b\\n" 3 | <C-v> I <Del> <Esc> 
+same same "\\t\u0301b\\n" <C-v> c <Right> <Del> <Esc> 
+same same "\\t\u0301b\\n" <C-v> c <Right> q <Esc> 
+same same "\\t\u0301b\\n" <C-v> $ A <Home> <Right> q <Esc> 
+same DIFF "    \\n\\t; c ( [(= #| \\"\\\\\\" \xe9\\n#t |a (define\\n[ \\\\ 42\\n" / $ <CR> o <Esc> l O <C-o> x       . " <Esc> ]} 2 0 " a 1 == gi <Esc> 1 go r [ g~ 1 ][ " _ 2 g; .rkt
+   nvim [\'   [\', \'    ."\', \'\', \'; C ( [(= #| "\\\\" \xc9\', \'#T |A (DEFINE\', \'        [ \\\\ 42\'] [1, 3]
+   p2 [\'   [\', \'    ."\', \'\', \'; C ( [(= #| "\\\\" \xc9\', \'#T |A (DEFINE\', \'        [ \\\\ 42\'] [1, 3] 
+   pr346 [\'   [\', \'    ."\', \'\', \'; C ( [(= #| "\\\\" \xc9\', \'#T |A (DEFINE\', \'        [ \\\\ 42\'] [4, 0] 
+same DIFF "abc\\nd\\n  \xe9\\n" j x k l r [ g~ 2 j 2 g; 
+   nvim ['A[C', '', '  \xc9'] [1, 1]
+   p2 ['A[C', '', '  \xc9'] [1, 1] 
+   pr346 ['A[C', '', '  \xc9'] [2, 0] 
+same same "\xe9\\na\\n\xe9\\nb\\n" G x gg g~ 2 j G g; r # 
+same same "\xe9\\na\\n\xe9\\nb\\n" G x gg g~ 2 j G 2 g; r # 
+same DIFF "ab\\na\\n\xe9\\nb\\n" G x gg x g~ 2 j G 2 g; r # 
+   nvim ['#', 'A', '\xc9', ''] [1, 0]
+   p2 ['#', 'A', '\xc9', ''] [1, 0] 
+   pr346 ['B', 'A', '\xc9', ''] [4, 0] 
+same DIFF "ab\\na\\n\xe9\\nb\\n" G x gg x gU 2 j G 2 g; r # 
+   nvim ['#', 'A', '\xc9', ''] [1, 0]
+   p2 ['#', 'A', '\xc9', ''] [1, 0] 
+   pr346 ['B', 'A', '\xc9', ''] [4, 0] 
+same DIFF "ab\\na\\n\xc9\\nb\\n" G x gg x gu 2 j G 2 g; r # 
+   nvim ['#', 'a', '\xe9', ''] [1, 0]
+   p2 ['#', 'a', '\xe9', ''] [1, 0] 
+   pr346 ['b', 'a', '\xe9', ''] [4, 0] 
+same DIFF "ab\\na\\n\xe9\\nb\\n" G x gg x V 2 j ~ G 2 g; r # 
+   nvim ['#', 'A', '\xc9', ''] [1, 0]
+   p2 ['#', 'A', '\xc9', ''] [1, 0] 
+   pr346 ['B', 'A', '\xc9', ''] [4, 0] 
+same DIFF "ab\\na\\n\xe9\\nb\\n" G x gg x <C-v> 2 j U G 2 g; r # 
+   nvim ['#', 'A', '\xc9', ''] [1, 0]
+   p2 ['#', 'A', '\xc9', ''] [1, 0] 
+   pr346 ['B', 'A', '\xc9', ''] [4, 0] 
+same same "ab\\na\\n\xe9\\nb\\n" G x gg x 2 j ~ G 2 g; r # 
+same same "ab\xe9\\na\\nb\\n" G x gg x 3 ~ G 2 g; r # 
+same DIFF "ab\\na\\n\xe9\\nb\\n" G x gg x g~ 2 j u G 2 g; r # 
+   nvim ['#', 'a', '\xe9', ''] [1, 0]
+   p2 ['#', 'a', '\xe9', ''] [1, 0] 
+   pr346 ['b', 'a', '\xe9', ''] [4, 0] 
+same same "ab\\na\\n\xe9\\nb\\n" G x gg x g~ 2 j G g; g; g, r # 
+same DIFF "ab\\na\\n\xe9\\nb\\n" G x gg x g~ 2 j j . G 3 g; r # 
+   nvim ['#', 'a', '\xe9', ''] [1, 0]
+   p2 ['#', 'a', '\xe9', ''] [1, 0] 
+   pr346 ['B', 'a', '\xe9', ''] [4, 0] 
+same DIFF "ab\\na\\n\xdf\\nb\\n" G x gg x gU 2 j G 2 g; r # 
+   nvim ['#', 'A', '\u1e9e', ''] [1, 0]
+   p2 ['#', 'A', '\u1e9e', ''] [1, 0] 
+   pr346 ['B', 'A', '\u1e9e', ''] [4, 0] 
+same same "ab\\na\\n\xe9\\nb\\n" G x gg x g~ 2 j ` . r # 
+DIFF DIFF "ab\\na\\n\xe9\\nb\\n" G x gg x g? 2 j G 2 g; r # 
+   nvim ['o', 'n', '\xe9', ''] [4, 0]
+   p2 ['b', 'a', '\xe9', ''] [4, 0] 
+   pr346 ['b', 'a', '\xe9', ''] [4, 0] 

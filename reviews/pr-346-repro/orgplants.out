@@ -1,0 +1,3 @@
+caught org: struct: a moved subtree keeps every byte (fuzz): ==31476== ERROR: libFuzzer: deadly signal
+caught org: list: M keeps the text it moves to the new item twice (fuzz): ==31515== ERROR: libFuzzer: deadly signal
+NOT CAUGHT mine 13: a toggle writes a blank for every box

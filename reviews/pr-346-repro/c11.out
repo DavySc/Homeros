@@ -1,0 +1,7 @@
+same "\t{\n\t[y] <z> éa\n" <C-w>s <LeftRelease:21,0> <LeftRelease:21,0> <LeftRelease:21,0> <ScrollWheelDown:0,78> <ScrollWheelRight:0,78> <LeftMouse:0,0> <LeftRelease:0
+same "[y] 𐐀x ( x𝓝 🇳🇱 é 0x1f é 'c' \"a b\" µ×÷ \"a b\" 7 ∀ ́ ∀ ა x̀́ , 'c' 'c' ). { ( x𝓝 Foo. bar_1 Foo. { é <z> ). -- Foo. x 0x1f Foo. [y] <
+same "\t́ \"a b\" (\n" gI <C-o>    <Del> 
+same "\t}  x𝓝 foo\n\tλx [y] ẞß \"a b\" ∀ [y] 𐐀x bar_1\ń x̀́ foo x̀́ ẞß 0x1f\n    𐐀x ა µ×÷ x̀́ x𝓝\n    [y]  } ∀ \"a b\" 🇳🇱 ა \n
+same "\tλx éa\n\t( 0x1f -3 , µ×÷\n" y <LeftMouse:0,14> <LeftRelease:0,14> j 
+same "\t}  x𝓝 foo\n\tλx [y] ẞß \"a b\" ∀ [y] 𐐀x bar_1\ń x̀́ foo x̀́ ẞß 0x1f\n    𐐀x ა µ×÷ x̀́ x𝓝\n    [y]  } ∀ \"a b\" 🇳🇱 ა \n
+same "\t} foo x̀́ bar_1 0x1f 0x1f\n    𐐀x µ×÷ , 'c' x bar_1 👩‍💻 µ×÷\n" <LeftMouse:13,40> <LeftRelease:13,40> <C-o> 

@@ -1,0 +1,17 @@
+keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)~test TESTS=~~src/keys/ops.c~if (need_set_indent) set_indent(~if (need_set_indent && 0) set_indent(
+keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1 || go_buf()) {~		if (1) {
+keys: Enter after a Racket comment does not continue it (recorded traces)~test TESTS=~~src/keys/edit.c~	long lead = insert && lisp() ? comment_leader(line, c, 1) : 0, lw = 0;~	long lead = 0, lw = 0;
+keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += comment_leader(~			if (t > 0 && prev_comment > 1) curr += comment_leader(
+keys: = that changes no indent is a change for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if (first >= 0) changed(first, 0);~changed(first >= 0 ? first : start, 0);
+keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~(col
+keys: a block A on a Tab splits a 3-byte character after it (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~[idx] < 0x80 && (col~[idx] < 0xf0 && (col
+keys: a block A on a Tab leaves a control character after it whole (recorded traces)~test TESTS=~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~ml_get(l)[idx] == '\t' && (col
+keys: a block insert is repeated though a Delete joined its lines (recorded traces)~test TESTS=~~src/keys/ops.c~		if (oap->end.lnum < nlines()) block_insert(~		block_insert(
+keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (0)
+keys: a change of case over plain letters on a later line leaves a place for g; too (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (B->change_new)
+keys: Go's Tab key inserts spaces (recorded traces)~test TESTS=~~src/keys/edit.c~		if (!go_buf()) { ins_tab(); break; }~		if (1) { ins_tab(); break; }
+keys: an indent made by hand in Go is redone by the } after it (recorded traces)~test TESTS=~~src/keys/edit.c~		if (white && (c == ' ' || c == '\t')) can_cindent = 0;¶~
+keys: Enter in Go keeps the line above's indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if ((lisp() && !lead) || go_buf()) {~	if (lisp() && !lead) {
+keys: BS deletes back to a tab stop in a Go line's text (recorded traces)~test TESTS=~~src/keys/edit.c~(in_indent || go_buf() ? in_indent :~(in_indent ? in_indent :
+keys: J in Go keeps the // of a joined comment line (recorded traces)~test TESTS=~~src/keys/ops.c~if (use_formatoptions && (lisp() || go_buf())) {~if (use_formatoptions && lisp()) {
+keys: >> in Go counts its tabs from the wrong column (recorded traces)~test TESTS=~~src/keys/ops.c~put_white(sp, v, v + total)~put_white(sp, v + 1, v + 1 + total)

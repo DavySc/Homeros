@@ -1,0 +1,2 @@
+flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶/* Go's SPC~NULL);¶}¶¶/* Go's SPC
+flows: SPC m r in a .go file builds but runs nothing~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~root : singledir, key == 'r' ? ran : NULL);~root : singledir, NULL);

@@ -1,0 +1,7 @@
+caught      keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map): tests/test_keys_map.c:613: CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1)) failed
+caught      keys: a block A on a Tab splits a 3-byte character after it (test_keys_map): tests/test_keys_map.c:613: CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1)) failed
+caught      keys: a block A on a Tab leaves a control character after it whole (recorded traces): 3056 sequences: 1 differ from Neovim
+caught      keys: a block insert is repeated though a Delete joined its lines (recorded traces): 3056 sequences: 2 differ from Neovim
+caught      keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces): 3056 sequences: 1 differ from Neovim
+caught      keys: a change of case over plain letters on a later line leaves a place for g; too (recorded traces): 3056 sequences: 1 differ from Neovim
+PLANTS-END

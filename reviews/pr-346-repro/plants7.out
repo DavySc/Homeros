@@ -1,0 +1,46 @@
+caught      core: a closed fold's number cells take Folded (test_core_fold): test_core_fold: 604 cases, 269 differ from Neovim (6 screens with the known column difference)
+caught      core: a fold row always shows one level's dashes (test_core_fold): test_core_fold: 604 cases, 125 differ from Neovim (6 screens with the known column difference)
+caught      core: a fold command never redoes the view (test_core_fold): test_core_fold: 604 cases, 55 differ from Neovim (6 screens with the known column difference)
+caught      core: a closed fold counts its first line's rows (test_core_fold): test_core_fold: 604 cases, 41 differ from Neovim (11 screens with the known column difference)
+caught      core: a Tab in fold text is a space after an unprintable character (test_core_fold): test_core_fold: 604 cases, 10 differ from Neovim (6 screens with the known column difference)
+caught      core: the blanks before a fold marker stay (test_core_fold): test_core_fold: 604 cases, 7 differ from Neovim (6 screens with the known column difference)
+caught      core: a double-width character cut at a fold row's end shows no '>' (test_core_fold): test_core_fold: 604 cases, 42 differ from Neovim (6 screens with the known column difference)
+caught      core: a long line in a 'nowrap' window cannot be a closed one-line fold (test_core_fold): test_core_fold: 604 cases, 35 differ from Neovim (19 screens with the known column difference)
+caught      core: the wanted column in a closed fold is the text's (test_core_fold): FAIL test_core_fold
+caught      core: topline stays inside a closed fold (test_core_fold): test_core_fold: 604 cases, 3 differ from Neovim (6 screens with the known column difference)
+caught      core: curs_columns leaves w_virtcol of a closed fold unset (test_core_fold): tests/test_core_fold.c:296: CHECK(e.win->line == 8 && e.win->col == 0) failed
+caught      core: a split starts without folds (test_core_fold): tests/test_core_fold.c:106: CHECK(!core_split(&e, 0, 0) && e.win != w1 && e.win->fold && e.win->fold != w1->fold) failed
+caught      core: an edit leaves the folds where they were (test_core_fold): tests/test_core_fold.c:109: CHECK(fold_closed(w->fold, 2, &a, &z) && a == 1 && z == 3) failed
+caught      core: new fold levels apply in Insert mode (test_core_fold): tests/test_core_fold.c:116: CHECK(!fold_closed(w1->fold, 0, &a, &z)) failed
+caught      core: a closed fold counts as its lines when stepping down (test_core_fold): tests/test_core_fold.c:296: CHECK(e.win->line == 8 && e.win->col == 0) failed
+caught      core: Org starts at foldlevel 99 (test_core_fold): tests/test_core_fold.c:220: CHECK(!fold_closed(e.win->fold, 0, &a, &z) && fold_closed(e.win->fold, 1, &a, &z) && a == 1 && z == 2) failed
+caught      core: Markdown gets no folds (test_core_fold): tests/test_core_fold.c:225: CHECK(e.win->fold && fold_level(e.win->fold, 2) == 2 && !fold_closed(e.win->fold, 1, &a, &z)) failed
+caught      core: :e from the empty first buffer keeps its (no) folds (test_core_fold): tests/test_core_fold.c:218: CHECK(!core_open(&e, NULL) && !e.win->fold && !core_edit_file(&e, org, 0) && e.win->fold) failed
+caught      core: a buffer entered again starts its folds over (test_core_fold): tests/test_core_fold.c:182: CHECK(!core_buf_alt(&e) && e.win->fold) failed
+caught      core: a buffer's saved folds are not saved (test_core_fold): tests/test_core_fold.c:182: CHECK(!core_buf_alt(&e) && e.win->fold) failed
+caught      core: a new window does not take the showing window's folds (test_core_fold): tests/test_core_fold.c:235: CHECK(e.win->fold && !fold_closed(e.win->fold, 1, &a, &z) && fold_closed(e.win->fold, 4, &a, &z)) failed
+caught      core: a saved copy of folds is replaced without a free (test_core_fold): FAIL test_core_fold
+caught      core: a closed window's folds are not freed (test_core_fold): FAIL test_core_fold
+caught      core: rows waiting in Insert mode stop short after an edit (test_core_fold): tests/test_core_fold.c:130: CHECK(fold_level(w->fold, 3) == 0 && fold_level(w->fold, 5) == 1) failed
+caught      core: going up enters a closed fold in Insert mode too (test_core_fold): tests/test_core_fold.c:140: CHECK(core_line_step(&e, 6, -1) == 5 && core_line_step(&e, 6, -2) == 3) failed
+caught      core: a split's folds ask the window split from (test_core_fold): FAIL test_core_fold
+caught      core: update_topline counts the last line before testing for it (test_core_fold): test_core_fold: 604 cases, 2 differ from Neovim (6 screens with the known column difference)
+caught      core: foldtext() reads past a comment start on a fold's last line but one (test_core_fold): test_core_fold: 604 cases, 1 differ from Neovim (6 screens with the known column difference)
+caught      core: a scrolldown leaves the cursor inside a closed fold (test_core_fold): test_core_fold: 604 cases, 1 differ from Neovim (7 screens with the known column difference)
+caught      core: scroll_to_fraction leaves a top line inside a closed fold (test_core_fold): tests/test_core_fold.c:175: CHECK(w1->h > 18 && w1->top == 5) failed
+caught      core: a buffer entered again keeps the levels it was left with (test_core_fold): tests/test_core_fold.c:183: CHECK(!fold_closed(e.win->fold, 10, &a, &z) && fold_closed(e.win->fold, 32, &a, &z) && a == 30 && z == 35) failed
+caught      core: an edit outside Insert mode leaves the folds for the parse (test_core_fold): tests/test_core_fold.c:274: CHECK(fold_closed(e.win->fold, 1, &a, &z) && a == 1 && z == 10) failed
+caught      core: a join updates its folds only after the adjust (test_core_fold): tests/test_core_fold.c:288: CHECK(fold_closed(e.win->fold, 7, &a, &z) && a == 7 && z == 8 && !fold_closed(e.win->fold, 9, &a, &z)) failed
+caught      core: a closed frame leaks its windows' folds (test_core_fold): FAIL test_core_fold
+caught      core: SPC 5 m leaks the moved window's own folds (test_core_fold): FAIL test_core_fold
+caught      core: an edit adjusts only the current frame's folds (test_core_fold): tests/test_core_fold.c:324: CHECK(fold_level(e.win->fold, l) == fold_level(other->fold, l)) failed
+caught      core: an edit updates only the current frame's folds (test_core_fold): tests/test_core_fold.c:324: CHECK(fold_level(e.win->fold, l) == fold_level(other->fold, l)) failed
+caught      core: leaving Insert mode updates only the current frame's folds (test_core_fold): tests/test_core_fold.c:337: CHECK(other->frame->s.fend <= other->frame->s.ftop) failed
+caught      core: a click below a closed fold counts each of its lines as a row (test_core_fold): tests/test_core_fold.c:372: CHECK(e.win->top == (size_t)s[i][2]) failed
+caught      core: a drag past a window's top scrolls a closed fold in one line at a time (test_core_fold): tests/test_core_fold.c:388: CHECK(e.win->top == 18) failed
+caught      core: a drag above a window whose top is in a fold from the first line wraps the top below 0 (test_core_fold): test_core_fold: 604 cases, 1 differ from Neovim (6 screens with the known column difference)
+caught      core: a drag past a window's bottom scrolls a closed fold out one line at a time (test_core_fold): tests/test_core_fold.c:372: CHECK(e.win->top == (size_t)s[i][2]) failed
+caught      core: a drag below the window leaves the top on the last line of a closed fold that ends the text (test_core_fold): test_core_fold: 604 cases, 5 differ from Neovim (6 screens with the known column difference)
+caught      core: a .v's folds chosen without its content (Verilog's by vim.filetype.match()) (test_core_fold): tests/test_core_fold.c:247: CHECK(i ? !e.win->fold : e.win->fold && fold_level(e.win->fold, 2) > 0) failed
+caught      keys: the view is not looked at before foldAdjustVisual() moves the cursor, so a drag onto a window's top row with a closed fold does not scroll (test_core_fold): test_core_fold: 604 cases, 1 differ from Neovim (6 screens with the known column difference)
+PLANTS-END

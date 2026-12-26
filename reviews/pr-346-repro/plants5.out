@@ -1,0 +1,18 @@
+caught      keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces): 3461 sequences: 15 differ from Neovim
+caught      keys: = indents the first of several lines too (recorded traces): 3461 sequences: 19 differ from Neovim
+caught      keys: Enter after a Racket comment does not continue it (recorded traces): 3461 sequences: 13 differ from Neovim
+caught      keys: J keeps the ; of a joined Racket comment line (recorded traces): 3461 sequences: 6 differ from Neovim
+caught      keys: = that changes no indent is a change for g; (recorded traces): 3461 sequences: 1 differ from Neovim
+caught      keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map): tests/test_keys_map.c:617: CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1)) failed
+caught      keys: a block A on a Tab splits a 3-byte character after it (test_keys_map): tests/test_keys_map.c:617: CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1)) failed
+caught      keys: a block A on a Tab leaves a control character after it whole (recorded traces): 3461 sequences: 1 differ from Neovim
+caught      keys: a block insert is repeated though a Delete joined its lines (recorded traces): 3461 sequences: 2 differ from Neovim
+caught      keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces): 3461 sequences: 1 differ from Neovim
+caught      keys: a change of case over plain letters on a later line leaves a place for g; too (recorded traces): 3461 sequences: 1 differ from Neovim
+caught      keys: Go's Tab key inserts spaces (recorded traces): 3461 sequences: 86 differ from Neovim
+caught      keys: an indent made by hand in Go is redone by the } after it (recorded traces): 3461 sequences: 13 differ from Neovim
+caught      keys: Enter in Go keeps the line above's indent (recorded traces): 3461 sequences: 30 differ from Neovim
+caught      keys: BS deletes back to a tab stop in a Go line's text (recorded traces): 3461 sequences: 1 differ from Neovim
+caught      keys: J in Go keeps the // of a joined comment line (recorded traces): 3461 sequences: 2 differ from Neovim
+caught      keys: >> in Go counts its tabs from the wrong column (recorded traces): 3461 sequences: 3 differ from Neovim
+PLANTS-END
