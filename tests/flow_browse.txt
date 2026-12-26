@@ -33,5 +33,8 @@ keys <Esc>
 not W16
 keys <LeftRelease:5,20>
 not VISUAL
+# m.txt, changed and hidden, stops the second :q! (E162), as in Neovim
 keys :q!<CR>:q!<CR>
+see E162
+keys :q!<CR>
 end
