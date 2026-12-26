@@ -1,0 +1,12 @@
+Z﻿2026-12-24T10:39:00.1234567Z ##[group]Run make test
+2026-12-24T10:39:01.1234567Z [36;1mmake	test[0m
+2026-12-24T10:39:02.1234567Z ##[endgroup]
+2026-12-24T10:39:03.1234567Z /home/runner/work/ledger/ledger/src/git/forge.h:3:1: warning: error-prone
+2026-12-24T10:39:04.1234567Z /home/runner/work/ledger/ledger/src/git/forge.h:4:9: error: 'totl' undeclared
+2026-12-24T10:39:05.1234567Z /home/runner/work/ledger/ledger/src/git/forge.h:4:9: error: 'totl' undeclared
+2026-12-24T10:39:06.1234567Z FAIL src/gone.c:7: not here
+2026-12-24T10:39:07.1234567Z src/git/build.c:12: CHECK(total == 3) failed
+2026-12-24T10:39:08.1234567Z Look at src/git/sec.h:5 for the lines
+2026-12-24T10:39:09.1234567Z ../../etc/passwd:1: error
+2026-12-24T10:39:10.1234567Z ##[error]Process completed with exit code 2.
+200

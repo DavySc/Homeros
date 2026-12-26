@@ -1,0 +1,26 @@
+# requirements (design/FEATURES.md): F4.19
+# A User Story on one page (Davy, 2026-12-24): opened from the inbox with
+# its texts, tasks, pull requests, history and comments, Enter to a task
+# and back; then a GitHub issue.  tests/forgehost.py stands in for both
+# sites; every name and number is made up.
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && echo x > f.txt && git add f.txt && git commit -qm init && git remote add origin https://sam@dev.azure.com/acme/web/_git/ledger
+$ python3 "$FLOW_SRC/../reviews/pr-314-repro/"forgehost_redirect.py
+cd p
+start f.txt
+see f.txt
+keys <Space>gi
+see ◐ Export per customer
+keys /Export per<CR><CR>
+see does not accept
+$ cp ~/forgehost.log /tmp/redir-az.log
+$ git remote set-url origin https://github.com/acme/ledger.git
+keys q
+keys <Space>gi
+see issue  #399
+keys /Import from<CR><CR>
+see not read
+$ cp ~/forgehost.log /tmp/redir-gh.log
+$ touch ~/forgehost.stop
+keys q
+keys q:q!<CR>
+end

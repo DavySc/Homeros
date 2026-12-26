@@ -10,6 +10,9 @@ typedef struct { char *s; size_t n, cap; } Str;
 int  str_add(Str *s, const char *p, size_t n);
 int  str_addz(Str *s, const char *p);
 int  str_addf(Str *s, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+/* p percent-encoded for a URL's path or a query's value: all but / : and
+   RFC 3986's unreserved characters */
+int  str_addurl(Str *s, const char *p);
 void str_free(Str *s);
 /* FNV-1a, 32 bits, over p[0, n) from h (STR_HASH0 to start): the one
    hash, for the journal's sums, the grid's cluster store and the rows a

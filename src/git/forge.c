@@ -11,7 +11,7 @@
 #include "uni.h"
 #include "forge.h"
 
-const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, NULL, NULL };
+const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, &story_screen, &build_screen, &log_screen };
 
 /* --- the site --------------------------------------------------------------- */
 
@@ -417,25 +417,33 @@ int az_state(Page *p, const Doc *y, const Doc *d, int item)
 	return M_RUN;
 }
 
-/* An answer that is none, in the site's words where it gave some: GitHub's
-   and Azure DevOps' "message", GraphQL's errors */
+/* why d is no answer to use, in the site's own words where it has them
+   (GitHub's and Azure DevOps' "message", GraphQL's errors); NULL when it is */
+const char *page_why(Page *p, const Doc *d)
+{
+	static char c[256];
+	const char *site = p->site.az ? "Azure DevOps" : "GitHub";
+	int e = d->nt ? doc_at(d, 0, "errors.0.message") : -1;
+	if (good(d) && e < 0) return NULL;
+	if (e < 0 && d->nt) e = doc_at(d, 0, "message");
+	const char *m = page_str(p, d, e);
+	if (*m) snprintf(c, sizeof c, "%s", m);
+	else if (page_no_login(d->code)) snprintf(c, sizeof c, "%s does not accept Git's login for this (%d)", site, d->code);
+	else if (d->code) snprintf(c, sizeof c, "%s answered %d", site, d->code);
+	else snprintf(c, sizeof c, "%s", d->s.n ? d->s.s : "no answer");
+	c[strcspn(c, "\n")] = 0;
+	return c;
+}
+
 void page_failed(Page *p, View *v, const char *(*what)(int kind))
 {
 	for (int i = 0; i < p->ndoc; i++) {
-		const Doc *d = &p->doc[i];
-		int e = d->nt ? doc_at(d, 0, "errors.0.message") : -1;
-		if (good(d) && e < 0) continue;
-		if (e < 0 && d->nt) e = doc_at(d, 0, "message");
-		char c[96];
-		if (page_no_login(d->code))
-			snprintf(c, sizeof c, "%s does not accept Git's login for this (%d)", p->site.az ? "Azure DevOps" : "GitHub", d->code);
-		else if (d->code) snprintf(c, sizeof c, "%s answered %d", p->site.az ? "Azure DevOps" : "GitHub", d->code);
-		else snprintf(c, sizeof c, "%s", d->s.n ? d->s.s : "no answer");
+		const char *why = page_why(p, &p->doc[i]);
+		if (!why) continue;
 		put_mark(&p->r, M_BAD);
-		putz(&p->r, FACE_NONE, what(d->kind));
+		putz(&p->r, FACE_NONE, what(p->doc[i].kind));
 		putz(&p->r, FACE_COMMENT, " not read: ");
-		const char *m = page_str(p, d, e);
-		put(&p->r, FACE_NONE, *m ? m : c, strcspn(*m ? m : c, "\n"));
+		putz(&p->r, FACE_NONE, why);
 		page_line(p, v);
 	}
 	if (!p->more) return;
@@ -449,7 +457,7 @@ void page_free(Page *p)
 {
 	for (int i = 0; i < p->ndoc; i++) { str_free(&p->doc[i].s); free(p->doc[i].t); }
 	free(p->doc);
-	p->s->free(p);
+	if (p->s->free) p->s->free(p);
 	rich_free(&p->r);
 	str_free(&p->tmp);
 	for (int i = 0; i < NRUN; i++) run_free(&p->run[i]);

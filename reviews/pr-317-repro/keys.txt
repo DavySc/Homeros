@@ -1,0 +1,12 @@
+# az
+# i where no text is: what the key does then
+keys /Tasks<CR>i
+$ sleep 1
+keys x<Esc>
+see Tasks
+keys /Anna  asks<CR>i
+$ sleep 1
+keys <Esc>
+$ touch ~/forgehost.stop
+keys ZZ
+end

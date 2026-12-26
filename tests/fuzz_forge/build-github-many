@@ -1,0 +1,47 @@
+Z{"name": "ledger-ci", "head_branch": "fix/a&b", "head_sha": "0123456789abcdef0123456789abcdef01234567", "status": "completed", "conclusion": "failure", "workflow_id": 7, "created_at": "2026-12-24T10:20:00Z", "run_started_at": "2026-12-24T10:20:00Z", "updated_at": "2026-12-24T10:30:00Z"}200
+{"jobs": [{"id": 72, "name": "tests", "status": "completed", "conclusion": "failure", "started_at": "2026-12-24T10:21:00Z", "completed_at": "2026-12-24T10:26:30Z", "steps": [{"name": "Run make test", "status": "completed", "conclusion": "failure", "started_at": "2026-12-24T10:21:05Z", "completed_at": "2026-12-24T10:26:20Z"}]}]}200
+{"workflow_runs": []}200
+﻿2026-12-24T10:39:00.1234567Z src/git/build.c:1: error: no 1
+2026-12-24T10:39:00.1234567Z src/git/build.c:2: error: no 2
+2026-12-24T10:39:00.1234567Z src/git/build.c:3: error: no 3
+2026-12-24T10:39:00.1234567Z src/git/build.c:4: error: no 4
+2026-12-24T10:39:00.1234567Z src/git/build.c:5: error: no 5
+2026-12-24T10:39:00.1234567Z src/git/build.c:6: error: no 6
+2026-12-24T10:39:00.1234567Z src/git/build.c:7: error: no 7
+2026-12-24T10:39:00.1234567Z src/git/build.c:8: error: no 8
+2026-12-24T10:39:00.1234567Z src/git/build.c:9: error: no 9
+2026-12-24T10:39:00.1234567Z src/git/build.c:10: error: no 10
+2026-12-24T10:39:00.1234567Z src/git/build.c:11: error: no 11
+2026-12-24T10:39:00.1234567Z src/git/build.c:12: error: no 12
+2026-12-24T10:39:00.1234567Z src/git/build.c:13: error: no 13
+2026-12-24T10:39:00.1234567Z src/git/build.c:14: error: no 14
+2026-12-24T10:39:00.1234567Z src/git/build.c:15: error: no 15
+2026-12-24T10:39:00.1234567Z src/git/build.c:16: error: no 16
+2026-12-24T10:39:00.1234567Z src/git/build.c:17: error: no 17
+2026-12-24T10:39:00.1234567Z src/git/build.c:18: error: no 18
+2026-12-24T10:39:00.1234567Z src/git/build.c:19: error: no 19
+2026-12-24T10:39:00.1234567Z src/git/build.c:20: error: no 20
+2026-12-24T10:39:00.1234567Z src/git/build.c:21: error: no 21
+2026-12-24T10:39:00.1234567Z src/git/build.c:22: error: no 22
+2026-12-24T10:39:00.1234567Z src/git/build.c:23: error: no 23
+2026-12-24T10:39:00.1234567Z src/git/build.c:24: error: no 24
+2026-12-24T10:39:00.1234567Z src/git/build.c:25: error: no 25
+2026-12-24T10:39:00.1234567Z src/git/build.c:26: error: no 26
+2026-12-24T10:39:00.1234567Z src/git/build.c:27: error: no 27
+2026-12-24T10:39:00.1234567Z src/git/build.c:28: error: no 28
+2026-12-24T10:39:00.1234567Z src/git/build.c:29: error: no 29
+2026-12-24T10:39:00.1234567Z src/git/build.c:30: error: no 30
+2026-12-24T10:39:00.1234567Z src/git/build.c:31: error: no 31
+2026-12-24T10:39:00.1234567Z src/git/build.c:32: error: no 32
+2026-12-24T10:39:00.1234567Z src/git/build.c:33: error: no 33
+2026-12-24T10:39:00.1234567Z src/git/build.c:34: error: no 34
+2026-12-24T10:39:00.1234567Z src/git/build.c:35: error: no 35
+2026-12-24T10:39:00.1234567Z src/git/build.c:36: error: no 36
+2026-12-24T10:39:00.1234567Z src/git/build.c:37: error: no 37
+2026-12-24T10:39:00.1234567Z src/git/build.c:38: error: no 38
+2026-12-24T10:39:00.1234567Z src/git/build.c:39: error: no 39
+2026-12-24T10:39:00.1234567Z src/git/build.c:40: error: no 40
+2026-12-24T10:39:00.1234567Z src/git/build.c:41: error: no 41
+2026-12-24T10:39:00.1234567Z src/git/build.c:42: error: no 42
+200
+200
