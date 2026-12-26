@@ -98,8 +98,6 @@ int main(void)
 	CHECK(picked(&e) && !e.ks.pending);
 	feed(&e, " gl");
 	CHECK(!strcmp(e.msg, "Not in a Git repository"));
-	feed(&e, "grn");                           /* no server here */
-	CHECK(!strcmp(e.msg, "vim.lsp: method \"textDocument/rename\" is not supported by any server activated for this buffer"));
 	/* - and SPC e: the file manager (tools.h), q back */
 	Buf *before = e.buf;
 	feed(&e, "-");
@@ -459,6 +457,8 @@ int main(void)
 	strcpy(path + sizeof path - 11, "XXXXXX");   /* not SQL */
 	fd = mkstemp(path);
 	CHECK(fd >= 0 && write(fd, "abcb\n", 5) == 5 && !close(fd) && !core_open(&d, path));
+	feed(&d, "grn");                           /* no server here */
+	CHECK(!strcmp(d.msg, "vim.lsp: method \"textDocument/rename\" is not supported by any server activated for this buffer"));
 	int ntab = 0;
 	feed(&d, "\x1b 52");                       /* make-frame (Esc: the c above left an operator) */
 	for (Tab *t = d.tabs; t; t = t->next) ntab++;
