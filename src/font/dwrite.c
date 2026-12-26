@@ -200,6 +200,29 @@ const char *find_file(int i, int *index)
 	return i < n ? font[i].file : NULL;
 }
 
+/* The main family's font in style, as DirectWrite matches it; one it
+   would only simulate (an oblique or emboldened regular) is not taken,
+   since FreeType draws the file as it is */
+const char *find_style(int style, int *index)
+{
+	UINT32 at;
+	BOOL ok;
+	IDWriteFontFamily *ff;
+	IDWriteFont *f;
+	int i = -1;
+	*index = 0;
+	if (style < 1 || style > 3 || !fam[0] || FAILED(IDWriteFontCollection_FindFamilyName(sys, fam, &at, &ok)) || !ok
+	    || FAILED(IDWriteFontCollection_GetFontFamily(sys, at, &ff)))
+		return NULL;
+	if (SUCCEEDED(IDWriteFontFamily_GetFirstMatchingFont(ff, style & 1 ? DWRITE_FONT_WEIGHT_BOLD : DWRITE_FONT_WEIGHT_REGULAR,
+	                                                     DWRITE_FONT_STRETCH_NORMAL, style & 2 ? DWRITE_FONT_STYLE_ITALIC : DWRITE_FONT_STYLE_NORMAL, &f))) {
+		if (IDWriteFont_GetSimulations(f) == DWRITE_FONT_SIMULATIONS_NONE) i = add(f, 0);
+		IDWriteFont_Release(f);
+	}
+	IDWriteFontFamily_Release(ff);
+	return i >= 0 ? find_file(i, index) : NULL;
+}
+
 int find_font(const unsigned *cp, unsigned k, int after, int color)
 {
 	len = 0;
