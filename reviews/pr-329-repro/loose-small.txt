@@ -1,0 +1,8 @@
+$ mkdir -p q && printf 'vim.cmd()\nzzq()\n' > q/a.lua 
+start q/a.lua
+see NORMAL
+keys G
+see Undefined global `zzq`
+$ sleep 20; ps -C lua-language-server -o rss=,cputime= > /tmp/rss-small.txt
+keys :q!<CR>
+end

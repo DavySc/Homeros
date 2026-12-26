@@ -16,17 +16,30 @@ static const struct { unsigned first, last, cls; } classes[] = {
 
 /* 'lisp': on in a Racket buffer, as Neovim's indent/racket.vim sets it */
 int lisp(void) { return racket_buf(B); }
+/* a Go buffer: ftplugin/go.vim's noexpandtab, shiftwidth and softtabstop 0
+   ('tabstop', 8) and indent/go.vim's 'indentexpr' */
+int go_buf(void) { return is_ft(".go"); }
 /* FEATURES' 4; a Racket buffer 2, as ftplugin/racket.vim sets (Davy, 2026-12-02) */
-long sw(void) { return lisp() ? 2 : 4; }
+long sw(void) { return lisp() ? 2 : go_buf() ? 8 : 4; }
+
+long put_white(char *b, long v, long to)
+{
+	long n = 0;
+	for (int tabs = go_buf(); tabs && v - v % 8 + 8 <= to; v += 8 - v % 8) b[n++] = '\t';
+	for (; v < to; v++) b[n++] = ' ';
+	return n;
+}
 
 /* get_leader_len() of s[0, n) with Racket's 'comments' :;;;;,:;;;,:;;,:;
-   (no flags: one part, no nesting): its indent, up to four ;, and with
-   space the white space after them; 0 without a leader */
-long lisp_leader(const char *s, long n, int space)
+   or Go's :// (no flags: one part, no nesting; Go's three-part one is not
+   looked for): its indent, up to four ; or the //, and with space the white
+   space after them; 0 without a leader */
+long comment_leader(const char *s, long n, int space)
 {
 	long i = 0, k;
 	while (i < n && (s[i] == ' ' || s[i] == '\t')) i++;
-	for (k = i; k < n && k - i < 4 && s[k] == ';'; k++) {}
+	if (go_buf()) k = n - i > 1 && s[i] == '/' && s[i + 1] == '/' ? i + 2 : i;
+	else for (k = i; k < n && k - i < 4 && s[k] == ';'; k++) {}
 	if (k == i) return 0;
 	while (space && k < n && (s[k] == ' ' || s[k] == '\t')) k++;
 	return k;
@@ -698,6 +711,33 @@ static long charsize(const char *s, long n, long i, long v)
 {
 	unsigned char c = (unsigned char)s[i];
 	return c == '\t' ? 8 - v % 8 : c < 0x20 || c == 0x7f ? 2 : uni_width((const unsigned char *)s, (size_t)n, (size_t)i);
+}
+
+/* indent/go.vim's GoIndent(): the indent of line l from the nearest line
+   above that is not blank */
+static int go_case(const char *s, long n)   /* ^\s*\(case .*\|default\):$ */
+{
+	while (n && (*s == ' ' || *s == '\t')) s++, n--;
+	return n && s[n - 1] == ':' && ((n > 5 && !strncmp(s, "case ", 5)) || (n == 8 && !strncmp(s, "default", 7)));
+}
+
+long go_indent(long l)
+{
+	long p = l - 1, n;
+	while (p >= 0 && linewhite(p)) p--;
+	if (p < 0) return 0;
+	long ind = get_indent(p);
+	for (int i = 0; i < 2; i++) {   /* the line above, then l, without its comment */
+		const char *s = ml_get(i ? l : p), *c = strstr(s, "//");
+		n = c ? c - s : (long)strlen(s);
+		if (go_case(s, n)) ind += i ? -sw() : sw();
+		if (i) { s += strspn(s, " \t"); if (*s == ')' || *s == '}') ind -= sw(); }
+		else {
+			while (n && (s[n - 1] == ' ' || s[n - 1] == '\t')) n--;
+			if (n && (s[n - 1] == '(' || s[n - 1] == '{')) ind += sw();
+		}
+	}
+	return ind < 0 ? get_indent(l) : ind;   /* get_expr_indent(): the line's own */
 }
 
 /* get_lisp_indent() (indent.c): the indent 'lisp' gives line l, from the

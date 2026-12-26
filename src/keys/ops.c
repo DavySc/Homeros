@@ -639,8 +639,8 @@ static void shift_block(Oparg *oap, long amount)
 		long tc = bd.textcol - col_pre;
 		char *sp = malloc((size_t)total + 1);
 		if (!sp) return;
-		memset(sp, ' ', (size_t)total);
-		replace_bytes(l, tc, ts - tc, sp, total);
+		long v = bd.start_vcol - bd.pre_whitesp;
+		replace_bytes(l, tc, ts - tc, sp, put_white(sp, v, v + total));
 		free(sp);
 	} else {
 		long nw = bd.textcol;
@@ -704,16 +704,16 @@ void op_shift(Oparg *oap, long amount)
 	core_changed_lines(E, (size_t)oap->start.lnum, 0, 0);
 }
 
-/* op_reindent(oap, get_lisp_indent): = in a 'lisp' buffer; as Vi, the
-   first line keeps its indent unless it is the only one */
+/* op_reindent(oap, how): = in a 'lisp' buffer (as Vi, the first line then
+   keeps its indent unless it is the only one) or a Go one */
 void op_reindent(Oparg *oap)
 {
 	long start = (long)W->line;
 	u_save((size_t)start, (size_t)(start + oap->line_count));
 	for (long i = oap->line_count - 1; i >= 0; i--, W->line++, W->col = 0)
-		if (i != oap->line_count - 1 || oap->line_count == 1) {
-			long l = (long)W->line;
-			set_indent(l, linewhite(l) ? 0 : get_lisp_indent(l));
+		if (i != oap->line_count - 1 || oap->line_count == 1 || go_buf()) {
+			long l = (long)W->line, n = linewhite(l) ? 0 : go_buf() ? go_indent(l) : get_lisp_indent(l);
+			if (n >= 0) set_indent(l, n);
 		}
 	W->line = (size_t)start;
 	beginline(BL_SOL | BL_FIX);
@@ -1111,13 +1111,13 @@ int do_join(long count, int insert_space, int use_formatoptions)
 	for (long t = 0; t < count; t++) {
 		const char *curr = ml_get(l0 + t);
 		if (t == 0) { b_op_start.lnum = l0; b_op_start.col = ml_len(l0); }
-		/* 'formatoptions' j in a Racket buffer, for J and gJ only (Neovim
+		/* 'formatoptions' j in a Racket or Go buffer, for J and gJ only (Neovim
 		   passes use_formatoptions for those): after a comment line (one
-		   with a ; anywhere, as get_last_leader_offset() finds) a line
+		   with a ; or // anywhere, as get_last_leader_offset() finds) a line
 		   loses its leader (skip_comment()) */
-		if (use_formatoptions && lisp()) {
-			if (t > 0 && prev_comment) curr += lisp_leader(curr, ml_len(l0 + t), insert_space);
-			prev_comment = strchr(ml_get(l0 + t), ';') != NULL;
+		if (use_formatoptions && (lisp() || go_buf())) {
+			if (t > 0 && prev_comment) curr += comment_leader(curr, ml_len(l0 + t), insert_space);
+			prev_comment = strstr(ml_get(l0 + t), lisp() ? ";" : "//") != NULL;
 		}
 		long spaces = 0;
 		if (insert_space && t > 0) {
@@ -1860,12 +1860,13 @@ static int oom(void) { core_msg(E, "E342: Out of memory!"); return -1; }
    and verilog (verible), 3 zig (zig fmt, in-process: syntax_zig_fmt), 4 c
    and cpp (clang-format; also the files clangd serves), 5 cs (dotnet
    format, Visual Studio's own; Davy, 2026-11-29: on a key, not on :w),
-   6 odin (conform.nvim's odinfmt), 0 none */
+   6 odin (conform.nvim's odinfmt), 7 lua (stylua), 8 go (goimports), 0 none */
 int fmt_kind(void)
 {
 	const char *f = syntax_filetype(B->path, NULL);
 	return is_ft(".sql") ? 1 : is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh") ? 2 : is_ft(".zig") ? 3
-	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : 0;
+	     : f && (!strcmp(f, "c") || !strcmp(f, "cpp")) ? 4 : f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 : is_ft(".lua") ? 7
+	     : is_ft(".go") ? 8 : 0;
 }
 
 static Str vout;   /* the formatter's stdout */
@@ -1881,12 +1882,12 @@ static void on_fmt(void *ctx, int stream, const char *b, size_t n)
    where its output differs.  0 ok, -1 with the message set. */
 static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
 {
-	char lines[48], name[PATH_MAX + 20], dir[PATH_MAX];
+	char lines[48], end[24], name[PATH_MAX + 20], dir[PATH_MAX];
 	size_t l0 = text_line_of(B->text, a) + 1, l1 = text_line_of(B->text, z > a ? z - 1 : z) + 1;
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
 	   otherwise (measured) */
-	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL };
+	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
 	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
 	/* clang-format finds the .clang-format above the file it is told of */
 	if (k == 4) {
@@ -1908,6 +1909,22 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	/* odinfmt -stdin reads the odinfmt.json it finds from the folder it
 	   runs in upward: the file's (conform.nvim's runs in Neovim's) */
 	if (k == 6) argv[0] = "odinfmt", argv[1] = "-stdin", argv[2] = NULL;
+	/* conform.nvim's stylua: it finds the stylua.toml and .styluaignore
+	   above the file it is told of, from any folder (measured, 4 runs from
+	   /).  The whole text as a range gives what no range does (measured,
+	   225 files of Neovim's runtime and my-nvim) */
+	if (k == 7) {
+		snprintf(lines, sizeof lines, "%zu", a);
+		snprintf(end, sizeof end, "%zu", z);
+		char *v[] = { "stylua", "--search-parent-directories", "--respect-ignores", "--stdin-filepath", B->full,
+		              "--range-start", lines, "--range-end", end, "-", NULL };
+		memcpy(argv, v, sizeof v);
+	}
+	/* conform.nvim's goimports: gofmt, and the imports added and dropped, as
+	   GoLand and VS Code do on :w; -srcdir the file, whose module says
+	   which packages there are (11 ms on a small file, 48 with a missing
+	   import to find among a module's 14 dependencies; medians of 7) */
+	if (k == 8) argv[0] = "goimports", argv[1] = "-srcdir", argv[2] = B->full, argv[3] = NULL;
 	FileId fid = { 0 };
 	const char *f = B->full, *b = f + strlen(f);
 	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
