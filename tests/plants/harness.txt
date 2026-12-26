@@ -85,6 +85,7 @@ status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~desi
 status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
 status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶
 main loop: a paste's bytes are dropped (tests/paste.py -b)~test TESTS=~~src/main.c~{ keys_input(&e, k, 0); i--; continue; }~{ i--; continue; }
+conform: the driver's view of a wheel case one line off, which the recorded wheel traces must catch~test TESTS=~~tests/conform_drv.c~w->top + 1, w->left~w->top + 2, w->left
 main: a failed poll exits as :qa does, every journal removed~test TESTS=exit_main~~src/main.c~draw ? 0 : due)) { lost = 1; break; }~draw ? 0 : due)) break;
 main: a resize without memory exits as :qa does~test TESTS=exit_main~~src/main.c~return lost |= grid_resize~return grid_resize
 main: only the current buffer's journal is synced~test TESTS=exit_main~~src/main.c~f; f = f->next) {¶		int d~f; f = NULL) {¶		int d

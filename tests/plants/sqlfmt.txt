@@ -1,10 +1,10 @@
 # Plants for src/sqlfmt/sqlfmt.c and the built-in server for SQL in
 # src/lsp/lsp.c (format in tools/planted.sh).  Bombus itself has its own
 # tests, fuzzer and speed gate (its build.sh).
-sqlfmt: lint shown as information, not a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_is_lint(r) && r != BM_VERSION ? 2 : 3~bm_rule_is_lint(r) && r != BM_VERSION ? 3 : 3
+sqlfmt: lint shown as information, not a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev[r] = BMS_ERROR + 1 - bm_rule_severity(o, r);~sev[r] = BMS_ERROR + 1 - bm_rule_severity(o, r), sev[r] += sev[r] == 2;
 sqlfmt: a finding covers one byte, not its word (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~while (z < len && word((unsigned char)s[z])) z++;~if (z < len && word((unsigned char)s[z])) z++;
 sqlfmt: a statement with two parse findings counted twice as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~&& f[i].at != at) kept++~&& (f[i].at != at || 1)) kept++
-sqlfmt: a range formats the whole text (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (bm_edit(s, len, out, on, opts(t), a, z, &oa, &oz)) return -1;~if ((*a = 0, *z = len, bm_edit(s, len, out, on, opts(t), a, z, &oa, &oz))) return -1;
+sqlfmt: a range formats the whole text (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (bm_edit(s, len, out, on, o, a, z, &oa, &oz)) return -1;~if ((*a = 0, *z = len, bm_edit(s, len, out, on, o, a, z, &oa, &oz))) return -1;
 sqlfmt: the message lacks its fix (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (f[i].fix) str_addf(&m, "; fix: %s", f[i].fix);~
 sqlfmt: no statements for completion (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~*u = units;~*u = NULL;
 lsp: a .sql buffer is not checked again after a change (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~loop_timer(lint, d, 400); return; }~loop_timer(lint, d, -1); return; }
@@ -12,8 +12,8 @@ lsp: a .sql buffer is checked on every change, not 400 ms after the last (test_s
 lsp: a save does not check at once (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ loop_timer(lint, d, -1); lint(d); return; }~{ return; }
 lsp: a closed file's pending check still runs (test_sqlfmt_lsp, ASan)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	if (builtin(s)) loop_timer(lint, d, -1);~
 lsp: no built-in server for .sql (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~	{ "sql", "sql", bombus_argv, no_roots, 0 },~	{ "nosql", "sql", bombus_argv, no_roots, 0 },
-sqlfmt: a text with NUL bytes is not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~r <= BM_DEPTH ? 1~r <= BM_UNCLOSED || r == BM_FORMAT || r == BM_DEPTH ? 1
-sqlfmt: newer T-SQL shown as a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_is_lint(r) && r != BM_VERSION ? 2~bm_rule_is_lint(r) ? 2
+sqlfmt: a text with NUL bytes is not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev[r] = BMS_ERROR + 1 - bm_rule_severity(o, r);~sev[r] = r == BM_ENCODING ? 3 : BMS_ERROR + 1 - bm_rule_severity(o, r);
+sqlfmt: newer T-SQL shown as a warning (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev[r] = BMS_ERROR + 1 - bm_rule_severity(o, r);~sev[r] = r == BM_VERSION ? 2 : BMS_ERROR + 1 - bm_rule_severity(o, r);
 sqlfmt: a word stops at a letter past ASCII (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~c == '#' || c >= 0x80; }~c == '#'; }
 sqlfmt: a word stops at @ (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~c == '_' || c == '@' ||~c == '_' ||
 sqlfmt: the indent message lacks the columns (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~r == BM_INDENT && f[i].want >= 0~r == -1 && f[i].want >= 0
@@ -22,21 +22,29 @@ lsp: the timed check does not redraw (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~sr
 lsp: a save leaves the pending check to run too (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ loop_timer(lint, d, -1); lint(d); return; }~{ lint(d); return; }
 lsp: a command without edits checks again (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~{ d->chg.n = 0; loop_timer(lint, d, 400); return; }~{ loop_timer(lint, d, 400); return; }
 lsp: every edit of a long command moves every finding (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~++d->chg.n > EDITS~++d->chg.n > 1 << 30
-sql: every buffer is T-SQL, whatever its connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (b && b->text == t) return kind(&S[i]->spec);~if (b && b->text == t) return 0;
-sql: a folder's connection leaves the open's T-SQL findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&s->spec)) loop_timer(recheck~if (0) loop_timer(recheck
-sql: :Connect leaves the old dialect's findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (kind(&c) != was) lsp_restart(e->buf->lsp);~(void)was;
+sql: every buffer is T-SQL, whatever its connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (b && b->text == t) return dialect(&S[i]->spec);~if (b && b->text == t) return 0;
+sql: a folder's connection leaves the open's T-SQL findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (dialect(&s->spec)) loop_timer(recheck~if (0) loop_timer(recheck
+sql: :Connect leaves the old dialect's findings (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (dialect(&c) != was) lsp_restart(e->buf->lsp);~(void)was;
 sql: a Db2 for i connection's buffer is T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~.db2 = a[1][0] == 'd',~.db2 = 0,
-sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_PG~d == 'p' ? BM_TSQL
+sqlfmt: Bombus formats every buffer as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? "pg"~d == 'p' ? "tsql"
 sql: a Db2 for i connection is dialled with no password (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (c->db2 && (!strcmp(c->user, "-") || !*c->pass)) {~if (0) {
-sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? BM_DB2~d == 'd' ? BM_TSQL
-sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;~z += z == len, d[n] = (LspDiag){ a, z, z, sev, n, m.s, NULL, NULL, NULL }, n++;
-sqlfmt: a PostgreSQL buffer formats as Db2 for i (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? BM_PG~d == 'p' ? BM_DB2
+sqlfmt: Bombus formats Db2 for i as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'd' ? "db2"~d == 'd' ? "tsql"
+sqlfmt: a word at the text's end runs past it (fuzz_sqlfmt)~fuzz FUZZERS=sqlfmt FUZZ_SECONDS=60~~src/sqlfmt/sqlfmt.c~d[n] = (LspDiag){ a, z, z, sev[r], n, m.s, NULL, NULL, NULL }, n++;~z += z == len, d[n] = (LspDiag){ a, z, z, sev[r], n, m.s, NULL, NULL, NULL }, n++;
+sqlfmt: a PostgreSQL buffer formats as Db2 for i (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~d == 'p' ? "pg"~d == 'p' ? "db2"
 sql: a buffer gets the dialect of another buffer's connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~if (b && b->text == t) return~if (b && (b->text == t || 1)) return
 lsp: the eighth edit of a command drops the findings (test_sqlfmt_lsp)~test TESTS=sqlfmt_lsp~~src/lsp/lsp.c~++d->chg.n > EDITS~++d->chg.n >= EDITS
-sqlfmt: a selection's edit reads the text as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_edit(s, len, out, on, opts(t),~bm_edit(s, len, out, on, NULL,
-sqlfmt: the statements are read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_statements(s, len, opts(t),~bm_statements(s, len, NULL,
-sqlfmt: a statement nested past Bombus's limit is shown as information, not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev = r <= BM_DEPTH ? 1~sev = r <= BM_FORMAT ? 1
+sqlfmt: a selection's edit reads the text as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_edit(s, len, out, on, o,~bm_edit(s, len, out, on, NULL,
+sqlfmt: the statements are read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~bm_statements(s, len, o ? o : &opt,~bm_statements(s, len, o && 0 ? o : NULL,
+sqlfmt: a statement nested past Bombus's limit is shown as information, not an error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~sev[r] = BMS_ERROR + 1 - bm_rule_severity(o, r);~sev[r] = r == BM_DEPTH ? 3 : BMS_ERROR + 1 - bm_rule_severity(o, r);
 sqlfmt: a statement nested past Bombus's limit is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~ || f[i].rule == BM_DEPTH) && f[i].at~) && f[i].at
 sqlfmt: a text kept whole for its size is not counted as kept (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~f[i].rule == BM_PARSE || f[i].rule == BM_FORMAT || f[i].rule == BM_DEPTH~f[i].rule == BM_PARSE || f[i].rule == BM_DEPTH
+sqlfmt: the pin moved back to c524bca, before the bm_facts fix and cfg_errors (compilers: Bombus's reader is not there)~compilers~~src/sqlfmt/bombus.nix~bfc82d75c78efb806df5b502e1fa2f94f764bced~c524bca37b9bdff435fa50f814695df501b1c81a
+sqlfmt: the bombus.toml is looked for from the current directory, not the file's (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~cfg_resolve(c, path, &base, &co)~cfg_resolve(c, path && 0 ? path : NULL, &base, &co)
+sqlfmt: lint.RULE in bombus.toml does not set a finding's severity (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~bm_rule_severity(o, r)~bm_rule_severity(NULL, r)
+sqlfmt: a bombus.toml with a mistake shows no error (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	if (!o) {   /* the extension~	if (0) {   /* the extension
+sqlfmt: a bombus.toml with a mistake formats in the Bombus style (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	if (!o) return *a = *z = 0~	if (0) return *a = *z = 0
+sqlfmt: the bombus.toml's dialect wins over the buffer's connection (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sqlfmt/sqlfmt.c~(d && cfg_flag(c,~(0 && cfg_flag(c,
+sqlfmt: a text without a path reads the current directory's bombus.toml (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~		if (none) cfg_use_file(c, NULL);~		if (none && bad) cfg_use_file(c, NULL);
+sqlfmt: a bombus.toml's mistake loses the statements (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (!s || bm_statements(s, len, o ? o : &opt, &units, &n)) return 0;~if (!s || !o || bm_statements(s, len, o, &units, &n)) return 0;
+sql: an SQL Server connection's T-SQL loses to a bombus.toml's dialect (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~c->name[0] ? 't' : 0; }~c->name[0] ? 0 : 0; }
 sql: a Db2 for i line refused closes descriptor 0 (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~*d = (Db){ .t.net.fd = -1 }, snprintf~d->pg = 0, snprintf
-sqlfmt: the pin moved back to c524bca, before the bm_facts fix (test_sqlfmt, ASan: the last recorded text)~test TESTS=sqlfmt~~src/sqlfmt/bombus.nix~2714491a9b62f5fd2b054b47c2a51d4159d422f2~c524bca37b9bdff435fa50f814695df501b1c81a

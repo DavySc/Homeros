@@ -51,10 +51,17 @@ tty win: close keeps the console's raw modes~win WIN=tty~~src/tty/tty.c~(SetCons
 tty win: close keeps the console's output mode~win WIN=tty~~src/tty/tty.c~SetConsoleMode(hout, outmode), ~
 tty win: close keeps the UTF-8 code page~win WIN=tty~~src/tty/tty.c~SetConsoleOutputCP(outcp), 0)~0)
 tty: F8 dropped as an unknown sequence~test TESTS=tty_input~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, -1, KEY_F9,
-tty: the terminal is not asked for bracketed paste~test TESTS=tty_render~~src/tty/tty.c~?1049h\x1b[?2004h~?1049h
+tty: the terminal is not asked for bracketed paste~test TESTS=tty_render~~src/tty/tty.c~\x1b[?2004h~
 tty: bracketed paste left on after the editor~test TESTS=tty_render~~src/tty/tty.c~\x1b[?2004l\x1b[?1049l~\x1b[?1049l
 tty: a paste cut inside its end marker takes the marker as text after a pause~test TESTS=tty_input~~src/tty/tty.c~if (j == n) return 0;~if (j == n && !force) return 0;
 tty: CR LF in a paste gives two line breaks~test TESTS=tty_input~~src/tty/tty.c~s[0] == '\n' && cr ? -1~s[0] == '\n' && cr && 0 ? -1
 tty: a paste's CR stays a CR~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE + (s[0] == '\r' ? '\n' : s[0])~KEY_PASTE + s[0]
 tty: a paste ends without its length~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE_END + paste - 1~KEY_PASTE_END
 tty: Ctrl+Shift+F9 taken for F9~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F10, KEY_CS_F9,~KEY_CS_F10, KEY_F9,
+tty: a wheel report down read as up (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~b == 65 ? KEY_WHEEL_DOWN~b == 65 ? KEY_WHEEL_UP
+tty: a wheel report sideways read as no key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~b == 67 ? KEY_WHEEL_RIGHT : 0~b == 67 ? 0 : 0
+tty: a mouse report with Shift, Alt or Ctrl read as no key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~			b = b % 4 + b / 32 * 32;¶~
+tty: the button's release report read as a press (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~(s[j] == 'M' ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE)~KEY_MOUSE_LEFT
+tty: the terminal not asked for mouse reports (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049h\x1b[?1002h\x1b[?1006h~\x1b[?1049h
+tty: the mouse reports left on at the end (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?25h\x1b[?1002l\x1b[?1006l~\x1b[?25h
+tty: a mouse report with a field too many read as a key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~c > 0 && r > 0 && p == e ?~c > 0 && r > 0 ?

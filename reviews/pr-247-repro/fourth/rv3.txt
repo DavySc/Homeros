@@ -1,0 +1,3 @@
+rv23: Zig's keys only by the .zig ending again~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);~	if (key && ft && !strcmp(ft, "zig") && 0) return zig(e, key);
+rv24: .NET's maps show in a C file~test TESTS="tools_cmake lsp_locs keys_map"~~src/keys/keys.c~"\0\0\0ZC."[fmt_kind()]~"\0\0\0ZC.."[fmt_kind() + (fmt_kind() == 4)]
+rv25: C++'s maps show in a C# file~test TESTS="tools_cmake lsp_locs keys_map"~~src/keys/keys.c~"\0\0\0ZC."[fmt_kind()]~"\0\0\0ZCC"[fmt_kind()]
