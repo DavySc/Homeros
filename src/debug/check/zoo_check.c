@@ -52,7 +52,7 @@ static int below(Table *t, const char *text, uint64_t key, uint32_t depth)
 		EvalShape cs = eval_shape(c.type);
 		if (v.kind == EVAL_MEMORY && s.form != EVAL_ADDRESS && (c.kind != EVAL_MEMORY || (s.form == EVAL_ROW ? c.at != v.at + i * cs.size : c.at < v.at || c.at + cs.size > v.at + s.size))) FAIL("%s is at %llx with %u bytes, outside %s at %llx with %u bytes", want, (unsigned long long)c.at, cs.size, text, (unsigned long long)v.at, s.size);
 		if (s.form == EVAL_ADDRESS && pointed.kind && (c.kind != EVAL_MEMORY || c.at != pointed.at)) FAIL("%s is at %llx, and %s points to %llx", want, (unsigned long long)c.at, text, (unsigned long long)pointed.at);
-		if (is_open(t->view, key, i) && below(t, want, mix(key, i), depth + 1)) return 1;
+		if (is_open(t->view, key, i) && below(t, want, view_key(key, i), depth + 1)) return 1;
 		i += 1;
 	}
 	return 0;
@@ -117,14 +117,13 @@ static int table(const Engine *e, const EvalFrame *r, View *view, ViewRow *rows,
 	if (shown != total) FAIL("%u rows of %llu are given", shown, (unsigned long long)total);
 	Table t = {e, r, view, rows, 0, total, false};
 	for (uint32_t i = 0; i < count; i += 1) {
-		uint64_t id = 0;
-		for (const char *c = roots[i]; *c; c += 1) id = mix(id, (uint8_t)*c);
+		uint64_t id = view_root(roots[i]);
 		char inside[VIEW_TEXT];
 		snprintf(inside, sizeof inside, "(%s)", roots[i]);
 		if (t.k == total) FAIL("the table ends before %s", roots[i]);
 		const ViewRow *row = &rows[t.k++];
 		if (strcmp(row->text, roots[i]) || row->depth || row->parent || row->child != id || row->label) FAIL("row %llu is %s, not the variable %s", (unsigned long long)t.k - 1, row->text, roots[i]);
-		if (is_open(view, 0, id) && below(&t, inside, mix(0, id), 1)) return 1;
+		if (is_open(view, 0, id) && below(&t, inside, view_key(0, id), 1)) return 1;
 	}
 	if (t.k != total) FAIL("the table has %llu rows, the open rows make %llu", (unsigned long long)total, (unsigned long long)t.k);
 	for (uint64_t i = 0; i < total; i += 1) all = digest(all, rows[i].text);
@@ -208,7 +207,7 @@ static int asks(const Engine *e, uint32_t thread, const View *view, uint64_t pro
 			if (!is_open(view, rows[i].parent, rows[i].child) && view->count < VIEW_OPEN) {
 				View wider = {.count = 0};
 				for (uint32_t k = 0; k < view->count; k += 1)
-					if (view->open[k].parent != mix(rows[i].parent, rows[i].child)) wider.open[wider.count++] = view->open[k];
+					if (view->open[k].parent != view_key(rows[i].parent, rows[i].child)) wider.open[wider.count++] = view->open[k];
 				view_toggle(&wider, &rows[i]);
 				uint64_t parts = view_rows(&wider, e, &frames[1].at, what == ASK_REGISTERS ? eval_registers : roots, n, 0, rows + shown, 0, &none) - total;
 				if (a->parts != parts) FAIL("row %s of table %u is answered with %llu parts, opening it adds %llu rows", a->row.text, what, (unsigned long long)a->parts, (unsigned long long)parts);

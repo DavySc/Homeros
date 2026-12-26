@@ -21,6 +21,7 @@
 #include "debug.h"
 #include "file.h"
 #include "json.h"
+#include "loop.h"
 #include "lsp.h"
 #include "make.h"
 #include "str.h"
@@ -236,14 +237,43 @@ static int alone(Editor *e, const char *f, void (*done)(Editor *e))
 
 /* program exe started in dir on a pseudo-terminal of its own (snacks'
    terminal.open), args its arguments, split at blanks as :CMake's fargs */
+/* A program and the run's arguments for debug_start: the program in double quotes, \" a quote, as the debugger splits a command
+   line on every system; 0, or -1 when out of memory */
+static int debugged(Str *c, const char *exe)
+{
+	if (str_addz(c, " \"")) return -1;
+	for (const char *p = exe; *p; p++) *p == '"' ? str_addz(c, "\\\"") : str_add(c, p, 1);
+	return str_addf(c, "\" %s", args);
+}
+
+/* F5 on a C# project, built: its assembly, as MSBuild names it (TargetPath), under the debugger (debug.c starts homeros-clr for
+   it); asked of dotnet msbuild once the build is in, as Visual Studio's launch takes it from the project */
+static Str path_of;
+static Editor *path_ed;
+static void targeted(void *ctx, int stream, const char *b, size_t n)
+{
+	(void)ctx;
+	if (stream == 1 && b) str_add(&path_of, b, n);
+	if (stream) return;
+	if (path_of.s) path_of.n = strcspn(path_of.s, "\r\n"), path_of.s[path_of.n] = 0;
+	Str c = { 0 };
+	if (!n && path_of.n && !str_addz(&c, "dotnet") && !debugged(&c, path_of.s)) debug_start(path_ed, c.s);
+	else core_msg(path_ed, "dotnet: no assembly to debug (msbuild -getProperty:TargetPath said %s)", n ? "it failed" : "nothing"), core_changed = 1;   /* drawn now, not at the next key */
+	str_free(&c), str_free(&path_of);
+}
+
 static void exec(Editor *e, const char *dir, const char *exe)
 {
+	if (debugs && net) {
+		char *argv[] = { "dotnet", "msbuild", (char *)exe, "-getProperty:TargetPath", "-p:Configuration=", NULL }, cfg[32];
+		snprintf(cfg, sizeof cfg, "-p:Configuration=%s", configs[P[cur].type & 1]), argv[4] = cfg;
+		path_ed = e, path_of.n = 0;
+		if (proc_spawn(argv, dir, targeted, NULL) < 0) core_msg(e, "dotnet: cannot start dotnet msbuild");
+		return;
+	}
 	if (debugs) {   /* dap.run's program and args; the editor's directory, not dir: debug_start takes none */
-		Str c = { 0 };   /* the program in double quotes, \" a quote, as the debugger splits a command line on every system */
-		str_addz(&c, " \"");
-		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);
-		str_addz(&c, "\"");
-		str_addf(&c, " %s", args);
+		Str c = { 0 };
+		debugged(&c, exe);
 		if (c.s) debug_start(e, c.s + 1);
 		str_free(&c);
 		return;
@@ -530,7 +560,9 @@ static void nearest(void *ctx, const LspLoc *v, int n)
 		char w[256];
 		size_t m = text_read(e->buf->text, text_line_start(e->buf->text, v[i].line) + v[i].col, w, sizeof w - 1), j = 0, g = 0;
 		while (j < m && (w[j] == '_' || w[j] == '.' || isalnum((unsigned char)w[j]) || (unsigned char)w[j] >= 0x80)) j++;   /* a letter outside ASCII is UTF-8's bytes from 0x80 */
-		for (size_t q = j; cl && q < m && w[j] == '<' && w[q] != '>'; q++) g += w[q] == '<' || w[q] == ',';   /* a generic class's name is dotnet's Gen`1 */
+		size_t q = j;
+		while (q < m && w[q] == ' ') q++;   /* Gen <T> too */
+		for (int in = cl && q < m && w[q] == '<'; in && q < m && w[q] != '>'; q++) g += w[q] == '<' || w[q] == ',';   /* a generic class's name is dotnet's Gen`1; a generic method's is its name alone (hypothesis) */
 		str_addf(&f, "%s%.*s", !f.n ? "" : cl && k ? "+" : ".", (int)j, w), k += cl;
 		if (g) str_addf(&f, "`%zu", g);
 	}
@@ -611,7 +643,9 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	if (net) {
 		/* Ctrl+Shift+B, Run All Tests, Restore, Clean: the dotnet CLI on the
 		   solution; test and run build first, as Visual Studio does */
-		if (d) { core_msg(e, "dotnet: no C# debugger yet"); return -1; }
+#ifdef _WIN32
+		if (d) { core_msg(e, "dotnet: no C# debugger on Windows yet"); return -1; }   /* homeros-clr is Linux's alone */
+#endif
 		str_addf(&c, "dotnet %s", r ? "build" : !strcmp(sub, "configure") ? "restore" : sub);
 		quote(&c, P[cur].sln);
 		if (strcmp(sub, "configure")) str_addf(&c, " -c %s%s%s", t, ts ? " " : "", ts ? rest : "");

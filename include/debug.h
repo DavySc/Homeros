@@ -1,9 +1,13 @@
 /* The native debugger (package 23, src/debug/; native, no DAP: Davy):
-   Visual Studio's keys over the editor.  The first slice debugs C on
-   Windows; elsewhere debug_start says so.  The engine runs on its own
-   thread while a session is open, under DESIGN.md's six rules ("The one
-   exception"): src/debug/engine/ is that thread's, and the editor's side
-   reaches it only through the two queues. */
+   Visual Studio's keys over the editor.  C and C++ (Windows, and Linux
+   with DWARF): the engine runs on its own thread while a session is open,
+   under DESIGN.md's six rules ("The one exception"): src/debug/engine/ is
+   that thread's, and the editor's side reaches it only through the two
+   queues.  C# (Linux): a command line that starts with dotnet starts
+   homeros-clr, an engine program of its own (src/debug/clr/), on the same
+   messages over its pipes; it has all the keys below except Ctrl+F10,
+   Ctrl+Shift+F10, :Break's conditions and messages, :Memory and
+   :Disassembly (their asks are answered empty). */
 #ifndef DEBUG_H
 #define DEBUG_H
 #include <stddef.h>
@@ -24,7 +28,7 @@ int debug_start(struct Editor *e, const char *cmdline);
    Call Stack, Locals and Watch 1 windows (shown below the code from the
    first stop on), Enter on a frame looks at it (Switch To Frame), on a row
    opens or closes it, and Delete takes a watch away.  At a stop, K in a
-   file shows the value of the C name under the cursor, with what it is a
+   file shows the value of the name under the cursor, with what it is a
    member of (a->b[i].c), or of the Visual area, at the frame looked at,
    in a float there (Visual Studio's DataTip); elsewhere K stays the
    language server's.  1 taken, 0 not. */

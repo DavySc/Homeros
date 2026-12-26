@@ -1,0 +1,10 @@
+# an exception: mode caught
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :CMake debug caught<CR>
+shot 25000
+keys <S-F5>
+shot 2000
+keys <C-w>o:q!<CR>
+end

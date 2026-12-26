@@ -1,0 +1,16 @@
+# a program whose runtime is not installed (net8.0 with RollForward off, where only .NET 10 is): dotnet exits with 150
+# before the runtime starts
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. . && sed -i 's/LatestMajor/Disable/' app/App.csproj
+start app/Program.cs
+see class Program
+keys :31<CR><F9><F5>
+see Compilation finished
+shot 30000
+$ ps -o pid,stat,etime,args -C homeros-clr,dotnet | cut -c1-120 > /tmp/pr-348-nostart-ps.txt; true
+keys <S-F5>
+see debug: ended
+$ sleep 5; ps -o pid,stat,etime,args -C homeros-clr,dotnet | cut -c1-120 >> /tmp/pr-348-nostart-ps.txt; true
+keys <F5>
+shot 15000
+keys <C-w>o:q!<CR>
+end

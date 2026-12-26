@@ -1,0 +1,10 @@
+p2: a long string read whole again (the over-read)~src/debug/clr/clr.c~utf8(w, n < 64 ? n : 64, t, sizeof t)~utf8(w, n, t, sizeof t)
+p2: a string of exactly 64 shown as cut~src/debug/clr/clr.c~n > 64 ? "..." : "\""~n >= 64 ? "..." : "\""
+p2: F5 leaves the cut step's stepper active~src/debug/clr/clr.c~if (cmd.c.how == ENGINE_RUN) unstep();~
+p2: Terminate without the Stop on a running process~src/debug/clr/clr.c~if (state == RUNNING && !CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) state = HELD, owed = 1;~
+p2: the Stop before Terminate owes no Continue~src/debug/clr/clr.c~0xffffffff)) state = HELD, owed = 1;   /* Stop */~0xffffffff)) state = HELD;   /* Stop */
+p2: the program's end before the runtime's start not looked at~src/debug/clr/clr.c~poll(fds, 2, -1) >= 0 && !fds[1].revents~poll(fds, 1, -1) >= 0
+p2: an exception without a message worded as one with~src/debug/clr/clr.c~int n = *m.value == '"' ? snprintf~int n = 1 ? snprintf
+p2: the command line bytewise to UTF-16~src/debug/clr/clr.c~uni_cp((const unsigned char *)line, len, j));~(unsigned char)line[j]);
+p2: a first-chance exception stops~src/debug/clr/clr.c~else if (e.kind == EXCEPTION && e.why) stop.kind~else if (e.kind == EXCEPTION) stop.kind
+p2: Terminate's failure not answered with a kill~src/debug/clr/clr.c~, kill((pid_t)pid, SIGKILL);~;

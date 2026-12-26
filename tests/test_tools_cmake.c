@@ -486,12 +486,26 @@ int main(void)
 	   debugger, which runs it to its end (it has no breakpoint) */
 	put("e/notes.txt", "");
 	put("e/q.sql", "SELECT 1\n");
-	for (const char *const *f = (const char *const[]){ "e/notes.txt", "e/q.sql", NULL }; *f; f++) {
+	put("e/m.odin", "package m\n");   /* Odin has no debugger yet: F5 runs no odin, whose stand-in logs */
+	put("obin/odin", "#!/bin/sh\necho \"$PWD|odin $*\" >> \"$T/log\"\n");
+	CHECK(!chmod("obin/odin", 0755));
+	char *path1 = strdup(getenv("PATH"));
+	snprintf(path, sizeof path, "%s/obin:%s", T, path1);
+	setenv("PATH", path, 1);
+	snprintf(path, sizeof path, "%s/log", T);
+	remove(path);
+	for (const char *const *f = (const char *const[]){ "e/notes.txt", "e/m.odin", "e/q.sql", NULL }; *f; f++) {
 		CHECK(!core_edit_file(&e, *f, 0));
+		e.msg[0] = 0;
 		keys_input(&e, KEY_F5, 0);   /* not in other files; in a .sql one it is SQL's */
 		for (int i = 0; i < 20; i++) loop_once(10);
-		if (!strncmp(e.msg, "debug: ", 7) || (f[1] ? 0 : !strstr(e.msg, "onnect"))) { fprintf(stderr, "F5 in %s: %s\n", *f, e.msg); CHECK(0); }
+		if (f[1] ? !!e.msg[0] : !strstr(e.msg, "onnect")) { fprintf(stderr, "F5 in %s: %s\n", *f, e.msg); CHECK(0); }
 	}
+	{   /* ols, where it is installed, runs odin root as the file opens: only a build counts */
+		char got[8][512];
+		for (int i = 0, n = logged(got, 8); i < n; i++) CHECK(!strstr(got[i], "odin build") && !strstr(got[i], "odin test"));
+	}
+	setenv("PATH", path1, 1), free(path1);
 	put("e/src/main.cpp", "int main(int argc, char **) { return argc; }\n");   /* its arguments reach it */
 	CHECK(!core_edit_file(&e, "e/src/main.cpp", 0));
 	for (int k = 0; k < 2; k++) {
@@ -563,7 +577,8 @@ int main(void)
 	   first through a stand-in that logs how it was called */
 	snprintf(path, sizeof path, "%s/log", T);
 	remove(path);
-	put("bin/dotnet", "#!/bin/sh\necho \"$PWD|${0##*/} $*\" >> \"$T/log\"\n");
+	put("bin/dotnet", "#!/bin/sh\necho \"$PWD|${0##*/} $*\" >> \"$T/log\"\ncase \"$1 $*\" in msbuild*=Debug) ;; msbuild*) echo \"$T/x y/App.dll\";; esac\nexit 0\n");   /* MSBuild names no Debug assembly */
+	setenv("HOMEROS_DBGSHIM", "/none", 1);   /* homeros-clr starts nothing: no dbgshim */
 	CHECK(!chmod("bin/dotnet", 0755));
 	snprintf(path, sizeof path, "%s/bin", T);
 	setenv("PATH", path, 1);
@@ -628,7 +643,15 @@ int main(void)
 		{ NULL, ":CMake run a b\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
 		{ NULL, "", "$T/s/app|dotnet run --project $T/s/app/App.csproj -c Release --no-build -- a b", 0, NULL, NULL, NULL },
 		{ NULL, ":CMake info\r", "! solution: $T/s/S.sln  configuration: Release  startup: App", 0, NULL, NULL, NULL },
-		{ NULL, ":CMake debug\r", "! dotnet: no C# debugger yet", 0, NULL, NULL, NULL },   /* SPC m d is not mapped in a C# buffer */
+		/* F5 (SPC m d is not mapped in a C# buffer): built, its assembly asked of MSBuild, then debugged by homeros-clr */
+		{ NULL, ":CMake debug\r", "$T/s|dotnet build $T/s/S.sln -c Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "$T/s|dotnet msbuild $T/s/app/App.csproj -getProperty:TargetPath -p:Configuration=Release", 0, NULL, NULL, NULL },
+		{ NULL, "", "! debug: the program does not start (Output says why)", 0, NULL, NULL, NULL },
+		{ NULL, " mb", "! dotnet: configuration Debug", 1, NULL, NULL, NULL },   /* MSBuild silent: said */
+		{ NULL, ":CMake debug\r", "$T/s|dotnet build $T/s/S.sln -c Debug", 0, NULL, NULL, NULL },
+		{ NULL, "", "$T/s|dotnet msbuild $T/s/app/App.csproj -getProperty:TargetPath -p:Configuration=Debug", 0, NULL, NULL, NULL },
+		{ NULL, "", "! dotnet: no assembly to debug (msbuild -getProperty:TargetPath said nothing)", 0, NULL, NULL, NULL },
+		{ NULL, " mb", "! dotnet: configuration Release", 2, NULL, NULL, NULL },
 		{ NULL, ":CMake bogus\r", "! dotnet: unknown subcommand 'bogus'", 0, NULL, NULL, NULL },
 		{ "x/a/A.cs", " mm", "$T/x|dotnet build $T/x/X.slnx -c Debug", 0, NULL, NULL, NULL },
 		{ NULL, " mt", "! dotnet: startup project B", 2, "Startup project", NULL, NULL },   /* by name */
@@ -742,7 +765,7 @@ int main(void)
 	put("s/tests/U.cs",
 	    "namespace Shop.Tests;\n"
 	    "\n"
-	    "public class Gen<T, U>\n"
+	    "public class Gen <T, U> : Base<T>, I\n"
 	    "{\n"
 	    "    [Fact] public void InGeneric() { }\n"
 	    "}\n"
@@ -802,15 +825,21 @@ int main(void)
 	if (strcmp(e.buf->full, path)) printf("gd: in %s, said %s\n", e.buf->full, e.msg);
 	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp);
 	/* a decompiled file whose names would put it out of the state folder is not written: no place */
-	put("s/tests/V.cs", "namespace Shop.Tests;\nclass V { string s; }\n");
-	CHECK(!core_edit_file(&e, "s/tests/V.cs", 0) && e.buf->lsp);
-	core_goto(&e, 1, 10);
-	e.msg[0] = 0;
-	feed("gd");
-	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
-	snprintf(path, sizeof path, "%s/pwned.cs", T);
-	if (!access(path, F_OK) || !strstr(e.buf->full, "/V.cs")) printf("gd to a name out of the folder: in %s, said %s\n", e.buf->full, e.msg);
-	CHECK(access(path, F_OK) && strstr(e.buf->full, "/V.cs"));
+	/* (each name alone: the assembly ../../evil, the assembly .., the symbol ../pwned) */
+	static const char *const out[] = { "evil/pwned.cs", "homeros/pwned.cs", "homeros/csharp/pwned.cs" };
+	for (int i = 0; i < 3; i++) {
+		char v[32];
+		snprintf(v, sizeof v, "s/tests/V%d.cs", i + 1);
+		put(v, "namespace Shop.Tests;\nclass V { string s; }\n");
+		CHECK(!core_edit_file(&e, v, 0) && e.buf->lsp);
+		core_goto(&e, 1, 10);
+		e.msg[0] = 0;
+		feed("gd");
+		for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
+		snprintf(path, sizeof path, "%s/%s", T, out[i]);
+		if (!access(path, F_OK) || !strstr(e.buf->full, v + 8)) printf("gd to a name out of the folder (%s): in %s, said %s\n", v, e.buf->full, e.msg);
+		CHECK(access(path, F_OK) && strstr(e.buf->full, v + 8));
+	}
 	/* two places in two framework files: the first's source (by URI, as sorted: Int32's), the other none, so gd goes to the one place */
 	put("s/tests/W.cs", "namespace Shop.Tests;\nclass W { string s; }\n");
 	CHECK(!core_edit_file(&e, "s/tests/W.cs", 0) && e.buf->lsp);

@@ -960,8 +960,8 @@ debug test 956 (slice 6, second part): for (uint64_t i = 1; c && i <= 64; i += 1
 debug eval 957 (slice 6, second part): for (uint64_t i = 1; c && i <= 64; i += 1) {~win WIN=debug STEP=eval~~src/debug/engine/view.c~for (uint64_t i = 1; c && i <= 64; i += 1) {~for (uint64_t i = 1; c && i <= 65; i += 1) {
 debug test 958 (slice 6, second part): at = put(text, n, at, "%c", c < ' ' ? '.' : c);~test TESTS=debug_eval~~src/debug/engine/view.c~at = put(text, n, at, "%c", c < ' ' ? '.' : c);~at = put(text, n, at, "%c", c);
 debug eval 959 (slice 6, second part): put(text, n, at, c ? "\"..." : "\"");~win WIN=debug STEP=eval~~src/debug/engine/view.c~put(text, n, at, c ? "\"..." : "\"");~put(text, n, at, "\"");
-debug eval 960 (slice 6, second part): return x ^ x >> 31;~win WIN=debug STEP=eval~~src/debug/engine/view.c~return x ^ x >> 31;~return parent;
-debug eval 961 (slice 6, second part): uint64_t x = (parent ^ child) + 0x9e3779b97f4a7c15~win WIN=debug STEP=eval~~src/debug/engine/view.c~uint64_t x = (parent ^ child) + 0x9e3779b97f4a7c15 * (child + 1);~uint64_t x = (parent ^ parent) + 0x9e3779b97f4a7c15 * (child + 1);
+debug eval 960 (slice 6, second part): return x ^ x >> 31;~win WIN=debug STEP=eval~~src/debug/engine/view.h~return x ^ x >> 31;~return parent;
+debug eval 961 (slice 6, second part): uint64_t x = (parent ^ child) + 0x9e3779b97f4a7c15~win WIN=debug STEP=eval~~src/debug/engine/view.h~uint64_t x = (parent ^ child) + 0x9e3779b97f4a7c15 * (child + 1);~uint64_t x = (parent ^ parent) + 0x9e3779b97f4a7c15 * (child + 1);
 debug eval 962 (slice 6, second part): while (i < view->count && (view->open[i].parent !=~win WIN=debug STEP=eval~~src/debug/engine/view.h~while (i < view->count && (view->open[i].parent != parent || view->open[i].child != child)) i += 1;~while (i < view->count && (view->open[i].parent != parent && view->open[i].child != child)) i += 1;
 debug eval 963 (slice 6, second part): if (i < view->count) return view->open[i] = view->~win WIN=debug STEP=eval~~src/debug/engine/view.h~if (i < view->count) return view->open[i] = view->open[--view->count], true;~if (i < view->count) return view->count -= 1, true;
 debug test 964 (slice 6, second part): if (view->count == VIEW_OPEN) return false;~test TESTS=debug_eval~~src/debug/engine/view.h~if (view->count == VIEW_OPEN) return false;~if (view->count == VIEW_OPEN) return true;
@@ -987,14 +987,14 @@ debug eval 983 (slice 6, second part): for (uint64_t j = i + skip; skip < end - 
 debug eval 984 (slice 6, second part): skip < end - i && j < end && w->n < w->most; j += ~win WIN=debug STEP=eval~~src/debug/engine/view.c~skip < end - i && j < end && w->n < w->most; j += 1)~skip < end - i && j < end; j += 1)
 debug eval 985 (slice 6, second part): w->rows[w->n++] = child(text, s, key, j, depth);~win WIN=debug STEP=eval~~src/debug/engine/view.c~w->rows[w->n++] = child(text, s, part, key, j, depth);~w->rows[w->n++] = child(text, s, part, key, j, depth + 1);
 debug eval 986 (slice 6, second part): w->at += end - i, i = end;~win WIN=debug STEP=eval~~src/debug/engine/view.c~w->at += end - i, i = end;~i = end;
-debug eval 987 (slice 6, second part): if (next < count) walk(w, child(text, s, key, next~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (next < count) walk(w, child(text, s, part, key, next, depth).text, mix(key, next), depth + 1);~if (next < count) walk(w, child(text, s, part, key, next, depth).text, mix(key, next), depth);
-debug eval 988 (slice 6, second part): if (next < count) walk(w, child(text, s, key, next~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (next < count) walk(w, child(text, s, part, key, next, depth).text, mix(key, next), depth + 1);~if (next < count) walk(w, child(text, s, part, key, next, depth).text, key, depth + 1);
-debug eval 989 (slice 6, second part): for (const char *c = roots[r]; *c; c += 1) row.chi~win WIN=debug STEP=eval~~src/debug/engine/view.c~for (const char *c = roots[r]; *c; c += 1) row.child = mix(row.child, (uint8_t)*c);~for (const char *c = roots[r]; *c; c += 1) row.child = (uint8_t)*c;
+debug eval 987 (slice 6, second part): if (next < count) walk(w, child(text, s, key, next~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (next < count) walk(w, child(text, s, part, key, next, depth).text, view_key(key, next), depth + 1);~if (next < count) walk(w, child(text, s, part, key, next, depth).text, view_key(key, next), depth);
+debug eval 988 (slice 6, second part): if (next < count) walk(w, child(text, s, key, next~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (next < count) walk(w, child(text, s, part, key, next, depth).text, view_key(key, next), depth + 1);~if (next < count) walk(w, child(text, s, part, key, next, depth).text, key, depth + 1);
+debug eval 989 (slice 6, second part): a root's key from its last character alone~win WIN=debug STEP=eval~~src/debug/engine/view.h~for (; *text; text += 1) k = view_key(k, (uint8_t)*text);~for (; *text; text += 1) k = (uint8_t)*text;
 debug eval 990 (slice 6, second part): if (w.at >= first && w.n < most) rows[w.n++] = row~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (w.at >= first && w.n < most) rows[w.n++] = row;~if (w.n < most) rows[w.n++] = row;
 debug eval 991 (slice 6, second part): if (opened(view, 0, row.child) == view->count) con~win WIN=debug STEP=eval~~src/debug/engine/view.c~if (view_opened(view, 0, row.child) == view->count) continue;~
 debug eval 992 (slice 6, second part): put(text, VIEW_TEXT, 0, "(%s)", roots[r]);~win WIN=debug STEP=eval~~src/debug/engine/view.c~put(text, VIEW_TEXT, 0, "(%s)", roots[r]);~put(text, VIEW_TEXT, 0, "%s", roots[r]);
-debug eval 993 (slice 6, second part): walk(&w, text, mix(0, row.child), 1);~win WIN=debug STEP=eval~~src/debug/engine/view.c~walk(&w, text, mix(0, row.child), 1);~walk(&w, text, mix(0, row.child), 0);
-debug eval 994 (slice 6, second part): walk(&w, text, mix(0, row.child), 1);~win WIN=debug STEP=eval~~src/debug/engine/view.c~walk(&w, text, mix(0, row.child), 1);~walk(&w, text, row.child, 1);
+debug eval 993 (slice 6, second part): walk(&w, text, view_key(0, row.child), 1);~win WIN=debug STEP=eval~~src/debug/engine/view.c~walk(&w, text, view_key(0, row.child), 1);~walk(&w, text, view_key(0, row.child), 0);
+debug eval 994 (slice 6, second part): walk(&w, text, view_key(0, row.child), 1);~win WIN=debug STEP=eval~~src/debug/engine/view.c~walk(&w, text, view_key(0, row.child), 1);~walk(&w, text, row.child, 1);
 debug eval 995 (slice 6, second part): *shown = w.n; return w.at;~win WIN=debug STEP=eval~~src/debug/engine/view.c~*shown = w.n;¶	return w.at;~*shown = w.n;¶	return w.n;
 debug eval 996 (slice 6, second part): for (; l->scope && l->hops < 256; l->hops += 1, l-~win WIN=debug STEP=eval~~src/debug/engine/eval.c~for (; l->scope && l->hops < 256; l->hops += 1, l->i = 0) {~for (; l->scope && l->hops < 256; l->hops += 1) {
 debug eval 997 (slice 6, second part): for (; l->scope && l->hops < 256; l->hops += 1, l-~win WIN=debug STEP=eval~~src/debug/engine/eval.c~for (; l->scope && l->hops < 256; l->hops += 1, l->i = 0) {~for (; l->scope && l->hops < 1; l->hops += 1, l->i = 0) {
@@ -1175,7 +1175,7 @@ debug front: Shift+F5 halts, not ends (test_debug_front)~test TESTS=debug_front~
 debug front: the program's end leaves the session open (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));¶		return;¶	}¶	if (t->thread)~		return;¶	}¶	if (t->thread)
 debug front: F9 never takes a breakpoint away (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (i < nbp) drop(i);~if (0) drop(i);
 debug front: debug_signs sees no breakpoint (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~for (int i = 0; i < nbp && !any; i += 1)~for (int i = 0; 0; i += 1)
-debug front: a program that does not start said to have ended (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~loader > 1 ? NO_START~loader > 2 ? NO_START
+debug front: a program that does not start said to have ended (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~loader > 1 ? (clr~loader > 2 ? (clr
 debug front: a second :Debug while one runs (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (state != NONE) { core_msg(e, "debug: a program is being debugged~if (0) { core_msg(e, "debug: a program is being debugged
 debug editor: the Windows wake never set (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~	SetEvent((HANDLE)(intptr_t)wakefd);~	(void)0;
 debug editor: a breakpoint asked by its file's name alone (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~const char *f = getcwd(cwd, sizeof cwd) ? path_rel(cwd, strlen(cwd), path, &n) : path;~const char *f = strrchr(path, '/') ? strrchr(path, '/') + 1 : path; n = strlen(f); (void)cwd;
@@ -1185,13 +1185,13 @@ debug front: Visual mode kept at a stop (test_debug_front)~test TESTS=debug_fron
 debug front: insert mode kept at a stop (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (e->mode != MODE_NORMAL) keys_feed(e, KEY_ESC, 0);~	(void)0;
 debug front: a breakpoint asked by its file's name alone (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~const char *f = getcwd(cwd, sizeof cwd) ? path_rel(cwd, strlen(cwd), path, &n) : path;~const char *f = strrchr(path, '/') ? strrchr(path, '/') + 1 : path; n = strlen(f); (void)cwd;
 debug front: a step keeps the last stop's word (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		else e->msg[0] = 0;~		else (void)0;
-debug front: a program that does not start is said to end (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~loader > 1 ? NO_START : "debug: the program ended with code %llu"~"debug: the program ended with code %llu"
-debug front: the engine thread never joined (PR 183's review, r1)~tsan~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~			loop_unwatch(wakefd), shut();
+debug front: the engine thread never joined (PR 183's review, r1)~tsan~~src/debug/debug.c~		if (clr < 0) pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~		if (clr < 0) loop_unwatch(wakefd), shut();
+debug front: a program that does not start is said to end (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~loader > 1 ? (clr >= 0 ?~0 ? (clr >= 0 ?
 debug front: the wake's descriptor never closed (PR 183's review, r2)~test TESTS=debug_front~~src/debug/debug.c~	close(wakefd);~	(void)0;
-debug front: the wake stays watched after the end (PR 183's review, r3)~test TESTS=debug_front~~src/debug/debug.c~			pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~			pthread_join(s.thread, NULL), shut();
+debug front: the wake stays watched after the end (PR 183's review, r3)~test TESTS=debug_front~~src/debug/debug.c~		if (clr < 0) pthread_join(s.thread, NULL), loop_unwatch(wakefd), shut();~		if (clr < 0) pthread_join(s.thread, NULL), shut();
 debug front: a frame without a line opened as a file (PR 183's review, r11)~test TESTS=debug_front~~src/debug/debug.c~	if (f && f->line && !stat(~	if (f && !stat(
 debug front: Shift+F5 leaves the keys live (PR 183's review, r15)~test TESTS=debug_front~~src/debug/debug.c~		state = ENDING;¶		core_msg(e, "debug: ended");~		core_msg(e, "debug: ended");
-debug front: the end asks no redraw (PR 183's review, r18)~test TESTS=debug_front~~src/debug/debug.c~			state = NONE, ahead = 0, placing = 0, core_changed = 1;~			state = NONE, ahead = 0, placing = 0;
+debug front: the end asks no redraw (PR 183's review, r18)~test TESTS=debug_front~~src/debug/debug.c~		state = NONE, ahead = 0, placing = 0, core_changed = 1;~		state = NONE, ahead = 0, placing = 0;
 debug front: a stop with no source says nothing (PR 183's review, r20)~test TESTS=debug_front~~src/debug/debug.c~%s%s, no source", said~%s%s", said
 debug front: a stop asks for the innermost frame alone, so Call Stack has one (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = ASK_MOST, .tag = STACK}~	ask((Ask){.kind = ASK_STACK, .thread = thread, .most = 1, .tag = STACK}
 debug front: Switch To Frame keeps looking at the innermost frame (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~cur = (uint32_t)l - 1, *said = 0;~*said = 0;
@@ -1203,17 +1203,17 @@ debug front: the watched expressions not sent (test_debug_front)~test TESTS=debu
 debug front: a table's answer shown after a key ran the program on (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (state == STOPPED) tabled~if (true) tabled
 debug front: the Value column as wide as its first row (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~wide = k > wide ? k : wide, value = v > value ? v : value;~wide = k > wide ? k : wide, value = v > 5 ? 5 : value;
 debug front: Watch 1's rows taken from the wrong lines (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		line += table[t].n;¶~
-debug front: the end leaves the windows as they were (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~			nframes = 0, empty(e);~			nframes = 0, fill(e);
+debug front: the end leaves the windows as they were (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		nframes = 0, empty(e);~		nframes = 0, fill(e);
 debug front: :Watch alone does not show the windows (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (show(e, &pane)) return -1;¶~
 debug front: a look sent while one is out (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (looking) { again = 1; return; }¶~
-debug front: the look asked while one was out never goes (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~			if (!looking && again && state == STOPPED) look();¶~
+debug front: the look asked while one was out never goes (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		if (!looking && again && state == STOPPED) look();¶~
 debug front: R1 the arrow on the innermost frame always (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~i == cur ? "\xe2\x86\x92" : " "~i == 0 ? "\xe2\x86\x92" : " "
 debug front: more rows than ASK_MOST taken from an answer (R2) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~table[t].n = (n - 8) / (uint32_t)sizeof(AskRow) < ASK_MOST ? (n - 8) / (uint32_t)sizeof(AskRow) : ASK_MOST;~table[t].n = (n - 8) / (uint32_t)sizeof(AskRow);
 debug front: more watches than WATCHES (R3) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	if (*expression && nwatch == WATCHES) { core_msg(e, "debug: %d watches are the most", WATCHES); return -1; }¶~
 debug front: a row opens by its value and type, not by what the engine counts below it (R6) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~!r->parts ? " " :~!(r->value[0] && strchr("{[", r->value[0])) && !strchr(r->type, '*') ? " " :
 debug front: the count of rows past the last is of all (R7) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~(unsigned long long)(table[t].all - table[t].n)), line += 1;~(unsigned long long)(table[t].all)), line += 1;
-debug front: a member keeps its dot (R8) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~			name += *name == '.';¶~
-debug front: a member's dot counted in the Name column's width (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~strlen(r->row.text + r->row.label) - (r->row.text[r->row.label] == '.')~strlen(r->row.text + r->row.label)
+debug front: a member keeps its dot (R8) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~return n + (*n == '.'); }~return n; }
+debug front: a member's dot counted in the Name column's width (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~cells(named(r)), v~cells(r->row.text + r->row.label), v
 debug front: a module with its directory (R9) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~		for (const char *c = m; *c; c += 1) if (*c == '/' || *c == '\\') m = c + 1;¶~
 debug front: columns of any width (R10) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	wide = wide < 40 ? wide : 40, value = value < 60 ? value : 60;   /* a longer one pushes its type on */¶~
 debug front: the windows' keys in insert mode (R11) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~&& e->mode == MODE_NORMAL && !e->ks.visual) return pane_key~&& !e->ks.visual) return pane_key
@@ -1238,11 +1238,11 @@ debug editor: a breakpoint on the cursor's line not called one (check/editor.c)~
 debug editor: Set Next Statement runs instead (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~placing = key == KEY_C_F10 ? 1 : 2,~placing = 1,
 debug editor: Set Next Statement out of its function (check/editor.c)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~to = function(e, to) == here ? to : 0;~to = function(e, to) ? to : 0;
 debug editor: Set Next Statement onto a breakpoint stops there at once (check/editor.c, DebugHit.tla "untold")~win WIN=debug STEP=editor~~src/debug/engine/ask.c~if (e->threads[i].id == ask.thread) e->threads[i].told = to;~if (e->threads[i].id == ask.thread) (void)to;
-debug editor: a line with no code of the program's answered as one (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~			if (!k) core_msg(e, "debug: no code at this line");~			if (!k && 0) core_msg(e, "debug: no code at this line");
+debug editor: a line with no code of the program's answered as one (check/editor.c)~win WIN=debug STEP=editor~~src/debug/debug.c~		if (!k) core_msg(e, "debug: no code at this line");~		if (!k && 0) core_msg(e, "debug: no code at this line");
 specs: DebugHit with Set Next Statement leaving told as it was~specs~find design/specs -name '*.cfg' ! -name DebugHit_ok.cfg -delete~design/specs/DebugHit_ok.cfg~ Variant = "ok"~ Variant = "untold"
 debug front: a run to the cursor that ended without a stop carries its places into the next session (test_debug_front, PR 234's review 1)~test TESTS=debug_front~~src/debug/debug.c~state = NONE, ahead = 0, placing = 0,~state = NONE, placing = 0,
-debug front: the cursor's answer taken after Shift+F5 (test_debug_front, DebugLook.tla "busy")~test TESTS=debug_front~~src/debug/debug.c~			placing = 0;¶			if (state != STOPPED) continue;¶~			placing = 0;¶
-debug front: the move's answer taken while it runs (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~			if (state != STOPPED) continue;¶			if (!ev->answer)~			if (!ev->answer)
+debug front: the cursor's answer taken after Shift+F5 (test_debug_front, DebugLook.tla "busy")~test TESTS=debug_front~~src/debug/debug.c~		placing = 0;¶		if (state != STOPPED) return 0;¶~		placing = 0;¶
+debug front: the move's answer taken while it runs (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		if (state != STOPPED) return 0;¶		if (!ev->answer)~		if (!ev->answer)
 debug front: a second Ctrl+F10 while the first's ask is out (test_debug_front, PR 234's review R9)~test TESTS=debug_front~~src/debug/debug.c~e->buf->path && !placing)~e->buf->path)
 debug front: Set Next Statement sends only the line's first place (test_debug_front, PR 234's review 2)~test TESTS=debug_front~~src/debug/debug.c~ev + 1, 8 * k);~ev + 1, 8);
 debug front: Run To Cursor with no breakpoint runs without the cursor's places (test_debug_front, PR 234's review R2)~test TESTS=debug_front~~src/debug/debug.c~if (!(asks = nbp)) send_run();~if (!(asks = nbp)) run.m.c.count = 0, send_run();
@@ -1253,6 +1253,16 @@ debug front: a move's frames leak the last place (test_debug_front under ASan)~t
 debug editor: Set Next Statement takes the line's first place only (check/editor.c part 5, PR 234's review 2)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~i + 8 <= n - sizeof ask;~i + 8 <= 8 && i + 8 <= n - sizeof ask;
 debug editor: Set Next Statement on the line it stands on refused (check/editor.c, PR 234's review R6)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~(to != regs.rip && !target_goto(~(!target_goto(
 specs: DebugLook with the editor busy while the cursor's ask is out (PR 234 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "busy"
+ppdb: a negative compressed integer read as positive~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~*v = u % 2 ? u / 2 - span : u / 2;~*v = u % 2 ? u / 2 + 0 * span : u / 2;
+ppdb: a point with no line change is hidden~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!dl && !dc) { *q~if (!dl) { *q
+ppdb: the first record's zero offset read as a document~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!first && !d) {   /* a document record */~if ((first || !first) && !d) {   /* a document record */
+ppdb: a blob's length not checked against the heap~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (n < 0 || n > end - b) return -1;~if (n < 0) return -1;
+ppdb: a name's first part after the separator~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (!first && sep) out[n++] = (char)sep;~if (sep) out[n++] = (char)sep;
+ppdb: Document indexes always 4 bytes~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~p->bigdoc = p->ndoc > 0xFFFF, p->bigvar~p->bigdoc = 1, p->bigvar
+ppdb: a stream header past the end~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~		if (n - at < 8) return -1;¶~
+ppdb: an assembly's tables read as a PDB's~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (lo || hi & 0xFF00FFFFu) return -1;~if ((lo && 0) || hi & 0xFF00FFFFu) return -1;
+ppdb: a later column taken as absolute~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~line = line < 0 ? sl : line + sl, col = col + sc;~line = line < 0 ? sl : line + sl, col = sc;
+ppdb: the row's document ignored for the blob's~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~if (x < 0 || (!doc && (x = cu(&a, e)) < 0)) return -1;~if (x < 0 || (x = cu(&a, e)) < 0) return -1;
 debug front: a breakpoint's condition not sent (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~sizeof took[i].b, took[i].cond), took[i].say);~sizeof took[i].b, ""), took[i].say);
 debug front: an address's condition another breakpoint's (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~memset(of + run.m.c.count, (int)ev->tag, k);~memset(of + run.m.c.count, 0, k);
 debug front: :Break if alone keeps a condition, empty (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~*(w ? &bp[i].say : &bp[i].cond) = *x ? strdup(x) : NULL;~*(w ? &bp[i].say : &bp[i].cond) = strdup(x);
@@ -1262,14 +1272,14 @@ debug front: :Break iffy, hitsy and logo taken as their words (test_debug_front)
 debug front: a conditional breakpoint's sign a plain one's (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;~return bp[i].say ? 4 : bp[i].rule ? 3 : 1;
 debug front: the ⊕ not drawn (test_debug_front)~test TESTS=debug_front~~src/core/draw.c~k == 3 ? "\xe2\x8a\x95" : ~
 debug front: a move asks with more places than ask() holds (test_debug_front, PR 234's review)~test TESTS=debug_front~~src/debug/debug.c~enum { PLACES = QUEUE_BYTES / 16 };~enum { PLACES = QUEUE_BYTES / 8 };
-debug front: a cursor's answer dropped while it runs leaves the keys dead (test_debug_front, PR 234's review S4)~test TESTS=debug_front~~src/debug/debug.c~			placing = 0;¶			if (state != STOPPED) continue;¶			if (!k)~			if (state != STOPPED) continue;¶			placing = 0;¶			if (!k)
+debug front: a cursor's answer dropped while it runs leaves the keys dead (test_debug_front, PR 234's review S4)~test TESTS=debug_front~~src/debug/debug.c~		placing = 0;¶		if (state != STOPPED) return 0;¶		if (!k)~		if (state != STOPPED) return 0;¶		placing = 0;¶		if (!k)
 debug editor: a breakpoint's condition evaluated nowhere (check/editor.c)~win WIN=debug STEP=editor~~src/debug/engine/session.c~	if (*cond && ask_zero(engine, thread, cond)) return true;~	if (*cond && 0) return true;
 debug editor: Set Next Statement takes the line's last place in the function (check/editor.c part 5, PR 234's review S6)~win WIN=debug STEP=editor~~src/debug/engine/ask.c~for (uint32_t i = 0; here && !to && i + 8 <= n - sizeof ask; i += 8) {~for (uint32_t i = 0; here && i + 8 <= n - sizeof ask; i += 8) {
 debug front: hits brought back to breakpoints by place, not by id (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (bp[i].id == took[k].id) memcpy(~if (i == (int)k) memcpy(
 debug front: the run's breakpoints not noted by id (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~, took[i].id = bp[i].id;~;
 debug front: hits go on from the session before (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0;   /* each session counts from 0, as Visual Studio's */¶~
 debug front: Output keeps the session before's messages (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (out && core_buf_find(e, out)) core_buf_fill(e, core_buf_find(e, out), "\n", 1, SIZE_MAX);¶~
-debug front: a message taken as the run's stop (DebugLook.tla, logstop) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		if (ev->said) {~		if (ev->said && 0) {
+debug front: a message taken as the run's stop (DebugLook.tla, logstop) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (ev->said) {~	if (ev->said && 0) {
 debug front: Output's first message under an empty line (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (b && text_len(b->text) == 1) core_buf_fill(~if (b && text_len(b->text) == 0) core_buf_fill(
 debug front: a message's line not ended (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	t[ev->answer] = '\n';~	t[ev->answer] = ' ';
 debug front: :Break hits 4 reads the 4 as its rule (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~x += strncmp(x, rules[rule], 1) ? 0 : strlen(rules[rule])~x += strlen(rules[rule])
@@ -1307,6 +1317,35 @@ debug front: Run To Cursor's places not bounded by the room the breakpoints leav
 debug front: a count past 32 bits taken where long has 32 (PR 244 review) (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~strtoull(x, &end, 10) : 0;~(unsigned long long)(uint32_t)strtoull(x, &end, 10) : 0;
 debug editor: no halt asked where a breakpoint was passed (check/editor.c part 6, reviews of PR 243 and 244)~win WIN=debug STEP=editor~~src/debug/engine/engine.c~		if (over && e->halt && e->halt(e->halt_arg)) return (TargetEvent){.kind = TARGET_HALT};¶~
 specs: DebugLook looking at the commands between the waits only (PRs 243 and 244 as first submitted)~specs~find design/specs -name '*.cfg' ! -name DebugLook_ok.cfg -delete~design/specs/DebugLook_ok.cfg~ Variant = "ok"~ Variant = "starve"
+ppdb: a negative compressed integer one off (Frama-C)~frama~~src/debug/engine/ppdb.c~	*v = u % 2 ? u / 2 - span : u / 2;~	*v = u % 2 ? u / 2 - span + 1 : u / 2;
+ppdb: a two-byte compressed integer read with one byte left (Frama-C)~frama~~src/debug/engine/ppdb.c~if (p[0] < 0xC0) return e - p < 2 ? -1~if (p[0] < 0xC0) return e - p < 1 ? -1
+clr: the editor reads homeros-clr's messages without their lengths~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~memcpy(&in, clr_in.s + at + 4, k), at += 4 + k;~memcpy(&in, clr_in.s + at + 4, k), at += k;
+clr: the program's module never known (its breakpoints never made)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~&n, w) && ends(utf8(~&n, w) && !ends(utf8(
+clr: a quoted assembly not found (no PDB, no breakpoint)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~		int q = *w == '"';~		int q = 0;
+clr: Call Stack's module its full path, cut to 31 bytes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~strrchr(path, '/') ? strrchr(path, '/') + 1 : path);~path);
+clr: a run after a stop never continues the program (the Continue owed forgotten)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */~if (0) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */
+ppdb: a local's scope taken to include its end offset~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~il < start || il - start >= len) continue;~il < start || il - start > len) continue;
+ppdb: the last scope's variables stop one short of the table's end~test TESTS=debug_ppdb~~src/debug/engine/ppdb.c~p->bigvar) : p->nvar + 1;~p->bigvar) : p->nvar;
+clr: Locals shows a string without its quotes~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~"\"%s%s", utf8(w, n < 64 ? n : 64, t, sizeof t), n > 64 ? "..." : "\"");~"%s%s", utf8(w, n < 64 ? n : 64, t, sizeof t), n > 64 ? "..." : "");
+clr: Locals asked of the innermost frame whatever frame is looked at~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~frames(a->thread, a->frame, 1, locals, &q);~frames(a->thread, 0, 0, locals, &q);
+debug: Locals' columns by bytes, not cells (a value not ASCII pushes its type)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~v = cells(r->value);~v = (int)strlen(r->value);
+clr: Locals leaves out an instance method's `this`~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (self) v = NULL, CALL(il, 16~if (0) v = NULL, CALL(il, 16
+clr: Locals reads a parameter as the argument before it (`this` not counted)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~), i - 1 + self, &v)~), i - 1, &v)
+clr: an array's type shown as its element's (string, not string[])~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~RELEASE(t), t = e, e = NULL, *dims += 1;~RELEASE(t), t = e, e = NULL;
+clr: C#'s keywords one CorElementType off (int named short)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~keyword[] = {[2] = "bool"~keyword[] = {[3] = "bool"
+clr: an object's members in the metadata's order, not by name (Roslyn's MemberNameComparer)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	qsort(p->f, p->n, sizeof *p->f, by_name);~	qsort(p->f, 0, sizeof *p->f, by_name);
+clr: an auto-property shown by its backing field's name~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~(end = strstr(f->name, ">k__BackingField"))) *end = 0~(end = strstr(f->name, ">k__BackingFieldX"))) *end = 0
+clr: static fields among an object's members~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~0, 0, 0, 0, 0) && !(attr & 0x10)) {~0, 0, 0, 0, 0)) {
+clr: an object's base class's fields left out~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL(t, 7, HR (*)(Obj *, Obj **), &b);   /* GetBase */~(void)0;
+clr: an array's element i shown as element i + 1~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~(uint32_t)i, &v);   /* GetElementAtPosition */~(uint32_t)i + 1, &v);   /* GetElementAtPosition */
+clr: an open row's parts not listed below it~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~for (uint64_t i = 0; open && i < n; i += 1) {~for (uint64_t i = 0; 0 && open && i < n; i += 1) {
+clr: a row does not say it opens (no ▸)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (r) shown(v, r), r->parts = n;~if (r) shown(v, r);
+clr: Watch 1 never finds a member of `this` by its name alone~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (!w.found && (w.want = "this"~if (0 && !w.found && (w.want = "this"
+clr: Watch 1's [index] takes the element after~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~== 1 && !want[end] ? i : n;~== 1 && !want[end] ? i + 1 : n;
+clr: Watch 1's steps after the variable ignored~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	while (w.found && *s) {~	while (0 && w.found && *s) {
+clr: Watch 1 answers no rows~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~			root(&q, t, watched(a, t));~			RELEASE(watched(a, t));
+clr: Watch 1's variable looked for takes the first in scope, whatever its name~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~else if (!q->found && !strcmp(name, q->want)) q->found = v;~else if (!q->found) q->found = v;
+clr: Shift+F5 does not terminate the program, which runs on to its end~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~HR hr = state == HELD ? CALL(process, 10, HR (*)(Obj *, uint32_t), 0) : 0;   /* Terminate */~HR hr = 0;   /* Terminate */
 debug front: K's value shown while it runs (test_debug_front part 10, DebugLook tipnostate)~test TESTS=debug_front~~src/debug/debug.c~if (state != STOPPED || ev->answer < 8 + sizeof r~if (ev->answer < 8 + sizeof r
 debug front: K's value shown where the cursor has gone (test_debug_front part 10, DebugLook tipnoplace)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->col != tip.col~
 debug front: K's value shown on another line (test_debug_front part 10)~test TESTS=debug_front~~src/debug/debug.c~ || e->win->line != tip.line~
@@ -1367,7 +1406,7 @@ debug front: Disassembly's numbers as 0x (test_debug_front part 12)~test TESTS=d
 debug front: Disassembly's answer not counted in the look (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~looking = 2 + (memx != NULL) + dis;~looking = 2 + (memx != NULL);
 debug front: Disassembly asked by "rip" (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~		sprintf(m, "0x%llx", (unsigned long long)frames[cur].addr);~		sprintf(m, "rip");
 debug front: Disassembly asked from the frame's instruction (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~.tag = CODE, .first = -(uint64_t)CODE_BEFORE}~.tag = CODE}
-debug front: Disassembly's bytes taken as Memory 1's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~				Bytes *to = ev->tag == MEMORY ? &mem : &code;~				Bytes *to = &mem;
+debug front: Disassembly's bytes taken as Memory 1's (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~			Bytes *to = ev->tag == MEMORY ? &mem : &code;~			Bytes *to = &mem;
 debug front: :Disassembly never goes (test_debug_front part 12)~test TESTS=debug_front~~src/debug/debug.c~	dis = !dis;~	dis = 1;
 debug editor: Disassembly's bytes read after the frame's instruction (check/editor.c part 1)~win WIN=debug STEP=editor~~src/debug/debug.c~.tag = CODE, .first = -(uint64_t)CODE_BEFORE}~.tag = CODE, .first = (uint64_t)CODE_BEFORE}
 debug front: K taken in Insert mode (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~state == STOPPED && e->mode == MODE_NORMAL && ~state == STOPPED && 
@@ -1375,7 +1414,7 @@ debug front: K's Visual area of VIEW_TEXT bytes read past x (test_debug_front pa
 debug front: K's name of VIEW_TEXT bytes copied past x (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~return z - a < VIEW_TEXT ? (memcpy~return 1 ? (memcpy
 debug front: K's VIEW_TEXT bytes asked, not too long (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (n >= VIEW_TEXT) core_msg~if (n > VIEW_TEXT) core_msg
 debug front: K's answer without its row shown (test_debug_front part 10; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~ev->answer < 8 + sizeof r || ~
-debug front: K's answer shown at another frame than asked (test_debug_front part 6; review of PR 264, B4)~test TESTS=debug_front~~src/debug/debug.c~ || cur != tip.cur) continue;~) continue;
+debug front: K's answer shown at another frame than asked (test_debug_front part 6; review of PR 264, B4)~test TESTS=debug_front~~src/debug/debug.c~ || cur != tip.cur) return 0;~) return 0;
 debug front: Memory 1's and Disassembly's answers taken while it runs (test_debug_front part 11; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~if (state == STOPPED && ev->tag >= MEMORY)~if (ev->tag >= MEMORY)
 debug front: Disassembly with no start running into the frame's skips its own (test_debug_front part 12; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~	n = from < CODE_BEFORE ? n : 0;¶~
 debug front: Disassembly without sizes (test_debug_front part 12; review of PR 264)~test TESTS=debug_front~~src/debug/debug.c~	ZydisFormatterSetProperty(&f, ZYDIS_FORMATTER_PROP_FORCE_SIZE, ZYAN_TRUE);¶~
@@ -1479,6 +1518,13 @@ debug unwind linux 20: a caller's frame with no FDE pops a word, making up frame
 debug engine linux 5: code no module holds (a shared library) unwound as Windows code, making up frames (review B3)~test TESTS=debug_engine~~src/debug/engine/engine.c~	if (!m && e->module_count && e->modules[0].image.elf) m = e->modules;~
 debug engine linux 6: .eh_frame found only through .eh_frame_hdr, so gcc -static has no call stack (review B4)~test TESTS=debug_engine~~src/debug/engine/engine.c~	if (f && !m->image.table && dwarf_open(&d, f, size) && d.s[DW_EH_FRAME].n)~	if (0 && f && !m->image.table && dwarf_open(&d, f, size) && d.s[DW_EH_FRAME].n)
 debug dwarf null read: a read of no bytes from an empty section adds 0 to its null pointer~fuzz FUZZERS=debug_dwarf FUZZ_SECONDS=5~~src/debug/engine/dwarf.c~	if (bytes) memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;~	memcpy(&v, r->s.p + r->at, bytes), r->at += bytes;
+clr: an unhandled exception's line in Output is not said~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	tell((SessionEvent){.said = true, .answer = (uint32_t)n});¶	RELEASE(g)~	(void)n;¶	RELEASE(g)
+clr: an unhandled exception's stop has no HRESULT~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	return hr;¶}~	return 0;¶}
+clr: an unhandled exception's message is cut by one character~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~(int)k - 1 - (k > 1 && m.value[k - 1] == '"')~(int)k - 2 - (k > 1 && m.value[k - 1] == '"')
+clr: F11 is not Just My Code, so the program's code that the framework's calls is stepped past~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~	if (!QI(stepper, &STEPPER2, &jmc)) CALL(jmc, 3, HR (*)(Obj *, int), 1), RELEASE(jmc);~	if (!QI(stepper, &STEPPER2, &jmc)) CALL(jmc, 3, HR (*)(Obj *, int), 0), RELEASE(jmc);
+clr: the program's module is not marked as the user's code~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~CALL(m2, 3, HR (*)(Obj *, int, uint32_t, void *), 1, 0, NULL)~CALL(m2, 3, HR (*)(Obj *, int, uint32_t, void *), 0, 0, NULL)
+clr: F11 steps into a property~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~attr & 0x800 && (!strncmp(name, "get_", 4)~attr & 0x800 && (0
+clr: out of a property stepped into, the step stops instead of going on with the line~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~e.why == STEP_RETURN && over;~e.why == STEP_RETURN && !over;
 debug view linux 1: a signed 4-byte DWARF base type read as unsigned~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~[5] = {[1] = 0x11, [2] = 0x12, [4] = 0x13, [8] = 0x14}~[5] = {[1] = 0x11, [2] = 0x12, [4] = 0x0c, [8] = 0x14}
 debug view linux 2: a frame base that is the CFA gives no place~test TESTS=debug_view_linux~~src/debug/engine/dwconv.c~		else if (fop != 0x9c || f.bad) return 0;~		else return 0;
 debug view linux 3: the CFA read as the register before it~test TESTS=debug_view_linux~~src/debug/engine/rdimake.c~	if (reg == RM_CFA) code[4] = 7;~	if (reg == RM_CFA) code[4] = 5;
@@ -1522,3 +1568,14 @@ debug win: any event ends the early part~win WIN=debug STEP=win~~src/debug/engin
 debug win: a started target early too~win WIN=debug STEP=win~~src/debug/engine/target.c~.early = !command_line, ~.early = true, 
 debug linux (target): a halt says it did none~test TESTS=debug_target~~src/debug/engine/target.c~	traps_out(t);¶	return true;~	traps_out(t);¶	return false;
 debug test: a halt the target refused reported as a stop~test TESTS=debug_session~~src/debug/engine/engine.c~if (e->halt && e->halt(e->halt_arg) && target_halt(e->target)) return (TargetEvent){.kind = TARGET_HALT};~if (e->halt && e->halt(e->halt_arg)) return target_halt(e->target), (TargetEvent){.kind = TARGET_HALT};
+clr: a string of more than 64 characters read past what GetString gave (PR 348's review, 1)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~utf8(w, n < 64 ? n : 64, t, sizeof t)~utf8(w, n, t, sizeof t)
+clr: a string of 64 characters shown as cut (PR 348's review, 1)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~n > 64 ? "..." : "\""~n >= 64 ? "..." : "\""
+clr: Shift+F5 while the program runs terminates it without stopping it first (PR 348's review, 2)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (state == RUNNING && !CALL(process, 3,~if (0 && !CALL(process, 3,
+clr: the Stop before Terminate owes no Continue (ClrStop haltowes)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~state = HELD, owed = 1;   /* Stop */~state = HELD;   /* Stop */
+clr: a program that ends before its runtime starts is waited for (PR 348's review, 3)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~poll(fds, 2, -1) >= 0 && !fds[1].revents~poll(fds, 1, -1) >= 0 && !fds[1].revents
+clr: F5 after a breakpoint cut a step short stops at the step's end (PR 348's review, 4)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~if (cmd.c.how == ENGINE_RUN) unstep();~if (0) unstep();
+clr: an exception without a message written as null (PR 348's review, 5)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~int n = *m.value == '"' ?~int n = 1 ?
+clr: the command line given to dotnet a byte a character (PR 348's review, 6)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~uni_cp((const unsigned char *)line, len, j))~(unsigned char)line[j])
+clr: an exception stops at its first chance~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~else if (e.kind == EXCEPTION && e.why) stop.kind~else if (e.kind == EXCEPTION) stop.kind
+clr: Shift+F11 steps no further than the next instruction~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~return how == ENGINE_STEP_OUT || !range.z ? (HR)CALL0(stepper, 9)~return how == ENGINE_STEP_OUT || !range.z ? CALL(stepper, 8, HR (*)(Obj *, int, const void *, uint32_t), 0, &range, 1)
+debug: homeros-clr's end not taken as the session's (PR 348's review, 8: its only end)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~if (!stream && clr >= 0) in.ev = (SessionEvent){.gone = true}, take(ctx);~if (0) in.ev = (SessionEvent){.gone = true}, take(ctx);

@@ -340,6 +340,11 @@ void proc_resize(int id, int rows, int cols)
 	if (c && c->pc) ResizePseudoConsole(c->pc, (COORD){ (SHORT)cols, (SHORT)rows });
 }
 
+void proc_beside(char *exe, size_t n, const char *name)
+{
+	snprintf(exe, n, "%s", name);
+}
+
 /* cmd.exe splits its line itself, not as the CRT does: the command goes
    in as typed, inside the quotes /s strips (Neovim's shellxquote '"' and
    libuv's UV_PROCESS_WINDOWS_VERBATIM_ARGUMENTS) */

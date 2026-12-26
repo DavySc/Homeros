@@ -26,6 +26,7 @@
       # lacks.  It also runs `nix build` itself (ghostty, zig, grammars), so the
       # editor cannot be a sandboxed derivation: build it in the checkout.  Those
       # .nix files build from nixpkgs.nix's pinned revision, not this lock.
+      dbgshim = import ./src/debug/dbgshim.nix pkgs;
       homeros-make = pkgs.writeShellScriptBin "homeros-make" ''
         exec make SHELL=${pkgs.bash}/bin/bash STB=${stb} NSVG=${pkgs.nanosvg}/include/nanosvg "$@"
       '';
@@ -41,6 +42,10 @@
           zls # Zig's language server, of the same release as zig
           odin # which SPC m m/r/t in a .odin file run (F5.10)
           ols # Odin's language server, and odinfmt
+          # F5 in a C# file (F5.9): Microsoft's build of .NET (a source-built
+          # runtime refuses a debugger) and the dbgshim homeros-clr loads
+          dotnetCorePackages.sdk_10_0-bin
+          dbgshim
           pkg-config
           openssl
           freetype
@@ -51,6 +56,7 @@
           wayland-scanner
           libxkbcommon
         ];
+        HOMEROS_DBGSHIM = "${dbgshim}/lib/libdbgshim.so";
       };
     };
 }

@@ -227,6 +227,9 @@ ifneq ($(wildcard src/lsp/u16.c),)
 	  -cpp-extra-args="-Iinclude" src/lsp/u16.c | tee build/frama-lsp.log
 	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-lsp.log
 endif
+	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 -wp-fct cu,cs \
+	  -cpp-extra-args="-Iinclude" src/debug/engine/ppdb.c | tee build/frama-ppdb.log
+	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-ppdb.log
 
 # the Windows builds (packages 9 and 11): each package's src/<module>/check.sh
 # cross-builds its tests with zig cc and runs them under Wine (package 9's on
@@ -257,14 +260,21 @@ check: compilers test flows tsan debug-dirs win fuzz conform org-conform undo-di
 dupes:
 	@python3 tools/dupes.py
 
-# a function no path from main reaches, though its own tests pass: finished
-# work nobody wired in, or dead code.  The linker finds them (a function
-# whose address is in a file's data counts as reached when anything of that
-# data is, since -fdata-sections is off); tests/unused-known.txt lists them exactly
+# a function no path from a program's main reaches, though its own tests
+# pass: finished work nobody wired in, or dead code.  Each program's links
+# find them: the editor's, and each program of its own beside it, which its
+# src/<module>/build.mk adds to UNUSED_PROGS with its sources (UNUSED_<p>)
+# and libraries (UNUSED_LIBS_<p>); a function is unused when every link
+# that holds its file drops it (a function whose address is in a file's data
+# counts as reached when anything of that data is, since -fdata-sections is
+# off); tests/unused-known.txt lists them exactly
+UNUSED_PROGS += homeros
+UNUSED_homeros = $(SRCS) src/main.c
+UNUSED_LIBS_homeros = $(OBJS) $(LIBS)
 unused: $(OBJS)
-	@$(MAKE) -s -j$(J) $(call o,unused,$(SRCS) src/main.c)
-	@LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/homeros $(call o,unused,$(SRCS) src/main.c) $(OBJS) $(LIBS) 2>build/unused/log || { cat build/unused/log; exit 1; }
-	@python3 tools/unused.py $(call o,unused,$(SRCS))
+	@$(MAKE) -s -j$(J) $(sort $(foreach p,$(UNUSED_PROGS),$(call o,unused,$(UNUSED_$(p)))))
+	@$(foreach p,$(UNUSED_PROGS),LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/$(p) $(call o,unused,$(UNUSED_$(p))) $(UNUSED_LIBS_$(p)) 2>build/unused/$(p).log || { cat build/unused/$(p).log; exit 1; };)
+	@python3 tools/unused.py $(foreach p,$(UNUSED_PROGS),$(p) $(call o,unused,$(filter-out src/main.c,$(UNUSED_$(p)))) --)
 
 # every requirement in design/FEATURES.md has a test that names its id, or
 # is on tests/trace-known.txt, which only shrinks (DO-178C's traceability)

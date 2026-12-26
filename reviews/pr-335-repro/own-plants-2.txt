@@ -1,0 +1,4 @@
+own2: an assembly named ".." is taken~test TESTS=tools_cmake~~src/lsp/lsp.c~ && strcmp(as, "..") && snprintf~ && snprintf
+own2: a symbol's name may hold a separator~test TESTS=tools_cmake~~src/lsp/lsp.c~ && !strpbrk(sy, "/\\") && strcmp~ && strcmp
+own2: the callback read from the freed Ask~test TESTS=tools_cmake~~src/lsp/lsp.c~decompiled, w)) fn(c, NULL, -1);~decompiled, w)) w->loc(w->ctx, NULL, -1);
+own2: a generic class's arity counted past its closing bracket~test TESTS=tools_cmake~~src/tools/cmake.c~ && w[j] == '<' && w[q] != '>'; q++)~ && w[j] == '<'; q++)

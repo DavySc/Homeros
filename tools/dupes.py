@@ -11,7 +11,8 @@
   tools/dupes.py [MIN] [files...]   default: every .c and .h under src/ ref/ include/
 The last two read only the editor's modules (src/*/, ref/, include/): the
 programs in src/*/*/ (benches, probes, the infoview server) are separate
-programs, like tests/, not the editor; the debugger's engine is the editor's.
+programs, like tests/, not the editor; the debugger's engines (its thread's and
+homeros-clr) are the editor's.
 Findings listed in tests/dupes-known.txt (a copy its owner has yet to fold)
 pass; exit 1 on any other, or on a listed one that is gone, so the list only
 shrinks."""
@@ -68,7 +69,7 @@ def main(argv):
 	m = int(argv[0]) if argv and argv[0].isdigit() else 50
 	files = [a for a in argv if not a.isdigit()] or sorted(
 		f for d in ('src', 'ref', 'include') for f in glob.glob(d + '/**/*.[ch]', recursive=True))
-	mods = [f for f in files if f.startswith('src/debug/engine/') or f.count('/') <= 2 - f.startswith(('ref/', 'include/'))]
+	mods = [f for f in files if f.startswith(('src/debug/engine/', 'src/debug/clr/')) or f.count('/') <= 2 - f.startswith(('ref/', 'include/'))]
 	hits = []   # (known-list key, message)
 	src = {f: clean(f) for f in files}
 	seen, toks = {}, {f: tokens(src[f]) for f in files}

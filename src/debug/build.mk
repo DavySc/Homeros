@@ -1,6 +1,29 @@
 # The engine thread (DESIGN.md "The one exception"): pthreads, also for the
 # Windows link (mingw's winpthreads, through zig cc)
 LIBS += -pthread
+# homeros-clr, the .NET engine (src/debug/clr/): a program of its own beside
+# the editor, as homeros-infoview, so ICorDebug's threads and the runtime it
+# loads stay out of the editor; dlopen for dbgshim, -rdynamic for its
+# waitpid (clr.c)
+CLR = src/debug/clr/clr.c src/debug/engine/ppdb.c $(call pick,uni)
+CLR_FLAGS = -D_GNU_SOURCE -rdynamic
+CLR_LIBS = -ldl -pthread -Wl,-rpath,'$$ORIGIN'
+homeros: homeros-clr
+homeros-clr: $(CLR)
+	$(CC) $(WARN) $(CLR_FLAGS) $(CFLAGS) -o $@ $^ $(CLR_LIBS)
+compilers: build/gcc/homeros-clr build/clang/homeros-clr
+build/gcc/homeros-clr: $(CLR) | build/gcc
+	gcc $(WARN) $(CLR_FLAGS) -O2 -o $@ $^ $(CLR_LIBS)
+build/clang/homeros-clr: $(CLR) | build/clang
+	clang $(WARN) $(CLR_FLAGS) -O2 -o $@ $^ $(CLR_LIBS)
+test flows: build/san/homeros-clr
+build/san/homeros-clr: $(CLR) | build/san
+	gcc $(WARN) $(CLR_FLAGS) $(SAN) -o $@ $^ $(CLR_LIBS)
+# its link for make unused: main, and waitpid, which the runtime's debugging code calls
+UNUSED_PROGS += homeros-clr
+UNUSED_homeros-clr = $(CLR)
+UNUSED_LIBS_homeros-clr = $(CLR_LIBS) -Wl,-u,waitpid
+build/unused/o/src/debug/clr/clr.o: UNUSED += -D_GNU_SOURCE
 
 # The Disassembly window's decoder and formatter: Zydis at the release
 # src/debug/zydis.nix pins, fetched once per release, built as a library

@@ -1,0 +1,14 @@
+--- tests/flow.c	2026-12-26 06:18:39.827410377 +0000
++++ /tmp/rv/repro/flowshot.c	2026-12-26 06:33:47.830761685 +0000
+@@ -195,6 +195,11 @@
+ 			while (pump(200) > 0 && !t.bad) continue;
+ 			if (t.bad || strstr(screen(), a)) fail("not", a);
+ 		}
++		else if (!strncmp(line, "shot", 4)) {   /* reviewer's: the screen once still for N ms, printed */
++			long long z = now_ms() + (atoi(a) ? atoi(a) : 1500);
++			while (now_ms() < z) pump(50);
++			printf("---- shot line %d\n%s", lineno, screen()); fflush(stdout);
++		}
+ 		else if (!strcmp(line, "end")) {
+ 			for (long long z = now_ms() + WAIT_MS; status < 0 && now_ms() < z; ) {
+ 				pump(50);

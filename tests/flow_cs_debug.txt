@@ -1,0 +1,104 @@
+# requirements (design/FEATURES.md): F5.9
+# Debug a C# program as in Visual Studio: F9 sets a breakpoint, F5 builds the
+# startup project and runs its assembly under homeros-clr (the .NET engine,
+# a program of its own), the stop shows, F11 steps over the framework's code, a line whose output
+# goes to Output, Locals shows the variables in scope with their values and
+# types, F5 runs on to the program's end and its exit code. The solution's folder is not ASCII.
+$ mkdir -p sü/app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > sü/app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > sü/S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
+$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo";\nSystem.Console.WriteLine($"sum {n} {s}");\nModes.Run(args); System.IO.File.WriteAllText("ran", "y");\nreturn new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * K + System.Linq.Enumerable.Sum(v, Zero);\n    }\n    int K => k;\n    static int Zero(int e) { return e * 0; }\n}\nclass B { protected int b0 = 9; }\nstatic class Modes {\n    public static void Run(string[] a) {\n        string longs = new string(\047x\047, 100), s64 = new string(\047y\047, 64);\n        if (a.Length == 0) return;\n        if (a[0] == "x") throw new System.InvalidOperationException("boom");\n        if (a[0] == "nomsg") throw new MyEx();\n        if (a[0] == "caught") try { throw new MyEx(); } catch (MyEx) { System.Console.WriteLine("caught " + 1); }\n        if (a[0] == "spin") System.Console.WriteLine("spin" + "ning");\n        while (a[0] == "spin") System.Threading.Thread.Sleep(50);\n    }\n}\nclass MyEx : System.Exception {}\n' > sü/app/Program.cs
+start sü/app/Program.cs
+see int n = 1 + 2;
+keys 2j<F9>
+keys <F5>
+see App.dll!Program.<Main>$() Line 3
+see args  {string[0]}  string[]
+see n     3            int
+see s     "héllo"      string
+# F11 into the framework's code goes on to the next line of the program's (Visual Studio's Just My Code)
+keys <F11>
+see sum 3 héllo
+see Program.<Main>$() Line 4
+# F10 over a call that stops at a breakpoint inside it; F5 then runs on to the next breakpoint, not to
+# the end of the step it cut short (Visual Studio); a string of 64 characters whole, a longer one cut
+keys :23<CR><F9>:14<CR><F9><C-w>o<F10>
+see App.dll!Modes.Run() Line 23
+see longs  "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...
+see s64    "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+keys <C-w>o<F5>
+see App.dll!C.Add() Line 14
+see this  {C}  C
+see x     3    int
+see y     4    int
+see z     7    int
+# K at a stop: the value under the cursor (Visual Studio's DataTip)
+keys fzK
+see z = 7
+# Enter on a row opens it: an object into its fields and auto-properties, its base's too, by name
+# (Roslyn's ordinal order; no static), an array into its elements
+keys <C-w>j/this<CR><CR>
+see ▾ this    {C}       C
+see     Name  "c"       string
+see     b0    9         int
+see     k     1         int
+see   ▸ v     {int[2]}  int[]
+keys 4j<CR>
+see   ▾ v      {int[2]}  int[]
+see       [0]  5         int
+see       [1]  6         int
+see   x        3         int
+# Watch 1: a variable, else a member of `this`, as C# finds a name; then .member and [index]
+keys :Watch this.v[1]<CR>:Watch b0<CR>:Watch x<CR>:Watch v[5]<CR>G
+see this.v[1]  6         int
+see b0         9         int
+see x          3         int
+see v[5]       ?
+# F11 steps over a property (K), as Visual Studio does, and into the program's code that the framework's calls (Just My Code);
+# Shift+F11 out of it goes past the framework's frames back to the program's
+keys <F11>
+see → 17      static int Zero
+keys <S-F11>
+see → 14          return z * K
+keys <F5>
+see the program ended with code 7
+# Shift+F5 ends the program at a stop (before it writes ran), and the engine with it
+$ rm ran
+keys <C-w>k<F5>
+see App.dll!Program.<Main>$() Line 3
+keys <S-F5>
+see debug: ended
+$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
+$ ! test -e ran
+# an exception no handler takes stops where it is thrown, said in Output as Visual Studio's dialog says it
+keys <C-S-F9>:CMake debug x<CR>
+see Exception Unhandled: System.InvalidOperationException: 'boom'
+see debug: exception 0x80131509, which no handler took
+see App.dll!Modes.Run() Line 24
+keys <S-F5>
+see debug: ended
+# one without a message: the words System.Exception makes for it
+keys :CMake debug nomsg<CR>
+see Exception Unhandled: MyEx: 'Exception of type 'MyEx' was thrown.'
+keys <S-F5>
+see debug: ended
+# a caught exception does not stop (its first chance passes, as Visual Studio's default); what is seen is
+# the program's output, written so that the source on the screen does not hold it
+keys :CMake debug caught<CR>
+see caught 1
+see the program ended with code 7
+# Shift+F5 while the program runs ends it, and the engine with it; F5 then starts a new session
+keys :CMake debug spin<CR>
+see spinning
+keys <S-F5>
+see debug: ended
+$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
+keys <F5>
+see the program ended with code 7
+# a program whose runtime does not start (net8.0 with roll-forward off, where only .NET 10 is: dotnet's 150)
+# says so, its words in Output, and leaves nothing running
+$ mkdir ns && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>Disable</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > ns/ns.csproj && printf 'System.Console.WriteLine("n");\n' > ns/P.cs
+keys <C-w>o:e ns/P.cs<CR><F5>
+see debug: the program does not start (Output says why)
+see You must install or update .NET to run this application.
+$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[n]s.dll' || exit 0; sleep 0.1; done; exit 1
+keys <C-w>o:q!<CR>
+end

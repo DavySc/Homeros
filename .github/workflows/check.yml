@@ -65,7 +65,9 @@ jobs:
           -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key &&
           docker run -d --name ora -p 1521:1521 -e ORACLE_PASSWORD="$SQL_ORA_PASSWORD" gvenzl/oracle-free:23-slim-faststart
       - run: nix build -f tools.nix tools -o tools-env
-      - run: echo "$PWD/tools-env/bin" >> "$GITHUB_PATH"
+      - run: |
+          echo "$PWD/tools-env/bin" >> "$GITHUB_PATH"
+          echo "HOMEROS_DBGSHIM=$PWD/tools-env/lib/libdbgshim.so" >> "$GITHUB_ENV"
       - run: why3 config detect
       # Oracle takes the longest to start: the tests wait until it takes logins
       - run: timeout 600 sh -c 'until docker exec ora healthcheck.sh; do sleep 2; done'
