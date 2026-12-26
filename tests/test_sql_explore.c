@@ -612,10 +612,10 @@ int main(void)
 	run("pgend2.sql", "pg", "drop schema \"n\nl\" cascade;\n");
 	/* Oracle: its schemas, its own in their folder; packages, and
 	   procedures and functions in one; a name that needs quotes */
-	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\n", ora);
+	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\norb oracle 127.0.0.1 hxr FREEPDB1 trust pass=Hxr_reads1\n", ora);
 	put("homeros/sql", f);
-	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\ncreate user \"h'x\" no authentication quota unlimited on users;\ngrant create table to \"h'x\";\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date, z number invisible);\ncreate table \"h'x\".\"t 2\" (id number generated always as identity);\ncreate index \"h'x\".t1 on \"h'x\".t1(\"d e\");\n"
-		"create materialized view \"h'x\".m1 as select a from \"h'x\".t1;\ncreate function \"h'x\".f2(\"o p\" out number) return number is begin return 1; end;\n/\ncreate or replace package system.\"h'x\" is x number; end;\n/\n"   /* a package of the login's named as the schema: not what "h'x"."T1" is in */
+	run("ora.sql", "ora", "begin execute immediate 'drop user \"h''x\" cascade'; exception when others then null; end;\n/\nbegin execute immediate 'drop user hxr'; exception when others then null; end;\n/\ncreate user hxr identified by \"Hxr_reads1\";\ngrant create session to hxr;\ncreate user \"h'x\" no authentication quota unlimited on users;\ngrant create table to \"h'x\";\ncreate table \"h'x\".t1 (a number primary key, id number generated always as identity, v as (a + 1), \"d e\" date, z number invisible);\ncreate table \"h'x\".\"t 2\" (id number generated always as identity);\ncreate index \"h'x\".t1 on \"h'x\".t1(\"d e\");\n"
+		"create materialized view \"h'x\".m1 as select a from \"h'x\".t1;\ngrant select on \"h'x\".m1 to hxr;\ncreate function \"h'x\".f2(\"o p\" out number) return number is begin return 1; end;\n/\ncreate or replace package system.\"h'x\" is x number; end;\n/\n"   /* a package of the login's named as the schema: not what "h'x"."T1" is in */
 		"create view \"h'x\".v1 as select 1 a from dual;\ncreate package \"h'x\".k1 is x number; end;\n/\ncreate package body \"h'x\".k1 is y number; end;\n/\ncreate procedure \"h'x\".p1(a number, b out varchar2) is begin null; end;\n/\ncreate function \"h'x\".f1(x number) return number is begin return 1; end;\n/\n");
 	CHECK(key(KEY_F8) == 1 && strstr(tree(), "\xe2\x96\xb8 ora  127.0.0.1 Oracle") && icon("\xf3\xb0\xab\xbc ora", FACE_VARIABLE_BUILTIN) && on("ora ") && key('l') == 1 && on("Schemas") && key('l') == 1 && seen("h'x"));
 	CHECK(strstr(tree(), "    \xe2\x96\xb8 System schemas\n") && !strstr(tree(), "SYSTEM") && on("System schemas") && key('l') == 1 && strstr(tree(), "\n      \xe2\x96\xb8 SYSTEM\n"));
@@ -661,6 +661,8 @@ int main(void)
 	aside(1, "drop package system.\"h'x\"");   /* PL/SQL reads "h'x"."F1" in it first */
 	pick = "EXECUTE";
 	CHECK(to(e.wins) && onin("h'x\n", "F1\n") && acted('s', "FROM dual", 0, 1, f, sizeof f) == 2 && strstr(f, "ALTER SESSION SET CURRENT_SCHEMA = \"SYSTEM\";\nSELECT \"h'x\".\"F1\"(\"X\" => NULL) FROM dual;\n") && strstr(f, "(1 row)") && !strstr(f, "ORA-"));
+	/* a login that may only read a materialized view is shown its table alone */
+	CHECK(to(e.wins) && on("orb ") && key('l') == 1 && onin("orb ", "Schemas") && key('l') == 1 && seen("HXR") && onin("orb ", "h'x") && key('l') == 1 && seen("Tables (1)") && onin("orb ", "Tables (1)") && key('l') == 1 && seen("Tables (1)\n          M1\n"));
 	run("oraend.sql", "ora", "drop user \"h'x\" cascade;\n");
 	grid_free(&g);
 	core_free(&e);
