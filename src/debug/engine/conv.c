@@ -355,20 +355,6 @@ static uint64_t reg_code(uint32_t cv)
 	     : cv >= 336 && cv <= 367 ? (cv - 336) % 8 + 9 : 0;
 }
 
-/* The location "at register + offset" (cv2r_location_from_addr_reg_off), or with `indirect`
-   "at the address stored there": the register and a 16-bit offset in the location itself; a
-   wider offset as bytecode (read the 8-byte register, push the offset as 32 bits and widen it
-   with its sign, add, [read 8 bytes], end) that the location names by its offset. */
-static uint64_t reg_plus(Out *o, uint64_t reg, int32_t off, bool indirect)
-{
-	if (off >= INT16_MIN && off <= INT16_MAX) return (indirect ? 4ull : 3ull) << 56 | reg << 48 | (uint64_t)(uint16_t)off << 32;
-	uint64_t at = o->s[RDI_LOCATION_BYTECODE].n;
-	uint8_t code[] = {5, (uint8_t)reg, 8, 0, 0, 13, (uint8_t)off, (uint8_t)(off >> 8), (uint8_t)(off >> 16), (uint8_t)(off >> 24), 42, 32, 21, 0, 0, 4, 8, 0};
-	if (!indirect) code[15] = 0;
-	memcpy(rm_add(&o->s[RDI_LOCATION_BYTECODE], indirect ? 18 : 16), code, indirect ? 18 : 16);
-	return 1ull << 56 | at;
-}
-
 /* The places of the target local over a CV_LvarAddrRange (offset, section, length at `at`)
    minus the gaps listed after it (cv2r_location_case_list_push_over_lvar_addr_range). */
 static void ranged(Out *o, const Pdb *pdb, PdbSpan d, uint32_t at, uint64_t location)
@@ -401,7 +387,7 @@ static void local_symbol(Out *o, const Pdb *pdb, Frame *f, uint32_t top, uint16_
 		bool param = (made->kind == 0x1005 || made->kind == 0x1006) && nth < made->b, big = types[type].byte_size > 8 || (types[type].byte_size & (types[type].byte_size - 1)) != 0;
 		bool returned = (reg == 334 || reg == 335) && f->framed && off > f->frame_size && le32(d.p + 4) == 0 && proc->type != 0;   /* rbp, rsp */
 		PdbSpan name = pdb_string(d, &(uint32_t){10});
-		*(RdiSymbol *)rm_add(&o->s[RDI_LOCALS], sizeof(RdiSymbol)) = (RdiSymbol){.name = rm_intern(&o->strings, name.p, name.n), .flags = param, .type = returned ? made->a : type, .container = top, .location = reg_plus(o, reg_code(reg), (int32_t)off, returned || (param && big))};
+		*(RdiSymbol *)rm_add(&o->s[RDI_LOCALS], sizeof(RdiSymbol)) = (RdiSymbol){.name = rm_intern(&o->strings, name.p, name.n), .flags = param, .type = returned ? made->a : type, .container = top, .location = rm_reg_plus(o, reg_code(reg), (int32_t)off, returned || (param && big))};
 		return;
 	} else if (kind == S_LOCAL && d.n >= 6 && top) {         /* CV_SymLocal: type, flags (1 parameter, 0x200 global, 0x400 static), name */
 		PdbSpan name = pdb_string(d, &(uint32_t){6});
@@ -411,12 +397,12 @@ static void local_symbol(Out *o, const Pdb *pdb, Frame *f, uint32_t top, uint16_
 	else if (!f->target) return;
 	else if (kind == S_DEFRANGE_REGISTER && d.n >= 12) ranged(o, pdb, d, 4, 5ull << 56 | reg_code(le16(d.p)) << 48);   /* register, attributes, range: the value is in the register */
 	else if (kind == S_DEFRANGE_SUBFIELD_REGISTER && d.n >= 16 && le32(d.p + 4) == 0) ranged(o, pdb, d, 8, 5ull << 56 | reg_code(le16(d.p)) << 48);   /* only a part at offset 0 */
-	else if (kind == S_DEFRANGE_REGISTER_REL && d.n >= 16) ranged(o, pdb, d, 8, reg_plus(o, reg_code(le16(d.p)), (int32_t)le32(d.p + 4), false));   /* register, flags, offset, range */
+	else if (kind == S_DEFRANGE_REGISTER_REL && d.n >= 16) ranged(o, pdb, d, 8, rm_reg_plus(o, reg_code(le16(d.p)), (int32_t)le32(d.p + 4), false));   /* register, flags, offset, range */
 	else if ((kind == S_DEFRANGE_FRAMEPOINTER_REL && d.n >= 12) || (kind == S_DEFRANGE_FRAMEPOINTER_REL_FULL_SCOPE && d.n >= 4)) {
 		/* offset from the frame pointer, which S_FRAMEPROC's flags name for parameters and for the rest: 1 rsp, 2 rbp, 3 r13 */
 		static const uint8_t pointer[] = {0, 5, 6, 14};
 		if (!f->framed) return;
-		uint64_t location = reg_plus(o, pointer[f->frame_flags >> (target->flags & 1 ? 16 : 14) & 3], (int32_t)le32(d.p), false);
+		uint64_t location = rm_reg_plus(o, pointer[f->frame_flags >> (target->flags & 1 ? 16 : 14) & 3], (int32_t)le32(d.p), false);
 		if (kind == S_DEFRANGE_FRAMEPOINTER_REL) ranged(o, pdb, d, 4, location);
 		else rm_rec(&o->cases, 0, UINT64_MAX, location, 0);
 	}

@@ -14,6 +14,7 @@
 #include "loop.h"
 #include "lsp.h"
 #include "snip.h"
+#include "str.h"
 #include "syntax.h"
 #include "tools.h"
 #include "uni.h"
@@ -53,7 +54,7 @@ size_t core_line_len(const Editor *e, size_t l)
 
 const unsigned char *core_line(Editor *e, size_t l, size_t *len)
 {
-	size_t n = core_line_len(e, l);
+	size_t at = core_line_start(e, l), n = core_line_start(e, l + 1) - at - 1;
 	if (n + 1 > e->lbcap) {
 		/* doubling: a line growing a byte at a time reallocates log n times */
 		size_t cap = 2 * e->lbcap > n + 1 ? 2 * e->lbcap : n + 1;
@@ -61,7 +62,7 @@ const unsigned char *core_line(Editor *e, size_t l, size_t *len)
 		if (!b) { *len = 0; return (const unsigned char *)""; }
 		e->lb = b; e->lbcap = cap;
 	}
-	*len = text_read(e->buf->text, core_line_start(e, l), (char *)e->lb, n);
+	*len = text_read(e->buf->text, at, (char *)e->lb, n);
 	return e->lb;
 }
 
@@ -90,6 +91,43 @@ size_t lit_next(LineIt *it, const unsigned char **s)
 	*s = it->b + it->i;
 	it->i += k;
 	return k;
+}
+
+/* the printable ASCII that s[0, n) starts with, in blocks of 32, which gcc and
+   clang -O2 turn into vector compares; not the last before another
+   character, which may join it */
+static size_t plain(const unsigned char *s, size_t n)
+{
+	size_t i = 0;
+	for (unsigned char bad = 0; n - i >= 32; i += 32) {
+		for (int j = 0; j < 32; j++) bad |= (unsigned char)(s[i + j] - 0x20) > 0x5e;
+		if (bad) break;
+	}
+	while (i < n && s[i] >= 0x20 && s[i] < 0x7f) i++;
+	return i ? i - 1 : 0;
+}
+
+size_t lit_plain(LineIt *it, size_t max)
+{
+	size_t n = it->n - it->i, k = plain(it->b + it->i, n < max ? n : max), p = it->pos - n, p0 = p, z;
+	it->i += k;
+	/* a line past the last starts after its end (lit_init()) */
+	if (k + 1 < n || it->end < p + sizeof it->b || max < sizeof it->b) return k;
+	z = max < it->end - p ? p + max : it->end;
+	do {
+		const char *s = text_chunk(it->t, p, &n);
+		if (n > z - p) n = z - p;
+		p += k = plain((const unsigned char *)s, n);
+		/* the chunk's last byte is read again with what follows it */
+		if (k + 1 == n && p + 1 < z) {
+			unsigned char c[2];
+			text_read(it->t, p, (char *)c, 2);
+			if (c[0] >= 0x20 && c[0] < 0x7f && c[1] < 0x80) p++, k++;
+		}
+	} while (k == n);
+	it->pos = p;
+	it->i = it->n = 0;
+	return p - p0;
 }
 
 int core_cellw(const Win *w, const unsigned char *s, size_t n, size_t i, size_t v)
@@ -153,7 +191,10 @@ size_t win_vcol_end(const Win *w, size_t l)
 	size_t v = 0, k;
 	Lbr b = { 0, 1, 0 };
 	lit_init(&it, w->buf, l);
-	while ((k = lit_next(&it, &s))) v += (size_t)lbr_cellw(w, &b, &it, s, k, v, &(int){ 0 });
+	do {
+		if (!w->lbr) v += lit_plain(&it, (size_t)-1);
+		if ((k = lit_next(&it, &s))) v += (size_t)lbr_cellw(w, &b, &it, s, k, v, &(int){ 0 });
+	} while (k);
 	return v;
 }
 
@@ -174,22 +215,50 @@ static const char *ff(const Buf *b, int noeol)
 	return b->dos == DOS_FIRST ? "" : b->dos ? (noeol ? "[dos]" : " [dos]") : (noeol ? "[unix]" : " [unix]");
 }
 
+/* The journal's base, written before an edit's new bytes stand in the text;
+   undo_seen without it says E297 */
+static void based(Buf *b)
+{
+	if (b->journal && journal_base(b->journal, b->text, jstate(b), &b->id)) b->jerr = 1;
+}
+
 /* every change reaches the syntax tree, the language server and the
-   journal before it is made (UndoHook).  An edit's record carries the state after
+   journal while the old text is still there (UndoHook).  An edit's record carries the state after
    it (jnext), so a kill between two writes cannot keep the change with a
    stale state (review of PR 16, 7); an undo step's state is known only once
    it is done, so jdone records it then */
 static unsigned jnext = (unsigned)-1;   /* -1: the state now */
+void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins)
+{
+	Str *m[2] = { &b->mc, &b->mclast };
+	for (int k = 0; k < 2; k++)
+		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++)   /* s is NULL with none */
+			((MCursor *)m[k]->s)[i].at = text_follow(((MCursor *)m[k]->s)[i].at, 1, pos, ndel, nins);
+}
+
+/* the cursors now, for an undo group (one buffer that only grows) */
+static const Str *mc_snap(const Buf *b)
+{
+	static Str s;
+	s.n = 0;
+	if (b->mc.n) str_add(&s, b->mc.s, b->mc.n);
+	return &s;
+}
+
+/* a reload or wipe leaves no place they could stand (mc_buf_clear()) */
+static void mc_drop(Buf *b) { b->mc.n = b->mclast.n = 0; }
+
 static void undo_seen(void *ctx, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
 	Buf *b = ctx;
+	b->tick++;
+	core_mc_follow(b, pos, ndel, nins);
 	if (b->syn) syntax_edit(b->syn, t, pos, ndel, ins, nins);
 	lsp_edit(b->lsp, t, pos, ndel, ins, nins);
 	/* a snippet's stops move as Neovim's extmark_splice() moves extmarks,
 	   each with its gravity (package 4's, agreed by thread 0) */
 	snip_edit(b, t, pos, ndel, ins, nins);
-	if (b->journal && (journal_base(b->journal, t, jstate(b), &b->id)
-	                   || journal_edit(b->journal, pos, ndel, ins, nins, jnext != (unsigned)-1 ? jnext : jstate(b)))) b->jerr = 1;
+	if (b->journal && journal_edit(b->journal, pos, ndel, ins, nins, jnext != (unsigned)-1 ? jnext : jstate(b))) b->jerr = 1;
 }
 
 static int same_id(const FileId *a, const FileId *b)
@@ -210,8 +279,9 @@ static void jdone(Editor *e, Buf *b, unsigned before)
 		b->changed = 2;
 		core_msg(e, "W11: Warning: File \"%s\" has changed since editing started", b->path);
 	}
-	/* an undo back to no changes: the file it missed is read now */
-	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 0);
+	/* an undo back to no changes: the file it missed is read, once quiet as
+	   any other (its writer may be between truncating it and writing) */
+	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);
 }
 
 /* A crashed session's journal: its text replaces the file's, unless it
@@ -219,14 +289,17 @@ static void jdone(Editor *e, Buf *b, unsigned before)
    a power loss that brings back the journal from before it: review of PR
    16, 3).  Its FileId is kept, so a file changed since is refused at a
    plain :w. */
-static void recover(Buf *b, Text *t, unsigned st, const FileId *id, const char *data, size_t n)
+static void recover(Buf *b, Text *t, unsigned st, const FileId *id, size_t n)
 {
 	size_t tn = st & CORE_EMPTY ? 0 : text_len(t) - (st & J_NOEOL ? 1 : 0);
-	char *s = malloc(tn ? tn : 1);
-	/* data is the file's after file_eol, which is undone exactly when the
+	/* b's text is the file's after file_eol, which is undone exactly when the
 	   format is the same */
-	int same = s && tn == n && !(st & J_DOS) == !b->dos && text_read(t, 0, s, tn) == tn && !memcmp(s, data, n);
-	free(s);
+	int same = tn == n && !(st & J_DOS) == !b->dos;
+	for (size_t p = 0, k; same && p < n; p += k) {
+		const char *s = text_chunk(t, p, &k);
+		if (k > n - p) k = n - p;
+		same = text_has(b->text, p, s, k);
+	}
 	if (same) { text_free(t); journal_saved(b->journal); return; }
 	text_free(b->text);
 	b->text = t;
@@ -308,6 +381,7 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 	text_insert(b->text, 0, s, n);
 	/* the buffer is as written (the file manager's, which edits it) */
 	undo_drop(b);
+	mc_drop(b);
 	b->flags &= ~(unsigned)CORE_EMPTY;
 	size_t last = buf_lines(b) ? buf_lines(b) - 1 : 0;
 	FOR_ALL_TAB_WINDOWS(e, w)   /* a frame that shows b too: drawn by its own OS window */
@@ -607,32 +681,39 @@ int core_buf_watch(Editor *e, Buf *b, const char *path)
 	return 0;
 }
 
+/* the name as typed and Neovim's full name (b_sfname, b_ffname, at *fullp)
+   in one block, freed with b->path; NULL out of memory */
+static char *buf_name(const char *path, char **fullp)
+{
+	char full[PATH_MAX];
+	size_t pl = strlen(path) + 1;
+	full_name(path, full);
+	char *name = malloc(pl + strlen(full) + 1);
+	if (!name) return NULL;
+	*fullp = strcpy(name + pl, full);
+	return memcpy(name, path, pl);
+}
+
 static int buf_load(Editor *e, Buf *b, const char *path)
 {
-	char *data = NULL, *name = NULL, full[PATH_MAX];
-	size_t n = 0, bytes, pl = path ? strlen(path) + 1 : 0;
+	char *name = NULL, *full = NULL, last;
+	size_t n, bytes = 0;
 	FileId id = { 0 };
 	Text *t;
 	Undo *u;
+	int dos = DOS_FIRST;
 	if (path) {
-		/* the name as typed and Neovim's full name (b_sfname, b_ffname) in
-		   one block, freed with b->path */
-		full_name(path, full);
-		if (!(name = malloc(pl + strlen(full) + 1))) goto oom;
-		memcpy(name, path, pl);
-		strcpy(name + pl, full);
-		if (file_load(path, &data, &n, &id)) {
+		if (!(name = buf_name(path, &full))) goto oom;
+		if (!(t = file_text(path, &dos, &bytes, &id))) {
 			core_msg(e, "\"%s\": cannot read", path);
 			free(name);
 			return -1;
 		}
-	}
-	bytes = n;
-	int dos = file_eol(data, &n), noeol = n == 0 || data[n - 1] != '\n';
-	t = text_new(data, n);
+	} else t = text_new("", 0);
+	n = t ? text_len(t) : 0;
+	int noeol = !n || !text_read(t, n - 1, &last, 1) || last != '\n';
 	u = undo_new();
 	if (!t || !u || (noeol && text_insert(t, n, "\n", 1))) {
-		free(data);
 		text_free(t);
 		undo_free(u);
 		free(name);
@@ -641,7 +722,7 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	b->text = t;
 	b->undo = u;
 	b->path = name;
-	b->full = name ? name + pl : NULL;
+	b->full = full;
 	b->id = id;
 	b->noeol = noeol;
 	b->dos = dos;
@@ -657,11 +738,10 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		FileId rid;
 		j = journal_open(path, &b->journal, &rt, &rs, &rid);
 		busy = j < 0 && errno == EWOULDBLOCK;
-		if (j == 1) recover(b, rt, rs, &rid, data, n);
+		if (j == 1) recover(b, rt, rs, &rid, n);
 		/* a change between the load and the watch has no event: look once */
 		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
 	}
-	free(data);
 	b->syn = path ? syntax_open(path, b->text) : NULL;
 	/* 'concealcursor' "n": Davy's choice for Org, whose entities stay drawn
 	   under the cursor as Emacs's org-pretty-entities shows them.  Set for
@@ -708,12 +788,13 @@ static Buf *buf_new(Editor *e, const char *path)
 
 /* u_savecommon() keeps a-z, < and > as they were when a group opened, and
    u_undoredo() swaps them back in.  A group's marks by its number (m[26]
-   and m[27] are < and >), kept only while one of them is set.  join: the
+   and m[27] are < and >), kept only while one of them is set; mc: the
+   extra cursors then (Buf.mc), as the extmark undo restores them.  join: the
    group joined lines (see core_mark_join), which u_save() saved as the
    lines around the joint.  A buffer's entries are newest first: a new
    group (the highest number) goes before the buffer's first entry, and an
    undo or redo near the current state stops early (review of PR 20, 8). */
-typedef struct UndoMarks { Buf *b; unsigned long seq; Mark m[28]; int join; struct UndoMarks *next; } UndoMarks;
+typedef struct UndoMarks { Buf *b; unsigned long seq; Mark m[28]; int join; Str mc; struct UndoMarks *next; } UndoMarks;
 static UndoMarks *umarks;
 /* 'undolevels' keeps 1,000 groups (1,001 can be undone, measured in the
    second review of PR 20), so twice that many entries per buffer are kept:
@@ -743,17 +824,19 @@ static UndoMarks *umarks_get(const Buf *b, unsigned long seq)
 	return u && u->b == b && u->seq == seq ? u : NULL;
 }
 
-/* the group's marks become m (NULL: kept), and join is or-ed in: the entry
-   is dropped when neither holds anything; out of memory loses it, as an
-   undo that cannot save them would */
-static void umarks_put(Buf *b, unsigned long seq, const Mark *m, int join)
+static void umarks_free(UndoMarks *u) { str_free(&u->mc); free(u); }
+
+/* the group's marks become m and its cursors mc (NULL: kept), and join is
+   or-ed in: the entry is dropped when none holds anything; out of memory
+   loses it, as an undo that cannot save them would */
+static void umarks_put(Buf *b, unsigned long seq, const Mark *m, int join, const Str *mc)
 {
 	UndoMarks **p = umarks_find(b, seq), *u = *p;
 	if (u && (u->b != b || u->seq != seq)) u = NULL;
-	int any = join || (u && u->join);
+	int any = join || (u && u->join) || (mc ? mc->n : u && u->mc.n);
 	for (int i = 0; i < 28; i++) any |= m ? m[i].set : u && u->m[i].set;
 	if (!any) {
-		if (u) { *p = u->next; free(u); }
+		if (u) { *p = u->next; umarks_free(u); }
 		return;
 	}
 	if (!u) {
@@ -761,6 +844,7 @@ static void umarks_put(Buf *b, unsigned long seq, const Mark *m, int join)
 		u->b = b; u->seq = seq; u->next = *p; *p = u;
 	}
 	if (m) memcpy(u->m, m, sizeof u->m);
+	if (mc) u->mc.n = 0, str_add(&u->mc, mc->s, mc->n);
 	u->join |= join;
 }
 
@@ -770,7 +854,7 @@ static void umarks_trim(const Buf *b)
 {
 	int k = 0;
 	for (UndoMarks **q = &umarks; *q;)
-		if ((*q)->b == b && ++k > UMARKS_MAX) { UndoMarks *x = *q; *q = x->next; free(x); }
+		if ((*q)->b == b && ++k > UMARKS_MAX) { UndoMarks *x = *q; *q = x->next; umarks_free(x); }
 		else q = &(*q)->next;
 }
 
@@ -778,11 +862,12 @@ static void umarks_trim(const Buf *b)
 static Buf *join_next;
 
 /* a group that undo_record() just opened (seq is undo_seq() before it)
-   saves the marks m from before its change (u_savecommon()) */
-static void umarks_new(Buf *b, unsigned long seq, const Mark *m)
+   saves the marks m and cursors mc from before its change (u_savecommon()) */
+static void umarks_new(Buf *b, unsigned long seq, const Mark *m, const Str *mc)
 {
 	if (undo_seq(b->undo) == seq) return;
-	umarks_put(b, undo_seq(b->undo), m, 0);
+	b->change_new = 1;
+	umarks_put(b, undo_seq(b->undo), m, 0, mc);
 	if (undo_seq(b->undo) % UMARKS_TRIM == 0) umarks_trim(b);
 }
 
@@ -790,7 +875,7 @@ static void umarks_drop(const Buf *b)
 {
 	if (join_next == b) join_next = NULL;
 	for (UndoMarks **p = &umarks; *p;)
-		if ((*p)->b == b) { UndoMarks *u = *p; *p = u->next; free(u); }
+		if ((*p)->b == b) { UndoMarks *u = *p; *p = u->next; umarks_free(u); }
 		else p = &(*p)->next;
 }
 
@@ -812,6 +897,8 @@ static void buf_unload(Buf *b)
 	lsp_close(b->lsp);
 	text_free(b->text);
 	undo_free(b->undo);
+	str_free(&b->mc);
+	str_free(&b->mclast);
 	free(b->path);
 }
 
@@ -949,6 +1036,7 @@ void core_wininfo_set(Buf *b, Win *w, int close)
 	i->win = w;
 	if (!close || w->line) { i->line = w->line; i->col = w->col; }
 	i->wrap = w->wrap;
+	i->changeidx = w->changeidx;
 	fold_free(i->fold);
 	i->fold = w->fold ? fold_dup(w->fold, w) : NULL;   /* cloneFoldGrowArray(); out of memory: the folds start over */
 	i->next = b->wi;
@@ -969,13 +1057,15 @@ static WinInfo *wininfo_find(Buf *b, Win *w, int opts)
    lines (check_lnums()), b current for the edit as aucmd_prepbuf() makes
    it.  'undoreload' 10000: one undo step up to that many lines, past it
    none and the history gone (measured in nvim: undotree() empty).  The
-   file's size, -1 if it cannot be read, -2 out of memory, b as it was. */
+   file's size, -1 if it cannot be read, -2 out of memory, -3 no file
+   (follow only), b as it was. */
 static long long buf_reload(Editor *e, Buf *b, int follow)
 {
 	char *data;
 	size_t n, len = text_len(b->text), lines = buf_lines(b), at = 0;
 	FileId id;
 	if (file_load(b->path, &data, &n, &id)) return -1;
+	if (follow && !id.exists) return -3;
 	size_t bytes = n;
 	int dos = file_eol(data, &n), noeol = n == 0 || data[n - 1] != '\n';
 	char *d = noeol ? realloc(data, n + 1) : data;
@@ -996,6 +1086,7 @@ static long long buf_reload(Editor *e, Buf *b, int follow)
 	}
 	free(data);
 	if (r) return r;
+	mc_drop(b);
 	undo_close(b->undo);
 	if (lines > 10000 && !at) undo_drop(b);
 	b->id = id;
@@ -1053,6 +1144,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	else if (i && i->wrap >= 0) w->wrap = i->wrap, f = i->fold;
 	else w->wrap = w->frame->s.allwrap;
 	win_folds(w, f);
+	if (i) w->changeidx = i->changeidx;
 	i = wininfo_find(b, w, 0);
 	w->line = w->col = 0;
 	/* didset_window_options(): one of leftcol and skipcol goes, as for :set wrap */
@@ -1083,7 +1175,8 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	return 0;
 }
 
-int core_changed;
+int core_changed, core_changing;
+int core_error;
 
 /* setpcmark(): the cursor becomes the '' mark and joins the window's jump
    list (jumpoptions "clean", not "stack": nothing after the current entry
@@ -1129,6 +1222,40 @@ Buf *core_buf_path(Editor *e, const char *path)
 	return NULL;
 }
 
+int core_buf_rename(Editor *e, Buf *b, const char *path)
+{
+	char *full, *name = core_buf_path(e, path) ? NULL : buf_name(path, &full);
+	if (!name) return -1;
+	const char *was = syntax_filetype(b->path, b->text), *ft = syntax_filetype(path, b->text);
+	free(b->path);
+	b->path = name;
+	b->full = full;
+	if (!b->changed) file_id(path, &b->id);   /* a copy to another file system is another file */
+	/* the unsaved text is in the new journal before the old one goes; what
+	   an earlier file of this name left in its journal is not this text */
+	Journal *old = b->journal;
+	Text *t = NULL;
+	unsigned st;
+	FileId id;
+	b->journal = NULL;
+	if (journal_open(path, &b->journal, &t, &st, &id) == 1) journal_saved(b->journal);
+	text_free(t);
+	if (!b->journal || (core_modified(b) && journal_base(b->journal, b->text, jstate(b), &b->id))) b->jerr = 1;
+	journal_close(old);
+	buf_unwatch(b);
+	core_buf_watch(e, b, path);
+	lsp_close(b->lsp);
+	b->lsp = lsp_open(path, b->text);
+	b->faces = b->lsp ? lsp_faces : NULL;
+	if (!was != !ft || (ft && strcmp(was, ft))) {
+		syntax_free(b->syn);
+		b->syn = syntax_open(path, b->text);
+		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) win_folds(w, NULL);
+	}
+	git_attach(b);
+	return 0;
+}
+
 /* changed_common(): a change at or before a window's cursor makes its
    view be looked at again; the windows on b (core_buf_fill changes a
    buffer no window may be current on) */
@@ -1145,8 +1272,6 @@ static void changed_lines(Buf *b, Editor *e, size_t L, size_t col, long xtra)
 		ws->bv = ws->bot < L ? bv : xtra < 0 ? 0 : bv & ~BOT_EXACT;
 	}
 }
-
-void core_changed_lines(Editor *e, size_t L, size_t col, long xtra) { changed_lines(e->buf, e, L, col, xtra); }
 
 /* beginline(BL_WHITE | BL_FIX): do_ecmd() puts the cursor on the first
    non-blank only in a buffer it loads now; a loaded buffer gets its last
@@ -1186,6 +1311,8 @@ int core_below(Editor *e, int *nr, int go)
 		return in ? 0 : core_win_goto(e, 'p', 1);
 	}
 	if (w && !go) return 0;
+	/* sizes set, a split has only the window's own room: a line's, make it more */
+	if (!w && e->layout->set && e->win->h < 3) core_resize(e, 0, e->rows / 3, 1);
 	if (w ? core_win_goto(e, 'w', w) : b ? core_split(e, 0, 0) || core_buf_goto(e, *nr) : core_new(e, 0)) return -1;
 	*nr = e->buf->nr;
 	return go > 0 ? 0 : core_win_goto(e, 'p', 1);
@@ -1305,6 +1432,8 @@ static void buf_unlist(Editor *e, Buf *b)
 	text_free(b->text);
 	undo_free(b->undo);
 	umarks_drop(b);
+	str_free(&b->mc);
+	str_free(&b->mclast);
 	journal_close(b->journal);
 	b->journal = NULL;
 	b->syn = NULL;
@@ -1344,7 +1473,7 @@ int core_buf_delete(Editor *e, int nr, int force)
 	}
 	/* the windows on b close while they are not the last (last_window():
 	   the last of a tab page closes the tab page) */
-	while (e->win->buf == b && (e->wins->next || e->tabs->next)) core_close(e, 1);
+	while (e->win->buf == b && (e->wins->next || e->tabs->next)) core_close(e, 0);
 	if (e->win->buf != b) {
 		jump_forget(e->win, b);
 		for (Win *w = e->wins, *nx; w; w = nx) {
@@ -1505,6 +1634,32 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
 		}
 }
 
+/* changed_common(): `. and the change list's newest entry are where text
+   changed last; a new entry only once an undo step began, away from
+   the last one's line or 79 columns ('textwidth' 0) off it */
+static void change_mark(Editor *e, Buf *b, Mark m)
+{
+	Mark *z = b->change + b->nchange - 1;
+	b->mark[MARK_DOT] = m;
+	if (!b->nchange || (b->change_new && (z->line != m.line || z->col + 79 < m.col || m.col + 79 < z->col))) {
+		b->change_new = 0;
+		int full = b->nchange == JUMPLIST_SIZE;
+		if (full) memmove(b->change, b->change + 1, (JUMPLIST_SIZE - 1) * sizeof m);
+		FOR_ALL_TAB_WINDOWS(e, w)   /* one at the end stays there */
+			if (w->buf == b) w->changeidx += (w->changeidx == b->nchange) - (full && w->changeidx);
+		b->nchange += !full;
+	}
+	b->change[b->nchange - 1] = m;
+	e->win->changeidx = b->nchange;
+}
+
+void core_changed_lines(Editor *e, size_t L, size_t col, long xtra)
+{
+	changed_lines(e->buf, e, L, col, xtra);
+	core_changing = 0;
+	change_mark(e, e->buf, (Mark){ L, col, 1 });
+}
+
 static size_t newlines(const char *s, size_t n)
 {
 	size_t k = 0;
@@ -1563,30 +1718,29 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	unsigned js = after | (b->noeol && b->id.size ? J_NOEOL : 0) | (b->dos ? J_DOS : 0);
 	Mark snap[28];
 	marks_snap(b, snap);
+	const Str *mcs = mc_snap(b);
 	unsigned long seq = undo_seq(b->undo);
 	int r = -1;
 	size_t L = text_line_of(b->text, pos);
 	int at_start = pos == text_line_start(b->text, L);
-	jnext = js;
-	if (del && text_read(b->text, pos, del, ndel) == ndel) undo_seen(b, b->text, pos, ndel, ins, nins);
-	else { free(del); del = NULL; }
-	jnext = (unsigned)-1;
-	if (del && !text_delete(b->text, pos, ndel)) {
-		if (!text_insert(b->text, pos, ins, nins)) {
-			if (reloading == 2) r = 0;   /* buf_reload's growth: no undo step */
-			else if (!undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) {
-				r = 0;
-				umarks_new(b, seq, snap);
-				if (join_next == b) umarks_put(b, undo_seq(b->undo), NULL, 1);
+	based(b);
+	/* all that needs memory first, the new bytes after the old: a failure
+	   only takes them out again, and no follower has heard of the edit
+	   (NoMemory.tla) */
+	if (del && text_read(b->text, pos, del, ndel) == ndel && !text_insert(b->text, pos + ndel, ins, nins)) {
+		/* buf_reload's growth: no undo step */
+		if (reloading != 2 && undo_record(b->undo, pos, del, ndel, ins, nins, c, after)) text_delete(b->text, pos + ndel, nins);
+		else {
+			r = 0;
+			jnext = js;
+			undo_seen(b, b->text, pos, ndel, ins, nins);
+			jnext = (unsigned)-1;
+			text_delete(b->text, pos, ndel);
+			if (reloading != 2) {
+				umarks_new(b, seq, snap, mcs);
+				if (join_next == b) umarks_put(b, undo_seq(b->undo), NULL, 1, NULL);
 			}
-			else { text_delete(b->text, pos, nins); text_insert(b->text, pos, del, ndel); }
-		} else text_insert(b->text, pos, del, ndel);
-	}
-	/* out of memory after the syntax tree heard of the change: it is
-	   built again for the text as it was */
-	if (r && del && b->syn) {
-		syntax_free(b->syn);
-		b->syn = syntax_open(b->path, b->text);
+		}
 	}
 	e->win->vc.ok = 0;
 	if (!r) changed_lines(b, e, L, pos - text_line_start(b->text, L), (long)newlines(ins, nins) - (long)newlines(del, ndel));
@@ -1596,10 +1750,16 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	/* whole lines go as del_lines(), unless keys said it joins: a charwise
 	   delete from a line's start to one's end is op_delete()'s truncate,
 	   del_lines() between and do_join() all the same */
-	int whole = !r && at_start && ndel && del[ndel - 1] == '\n' && join_next != b;   /* del is NULL out of memory */
+	int whole = !r && at_start && ndel && del[ndel - 1] == '\n' && join_next != b;
 	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
 	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
+	if (!r && !reloading && !core_changing) {
+		size_t c = pos - text_line_start(b->text, L);
+		int join = newlines(del, ndel) && !whole;   /* do_join(): where the line it keeps ended, then del_lines() of the next */
+		change_mark(e, b, (Mark){ L, c + (join && nins ? (size_t)((char *)memchr(del, '\n', ndel) - del) : 0), 1 });
+		if (join) change_mark(e, b, (Mark){ L + 1, 0, 1 });
+	}
 	/* changed_common()'s foldUpdate(): at once, with the foldexpr the edit
 	   left (new rows -1), not only after the parse */
 	if (!r) core_folds(e, b, L, L + newlines(ins, nins) + 1);
@@ -1622,7 +1782,7 @@ int core_u_save(Editor *e, size_t line)
 	marks_snap(b, snap);
 	unsigned long seq = undo_seq(b->undo);
 	UndoCursor c = { e->win->line, e->win->col, b->flags };
-	if (!undo_record(b->undo, core_line_start(e, line), "", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap);
+	if (!undo_record(b->undo, core_line_start(e, line), "", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap, &b->mc);
 	return 0;
 }
 
@@ -1655,13 +1815,15 @@ int core_undo(Editor *e, int redo)
 	size_t before = core_lines(e), c = win->line;
 	Mark namedm[28];
 	marks_snap(b, namedm);
+	const Str *mcnow = mc_snap(b);
 	unsigned js = jstate(b);
 	if (!core_modifiable(e)) return -1;
 	unsigned long seq = undo_seq(b->undo);             /* the group undone */
-	int r = redo ? undo_redo(b->undo, b->text, &w) : undo_undo(b->undo, b->text, &w);
-	if (redo) seq = undo_seq(b->undo);                 /* the group redone */
+	based(b);
+	int r = (redo > 1 ? undo_step : redo ? undo_redo : undo_undo)(b->undo, b->text, &w);
+	if (undo_seq(b->undo) > seq) seq = undo_seq(b->undo);   /* the group redone */
 	if (r <= 0) {
-		core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
+		if (r || redo < 2) core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
 		return -1;
 	}
 	/* u_undoredo(): a step that does something marks the jump before it
@@ -1701,7 +1863,16 @@ int core_undo(Editor *e, int redo)
 		saved[26] = namedm[26];
 		saved[27] = namedm[27];
 	}
-	umarks_put(b, seq, saved, 0);
+	/* and the cursors it finds; the group keeps them as they were before */
+	MCursor *a = (MCursor *)b->mc.s, *s = u ? (MCursor *)u->mc.s : NULL;
+	for (size_t i = 0; s && i < b->mc.n / sizeof *a; i++)
+		for (size_t k = 0; k < u->mc.n / sizeof *s; k++) if (s[k].id == a[i].id) a[i].at = s[k].at;
+	/* back in place order, as extmark undo's marktree_move() puts them
+	   (two at one place keep their order: hypothesis, marktree_move()
+	   puts the moved one first) */
+	for (size_t i = 1; i < b->mc.n / sizeof *a; i++)
+		for (size_t j = i; j && a[j - 1].at > a[j].at; j--) { MCursor t = a[j]; a[j] = a[j - 1], a[j - 1] = t; }
+	umarks_put(b, seq, saved, 0, mcnow);
 	/* '[ and '] around the changed lines (u_undoredo()) */
 	size_t newsize = last + 1 - first, top = first < n ? first : n - 1;
 	size_t end = newsize ? first + newsize - 1 : first;
@@ -1718,6 +1889,7 @@ int core_undo(Editor *e, int redo)
 	core_clamp(e);
 	core_msg(e, "");
 	jdone(e, b, js);
+	change_mark(e, b, (Mark){ first, 0, 1 });
 	/* u_undoredo() deletes the old lines, check_cursor_lnum(), inserts the
 	   new ones, then changed_lines(): that invalidates the cached cursor
 	   column only if the clamped cursor is at or below the first changed
@@ -1729,13 +1901,26 @@ int core_undo(Editor *e, int redo)
 
 int core_modified(const Buf *b) { return b->undo && !b->nofile && undo_seq(b->undo) != b->saved_seq; }
 
-int core_write(Editor *e, Buf *b, int force)
+/* core_write; 1: written, and the message says where another program's version is kept */
+static int save(Editor *e, Buf *b, int force)
 {
 	char kept[4096];
 	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }
 	/* oil's BufWriteCmd: the file manager's buffer writes its actions */
 	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);
-	keys_write_pre(e, b);
+	/* aucmd_prepbuf(): b current for the formatter, in its window if it has one */
+	Buf *ob = e->buf;
+	Win *ow = e->win, w = *ow, *bw = e->wins;
+	if (b != ob) {
+		while (bw && bw->buf != b) bw = bw->next;
+		w.buf = b, w.line = w.col = 0;
+		e->buf = b, e->win = bw ? bw : &w;
+	}
+	char said[sizeof e->msg], wrote[sizeof e->msg];
+	*e->msg = 0;
+	keys_write_pre(e);
+	strcpy(said, e->msg);
+	e->buf = ob, e->win = ow;
 	/* an empty buffer (ML_EMPTY) writes no bytes, not one empty line */
 	size_t n = b->flags & CORE_EMPTY ? 0 : text_len(b->text) - (b->noeol ? 1 : 0);
 	int r = file_save(b->path, b->text, n, b->dos, &b->id, force, kept, sizeof kept);
@@ -1752,11 +1937,40 @@ int core_write(Editor *e, Buf *b, int force)
 	if (b->journal) journal_saved(b->journal);
 	if (r == SAVE_OK) core_msg(e, "\"%s\"%s %zuL, %zuB written", b->path, ff(b, 0), n ? buf_lines(b) : 0, (size_t)b->id.size);
 	else core_msg(e, "written, but another program replaced the file first; its version is in %s", kept);
+	/* what the formatter said (it failed, or left statements as written),
+	   which the message would hide (SaveText.tla) */
+	if (*said) core_msg(e, "%s; %s", said, strcpy(wrote, e->msg));
 	/* BufWritePost, after the message as in Neovim */
 	kitten_written(e, b);
 	lsp_saved(b->lsp);
 	tools_written(e, b);
-	return 0;
+	return r == SAVE_KEPT;
+}
+
+int core_write(Editor *e, Buf *b, int force) { return save(e, b, force) < 0 ? -1 : 0; }
+
+/* do_wqall(): one that fails does not stop the others.  The first that
+   failed, or kept another program's version, is the message; several are
+   all in a float (SaveAll.tla's Told).  The file manager's go last: they
+   ask first, all at once. */
+void core_write_all(Editor *e, int force)
+{
+	Str err = { 0 };
+	int n = 0;
+	Buf *oil = NULL;
+	for (int k = 0; k < 2; k++)
+		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {
+			if (!core_modified(b)) continue;
+			if (b->path && !strncmp(b->path, "oil://", 6)) oil = b;
+			else if (save(e, b, force)) {
+				if (!b->path) core_msg(e, "E141: No file name for buffer %d", b->nr);
+				n += !str_addf(&err, "%s\n", e->msg);
+			}
+		}
+	if (oil) core_write(e, oil, force);
+	if (n) core_msg(e, "%.*s", (int)strcspn(err.s, "\n"), err.s);
+	if (n > 1) core_float(e, err.s, err.n - 1, 0, NULL);
+	str_free(&err);
 }
 
 /* 'autoread' (Davy, 2026-12-04): a buffer whose file changed and that has
@@ -1768,7 +1982,17 @@ static void settle(void *e)
 {
 	busy = 0;
 	for (Buf *b = ((Editor *)e)->bufs; b; b = b->next)
-		if (b->changed && b->text && b->path && !core_modified(b)) buf_reload(e, b, 1);
+		if (b->changed && b->text && b->path && !core_modified(b)) {
+			if (!strncmp(b->path, "oil://", 6)) { tools_watch(e, b->watch); continue; }
+			/* a deleted file: its text stays, perhaps the last copy (Neovim's
+			   buf_check_timestamp()), and a plain :w makes it again; one made
+			   in its place later is a change again, and read */
+			if (buf_reload(e, b, 1) != -3) continue;
+			b->id = (FileId){ 0 };
+			b->changed = 0;
+			core_msg(e, "E211: File \"%s\" no longer available", b->path);
+			core_changed = 1;
+		}
 }
 
 void core_watch(Editor *e, int fd)
@@ -1794,6 +2018,7 @@ void core_msg(Editor *e, const char *fmt, ...)
 	va_start(ap, fmt);
 	vsnprintf(e->msg, sizeof e->msg, fmt, ap);
 	va_end(ap);
+	core_error |= e->msg[0] == 'E' && e->msg[1] >= '0' && e->msg[1] <= '9';
 }
 
 /* ---- columns ---- */
@@ -1804,14 +2029,15 @@ size_t core_vcol(Editor *e, size_t l, size_t col)
 	const unsigned char *s = core_line(e, l, &n);
 	/* a byte inside a cluster counts from the cluster's start (getvcol(),
 	   measured by package 5) */
-	for (size_t i = 0, k; i < n && i + (k = uni_glen(s, n, i)) <= col; i += k) v += (size_t)core_cellw(e->win, s, n, i, v);
+	for (size_t i = v = plain(s, n < col ? n : col), k; i < n && i + (k = uni_glen(s, n, i)) <= col; i += k) v += (size_t)core_cellw(e->win, s, n, i, v);
 	return v;
 }
 
 size_t core_col_at(Editor *e, size_t l, size_t want, int past_end)
 {
-	size_t n, v = 0, i = 0, last = 0;
+	size_t n, v, i, last = 0;
 	const unsigned char *s = core_line(e, l, &n);
+	i = v = plain(s, want < n ? want : n);
 	while (i < n) {
 		size_t w = (size_t)core_cellw(e->win, s, n, i, v);
 		if (want != WANT_EOL && v + w > want) return i;
@@ -1842,7 +2068,7 @@ void core_clamp(Editor *e)
 	else {
 		/* a column restored by undo may fall inside a character: back to
 		   its first byte, as check_cursor_col() does with mb_adjust_cursor() */
-		size_t p = 0;
+		size_t p = plain(s, w->col);
 		for (size_t k; p + (k = uni_glen(s, len, p)) <= w->col; p += k) {}
 		w->col = p;
 	}
@@ -1865,7 +2091,7 @@ void core_set_want(Editor *e)
 	size_t a, z;
 	if (w->fold && fold_closed(w->fold, w->line, &a, &z)) { w->want = w->left; return; }
 	/* w_virtcol kept while VALID_VIRTCOL holds (see core.h) */
-	if (w->vc.ok && w->vc.line == w->line && w->vc.col == w->col && w->vc.mode == e->mode) {
+	if (w->vc.ok & 1 && w->vc.line == w->line && w->vc.col == w->col && w->vc.mode == e->mode) {
 		w->want = w->vc.v;
 		return;
 	}
@@ -1875,7 +2101,7 @@ void core_set_want(Editor *e)
 	size_t s;
 	w->want = win_vcols(w, w->line, w->col, &s, &w->want) && e->mode != MODE_INSERT ? w->want : s;
 	w->vc.line = w->line; w->vc.col = w->col; w->vc.v = w->want;
-	w->vc.mode = e->mode; w->vc.ok = 1;
+	w->vc.mode = e->mode; w->vc.ok = 3;
 }
 
 /* :set wrap / nowrap: did_set_wrap() drops one of leftcol and skipcol;
@@ -1898,7 +2124,11 @@ int win_vcols(const Win *w, size_t l, size_t col, size_t *start, size_t *end)
 	const unsigned char *s;
 	size_t v = 0, i = 0, k, cw = 1;
 	lit_init(&it, w->buf, l);
-	while ((k = lit_next(&it, &s))) {
+	for (;;) {
+		k = lit_plain(&it, col - i);
+		i += k;
+		v += k;
+		if (!(k = lit_next(&it, &s))) break;
 		cw = (size_t)core_cellw(w, s, k, 0, v);
 		if (i + k > col) break;   /* the character col is in: another window's cursor can sit inside one (getvcol()) */
 		v += cw;

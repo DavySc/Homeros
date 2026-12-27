@@ -1,0 +1,19 @@
+A need keeps its case when case is not ignored~src/keys/regex.c~need[n] = (unsigned char)(ic ? c : prog[i].a);~need[n] = (unsigned char)c;~keys_regex keys_long replay keys_ex
+C the block compare reads one byte past a 32-byte tail~src/keys/regex.c~		if (n - i > 32) {~		if (n - i >= 32) {~keys_regex keys_long replay
+D a wrapped search stops a line before the one it started in~src/keys/search.c~start.lnum < n ? start.lnum + 1 : n~start.lnum < n ? start.lnum : n~keys_regex keys_long replay keys_ex
+E a search that skipped lines still counts as on its first line~src/keys/search.c~					if (l > lnum) lnum = l, at_first = 0;~					if (l > lnum) lnum = l;~keys_regex keys_long replay keys_ex
+H a line break in the pattern counts as no text~src/keys/regex.c~prog[n].op == BOL || prog[n].op == BOW~prog[n].op == NEWLINE || prog[n].op == BOL || prog[n].op == BOW~keys_regex keys_long replay keys_ex
+I an atomic group counts as no text~src/keys/regex.c~ || (prog[n].op == LOOK && prog[n].b != '>'))¶		n = prog[n].next;~ || prog[n].op == LOOK)¶		n = prog[n].next;~keys_regex keys_long replay keys_ex
+J a case change counts one byte too many for a run~src/keys/ops.c~			pos->col += n, todo -= n - 1;~			pos->col += n, todo -= n;~keys_long replay keys_ex
+L Visual r of a character past ASCII takes the run~src/keys/ops.c~long run = c < 0x80 && c != '\r'~long run = c != '\r'~keys_long replay keys_ex
+M a block put drops an empty last line of the register~src/keys/ops.c~*nl; ys <= ye; ys += yl + 1) {~*nl; ys < ye; ys += yl + 1) {~keys_long replay keys_ex keys_clip
+N a block put moves the cursor for every line~src/keys/ops.c~			if (ys == reg->s) W->col += (size_t)startspaces;~			W->col += (size_t)startspaces;~keys_long replay keys_ex
+O a chunk's last letter passed though a mark follows it~src/core/core.c~if (c[0] >= 0x20 && c[0] < 0x7f && c[1] < 0x80) p++, k++;~if (c[0] >= 0x20 && c[0] < 0x7f) p++, k++;~keys_long core_screens core_contract
+P drawing passes plain text with linebreak on~src/core/draw.c~	if (!syn && !w->lbr) i = v = lit_plain(&it, skip);~	if (!syn) i = v = lit_plain(&it, skip);~keys_long core_screens core_visual core_search core_contract
+Q the status line's column one short~src/core/draw.c~	size_t at = lit_plain(&it, w->col), ch = at + 1;~	size_t at = lit_plain(&it, w->col), ch = at;~keys_long core_status core_screens
+R wrapped rows counted past the column~src/core/move.c~	i = v = lit_plain(&it, col);~	i = v = lit_plain(&it, col + 5);~keys_long core_screens core_visual core_contract replay
+S the cursor past a line's end lands a byte late~src/core/move.c~	if ((p = lit_plain(&it, w->col))) last = p - 1;~	if ((p = lit_plain(&it, w->col))) last = p;~keys_long core_screens core_visual core_contract replay
+T the column for a screen column: last one off~src/core/core.c~	last = i ? i - 1 : 0;¶	while (i < n) {~	last = i;¶	while (i < n) {~keys_long core_screens core_contract replay
+U win_vcols passes the character at col~src/core/core.c~		k = lit_plain(&it, col - i);~		k = lit_plain(&it, col - i + 2);~keys_long core_screens core_visual core_contract
+V the line's bytes one short~src/core/core.c~size_t at = core_line_start(e, l), n = core_line_start(e, l + 1) - at - 1;~size_t at = core_line_start(e, l), n = core_line_start(e, l + 1) - at - 1 - (l > 5000);~keys_long core_contract replay
+X drawing passes plain text without wrap only~src/core/draw.c~	if (!syn && !w->lbr) i = v = lit_plain(&it, skip);~	if (!syn && !w->lbr) i = v = lit_plain(&it, skip + 3);~keys_long core_screens core_visual core_search core_contract

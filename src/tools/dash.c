@@ -97,6 +97,22 @@ static int face_of(char r, int y)
 	return shimmer(y);
 }
 
+size_t tools_asleep(int row, char *text, unsigned char *face)
+{
+	if (row >= ART_ROWS) return 0;
+	const char *s = art[row].text;
+	size_t n = strlen(s);
+	for (size_t i = 0, x = 0; i < n; i++) {
+		char r = art[row].role[x];
+		/* eyes closed, no sparkle, the terminal dark, a z over each head */
+		text[i] = s[i] == '^' ? '-' : r == 's' ? ' ' : s[i];
+		face[i] = (unsigned char)(r == 't' || r == 'b' || r == 's' || r == ' ' ? FACE_COMMENT : face_of(r, row));
+		x += i + 1 < n && ((unsigned char)s[i + 1] & 0xc0) != 0x80;
+	}
+	if (row < 2) text[row ? 23 : 20] = 'z';
+	return n;
+}
+
 /* ---- the layout (D:render, D:format) ---- */
 
 static void cell(Grid *g, int r, int c, const char *s, size_t n, int w, int face)
@@ -206,11 +222,10 @@ void dash_draw(Editor *e, Grid *g)
 	}
 	int top, art_on, first, h = height(e);
 	geometry(e, &top, &art_on, &first);
-	/* the window, blank, with "~" past the buffer's last line */
-	int end = first + NKEY * 2 + 1;
+	/* the window, blank: snacks' "~" past the buffer's last line left
+	   out, a column of noise under the menu (Davy, 2026-12-20) */
 	for (int r = 0; r < h; r++)
-		for (int c = 0; c < g->cols; c++) cell(g, r, c, c || r < end ? " " : "~", 1, 1, 0);
-	for (int r = end; r < h; r++) g->c[r * g->cols].attr = ATTR_DIM;
+		for (int c = 0; c < g->cols; c++) cell(g, r, c, " ", 1, 1, 0);
 	/* D:render: the pane starts at (cols - WIDTH) / 2; a text item is
 	   centred in WIDTH */
 	int col = (e->cols - WIDTH) / 2, r = top;

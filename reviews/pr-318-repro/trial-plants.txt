@@ -1,0 +1,16 @@
+str_hash: another start value, so journals written before are refused (test_str)~test TESTS=str~~include/str.h~#define STR_HASH0 2166136261u~#define STR_HASH0 2166136262u
+str: a text longer than the room is left cut~test TESTS=str~~src/str/str.c~	if ((size_t)n >= room) {¶		va_start(ap, fmt);~	if (0) {¶		va_start(ap, fmt);
+MINE no-op after two caught plants (expect NOT CAUGHT)~test TESTS=str~~src/str/str.c~	s->s[s->n] = 0;¶	return 0;¶}¶¶int str_addz~	s->s[s->n] = 0; /* same */¶	return 0;¶}¶¶int str_addz
+MINE real bug, source made older than its object (expect NOT CAUGHT with the new script, caught with the old)~test TESTS=str~touch -d 2000-01-01 src/str/str.c~src/str/str.c~	if ((size_t)n >= room) {¶		va_start(ap, fmt);~	if (0) {¶		va_start(ap, fmt);
+MINE Str's fields reordered in the header (same verdict as the old script)~test TESTS=str~~include/str.h~typedef struct { char *s; size_t n, cap; } Str;~typedef struct { size_t n, cap; char *s; } Str;
+MINE does not compile (expect FAILED OTHERWISE)~test TESTS=str~~src/str/str.c~	if (grow(s, n)) return -1;~	if (grow(s, n)) return -1
+text: shared nodes lose their newline count (fuzz)~fuzz FUZZERS=text_rope FUZZ_SECONDS=30~~src/text/text.c~	q->len = len - p->len; q->nl = nl - p->nl;~	q->len = len - p->len; q->nl = nl - p->nl + (q->nl > 40);
+MINE no-op, fuzz (expect NOT CAUGHT)~fuzz FUZZERS=text_rope FUZZ_SECONDS=10~~src/text/text.c~	q->len = len - p->len; q->nl = nl - p->nl;~	q->len = len - p->len; q->nl = nl - p->nl; /* same */
+dupes: a function copied into a second file~dupes~~src/loop/timer.c~long long timer_run(void)~static int twin(long long first, int timeout_ms)¶{¶	for (int i = 0; i < MAXT; i++) if (t[i].fn && (first < 0 || t[i].at < first)) first = t[i].at;¶	if (first < 0) return timeout_ms;¶	long long d = first - loop_now();¶	int ms = d <= 0 ? 0 : (int)((d + 999999) / 1000000);¶	return timeout_ms < 0 || ms < timeout_ms ? ms : timeout_ms;¶}¶¶long long timer_run(void)
+MINE no-op, dupes (expect NOT CAUGHT)~dupes~~src/loop/timer.c~long long timer_run(void)~long long timer_run(void) /* same */
+MINE no-op, trace (expect NOT CAUGHT)~trace~~src/loop/timer.c~long long timer_run(void)~long long timer_run(void) /* same */
+MINE no-op, stack (expect NOT CAUGHT)~stack~~src/loop/timer.c~long long timer_run(void)~long long timer_run(void) /* same */
+MINE no-op, debug-dirs (expect NOT CAUGHT)~debug-dirs~~src/loop/timer.c~long long timer_run(void)~long long timer_run(void) /* same */
+MINE no-op, tsan (expect NOT CAUGHT)~tsan~~src/loop/timer.c~long long timer_run(void)~long long timer_run(void) /* same */
+MINE no-op, flows (expect NOT CAUGHT)~flows FLOWS=tests/flow_project.txt~~src/loop/timer.c~long long timer_run(void)~long long timer_run(void) /* same */
+syntax: C#'s queries left out, a NULL query string (UBSan in syntax.c, test_syntax)~test TESTS=syntax~~src/syntax/build.mk~systemverilog cpp c_sharp racket odin; do for f~systemverilog cpp racket odin; do for f

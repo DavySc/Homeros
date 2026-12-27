@@ -1,0 +1,29 @@
+DIFF keys=<C-w>v <C-w>v <C-w>v <C-w>s <C-w>s <LeftMouse:7,60> <LeftDrag:7,24> <LeftRelease:7,24>
+  press and release alone: nvim [[22, 19], [22, 19], [22, 19], [7, 20], [6, 20], [7, 20]] ours [[22, 19], [22, 19], [22, 19], [7, 20], [6, 20], [7, 20]]
+  nvim [[22, 19], [22, 19], [22, 19], [7, 20], [6, 20], [7, 20]]
+  ours [[22, 19], [22, 20], [22, 18], [7, 20], [6, 20], [7, 20]]
+DIFF keys=<C-w>v <C-w>w <C-w>v <C-w>v <C-w>v <LeftMouse:4,44> <LeftDrag:5,44> <LeftRelease:5,44>
+  press and release alone: nvim [[22, 14], [22, 14], [22, 14], [22, 20], [22, 14]] ours [[22, 14], [22, 14], [22, 20], [22, 14], [22, 14]]
+  nvim [[22, 14], [22, 14], [22, 14], [22, 20], [22, 14]]
+  ours [[22, 14], [22, 14], [22, 20], [22, 14], [22, 14]]
+DIFF keys=<C-w>v <C-w>s <C-w>v <C-w>s <LeftMouse:7,41> <LeftDrag:12,41> <LeftRelease:12,41>
+  press and release alone: nvim [[22, 26], [7, 53], [14, 26], [6, 26], [7, 26]] ours [[22, 26], [7, 53], [14, 26], [6, 26], [7, 26]]
+  nvim [[22, 26], [12, 53], [9, 26], [1, 26], [7, 26]]
+  ours [[22, 26], [12, 53], [9, 26], [4, 26], [4, 26]]
+DIFF keys=<C-w>s <C-w>v <C-w>s <LeftMouse:7,0> <LeftDrag:0,0> <LeftRelease:0,0>
+  press and release alone: nvim [[7, 80], [14, 39], [6, 40], [7, 40]] ours [[7, 80], [14, 39], [6, 40], [7, 40]]
+  nvim [[1, 80], [20, 39], [12, 40], [7, 40]]
+  ours [[1, 80], [20, 39], [9, 40], [10, 40]]
+DIFF keys=<C-w>v <C-w>s <C-w>v <C-w>s <LeftMouse:16,26> <LeftDrag:16,16> <LeftRelease:16,16>
+  press and release alone: nvim [[22, 26], [7, 53], [14, 26], [6, 26], [7, 26]] ours [[22, 26], [7, 53], [14, 26], [6, 26], [7, 26]]
+  nvim [[22, 16], [7, 63], [14, 36], [6, 26], [7, 26]]
+  ours [[22, 16], [7, 63], [14, 31], [6, 31], [7, 31]]
+DIFF keys=<C-w>v <C-w>v <C-w>w <C-w>v <LeftMouse:9,19> <LeftDrag:0,19> <LeftRelease:0,19>
+  press and release alone: nvim [[22, 19], [22, 20], [22, 19], [22, 19]] ours [[22, 20], [22, 19], [22, 19], [22, 19]]
+  nvim [[22, 19], [22, 20], [22, 19], [22, 19]]
+  ours [[22, 20], [22, 19], [22, 19], [22, 19]]
+DIFF keys=<C-w>v <C-w>v <C-w>v <C-w>v <LeftMouse:11,59> <LeftDrag:15,59> <LeftRelease:15,59>
+  press and release alone: nvim [[22, 14], [22, 14], [22, 14], [22, 14], [22, 20]] ours [[22, 14], [22, 14], [22, 14], [22, 20], [22, 14]]
+  nvim [[22, 14], [22, 14], [22, 14], [22, 14], [22, 20]]
+  ours [[22, 14], [22, 14], [22, 14], [22, 20], [22, 14]]
+seed 2: 1500 cases, 45 where the drag moved a line in Neovim, 7 sizes differ

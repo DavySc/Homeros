@@ -97,6 +97,16 @@ int gchar(Pos p)
    the cells past it, which only a Visual block uses */
 static long coladd;
 Pos cur(void) { return (Pos){ (long)W->line, (long)W->col, coladd }; }
+
+/* byte a of the text as a line and column, the last line for one past them */
+Pos pos_at(size_t a)
+{
+	long l = (long)text_line_of(B->text, a);
+	Pos p = { l < nlines() ? l : nlines() - 1, (long)(a - text_line_start(B->text, (size_t)l)), 0 };
+	return p;
+}
+
+size_t pos_byte(Pos p) { return text_line_start(B->text, (size_t)p.lnum) + (size_t)p.col; }
 void setcur(Pos p) { W->line = (size_t)p.lnum; W->col = (size_t)p.col; coladd = p.coladd; }
 
 /* virtual_active(): 'virtualedit' is "block" (FEATURES.md), so only in a
@@ -192,19 +202,23 @@ void coladvance(long want)
 	W->col = (size_t)col_of_vcol(l, want, one_more());
 	coladd = 0;
 	long v = vcol_of(l, (long)W->col);
-	if (virtual_active() && want < MAXCOL && want > v) coladd = want - v, v = want;
+	if (virtual_active() && want < MAXCOL && want > v) {
+		coladd = want - v == 1 && cells(l, (long)W->col) > 1 ? 0 : want - v;   /* mark_mb_adjustpos(): not a wide character's right half */
+		v = want;
+	}
 	/* set_valid_virtcol() when coladvance2() reached want (OK), unseen as a
 	   move until the cursor leaves where it was last validated; not after
 	   an edit (the core's vc.ok = 0), as changed_lines() clears VALID_WCOL
 	   too, so curs_columns() recomputes it anyway; on a Tab w_virtcol stays
 	   as it was (coladvance()) */
-	if (want >= MAXCOL || v != want) W->vc.ok = 0;
-	else if (W->vc.ok && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want;
+	if (want >= MAXCOL || v != want) W->vc.ok &= 2;
+	else if (W->vc.ok & 1 && ml_get(l)[W->col] != '\t') W->vc.v = (size_t)want, W->vc.mode = E->mode;
 }
 
 /* coladvance_force(): coladvance2() with addspaces, as 'virtualedit' does
    for an insert at a column past the text: spaces fill up to the column,
-   and a wide character or Tab under it becomes spaces */
+   and a Tab or control character under it becomes spaces.  Neovim's own
+   split a wide character's bytes; here it stays whole */
 void coladvance_force(long want)
 {
 	long l = (long)W->line, n = ml_len(l);
@@ -221,11 +235,11 @@ void coladvance_force(long want)
 		}
 	} else {
 		long csize = vcol_of(l, idx + clen(ml_get(l), n, idx)) - col;
-		if (col != want || csize > 1) {
+		if ((unsigned char)ml_get(l)[idx] < 0x80 && (col != want || csize > 1)) {
 			char *sp = malloc((size_t)csize);
 			if (!sp) return;
 			memset(sp, ' ', (size_t)csize);
-			replace_bytes(l, idx, clen(ml_get(l), n, idx), sp, csize);
+			replace_bytes(l, idx, 1, sp, csize);
 			free(sp);
 			idx += want - col;
 		}
@@ -245,8 +259,8 @@ void validate_virtcol(void)
 {
 	static long coladd;   /* Win.vc has no coladd, which moves the cursor too */
 	int same = W->vc.line == W->line && W->vc.col == W->col && coladd == cur().coladd;
-	moved |= !same;
-	if (W->vc.ok && same && W->vc.mode == E->mode) return;
+	if (!same) W->vc.ok = 0, moved = 1;   /* core_set_want() cannot see a coladd dropped */
+	if (W->vc.ok & 1 && W->vc.mode == E->mode) return;
 	coladd = cur().coladd;
 	long v;
 	if (virtual_active()) v = getviscol();
@@ -260,21 +274,25 @@ void validate_virtcol(void)
 		return;
 	}
 	W->vc.line = W->line; W->vc.col = W->col; W->vc.v = (size_t)v;
-	W->vc.mode = E->mode; W->vc.ok = 1;
+	W->vc.mode = E->mode; W->vc.ok = 3;
 }
 
 /* curs_columns() after each command: w_virtcol is recomputed when the
    cursor was seen to move, and otherwise may stay what coladvance() made it
-   (measured: a second gqq on 80 spaces and "I", then gg, goes to column 79) */
+   (measured: a second gqq on 80 spaces and "I", then gg, goes to column 79),
+   or not known (4| inside a Tab: V then finds the Tab's first cell) */
 void curs_columns(void)
 {
 	if (moved) W->vc.ok = 0;
+	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col) return;
 	validate_virtcol();
 	moved = 0;
 }
 
 void update_curswant(void)
 {
+	set_curswant |= W->set_want;
+	W->set_want = 0;
 	if (!set_curswant) return;
 	validate_virtcol();
 	W->want = W->vc.v;
@@ -343,9 +361,6 @@ int oneleft(void)
 		long v = getviscol();
 		if (v == 0) return 0;
 		coladvance(v - 1);
-		if (coladd == 1 && (long)W->col < ml_len((long)W->line)
-		    && (unsigned char)ml_get((long)W->line)[W->col] != '\t' && cells((long)W->line, (long)W->col) > 1)
-			coladd = 0;
 		set_curswant = 1;
 		return 1;
 	}
@@ -464,24 +479,19 @@ int del_lines(long l, long n)
 
 int is_empty_buf(void) { return (B->flags & CORE_EMPTY) != 0; }
 
-/* set_indent() with 'expandtab': the indent becomes spaces; no change when
-   it is already exactly that */
+/* set_indent(): the indent becomes 'expandtab''s spaces, or tabs then
+   spaces; no change when it is already exactly that; 1 when it changed */
 int set_indent(long l, long cols)
 {
 	const char *s = ml_get(l);
 	long i = 0;
 	while (s[i] == ' ' || s[i] == '\t') i++;
-	if (i == cols) {
-		long k = 0;
-		while (k < i && s[k] == ' ') k++;
-		if (k == i) return 0;
-	}
 	char *b = malloc((size_t)cols + 1);
 	if (!b) return -1;
-	memset(b, ' ', (size_t)cols);
-	int r = replace_bytes(l, 0, i, b, cols);
+	long n = put_white(b, 0, cols);
+	int same = n == i && !memcmp(b, s, (size_t)n), r = same ? 0 : replace_bytes(l, 0, i, b, n);
 	free(b);
-	return r;
+	return r ? r : !same;
 }
 
 /* u_save(a - 1, z): an undo step starts at line a even if nothing
@@ -505,3 +515,5 @@ int u_save(size_t a, size_t z)
 
 /* u_save_cursor() */
 int u_save_cursor(void) { return u_save(W->line, W->line); }
+
+void changed(long l, long c) { core_changed_lines(E, (size_t)l, (size_t)c, 0); }

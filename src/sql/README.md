@@ -19,7 +19,9 @@ branch `claude/project-thread-osg6me`, which is never merged.
 ## Running queries
 
 In a `.sql` buffer, F5 runs the selection, or the whole buffer when nothing
-is selected (SSMS). Alt+Break cancels the run, and so does Ctrl-C while a run is going (a terminal sends no Break); otherwise Ctrl-C is Vim's. The results come in
+is selected (SSMS). It sends that text or nothing: a Ctrl-V block, a NUL,
+a byte that is not UTF-8 and a file reloaded while F5 asks for a `:Declare`
+are refused with a message. Alt+Break cancels the run, and so does Ctrl-C while a run is going (a terminal sends no Break); otherwise Ctrl-C is Vim's. The results come in
 a split below the query, which SPC r opens and closes, as SSMS's grid:
 columns as wide as the names and the first 500 rows (40 cells at most, a
 longer value cut with a …; Enter on a cell opens its whole value in a
@@ -135,8 +137,11 @@ call cost about 8 ns per table, not a copy (PR 173's review: 0.0105 ms at
 connection logs in (its first F5: IntelliSense too needs a connected
 window), one `INFORMATION_SCHEMA.COLUMNS` query reads them on a connection
 of its own, in the background; every buffer on that connection shares them.
-They are read again at a later login if that failed, when completion asks
-(fn NULL), and after `:Connect`. `design/specs/SqlCat.tla` models it.
+They are read again at a later login if that failed, after `:Connect`,
+after a run whose text has CREATE, ALTER, DROP, RENAME, `sp_rename` or
+SELECT INTO (in a transaction: at the end of the run that ends it) and
+after R in the explorer (Davy, 2026-12-23); completion offers the names
+before until the new ones are in, also when that read fails. `design/specs/SqlCat.tla` models it.
 
 A buffer's connection comes from `$XDG_CONFIG_HOME/homeros/sql`
 (`~/.config/homeros/sql`). The longest `dir` line whose folder holds the file
@@ -167,8 +172,13 @@ of `tests/db2split.sql`, which Db2 for Linux 11.5 takes one by one, and
 columns and aliases named BEGIN, IF, DO). A net under it: no statement
 starts with END, ELSE, ELSEIF, UNTIL or WHEN, so when a piece does (a block
 cut in two, or a stray END) nothing of the script runs. The statements after an error run too (Davy, 2026-12-23); an error
-ends in its statement's `(at character n)`, where Enter goes. The result
-sets of a CALL are not shown yet. Completion reads the columns of
+ends in its statement's `(at character n)`, where Enter goes. A CALL
+shows every result set the procedure returns, in the order it gives them, as
+SSMS does: SQLERRD(2) of its answer counts them (IBM's SQLCA description),
+each is opened (0x1804), fetched and closed with 0xF2, which keeps the
+others, as IBM's JTOpen 20.0.7 does (**hypothesis**: right on a Db2 for i;
+**measured** against `tests/db2host.py` only). OUT parameters are not
+shown. Completion reads the columns of
 that schema only from QSYS2.SYSCOLUMNS (the catalog holds every
 library's). K shows the object, its columns, indexes, constraints and
 parameters from QSYS2, by its long or its system name, a name without a
@@ -212,8 +222,14 @@ Tables, Views, Packages, and Procedures and functions; the keys on an
 object there (below) are the other servers': Enter takes `FETCH FIRST 1000
 ROWS ONLY`, gd and s's CREATE a table too, EXECUTE writes a block (a
 function: a SELECT from dual) that names its parameters, an OUT one left as
-a place to fill, and INSERT and UPDATE leave out virtual and identity
-columns. Dates show as
+a place to fill (a function with one is a block too), and INSERT and UPDATE
+leave out virtual and identity columns, so a table of only those has
+neither. A name of one or two parts is the schema's own
+table, view, routine, package, sequence or type first, a materialized view
+before its table (its text takes the server up to 30 s the first time,
+**measured**, 0.6 s after). PL/SQL itself reads `"A"."F"` in an object A of the
+login's schema before the schema A, so EXECUTE's text needs that object
+gone (ORA-00904: **measured**). Dates show as
 `YYYY-MM-DD HH:MM:SS`, a NUMBER with all its digits (an exponent past 40),
 RAW in hex, a BOOLEAN as 1 or 0, JSON, XMLTYPE and objects as the server
 writes them (the query asked again inside a WITH, so one that returns them
@@ -226,8 +242,9 @@ commands (SET, SPOOL), bind variables, the wallet and Kerberos, native
 network encryption (a server that insists on it is told so), a listener
 that redirects (RAC's SCAN), implicit results. A time zone given by a
 region's name shows in UTC. An empty LOB shows as NULL (the server sends the same
-for both), and a time with an offset around the end of February is a day
-off in a century's year before 1582 (Oracle has a 29 February 1500). A cancel ends a query in 1 to 2 ms, a PL/SQL
+for both). A time with an offset follows Oracle's calendar (**measured**:
+6,000 values at the ends of months and years, October 1582 and years before
+1, against `TO_CHAR`: 0 differ but the leap day of -4712, its first year). A cancel ends a query in 1 to 2 ms, a PL/SQL
 loop in about a second, and not a `DBMS_SESSION.SLEEP`, which the server
 finishes first (python-oracledb's the same: **measured**). An Oracle buffer
 is neither formatted nor linted: Bombus has no Oracle dialect.

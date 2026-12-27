@@ -38,6 +38,13 @@ static void parity(const Buf *b, size_t a, size_t z, unsigned char *f)
 	for (size_t i = a; i < z; i++) f[i - a] = i % 2 ? FACE_STRING : FACE_NUMBER;
 }
 
+/* Buf.bgs: all of the first line, its line break too, and the second's first byte */
+static void first(const Buf *b, size_t a, size_t z, unsigned char *f)
+{
+	size_t l = text_line_start(b->text, 1);
+	for (size_t i = a; i < z; i++) f[i - a] = i < l ? FACE_DIFF_ADD_BG : i == l ? FACE_DIFF_ADD_WORD : 0;
+}
+
 int main(void)
 {
 	static Editor e;
@@ -62,9 +69,18 @@ int main(void)
 	core_goto(&e, 1000, 1000);
 	CHECK(e.win->line == 99 && e.win->col == 2 && e.win->want == 2);
 	/* 'nomodifiable': changes, undo and redo refuse with E21; :e! still loads */
+	core_goto(&e, 0, 0);
+	for (const char *s = "Aj\x1bu"; *s; s++) keys_feed(&e, *s, 0);
 	CHECK(!core_edit(&e, 0, 1, "x", 1) && core_undo(&e, 0) > 0);
 	e.buf->nomodifiable = 1;
+	keys_feed(&e, '.', 0);   /* E21 at its A: the j after it is no motion (emsg() flushes the stuffed keys too) */
+	CHECK(e.win->line == 0 && strstr(e.msg, "E21"));
 	CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e, 1) == -1);
+	/* :s too, before it counts the lines its \r would add; its n flag changes nothing */
+	for (const char *s = ":$s/$/\\r/\r"; *s; s++) keys_feed(&e, *s, 0);
+	CHECK(e.win->line == 0 && strstr(e.msg, "E21"));
+	for (const char *s = ":s/1/x/gn\r"; *s; s++) keys_feed(&e, *s, 0);
+	CHECK(strstr(e.msg, "match"));
 	char c0;
 	CHECK(text_read(e.buf->text, 0, &c0, 1) == 1 && c0 == '1' && !core_edit_file(&e, NULL, 1));
 	e.buf->nomodifiable = 0;
@@ -158,6 +174,28 @@ int main(void)
 	e.buf->nofile = e.quit = 0;
 	CHECK(!core_close(&e, 1) && e.quit);
 
+	/* another buffer's changes keep it open: that one is shown (Neovim's
+	   check_changed_any()), and :q! drops only the current one's */
+	e.quit = 0;
+	Buf *zb = e.buf;
+	CHECK(!core_edit_file(&e, "", 1) && e.buf != zb && core_modified(zb));
+	CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb);
+	CHECK(!core_edit_file(&e, "", 1) && !core_edit(&e, 0, 0, "y", 1));
+	CHECK(core_close(&e, 0) == -1 && strstr(e.msg, "E37") && e.buf != zb);
+	CHECK(core_close(&e, 1) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb && core_modified(zb));
+	for (Buf *b = e.bufs; b; b = b->next) CHECK(b == zb || !core_modified(b));
+	CHECK(!core_close(&e, 1) && e.quit);
+
+	/* and in a split it drops them once no window shows the buffer
+	   (measured in nvim: unloaded; with a second window on it, kept) */
+	e.quit = 0;
+	CHECK(!core_edit_file(&e, "", 1) && !core_edit(&e, 0, 0, "y", 1));
+	Buf *yb = e.buf;
+	CHECK(!core_split(&e, 0, 0) && !core_split(&e, 0, 0) && !core_edit_file(&e, "", 1) && !core_win_goto(&e, 'p', 1) && e.buf == yb);
+	CHECK(!core_close(&e, 1) && core_modified(yb));
+	while (e.buf != yb) CHECK(!core_win_goto(&e, 'w', 0));
+	CHECK(!core_close(&e, 1) && !e.quit && !yb->text && core_modified(zb));
+
 	core_free(&e);
 
 	/* buffers: a split keeps the alternate (win_init()); :bd of the last
@@ -181,6 +219,10 @@ int main(void)
 	e.win->conceal = 3;
 	CHECK(alt && !strcmp(alt->path, fn[2]) && !core_split(&e, 0, 0) && e.win->alt == alt && e.win->conceal == 3);
 	CHECK(!core_close(&e, 0));
+	/* :q! in a split keeps a buffer without changes */
+	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, fn[0], 0));
+	Buf *kept = e.buf;
+	CHECK(!core_close(&e, 1) && kept->text);
 	CHECK(!core_buf_delete(&e, 0, 0) && !strcmp(e.buf->path, fn[2]));
 	core_free(&e);
 	/* :bd closes the buffer's language server document once: core_free
@@ -240,6 +282,17 @@ int main(void)
 	CHECK(!core_edit(&e, 2, 0, "\n", 1));
 	core_draw(&e, NULL, &g);
 	CHECK(win_numw(e.win) == 0 && g.c[0].len == 1 && *grid_text(&g.c[0]) == 'x' && *grid_text(&g.c[g.cols]) == ' ');
+	/* with 'wrap', on a line longer than the window: the cursor line's
+	   background starts after skipcol's "<<<" */
+	{
+		static char x[5000];
+		memset(x, 'x', sizeof x);
+		core_set_wrap(&e, 1);
+		CHECK(!core_edit(&e, 0, 0, x, sizeof x));
+		keys_feed(&e, '$', 0);
+		core_draw(&e, NULL, &g);
+		CHECK(e.win->line == 0 && *grid_text(&g.c[2]) == '<' && g.c[2].bg != FACE_CURSOR_LINE && *grid_text(&g.c[3]) == 'x' && g.c[3].bg == FACE_CURSOR_LINE);
+	}
 	core_free(&e);
 	/* the view is drawn after each command, before the next one runs
 	   (normal_check()'s normal_redraw(), typeahead or not): wrap, CTRL-W s,
@@ -412,6 +465,29 @@ int main(void)
 	const unsigned char fs[] = { FACE_CUR_SEARCH, FACE_CUR_SEARCH, FACE_INC_SEARCH, FACE_SEARCH, FACE_SEARCH };
 	for (int c = 0; c < 5; c++) CHECK(g.c[win_numw(e.win) + c].bg == fs[c]);
 	e.ks.yank.type = 0;
+	/* Buf.bgs: over the cursor line, to the window's edge where the line
+	   break has one; a search match lies over it, and Visual over both */
+	CHECK((f = fopen(ey, "w")) && fputs("ab ab cd\nefg\n", f) >= 0 && !fclose(f));
+	CHECK(!core_edit_file(&e, ey, 1));
+	e.buf->faces = parity;
+	e.buf->bgs = first;
+	const int nw = win_numw(e.win);
+	for (int down = 0; down < 2; down++) {
+		for (const char *k = down ? "j" : "gg0"; *k; k++) keys_feed(&e, *k, 0);
+		core_draw(&e, NULL, &g);
+		for (int c = nw; c < e.win->w; c++) {
+			int m = c - nw;
+			CHECK(g.c[c].bg == (m == 0 || m == 1 || m == 3 || m == 4 ? FACE_SEARCH : FACE_DIFF_ADD_BG)
+			      || (!down && m < 2 && g.c[c].bg == FACE_CUR_SEARCH));
+			CHECK(g.c[g.cols + c].bg == (!m ? FACE_DIFF_ADD_WORD : down ? FACE_CURSOR_LINE : FACE_NONE));
+		}
+	}
+	for (const char *k = "gg03lv4l"; *k; k++) keys_feed(&e, *k, 0);
+	core_draw(&e, NULL, &g);
+	const unsigned char vs[] = { FACE_SEARCH, FACE_SEARCH, FACE_DIFF_ADD_BG, FACE_VISUAL, FACE_VISUAL, FACE_VISUAL, FACE_VISUAL };
+	for (int c = 0; c < 7; c++) CHECK(g.c[nw + c].bg == vs[c]);
+	keys_feed(&e, KEY_ESC, 0);
+	e.buf->bgs = NULL; e.buf->faces = NULL;
 	unlink(ey);
 	core_free(&e);
 	for (int i = 0; i < 4; i++) unlink(fn[i]);
@@ -424,7 +500,7 @@ int main(void)
 	char dir[2][32] = { "/tmp/core_wAXXXXXX", "/tmp/core_wBXXXXXX" }, wf[2][48];
 	int wnr = 0;
 	char many[48];
-	CHECK(!core_open(&e, NULL));
+	CHECK(!core_open(&e, NULL) && core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E32"));
 	for (int i = 0; i < 2; i++) {
 		CHECK(mkdtemp(dir[i]));
 		snprintf(wf[i], sizeof wf[i], "%s/w", dir[i]);
@@ -432,7 +508,7 @@ int main(void)
 		CHECK(!core_edit_file(&e, wf[i], 0));
 		if (!i) wnr = e.buf->nr;
 		CHECK((f = fopen(wf[i], "w")) && fputs("bb\n", f) >= 0 && !fclose(f));
-		for (int k = 0; k < 100 && text_len(e.buf->text) != 3; k++) loop_once(10);
+		for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(e.buf->text) != 3; ) loop_once(10);
 		CHECK(text_len(e.buf->text) == 3 && !core_modified(e.buf));
 	}
 	/* a buffer not current is read again too (made current for the edit,
@@ -440,7 +516,7 @@ int main(void)
 	Buf *wa = core_buf_find(&e, wnr);
 	size_t clen = text_len(e.buf->text);
 	CHECK(wa && wa != e.buf && (f = fopen(wf[0], "w")) && fputs("dddd\n", f) >= 0 && !fclose(f));
-	for (int k = 0; k < 100 && text_len(wa->text) != 5; k++) loop_once(10);
+	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(wa->text) != 5; ) loop_once(10);
 	CHECK(text_len(wa->text) == 5 && text_len(e.buf->text) == clen && !core_modified(wa));
 	/* a change waiting on the shared fd when another file is opened: that
 	   file's first look drains the fd, so the others are looked at first
@@ -449,8 +525,8 @@ int main(void)
 	snprintf(many, sizeof many, "%s/n", dir[0]);
 	CHECK((f = fopen(many, "w")) && !fclose(f));
 	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
-	CHECK(!core_edit_file(&e, many, 0));
-	for (int k = 0; k < 100 && text_len(wb->text) != 2; k++) loop_once(10);
+	CHECK(!core_edit_file(&e, many, 0) && wb->changed);   /* seen at once: any later event in the shared /tmp would show it too */
+	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(wb->text) != 2; ) loop_once(10);
 	CHECK(text_len(wb->text) == 2);
 	unlink(many);
 	/* every file shares the watch fd, which the loop watches once: twenty
@@ -469,7 +545,7 @@ int main(void)
 	   stays in the loop for the others (review of PR 131) */
 	CHECK(!core_edit_file(&e, wf[1], 0) && !core_buf_delete(&e, wnr, 0));
 	CHECK((f = fopen(wf[1], "w")) && fputs("ccc\n", f) >= 0 && !fclose(f));
-	for (int k = 0; k < 100 && text_len(e.buf->text) != 4; k++) loop_once(10);
+	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(e.buf->text) != 4; ) loop_once(10);
 	CHECK(text_len(e.buf->text) == 4);
 
 	/* core_below: a buffer shown below is left alone with go 0, the
@@ -489,6 +565,11 @@ int main(void)
 	int gone = bn;
 	CHECK(!core_buf_delete(&e, bn, 1));
 	CHECK(!core_below(&e, &bn, 0) && bn != gone && core_buf_shown(&e, bn) && e.buf->nr != bn);
+	/* from a window of one line, with a size set by hand: it gets room
+	   (test_sql_explore's F5 in Windows's leftover results, E36 once) */
+	CHECK(!core_below(&e, &bn, -1) && e.wins->next);
+	core_resize(&e, 0, 1, 1);
+	CHECK(e.win->h == 1 && !core_below(&e, &bn, 0) && core_buf_shown(&e, bn) && e.buf->nr != bn);
 
 	/* core_buf_edit on a buffer that is not current (Racket's output):
 	   the window at its end follows it, one above the edit stays on its

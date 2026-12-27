@@ -1,0 +1,25 @@
+== LF file, formatter answers CRLF on a changed line (dotnet on Windows, hypothesis; fake dotnet here)
+--- $S/proj/src/lf.cs keys :Format\n:w\n: 0.01 s, dos 0 noeol 0, msg ["$S/proj/src/lf.cs" 4L, 21B written]
+class A\n
+{\n
+\x09int a;\x0d\n
+}\n
+
+0000000   c   l   a   s   s       A  \n   {  \n  \t   i   n   t       a
+0000020   ;  \r  \n   }  \n
+0000025
+== read-only directory (as a user: root ignores modes)
+== hanging dotnet: 30 s
+--- $S/proj/src/lf.cs keys :Format\n: 30.01 s, dos 0 noeol 0, msg [dotnet failed]
+class A\n
+{\n
+\x09int a;\x0d\n
+}\n
+
+== a stale copy from a killed run is overwritten and removed
+--- $S/proj/src/a.cs keys :Format\n: 1.73 s, dos 0 noeol 0, msg []
+class A\n
+{\n
+\x09int a;\n
+}\n
+

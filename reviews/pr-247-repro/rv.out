@@ -1,0 +1,15 @@
+NOT CAUGHT  rv1: a .sln wins over a .slnx beside it
+NOT CAUGHT  rv2: the topmost solution, not the nearest
+NOT CAUGHT  rv3: a root's solution kept from its first look
+caught  rv4: picking a configuration configures with cmake :: tests/test_tools_cmake.c:467: CHECK(!strcmp(m, cs[i].want + 2)) failed
+caught  rv5: C#'s run does not note its project :: tests/test_tools_cmake.c:469: CHECK(logged(got, 24) > j) failed
+caught  rv6: SPC m T has no map :: tests/test_tools_cmake.c:469: CHECK(logged(got, 24) > j) failed
+caught  rv7: C#'s configure is cmake's :: tests/test_tools_cmake.c:469: CHECK(logged(got, 24) > j) failed
+NOT CAUGHT  rv8: C#'s configurations are CMake's four
+NOT CAUGHT  rv9: the topmost .csproj, not the nearest
+NOT CAUGHT  rv10: a solution's project not named .csproj\" is read past
+caught  rv11: C#'s program runs with the configuration of the first build :: tests/test_tools_cmake.c:471: CHECK(!strcmp(got[j++], cs[i].want)) failed
+NOT CAUGHT  rv12: the picker's title for C# is CMake's
+caught  rv13: a frame of a stack trace with a column is not read :: tests/test_tools_make.c:198: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->path, "B.cs") && e.win->line == 2 && strstr(e.msg, "(1 of 1)")) failed
+caught  rv14: the make window scrolls only when it is current :: src/core/core.c:337:17: error: this 'if' clause does not guard... [-Werror=misleading-indentation]
+DONE

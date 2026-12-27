@@ -1,0 +1,11 @@
+# Review of PR 291: a breakpoint in a qsort comparison of a dynamically linked C program; what the call stack shows
+$ mkdir p && cd p && printf '#include <stdlib.h>\nstatic int cmp(const void *a, const void *b)\n{\n\treturn *(const int *)a - *(const int *)b;\n}\nint main(void)\n{\n\tint v[4] = {5, 3, 7, 1};\n\tqsort(v, 4, sizeof *v, cmp);\n\treturn v[0] - 1;\n}\n' > main.c && cc -g -o prog main.c
+cd p
+start main.c
+see stdlib
+keys 3j<F9>
+see ● 4
+keys :Debug ./prog<CR>
+see → 4
+see prog!cmp(
+see prog!main() Line 9

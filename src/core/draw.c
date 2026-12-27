@@ -286,7 +286,7 @@ static size_t blanks(const char *b, size_t n, size_t i)
    columns: a0 of byte md->mark, a1 of the first non-blank from it, b1 of
    md->item, t0 of md->task_col. */
 static void draw_md(Grid *g, const Win *w, size_t l, int r, size_t skip, int cover, const SyntaxMd *md,
-                    size_t a0, size_t a1, size_t b1, size_t t0, unsigned char cl)
+                    size_t a0, size_t a1, size_t b1, size_t t0)
 {
 	char b[256];
 	size_t n = text_read(w->buf->text, text_line_start(w->buf->text, l), b, sizeof b), v;
@@ -295,13 +295,13 @@ static void draw_md(Grid *g, const Win *w, size_t l, int r, size_t skip, int cov
 	if (md->head) bar(g, w, l, r, skip, cover, a0, hb);
 	if (md->code == 2) bar(g, w, l, r, skip, cover, a0, FACE_MD_CODE_BG);
 	if (md->task) {
-		/* checkbox.lua: the icon and its blank, right_pad 1, hl_mode
-		   'combine': on the cursor line's background (measured) */
+		/* checkbox.lua: the icon and its blank, right_pad 1 (never on
+		   the cursor line: there the text is as typed) */
 		static const char *const icon[] = { "\xf3\xb0\x84\xb1 ", "\xf3\xb0\xb1\x92 ", "\xf3\xb0\xa5\x94 " };
 		int k = md->task == ' ' ? 0 : md->task == 'x' ? 1 : 2;
 		over(g, w, r, skip, cover, t0, over(g, w, r, skip, cover, t0, t0, icon[k], 5, 1,
-		     k == 0 ? FACE_MARKUP_LIST_UNCHECKED : k == 1 ? FACE_MARKUP_LIST_CHECKED : FACE_MARKUP_RAW, cl),
-		     " ", 1, 1, FACE_NONE, cl);
+		     k == 0 ? FACE_MARKUP_LIST_UNCHECKED : k == 1 ? FACE_MARKUP_LIST_CHECKED : FACE_MARKUP_RAW, 0),
+		     " ", 1, 1, FACE_NONE, 0);
 	} else if (md->list) {
 		/* bullet.lua: from the marker on, a blank per blank character it
 		   starts with (a tab too: str.spaces), then the icon by nesting
@@ -447,6 +447,33 @@ static unsigned char visual(Editor *e, Win *w, size_t l, size_t *from, size_t *t
 	return FACE_VISUAL;
 }
 
+/* The extra cursors (Buf.mc) on the line of bytes [ls, le], le its line
+   break, where one draws in the cell past the line's end (mcursor.lua's
+   display_win()); a buffer that only grows, to the most a line had */
+static size_t mc_line(const Buf *b, size_t ls, size_t le, const size_t **v)
+{
+	static size_t *on, cap;
+	const MCursor *a = (const MCursor *)b->mc.s;
+	size_t n = 0;
+	for (size_t i = 0; i < b->mc.n / sizeof *a; i++) {
+		if (a[i].at < ls || a[i].at > le) continue;
+		if (n == cap) {
+			size_t *p = realloc(on, (cap * 2 + 16) * sizeof *on);
+			if (!p) break;
+			on = p, cap = cap * 2 + 16;
+		}
+		on[n++] = a[i].at;
+	}
+	*v = on;
+	return n;
+}
+
+static int mc_on(const size_t *v, size_t n, size_t at)
+{
+	while (n--) if (v[n] == at) return 1;
+	return 0;
+}
+
 /* What line l shows besides its text and colours, worked out before it
    is drawn: the line memo (draw_win) compares it to tell whether a line
    would draw as it did. */
@@ -481,6 +508,9 @@ typedef struct {
 	   more at one place its B-tree's order, not copied, see
 	   tests/test_core_diag.py).  Kept: the last 64 */
 	struct { size_t a, z; unsigned char f; } us[64];
+	/* the extra cursors on the line (mc_line()) */
+	size_t nmc;
+	const size_t *mv;
 } LineIn;
 
 /* rm: render-markdown draws the line (2), or only what its anti_conceal
@@ -506,6 +536,7 @@ static int line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 	const LspDiag *dv = lsp_diags(w->buf->lsp, &nd);
 	/* (one past the last line is on it: diag_span()) */
 	size_t ls = in->ls = text_line_start(t, l), le = in->le = text_line_start(t, l + 1), lim = l + 1 < text_lines(t) ? le : (size_t)-1;
+	in->nmc = w->buf->mc.n ? mc_line(w->buf, ls, le - 1, &in->mv) : 0;
 	/* the Lean abbreviation being typed (snip.c), VS Code's underline */
 	if (e->under.b == w->buf && e->under.a < le && e->under.z > ls)
 		in->us[in->nu].a = e->under.a, in->us[in->nu].z = e->under.z, in->us[in->nu++].f = FACE_MARKUP_UNDERLINE;
@@ -519,9 +550,9 @@ static int line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 	}
 	/* 'cursorline' (Davy's pick of the UI proposals): CursorLine under the
 	   text area of the cursor line's rows, below syntax and render-markdown
-	   (low priority: it has no fg), not in the current window in Visual
-	   mode (win_line()); not under skipcol's "<<<" */
-	in->cl = l == w->line && w != e->pop && !(w == typing && e->ks.visual) ? FACE_CURSOR_LINE : 0;
+	   (low priority: it has no fg), in the current window only, not in
+	   Visual mode (win_line()); not under skipcol's "<<<" */
+	in->cl = in->cur && w != e->pop && !e->ks.visual ? FACE_CURSOR_LINE : 0;
 	/* the matches, at each character's first byte and the line's end,
 	   as draw_line meets them */
 	size_t ms = 0, mz = 0, i = 0, k;
@@ -569,7 +600,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 	LineIt it;
 	const unsigned char *s;
 	size_t k, v = 0, i = 0, ls = in->ls, f0 = (size_t)-1;
-	unsigned char fc[256];          /* faces of bytes [f0, f0 + 256) of the line */
+	unsigned char fc[256], bc[256] = { 0 };   /* faces and backgrounds of bytes [f0, f0 + 256) of the line */
 	struct Syntax *syn = w->buf->syn;
 	int faced = syn || w->buf->faces;     /* Buf.faces draws in syntax_faces' place */
 	/* drawn: 1 to the line's end, 0 cut at the window's bottom, 2 cut at its
@@ -590,6 +621,10 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 	   back (fix_for_boguscols()) */
 	const Conceal *cs = in->cs;
 	size_t nc = in->nc, ci = 0, off = 0;
+	/* the extra cursors in MCursor (CurSearch), over every other face
+	   (priority 4097) */
+	const size_t *mv = in->mv;
+	size_t mn = in->nmc;
 	/* win_line()'s did_wcol: on a concealed cursor line the cursor goes
 	   to the first cell at or past its column vcur (w_virtcol: a Tab's
 	   last cell in Normal mode) */
@@ -605,6 +640,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 		}
 	Lbr lb = { 0, 1, 0 };
 	lit_init(&it, w->buf, l);
+	if (!syn && !w->lbr) i = v = lit_plain(&it, skip);
 	while ((k = lit_next(&it, &s))) {
 		int hd, cw = lbr_cellw(w, &lb, &it, s, k, v, &hd);
 		if (faced && (f0 == (size_t)-1 || i + k > f0 + sizeof fc)) {
@@ -613,6 +649,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 			size_t fz = ls + f0 + sizeof fc < z ? ls + f0 + sizeof fc : z;
 			if (w->buf->faces) w->buf->faces(w->buf, ls + f0, fz, fc);
 			else syntax_faces(syn, ls + f0, fz, fc);
+			if (w->buf->bgs) w->buf->bgs(w->buf, ls + f0, fz, bc);
 		}
 		if (i == md.mark) a0 = v;
 		if (i >= md.mark && a1 == (size_t)-1 && *s != ' ' && *s != '\t') a1 = v;
@@ -626,7 +663,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 		    cn = *s != '\t' && *s >= 0x20 && *s < 0x7f ? 1 : cw - lead;
 		mh = match_at(in, i, &mk, &ms, &mz);
 		int im = mh && i >= ms;
-		unsigned char sb = im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : cl;
+		unsigned char sb = im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : faced && bc[i - f0] ? bc[i - f0] : cl;
 		while (ci < nc && i >= cs[ci].z) ci++;
 		const Conceal *cc = ci < nc && i >= cs[ci].a ? &cs[ci] : NULL;
 		int u = -1;
@@ -647,6 +684,7 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 			/* a double-width character whose second cell starts the area
 			   is in it (win_line()) */
 			unsigned char vis = (v >= from || (wide && v + 1 == from)) && v < to && (v < xf || v > xt) && !(flash && im) ? area : 0;
+			if (mn && mc_on(mv, mn, ls + i)) vis = FACE_CUR_SEARCH;
 			/* the span's character in its first byte's first cell.  The
 			   Org syntax conceals no double-width character (measured:
 			   test_core_conceal.py), so Neovim's fillers around a
@@ -692,6 +730,10 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 		}
 		i += k;
 	}
+	if (w->buf->bgs && drawn == 1 && in->le > ls) {
+		w->buf->bgs(w->buf, in->le - 1, in->le, bc);
+		if (*bc) bar(g, w, l, r, skip, cover, v, *bc);
+	}
 	/* and past the line's end (Insert mode's A): after its last cell */
 	if (nc && in->cur && i == w->col && v >= skip) {
 		size_t d = v - skip;
@@ -723,11 +765,15 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 		   never on an empty one (get_search_match_hl(): measured) */
 		if (z && z->bg != FACE_VISUAL) z->bg = mh == 2 && ms < i ? FACE_CUR_SEARCH : FACE_SEARCH;
 	}
+	if (mn && drawn == 1 && mc_on(mv, mn, ls + i)) {
+		Cell *z = eol_cell(g, w, r, vs - skip, tw, nw);
+		if (z) z->bg = FACE_CUR_SEARCH;
+	}
 	/* a code block's empty or short row: its background from the block's
 	   column (padding() pads it) */
 	if (a0 == (size_t)-1) a0 = v + md.mark - i;
 	if (in->rm == 1) md.head = md.list = md.task = 0, md.code = md.code == 2 ? 2 : 0;
-	if (on) draw_md(g, w, l, r, skip, cover, &md, a0, a1, b1, t0, cl);
+	if (on) draw_md(g, w, l, r, skip, cover, &md, a0, a1, b1, t0);
 	/* the diagnostics' virtual text on the cursor line (CursorMoved
 	   renders it there; in another buffer's window, its cursor line) */
 	int lo, hi;
@@ -895,8 +941,8 @@ static int memo_put(struct Memo *m, const void *p, size_t n)
 static int memo_putz(struct Memo *m, size_t v) { return memo_put(m, &v, sizeof v); }
 
 /* a line's key, appended to this frame's keys: 0, or -1 out of memory.
-   It holds what draw_line() reads: w's fields, in, the text and its
-   colours */
+   It holds what draw_line() reads: w's fields, in, the text, its
+   backgrounds and its colours */
 static int line_key(struct Memo *m, const Win *w, int rows, const LineIn *in)
 {
 	struct { size_t left; int ww, nw, wrap, lbr, rows; } h;
@@ -910,10 +956,17 @@ static int line_key(struct Memo *m, const Win *w, int rows, const LineIn *in)
 		size_t k = strlen(in->cs[i].s);
 		if (memo_putz(m, in->cs[i].a) || memo_putz(m, in->cs[i].z) || memo_putz(m, k) || memo_put(m, in->cs[i].s, k)) return -1;
 	}
+	if (memo_putz(m, in->nmc)) return -1;
+	for (size_t i = 0; i < in->nmc; i++)
+		if (memo_putz(m, in->mv[i] - ls)) return -1;
 	for (int i = 0; i < in->nu; i++)
 		if (memo_putz(m, in->us[i].a - ls) || memo_putz(m, in->us[i].z - ls) || memo_putz(m, in->us[i].f)) return -1;
 	if (memo_put(m, NULL, n)) return -1;
 	text_read(w->buf->text, ls, (char *)m->k[1] + m->kn[1] - n, n);
+	if (w->buf->bgs) {
+		if (memo_put(m, NULL, n)) return -1;
+		w->buf->bgs(w->buf, ls, in->le, m->k[1] + m->kn[1] - n);
+	}
 	/* and its colours, asked as draw_line asks for them (a line of up to
 	   its 256 bytes at once, the same call): a reparse, an injection
 	   found or a server's tokens change them without a key.  A longer
@@ -1094,12 +1147,15 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	if (w->col > len) w->col = len;
 	int m = !cur ? 0 : e->mode == MODE_CMDLINE ? 6 : e->mode == MODE_INSERT ? 4 + !!e->ks.replace
 	      : e->ks.visual == 'v' ? 1 : e->ks.visual == 'V' ? 2 : e->ks.visual ? 3 : 0;
-	unsigned char c = cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;
+	const struct Frame *line = line_frame(w, 0);
+	int held = line && line == e->drag;
+	unsigned char c = held ? FACE_STATUS_LINE_HELD : cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;
+	unsigned char u0 = held ? c : 0;   /* under the pills' round ends */
 	t.n = 0;
 	if (cur) {
-		stl_add(&t, L, mb[m], 0);
+		stl_add(&t, L, mb[m], u0);
 		stl_add(&t, mode[m], ma[m], 0);
-		stl_add(&t, R, mb[m], 0);
+		stl_add(&t, R, mb[m], u0);
 		cut = t.n;
 	}
 	/* branch: git's, with the mockup's icon (U+2387) */
@@ -1127,9 +1183,9 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	int dot, pill = conn ? sql_face(e, b, &dot) : FACE_NONE;   /* on its color='s pill */
 	if (conn) {
 		stl_add(&t, " ", c, 0);
-		if (pill) stl_add(&t, L, (unsigned char)dot, 0);
+		if (pill) stl_add(&t, L, (unsigned char)dot, u0);
 		stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);
-		stl_add(&t, pill ? R : " ", pill ? (unsigned char)dot : c, 0);
+		stl_add(&t, pill ? R : " ", pill ? (unsigned char)dot : c, u0);
 	}
 	sep = t.n;
 	/* 'fileencoding' is set by reading a file that exists, empty or not
@@ -1144,13 +1200,14 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	}
 	/* the component separator goes between two that are drawn */
 	if (cur && b->id.exists) stl_add(&t, ft ? "\xc2\xb7 utf-8 " : " utf-8 ", c, 0);
-	if (cur) stl_add(&t, L, FACE_STATUS_INFO, FACE_STATUS_LINE);
+	if (cur) stl_add(&t, L, FACE_STATUS_INFO, c);
 	/* location: line('.') and charcol('.'), '%3d:%-2d' */
-	size_t l = w->line + 1, ch = 1, lines = buf_lines(b);
+	size_t l = w->line + 1, lines = buf_lines(b);
 	LineIt it;
 	const unsigned char *u;
 	lit_init(&it, b, w->line);
-	for (size_t k, at = 0; at < w->col && (k = lit_next(&it, &u)); at += k) ch++;
+	size_t at = lit_plain(&it, w->col), ch = at + 1;
+	for (size_t k; at < w->col && (k = lit_next(&it, &u)); at += k) ch++;
 	snprintf(s, sizeof s, " %3zu:%-2zu ", l, ch);
 	stl_add(&t, s, cur ? mb[m] : c, cur ? FACE_STATUS_INFO : 0);
 	if (cur) {
@@ -1163,7 +1220,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 			snprintf(s, sizeof s, " %2d%% ", (int)((double)l / (double)lines * 100));
 			stl_add(&t, s, ma[m], 0);
 		}
-		stl_add(&t, R, mb[m], 0);
+		stl_add(&t, R, mb[m], u0);
 	}
 	size_t n = t.n;
 	char *out = t.o;
@@ -1224,6 +1281,9 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 		}
 		x += cw;
 	}
+	/* the row, with the cell under the separator when it runs on */
+	if (line && r < g->rows)
+		for (int i = w->x; i < w->x + maxw + stl_connected(w) && i < g->cols; i++) g->c[r * g->cols + i].attr = ATTR_ROW_LINE;
 }
 
 /* core_float's window while the cursor is where it was when it opened,
@@ -1478,9 +1538,11 @@ void core_draw(Editor *e, Tab *t, Grid *g)
 	Tab *cur = e->tab;
 	typing = e->win;
 	if (!t || t == cur) { draw(e, g, 1); return; }
+	struct Frame *drag = e->drag;   /* the current tab page's: still held */
 	tab_use(e, t);
 	draw(e, g, 0);
 	tab_use(e, cur);
+	e->drag = drag;
 }
 
 /* Under the sanitizers (every test run) each frame is drawn a second
@@ -1527,10 +1589,12 @@ static void draw_all(Editor *e, Grid *g, int cur)
 	grid_clear(g);
 	for (Win *w = e->wins; w; w = w->next) {
 		draw_win(e, g, w);
-		if (w->frame->vsep)
+		if (w->frame->vsep) {
+			unsigned char f = line_frame(w, 1) == e->drag ? FACE_WIN_SEPARATOR_HELD : FACE_WIN_SEPARATOR;
 			for (int r = 0; r < w->h; r++)
-				if (grid_put(g, w->y + r, w->x + w->w, (const unsigned char *)"│", 3, 1, ATTR_NONE))
-					paint(g, w->y + r, w->x + w->w, 1, FACE_WIN_SEPARATOR);
+				if (grid_put(g, w->y + r, w->x + w->w, (const unsigned char *)"│", 3, 1, ATTR_COL_LINE))
+					paint(g, w->y + r, w->x + w->w, 1, f);
+		}
 		draw_status(e, g, w);
 	}
 	if (cur && tabline_height(e)) draw_tabline(e, g);

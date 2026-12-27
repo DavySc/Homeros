@@ -1,0 +1,18 @@
+# build output arriving while typing in Insert mode and on the command line
+$ printf 'int f(void)\n{\n\treturn 1;\n}\n' > f.c && printf '#!/bin/sh\nfor i in $(seq 1 60); do echo line $i; sleep 0.05; done\n' > slow.sh && chmod +x slow.sh
+start f.c
+see return 1
+keys :make ./slow.sh<CR>
+see line 3
+keys Ohello world one<Esc>
+keys ohello world two
+$ sleep 1
+keys <Esc>:w
+$ sleep 1
+keys <CR>
+see Compilation finished
+see line 60
+see written
+$ grep -qx 'hello world one' f.c && grep -qx 'hello world two' f.c
+keys :q!<CR>:q!<CR>
+end

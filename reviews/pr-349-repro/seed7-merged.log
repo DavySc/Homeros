@@ -1,0 +1,8 @@
+DIFF text="    \n\"a b\" x\n    \n\tx ).  x\n\tx𝓝 ,\n" keys=["gU", "v", "]]", "v", "3", "a[", "2", "<C-x>", "3", "T", "]", "gu", "1", "<End>", ",", "g,", "\"", "_", "gv", "4", "<<", "v", "}", "\"", "2", "3", "U"]
+  nvim  ['    ', '"A B" X', '', '    X ).  X', '    X𝓝 ,'] [1, 0] None
+  ours  ['', '"A B" X', '', '    X ).  X', '    X𝓝 ,'] [1, 0] None
+DIFF text="\t\"(x\" 'c' µ×÷ µ×÷\n\"(x\" \u0001 (if 日本 (f\n{ ; ] 42 \"a b\" (\n  (define (let x\\( λ\n" keys=["/", "^", "<CR>", "[p", "\"", "\"", "=", "]}", "s", "<Up>", "<Esc>", "q", "W", "\"", "2", "4", "<", "2", "E", "R", "<C-w>", "<Esc>", "2", "o", "q", "2", "p", "gu", "}", "V", "[{", ";", "T", "(", "<C-x>", "s", "<Esc>", "h", "h", "<CR>", "4", "P", "r", "]"] .rkt
+  nvim  ['      "(x" \'c\' µ×÷ µ×÷', 'q2pgu}V[{;T(', '         q2pgu}V[{;T(', '"""](x" \x01 (if 日本 (f', '{ ; ] 42 "a b" (', '  (define (let x\\( λ'] [4, 3] None
+  ours  ['      "(x" \'c\' µ×÷ µ×÷', 'q2pgu}V[{;T(s', '         q2pgu}V[{;T(s', '"""](x" \x01 (if 日本 (f', '{ ; ] 42 "a b" (', '  (define (let x\\( λ'] [4, 3] None
+1800 sequences (seed 7): 2 differ from Neovim (2 where Neovim wrote a split character), 6 more are known differences (tests/conform-known.json)
+make: *** [Makefile:144: conform] Error 1

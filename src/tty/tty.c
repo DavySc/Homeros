@@ -8,6 +8,7 @@
 #include <string.h>
 #include "backend.h"
 #include "keys.h"
+#include "match.h"
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -152,7 +153,7 @@ static void on_winch(int sig)
 
 static int tty_open(void)
 {
-	if (!isatty(0) || !isatty(1) || tcgetattr(0, &saved) || pipe(sigpipe)) return -1;
+	if (!isatty(1) || tcgetattr(0, &saved) || pipe(sigpipe)) return -1;
 	fcntl(sigpipe[0], F_SETFL, O_NONBLOCK);
 	fcntl(sigpipe[1], F_SETFL, O_NONBLOCK);
 	struct sigaction sa = { .sa_handler = on_winch };
@@ -224,7 +225,9 @@ static int raw(void)
 {
 	if (mode(1)) return -1;
 	raw_on = 1;
-	outs("\x1b[?1049h\x1b[H\x1b[2J");
+	/* the mouse as Neovim's TUI asks for it ('mouse' nvi): buttons and
+	   their drags (1002) in SGR reports (1006) */
+	outs("\x1b[?1049h\x1b[?1002h\x1b[?1006h\x1b[H\x1b[2J");
 	flush();
 	return 0;
 }
@@ -232,7 +235,7 @@ static int raw(void)
 static void cooked(void)
 {
 	if (!raw_on) return;
-	outs("\x1b[0m\x1b[?25h\x1b[?1049l");
+	outs("\x1b[0m\x1b[?25h\x1b[?1002l\x1b[?1006l\x1b[?1049l");
 	flush();
 	mode(0);
 	raw_on = 0;
@@ -264,11 +267,27 @@ static int key(const unsigned char *s, int n, int force, int *k)
 		   : s[2] == '3' && s[3] == '~' ? KEY_DEL      /* Delete: termkey's CSI 3 ~ */
 		   : s[2] == 'Z' ? KEY_S_TAB : -1;             /* Shift-Tab: termkey's CSI Z */
 		/* xterm's F5, F8, F9, F10, F11, Shift (;2) with F5 and F11, Control
-		   (;5) and Control+Shift (;6) with F10 */
-		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~" };
-		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10 };
-		for (int i = 0; i < 9; i++)
+		   (;5) with F10 and Control+Shift (;6) with F10 and F9 */
+		static const char *const fs[] = { "15~", "19~", "20~", "21~", "23~", "15;2~", "23;2~", "21;5~", "21;6~", "20;6~",
+			"H", "F", "1~", "4~", "7~", "8~", "5~", "6~" };   /* tmux's Home and End are 1~ and 4~, rxvt's 7~ and 8~ */
+		static const int fk[] = { KEY_F5, KEY_F8, KEY_F9, KEY_F10, KEY_F11, KEY_S_F5, KEY_S_F11, KEY_C_F10, KEY_CS_F10, KEY_CS_F9,
+			KEY_HOME, KEY_END, KEY_HOME, KEY_END, KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN };
+		for (size_t i = 0; i < sizeof fk / sizeof *fk; i++)
 			if ((size_t)j - 1 == strlen(fs[i]) && !memcmp(s + 2, fs[i], strlen(fs[i]))) *k = fk[i];
+		/* an SGR mouse report, CSI < button ; column ; row M (m: a
+		   release): the left button (0), its drag (32), its release and
+		   the wheel up, down, left, right (64 to 67), Shift, Alt and Ctrl
+		   (4, 8, 16) dropped, as no modifier reaches the mouse keys;
+		   another button gives none (termkey's numbers, as Neovim's
+		   forward_mouse_event() names them) */
+		if (s[2] == '<' && (s[j] == 'M' || s[j] == 'm')) {
+			const char *p = (const char *)s + 3, *e = (const char *)s + j;
+			long b = match_num(&p, e), c = p < e ? (p++, match_num(&p, e)) : -1, r = p < e ? (p++, match_num(&p, e)) : -1;
+			b = b % 4 + b / 32 * 32;
+			int what = b == 0 ? (s[j] == 'M' ? KEY_MOUSE_LEFT : KEY_MOUSE_RELEASE) : b == 32 ? KEY_MOUSE_DRAG
+			         : b == 64 ? KEY_WHEEL_UP : b == 65 ? KEY_WHEEL_DOWN : b == 66 ? KEY_WHEEL_LEFT : b == 67 ? KEY_WHEEL_RIGHT : 0;
+			*k = what && c > 0 && r > 0 && p == e ? key_mouse(what, (int)(r > 4096 ? 4096 : r) - 1, (int)(c > 4096 ? 4096 : c) - 1) : -1;
+		}
 		return j + 1;
 	}
 	if (s[0] < 0xC2 || s[0] > 0xF4) return 1;      /* ASCII, or no UTF-8 lead */
@@ -284,8 +303,8 @@ static int key(const unsigned char *s, int n, int force, int *k)
 	return len;
 }
 
-/* Bytes to keys: UTF-8 to code points, CSI arrows and Delete to KEY_*, other CSI
-   sequences dropped.  A read that ends inside a key keeps that tail and, if
+/* Bytes to keys: UTF-8 to code points, CSI arrows, Delete and mouse reports
+   to KEY_*, other CSI sequences dropped.  A read that ends inside a key keeps that tail and, if
    no more input comes within TTIMEOUTLEN ms, takes it byte by byte: an Esc
    typed alone is Esc, as in Neovim (tinput_timer_cb). */
 static int tty_input(int *k, int *from, int max)
@@ -379,8 +398,8 @@ static void tty_present(int id, const Grid *g, Grid *shown)
 	flush();
 }
 
-/* the terminal has no clipboard or mouse here; OSC 52 and SGR mouse reports
-   are for later; and no pixels, so no images (Backend.cell, thread 0's, agreed) */
+/* the terminal has no clipboard here, OSC 52 is for later; and no pixels,
+   so no images (Backend.cell, thread 0's, agreed) */
 static int  tty_clip_set(const char *s, size_t n) { (void)s; (void)n; return -1; }
 static long tty_clip_get(char *buf, size_t max) { (void)buf; (void)max; return -1; }
 static void tty_none(int *a, int *b) { *a = *b = 0; }

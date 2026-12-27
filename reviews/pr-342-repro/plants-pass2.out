@@ -1,0 +1,15 @@
+caught        cmake: an unknown subcommand builds   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:348: CHECK(!strcmp(m, want[i] + 2)) failed
+caught        cmake: clean without a cache configures first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:352: CHECK(!strcmp(got[j++], want[i])) failed
+caught        tools: SPC m in a Lean file runs CMake's   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        tools: Lean's SPC m m builds what is on disk, the buffer unwritten   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:270: CHECK(!strcmp(zlogged(1), "$T/lp|build") && !core_modified(e.buf)) failed
+caught        tools: Lean's SPC m c writes the buffer first   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:268: CHECK(!strcmp(zlogged(1), "$T/lp|exe cache get") && core_modified(e.buf)) failed
+caught        tools: a Lean file outside a project run through lake   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        tools: a lakefile.lean is no Lean project's root   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        tools: Lean's SPC m c runs lake build   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        keys: no SPC m in a Lean file   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:145: CHECK(!strcmp(got, want)) failed
+caught        tools: Lean's SPC m r takes a file alone's run owed its build   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:284: CHECK(strstr(zlogged(3), "$T/it's|ran")) failed
+caught        tools: Lean's SPC m r runs the file as on disk, the buffer unwritten   (make test TESTS=tools_cmake): tests/test_tools_cmake.c:279: CHECK(strstr(zlogged(1), "$T/lp|env lean --run") && !core_modified(e.buf)) failed
+caught        flows: SPC m m and m r do nothing in a Lean file   (make flows FLOWS=tests/flow_lean_lake.txt): tests/flow_lean_lake.txt:10: FAIL see Type mismatch
+caught        keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:325: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head)) failed
+caught        keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's   (make test TESTS=keys_map): tests/test_keys_map.c:325: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head)) failed
+caught        keys: which-key shows no +Lean group in a Lean file (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:325: CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head)) failed

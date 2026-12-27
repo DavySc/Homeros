@@ -1,0 +1,8 @@
+NOT CAUGHT    own: the copy written with LF whatever the buffer's line ends
+caught        own: --include given the bare name: tests/test_keys_gq.c:245: CHECK(!strcmp(text(&e), F)) failed FAIL test_keys_gq 
+caught        own: a failed dotnet's copy is read back, no message: tests/test_keys_gq.c:269: CHECK(!strcmp(text(&e), C) && strstr(e.msg, "dotnet") && access(tmp, F_OK)) failed FAIL test_keys_gq 
+caught        own: the copy removed only after a good run: tests/test_keys_gq.c:269: CHECK(!strcmp(text(&e), C) && strstr(e.msg, "dotnet") && access(tmp, F_OK)) failed FAIL test_keys_gq 
+NOT CAUGHT    own: the copy's CR LF kept on reading back
+NOT CAUGHT    own: a copy that cannot be written is not noticed
+NOT CAUGHT    own: the directory from the path as typed
+NOT CAUGHT    own: dotnet's stdout taken as the text when the copy is read

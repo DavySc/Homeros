@@ -1,0 +1,2 @@
+own2: file_crlf keeps the last CR LF~test TESTS="file file_eol"~~src/file/eol.c~if (!(data[i] == '\r' && i + 1 < n && data[i + 1] == '\n')) data[j++] = data[i];~if (!(data[i] == '\r' && i + 2 < n && data[i + 1] == '\n')) data[j++] = data[i];
+own2: file_eol forgets the new length~test TESTS="file file_eol"~~src/file/eol.c~	*n = file_crlf(data, *n);~	file_crlf(data, *n);

@@ -554,7 +554,8 @@ static int next(Db2 *d)
 	d->m.step = sel ? S_PREP : S_EXEC;
 	Str t = {0};
 	Par p = {0};
-	int r = u16be(&t, s, n) || pstr(&p, 0x3831, 1200, t.s, t.n, 1) || p16(&p, 0x3812, sel ? 2 : 1) || (sel && p8(&p, 0x3808, 0));
+	d->call = ANY(0, "CALL"), d->left = 0;
+	int r = u16be(&t, s, n) || pstr(&p, 0x3831, 1200, t.s, t.n, 1) || p16(&p, 0x3812, sel ? 2 : d->call ? 3 : 1) || (sel && p8(&p, 0x3808, 0));
 	str_free(&t);
 	if (r) { str_free(&p.b); return -1; }
 	/* INSERT, UPDATE, DELETE and MERGE say how many rows */
@@ -569,12 +570,22 @@ static int fetch(Db2 *d)
 	return request(&d->m, 0x180B, RPB, O_DATA | O_ROWS | O_SQLCA | O_MSG, &p) || net_flush(&d->m.net);
 }
 
-/* the statement's end: NET_END; then the next */
+/* a CALL's next result set, opened on the statement's cursor and described
+   as a prepared SELECT is (JTOpen's JDCursor.openDescribe) */
+static int results(Db2 *d)
+{
+	Par p = {0};
+	d->m.step = S_PREP;
+	if (p8(&p, 0x3809, 0x80) || p16(&p, 0x380D, 0)) { str_free(&p.b); return -1; }
+	return request(&d->m, 0x1804, RPB, O_DATA | O_SQLCA | O_MSG | O_FORMAT, &p) || net_flush(&d->m.net);
+}
+
+/* the statement's or result set's end: NET_END; then the next */
 static int end(Db2 *d, const char *count)
 {
 	Str *o = &d->out;
 	if (!d->quiet && (str_add(o, NET_END, 2) || (count && str_add(o, count, strlen(count))))) return -1;
-	return next(d);
+	return d->left > 0 ? results(d) : next(d);
 }
 
 int db2_query(Db2 *d, const char *sql)
@@ -644,12 +655,13 @@ static int reply(Db2 *d, Db2Link *l, const uint8_t *r, size_t n)
 	case S_KILL: net_close(&l->net); return 0;
 	case S_PREP: {
 		Cp f = find(r, n, 0x3812, 0);
-		if (err || !f.p) return (err && message(d, r, n, 1)) || end(d, NULL);
+		if (err || !f.p) return d->left = 0, (err && message(d, r, n, 1)) || end(d, NULL);
 		if (cls && message(d, r, n, 0)) return -1;
 		if (format(d, f)) return -1;
+		l->step = S_FETCH;
+		if (d->left) return fetch(d);   /* open already */
 		Par p = {0};
 		if (p8(&p, 0x3809, 0x80) || p32(&p, 0x380C, d->block) || p16(&p, 0x380D, 0)) { str_free(&p.b); return -1; }
-		l->step = S_FETCH;
 		return request(l, 0x180E, RPB, O_DATA | O_ROWS | O_SQLCA | O_MSG, &p) || net_flush(&l->net);
 	}
 	case S_FETCH: {
@@ -658,17 +670,22 @@ static int reply(Db2 *d, Db2Link *l, const uint8_t *r, size_t n)
 		if (err && message(d, r, n, 1)) return -1;
 		if (!eod && !err && cls && message(d, r, n, 0)) return -1;
 		if (!eod && !err && d->state != DB2_CANCEL) return fetch(d);
+		d->left = d->state == DB2_CANCEL ? 0 : d->left - (d->left > 0);
 		if (!(cls == 2 && rc == 700)) {   /* the server closes it itself at the end (close on EOF) */
 			Par p = {0};
-			if (p8(&p, 0x3810, 0xF0) || request(l, 0x180A, RPB, 0, &p)) { str_free(&p.b); return -1; }
+			if (p8(&p, 0x3810, d->left ? 0xF2 : 0xF0)   /* F2: the CALL's other result sets stay (JDCursor.REUSE_RESULT_SET) */
+				 || request(l, 0x180A, RPB, 0, &p)) { str_free(&p.b); return -1; }
 		}
 		return end(d, NULL);
 	}
 	case S_EXEC: {
 		if (err) return message(d, r, n, 1) || end(d, NULL);
-		if (cls && message(d, r, n, 0)) return -1;
 		char cnt[48] = "";
 		Cp ca = find(r, n, 0x3807, 0);
+		if (d->call && ca.p && ca.n >= 104) d->left = (long)(int32_t)net_be(ca.p + 100, 4);   /* SQLERRD(2) */
+		if (cls && !(d->left > 0 && rc == 466) && message(d, r, n, 0)) return -1;   /* 466: "n result sets", which the sets show */
+		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);
+		d->left = 0;
 		if (d->dml && ca.p && ca.n >= 108) {
 			long k = (long)(int32_t)net_be(ca.p + 104, 4);   /* SQLERRD(3) */
 			snprintf(cnt, sizeof cnt, "(%ld row%s affected)\n", k, k == 1 ? "" : "s");

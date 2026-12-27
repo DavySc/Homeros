@@ -6,8 +6,10 @@
    and diagnostics (tests/test_lsp_locs.py recorded them; it is also the
    fake server here, logging what it is asked).  usage: test_lsp_locs [FILE] */
 #include <limits.h>
+#include <signal.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include "check.h"
 #include "core.h"
@@ -407,8 +409,46 @@ static void keyed_case(Editor *e)
 	keyed = 1;
 }
 
+/* the texts of the files object tx names, as they are now: "" for one not open */
+static void texts(Editor *e, Str *was, const char *line, int tx)
+{
+	for (int i = 0, key = tx + 1; tx >= 0 && i < tk[tx].n; i++, key = tk[tk[key].end].end) {
+		char *name = str(line, key), path[2 * PATH_MAX];
+		CHECK(i < 4);
+		snprintf(path, sizeof path, "%s%s", sub, name);
+		Buf *b = core_buf_path(e, path);
+		was[i].n = 0;
+		if (b) text_of(&was[i], b);
+		str_add(&was[i], "", 0);
+		free(name);
+	}
+}
+
+/* Nearly all of a case is waiting (its server's start, the loop's quiet
+   turns), so PARTS processes take the cases in turn, each with its own
+   server and directory; the first that fails stops the others.  Returns
+   the number of the part to run; the process that waits never does.  A part
+   that passes exits with PASSED and the kinds of case it saw, which all
+   parts together must have seen, however the recorded file is ordered. */
+enum { PARTS = 4, KEYED = 1, LIST = 2, INDENTED = 4, PASSED = 64 };
+static int part(void)
+{
+	pid_t pid[PARTS];
+	int st, seen = 0;
+	for (int i = 0; i < PARTS; i++) if (!(pid[i] = fork())) return i; else CHECK(pid[i] > 0);
+	for (int i = 0; i < PARTS; i++) {
+		CHECK(wait(&st) > 0);
+		if (WIFEXITED(st) && (WEXITSTATUS(st) & ~(KEYED | LIST | INDENTED)) == PASSED) { seen |= WEXITSTATUS(st); continue; }
+		for (int j = 0; j < PARTS; j++) kill(pid[j], SIGKILL);
+		exit(1);
+	}
+	CHECK(seen == (PASSED | KEYED | LIST | INDENTED));
+	exit(0);
+}
+
 int main(int argc, char **argv)
 {
+	int mine = part(), ncase = 0;
 	static Editor e;
 	const char *path = argc > 1 ? argv[1] : "tests/test_lsp_locs.txt";
 	static char py[PATH_MAX], txt[PATH_MAX], file[PATH_MAX + 64];
@@ -428,6 +468,9 @@ int main(int argc, char **argv)
 	while (fgets(line, sizeof line, f)) {
 		size_t n = strlen(line);
 		CHECK(json_parse(line, n, &tk, &ntk) > 0);
+		/* the edits stay in one process: a command no server knows is said once */
+		char *kind = str(line, json_get(line, tk, 0, "kind"));
+		if ((strcmp(kind, "edit") ? 1 + ncase++ / 8 % (PARTS - 1) : 0) != mine) { free(kind); continue; }
 		long k = json_int(line, tk, json_get(line, tk, 0, "k"));
 		int fs = json_get(line, tk, 0, "files");
 		snprintf(sub, sizeof sub, "%s/%ld/", dir, k);
@@ -446,7 +489,6 @@ int main(int argc, char **argv)
 		CHECK(!core_open(&e, file) && e.buf->lsp);
 		snprintf(file, sizeof file, "%sm.c", sub);
 		CHECK(before < 0 || !core_edit_file(&e, file, 0));
-		char *kind = str(line, json_get(line, tk, 0, "kind"));
 		if (!strcmp(kind, "loc")) {
 			want.n = 0;
 			str_add(&want, "", 0);
@@ -575,6 +617,12 @@ int main(int argc, char **argv)
 			}
 			free(log_read(&n0));
 			e.msg[0] = 0;
+			/* a file that changed since is left out in Neovim and the others
+			   edited; here none is (Davy, 2026-12-23): their texts stay as now */
+			char *ms = str(line, json_get(line, tk, 0, "msg"));
+			int none = strstr(ms, "newer than edits.") != NULL, tx = json_get(line, tk, 0, "texts");
+			Str was[4] = { 0 };
+			texts(&e, was, line, tx);
 			int nreq = tk[json_get(line, tk, 0, "req")].n;
 			if (nm >= 0) {   /* grn: ":Rename {cword}", the word then nn */
 				char *w = str(line, json_get(line, tk, 0, "cword"));
@@ -593,7 +641,7 @@ int main(int argc, char **argv)
 				if (ts >= 0 && tk[ts].n) {   /* the picker is up */
 					for (long i = json_int(line, tk, json_get(line, tk, 0, "pick")); i > 0; i--) keys_input(&e, 14, 0);
 					keys_input(&e, '\r', 0);
-					if (late == 2) CHECK(!core_edit(&e, 0, 0, "late\n", 5));
+					if (late == 2) { texts(&e, was, line, tx); CHECK(!core_edit(&e, 0, 0, "late\n", 5)); }   /* the action's own edit is in */
 				}
 			}
 			/* what is said is drawn */
@@ -612,24 +660,24 @@ int main(int argc, char **argv)
 			}
 			for (int i = 0, x; (x = json_at(tk, json_get(line, tk, 0, "req"), i)) >= 0; i++) { char *r = str(line, x); str_addf(&want, "%s\n", r); free(r); }
 			log_since(&got, n0);
-			char *ms = str(line, json_get(line, tk, 0, "msg"));
-			str_addf(&want, "%s\n", ms);
-			free(ms);
+			str_addf(&want, "%s\n", none ? "Nothing changed: m.c was edited meanwhile, ask again" : ms);
 			said(&got, &e);
 			str_addz(&got, strcmp(e.msg, said0) && !core_changed ? " (not drawn)\n" : "\n");
-			int tx = json_get(line, tk, 0, "texts"), atw = json_get(line, tk, 0, "at");
+			int atw = json_get(line, tk, 0, "at");
 			for (int i = 1; tx >= 0 && i < 2 * tk[tx].n; i += 2) {
 				int key = tx + 1;
 				for (int j = 1; j < i; j++) key = tk[key].end;
 				char *name = str(line, key), *body = str(line, tk[key].end);
 				snprintf(file, sizeof file, "%s%s", sub, name);
 				Buf *b = core_buf_path(&e, file);
-				str_addf(&want, "%s: %s\n", name, body);
+				str_addf(&want, "%s: %s\n", name, none && !strstr(ms, name) ? was[i / 2].s : body);
 				str_addf(&got, "%s: ", name);
 				if (b) text_of(&got, b);
 				str_addz(&got, "\n");
 				free(name); free(body);
 			}
+			for (int i = 0; i < 4; i++) free(was[i].s);
+			free(ms);
 			if (!late) {
 				char *f = str(line, json_at(tk, atw, 0)), *un = str(line, json_get(line, tk, 0, "undone"));
 				str_addf(&want, "%s %ld %ld\n%s", f, json_int(line, tk, json_at(tk, atw, 1)), json_int(line, tk, json_at(tk, atw, 2)), un);
@@ -641,6 +689,24 @@ int main(int argc, char **argv)
 				free(f); free(un);
 			}
 			if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (edit):\nnvim:\n%s\ncore:\n%s\n", k, want.s, got.s);
+			nedit++;
+		} else if (!strcmp(kind, "whole")) {   /* a rename in all its files or none */
+			Buf *home = e.buf, *o = NULL;
+			char *w = str(line, json_get(line, tk, 0, "want"));
+			snprintf(file, sizeof file, "%so.c", sub);
+			CHECK(!core_edit_file(&e, file, 0) && (o = e.buf) != home && !core_buf_enter(&e, home));
+			o->nomodifiable = json_get(line, tk, 0, "fixed") >= 0;
+			int ty = json_get(line, tk, 0, "typed"), typed = ty < 0 ? 0 : (int)json_int(line, tk, ty);
+			type(&e, ":Rename nn\r", 0);
+			if (typed) CHECK(!core_buf_edit(&e, o, 2, 0, " ", 1));
+			if (typed == 2) lsp_flush(o->lsp);
+			*e.msg = 0;
+			for (int t = 0; t < 300 && !core_modified(home) && !*e.msg; t++) loop_once(10);
+			got.n = 0;
+			text_of(&got, home);
+			if (strcmp(got.s, w) || !text_has(o->text, 0, w, strlen(w)) || e.buf != home || (typed && !strstr(e.msg, "o.c was edited meanwhile")) || (o->nomodifiable && !strstr(e.msg, "E21")))
+				bad++, fprintf(stderr, "case %ld (whole): want %s, core %s, %s\n", k, w, got.s, e.msg);
+			free(w);
 			nedit++;
 		} else if (!strcmp(kind, "comp")) {
 			/* cmp's completion: the text after the keys, how many
@@ -734,10 +800,9 @@ int main(int argc, char **argv)
 	fclose(f);
 	str_free(&want);
 	str_free(&got);
-	CHECK(keyed && nlist && indented);
 	str_free(&titles);
 	if (bad) { printf("test_lsp_locs: %d of %d cases differ from Neovim\n", bad, nloc + ndiag + nhover + nsig + nedit + ncomp + ndlist + ncalls + nwsym); return 1; }
 	printf("test_lsp_locs: %d answers, %d diagnostic jumps, %d hovers, %d signature helps, %d renames and code actions and %d diagnostics lists, %d call hierarchies and %d workspace symbol lists as Neovim's, %d completions as cmp's\n",
 	       nloc, ndiag, nhover, nsig, nedit, ndlist, ncalls, nwsym, ncomp);
-	return 0;
+	return PASSED | (keyed ? KEYED : 0) | (nlist ? LIST : 0) | (indented ? INDENTED : 0);
 }

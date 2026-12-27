@@ -1,0 +1,17 @@
+# F11 into a function, then its arguments in Locals at once (no F10 first), as a person looks at them.
+# gdb and Visual Studio stop a step into behind the prologue, where the arguments are in their places.
+$ printf 'int add(int a, int b)\n{\n\treturn a + b;\n}\n\nint main(void)\n{\n\treturn add(1, 2) - 3;\n}\n' > main.c && cc -g -o prog main.c
+start main.c
+see int add
+keys 7j<F9>
+see ● 8
+keys :Debug ./prog<CR>
+see → 8
+keys <F11>
+see prog!add() Line
+see a  1  int
+see b  2  int
+keys <F5>
+see debug: the program ended with code 0
+keys :q!<CR>:q!<CR>
+end

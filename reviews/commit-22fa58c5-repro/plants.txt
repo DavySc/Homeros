@@ -1,0 +1,15 @@
+r1: Oracle DROP reads every object of the name (an index, a trigger, a body)~t~~src/sql/sql.c~		"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE')",~		"",
+r2: Oracle scripts name invisible columns~t~~src/sql/sql.c~AND hidden_column = 'NO' AND (p = 0~AND (p = 0
+r4: Oracle EXECUTE names a function's result as a parameter~t~~src/sql/sql.c~AND data_level = 0 AND argument_name IS NOT NULL ORDER BY position~AND data_level = 0 ORDER BY position
+r5: Oracle EXECUTE's parameters backwards~t~~src/sql/sql.c~argument_name IS NOT NULL ORDER BY position)~argument_name IS NOT NULL ORDER BY position DESC)
+r8: Oracle package's menu offers EXECUTE~t~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "016", "056", "056", "012346"
+r9: Oracle view's menu offers INSERT~t~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "0126", "06", "056", "012346"
+r16: Oracle scripts' columns unquoted~t~~src/sql/sql.c~CASE WHEN p <> 2 THEN '\"' || r.n || '\"' END~CASE WHEN p <> 2 THEN r.n END
+r18: Oracle EXECUTE's parameter names unquoted~t~~src/sql/sql.c~SELECT '\"' || argument_name || '\" => ' ||~SELECT argument_name || ' => ' ||
+r19a: Oracle INSERT sets an identity column~t~~src/sql/sql.c~(virtual_column = 'NO' AND identity_column = 'NO')~(virtual_column = 'NO')
+r19b: Oracle INSERT sets a virtual column~t~~src/sql/sql.c~(virtual_column = 'NO' AND identity_column = 'NO')~(identity_column = 'NO')
+r20: Oracle scripts after no CURRENT_SCHEMA~t~~src/sql/sql.c~s->spec.ora ? "ALTER SESSION SET CURRENT_SCHEMA = %s;\n"~s->spec.ora ? "-- %s;\n"
+r21: Oracle gd's text without the terminator~t~~src/sql/sql.c~'SQLTERMINATOR', TRUE)~'SQLTERMINATOR', FALSE)
+r22: Oracle DELETE script without its WHERE~t~~src/sql/sql.c~ORAB "'DELETE FROM \1' || CHR(10) || '      WHERE <Search Conditions,,>;' AS d FROM dual"~ORAB "'DELETE FROM \1;' AS d FROM dual"
+r23: Oracle K from the explorer describes nothing~t~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || sql_key(e, key == 'K' ? 'K' : KEY_F5)~(askof = key == 'K' ? X[f].kind : 0, 0) || sql_key(e, key == 'K' && !X[i].ora ? 'K' : KEY_F5)
+r3: Oracle scripts' columns in no order~t~~src/sql/sql.c~identity_column = 'NO')) ORDER BY column_id) "~identity_column = 'NO'))) "

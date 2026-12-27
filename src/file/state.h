@@ -31,6 +31,12 @@ int state_lock(int fd, const char *name, long long *size);
 void state_close(int fd, const char *name);
 /* fsyncs the directory holding name: its entry durable.  0 ok, -1 error. */
 int state_sync_dir(const char *name);
+/* Opens path to read, its identity in *id: taken before the first read, so a
+   write during the read shows as a change at save time instead of being
+   folded into "ours".  The fd, or -1 (errno set, *id zero). */
+int file_open(const char *path, FileId *id);
+/* The next bytes, at most n: how many, 0 at the end, (size_t)-1 on error. */
+size_t file_read(int fd, char *b, size_t n);
 int file_write_all(int fd, const char *b, size_t n);   /* 0 ok, -1 error */
 /* The next bytes of t from *pos (below n) into b, at most cap, each LF as
    CR LF if dos; *pos moves past what was read.  Returns the bytes in b. */

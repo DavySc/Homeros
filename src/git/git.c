@@ -320,7 +320,9 @@ static void done(Repo *r, int slot)
 	git_build_status(r);
 	r->shown = r->pend;
 	r->busy = 0;
+	r->own = r->qn > 0;
 	git_show(r, &r->st);
+	core_changed = 1;   /* the gutter signs and the status line's branch are new, in any buffer of r */
 	git_schedule(r);
 }
 
@@ -422,6 +424,7 @@ static void repo_free(Repo *r)
 	view_free(&r->old);
 	view_free(&r->src);
 	str_free(&r->cache.s);
+	str_free(&r->login);
 	branch_free(&r->br);
 	for (Aux *a = r->aux, *n; a; a = n) { n = a->next; git_aux_free(a); }
 	free(r->editmsg);

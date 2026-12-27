@@ -91,6 +91,22 @@ int main(void)
 	CHECK(!db2_query(&d, "SELECT A FROM T") && !reply(&d, 0, 0x3812, f, sizeof f) && !reply(&d, 100, 0x380E, v, sizeof v));
 	const char want[] = NET_HEAD "\n" NET_ROW "a\xEF\xBF\xBD" "b\xEF\xBF\xBD" "c\n" NET_END;
 	CHECK(d.out.n == sizeof want - 1 && !memcmp(d.out.s, want, sizeof want - 1));
+	/* a CALL's result sets (SQLERRD(2) counts them; its warning 466 is not shown): each opened, fetched and ended
+	   in turn, then the next statement; one that does not open ends them; a cancel opens none; an UPDATE has none */
+	char ca[136] = {[103] = 2, [131] = '\xF0', '\xF1', '\xF0', '\xF0', '\xC3'};
+	d.out.n = 0;
+	CHECK(!db2_query(&d, "/* c */ call P(); DELETE FROM A") && !reply(&d, 466, 0x3807, ca, sizeof ca) && !d.out.n && d.left == 2);
+	CHECK(!reply(&d, 0, 0x3812, f, sizeof f) && !reply(&d, 0, 0x380E, v, sizeof v) && d.left == 2 && !reply(&d, 100, 0, NULL, 0) && d.left == 1);
+	CHECK(!reply(&d, 0, 0x3812, f, sizeof f) && !reply(&d, 100, 0, NULL, 0) && !d.left && d.state == DB2_BUSY && d.dml && !reply(&d, 0, 0, NULL, 0) && d.state == DB2_READY);
+	const char sets[] = NET_HEAD "\n" NET_ROW "a\xEF\xBF\xBD" "b\xEF\xBF\xBD" "c\n" NET_END NET_HEAD "\n" NET_END NET_END;
+	CHECK(d.out.n == sizeof sets - 1 && !memcmp(d.out.s, sets, sizeof sets - 1));
+	CHECK(!db2_query(&d, "CALL P()") && !reply(&d, 466, 0x3807, ca, sizeof ca) && !reply(&d, (unsigned)-501, 0x3807, ca, sizeof ca) && d.state == DB2_READY);
+	CHECK(!db2_query(&d, "CALL P()") && (d.state = DB2_CANCEL) && !reply(&d, 466, 0x3807, ca, sizeof ca) && d.state == DB2_READY);
+	CHECK(!db2_query(&d, "CALL P()") && !reply(&d, 466, 0x3807, ca, sizeof ca) && !reply(&d, 0, 0x3812, f, sizeof f) && (d.state = DB2_CANCEL) && !reply(&d, 0, 0x380E, v, sizeof v) && d.state == DB2_READY);
+	d.out.n = 0;
+	CHECK(!db2_query(&d, "UPDATE A SET B = 1") && !reply(&d, 466, 0x3807, ca, sizeof ca) && d.state == DB2_READY && d.out.n && strstr(d.out.s, "0100C"));
+	ca[103] = 0, d.out.n = 0;
+	CHECK(!db2_query(&d, "CALL P()") && !reply(&d, 462, 0x3807, ca, sizeof ca) && d.state == DB2_READY && strstr(d.out.s, "0100C"));   /* any other warning is */
 	/* a CHAR(1) in each EBCDIC table, at a byte where they differ */
 	static const struct { int ccsid; char b; const char *t; } eb[] = {{37, '\x43', "\xC3\xA4"}, {1140, '\x9F', "\xE2\x82\xAC"}, {273, '\xC0', "\xC3\xA4"}};
 	for (int i = 0; i < 3; i++) {

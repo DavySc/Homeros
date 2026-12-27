@@ -41,7 +41,8 @@ typedef struct { unsigned long long key; int font; } Pick;          /* key 0: em
    falls back to do not depend on the size (fontconfig sorts for the first
    size asked; DirectWrite ignores it). */
 static FT_Library lib;
-static int nfont;
+static int nfont;    /* the finder's fonts; the main font's bold, italic and bold italic follow them */
+static int style;    /* font_style's */
 static hb_buffer_t *buf;
 
 /* An open size.  A window per tab page (frames) may sit on monitors of
@@ -72,7 +73,7 @@ static Face *load(int i)
 	if (f->state) return f->state > 0 ? f : NULL;
 	f->state = -1;
 	int idx;
-	const char *file = find_file(i, &idx);
+	const char *file = i < nfont ? find_file(i, &idx) : find_style(i - nfont + 1, &idx);
 	/* HarfBuzz maps the file (by its wide name on Windows), FreeType reads the map */
 	if (!file || !(f->blob = hb_blob_create_from_file_or_fail(file))) return NULL;
 	unsigned len;
@@ -116,7 +117,7 @@ static void flush(void)
 static void close_size(void)
 {
 	if (cur.face)
-		for (int i = 0; i < nfont; i++)
+		for (int i = 0; i < nfont + 3; i++)
 			if (cur.face[i].state > 0) { hb_font_destroy(cur.face[i].hb); FT_Done_Face(cur.face[i].ft); hb_blob_destroy(cur.face[i].blob); }
 	free(cur.face);
 	free(cur.slot);
@@ -164,7 +165,7 @@ int font_open(const char *family, int size)
 			return -1;
 		}
 	}
-	cur.face = calloc((size_t)nfont, sizeof *cur.face);
+	cur.face = calloc((size_t)nfont + 3, sizeof *cur.face);
 	cur.slot = malloc(SLOTS * sizeof *cur.slot);
 	cur.picks = calloc(PICKS, sizeof *cur.picks);
 	cur.arena = malloc(ARENA);
@@ -353,8 +354,7 @@ static const Glyph *glyph(int fi, unsigned gid)
 	return &cur.slot[h].g;
 }
 
-/* only the regular face is open yet: every style draws in it (font.h) */
-void font_style(int style) { (void)style; }
+void font_style(int s) { style = s & 3; }
 
 int font_shape(const unsigned char *s, size_t n, Placed *out, int max)
 {
@@ -365,7 +365,7 @@ int font_shape(const unsigned char *s, size_t n, Placed *out, int max)
 		cp[ncp++] = uni_cp(s, n, i);
 	}
 	nrun = 0;
-	shape(0, ncp, 0, 0, 0);
+	shape(0, ncp, style && load(nfont + style - 1) ? nfont + style - 1 : 0, 0, 0);
 	/* each cluster with a missing glyph goes to the next font that has all
 	   its characters, until none is missing or no font is left; an emoji
 	   not yet in colour goes to a colour font */
@@ -381,7 +381,7 @@ int font_shape(const unsigned char *s, size_t n, Placed *out, int max)
 		}
 		int want = !cur.face[run[i].font].color && emoji(run[i].cluster, end);
 		if (!(miss || want)) { i = j; continue; }
-		int fi = pick(run[i].cluster, end, run[i].font, want ? 0 : 1, miss);
+		int fi = pick(run[i].cluster, end, run[i].font < nfont ? run[i].font : 0, want ? 0 : 1, miss);
 		if (fi < 0) { while (i < j) run[i++].done = 1; continue; }
 		shape(run[i].cluster, end, fi, i, j - i);
 	}
