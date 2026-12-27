@@ -143,7 +143,7 @@ typedef struct Buf {
    size do not count; a double click on the line at its side forgets the size */
 typedef struct {
 	char how;                  /* it opens below the current window ('j'), right of it ('l') or left of all ('H') */
-	int usual;                 /* the size it opens with until one is set by hand; 0: half the window */
+	int usual;                 /* the size it opens with until one is set by hand; 0: half the window, for one below only (core_drag_start()) */
 	int size;
 } ToolPane;
 
