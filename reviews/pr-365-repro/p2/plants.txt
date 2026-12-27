@@ -1,0 +1,7 @@
+keys: a block put keeps the cursor's offset, so the next one counts it again (recorded traces)~test TESTS=~~src/keys/ops.c~		setcur((Pos){ (long)W->line, (long)W->col, 0 });~		
+keys: h drops the offset a Visual block left, so P puts a block on the Tab's first cell (recorded traces)~test TESTS=~~src/keys/buf.c~	W->col = (size_t)head(ml_get((long)W->line), (long)W->col - 1);   /* keeps coladd, unlike dec_cursor() */~	dec_cursor();
+keys: a window entered keeps the wanted column the wheel left stale (recorded traces)~test TESTS=~~src/keys/buf.c~	set_curswant |= W->set_want;~	set_curswant |= 0;
+keys: curs_columns() looks for a column that coladvance() left unknown, so 4| inside a Tab then V goes to the Tab's last cell (recorded traces)~test TESTS=~~src/keys/buf.c~	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col) return;¶~
+keys: an empty put steps the cursor back and keeps its offset (recorded traces)~test TESTS=~~src/keys/buf.c~E->mode != MODE_INSERT) dec_cursor();~E->mode != MODE_INSERT) W->col = (size_t)head(ml_get((long)W->line), (long)W->col - 1);
+keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		col += cur().coladd;~		col += 0;
+keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)~test TESTS=~~src/keys/ops.c~totlen - 1 : 0, 0 };~totlen - 1 : 0, b_op_end.coladd };
