@@ -66,6 +66,19 @@ def dragup():     # the lower of two windows: a double click, then drags above i
     if r.random() < .8: k.append(M[2] % p)
     k.append(r.choice(['d', 'y', '>', 'gU', '<Esc>', 'ox', '<Esc>ix', 'c', '$', 'A', 'J', '~']))
     return {'text': '\n'.join(lines) + '\n', 'keys': k}
+def blockh():      # a Visual block leaves the cursor inside a Tab or past a line's end; then h and its kin, then a key that shows the cell
+    k = [r.choice(MOVE) for _ in range(r.randint(0, 3))] + ['<C-v>'] + [r.choice(MOVE) for _ in range(r.randint(0, 3))]
+    k.append(r.choice(['y', 'Y', 'd', '<Esc>', 'y', '$y', 'o<Esc>', 'O<Esc>', 'I<Esc>', 'A<Esc>', '>', 'J']))
+    for _ in range(r.randint(1, 3)):
+        k.append(r.choice(['h', 'h', '2h', '<BS>', '<Left>', 'l', 'X', 'dh', 'yh', 'i<Left><Esc>', 'b', 'ge', 'j', 'k']))
+    k += r.choice([['P'], ['p'], ['gP'], ['x'], ['ix<Esc>'], ['ax<Esc>'], ['r', 'q'], ['<C-v>', 'd'], ['<C-v>', 'j', 'I', 'z', '<Esc>'], ['~'], ['D'], ['v', 'd']])
+    return {'text': text(), 'keys': k}
+def wide():        # block puts and h after a block, on lines that often end in a double-width character
+    global W
+    keep, W = W, ['好', '日本', 'a好', '👩‍💻', 'ab', 'c', '\t', 'é', '好\t', 'x̀́', '', 'xyz好']
+    q = r.choice([blockput, blockh])()
+    W = keep
+    return q
 cases = [globals()[kind]() for _ in range(n)]
 known = json.load(open(tree + '/tests/conform-known.json'))
 want = c.nvim(cases)
