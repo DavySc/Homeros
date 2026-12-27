@@ -1,0 +1,6 @@
+create table t1 (a int, b int, c int);¶create table t2 (b int, d int);¶with c as (select 1 as p) select p from c;¶select | from c
+create table t1 (a int, b int, c int);¶create table t2 (b int, d int);¶with c as (select 1 as p) select p from c;¶select c.| from c
+create table t1 (a int, b int, c int);¶create table t2 (b int, d int);¶create table s1.t1 (z int);¶select dbo.t1.| from dbo.t1 as x
+create table t1 (a int, b int, c int);¶create table t2 (b int, d int);¶select top 5 a, b from t1;¶select x.| from (select top 5 a, b from t1) x
+create table t1 (a int, b int, c int);¶create table t2 (b int, d int);¶select x.| from (select top (5) a from t1) x
+create table t1 (a int, b int, c int);¶create table t2 (b int, d int);¶select x.| from (select top 5 percent a, b from t1) x

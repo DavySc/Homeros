@@ -48,6 +48,13 @@ typedef struct WinInfo {
    change list, jump list, < and > go to the first deleted line.  [ ] never
    move.  Keys set and read them. */
 typedef struct { size_t line, col; int set; } Mark;
+/* Marks of another package that follow b's text as < and > do (one on a
+   deleted line goes to the line in its place, as Neovim's extmarks under
+   nvim-dap's signs): from *i on the next one on b, *i past it; NULL after
+   the last.  The debugger's breakpoints and its arrow, which follow their
+   statement as Visual Studio's do.  NULL: none. */
+struct Buf;
+extern Mark *(*core_marks)(const struct Buf *b, size_t *i);
 /* a-z are mark[0..25], then the special marks */
 enum { MARK_LBRACKET = 26, MARK_RBRACKET, MARK_LT, MARK_GT, MARK_DOT, MARK_CARET, MARK_QUOTE, MARK_N };
 enum { JUMPLIST_SIZE = 100 };      /* Neovim's, for the jump and change lists */
@@ -71,7 +78,7 @@ typedef struct Buf {
 	Journal *journal;          /* crash journal; NULL if it could not be opened (msg said why) */
 	int watch;                 /* file_watch fd for the loop, -1 if none */
 	int changed;               /* changed on disk since read or written: 1, then 2 once warned */
-	int jerr;                  /* a journal write failed during this command */
+	int jerr;                  /* during this command a journal write failed (1), or none could be opened (2; -1 once said) */
 	int noeol;                 /* file had no final newline (or was empty) */
 	int dos;                   /* 'fileformat' dos: saved with CR LF (file_eol) */
 	unsigned flags;            /* CORE_EMPTY */
@@ -109,7 +116,8 @@ typedef struct Buf {
 	/* multiple cursors (Neovim 0.13's multicursor, keys' mc.c): the extra
 	   cursors (MCursor) in the order they were placed, and the ones CTRL-L
 	   last cleared with the cursor's first, for gQ.  Every edit moves them
-	   as extmarks (text_follow, right gravity), and an undo or redo puts
+	   as extmarks (text_follow, right gravity; left past SIZE_MAX / 2,
+	   the ids of an insert's regions), and an undo or redo puts
 	   those it finds back where they were before it (MCursor); a reload or
 	   a buffer's unload drops them; the core draws them in CurSearch
 	   (hl-MCursor) */
@@ -350,6 +358,12 @@ void core_set_top(Win *w, size_t top);
    where it last was in that buffer.  0 ok, -1 not (msg set). */
 int  core_edit_file(Editor *e, const char *path, int force);
 int  core_buf_goto(Editor *e, int nr);        /* :b N */
+/* Every text a crash left that no editor holds (journal_left()): with open
+   each as a buffer, msg how many or what went wrong with one, else msg says
+   how many there are, before what it says already.  Neovim's swap files, those
+   of buffers without a name too: nvim -r lists them and :recover opens one.
+   Here a start lists them unasked and one key opens them all. */
+void core_left(Editor *e, int open);
 /* b current without a jump (buflist_getfile() without GETF_SETMARK): CTRL-O
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);

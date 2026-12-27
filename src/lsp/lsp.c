@@ -2234,12 +2234,65 @@ void lsp_goals_toggle(Editor *e)
 	if (!G.off) lsp_goals(e);
 }
 
+/* lean.nvim's sorry.fill, given Lean's answer to $/lean/plainGoal at the
+   line S asked from: a sorry below it, or a "· sorry" a goal; dropped once
+   the text changed or the cursor left the line meanwhile */
+static struct { const Buf *b; size_t line; unsigned long tick; uintptr_t n; } S;
+
+/* vim.fn.indent() of line l (tabs 8), its blanks' bytes in *a and its
+   length in *n */
+static size_t ind(Editor *e, size_t l, size_t *a, size_t *n)
+{
+	const unsigned char *s = core_line(e, l, n);
+	size_t w = 0;
+	for (*a = 0; *a < *n && (s[*a] == ' ' || s[*a] == '\t'); ++*a) w += s[*a] == '\t' ? 8 - w % 8 : 1;
+	return w;
+}
+
+static void on_sorry(void *ctx, const char *m, size_t len)
+{
+	(void)len;
+	Editor *e = G.e;
+	if (!m || (uintptr_t)ctx != S.n) return;  /* the server died first, or a later \\S asked */
+	int gs = json_get(m, tk, json_get(m, tk, 0, "result"), "goals"), ng = gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : 0;
+	if (!ng || e->buf != S.b || e->buf->tick != S.tick || e->win->line != S.line) return;
+	size_t a, n, b, bn, w = ind(e, S.line, &a, &n);
+	for (size_t l = S.line, t; !w && a == n && l--; )   /* calculate_indent: prevnonblank()'s */
+		if (t = ind(e, l, &b, &bn), b < bn) { w = t; break; }
+	const unsigned char *s = core_line(e, S.line, &bn);
+	w += 2 * (n - a >= 2 && !memcmp(s + a, "\xC2\xB7", 2));   /* below a "·", its goal's indent */
+	q.n = 0;
+	for (int k = 0; k < ng; k++) str_addf(&q, "\n%*s%ssorry", (int)w, "", ng > 1 ? "\xC2\xB7 " : "");
+	if (core_edit(e, core_line_start(e, S.line) + n, 0, q.s, q.n)) return;   /* one change, as nvim_buf_set_lines */
+	core_goto(e, S.line + 1, w + 3 * (ng > 1));   /* on the s */
+	core_changed = 1;                         /* no key comes to draw it, */
+	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */
+}
+
 /* lean.nvim's \\x, \\c and \\p: the cursor's part is pinned where it is
    (it keeps what it shows) and a new one follows the cursor; the pins go;
-   the cursor's part stops following and asking, or goes on. */
-void lsp_pin(Editor *e, int c)
+   the cursor's part stops following and asking, or goes on.  \\Tab: its
+   window, opened if closed (infoview.go_to); \\S: Lean asked for the goals
+   at the cursor, for on_sorry. */
+void lsp_lean_key(Editor *e, int c)
 {
 	View *p;
+	LspDoc *d = e->buf->lsp;
+	if (c == 'S' && d) {
+		S.b = e->buf, S.tick = e->buf->tick, S.line = e->win->line;
+		q.n = 0;
+		str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"position\":", d->uri);
+		putpos(&q, d->t, core_line_start(e, e->win->line) + e->win->col);
+		str_lit(&q, "}");
+		lsp_send(d->uri, "$/lean/plainGoal", q.s, q.n, on_sorry, (void *)++S.n);
+		return;
+	}
+	if (c == '\t') {
+		if (!core_buf_shown(e, G.nr)) lsp_goals_toggle(e);   /* :q or C-w o left it hidden */
+		long n = core_buf_shown(e, G.nr);
+		if (n) core_win_goto(e, 'w', n);
+		return;
+	}
 	if (!G.nv) return;
 	if (c == 'p') G.paused = !G.paused;
 	else if (c == 'c') {

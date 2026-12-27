@@ -75,8 +75,9 @@ int main(int argc, char **argv)
 		if (!stopped && e.kind == TARGET_RUNNING) {
 			if (let_go || trapping) return printf("stress_unwind: step %u: nothing for 10 s\n", done), 1;
 			/* the instruction waits for a thread that the step holds still (a system call): all run until it has returned */
-			target_halt(t), target_resume(t, NULL, 0, 0), let_go = true, waits += 1;
-		} else if (stopped || (let_go && e.kind == TARGET_LATE && e.thread == thread && (target_halt(t), e.kind = TARGET_STEP, stopped = true))) let_go = false;   /* returned, one instruction on */
+			if (!target_halt(t)) return printf("stress_unwind: step %u: a halt refused\n", done), 1;
+			target_resume(t, NULL, 0, 0), let_go = true, waits += 1;
+		} else if (stopped || (let_go && e.kind == TARGET_LATE && e.thread == thread && (stopped = target_halt(t), e.kind = TARGET_STEP, stopped))) let_go = false;   /* returned, one instruction on */
 	}
 	printf("stress_unwind: %u steps: %u frames agree, deepest stack %u, %u modules, %u times ours went on where the system's ended, %u steps waited for other threads, %u times the system's walk was wrong and ours proven\n", done, frames, deepest, module_count, beyond, waits, proven);
 	TerminateProcess(made.hProcess, 0);   /* attached to, it would run on when the target is closed */
