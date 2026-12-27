@@ -192,6 +192,43 @@ static int open_at(FILE *o, const char *file, const char *b, size_t n)
 	return 0;
 }
 
+/* org_src, org_table and org_result as FILE.cmd says, printed as
+   tools/org_babel.el prints Babel's */
+static int babel(FILE *o, const char *file, const char *b, size_t n)
+{
+	static const char *const keys[] = { ":dbconnection", ":dbbliss", ":eval", ":engine" };
+	char path[4096], l[4096], kind;
+	size_t p;
+	OrgSrc x = { 0 };
+	OrgEdit e;
+	Str in = { 0 }, r = { 0 };
+	snprintf(path, sizeof path, "%s.cmd", file);
+	FILE *g = fopen(path, "rb");
+	if (!g || fscanf(g, "%zu %c", &p, &kind) != 2 || fgetc(g) != '\n') return 1;
+	for (size_t k; (k = fread(l, 1, sizeof l, g)) && !str_add(&in, l, k);) ;
+	fclose(g);
+	int k = org_src(b, n, start(b, n, p), &x), bad = k < 0;
+	if (!k) fprintf(o, "none\n");
+	else if (!bad) {
+		fprintf(o, "%s\n", x.lang);
+		for (size_t i = 0; i < sizeof keys / sizeof *keys; i++) {
+			const char *v = NULL;
+			for (const char *q = x.args.s; q && q < x.args.s + x.args.n; q += strlen(q) + 1, q += strlen(q) + 1) if (!strcmp(q, keys[i])) v = q + strlen(q) + 1;
+			if (v) fprintf(o, "%s %s\n", keys[i], v);
+		}
+		fprintf(o, "body\n%.*s\n--\n", (int)(x.body.n - !!x.body.n), x.body.n ? x.body.s : "");
+		if (kind == 'd') bad = str_addz(&r, ":results:\n");
+		if (kind == 't') bad = org_table(&r, in.s, in.n);
+		for (char *q = in.s, *z; kind != 't' && !bad && q < in.s + in.n; q = z + 1)
+			z = memchr(q, '\n', in.n - (size_t)(q - in.s)), bad = str_addz(&r, kind == 'm' ? ": " : "") || str_add(&r, q, (size_t)(z + 1 - q));
+		if (kind == 'd') bad = bad || str_addz(&r, ":end:\n");
+		bad = bad || org_result(b, n, start(b, n, p), r.s, r.n, &e);
+		if (!bad) fprintf(o, "%.*s%.*s%.*s\n--\n", (int)e.a, b, (int)e.len, e.r, (int)(n - e.b), b + e.b);
+	}
+	str_free(&x.body), str_free(&x.args), str_free(&in), str_free(&r);
+	return bad;
+}
+
 int main(int argc, char **argv)
 {
 	static char b[1 << 24];
@@ -201,6 +238,8 @@ int main(int argc, char **argv)
 	argv += conceal, argc -= conceal;
 	int opens = argc > 1 && !strcmp(argv[1], "-o");   /* -o: org_open at FILE.cmd's positions, as tools/org_open.el */
 	argv += opens, argc -= opens;
+	int src = argc > 1 && !strcmp(argv[1], "-b");   /* -b: source blocks, as tools/org_babel.el */
+	argv += src, argc -= src;
 	if (argc > 2 && !strcmp(argv[1], "-f")) w = strtoul(argv[2], NULL, 10), argv += 2, argc -= 2;
 	argv += todo, argc -= todo;
 	for (int i = 1; i < argc; i++) {
@@ -223,6 +262,7 @@ int main(int argc, char **argv)
 			continue;
 		}
 		if (conceal) { if (show(stdout, b, n)) return 3; continue; }
+		if (src) { if (babel(stdout, argv[i], b, n)) return 3; continue; }
 		if (opens) { if (open_at(stdout, argv[i], b, n)) return 3; continue; }
 		if (w ? colours(stdout, b, n, w) : dump(stdout, b, n)) return 3;
 		for (size_t p = 0; !w && p < n; p++) {   /* org_ts at every character */

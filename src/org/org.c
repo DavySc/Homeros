@@ -4472,3 +4472,223 @@ int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e)
 	e->r = changed(s, n, &e->a, &e->b, &e->len);
 	return 0;
 }
+
+/* ---- source blocks: what Babel reads around one, and its results (ob-core.el) ---- */
+
+/* org-babel-parse-header-arguments: [a, z)'s ":key value" pairs at o's end,
+   each as key\0value\0, cut before a : that follows a blank outside "..",
+   (..) and [..] (org-babel-balanced-split) */
+static int header_args(Str *o, size_t a, size_t z)
+{
+	int r = 0;
+	for (size_t p = a, i = a; i <= z && p < z && !r; i++) {
+		if (i == z || (i > p && S[i] == ':' && blank(i - 1))) {
+			size_t k = fwd(p, i), v = k, e = i;
+			while (v < i && !ws(v)) v++;
+			size_t w = fwd(v, i);
+			while (e > w && ws(e - 1)) e--;
+			if (e > w + 1 && S[w] == '"' && S[e - 1] == '"') w++, e--;   /* org-babel-read: a Lisp string */
+			r = str_add(o, (const char *)S + k, v - k) || str_add(o, "", 1) || str_add(o, (const char *)S + w, e - w) || str_add(o, "", 1);
+			p = i;
+		} else if (S[i] == '"' && !(i > a && S[i - 1] == '\\')) {
+			size_t j = i + 1;
+			while (j < z && (S[j] != '"' || S[j - 1] == '\\')) j++;
+			if (j < z) i = j;
+		} else if (S[i] == '(' || S[i] == '[') {
+			char open[64];
+			size_t j = i, d = 0;
+			do {
+				if ((S[j] == '(' || S[j] == '[') && d < sizeof open) open[d++] = (char)S[j];
+				else if ((S[j] == ')' && open[d - 1] == '(') || (S[j] == ']' && open[d - 1] == '[')) d--;
+			} while (d && ++j < z);
+			if (!d) i = j;
+		}
+	}
+	return r;
+}
+
+/* the property k ("header-args", or with a : lang after it) named at p up
+   to its : at q: 1, 2 with a + after it (adds to an outer one's value), else 0 */
+static int header_prop(size_t p, size_t q, const char *lang)
+{
+	size_t k = 11 + (lang ? 1 + strlen(lang) : 0), n = q - p;
+	if (!lit(p, "header-args") || (lang && (!is(p + 11, ":") || !lit(p + 12, lang)))) return 0;
+	return n == k ? 1 : n == k + 1 && S[p + k] == '+' ? 2 : 0;
+}
+
+/* the innermost element at pos of s when it is a source block, PE parsed (el_free frees it); ORG_NONE */
+static size_t src_at(const char *s, size_t n, size_t pos)
+{
+	S = (const unsigned char *)s, N = NN = n;
+	if (!(PE = org_parse(s, n, &PK))) return ORG_NONE;
+	size_t j = at_point(pos);
+	return j != ORG_NONE && PE[j].type == ORG_SRC_BLOCK ? j : ORG_NONE;
+}
+
+int org_src(const char *s, size_t n, size_t pos, OrgSrc *b)
+{
+	size_t j = src_at(s, n, pos), l, e, p, q;
+	int r = PE ? j != ORG_NONE : -1, k;
+	b->body.n = b->args.n = 0;
+	if (r <= 0) return el_free(), r;
+	const OrgNode *x = &PE[j];
+	e = fwd(blanks(x->aff) + 11, eol(x->aff)), l = run(e);   /* past #+begin_src */
+	snprintf(b->lang, sizeof b->lang, "%.*s", (int)(l - e), s + e);
+	b->begin = x->begin, b->end = nextl(bol(back(x->end) - 1));
+	/* the inherited arguments, outer ones first and a language's after those
+	   for all, so the last of a key counts (org-babel-get-src-block-info): the
+	   file's #+PROPERTY lines, then the drawers of the headlines around it */
+	k = 0;
+	for (int i = 0; i < 2 && !k; i++) {
+		size_t m = b->args.n;
+		for (int own = 0; own < 2; own++)
+			for (size_t y = 0; y < PK && !k; y++) {
+				if (PE[y].type != (own ? ORG_NODE_PROPERTY : ORG_KEYWORD)) continue;
+				size_t h = PE[y].parent;
+				while (own && h != ORG_NONE && PE[h].type != ORG_HEADLINE) h = PE[h].parent;
+				if (own && h != ORG_NONE && (PE[h].begin > x->begin || PE[h].end <= x->begin)) continue;
+				p = blanks(PE[y].aff);
+				if (!own && !lit(p, "#+PROPERTY:")) continue;
+				p = own ? p + 1 : blanks(p + 11), q = own ? run(p) - 1 : run(p);
+				if (!(h = (size_t)header_prop(p, q, i ? b->lang : NULL))) continue;
+				if (h == 1 && (own || blanks(q) < eol(q))) b->args.n = m;   /* it replaces the outer ones; Org skips a #+PROPERTY without a value */
+				k = header_args(&b->args, blanks(q + (size_t)own), eol(q));
+			}
+	}
+	k = k || header_args(&b->args, l, eol(l));
+	for (p = x->begin; p < x->aff && !k; p = nextl(p))
+		if (lit(q = blanks(p), "#+HEADER:") || lit(q, "#+HEADERS:")) k = header_args(&b->args, upto(q, x->aff, ':') + 1, eol(p));
+	/* the body, a line's escaping comma gone (org-unescape-code-in-string) */
+	for (p = nextl(x->aff), e = bol(b->end - 1); p < e && !k; p = nextl(p)) {
+		for (q = blanks(p); is(q, ","); q++) ;
+		int c = q > p && S[q - 1] == ',' && (is(q, "*") || is(q, "#+"));
+		k = str_add(&b->body, s + p, q - p - (size_t)c) || str_add(&b->body, s + q, nextl(p) - q);
+	}
+	el_free();
+	return k ? -1 : 1;
+}
+
+/* the line of the results named [a, z), or with a == z of one without a
+   name, in the lines [p, e): "#+RESULTS:" or "#+RESULTS[hash]:"; ORG_NONE */
+static size_t results_line(size_t p, size_t e, size_t a, size_t z)
+{
+	for (size_t q, l; p < e; p = nextl(p)) {
+		if (!lit(q = blanks(p), "#+RESULTS")) continue;
+		for (l = eol(p); l > q && blank(l - 1); l--) ;
+		if (l < z - a + q + 10 || (z > a && memcmp(S + l - (z - a), S + a, z - a))) continue;
+		for (l -= z - a; blank(l - 1); l--) ;
+		if (S[l - 1] == ':' && (l == q + 10 || S[q + 9] == '[' || z > a)) return p;
+	}
+	return ORG_NONE;
+}
+
+int org_result(const char *s, size_t n, size_t pos, const char *r, size_t rn, OrgEdit *o)
+{
+	/* org-babel-result-end's kinds */
+	static const int kind[] = { ORG_DRAWER, ORG_EXAMPLE_BLOCK, ORG_EXPORT_BLOCK, ORG_FIXED_WIDTH, ORG_SPECIAL_BLOCK,
+		ORG_SRC_BLOCK, ORG_ITEM, ORG_PLAIN_LIST, ORG_TABLE, ORG_LATEX_ENVIRONMENT };
+	static Str t;
+	size_t j = src_at(s, n, pos), p, q, a = 0, z = 0, k = ORG_NONE;
+	t.n = 0;
+	if (j == ORG_NONE) { int bad = PE ? 1 : -1; return el_free(), bad; }
+	const OrgNode *x = &PE[j];
+	for (p = x->begin; p < x->aff; p = nextl(p))
+		if (lit(q = blanks(p), "#+NAME:")) for (a = blanks(q + 7), z = eol(p); z > a && blank(z - 1); z--) ;
+	if (z > a) k = results_line(0, N, a, z);
+	else if (x->end < N && (q = at_point(x->end)) != ORG_NONE && PE[q].parent == x->parent) k = results_line(x->end, nextl(PE[q].aff), 0, 0);
+	int bad = 0, new = k == ORG_NONE;
+	size_t in = new ? x->begin : k, w = blanks(in) - in;   /* as far in as the block, or as its results were */
+	if (new) {
+		o->a = o->b = nextl(bol(back(x->end) - 1));
+		bad = (S[o->a - 1] != '\n' && str_addz(&t, "\n")) || str_addz(&t, "\n") || str_add(&t, s + in, w) || str_addz(&t, "#+RESULTS:")
+			|| (z > a && (str_addz(&t, " ") || str_add(&t, s + a, z - a))) || str_addz(&t, "\n");
+	} else {
+		o->a = o->b = nextl(k);
+		if (S[o->a - 1] != '\n') bad = str_addz(&t, "\n");
+		q = eol(o->a);
+		while (q > o->a && blank(q - 1)) q--;
+		if (is(blanks(o->a), "[[") && q > o->a + 4 && is(q - 2, "]]")) o->b = nextl(q);   /* a file's link */
+		else if (o->a < N && !emptyl(o->a) && (q = at_point(o->a)) != ORG_NONE)
+			for (size_t i = 0; i < sizeof kind / sizeof *kind; i++) if (PE[q].type == kind[i]) o->b = nextl(bol(back(PE[q].end) - 1));
+	}
+	for (size_t i = 0, e; i < rn && !bad; i = e) {
+		const char *nl = memchr(r + i, '\n', rn - i);
+		e = nl ? (size_t)(nl - r) + 1 : rn;
+		bad = str_add(&t, s + in, w) || str_add(&t, r + i, e - i);
+	}
+	if (new && !emptyl(o->a)) bad = bad || str_addz(&t, "\n");
+	el_free();
+	o->r = t.s, o->len = t.n, o->cur = pos, o->err = NULL;
+	return bad ? -1 : 0;
+}
+
+/* org-table-number-regexp's kinds of number, on the cell c[0, n) */
+static int number(const char *c, size_t n)
+{
+	size_t i = n && strchr("<>", *c), d = 0, k;
+	if (n == 3 && !memcmp(c, "nan", 3)) return 1;
+	if (n >= 3 && n <= 4 && !memcmp(c + n - 3, "inf", 3)) return n == 3 || strchr("-+u", *c) != NULL;
+	for (k = i; k < n && strchr("-+^.0123456789", c[k]); k++) d |= c[k] >= '0' && c[k] <= '9';
+	while (d && k < n && strchr("-+^.0123456789eEdDx()%:", c[k])) k++;
+	if (d && k == n) return 1;
+	i += i < n && strchr("-+", c[i]);
+	for (k = i; k < n && c[k] >= '0' && c[k] <= '9'; k++) ;
+	int hex = i + 2 < n && c[i] == '0' && org_up(c[i + 1]) == 'X', radix = k > i && k + 1 < n && c[k] == '#';
+	for (k = hex ? i + 2 : k + 1; (hex || radix) && k < n && (c[k] == '.' || ((c[k] >= '0' && c[k] <= '9') || (org_up(c[k]) >= 'A' && org_up(c[k]) <= (hex ? 'F' : 'Z')))); k++) ;
+	return (hex || radix) && k == n;
+}
+
+/* the next cell of the line at *p ended by e: trimmed, in [*a, *z), its
+   cells across returned; *p past its tab, NULL after the line's last */
+static size_t tcell(const char **p, const char *e, const char **a, const char **z)
+{
+	const char *t = memchr(*p, '\t', (size_t)(e - *p));
+	size_t w = 0;
+	*a = *p, *z = t ? t : e, *p = t ? t + 1 : NULL;
+	while (*a < *z && **a == ' ') ++*a;
+	while (*z > *a && (*z)[-1] == ' ') --*z;
+	const unsigned char *u = (const unsigned char *)*a;
+	for (size_t i = 0, n = (size_t)(*z - *a); i < n; i += uni_glen(u, n, i)) w += u[i] == '|' ? 7 : (size_t)uni_width(u, n, i);
+	return w;
+}
+
+int org_table(Str *o, const char *s, size_t n)
+{
+	enum { PAD = 1 << 22 };
+	const char *a, *z, *e, *end = s + n;
+	size_t nc = 1, rows = 0, all = 0;
+	for (const char *p = s; p < end; p++) rows += *p == '\n', nc += !rows && *p == '\t';
+	struct { size_t w, num, full; } *c = calloc(nc, sizeof *c);
+	if (!c) return -1;
+	for (const char *l = s; l < end; l = e + 1) {
+		e = memchr(l, '\n', (size_t)(end - l));
+		for (size_t i = 0; i < nc && l; i++) {
+			size_t w = tcell(&l, e, &a, &z);
+			if (w > c[i].w) c[i].w = w;
+			c[i].full += z > a, c[i].num += z > a && number(a, (size_t)(z - a));
+		}
+	}
+	for (size_t i = 0; i < nc; i++) c[i].w += !c[i].w, all += c[i].w;
+	int bad = 0, line = 0, pad = all <= PAD / (rows + 1);   /* one huge value does not fill every row with blanks */
+	for (const char *l = s; l < end && !bad; l = e + 1) {
+		e = memchr(l, '\n', (size_t)(end - l));
+		for (size_t i = 0; i < nc && !bad; i++) {
+			size_t w = l ? tcell(&l, e, &a, &z) : (a = z = e, 0), k = pad ? c[i].w - w : 0;
+			int right = 2 * c[i].num >= c[i].full;
+			bad = str_addf(o, "| %*s", right ? (int)k : 0, "");
+			for (const char *q; a < z && !bad; a = q + (q < z)) {
+				if (!(q = memchr(a, '|', (size_t)(z - a)))) q = z;
+				bad = str_add(o, a, (size_t)(q - a)) || (q < z && str_addz(o, "\\vert{}"));
+			}
+			bad = bad || str_addf(o, "%*s ", right ? 0 : (int)k, "");
+		}
+		bad = bad || str_addz(o, "|\n");
+		for (size_t i = 0; i < nc && !line && !bad; i++) {
+			bad = str_addz(o, i ? "+" : "|");
+			for (size_t k = pad ? c[i].w + 2 : 3; k-- && !bad;) bad = str_addz(o, "-");
+		}
+		bad = bad || (!line++ && str_addz(o, "|\n"));
+	}
+	free(c);
+	return bad ? -1 : 0;
+}
