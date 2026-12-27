@@ -10,7 +10,8 @@
 enum {
 	T_STATUS, T_HEADERS, T_UNTRACKED, T_UNSTAGED, T_STAGED, T_STASHES,
 	T_UNPUSHED, T_UNPULLED, T_RECENT, T_FILE, T_HUNK, T_COMMIT, T_STASH,
-	T_INFO, T_LOG, T_DIFF, T_MERGING, T_CHANGES
+	T_INFO, T_LOG, T_DIFF, T_MERGING, T_CHANGES,
+	T_PREVIEW, T_ITEM, T_GROUP, T_PAGE   /* forge.h's: the preview, a line's item, a heading; T_PAGE + S_* a screen */
 };
 
 typedef struct {
@@ -25,8 +26,9 @@ typedef struct {
 /* One line: [off, off + len) of pool; sec is the innermost section.  In
    the status's one list, a diff line's src is the line it shows (its line
    in the view build_changes read, + 1; 0 none) and wl the work tree's line
-   (from 1) it is on or just before, for visiting it */
-typedef struct { size_t off, len; int sec; size_t src, wl; } Line;
+   (from 1) it is on or just before, for visiting it.  face: where in pool
+   its faces are, a byte each, if sec_linef gave them (else 0) */
+typedef struct { size_t off, len; int sec; size_t src, wl, face; } Line;
 
 /* Remembered visibility (magit-section-visibility-cache): idents, each
    ending in "\x1e" plus '0' shown or '1' hidden. */
@@ -51,6 +53,7 @@ void view_free(View *v);
    unless the cache says otherwise), add lines, close it. */
 int  sec_open(View *v, int type, const char *value, size_t vlen, int hide);
 int  sec_line(View *v, const char *s, size_t n);
+int  sec_linef(View *v, const char *s, const char *face, size_t n);   /* its faces with it */
 void sec_close(View *v);
 const char *sec_value(const View *v, int i);
 /* a hunk heading "@@ -a,b +c,d @@" (b, d 1 when left out) */
@@ -118,6 +121,10 @@ int  log_subject(const char *s, size_t n, const char *ref, Str *out);
 /* git log --graph --format=%h%x1f%D%x1f%aN%x1f%at%x1f%s: one commit
    section per line, "hash graph refs subject" in width - 30 columns, then
    magit's margin (author in 18 columns, the age at time now) */
+/* columns of UTF-8 text (code points), and the first bytes that fill at most w */
+size_t sec_cols(const char *s, size_t n);
+size_t sec_fit(const char *s, size_t n, size_t w);
+int  sec_age(long now, long at, Str *out);   /* magit--age, padded for its margin */
 int  parse_logbuf(View *v, const char *s, size_t n, const Branch *b, int width, long now);
 /* git diff -p --stat (or show): the stat as one section headed by its
    summary, then the files, shown (magit-diff-mode) */
