@@ -1463,7 +1463,7 @@ static void goals(const char *log)
 	int lnr = e.buf->nr;
 	unsigned long tk0 = e.buf->tick;
 	lsp_lean_key(&e, 'S');
-	CHECK(!core_edit_file(&e, "other", 1));
+	CHECK(!core_edit_file(&e, "", 1));        /* :enew: no file, so no journal a failed run leaves */
 	e.buf->tick = tk0;
 	int onr = e.buf->nr;
 	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
@@ -1773,11 +1773,6 @@ static void goals(const char *log)
 	lsp_goals_toggle(&e);
 	lsp_goals(&e);
 	CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1);
-	n0 = text_len(e.buf->text);                /* \S's sorry drawn with no goals window to */
-	core_changed = 0;
-	lsp_lean_key(&e, 'S');
-	for (long long t0 = ms(); ms() - t0 < 3000 && text_len(e.buf->text) == n0; ) loop_once(10);
-	CHECK(text_len(e.buf->text) > n0 && core_changed && core_undo(&e, 0) > 0);
 	e.cols = 60;
 	lsp_goals_toggle(&e);
 	b = gwin_buf(&e, &nwin);
@@ -1792,6 +1787,14 @@ static void goals(const char *log)
 	lsp_lean_key(&e, '\t');
 	b = gwin_buf(&e, &nwin);
 	CHECK(b && nwin == 2 && e.win->buf == b && !core_win_goto(&e, 'p', 1) && e.win == lean);
+	gcheck(&e, &w, got);
+	lsp_goals_toggle(&e);                     /* \S's sorry drawn with no goals window to (after */
+	n0 = text_len(e.buf->text);                /* the reopens: its new version would fill them) */
+	core_changed = 0;
+	lsp_lean_key(&e, 'S');
+	for (long long t0 = ms(); ms() - t0 < 3000 && text_len(e.buf->text) == n0; ) loop_once(10);
+	CHECK(text_len(e.buf->text) > n0 && core_changed && core_undo(&e, 0) > 0);
+	lsp_goals_toggle(&e);
 	gcheck(&e, &w, got);
 	/* the server dies: lean.nvim's tombstone; started again, goals again;
 	   then it dies with a question out, after an outdated session's */
