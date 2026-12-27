@@ -1,0 +1,54 @@
+53 plants
+NOT CAUGHT | ctl nothing changed | flow tests/flow_sql.txt: ok 
+caught | flows: the keys no longer give F5 to the SQL buffer | FAIL tests/flow_sql.txt
+caught | flows: :Compare no longer reaches the SQL client | FAIL tests/flow_sql_compare.txt
+caught | flows: SPC L turns the estimated plan on | FAIL tests/flow_sql_compare.txt
+caught | flows: SPC l after :Compare leaves comparison windows open | FAIL tests/flow_sql_compare.txt
+caught | flows: SPC l on PostgreSQL shows the plan's JSON, not its tree | FAIL tests/flow_sql.txt
+caught | flows: an open transaction's TRAN not on the status line (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: K not taken (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: gd not SQL's (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: Tab in the picker no longer reaches the SQL client (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: a server's names never reach the popup (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: the editor is not its own child, so no names come at open (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: :Use no longer reaches the SQL client (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: F8 from the terminal does not reach the SQL explorer | FAIL tests/flow_sql.txt
+caught | flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora) | FAIL tests/flow_sql_ora.txt
+caught | flows: Enter on an explorer view no longer runs it (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: s on an explorer view offers no scripts (flow_sql) | FAIL tests/flow_sql.txt
+caught | flows: the SQL server's lint reads no file's bombus.toml | FAIL tests/flow_sql_style.txt
+caught | flows: :w formats a .sql file without its folder's bombus.toml | FAIL tests/flow_sql_style.txt
+caught | flows: a db2 line's explorer asks SQL Server's catalog (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: what is below a db2 server is read as SQL Server's (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i function by its name, so its overloads are one (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i schema taken for a database to connect to (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i function's scripts are SQL Server's, no EXECUTE (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Enter on a Db2 for i table asks TOP (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i name's plain part not in capitals (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i name without a schema has none (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a . in a Db2 for i delimited name splits it (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's definition is its first line (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's definition gets OR ALTER (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a db2 line with - opens a list of databases (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's catalog of every library read (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's password substitute with its seeds swapped (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i cancel names no job (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's rows affected from another field (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i table's scripts are a routine's of its name (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's INSERT and UPDATE name generated columns (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i table offers no CREATE (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i routine is the first of its name, not its specific name's (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's folders count every schema's objects (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i's DROP of a routine by its specific name without SPECIFIC (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a Db2 for i table and routine of one name, the routine first (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a " in a Db2 for i name not doubled (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside) | FAIL tests/flow_sql_db2.txt
+caught | flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside) | FAIL tests/flow_sql_ora.txt
+caught | flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: F5 on a script of only comments never ends (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
+caught | flows: Db2 for i: a result set opened a second time (flow_sql_db2) | FAIL tests/flow_sql_db2.txt
