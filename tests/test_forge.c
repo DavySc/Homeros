@@ -262,6 +262,11 @@ static void writing(void)
 	Page *p = scr()->page;
 	git_repos->own = git_repos->busy = 1;   /* a fetch runs: the page's keys do not wait for it */
 	CHECK(!git_hold(&e, 's') && !git_hold(&e, 'j'));
+	Aux *a = scr();
+	int t = a->type;
+	a->type = T_PREVIEW;   /* nor do the keys in a page's preview */
+	CHECK(!git_hold(&e, 'j'));
+	a->type = t;
 	git_repos->own = git_repos->busy = 0;
 	CHECK(!git_key(&e, 'z') && !git_key(&e, 'f') && git_key(&e, 's'));   /* Vim's, or no key here */
 	CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !page_write(&e, p, "comment-7", "Hello", keep));
