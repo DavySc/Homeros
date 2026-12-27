@@ -1,0 +1,18 @@
+keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~(col
+keys: a block A on a Tab splits a 3-byte character after it (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~[idx] < 0x80 && (col~[idx] < 0xf0 && (col
+keys: a block A on a Tab leaves a control character after it whole (recorded traces)~test TESTS=~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~ml_get(l)[idx] == '\t' && (col
+keys: a block insert is repeated though a Delete joined its lines (recorded traces)~test TESTS=~~src/keys/ops.c~		if (oap->end.lnum < nlines()) block_insert(~		block_insert(
+keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (0)
+keys: >> leaves a closed fold shut (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */¶~
+keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1) {~		if (1) {
+keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	beginline(BL_SOL | BL_FIX);¶	b_op_start = oap->start;¶	b_op_end = oap->end;~	beginline(BL_SOL | BL_FIX);
+keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~	B->tick++;            /* its changed_lines()~	(void)0;            /* its changed_lines()
+keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)~test TESTS=~~src/keys/ops.c~	changed(oap->start.lnum, 0);   /*~	/*
+keys: Ctrl-C does not stop > (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~for (long i = oap->line_count - 1; i >= 0 && !loop_breakcheck(); i--) {~for (long i = oap->line_count - 1; i >= 0; i--) {
+keys: Ctrl-C does not stop = (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~i >= 0 && !loop_breakcheck(); i--, W->line++~i >= 0; i--, W->line++
+keys: = that changes no indent is a change for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if (first >= 0) changed(first, 0);~changed(first >= 0 ? first : start, 0);
+mine 8: every change of case marks the change, ASCII too~test TESTS=keys_ex~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (B->change_new)
+mine 9: the mark is made whether or not an undo step began~test TESTS=keys_ex~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if ((c >= 0x80 || nc >= 0x80))
+mine 10: core_changing is not put back~test TESTS=keys_ex~~src/keys/ops.c~changed(pos->lnum, pos->col); core_changing = k; }~changed(pos->lnum, pos->col); }
+mine 11: the mark is at column 0~test TESTS=~~src/keys/ops.c~changed(pos->lnum, pos->col); core_changing = k; }~changed(pos->lnum, 0); core_changing = k; }
+keys: tilde does not set '[ and '] (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	if (did) {   /* n_swapchar()~	if (0) {   /* n_swapchar()

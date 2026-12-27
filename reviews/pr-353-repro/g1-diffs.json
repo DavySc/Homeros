@@ -1,0 +1,6918 @@
+[
+{
+"case": {
+"text": "abc bar baz  λx\n x bar baz abc\n   é \n\n𐐀    bar baz\n",
+"keys": [
+"l",
+"<C-v>",
+"$",
+"k",
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+".",
+"<C-v>",
+"j",
+"j",
+"3",
+"l",
+"A",
+"x",
+"<Esc>",
+"<C-v>",
+"j",
+"j",
+"j",
+"3",
+"l",
+"A",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"a\u0003\u0003x\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003",
+" x baxr baz abc",
+"   é x",
+"",
+"𐐀    bar baz"
+]
+},
+"pr": {
+"lines": [
+"abc bar baz  λx",
+" x bar baz abc",
+"   é x   ",
+"",
+"𐐀    bar baz"
+],
+"cursor": [
+3,
+9
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz   \n",
+"keys": [
+"j",
+"\"",
+"a",
+"r",
+"<C-q>",
+"u",
+"a",
+"<C-r>",
+"l",
+"r",
+"<C-q>",
+"o",
+"J",
+"<C-r>",
+"0",
+"<C-r>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\u0000Jr baz   "
+]
+},
+"pr": {
+"lines": [
+"bJr baz   "
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz λx   \nλx é 𐐀\né\né  bar baz\n",
+"keys": [
+"r",
+"<C-v>",
+"6",
+"5",
+"$",
+"l",
+"l",
+"<C-r>",
+"v",
+"w",
+"r",
+"<C-v>",
+"x",
+"e",
+"9",
+"i",
+"x",
+"<Esc>",
+"2",
+".",
+"V",
+"k",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"éx é 𐐀",
+"é",
+"é  bar baz"
+]
+},
+"pr": {
+"lines": [
+"Aar baz λx  xxxé",
+"éx é 𐐀",
+"é",
+"é  bar baz"
+],
+"cursor": [
+1,
+14
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz x \tq é\n\n",
+"keys": [
+"<C-v>",
+"h",
+"h",
+"r",
+"<C-v>",
+"3",
+"j",
+"i",
+"x",
+"<Esc>",
+"w",
+"p",
+"V",
+"r",
+"<C-v>",
+"u",
+"f",
+"f",
+"f",
+"f",
+"i",
+"x",
+"<Esc>",
+"~",
+"\"",
+"a",
+"r",
+"<C-q>",
+"0",
+"0",
+"9",
+"~",
+"u",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003ar baz x \tq é",
+"X\t"
+],
+"cursor": [
+2,
+0
+]
+},
+"pr": {
+"lines": [
+"bar baz x \tq é",
+"\t"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": " x 𐐀 é\nbar baz \tq λx 𐐀\nab\tc  x   \n",
+"keys": [
+"l",
+"$",
+"V",
+"k",
+"k",
+"r",
+"<C-v>",
+"x",
+"7",
+"j",
+"<C-r>",
+"i",
+"x",
+"<Esc>",
+"l",
+"\"",
+"a",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+".",
+"k",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\u0007\u0007\u0007\u0007\u0007\u0007",
+"x\u0003ar baz \tq λx 𐐀",
+"ab\tc  x   "
+]
+},
+"pr": {
+"lines": [
+"\u0007\u0007\u0007\u0007\u0007\u0007",
+"xxbar baz \tq λx 𐐀",
+"ab\tc  x   "
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "x \tq x\n\né\n",
+"keys": [
+"w",
+"2",
+"r",
+"<C-v>",
+"0",
+"1",
+"3",
+"0",
+"3",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"k",
+"h",
+"2",
+"r",
+"<C-v>",
+"3",
+"l",
+"l",
+"u",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\r\rx",
+"",
+"é"
+],
+"cursor": [
+1,
+1
+]
+},
+"pr": {
+"lines": [
+"x \tq x",
+"",
+"é"
+],
+"cursor": [
+1,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": " é 𐐀\n",
+"keys": [
+"$",
+"\"",
+"a",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"$",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"~",
+"u",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+" é "
+]
+},
+"pr": {
+"lines": [
+" é 𐐀"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "é   abc\nλx x\nbar baz \né bar baz\nλx é\n",
+"keys": [
+"\"",
+"a",
+"r",
+"<C-q>",
+"o",
+"0",
+"0",
+"3",
+"p",
+"2",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003   abc",
+"λx x",
+"bar baz ",
+"é bar baz",
+"λx é"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"é   abc",
+"λx x",
+"bar baz ",
+"é bar baz",
+"λx é"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "      ab\tc   \n\tq 𐐀 é\n",
+"keys": [
+"w",
+"r",
+"<C-v>",
+"<C-v>",
+"h",
+"3",
+"r",
+"<C-q>",
+"0",
+"2",
+"7",
+"h",
+"u",
+"\"",
+"a",
+"r",
+"<C-q>",
+"0",
+"0",
+"3",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+5
+],
+"lines": [
+"     \u0003\u0016b\tc   ",
+"\tq 𐐀 é"
+]
+},
+"pr": {
+"lines": [
+"      \u0016b\tc   ",
+"\tq 𐐀 é"
+],
+"cursor": [
+1,
+5
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "λx λx bar baz é\n\nx bar baz x abc\nx  é ab\tc\né x bar baz 𐐀\n",
+"keys": [
+"V",
+"r",
+"<C-v>",
+"<Up>",
+"j",
+"<C-r>",
+"l",
+"2",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"x",
+"<C-v>",
+"j",
+"j",
+"7",
+"0",
+"0",
+"l",
+"A",
+"<Tab>",
+"<Esc>",
+"w",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
+"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ",
+"x bar baz x abc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ",
+"x  é ab\tc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       ",
+"é x bar baz 𐐀                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   "
+],
+"cursor": [
+3,
+0
+]
+},
+"pr": {
+"lines": [
+"x bar baz x abc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  ",
+"x  é ab\tc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ",
+"é x bar baz 𐐀                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
+],
+"cursor": [
+1,
+2
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "𐐀 abc\n",
+"keys": [
+"w",
+"k",
+"v",
+"w",
+"w",
+"r",
+"<C-v>",
+"3",
+"l",
+"p",
+"j",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+6
+],
+"lines": [
+"𐐀 \u0003\u0003\u0003"
+]
+},
+"pr": {
+"lines": [
+"𐐀 "
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "x\n\tq\n",
+"keys": [
+"<C-v>",
+"j",
+"r",
+"<C-v>",
+"3",
+"$",
+"i",
+"x",
+"<Esc>",
+"p",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"x\u0003",
+"\u0003       q"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"x",
+"\tq"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "é 𐐀 x x\n",
+"keys": [
+"j",
+"l",
+"\"",
+"a",
+"r",
+"<C-q>",
+"x",
+"0",
+"3",
+"2",
+".",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"é\u0003\u0003 x x"
+],
+"cursor": [
+1,
+5
+]
+},
+"pr": {
+"lines": [
+"é 𐐀 x x"
+],
+"cursor": [
+1,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "é   \n",
+"keys": [
+"r",
+"<C-q>",
+"z",
+"r",
+"<C-q>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"h",
+"y",
+"l",
+"2",
+".",
+"r",
+"<C-v>",
+"z",
+"<C-r>",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"\u0003z  "
+]
+},
+"pr": {
+"lines": [
+"zz  "
+],
+"cursor": [
+1,
+2
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\tq \tq ab\tc\nbar baz    \tq λx\n\nλx 𐐀 λx\n",
+"keys": [
+"l",
+"2",
+"r",
+"<C-v>",
+"o",
+"r",
+"y",
+"l",
+"0",
+"y",
+"l",
+"3",
+"r",
+"<C-q>",
+"3",
+"$",
+"<C-r>",
+"j",
+"<C-v>",
+"r",
+"<C-v>",
+"2",
+"3",
+"3",
+"p",
+"p",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003\u0003\u0003\tq ab\tc",
+"bar baz    \té\t\t λx",
+"",
+"λx 𐐀 λx"
+],
+"cursor": [
+2,
+15
+]
+},
+"pr": {
+"lines": [
+"\trr\tq ab\tc",
+"bar baz    \tq λé\t\t",
+"",
+"λx 𐐀 λx"
+],
+"cursor": [
+2,
+18
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\nλx    λx bar baz\n",
+"keys": [
+"k",
+"<C-v>",
+"j",
+"j",
+"4",
+"0",
+"l",
+"A",
+"é",
+"<Esc>",
+"9",
+"r",
+"<C-v>",
+"3",
+"j",
+"x",
+"w",
+"x",
+"<C-v>",
+"k",
+"l",
+"r",
+"<C-v>",
+"x",
+"4",
+"1",
+"<C-r>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+30
+],
+"lines": [
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003                     AA         é",
+"λx    λx bar baz                       AA"
+]
+},
+"pr": {
+"lines": [
+"     AA                                  é",
+"x    AAbar baz                         é"
+],
+"cursor": [
+1,
+5
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\n\n\tq bar baz λx\nab\tc\nbar baz   \n",
+"keys": [
+"$",
+"l",
+"\"",
+"a",
+"r",
+"<C-q>",
+"2",
+"5",
+"5",
+"h",
+"<C-r>",
+"v",
+"l",
+"j",
+"w",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"r",
+"<C-v>",
+"é",
+"k",
+"$",
+"h",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"",
+" bar baz λx",
+"ab\tc",
+"bar baz   "
+]
+},
+"pr": {
+"lines": [
+"",
+"",
+"éé bar baz λx",
+"ab\tc",
+"bar baz   "
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\n\tq ab\tc x\nx\né\nbar baz x\n",
+"keys": [
+"<C-v>",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"j",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"",
+"\tq ab\tc x",
+"x",
+"é",
+"bar baz x"
+]
+},
+"pr": {
+"lines": [
+"",
+"\tq ab\tc x",
+"x",
+"é",
+"bar baz x"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\n\tq    \tq \nbar baz  \n𐐀 \tq é λx\n",
+"keys": [
+"w",
+"9",
+"r",
+"<C-v>",
+"<CR>",
+"v",
+"w",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"k",
+"j",
+"x",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"",
+"\t ",
+"bar baz  ",
+"𐐀 \tq é λx"
+],
+"cursor": [
+2,
+1
+]
+},
+"pr": {
+"lines": [
+"",
+"\t ",
+"bar baz  ",
+"𐐀 \tq é λx"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "ab\tc \nx abc é\n",
+"keys": [
+"h",
+"h",
+"V",
+"w",
+"k",
+"j",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"w",
+"9",
+"r",
+"<C-q>",
+"x",
+"7",
+"J",
+"2",
+".",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+5
+],
+"lines": [
+"",
+""
+]
+},
+"pr": {
+"lines": [
+"\u0007\u0007\u0007\u0007\u0007 \u0007\u0007\u0007\u0007\u0007\u0007\u0007"
+],
+"cursor": [
+1,
+6
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "𐐀\n  \n ab\tc λx x\nλx λx\nbar baz 𐐀   \n",
+"keys": [
+"l",
+"w",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"2",
+".",
+"w",
+"y",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"𐐀",
+"  ",
+" \u0003\u0003\tc λx x",
+"λx λx",
+"bar baz 𐐀   "
+],
+"cursor": [
+3,
+4
+]
+},
+"pr": {
+"lines": [
+"𐐀",
+"  ",
+" ab\tc λx x",
+"λx λx",
+"bar baz 𐐀   "
+],
+"cursor": [
+3,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "   é abc\n   bar baz abc é\nab\tc ab\tc é\nbar baz é é\n\n",
+"keys": [
+"V",
+"$",
+"r",
+"<C-v>",
+"3",
+"w",
+".",
+"$",
+"i",
+"x",
+"<Esc>",
+"<C-v>",
+"h",
+"h",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"x",
+"y",
+"l",
+".",
+"9",
+"r",
+"<C-q>",
+"U",
+"1",
+"f",
+"6",
+"0",
+"0",
+"h",
+"~",
+"2",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003",
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003",
+"ab\tc ab\tc é",
+"bar baz é é",
+""
+],
+"cursor": [
+2,
+14
+]
+},
+"pr": {
+"lines": [
+"   é abc",
+"   bar baz A",
+"ab\tc ab\tc é",
+"bar baz é é",
+""
+],
+"cursor": [
+2,
+10
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "ab\tc é abc \tq\n",
+"keys": [
+"j",
+"3",
+"r",
+"<C-q>",
+"x",
+"0",
+"3",
+"$",
+"<C-v>",
+"j",
+"2",
+"5",
+"5",
+"l",
+"A",
+"<Tab>",
+"<Esc>",
+".",
+"y",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003\u0003\u0003c é abc \tq                                                                                                                                                                                                                                                                       "
+],
+"cursor": [
+1,
+13
+]
+},
+"pr": {
+"lines": [
+"ab\tc é abc \tq                                                                                                                                                                                                                                                                       "
+],
+"cursor": [
+1,
+13
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\tq\n\n\tq x\né λx\n",
+"keys": [
+"j",
+"w",
+"3",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"w",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\tq",
+"",
+"\t",
+"é λx"
+],
+"cursor": [
+4,
+0
+]
+},
+"pr": {
+"lines": [
+"\tq",
+"",
+"\tq x",
+"é λx"
+],
+"cursor": [
+3,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": true,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "abc \tq \tq λx\nab\tc \n𐐀 λx\n",
+"keys": [
+"k",
+"2",
+"r",
+"<C-v>",
+"<C-v>",
+"$",
+"i",
+"x",
+"<Esc>",
+"2",
+"r",
+"<C-v>",
+"x",
+"h",
+"~",
+"0",
+"$",
+"V",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"j",
+"i",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"",
+"xab\tc ",
+"𐐀 λx"
+],
+"cursor": [
+2,
+0
+]
+},
+"pr": {
+"lines": [
+"\u0016\u0016c \tq \tq λhH",
+"ab\tc ",
+"𐐀 λx"
+],
+"cursor": [
+2,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\n\n",
+"keys": [
+"h",
+"<C-v>",
+"r",
+"<C-v>",
+"u",
+"d",
+"7",
+"f",
+"f",
+"<C-v>",
+"j",
+"j",
+"2",
+"5",
+"6",
+"l",
+"A",
+"<Tab>",
+"<Esc>",
+"u",
+"k",
+"\"",
+"a",
+"r",
+"<C-v>",
+"3",
+"$",
+"k",
+"w",
+"~",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\u0003",
+""
+]
+},
+"pr": {
+"lines": [
+"퟿",
+""
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "abc é  \tq\n\n   é \tq\né\n",
+"keys": [
+"j",
+"l",
+"<C-v>",
+"k",
+"k",
+"h",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\u0003bc é  \tq",
+"\u0003",
+"   é \tq",
+"é"
+]
+},
+"pr": {
+"lines": [
+"abc é  \tq",
+"",
+"   é \tq",
+"é"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "λx 𐐀 λx\n\tq\n",
+"keys": [
+"h",
+"$",
+"v",
+"$",
+"w",
+"l",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"$",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+9
+],
+"lines": [
+"λx 𐐀 λ",
+""
+]
+},
+"pr": {
+"lines": [
+"λx 𐐀 λx",
+"\tq"
+],
+"cursor": [
+2,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "𐐀 é bar baz\nabc \tq\n",
+"keys": [
+"\"",
+"a",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+".",
+"i",
+"x",
+"<Esc>",
+"<C-v>",
+"h",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"e",
+"9",
+"j",
+"r",
+"<C-q>",
+"U",
+"0",
+"0",
+"0",
+"1",
+"F",
+"6",
+"0",
+"0",
+"j",
+"2",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"é\u0003 é bar baz",
+"😀😀c \tq"
+],
+"cursor": [
+2,
+4
+]
+},
+"pr": {
+"lines": [
+"é𐐀 é bar baz",
+"😀😀c \tq"
+],
+"cursor": [
+2,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "é\n\n",
+"keys": [
+"j",
+"<C-v>",
+"j",
+"j",
+"j",
+"2",
+"5",
+"7",
+"l",
+"A",
+"x",
+"<Esc>",
+"w",
+"r",
+"<C-q>",
+"u",
+"0",
+"0",
+"e",
+"9",
+"p",
+"y",
+"l",
+"w",
+"<C-v>",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"$",
+"p",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+258
+],
+"lines": [
+"é",
+"                                                                                                                                                                                                                                                                  é"
+]
+},
+"pr": {
+"lines": [
+"é",
+"                                                                                                                                                                                                                                                                  é"
+],
+"cursor": [
+2,
+257
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+220,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "λx \tq abc\nabc \né abc bar baz \n",
+"keys": [
+"l",
+"V",
+"r",
+"<C-v>",
+"<C-v>",
+"v",
+"l",
+"w",
+"k",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"y",
+"l",
+"u",
+"l",
+"3",
+"r",
+"<C-v>",
+"<Tab>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"\u0016\t\t\t\u0016\u0016\u0016\u0016\u0016",
+"abc ",
+"é abc bar baz "
+]
+},
+"pr": {
+"lines": [
+"λ\t\t\tq abc",
+"abc ",
+"é abc bar baz "
+],
+"cursor": [
+1,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "é x\n é\n",
+"keys": [
+"<C-v>",
+"$",
+"w",
+"k",
+"r",
+"<C-v>",
+"u",
+"4",
+"1",
+"p",
+"x",
+"l",
+"r",
+"<C-q>",
+"x",
+"7",
+"f",
+"<C-r>",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"A",
+" é"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"Ax",
+" é"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "λx λx bar baz abc\n 𐐀 \n\n",
+"keys": [
+"l",
+"V",
+"$",
+"j",
+"h",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"<C-v>",
+"2",
+"5",
+"5",
+"l",
+"A",
+"<Esc>",
+"l",
+"r",
+"<C-v>",
+"0",
+"2",
+"7",
+"i",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"                                                                                                                                                                                                                             x\u001b",
+"",
+""
+],
+"cursor": [
+1,
+238
+]
+},
+"pr": {
+"lines": [
+"λx λx bar baz abc                                                                                                                                                                                                                                                x\u001b",
+" 𐐀 ",
+""
+],
+"cursor": [
+1,
+259
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+220,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "λx é  𐐀\né bar baz    ab\tc\n𐐀\né    ab\tc\n",
+"keys": [
+"h",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"$",
+"x",
+"v",
+"$",
+"r",
+"<C-v>",
+"6",
+"i",
+"2",
+".",
+"p",
+"p",
+"<C-v>",
+"j",
+"j",
+"j",
+"2",
+"5",
+"6",
+"l",
+"A",
+"<Tab>",
+"<Esc>",
+"p",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"x é 2.ppjjj256lA  𐐀\u0006",
+"é bar baz    ab\tc",
+"𐐀",
+"é    ab\tc"
+],
+"cursor": [
+1,
+20
+]
+},
+"pr": {
+"lines": [
+"λx é 2.ppjjj256lA   𐐀\u0006",
+"é bar baz    ab\tc",
+"𐐀",
+"é    ab\tc"
+],
+"cursor": [
+1,
+22
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "v $ and an operator, then .: Neovim adds the kept MAXCOL past an int a"
+},
+{
+"case": {
+"text": "bar baz λx λx 𐐀\nab\tc \tq\né 𐐀 é\n",
+"keys": [
+"V",
+"$",
+"l",
+"r",
+"<C-v>",
+"<Up>",
+"x",
+"<C-r>",
+"y",
+"l",
+"<C-v>",
+"l",
+"$",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"<C-r>",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"ab\tc \t\u0003",
+"é 𐐀 é"
+],
+"cursor": [
+1,
+5
+]
+},
+"pr": {
+"lines": [
+"ab\tc \tq",
+"é 𐐀 é"
+],
+"cursor": [
+1,
+7
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "é 𐐀 é \tq\nab\tc é é λx\né λx bar baz\n\n",
+"keys": [
+"$",
+"r",
+"<C-v>",
+"z",
+"<C-v>",
+"3",
+"l",
+"A",
+"<Esc>",
+"<C-v>",
+"$",
+"h",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"i",
+"x",
+"<Esc>",
+"w",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"é 𐐀 é \tz  x",
+"ab\tc é é λx",
+"é λx bar baz",
+""
+]
+},
+"pr": {
+"lines": [
+"é 𐐀 é \tz   ",
+"ab\tc é é λx",
+"é λx bar baz",
+""
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "é ab\tc 𐐀\né é\nλx\n",
+"keys": [
+"$",
+"2",
+"r",
+"<C-v>",
+"U",
+"0",
+"0",
+"0",
+"1",
+"F",
+"6",
+"0",
+"0",
+"0",
+"p",
+"k",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"k",
+"h",
+"<C-v>",
+"l",
+"k",
+"r",
+"<C-v>",
+"<BS>",
+"h",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003 ab\tc 𐐀",
+"é é",
+"λx"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"é ab\tc 𐐀",
+"é é",
+"λx"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "ab\tc bar baz\né é 𐐀 \tq\n",
+"keys": [
+"j",
+"<C-v>",
+"2",
+"5",
+"6",
+"l",
+"A",
+"<Esc>",
+"<C-v>",
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+"l",
+"~",
+"k",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+10
+],
+"lines": [
+"ab\tc bar baz",
+"é é 𐐀 \tq                                                                                                                                                                                                                                                       \u0003"
+]
+},
+"pr": {
+"lines": [
+"ab\tc bar baz",
+"é é 𐐀 \tq                                                                                                                                                                                                                                                        "
+],
+"cursor": [
+1,
+10
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "bar baz\nbar baz abc λx é\n\né\n\n",
+"keys": [
+"j",
+"2",
+"r",
+"<C-v>",
+"9",
+"r",
+".",
+"x",
+"\"",
+"a",
+"r",
+"<C-v>",
+"3",
+"w",
+"p",
+"0",
+"<C-r>",
+"v",
+"h",
+"r",
+"<C-v>",
+"o",
+"1",
+"0",
+"1",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"bar baz",
+"A\u0003 b.az abc λx é",
+"",
+"é",
+""
+],
+"cursor": [
+2,
+1
+]
+},
+"pr": {
+"lines": [
+"bar baz",
+"Ar b.az abc λx é",
+"",
+"é",
+""
+],
+"cursor": [
+2,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "  \nbar baz x 𐐀\nab\tc     abc\n",
+"keys": [
+"V",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"~",
+"0",
+"h",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"bar baz x 𐐀",
+"ab\tc     abc"
+]
+},
+"pr": {
+"lines": [
+"  ",
+"bar baz x 𐐀",
+"ab\tc     abc"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": true,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\nx  x\n",
+"keys": [
+"w",
+"<C-v>",
+"w",
+"h",
+"j",
+"r",
+"<C-v>",
+"<C-c>",
+"p",
+"y",
+"l",
+"<C-v>",
+"j",
+"j",
+"j",
+"3",
+"0",
+"0",
+"l",
+"A",
+"é",
+"<Esc>",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"$",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"",
+"\u0003\u0003x                                                                                                                                                                                                                                                                                                      é"
+],
+"cursor": [
+2,
+297
+]
+},
+"pr": {
+"lines": [
+"",
+"x                                                                                                                                                                                                                                                                                                            é"
+],
+"cursor": [
+2,
+300
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+263,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "é λx\nabc é λx\n",
+"keys": [
+"$",
+"l",
+"V",
+"k",
+"l",
+"r",
+"<C-v>",
+"1",
+"2",
+"7",
+"2",
+".",
+"$",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"",
+"abc é λx"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"é λx",
+"abc é λx"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz \n é é bar baz\n\nbar baz abc\n",
+"keys": [
+"3",
+"r",
+"<C-q>",
+"U",
+"0",
+"0",
+"1",
+"0",
+"f",
+"f",
+"f",
+"f",
+"~",
+"3",
+"r",
+"<C-q>",
+"u",
+"f",
+"f",
+"f",
+"f",
+"v",
+"j",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+18
+],
+"lines": [
+"􏿿􏿿􏿿￿￿",
+"",
+"",
+"bar baz abc"
+]
+},
+"pr": {
+"lines": [
+"􏿿􏿿􏿿￿￿￿z ",
+" é é bar baz",
+"",
+"bar baz abc"
+],
+"cursor": [
+2,
+13
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz\nbar baz abc \tq\n\n\n",
+"keys": [
+"$",
+"9",
+"r",
+"<C-v>",
+"u",
+"4",
+"1",
+"a",
+"k",
+"j",
+"w",
+"V",
+"w",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"j",
+"y",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"bar baz",
+"bar baz abc \tq",
+"",
+""
+],
+"cursor": [
+4,
+0
+]
+},
+"pr": {
+"lines": [
+"bar baz",
+"bar baz abc \tq",
+"",
+""
+],
+"cursor": [
+3,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\n\n\nλx 𐐀 é x\n",
+"keys": [
+"l",
+"r",
+"<C-v>",
+"6",
+"J",
+"$",
+".",
+"p",
+"v",
+"j",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+".",
+"2",
+"r",
+"<C-v>",
+"-",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"\u0003x 𐐀 é x"
+]
+},
+"pr": {
+"lines": [
+"",
+"-x 𐐀 é x"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "     abc\n x 𐐀 abc\n",
+"keys": [
+"\"",
+"a",
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+"j",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\u0003    abc",
+" x 𐐀 abc"
+]
+},
+"pr": {
+"lines": [
+"     abc",
+" x 𐐀 abc"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "λx 𐐀 abc bar baz\nbar baz bar baz abc ab\tc\n\n   x\n",
+"keys": [
+"j",
+"h",
+"r",
+"<C-q>",
+"o",
+"0",
+"1",
+"1",
+"w",
+"<C-r>",
+"<C-v>",
+"w",
+"r",
+"<C-v>",
+"<C-c>",
+"h",
+"p",
+"3",
+"r",
+"<C-v>",
+"1",
+"2",
+"j",
+"0",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"λx 𐐀 abc bar baz",
+"\f\f\f\u0003\u0003az bar baz abc ab\tc",
+"",
+"   x"
+]
+},
+"pr": {
+"lines": [
+"λx 𐐀 abc bar baz",
+"\t\f\f\f bar baz abc ab\tc",
+"",
+"   x"
+],
+"cursor": [
+3,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz \tq é\né λx\n",
+"keys": [
+"l",
+"2",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"b baz \tq é",
+"é λx"
+]
+},
+"pr": {
+"lines": [
+"bar baz \tq é",
+"é λx"
+],
+"cursor": [
+1,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "abc\n   λx ab\tc\n",
+"keys": [
+"<C-v>",
+"j",
+"r",
+"<C-v>",
+"9",
+"l",
+"j",
+"u",
+"3",
+"r",
+"<C-q>",
+"<C-c>",
+"~",
+"i",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"\u0003\u0003x\u0003",
+"   λx ab\tc"
+]
+},
+"pr": {
+"lines": [
+"Axbc",
+"   λx ab\tc"
+],
+"cursor": [
+1,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "ab\tc\n\tq\nbar baz \tq \nab\tc ab\tc    \tq\n𐐀 abc 𐐀\n",
+"keys": [
+"h",
+"l",
+"<C-v>",
+"j",
+"j",
+"2",
+"5",
+"7",
+"l",
+"A",
+"é",
+"<Esc>",
+"k",
+"h",
+"3",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"2",
+".",
+"<C-v>",
+"r",
+"<C-v>",
+"9",
+"r",
+"y",
+"l",
+"<C-r>",
+"p",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"y                                                                                                                                                                                                                                                           é",
+"\tq                                                                                                                                                                                                                                                          é",
+"bar baz \tq                                                                                                                                                                                                                                                  é",
+"ab\tc ab\tc    \tq",
+"𐐀 abc 𐐀"
+],
+"cursor": [
+1,
+4
+]
+},
+"pr": {
+"lines": [
+"yb\tc                                                                                                                                                                                                                                                         é é",
+"\tq                                                                                                                                                                                                                                                         é é",
+"bar baz \tq                                                                                                                                                                                                                                                 é é",
+"ab\tc ab\tc    \tq",
+"𐐀 abc 𐐀"
+],
+"cursor": [
+1,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "a Visual block yanked from a Tab, then p: Neovim pads the put to the T"
+},
+{
+"case": {
+"text": "é abc é x\n\tq abc bar baz\nbar baz x\né é x\nx\n",
+"keys": [
+"3",
+"r",
+"<C-v>",
+"<C-c>",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"\u0003\u0003\u0003bc é x",
+"\tq abc bar baz",
+"bar baz x",
+"é é x",
+"x"
+]
+},
+"pr": {
+"lines": [
+"é abc é x",
+"\tq abc bar baz",
+"bar baz x",
+"é é x",
+"x"
+],
+"cursor": [
+1,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz abc 𐐀 x\n\nabc \tq bar baz é\n",
+"keys": [
+"k",
+"9",
+"r",
+"<C-q>",
+"x",
+"7",
+"f",
+"r",
+"<C-q>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"v",
+"h",
+"r",
+"<C-v>",
+"U",
+"1",
+"f",
+"6",
+"0",
+"0",
+"r",
+"k",
+"l",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"k😀bc 𐐀 x",
+"",
+"abc \tq bar baz é"
+],
+"cursor": [
+1,
+12
+]
+},
+"pr": {
+"lines": [
+"kar baz abc 𐐀 x",
+"",
+"abc \tq bar baz é"
+],
+"cursor": [
+1,
+2
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\tq   \nλx \nx é é \n",
+"keys": [
+"r",
+"<C-v>",
+"<C-c>",
+"0",
+"<C-v>",
+"r",
+"<C-v>",
+"x",
+"0",
+"9",
+"w",
+"r",
+"<C-v>",
+"0",
+"6",
+"5",
+".",
+"x",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"\t    ",
+"λx ",
+"x é é "
+]
+},
+"pr": {
+"lines": [
+"       \t   ",
+"λx ",
+"x é é "
+],
+"cursor": [
+1,
+8
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "x      \n𐐀\nbar baz abc 𐐀\nab\tc ab\tc\n",
+"keys": [
+"k",
+"\"",
+"a",
+"r",
+"<C-q>",
+"<C-c>",
+"$",
+"i",
+"x",
+"<Esc>",
+"j",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\u0003     x ",
+"𐐀",
+"bar baz abc 𐐀",
+"ab\tc ab\tc"
+]
+},
+"pr": {
+"lines": [
+"x     x ",
+"𐐀",
+"bar baz abc 𐐀",
+"ab\tc ab\tc"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\tq  ab\tc\nbar baz\nabc abc x\n",
+"keys": [
+"h",
+"V",
+"h",
+"$",
+"l",
+"r",
+"<C-v>",
+"u",
+"d",
+"7",
+"f",
+"f",
+"p",
+"p",
+"v",
+"j",
+"w",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+".",
+"i",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"x",
+"az",
+"abc abc x"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"퟿퟿퟿퟿퟿퟿퟿퟿",
+"bar baz",
+"abc abc x"
+],
+"cursor": [
+2,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "x 𐐀 é ab\tc\n",
+"keys": [
+"9",
+"r",
+"<C-v>",
+"-",
+"y",
+"l",
+"u",
+"u",
+"v",
+"h",
+"w",
+"r",
+"<C-v>",
+"3",
+"i",
+"w",
+"y",
+"l",
+"j",
+"v",
+"l",
+"l",
+"k",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"$",
+"i",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+12
+],
+"lines": [
+"wyljvllkr$ix\u0003\u0003\u0003 é ab\tc"
+]
+},
+"pr": {
+"lines": [
+"x 𐐀 é ab\tc"
+],
+"cursor": [
+1,
+12
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "x\n",
+"keys": [
+"w",
+"V",
+"r",
+"<C-v>",
+"1",
+"2",
+"$",
+"x",
+"2",
+".",
+"<C-v>",
+"j",
+"j",
+"3",
+"0",
+"0",
+"l",
+"A",
+"<Esc>",
+"2",
+".",
+"\"",
+"a",
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+"l",
+"y",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+599
+],
+"lines": [
+"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        \u0003"
+]
+},
+"pr": {
+"lines": [
+"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         "
+],
+"cursor": [
+1,
+599
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+563,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "v $ and an operator, then .: Neovim adds the kept MAXCOL past an int a"
+},
+{
+"case": {
+"text": "é    é\n abc \tq 𐐀\n",
+"keys": [
+"$",
+"k",
+"<C-v>",
+"j",
+"2",
+"5",
+"6",
+"l",
+"A",
+"<Tab>",
+"<Esc>",
+"3",
+"r",
+"<C-q>",
+"u",
+"d",
+"7",
+"f",
+"f",
+"\"",
+"a",
+"r",
+"<C-v>",
+"x",
+"a",
+"~",
+"w",
+"k",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"é    ퟿퟿\u0000                                                                                                                                                                                                                                                                        ",
+" abc \tq 𐐀                                                                                                                                                                                                                                                                     "
+]
+},
+"pr": {
+"lines": [
+"é    ퟿퟿퟿                                                                                                                                                                                                                                                                        ",
+" abc \tq 𐐀                                                                                                                                                                                                                                                                     "
+],
+"cursor": [
+1,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "é\n\tq  bar baz   \n    λx \n",
+"keys": [
+"w",
+"v",
+"l",
+"k",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"é",
+"  bar baz   ",
+"    λx "
+]
+},
+"pr": {
+"lines": [
+"é",
+"\tq  bar baz   ",
+"    λx "
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\n",
+"keys": [
+"k",
+"<C-v>",
+"h",
+"k",
+"w",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"2",
+".",
+"$",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\u0003 "
+]
+},
+"pr": {
+"lines": [
+""
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "é \tq λx abc\n\nx x λx é\nabc ab\tc\né é\n",
+"keys": [
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\u0003 \tq λx abc",
+"",
+"x x λx é",
+"abc ab\tc",
+"é é"
+]
+},
+"pr": {
+"lines": [
+"é \tq λx abc",
+"",
+"x x λx é",
+"abc ab\tc",
+"é é"
+],
+"cursor": [
+1,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "x \tq é λx\n𐐀\nx bar baz ab\tc\n\n",
+"keys": [
+"<C-v>",
+"j",
+"j",
+"j",
+"4",
+"0",
+"l",
+"A",
+"<Tab>",
+"<Esc>",
+"\"",
+"a",
+"r",
+"<C-v>",
+"3",
+"a",
+"~",
+"h",
+"\"",
+"a",
+"r",
+"<C-q>",
+"x",
+"e",
+"9",
+"j",
+"j",
+"y",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+13
+],
+"lines": [
+"\u0003~h\"aréjjyllh \tq é λx                              ",
+"𐐀                                           ",
+"x bar baz ab\tc                           ",
+"                                            "
+]
+},
+"pr": {
+"lines": [
+"x~h\"aréjjyllh \tq é λx                              ",
+"𐐀                                           ",
+"x bar baz ab\tc                           ",
+"                                            "
+],
+"cursor": [
+1,
+13
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "λx bar baz x\nbar baz é\n",
+"keys": [
+"h",
+"w",
+"\"",
+"a",
+"r",
+"<C-q>",
+"x",
+"7",
+"r",
+"j",
+"k",
+"r",
+"<C-q>",
+"x",
+"7",
+"f",
+"j",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"λx ar baz x",
+"bar baz é"
+],
+"cursor": [
+2,
+3
+]
+},
+"pr": {
+"lines": [
+"λx jar baz x",
+"bar baz é"
+],
+"cursor": [
+2,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "ab\tc    𐐀 é\n",
+"keys": [
+"l",
+"<C-v>",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"2",
+"r",
+"<C-q>",
+"U",
+"0",
+"0",
+"0",
+"1",
+"F",
+"6",
+"0",
+"0",
+"u",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"a\tc    𐐀 é"
+]
+},
+"pr": {
+"lines": [
+"ab\tc    𐐀 é"
+],
+"cursor": [
+1,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "λx é\nabc \tq\nabc  \nx λx ab\tc é\n",
+"keys": [
+"w",
+"w",
+"V",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"w",
+"~",
+"j",
+"<C-v>",
+"j",
+"j",
+"3",
+"l",
+"A",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+4,
+1
+],
+"lines": [
+"λx é",
+"",
+"Abc  ",
+"x λx xab\tc é"
+]
+},
+"pr": {
+"lines": [
+"λx é",
+"ABC \tQ",
+"abc x ",
+"x λxx ab\tc é"
+],
+"cursor": [
+3,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\tq\nbar baz ab\tc   \n𐐀 𐐀 bar baz\n\n",
+"keys": [
+"k",
+"h",
+"r",
+"<C-q>",
+"<C-c>",
+".",
+"p",
+".",
+"3",
+"r",
+"<C-q>",
+"1",
+"2",
+"a",
+"k",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003k0lhq",
+"bar baz ab\tc   ",
+"𐐀 𐐀 bar baz",
+""
+],
+"cursor": [
+1,
+4
+]
+},
+"pr": {
+"lines": [
+"\tk0lhq",
+"bar baz ab\tc   ",
+"𐐀 𐐀 bar baz",
+""
+],
+"cursor": [
+1,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "  \n",
+"keys": [
+"l",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"2",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+" "
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"  "
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "é\né      \n",
+"keys": [
+"w",
+"r",
+"<C-v>",
+"é",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"<C-r>",
+"<C-r>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"é",
+"      "
+]
+},
+"pr": {
+"lines": [
+"é",
+"é      "
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz ab\tc\n",
+"keys": [
+"$",
+"r",
+"<C-v>",
+"x",
+"4",
+"$",
+"h",
+"j",
+"<C-v>",
+"k",
+"l",
+"r",
+"<C-v>",
+"<Del>",
+"y",
+"l",
+"2",
+".",
+"k",
+"v",
+"h",
+"$",
+"r",
+"<C-v>",
+"3",
+"h",
+"<C-r>",
+".",
+"x",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0004"
+]
+},
+"pr": {
+"lines": [
+"bar baz ab\t"
+],
+"cursor": [
+1,
+9
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "v $ and an operator, then .: Neovim adds the kept MAXCOL past an int a"
+},
+{
+"case": {
+"text": "\né \tq bar baz λx\n",
+"keys": [
+"v",
+"w",
+"r",
+"<C-v>",
+"<C-c>",
+"$",
+"2",
+".",
+"i",
+"x",
+"<Esc>",
+"V",
+"j",
+"j",
+"r",
+"<C-v>",
+"x",
+"w",
+"~",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"W",
+"wwwwwwwwwwwwwww"
+],
+"cursor": [
+2,
+0
+]
+},
+"pr": {
+"lines": [
+"",
+"Wwwwwwwwwwwwwww"
+],
+"cursor": [
+2,
+13
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "x  abc ab\tc\nx x 𐐀 ab\tc\n",
+"keys": [
+"w",
+"j",
+"9",
+"r",
+"<C-v>",
+"x",
+"4",
+"1",
+"y",
+"l",
+"0",
+"9",
+"r",
+"<C-v>",
+"<C-c>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+8
+],
+"lines": [
+"x  abc ab\tc",
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003c"
+]
+},
+"pr": {
+"lines": [
+"x  abc ab\tc",
+"x x 𐐀 ab\tc"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "abc ab\tc bar baz λx\né\n",
+"keys": [
+"3",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"2",
+"r",
+"<C-v>",
+"U",
+"0",
+"0",
+"1",
+"0",
+"f",
+"f",
+"f",
+"f",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+6
+],
+"lines": [
+"\u0003\u0003􏿿􏿿ab\tc bar baz λx",
+"é"
+]
+},
+"pr": {
+"lines": [
+"􏿿􏿿c ab\tc bar baz λx",
+"é"
+],
+"cursor": [
+1,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": " ab\tc 𐐀 λx\né \tq é\n\tq\n\n",
+"keys": [
+"k",
+"k",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"~",
+"~",
+"u",
+"3",
+"r",
+"<C-v>",
+"<BS>",
+"h",
+"j",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"ab\tc 𐐀 λx",
+"é \tq é",
+"\tq",
+""
+],
+"cursor": [
+2,
+0
+]
+},
+"pr": {
+"lines": [
+" ab\tc 𐐀 λx",
+"é \tq é",
+"\tq",
+""
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "bar baz x é \tq\n\né\n   é\n λx \tq é\n",
+"keys": [
+"V",
+"r",
+"<C-v>",
+"0",
+"0",
+"3",
+"j",
+"3",
+"r",
+"<C-v>",
+"1",
+"2",
+"J",
+"~",
+"0",
+"3",
+"r",
+"<C-q>",
+"u",
+"4",
+"1",
+"l",
+"x",
+"i",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003",
+"x",
+"   é",
+" λx \tq é"
+]
+},
+"pr": {
+"lines": [
+"AAAx\f\f\f\f\f\f\f\f\f\f",
+"é",
+"   é",
+" λx \tq é"
+],
+"cursor": [
+1,
+3
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "bar baz bar baz\né x ab\tc   \n   bar baz bar baz 𐐀\né 𐐀\n",
+"keys": [
+"v",
+"l",
+"l",
+"r",
+"<C-v>",
+"0",
+"3",
+"2",
+".",
+"<C-v>",
+"$",
+"j",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"$",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+13
+],
+"lines": [
+"",
+"",
+"   bar baz bar baz 𐐀",
+"é 𐐀"
+]
+},
+"pr": {
+"lines": [
+"    baz bar baz",
+"é x ab\tc   ",
+"   bar baz bar baz 𐐀",
+"é 𐐀"
+],
+"cursor": [
+2,
+12
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz bar baz\nabc\né λx\nλx  λx 𐐀\né\n",
+"keys": [
+"3",
+"r",
+"<C-v>",
+"U",
+"0",
+"0",
+"1",
+"0",
+"f",
+"f",
+"f",
+"f",
+"l",
+"l",
+"\"",
+"a",
+"r",
+"<C-v>",
+"1",
+"2",
+"p",
+"h",
+"k",
+"v",
+"h",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"y",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"􏿿􏿿\u0003\u0003\faz bar baz",
+"abc",
+"é λx",
+"λx  λx 𐐀",
+"é"
+],
+"cursor": [
+1,
+8
+]
+},
+"pr": {
+"lines": [
+"􏿿􏿿􏿿 \faz bar baz",
+"abc",
+"é λx",
+"λx  λx 𐐀",
+"é"
+],
+"cursor": [
+1,
+12
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\nabc bar baz\n ab\tc   \nabc é   \n",
+"keys": [
+"h",
+"h",
+"<C-v>",
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"<C-v>",
+"k",
+"j",
+"j",
+"r",
+"<C-v>",
+"6",
+"5",
+"J",
+"l",
+"k",
+"V",
+"w",
+"$",
+"j",
+"r",
+"<C-v>",
+"0",
+"0",
+"1",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001",
+"\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001",
+"abc é   "
+]
+},
+"pr": {
+"lines": [
+"",
+"\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001",
+"\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001\u0001"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "a Visual block started on a Tab, then J: Neovim leaves the cursor insi"
+},
+{
+"case": {
+"text": "abc  bar baz\n",
+"keys": [
+"3",
+"r",
+"<C-q>",
+"U",
+"0",
+"0",
+"1",
+"0",
+"f",
+"f",
+"f",
+"f",
+"y",
+"l",
+"0",
+"<C-v>",
+"k",
+"l",
+"r",
+"<C-v>",
+"9",
+"J",
+"h",
+"w",
+"\"",
+"a",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"i",
+"x",
+"<Esc>",
+"0",
+"j",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\t\tx\u0003  bar baz"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"\t\tx􏿿  bar baz"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\n abc  x\nx\n   bar baz    abc\n\n",
+"keys": [
+"$",
+"w",
+"\"",
+"a",
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+"l",
+"~",
+"j",
+"3",
+"r",
+"<C-v>",
+"0",
+"1",
+"3",
+"l",
+"w",
+"$",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+4,
+15
+],
+"lines": [
+"",
+" \u0003Bc  x",
+"x",
+"   bar baz    abc",
+""
+]
+},
+"pr": {
+"lines": [
+"",
+" aBc  x",
+"x",
+"   bar baz    abc",
+""
+],
+"cursor": [
+4,
+15
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "x x 𐐀\nλx\n\n𐐀\n",
+"keys": [
+"l",
+"V",
+"$",
+"$",
+"h",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"\u0003\u0003\u0003\u0003\u0003",
+"λx",
+"",
+"𐐀"
+]
+},
+"pr": {
+"lines": [
+"x x 𐐀",
+"λx",
+"",
+"𐐀"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": true,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "x ab\tc\n  bar baz \tq\n",
+"keys": [
+"3",
+"r",
+"<C-q>",
+"1",
+"2",
+"7",
+"<C-v>",
+"j",
+"j",
+"j",
+"2",
+"5",
+"5",
+"l",
+"A",
+"<Esc>",
+"k",
+"3",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"9",
+"i",
+"x",
+"<Esc>",
+"h",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+255
+],
+"lines": [
+"b\tc                                                                                                                                                                                                                                                          x ",
+"  bar baz \tq"
+]
+},
+"pr": {
+"lines": [
+"x ab\tc                                                                                                                                                                                                                                                      x ",
+"  bar baz \tq"
+],
+"cursor": [
+1,
+251
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+218,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\né\né ab\tc 𐐀 λx\n abc   \né λx 𐐀\n",
+"keys": [
+"k",
+"<C-v>",
+"w",
+"j",
+"$",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"x",
+"~",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"",
+"",
+" abc   ",
+"é λx 𐐀"
+]
+},
+"pr": {
+"lines": [
+"",
+"",
+"",
+" abc   ",
+"é λx 𐐀"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "𐐀 é    \nabc  abc\n𐐀 𐐀 ab\tc λx\n",
+"keys": [
+"<C-v>",
+"r",
+"<C-v>",
+"6",
+"$",
+"<C-r>",
+"p",
+"\"",
+"a",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"i",
+"x",
+"<Esc>",
+"2",
+".",
+"<C-v>",
+"2",
+"5",
+"7",
+"l",
+"A",
+"x",
+"<Esc>",
+"h",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"\u0006 é   xxx                                                                                                                                                                                                                                                              x",
+"abc  abc",
+"𐐀 𐐀 ab\tc λx"
+]
+},
+"pr": {
+"lines": [
+"\u0006 é   xxx                                                                                                                                                                                                                                                                x",
+"abc  abc",
+"𐐀 𐐀 ab\tc λx"
+],
+"cursor": [
+1,
+7
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "x  ab\tc\n\nx    \nabc \né é\n",
+"keys": [
+"V",
+"k",
+"j",
+"r",
+"<C-v>",
+"<C-c>",
+"~",
+"~",
+"p",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003",
+"",
+"x    ",
+"abc ",
+"é é"
+],
+"cursor": [
+1,
+2
+]
+},
+"pr": {
+"lines": [
+"x  AB\tC",
+"",
+"x    ",
+"abc ",
+"é é"
+],
+"cursor": [
+1,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\tq\n",
+"keys": [
+"l",
+"j",
+"v",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\t\u0003"
+]
+},
+"pr": {
+"lines": [
+"\tq"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "   \n",
+"keys": [
+"r",
+"<C-v>",
+"x",
+"7",
+"f",
+"w",
+"i",
+"x",
+"<Esc>",
+"w",
+"v",
+"l",
+"k",
+"r",
+"<C-v>",
+"2",
+"5",
+"5",
+"2",
+".",
+"$",
+"w",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+" xÿ"
+],
+"cursor": [
+1,
+2
+]
+},
+"pr": {
+"lines": [
+"  xÿ"
+],
+"cursor": [
+1,
+2
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "λx\nab\tc\n",
+"keys": [
+"<C-v>",
+"k",
+"l",
+"j",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"3",
+"r",
+"<C-v>",
+"z",
+"<C-r>",
+"~",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"\u0003\u0003",
+"\u0003\u0003\tc"
+]
+},
+"pr": {
+"lines": [
+"Zz",
+"zz\tc"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "bar baz\n\n   \nλx é é x\n𐐀 ab\tc\n",
+"keys": [
+"9",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"d",
+"2",
+".",
+"V",
+"$",
+"r",
+"<C-v>",
+"<Esc>",
+"h",
+"r",
+"<C-v>",
+"3",
+"$",
+"k",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+5
+],
+"lines": [
+"\u0003\u001b\u001b\u001b\u001b\u001b\u0003",
+"",
+"   ",
+"λx é é x",
+"𐐀 ab\tc"
+]
+},
+"pr": {
+"lines": [
+"\u001b\u001b\u001b\u001b\u001b\u001b\u001b",
+"",
+"   ",
+"λx é é x",
+"𐐀 ab\tc"
+],
+"cursor": [
+1,
+6
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "𐐀 𐐀\n𐐀 é abc é\n\tq    λx\n",
+"keys": [
+"h",
+"k",
+"2",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"~",
+"y",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003\u0003𐐀",
+"𐐀 é abc é",
+"\tq    λx"
+],
+"cursor": [
+1,
+1
+]
+},
+"pr": {
+"lines": [
+"𐐨 𐐀",
+"𐐀 é abc é",
+"\tq    λx"
+],
+"cursor": [
+1,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "λx é\nab\tc\n bar baz 𐐀 abc\n é bar baz bar baz\n 𐐀 λx\n",
+"keys": [
+"j",
+"k",
+"\"",
+"a",
+"r",
+"<C-v>",
+"<C-c>",
+"j",
+"$",
+"h",
+"r",
+"<C-v>",
+"x",
+"4",
+"1",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+2
+],
+"lines": [
+"\u0003x é",
+"abAc",
+" bar baz 𐐀 abc",
+" é bar baz bar baz",
+" 𐐀 λx"
+]
+},
+"pr": {
+"lines": [
+"λx é",
+"abAc",
+" bar baz 𐐀 abc",
+" é bar baz bar baz",
+" 𐐀 λx"
+],
+"cursor": [
+2,
+2
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "   é λx\né é\nabc\n\n",
+"keys": [
+"j",
+"k",
+"<C-v>",
+"j",
+"7",
+"0",
+"0",
+"l",
+"A",
+"x",
+"<Esc>",
+"l",
+"~",
+"3",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"v",
+"j",
+"r",
+"<C-v>",
+"U",
+"1",
+"f",
+"6",
+"0",
+"0",
+"j",
+"x",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+16
+],
+"lines": [
+"  \u0003\u0003😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+"😀😀😀😀😀😀                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      x",
+"abc",
+""
+]
+},
+"pr": {
+"lines": [
+"  😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+"😀😀                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          x",
+"abc",
+""
+],
+"cursor": [
+2,
+8
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "é é  \tq\n\tq   \n\tq λx\né é\nbar baz x ab\tc\n",
+"keys": [
+"$",
+"3",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"V",
+"l",
+"$",
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+"l",
+"w",
+"i",
+"x",
+"<Esc>",
+"<C-v>",
+"j",
+"j",
+"r",
+"<C-v>",
+"o",
+"1",
+"0",
+"1",
+"0",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003",
+"\tAq   ",
+"\tA λx",
+"é é     A",
+"bar baz x ab\tc"
+],
+"cursor": [
+2,
+0
+]
+},
+"pr": {
+"lines": [
+"é é  \tq",
+"\tA   ",
+"\tA λx",
+"é é     A",
+"bar baz x ab\tc"
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz \tq\nab\tc abc \tq λx\nabc ab\tc\n",
+"keys": [
+"<C-v>",
+"k",
+"k",
+"j",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"h",
+"k",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\u0003ar baz \tq",
+"\u0003b\tc abc \tq λx",
+"abc ab\tc"
+],
+"cursor": [
+1,
+0
+]
+},
+"pr": {
+"lines": [
+"bar baz \tq",
+"ab\tc abc \tq λx",
+"abc ab\tc"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": true,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "𐐀\nbar baz   \n",
+"keys": [
+"w",
+"l",
+"v",
+"h",
+"r",
+"<C-v>",
+"1",
+"2",
+"w",
+"k",
+"$",
+"\"",
+"a",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"j",
+"h",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"",
+"\f\fr baz   "
+],
+"cursor": [
+2,
+0
+]
+},
+"pr": {
+"lines": [
+"𐐀",
+"\f\fr baz   "
+],
+"cursor": [
+2,
+8
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz ab\tc λx\n𐐀 x ab\tc abc\nabc x λx\n𐐀\n",
+"keys": [
+"w",
+"w",
+"<C-v>",
+"$",
+"k",
+"r",
+"<C-v>",
+"3",
+"J",
+"2",
+".",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+46
+],
+"lines": [
+"bar baz \u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003 𐐀 x ab\tc abc abc x λx 𐐀"
+]
+},
+"pr": {
+"lines": [
+"bar baz ab\tc λx 𐐀 x ab\tc abc abc x λx 𐐀"
+],
+"cursor": [
+1,
+42
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "a Visual block started on a Tab, then J: Neovim leaves the cursor insi"
+},
+{
+"case": {
+"text": "𐐀 é\n",
+"keys": [
+"h",
+"h",
+"V",
+"h",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"h",
+"\"",
+"a",
+"r",
+"<C-q>",
+"U",
+"1",
+"f",
+"6",
+"0",
+"0",
+"w",
+"w",
+"~",
+"9",
+"r",
+"<C-v>",
+"2",
+"5",
+"5",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+4
+],
+"lines": [
+"😀\u0003\u0003"
+]
+},
+"pr": {
+"lines": [
+"😀😀😀"
+],
+"cursor": [
+1,
+4
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "bar baz λx   \nbar baz x é\n\nbar baz é\n",
+"keys": [
+"w",
+"2",
+"r",
+"<C-v>",
+"x",
+"0",
+"3",
+"3",
+"r",
+"<C-q>",
+"3",
+"a",
+"i",
+"x",
+"<Esc>",
+".",
+"2",
+".",
+"3",
+"r",
+"<C-v>",
+"2",
+"5",
+"5",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+19
+],
+"lines": [
+"bar \u0003\u0003\u0003\u0003ixixixiÿÿÿ   ",
+"bar baz x é",
+"",
+"bar baz é"
+]
+},
+"pr": {
+"lines": [
+"bar bixixixiÿÿÿ λx   ",
+"bar baz x é",
+"",
+"bar baz é"
+],
+"cursor": [
+1,
+16
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": " \tq é x\né  abc\n\n\n𐐀 𐐀\n",
+"keys": [
+"<C-v>",
+"4",
+"0",
+"l",
+"A",
+"é",
+"<Esc>",
+"2",
+"r",
+"<C-v>",
+"o",
+"1",
+"7",
+"7",
+"x",
+"$",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"q é x                            é",
+"é  abc",
+"",
+"",
+"𐐀 𐐀"
+],
+"cursor": [
+1,
+35
+]
+},
+"pr": {
+"lines": [
+"\tq é x                            é",
+"é  abc",
+"",
+"",
+"𐐀 𐐀"
+],
+"cursor": [
+1,
+35
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "abc é \nλx 𐐀 \nabc \tq 𐐀\n\n",
+"keys": [
+"l",
+"$",
+"V",
+"l",
+"$",
+"r",
+"<C-v>",
+"<Del>",
+"p",
+"k",
+"j",
+"r",
+"<C-q>",
+"x",
+"7",
+"f",
+"h",
+"~",
+"u",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"λx 𐐀 ",
+"bc \tq 𐐀",
+""
+],
+"cursor": [
+2,
+0
+]
+},
+"pr": {
+"lines": [
+"λx 𐐀 ",
+"abc \tq 𐐀",
+""
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "x\nx 𐐀 ab\tc\n\tq\nx λx λx\n",
+"keys": [
+"V",
+"k",
+"$",
+"l",
+"r",
+"<C-v>",
+"o",
+"r",
+"x",
+"y",
+"l",
+"v",
+"$",
+"k",
+"j",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"j",
+".",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"",
+"\u0003\u0003\u0003\u0003\u0003\u0003\u0003\u0003",
+"\u0003\u0003",
+"x λx λx"
+]
+},
+"pr": {
+"lines": [
+"",
+"x 𐐀 ab\tc",
+"\tq",
+"x λx λx"
+],
+"cursor": [
+3,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "\n 𐐀 é\n   é\n    \tq\n",
+"keys": [
+"h",
+"w",
+"r",
+"<C-q>",
+"0",
+"3",
+"2",
+"<C-r>",
+"k",
+"x",
+"<C-v>",
+"j",
+"j",
+"3",
+"l",
+"A",
+"é",
+"<Esc>",
+"\"",
+"a",
+"r",
+"<C-q>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"~",
+".",
+"u",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"   é",
+"   éé",
+"   éé",
+"    \tq"
+],
+"cursor": [
+1,
+1
+]
+},
+"pr": {
+"lines": [
+"    é",
+"   éé",
+"   éé",
+"    \tq"
+],
+"cursor": [
+1,
+1
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "ab\tc\n𐐀 𐐀    é\n\n",
+"keys": [
+"k",
+"<C-v>",
+"l",
+"h",
+"r",
+"<C-v>",
+"u",
+"4",
+"1",
+"p",
+"j",
+"0",
+"2",
+".",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"Ab\tc",
+"\u0003 𐐀    é",
+""
+]
+},
+"pr": {
+"lines": [
+"Ab\tc",
+"𐐀 𐐀    é",
+""
+],
+"cursor": [
+2,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\tq abc x é\n𐐀    𐐀   \nabc é\nbar baz λx é\nabc ab\tc\n",
+"keys": [
+"h",
+"w",
+"\"",
+"a",
+"r",
+"<C-v>",
+"-",
+"v",
+"r",
+"<C-v>",
+"o",
+"0",
+"0",
+"3",
+"y",
+"l",
+"i",
+"x",
+"<Esc>",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"\tx\u0003 abc x é",
+"𐐀    𐐀   ",
+"abc é",
+"bar baz λx é",
+"abc ab\tc"
+],
+"cursor": [
+1,
+1
+]
+},
+"pr": {
+"lines": [
+"\t-x abc x é",
+"𐐀    𐐀   ",
+"abc é",
+"bar baz λx é",
+"abc ab\tc"
+],
+"cursor": [
+1,
+2
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "UNKNOWN"
+},
+{
+"case": {
+"text": "𐐀 ab\tc    é\né é    λx\n",
+"keys": [
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"~",
+".",
+"h",
+"r",
+"<C-v>",
+"2",
+"3",
+"3",
+"u",
+"2",
+".",
+"2",
+"r",
+"<C-q>",
+"x",
+"7",
+"f",
+"l",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"é\tc    é",
+"é é    λx"
+],
+"cursor": [
+1,
+5
+]
+},
+"pr": {
+"lines": [
+"𐐨ééb\tc    é",
+"é é    λx"
+],
+"cursor": [
+1,
+8
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\tq é é\nabc λx\nab\tc abc \tq\n",
+"keys": [
+"r",
+"<C-v>",
+"1",
+"h",
+"u",
+"i",
+"x",
+"<Esc>",
+"w",
+"2",
+"r",
+"<C-v>",
+"o",
+"1",
+"0",
+"1",
+".",
+"2",
+".",
+"<C-r>",
+"2",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"0",
+"3",
+"p",
+"l",
+"h"
+]
+},
+"nvim": {
+"lines": [
+"x\tAAA\u0003\u0003",
+"abc λx",
+"ab\tc abc \tq"
+],
+"cursor": [
+1,
+5
+]
+},
+"pr": {
+"lines": [
+"x\tAAAAé",
+"abc λx",
+"ab\tc abc \tq"
+],
+"cursor": [
+1,
+5
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+},
+{
+"case": {
+"text": "\né é \tq\né \tq x λx\nλx\n",
+"keys": [
+"k",
+"h",
+"v",
+"$",
+"r",
+"<C-v>",
+"u",
+"0",
+"0",
+"7",
+"f",
+"w",
+"9",
+"r",
+"<C-v>",
+"o",
+"7",
+"w",
+"k",
+"~",
+"r",
+"<C-q>",
+"2",
+"3",
+"3",
+"x",
+"h",
+"l",
+"h"
+]
+},
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"",
+"é é \tq",
+"é \tq x λx",
+"λx"
+]
+},
+"pr": {
+"lines": [
+"",
+"\u0007 é \tq",
+"é \tq x λx",
+"λx"
+],
+"cursor": [
+1,
+0
+],
+"mode": 0,
+"quit": 0,
+"unknown": 0,
+"layout": [
+1,
+0,
+1,
+1,
+1
+],
+"mc": []
+},
+"base_equals_pr": false,
+"why": "CTRL-V on a Tab then ~ u U over a multibyte character: Neovim moves th"
+}
+]

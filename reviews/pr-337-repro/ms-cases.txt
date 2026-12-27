@@ -1,0 +1,29 @@
+select * from rv.|
+select * from rv.t1 t where t.|
+select * from rv.[a]]b] t where t.|
+select * from rv.s1 s where s.|
+select * from rv.s2 s where s.|
+select * from rv.loopa s where s.|
+select * from rv.far s where s.|
+select * from rv.ftab(1) f where f.|
+select * from rv.v1 where |
+select rv.|
+exec rv.|
+exec rv.p1 |
+select next value for rv.|
+use |
+select * from msdb.dbo.sysjobs j where j.|
+select * from msdb..sysjobs j where j.|
+select * from msdb.|
+select * from sys.objects o where o.|
+select * from sys.dm_exec_sessions s where s.|
+select * from information_schema.|
+select * from |
+select | from rv.t1
+select cast(1 as |
+declare @x |
+select * from rv.t1 t join rv.[a]]b] u on t.id = u.plain where |
+insert into rv.t1 (|
+update rv.t1 set |
+select * from tempdb.rv.t1 t where t.|
+select * from nosuchdb.dbo.x t where t.|

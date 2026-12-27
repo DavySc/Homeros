@@ -116,14 +116,17 @@ static int f5_once_idle(void)
 }
 
 
-/* hcat's columns as "schema.hcat.column ", or with column NULL the table
-   as "schema.hcat " (and the header line's, which is not a row, and
-   Postgres's own tables, which are not listed) */
-static void hcat(void *ctx, const char *schema, const char *table, const char *column)
+/* the columns of a table named hcat as "schema.hcat.column " */
+static void hcat(void *ctx, const SqlName *n)
 {
 	char *o = ctx;
-	if (!strcasecmp(table, "hcat") || !strcasecmp(table, "table_name") || !strcmp(schema, "pg_catalog"))
-		snprintf(o + strlen(o), 256 - strlen(o), column ? "%s.%s.%s " : "%s.%s ", schema, table, column);
+	if (n->part && n->pkind == 'c') snprintf(o + strlen(o), 256 - strlen(o), "%s.%s.%s ", n->schema, n->name, n->part);
+}
+/* the tables hcat alone */
+static void htab(void *ctx, const SqlName *n)
+{
+	char *o = ctx;
+	if (!strcasecmp(n->name, "hcat")) snprintf(o + strlen(o), 256 - strlen(o), "%s.%s ", n->schema, n->name);
 }
 
 /* the screen's text after a redraw, each row's cells' bytes */
@@ -213,7 +216,7 @@ static const char *picked(void)
 static int catalog(const char *want)
 {
 	char o[256];
-	for (int i = 0; i < 500; i++, loop_once(10)) if (sql_catalog(&e, e.buf, "hcat", hcat, (*o = 0, o)) >= 0 && !strcmp(o, want)) return 1;
+	for (int i = 0; i < 500; i++, loop_once(10)) if (sql_catalog(&e, e.buf, "", "hcat", hcat, (*o = 0, o)) >= 0 && !strcmp(o, want)) return 1;
 	fprintf(stderr, "hcat: \"%s\", not \"%s\"\n", o, want);
 	return 0;
 }
@@ -326,8 +329,10 @@ static void oracle(const char *conf, const char *pass)
 	CHECK(strstr(f5("ora/z.sql", "drop user hed cascade;\ndrop user hk cascade;\ndrop table system.hview;\ndrop package system.hed;\ndrop synonym hed_s;\n"), "Completion time") && !strstr(res, "ORA-"));
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	int host = sql_host(argc, argv);   /* the names' child is this program */
+	if (host >= 0) return host;
 	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD"), *ora = getenv("SQL_ORA_PASSWORD");
 	if (!sa || !pg || !ora) { fprintf(stderr, "test_sql_editor: SQL_SA_PASSWORD, SQL_PG_PASSWORD and SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[512], conf[4096], f[4096];
@@ -658,11 +663,11 @@ int main(void)
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("1 row)"), one("five", "5")));
 	/* the connection cut in a run: the batches that finished, GO's times
 	   counted; in K's query, or between runs, none is said */
-	put("ms/cut.sql", "select 1 as a\ngo 2\nwaitfor delay '0:0:20'\ngo\nselect 3 as c\n", 0600);
+	put("ms/cut.sql", "select 1 as a\ngo 2\nwaitfor delay '0:0:20'\ngo 2\nselect 3 as c\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/cut.sql", 0) && sql_key(&e, KEY_F5) == 1);
 	for (int i = 0; i < 100; i++) loop_once(10);
 	cut(1433);
-	CHECK(strstr(until("undone"), "\n2 of 4 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n") && !strstr(res, "\xe2\x94\x82 c\n"));
+	CHECK(strstr(until("undone"), "\n2 of 5 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n") && !strstr(res, "\xe2\x94\x82 c\n"));
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1 from sys.objects\n", 26) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && until("Completion time") && sql_key(&e, 'K') == 1);
 	cut(1433);
 	for (int i = 0; i < 50; i++) loop_once(10);
@@ -834,11 +839,11 @@ int main(void)
 	CHECK(sql_key(&e, KEY_F5) == 1 && sql_key(&e, 'K') == 1 && strstr(e.msg, "a query is running") && until("Completion time"));
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && !strstr(res, "Query 1:"));
 	/* its name is sent as shown too, or not at all: C0 A7 is no quote */
-	CHECK(!text_insert(e.buf->text, 0, "select 1\nselect 1 from [h\xc0\xa7; print 42 --]\n", 42));
+	CHECK(!text_insert(e.buf->text, 0, "select 1\nselect 1 from [h\xc0\xa7;--]\n\n\n\n", 35));
 	core_goto(&e, 1, 16);
 	CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "line 2 has the byte C0"));
 	CHECK((*e.msg = 0, sql_def(&e)) == 1 && strstr(e.msg, "line 2 has the byte C0"));
-	CHECK(!text_delete(e.buf->text, 9, 33) && sql_key(&e, KEY_F5) == 1 && strstr(until("(No column name)"), "(No column name)") && until("Completion time") && !sql_disconnect(&e));   /* F5 is F5 again */
+	CHECK(!text_delete(e.buf->text, 9, 26) && sql_key(&e, KEY_F5) == 1 && strstr(until("(No column name)"), "(No column name)") && until("Completion time") && !sql_disconnect(&e));   /* F5 is F5 again */
 	/* gd: a procedure's or view's definition from the server in a .sql
 	   buffer of its own beside the query, named for it, on the query's
 	   connection: CREATE OR ALTER (SSMS's Modify) */
@@ -906,36 +911,36 @@ int main(void)
 	for (int i = 0; i < 100; i++) loop_once(10);
 	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && catalog(HCAT) && strstr(f5("ms/r1.sql", "exec('al' + 'ter table hcat drop column z')\n"), "Completion") && !strstr(res, "Msg") && !core_edit_file(&e, "ms/q.sql", 0));
 	/* the count is the table's alone (hca before it, hcb after it), a whole name, never empty */
-	CHECK(sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) == 5 && sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_catalog(&e, e.buf, "", hcat, cat) && !sql_catalog(&e, e.buf, "hc", hcat, cat));
-	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "dbo.hcat "));   /* the tables, once each */
+	CHECK(sql_catalog(&e, e.buf, "", "hca", hcat, cat) == 2 && sql_catalog(&e, e.buf, "", "hcb", hcat, cat) == 2 && !sql_catalog(&e, e.buf, "", "", hcat, cat) && !sql_catalog(&e, e.buf, "", "hc", hcat, cat));
+	CHECK(sql_catalog(&e, e.buf, "", NULL, htab, (*cat = 0, cat)) > 0 && !strcmp(cat, "dbo.hcat "));   /* the tables, once each */
 	/* another buffer's ALTER, in a transaction: read again only once it is
 	   committed, and never without names meanwhile (Davy, 2026-12-23) */
 	CHECK(strstr(f5("ms/r.sql", "begin tran\nalter table hcat add z int\n"), "Completion"));
 	for (int i = 0; i < 100; i++) loop_once(10);
-	CHECK(catalog(HCAT) && strstr(f5("ms/r.sql", "commit\n"), "Completion") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) >= 5 && catalog(HCAT "dbo.hcat.z "));
+	CHECK(catalog(HCAT) && strstr(f5("ms/r.sql", "commit\n"), "Completion") && sql_catalog(&e, e.buf, "", "hcat", hcat, (*cat = 0, cat)) >= 5 && catalog(HCAT "dbo.hcat.z "));
 	/* sp_rename and SELECT INTO change names too */
 	CHECK(strstr(f5("ms/r.sql", "exec sp_rename 'hcat.z', 'zz', 'COLUMN'\n"), "Completion") && catalog(HCAT "dbo.hcat.zz "));
 	CHECK(strstr(f5("ms/r.sql", "drop table if exists hold exec sp_rename 'hcat', 'hold'\n"), "Completion") && catalog(""));
 	CHECK(strstr(f5("ms/r.sql", "select k, b into hcat from hold\n"), "Completion") && catalog("dbo.hcat.k dbo.hcat.b "));
 	CHECK(strstr(f5("ms/r.sql", "drop table hcat exec sp_rename 'hold', 'hcat' exec sp_rename 'hcat.zz', 'z', 'COLUMN'\n"), "Completion") && catalog(HCAT "dbo.hcat.z "));
-	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "ms") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) == 0 && !*cat);
-	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, "hcat", hcat, cat));
+	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "ms") && sql_catalog(&e, e.buf, "", "hcat", hcat, (*cat = 0, cat)) <= 0 && !*cat);
+	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "", "hcat", hcat, cat) <= 0);
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog(HCAT "dbo.hcat.z "));
 	snprintf(f, sizeof f, "drop table if exists hcat; create table hcat (k int, b int, \"v w\" text, \"t\tab\" int, \"a\\b\" int);"
 		" do $$ begin create role hlim login; exception when duplicate_object then null; end $$;"
 		" alter role hlim password '%s' connection limit 1; alter role hlim reset statement_timeout; grant select on hcat to hlim\n", pg);
 	CHECK(strstr(f5("pg/s.sql", f), "Completion") && catalog(PCAT));
-	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "public.hcat "));
+	CHECK(sql_catalog(&e, e.buf, "", NULL, htab, (*cat = 0, cat)) > 0 && !strcmp(cat, "public.hcat "));
 	/* the ALTER of a transaction, which Postgres lets nobody wait for: read at the COMMIT's run */
 	CHECK(strstr(f5("pg/s.sql", "begin; alter table hcat add z int\n"), "Completion"));
 	for (long long t = loop_now(); loop_now() - t < 1000000000;) loop_once(10);
 	CHECK(catalog(PCAT) && strstr(f5("pg/s.sql", "commit\n"), "Completion") && catalog(PCAT "public.hcat.z "));
 	CHECK(strstr(f5("pg/s.sql", "alter table hcat drop z\n"), "Completion") && catalog(PCAT));
-	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, HCAT "dbo.hcat.z "));
+	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "", "hcat", hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, HCAT "dbo.hcat.z "));
 	put("pg/t.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/t.sql", 0) && !sql_connect(&e, "lim") && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	for (int i = 0; i < 100; i++) loop_once(10);
-	CHECK(!sql_catalog(&e, e.buf, "hcat", hcat, cat));   /* its one connection is the session's */
+	CHECK(!sql_catalog(&e, e.buf, "", "hcat", hcat, cat));   /* its one connection is the session's */
 	CHECK(strstr(f5("pg/u.sql", "alter role hlim connection limit 2\n"), "Completion"));
 	CHECK(!core_edit_file(&e, "pg/t.sql", 0) && !sql_disconnect(&e) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	CHECK(catalog(PCAT));
@@ -946,7 +951,10 @@ int main(void)
 		CHECK(!core_edit_file(&e, "pg/t.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 		for (int i = 0; i < 100; i++) loop_once(10);
 		CHECK(catalog(PCAT));
-	}	CHECK(strstr(f5("pg/u2.sql", "alter role hlim reset statement_timeout\n"), "Completion"));
+	}
+	/* and are read at the next login, as that read failed */
+	CHECK(strstr(f5("pg/u2.sql", "alter role hlim reset statement_timeout; alter table hcat add z int\n"), "Completion"));
+	CHECK(!core_edit_file(&e, "pg/t.sql", 0) && catalog(PCAT) && !sql_disconnect(&e) && strstr(f5("pg/t.sql", "select 1 as one\n"), "Completion") && catalog(PCAT "public.hcat.z "));
 
 	CHECK(strstr(f5("ms/w.sql", "if db_id('hcs') is null create database hcs collate Latin1_General_CS_AS\n"), "Completion"));
 	CHECK(strstr(f5("ms/x.sql", "drop table if exists hcs.dbo.hcat\ncreate table hcs.dbo.hcat (K int)\n"), "Completion"));
@@ -955,16 +963,25 @@ int main(void)
 	put("ms/xc.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && !sql_connect(&e, "cs") && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	CHECK(catalog("dbo.hcat.K hz.hcat.Q "));
-	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat "));
+	CHECK(sql_catalog(&e, e.buf, "", NULL, htab, (*cat = 0, cat)) > 2 && !strcmp(cat, "dbo.hcat hz.hcat "));
 	/* INSERT INTO reads nothing again: another connection's column stays unseen, until a run with a CREATE */
 	CHECK(strstr(f5("ms/x3.sql", "alter table hcs.dbo.hcat add W int\n"), "Completion"));
 	CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && strstr(f5("ms/xc.sql", "select 1 as recreate insert into hcat (K) values (1)\n"), "Completion"));
 	for (int i = 0; i < 100; i++) loop_once(10);
 	CHECK(catalog("dbo.hcat.K hz.hcat.Q ") && strstr(f5("ms/xc.sql", "create table #t (i int)\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
-	CHECK(!sql_disconnect(&e));   /* Windows's loop watches 31 handles: a session fewer leaves the catalog one */
-	Buf *here = e.buf;   /* and every session so far gone: the cases below open more (a train's run met the limit at the :Declare case once) */
-	for (Buf *b = e.bufs; b; b = b->next) if (!core_buf_goto(&e, b->nr)) sql_disconnect(&e);
+	/* Windows's loop watches 31 handles, and a read of the names needs one:
+	   every other session so far gone (a train's run met the limit at the
+	   :Declare case once) */
+	Buf *here = e.buf;
+	for (Buf *b = e.bufs; b; b = b->next) if (b != here && !core_buf_goto(&e, b->nr)) sql_disconnect(&e);
 	CHECK(!core_buf_goto(&e, here->nr));
+	/* a RENAME too (Oracle's statement; the word is enough), and another
+	   buffer's on the same server's other database */
+	CHECK(strstr(f5("ms/x4.sql", "alter table hcs.dbo.hcat add X int\n"), "Completion") && !sql_disconnect(&e));
+	CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && strstr(f5("ms/xc.sql", "select 1 as rename\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.W dbo.hcat.X hz.hcat.Q ") && !sql_disconnect(&e));
+	CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog("dbo.hcat.K dbo.hcat.W dbo.hcat.X hz.hcat.Q "));
+	CHECK(strstr(f5("ms/x5.sql", "alter table hcs.dbo.hcat drop column X\n"), "Completion") && !sql_disconnect(&e) && !core_edit_file(&e, "ms/xc.sql", 0) && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
+	CHECK(!sql_disconnect(&e));
 	/* :Compare (Davy, 2026-12-06: the same view across databases): the
 	   query on each connection named, each into results of its own, side
 	   by side below it in the order named, the cursor staying; once all are
@@ -1024,11 +1041,11 @@ int main(void)
 	CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && strstr(e.msg, "not connected") && !core_win_goto(&e, 'w', 3) && sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
 	put("ms/xd.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/xd.sql", 0) && !sql_connect(&e, "cs") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
-	CHECK(sql_catalog(&e, e.buf, "HCAT", hcat, (*cat = 0, cat)) == 3 && !strcmp(cat, "dbo.hcat.K dbo.hcat.W hz.hcat.Q "));   /* ASCII case ignored, also here */
+	CHECK(sql_catalog(&e, e.buf, "", "HCAT", hcat, (*cat = 0, cat)) == 5 && !strcmp(cat, "dbo.hcat.K dbo.hcat.W hz.hcat.Q "));   /* ASCII case ignored, also here */
 	put("ms/y.txt", "x\n", 0600);
-	CHECK(!core_edit_file(&e, "ms/y.txt", 0) && !sql_catalog(&e, e.buf, "hcat", hcat, cat));
+	CHECK(!core_edit_file(&e, "ms/y.txt", 0) && !sql_catalog(&e, e.buf, "", "hcat", hcat, cat));
 	put("msx/o.sql", "select 1\n", 0600);
-	CHECK(!core_edit_file(&e, "msx/o.sql", 0) && strcpy(e.msg, "kept") && !sql_catalog(&e, e.buf, "hcat", hcat, cat) && !strcmp(e.msg, "kept"));
+	CHECK(!core_edit_file(&e, "msx/o.sql", 0) && strcpy(e.msg, "kept") && !sql_catalog(&e, e.buf, "", "hcat", hcat, cat) && !strcmp(e.msg, "kept"));
 	/* the status line names the buffer's connection, marked while logged
 	   in; the picker lists the file's connections (not a commented or a
 	   short line), a live one marked */

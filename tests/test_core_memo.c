@@ -246,6 +246,25 @@ int main(void)
 	CHECK(keys_hl_late() == 0);
 	close_text();
 
-	printf("test_core_memo: 12 cases, each line drawn anew\n");
+	/* a frame drawn again is the same frame: Insert mode's cursor past the
+	   end of a line that fills the window keeps the row it needs below
+	   (fuzz_core; Neovim's :redraw! moves it back), and gives it up after */
+	char fill[256] = "";
+	open_text(".txt", "", 5, 20);
+	core_set_wrap(&e, 1);
+	int w1 = e.win->w - win_numw(e.win), n = w1 * e.win->h;
+	memset(fill, 'x', (size_t)n);
+	CHECK(n > 0 && n < 200 && !core_edit(&e, 0, 0, fill, (size_t)n));
+	for (const char *k = "AyDDDD"; *k; k++) {   /* D: Backspace, then the same frame thrice */
+		if (*k == 'D' && k[-1] != 'D') keys_feed(&e, KEY_BS, 0);
+		else if (*k != 'D') keys_feed(&e, (unsigned char)*k, 0);
+		frame();
+		CHECK(e.win->skipcol == (size_t)w1 && g.crow == e.win->y + e.win->h - 1);
+	}
+	keys("E");
+	CHECK(!e.win->skipcol && g.crow == e.win->y + e.win->h - 1);
+	close_text();
+
+	printf("test_core_memo: 13 cases, each line drawn anew\n");
 	return 0;
 }

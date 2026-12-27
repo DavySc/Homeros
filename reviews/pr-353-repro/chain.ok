@@ -1,0 +1,20 @@
+ok compilers
+  (compilers took 448 s)
+ok test
+  (test took 1363 s)
+ok flows
+  (flows took 183 s)
+ok dupes
+  (dupes took 3 s)
+ok unused
+  (unused took 5 s)
+ok trace
+  (trace took 0 s)
+ok stack
+  (stack took 11 s)
+FAIL conform
+  (conform took 434 s)
+ok commands
+  (commands took 75 s)
+ok undo-diff
+  (undo-diff took 46 s)

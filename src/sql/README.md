@@ -149,8 +149,7 @@ with an OR outside brackets is one step. Grouped rows count as groups. A
 WITH that reads its own rows (a recursive one) shows no counts inside, since
 one step of it is no query; what reads it does. A statement that reads a
 table variable is refused with a message: the variable is empty outside its
-own batch. It
-sends nothing but a SELECT, on the query's own connection, so the query sees
+own batch. It sends nothing but a SELECT, on the query's own connection, so the query sees
 its temp tables; a `:Declare` is asked for as F5 asks. What it costs: about
 as many runs of the query as it has steps. On a query over 1,000,000 rows
 (**measured**, medians and ranges of 9 alternating runs) SQL Server took 405
@@ -175,19 +174,32 @@ random query was made of, recursive WITHs and an INSERT's WITH included:
 the flow test only, Db2's not at all. Limits: DISTINCT, TOP and LIMIT have no
 step; PostgreSQL's `E'x\' and y'` and Oracle's `q'[x' and y]'` end at their
 inner quote for the lexer, so the AND in them is taken for the WHERE's, and
-the server refuses the counts with a syntax error; Oracle's hierarchy after a WHERE has none, so the counts above it are
-of the rows before it; a
+the server refuses the counts with a syntax error; Oracle's hierarchy after
+a WHERE has none, so the counts above it are of the rows before it; a
 condition that only a later one keeps from failing (`1 / x = 2 and x <> 0`)
 can fail in its count, which has no later ones.
 
-Completion (package 19) asks `sql_catalog` for the tables of the buffer's
-connection, or one table's columns (its name in any case, in every schema),
-as SSMS's IntelliSense does: an index of each table's first row makes a
-call cost about 8 ns per table, not a copy (PR 173's review: 0.0105 ms at
-1,000 tables, 0.85 ms at 100,000). When a session on a
-connection logs in (its first F5: IntelliSense too needs a connected
-window), one `INFORMATION_SCHEMA.COLUMNS` query reads them on a connection
-of its own, in the background; every buffer on that connection shares them.
+Completion (package 19) asks `sql_catalog` for the names of the buffer's
+connection, or of another database on its server: one list, sorted, of the
+tables, views, routines, sequences, synonyms, types, schemas and databases
+with their columns and parameters (`names.c` holds each server's queries),
+so a word's first key takes 1.5 to 3.1 ms with 3,000 tables (**measured**).
+What a query's names mean, `src/snip/scope.c` works out: CTEs, derived
+tables, APPLY and LATERAL, `inserted`, `EXCLUDED`, aliases in ORDER BY,
+quoting. `tests/snip_scope.txt` holds 768 random queries with SQL Server
+2022's, PostgreSQL 16's and Oracle 23's own answers, and no name differs
+(**measured**; `src/snip/conform/scope.py` makes more); the rules for Db2 rest on
+IBM's manual (**hypothesis**). Quoted names read back as themselves
+(**proved**, `design/proofs/Quote.lean`). Ctrl-Space in Insert mode opens
+the list where no word is typed yet. When a buffer
+on a connection is first shown, with no F5 (Davy, 2026-12-25: "Yes it
+may"; IntelliSense needs a connected window), one query reads them on a
+connection of its own, in the background; every buffer on that connection
+shares them. Looking up a server's name, or a named instance's port, waits
+in place, so a child, `homeros --sql-host`, does it first. A login nobody
+asked for is made once: one that fails is tried again only at an F5's
+login or a `:Connect`, since a wrong password tried at every file would
+lock the account.
 They are read again at a later login if that failed, after `:Connect`,
 after a run whose text has CREATE, ALTER, DROP, RENAME, `sp_rename` or
 SELECT INTO (in a transaction: at the end of the run that ends it) and
