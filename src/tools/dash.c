@@ -97,6 +97,22 @@ static int face_of(char r, int y)
 	return shimmer(y);
 }
 
+size_t tools_asleep(int row, char *text, unsigned char *face)
+{
+	if (row >= ART_ROWS) return 0;
+	const char *s = art[row].text;
+	size_t n = strlen(s);
+	for (size_t i = 0, x = 0; i < n; i++) {
+		char r = art[row].role[x];
+		/* eyes closed, no sparkle, the terminal dark, a z over each head */
+		text[i] = s[i] == '^' ? '-' : r == 's' ? ' ' : s[i];
+		face[i] = (unsigned char)(r == 't' || r == 'b' || r == 's' || r == ' ' ? FACE_COMMENT : face_of(r, row));
+		x += i + 1 < n && ((unsigned char)s[i + 1] & 0xc0) != 0x80;
+	}
+	if (row < 2) text[row ? 23 : 20] = 'z';
+	return n;
+}
+
 /* ---- the layout (D:render, D:format) ---- */
 
 static void cell(Grid *g, int r, int c, const char *s, size_t n, int w, int face)
@@ -181,6 +197,9 @@ int dash_key(Editor *e, int k)
 	if (!shown(e) || e->mode != MODE_NORMAL) return 0;
 	for (int i = 0; i < NKEY; i++) if (k == keys[i].key) { action(e, i); return 1; }
 	switch (k) {
+	/* what a crash left (DESIGN.md, Sessions); no item, since main() says so
+	   when there is any */
+	case 's': core_left(e, 1); return 1;
 	/* update_cursor: a move down or up lands on the next or previous item */
 	case 'j': case KEY_DOWN: if (D.sel < NKEY - 1) D.sel++; return 1;
 	case 'k': case KEY_UP: if (D.sel > 0) D.sel--; return 1;

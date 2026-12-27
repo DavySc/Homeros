@@ -1,0 +1,2 @@
+keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();¶		else insert_check(1);~		if (!ins_esc(0)) insert_check(1);
+keys: the view is not looked at before the last repeat of a counted insert (recorded traces)~test TESTS=~~src/keys/edit.c~		else insert_check(1);   /* edit()~		/* edit()

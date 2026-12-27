@@ -1,0 +1,15 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1:5999 postgres postgres trust pass=x\ndir %s pg\n' "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'create table t1 (aaa int, aab int);\nselect * from t1 where \n' > q.sql
+start q.sql
+see q.sql  pg
+keys GAaa
+see aab
+$ cat /proc/$(pgrep -o -x homeros)/stat | cut -d' ' -f14,15 > /tmp/rv_cpu1; sleep 5; cat /proc/$(pgrep -o -x homeros)/stat | cut -d' ' -f14,15 > /tmp/rv_cpu2
+keys <Space>
+$ sleep 1
+not Column
+keys x<BS>
+$ sleep 1
+not Column
+keys <Esc>:q!<CR>
+end

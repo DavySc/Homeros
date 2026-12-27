@@ -354,7 +354,7 @@ keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)~tes
 keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~k == 4 ? ".clang-format" : k == 6~k == 4 ? "." : k == 6
 keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
 keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
-keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == "\0\0\0ZC.O\0G"[fmt_kind()])~d[*d == '+'] != 'Z')
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0\0\0ZC.O\0G"[fmt_kind()]))~d[*d == '+'] != 'Z')
 keys: K's answer shown after the cursor moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (k >= 5 && (E->buf != asked.b~	if (0 && (E->buf != asked.b
 keys: K's error answer said as an empty one (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~k == 5 ? "No information available"~k == 5 ? "Empty hover response"
 keys: K asks for the definition (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~lsp_go("textDocument/hover", NULL)~lsp_go("textDocument/definition", NULL)
@@ -613,6 +613,7 @@ keys: a put looks for each of its lines from the register's start (test_keys_lon
 keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
 keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
 keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= r < 0;
+keys: which-key shows no +Lean group in a Lean file (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'
 keys: Home with a count goes to that column (recorded traces)~test TESTS=~~src/keys/normal.c~case KEY_HOME: cap->count0 = 1,~case KEY_HOME:
 keys: gi inserts at the cursor (recorded traces)~test TESTS=~~src/keys/normal.c~		Mark m = B->mark[MARK_CARET];¶		if (m.set) {~		Mark m = B->mark[MARK_CARET];¶		if (0) {
 keys: . after cgn changes the text at the cursor (recorded traces)~test TESTS=~~src/keys/normal.c~if (cap->cmdchar == 'g' && (cap->nchar == 'n' ||~if (0 && (cap->nchar == 'n' ||
@@ -659,8 +660,8 @@ keys: Home and End in Insert mode keep the wanted column (recorded traces)~test 
 keys: End in Insert mode stops on the last character (recorded traces)~test TESTS=~~src/keys/edit.c~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		W->want~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		if (c == KEY_END) dec_cursor();¶		W->want
 keys: Enter after typed text is two places for g; (recorded traces)~test TESTS=~~src/keys/edit.c~if (rest == len && !(insert && len)) {~if (rest == len) {
 keys: a count of J on the last line is no place for g; (recorded traces)~test TESTS=~~src/keys/ops.c~	if (count == 1) changed(l0, len);~	if (0) changed(l0, len);
-keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~ || (c == KEY_BS && !lit.i)~
-keys: Ctrl-V then the code 127 inserts <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~(c == KEY_BS && !lit.i)~c == KEY_BS
+keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~ || (c == KEY_BS && !lit.i && !key_stuffed)~
+keys: Ctrl-V then the code 127 inserts <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~(c == KEY_BS && !lit.i && !key_stuffed)~(c == KEY_BS && !key_stuffed)
 keys: a counted p of a block does not stop on Ctrl-C (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~r < count && !loop_breakcheck(); r++) {~r < count; r++) {
 keys: a counted Ctrl-V does not stop on Ctrl-C (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~n > 0 && !loop_breakcheck(); n--~n > 0; n--
 keys: r Ctrl-C writes a control character (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~ || cap->nchar == KEY_CTRL_C) { clearopbeep~) { clearopbeep
@@ -707,3 +708,20 @@ keys: a press where a quick drag ended is a double click (test_core_drag)~test T
 keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)
 keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		E->drag = NULL;¶~
 keys: the window losing the focus lets go of the line (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~k < KEY_MOUSE && k != KEY_FOCUS)~k < KEY_MOUSE)
+keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces)~test TESTS=~~src/keys/normal.c~			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;¶~
+keys: r CTRL-V CR on a block breaks its lines (recorded traces)~test TESTS=~~src/keys/ops.c~if (cr || (c != '\r' && c != '\n')) {~if (c != '\r' && c != '\n') {
+keys: . after r CTRL-V CR breaks the line (recorded traces)~test TESTS=~~src/keys/normal.c~'r', 0, 0, cap->nchar);~'r', 0, 0, abs(cap->nchar));
+keys: . after Visual r CTRL-V CR breaks no line (recorded traces)~test TESTS=~~src/keys/normal.c~cap->nchar == -'\r' ? '\r' : cap->nchar;~cap->nchar;
+keys: . after Visual r CTRL-V 003 is a CTRL-C (recorded traces)~test TESTS=~~src/keys/normal.c~cap->nchar == -'\r' ? '\r' : cap->nchar;~abs(cap->nchar);
+keys: r CTRL-V 127 is a Backspace, which aborts (recorded traces)~test TESTS=~~src/keys/normal.c~(got == 2 && ca.nchar == KEY_BS)~ca.nchar == KEY_BS
+keys: r CTRL-V Backspace writes a DEL (recorded traces)~test TESTS=~~src/keys/normal.c~ || (got == 2 && ca.nchar == KEY_BS)~
+keys: r CTRL-Q is not r CTRL-V (recorded traces)~test TESTS=~~src/keys/normal.c~(ca.nchar == 22 || ca.nchar == 17)~ca.nchar == 22
+keys: r CTRL-V 000 writes a NUL (test_keys_long)~test TESTS=keys_long~~src/keys/normal.c~if (!ca.nchar || ca.nchar == ~if (ca.nchar == 
+keys: r CTRL-V 010 writes an NL (test_keys_long)~test TESTS=keys_long~~src/keys/normal.c~!ca.nchar || ca.nchar == '\n' || (got~!ca.nchar || (got
+keys: a repeated CTRL-V 127 in Insert mode writes <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~!lit.i && !key_stuffed)~!lit.i)
+keys: the key that ends r CTRL-V's code is lost (recorded traces)~test TESTS=~~src/keys/normal.c~	if (left) stuff_key(left);¶~	(void)left;¶
+keys: a block's A pads a short line with 256 blanks at most (recorded traces)~test TESTS=~~src/keys/ops.c~bspaces(&sp, bd.endspaces);~bspaces(&sp, bd.endspaces < 256 ? bd.endspaces : 256);
+keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's searchc() sets it first, so d then a failed t then d and the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {~	if (ok) cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {
+keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
+keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces)~test TESTS=~~src/keys/mouse.c~	set_curswant = W->set_want = 0;~	set_curswant = 0;
+keys: ; with no search before it, or f then a special key, clears the operator's inclusive, where Neovim's searchc() and nv_csearch() return before they set it, so d then the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	searchc_inclusive = cap->oap->inclusive;~	searchc_inclusive = 0;

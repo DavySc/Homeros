@@ -25,9 +25,10 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.7](#F1.7) scrolloff | built | tests/test_core_screens.py |  |
 | [F1.8](#F1.8) :s preview | planned |  | :s works; no inccommand preview |
 | [F1.9](#F1.9) Visual block | built | tools/conform.py |  |
-| [F1.10](#F1.10) Splits | built | tests/test_core_screens.py |  |
+| [F1.10](#F1.10) Splits | built | tests/test_core_drag.c |  |
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
+| [F1.13](#F1.13) After a crash | built | tests/flow_crash.txt |  |
 | [F1.14](#F1.14) Bracket pairs | built | tests/test_syntax_pairs.c | every language with brackets; a CASE's END keeps the keyword's colour |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
 | [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
@@ -49,9 +50,9 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.4](#F4.4) SPC x diagnostics | planned |  |  |
 | [F4.5](#F4.5) SPC c code | partial |  | ca, cc, cC; no cs cl cf cR co |
 | [F4.6](#F4.6) SPC r refactor | partial |  | grn renames; SPC r is the SQL results toggle |
-| [F4.7](#F4.7) SPC g git | partial | tests/test_git.c | gg gs gl gL gd gb gB; no gh gH |
+| [F4.7](#F4.7) SPC g git | partial | tests/test_git.c | gg gs gl gL gd gb gB gi; no gh gH |
 | [F4.8](#F4.8) SPC h hunks | built | tests/test_git_signs.c |  |
-| [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys |
+| [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl-C while it runs pauses it (Break All); F9 while it runs is in force at once (during a step, from its end); breakpoints follow their statement; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys |
 | [F4.10](#F4.10) SPC a Claude | planned |  |  |
 | [F4.11](#F4.11) SPC o org | paused |  | cit and ciT only |
 | [F4.12](#F4.12) SPC m local | partial |  | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig, m/r/t in Odin, a/m/r/t/T/n in Go |
@@ -61,6 +62,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.16](#F4.16) Claude integration | planned |  |  |
 | [F4.17](#F4.17) RSS | out |  |  |
 | [F4.18](#F4.18) eshell, M-x, eval | out |  |  |
+| [F4.19](#F4.19) GitHub and Azure DevOps | partial | tests/test_forge.c | P17; the inbox (SPC g i), a pull request to read, a story or issue to read and change, a build and its logs; reviewing a pull request happens in the browser until it is built |
 | [F5.1](#F5.1) Lean | partial | tests/test_infoview.c | see the Lean row of the languages |
 | [F5.2](#F5.2) C/C++ | partial | tests/test_tools_cmake.c | SPC m a/m/g/b/r/t/T, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s |
 | [F5.3](#F5.3) SQL | partial | tests/test_sql_editor.c | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects |
@@ -91,9 +93,10 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.7"></a>scrolloff | 6 |
 | <a id="F1.8"></a>:s preview | live, with the affected lines in a split (inccommand=split) |
 | <a id="F1.9"></a>Visual block | may go past line ends (virtualedit=block) |
-| <a id="F1.10"></a>Splits | open right and below |
+| <a id="F1.10"></a>Splits | open right and below. Sizes stay (Davy, 2026-12-24, the tiling design): splits are even until a size is set by hand, with `C-w >`, `C-w _`, a drag or the like; from then on opening and closing windows in that frame touch only the window next to them (Neovim's `noequalalways`, `E36` when that window has no room), until `C-w =` or a single window is left. When the frame itself changes size every window keeps its share, and gets back what it had with the frame's old size |
 | <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
+| <a id="F1.13"></a>After a crash | no unsaved text is lost, with or without a name (Davy 2026-12-24): the next start says how many texts a crash left, and `s` on the start screen (`SPC D`) opens them all, also when a file's folder is gone |
 | <a id="F1.14"></a>Bracket pairs | both halves of a pair in one colour by nesting level, eight colours, then the first again (Davy 2026-12-26: "I want color matching on matching pairs of brackets"), as kittymax's rainbow-delimiters with catppuccin's colours; not in Org or Markdown text. SQL's `BEGIN`/`END`, `BEGIN TRY`/`END TRY` and `BEGIN CATCH`/`END CATCH` too, counted with the parentheses (Davy 2026-12-26: "a similar thing on begin/end blocks in SQL"; no reference editor has it) |
 
 ## 2. Core Vim (both; checked against `nvim --headless`)
@@ -130,7 +133,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F4.4"></a>x diagnostics | `xx` project, `xX` buffer, `xL` location list, `xQ` quickfix |
 | <a id="F4.5"></a>c code | `ca` code action, `cs` symbols, `cl` references; emacs: `cf` format, `cc`/`cC` compile, `cR` restart server, `co` organize imports |
 | <a id="F4.6"></a>r refactor | `rn` rename |
-| <a id="F4.7"></a>g git | `gg` git UI (neogit / magit), `gs` status, `gl`/`gL` log, `gh`/`gH` history, `gd` diff, `gb` branches, `gB` open on GitHub |
+| <a id="F4.7"></a>g git | `gg` git UI (neogit / magit), `gs` status, `gl`/`gL` log, `gh`/`gH` history, `gd` diff, `gb` branches, `gB` open on GitHub or Azure DevOps, `gi` their inbox (F4.19) |
 | <a id="F4.8"></a>h hunks | stage, reset, stage buffer, unstage, preview hunk; signs in the gutter |
 | <a id="F4.9"></a>d debug | `db` breakpoint, `dB` conditional, `dc` continue, `ds` over, `di` into, `do` out, `du` UI, `dl` run last, `dq` stop, `de` eval |
 | <a id="F4.10"></a>a AI (Claude) | `ac` toggle, `af` focus, `aC` continue session, `ab` add buffer, `aa`/`ad` accept/reject diff; visual `as` send, `ae` explain, `ar` refactor, `at` tips |
@@ -144,6 +147,7 @@ Scope decisions:
 - <a id="F4.16"></a>Claude integration (`SPC a`): **in**, phase 4; my-nvim uses claudecode.nvim (the editor exposes buffers, selections and diffs to Claude Code). Add to package 15.
 - <a id="F4.17"></a>RSS (`SPC t r`): **out** (Davy, 2026-11-17).
 - <a id="F4.18"></a>eshell, M-x, eval: **out** (Emacs-specific).
+- <a id="F4.19"></a>GitHub and Azure DevOps without a browser: **in** (Davy, 2026-12-24: "so I can open sites like github, azure devops and the like without opening chrome, saving ram"; "Review PRs, work items and check builds is what I do"; "I also interact with User Stories a lot on azure devops"), package 17. Buffers over the two sites' APIs, the site being the one `origin` names, the login Git's own. `SPC g i` the inbox: what needs you, what you work on, what waits for others, what is next and the builds of the main branch and yours, the item under the cursor in a second window; Enter opens an item, `g r` reads again, `q` closes, `SPC g B` opens the item in the browser. A pull request shows what still blocks its merge, its text, its comments and Git's own diff with each comment under its line; `s` marks a file read (`.git/homeros-read`) until a push changes it, Enter goes to the line in your own file. A build (GitHub Actions, Azure Pipelines) opens on its cause: the commits since the last one that passed, each failed test or error with its line of code, the steps and when each ran; `Enter` opens the code (`]q` the next), a commit's changes or a step's log, `d` shows all that changed, `r` runs the failed jobs again (asks first); one that runs is read again every 10 s while a window shows it.
 
 ## 5. Per language (local leader `\` and `SPC m`)
 

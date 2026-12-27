@@ -1,0 +1,16 @@
+# B: a crash after a save, and after only looking, leaves nothing
+$ printf 'on disk\n' > a.txt && printf 'two\n' > b.txt
+start a.txt
+see on disk
+keys Ix<Esc>:w<CR>
+see written
+keys :e b.txt<CR>
+see two
+keys jk
+kill
+$ ls -la $XDG_STATE_HOME/homeros/journal >&2
+start
+see Find File
+not a crash left
+keys q
+end
