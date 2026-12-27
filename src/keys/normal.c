@@ -842,13 +842,18 @@ static void nv_replace(Cmdarg *cap)
 	if (checkclearop(cap->oap)) return;
 	/* a special key aborts; <BS> (127) is Neovim's K_BS; a typed CTRL-C its got_int */
 	if (cap->nchar >= KEY_UP || cap->nchar == 127 || cap->nchar == KEY_CTRL_C) { clearopbeep(cap->oap); return; }
-	if (VIsual_active) { nv_operator(cap); return; }
+	int typed = cap->extra_char != 22;   /* else a Tab or a CR is itself */
+	if (VIsual_active) {
+		if (!typed && cap->nchar == '\r') cap->nchar = -'\r';
+		nv_operator(cap);
+		return;
+	}
 	const char *s = ml_get((long)W->line);
 	long len = ml_len((long)W->line), c = (long)W->col, chars = 0;
 	for (long i = c; i < len; i += clen(s, len, i)) chars++;
 	if (len - c < cap->count1 || chars < cap->count1) { clearopbeep(cap->oap); return; }
 	/* with 'expandtab' a Tab goes through Replace mode */
-	if (cap->nchar == '\t') {
+	if (typed && cap->nchar == '\t') {
 		stuff_num(cap->count1);
 		stuff_key('R');
 		stuff_key('\t');
@@ -856,7 +861,7 @@ static void nv_replace(Cmdarg *cap)
 		return;
 	}
 	if (u_save_cursor()) return;
-	if (cap->nchar == '\r' || cap->nchar == '\n') {
+	if (typed && (cap->nchar == '\r' || cap->nchar == '\n')) {
 		long z = c;
 		for (long i = 0; i < cap->count1; i++) z += clen(s, len, z);
 		replace_bytes((long)W->line, c, z - c, "", 0);
@@ -865,8 +870,7 @@ static void nv_replace(Cmdarg *cap)
 		invoke_edit('r', cap->count1, 1);
 		return;
 	}
-	prep_redo(cap->oap->regname, cap->count1, 0, 'r', 0, 0, 0);
-	redo_append(cap->nchar);
+	prep_redo(cap->oap->regname, cap->count1, 0, 'r', 0, cap->nchar < ' ' ? 22 : 0, cap->nchar);
 	char b[4];
 	long nb = uni_put((unsigned char *)b, (unsigned)cap->nchar);
 	long z = c;
@@ -1962,7 +1966,7 @@ static int run(void)
 	if (ctrl_w) ca.nchar = c, c = 23;
 	ca.cmdchar = c;
 	idx_valid = known(c);
-	int done = 0;
+	int done = 0, left = 0;   /* the key that ended an r CTRL-V code */
 	if (!idx_valid) {
 		clearopbeep(&oa);
 		done = 1;
@@ -1978,6 +1982,11 @@ static int run(void)
 		if (ca.nchar == KEY_ESC || ca.extra_char == KEY_ESC) {
 			clearop(&oa);
 			done = 1;
+		} else if (c == 'r' && (ca.nchar == 22 || ca.nchar == 17)) {   /* nv_replace()'s CTRL-V */
+			int got = 0;
+			for (int first = 1; !got; first = 0) { GET(left); got = literal(&left, &ca.nchar, first); }
+			ca.extra_char = 22;
+			if (!ca.nchar || ca.nchar == '\n' || ca.nchar > 0x10ffff) ca.nchar = KEY_CTRL_C;   /* no line here holds it */
 		}
 	}
 	/* / and ?: getcmdline() is the command line mode, which gives K_PAT
@@ -1991,6 +2000,7 @@ static int run(void)
 	if (!done && c == 23 && (ca.nchar == 'g' || ca.nchar == 7)) GET(ca.extra_char);
 #undef GET
 	if (!done) execute(&ca);
+	if (left) stuff_key(left);
 	/* normal_finish_command() */
 	if (!done) {
 		if (!finish_op && !oa.op_type && !(cmd_flags(c) & KEEPREG)) clearop(&oa);
@@ -2216,7 +2226,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 			resel_VIsual_line_count = oap->line_count;
 		}
 		if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->motion_force == 0) {
-			int nchar = oap->op_type == OP_REPLACE ? cap->nchar : 0;
+			int nchar = oap->op_type == OP_REPLACE ? abs(cap->nchar) : 0;
 			if (cap->cmdchar == 'g' && (cap->nchar == 'n' || cap->nchar == 'N'))   /* "." finds the next match */
 				prep_redo(oap->regname, cap->count0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type), 0, 'g', cap->nchar);
 			else prep_redo(oap->regname, 0, 0, 'v', get_op_char(oap->op_type), get_extra_op_char(oap->op_type), nchar);
