@@ -1,5 +1,6 @@
 #ifndef _WIN32   /* win.c is the Windows twin */
 #define _GNU_SOURCE
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <libgen.h>
@@ -46,16 +47,7 @@ int file_full(const char *path, char *out)
 
 int state_open(const char *kind, const char *abs, char *out, size_t outsz, int flags)
 {
-	char sub[64];
-	snprintf(sub, sizeof sub, "/%s/", kind);
-	file_stdpath(out, outsz, 1, sub);
-	size_t k = strlen(out);
-	if (k + 1 >= outsz || abs[0] != '/' || k + strlen(abs) >= outsz) {
-		errno = ENAMETOOLONG;
-		return -1;
-	}
-	for (size_t i = 0; abs[i]; i++) out[k + i] = abs[i] == '/' ? '%' : abs[i];
-	out[k + strlen(abs)] = 0;
+	if (state_name(kind, abs, out, outsz)) return -1;
 	int fd = open(out, flags | O_CLOEXEC, 0600);
 	if (fd >= 0 || errno != ENOENT) return fd;
 	/* only the first time: mkdir -p, private, since the journal holds unsaved text */
@@ -78,15 +70,27 @@ int file_real(const char *path, char *out)
 {
 	/* a new file (or a dangling link): its directory exists */
 	if (realpath(path, out)) return 0;
-	return errno == ENOENT ? file_full(path, out) : -1;
+	if (errno != ENOENT) return -1;
+	if (!file_full(path, out)) return 0;
+	/* its directory is gone: what a crash left of the file is still here */
+	return errno == ENOENT && *path == '/' && strlen(path) < PATH_MAX ? strcpy(out, path), 0 : -1;
 }
 
-int state_lock(int fd, const char *name, long long *size)
+void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void *ctx)
+{
+	char d[PATH_MAX];
+	DIR *o = state_name(kind, "", d, sizeof d) ? NULL : opendir(d);
+	for (struct dirent *f; o && (f = readdir(o));) if (*f->d_name != '.') fn(ctx, f->d_name);
+	if (o) closedir(o);
+}
+
+int state_lock(int fd, const char *name, long long *size, int look)
 {
 	struct stat a, b;
 	/* a lock, not the file's presence, says another editor is live: a
 	   crashed one's lock went with its process */
-	if (flock(fd, LOCK_EX | LOCK_NB)) return -1;
+	if (flock(fd, (look ? LOCK_SH : LOCK_EX) | LOCK_NB)) return -1;
+	if (look) flock(fd, LOCK_UN);
 	/* the holder before us may have removed the name meanwhile */
 	if (fstat(fd, &a) || stat(name, &b) || a.st_ino != b.st_ino || a.st_dev != b.st_dev) return 1;
 	*size = a.st_size;

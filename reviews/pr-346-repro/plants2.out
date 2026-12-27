@@ -1,0 +1,19 @@
+caught      keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map): tests/test_keys_map.c:613: CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1)) failed
+caught      keys: a block A on a Tab splits a 3-byte character after it (test_keys_map): tests/test_keys_map.c:613: CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1)) failed
+caught      keys: a block A on a Tab leaves a control character after it whole (recorded traces): 2559 sequences: 1 differ from Neovim
+caught      keys: a block insert is repeated though a Delete joined its lines (recorded traces): 2559 sequences: 2 differ from Neovim
+caught      keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces): 2559 sequences: 1 differ from Neovim
+caught      keys: >> leaves a closed fold shut (test_keys_ex): 4 of 500 differ; cases in /tmp/test_keys_exxOq1d7 (| is Enter, ~ Esc)
+caught      keys: = indents the first of several lines too (recorded traces): 2559 sequences: 19 differ from Neovim
+caught      keys: = leaves '[ and '] alone (recorded traces): 2559 sequences: 2 differ from Neovim
+caught      keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay): 963 sequences: 3 differ from Neovim
+caught      keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces): 2559 sequences: 10 differ from Neovim
+caught      keys: Ctrl-C does not stop > (test_keys_ex): tests/test_keys_ex.c:401: CHECK(!fprintf(stderr, "%s not stopped, or nothing done\n", T[i].keys)) failed
+caught      keys: Ctrl-C does not stop = (test_keys_ex): tests/test_keys_ex.c:401: CHECK(!fprintf(stderr, "%s not stopped, or nothing done\n", T[i].keys)) failed
+caught      keys: = that changes no indent is a change for g; (recorded traces): 2559 sequences: 1 differ from Neovim
+NOT CAUGHT  mine 8: every change of case marks the change, ASCII too
+NOT CAUGHT  mine 9: the mark is made whether or not an undo step began
+caught      mine 10: core_changing is not put back: src/keys/ops.c:772:63: error: unused variable 'k' [-Werror=unused-variable]
+NOT CAUGHT  mine 11: the mark is at column 0
+caught      keys: tilde does not set '[ and '] (test_keys_ex): 10 of 500 differ; cases in /tmp/test_keys_exjwHCDX (| is Enter, ~ Esc)
+PLANTS-END
