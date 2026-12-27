@@ -1421,6 +1421,60 @@ int main(void)
 	ran(ENGINE_RUN, 0, 0);
 	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
 	event((SessionEvent){.gone = true}, "", 0);
+	/* review of PR 364: with no session none waits, whatever the last one's edits; undone to before the start's state
+	   is changed too; a waiting one is hollow on screen, with a condition too, and F9 takes it away with no word */
+	core_goto(&e, 1, 0), e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && !e.msg[0] && nbp == 2 && t_debug_sign(e.buf, 1) == 1 && t_debug_key(&e, KEY_F9) && nbp == 1);
+	typed(&e, "Goz\x1b");
+	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("late.c", 1, 0x1000);
+	ran(ENGINE_RUN, 2, 0x1000);
+	typed(&e, "u");
+	core_goto(&e, 1, 0), e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && strstr(e.msg, "changed since") && t_debug_sign(e.buf, 1) == 5 && command() == SESSION_HALT);
+	CHECK(t_debug_break(&e, "if x") == 0 && t_debug_sign(e.buf, 1) == 5);
+	t_core_draw(&e, NULL, &g);
+	CHECK(sign(&g, &e, 1)->len == 3 && !memcmp(grid_text(sign(&g, &e, 1)), "\xe2\x97\x8b", 3) && sign(&g, &e, 1)->face == FACE_DEBUG_BREAKPOINT);
+	CHECK(t_debug_break(&e, "if") == 0 && command() == (uint32_t)-1);
+	stop(TARGET_HALT, 0);
+	places("late.c", 1, 0x1000);
+	ran(ENGINE_RUN, 2, 0x1000);
+	e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && !e.msg[0] && nbp == 1 && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	places("late.c", 1, 0x1000);
+	ran(ENGINE_RUN, 2, 0x1000);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	/* a file is known by its path and text (review of PR 364, 1): deleted and opened again it is the same file, changed
+	   by a letter written while it runs, unchanged if its edits were written before; one first opened since the start
+	   was as on disk then, and is changed once written since */
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp && !system("seq 20 > n1.c; seq 20 > n2.c") && !core_edit_file(&e, "n2.c", 0));
+	typed(&e, "ggOx\x1b:w\r");
+	CHECK(!core_edit_file(&e, "n1.c", 0) && t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	ran(ENGINE_RUN, 0, 0);
+	typed(&e, "ggrx:w\r");
+	CHECK(!core_buf_delete(&e, e.buf->nr, 0) && !core_edit_file(&e, "n1.c", 0));
+	core_goto(&e, 5, 0), e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && strstr(e.msg, "changed since") && t_debug_sign(e.buf, 5) == 5 && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	ran(ENGINE_RUN, 0, 0);
+	CHECK(!core_edit_file(&e, "n2.c", 0) && !core_buf_delete(&e, e.buf->nr, 0) && !core_edit_file(&e, "n2.c", 0));
+	core_goto(&e, 5, 0), e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && !e.msg[0] && t_debug_sign(e.buf, 5) == 1 && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	places("n2.c", 6, 0x1000);
+	ran(ENGINE_RUN, 2, 0x1000);
+	CHECK(!system("seq 30 > n3.c") && !core_edit_file(&e, "n3.c", 0));
+	core_goto(&e, 5, 0), e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && strstr(e.msg, "changed since") && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	places("n2.c", 6, 0x1000);
+	ran(ENGINE_RUN, 2, 0x1000);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
 	CHECK(!system(cmd));
 

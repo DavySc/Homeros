@@ -51,8 +51,11 @@ static uint32_t frames_in;
    has, taken at each start, as edits made without a build do not move the program's code (SIZE_MAX: set in a file
    changed since the start, it waits for the next, as Visual Studio's when the source differs) (DebugLine.tla) */
 static struct { char *path, *cond, *say; Mark m; size_t line; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
-static struct { int nr; unsigned long seq; } *seqs;   /* each buffer's undo state at the start (undo_seq) */
-static int nseqs;
+/* each file's text at the start, by its path (a buffer deleted and opened again keeps its number, and a reload starts its
+   undo again): its length and hash; and when it started */
+static struct { char *path; size_t len; uint32_t hash; } *starts;
+static int nstarts;
+static time_t started;
 static int nbp;
 static uint32_t ids;
 static char said[64];   /* why it stopped, said once the frame is in */
@@ -169,6 +172,17 @@ static void send_run(void)
 	push(&run.m, (size_t)(t - (char *)&run.m));
 	sent = 1;
 	if (want) wish(want);   /* wanted while the places came: right behind the run, which takes it (DebugPlace.tla, "early") */
+}
+
+/* str_hash of t, chunk by chunk (a hypothesis that two texts of one length differ in it: 32 bits) */
+static uint32_t hash(const Text *t)
+{
+	uint32_t h = STR_HASH0;
+	for (size_t p = 0, n; p < text_len(t); p += n) {
+		const char *c = text_chunk(t, p, &n);
+		h = str_hash(h, c, n);
+	}
+	return h;
 }
 
 static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
@@ -552,11 +566,13 @@ int debug_start(Editor *e, const char *cmdline)
 	tidy(e);   /* before it runs: two that met are one */
 	state = BUSY, loader = 2, sent = want = halted = 0;
 	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0, bp[i].line = bp[i].m.line;   /* each session counts from 0, as Visual Studio's */
-	nseqs = 0;
-	for (const Buf *b = e->bufs; b; b = b->next) nseqs += 1;
-	free(seqs), seqs = malloc((size_t)nseqs * sizeof *seqs), nseqs *= seqs != NULL;
+	while (nstarts) free(starts[--nstarts].path);
+	for (const Buf *b = e->bufs; b; b = b->next) nstarts += 1;
+	free(starts), starts = malloc((size_t)nstarts * sizeof *starts), nstarts *= starts != NULL, started = time(NULL);
 	int k = 0;
-	for (const Buf *b = e->bufs; k < nseqs; b = b->next, k += 1) seqs[k].nr = b->nr, seqs[k].seq = undo_seq(b->undo);
+	for (const Buf *b = e->bufs; b && k < nstarts; b = b->next)
+		if (b->path && (starts[k].path = strdup(b->path))) starts[k].len = text_len(b->text), starts[k++].hash = hash(b->text);
+	nstarts = k;
 	if (out && core_buf_find(e, out)) core_buf_fill(e, core_buf_find(e, out), "\n", 1, SIZE_MAX);
 	session_start(&s, wake, NULL);
 	push(&m, sizeof m.c + n);
@@ -604,13 +620,15 @@ static int find(const Editor *e)
 	return i;
 }
 
-/* b not as when the program started (an edit undone again is): its lines may no longer be the program's (one opened
-   since: as on disk, undo state 0; buffer numbers are never used again) */
+/* b's text not as when the program started (an edit undone again is as it was): its lines may no longer be the
+   program's.  One not open then was as on disk, unless it was written or edited since */
 static int changed_since(const Buf *b)
 {
-	unsigned long seq = 0;
-	for (int k = 0; k < nseqs; k += 1) if (seqs[k].nr == b->nr) seq = seqs[k].seq;
-	return state != NONE && seq != undo_seq(b->undo);
+	struct stat st;
+	if (state == NONE) return 0;
+	for (int k = 0; k < nstarts; k += 1)
+		if (!strcmp(starts[k].path, b->path)) return starts[k].len != text_len(b->text) || starts[k].hash != hash(b->text);
+	return b->saved_seq != undo_seq(b->undo) || (!stat(b->path, &st) && st.st_mtime >= started);
 }
 
 static void toggle(Editor *e)

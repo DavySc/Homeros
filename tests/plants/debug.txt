@@ -1553,7 +1553,7 @@ debug test: a halt the target refused reported as a stop~test TESTS=debug_sessio
 debug front: a run asks for the shown line, not the program's (part 15, DebugLine.tla)~test TESTS=debug_front~~src/debug/debug.c~ask_line(bp[i].path, bp[i].line, ~ask_line(bp[i].path, bp[i].m.line, 
 debug front: a start keeps the lines of the last (part 15)~test TESTS=debug_front~~src/debug/debug.c~bp[i].hits = 0, bp[i].line = bp[i].m.line;~bp[i].hits = 0;
 debug front: a breakpoint set in a file edited since the start does not wait (part 15, DebugLine.tla "blind")~test TESTS=debug_front~~src/debug/debug.c~bp[nbp].line = changed_since(e->buf) ? SIZE_MAX : e->win->line~bp[nbp].line = changed_since(e->buf) && 0 ? SIZE_MAX : e->win->line
-debug front: an edit undone again counts as a change (part 15)~test TESTS=debug_front~~src/debug/debug.c~	return state != NONE && seq != undo_seq(b->undo);~	return state != NONE && ((void)seq, 1);
+debug front: a file's text compared by its length alone (review of PR 364, 1)~test TESTS=debug_front~~src/debug/debug.c~starts[k].len != text_len(b->text) || starts[k].hash != hash(b->text)~starts[k].len != text_len(b->text)
 debug front: a waiting breakpoint asked for all the same (part 15)~test TESTS=debug_front~~src/debug/debug.c~if (bp[i].line != SIZE_MAX) asks += 1, ask_line~asks += 1, ask_line
 debug front: a waiting breakpoint drawn as any (part 15)~test TESTS=debug_front~~src/debug/debug.c~bp[i].line == SIZE_MAX ? 5 :~bp[i].line == SIZE_MAX ? 1 :
 debug front: a waiting breakpoint not said (part 15)~test TESTS=debug_front~~src/debug/debug.c~	if (i == nbp - 1 && bp[i].line == SIZE_MAX) core_msg(~	if (0) core_msg(
@@ -1562,4 +1562,11 @@ debug editor: F9 while it runs asks no halt (check/editor.c part 7, review of PR
 debug front: two that meet while it runs made one (part 15, DebugLine.tla "merges")~test TESTS=debug_front~~src/debug/debug.c~	for (int i = state != NONE ? 0 : nbp; i--;)~	for (int i = asks ? 0 : nbp; i--;)
 debug front: F9 on two that met takes one (part 15)~test TESTS=debug_front~~src/debug/debug.c~	if (i < nbp) for (; i < nbp; i = find(e)) drop(i);~	if (i < nbp) drop(i);
 debug front: a start keeps two that met (part 14)~test TESTS=debug_front~~src/debug/debug.c~	tidy(e);   /* before it runs: two that met are one */¶~¶
-debug front: a file opened since the start counts as unchanged (part 15, DebugLine.tla "blind")~test TESTS=debug_front~~src/debug/debug.c~	unsigned long seq = 0;~	unsigned long seq = undo_seq(b->undo);
+debug front: a file opened since the start and edited counts as unchanged (part 15, DebugLine.tla "blind")~test TESTS=debug_front~~src/debug/debug.c~	return b->saved_seq != undo_seq(b->undo) || (~	return (
+debug front: a file opened since the start and written since counts as unchanged (review of PR 364, 1)~test TESTS=debug_front~~src/debug/debug.c~ || (!stat(b->path, &st) && st.st_mtime >= started)~ || ((void)st, 0)
+debug front: a file's start taken from another file's (review of PR 364, 1)~test TESTS=debug_front~~src/debug/debug.c~		if (!strcmp(starts[k].path, b->path)) return~		if (b->path) return
+debug front: the hash takes no bytes (review of PR 364, 1)~test TESTS=debug_front~~src/debug/debug.c~		h = str_hash(h, c, n);~		h = str_hash(h, c, 0);
+debug front: no session, but a breakpoint said to wait (review of PR 364, R1)~test TESTS=debug_front~~src/debug/debug.c~	if (state == NONE) return 0;¶~¶
+debug front: F9 that takes a breakpoint away reads the slot past the last for the message (review of PR 364, R5)~test TESTS=debug_front~~src/debug/debug.c~	if (i == nbp - 1 && bp[i].line == SIZE_MAX) core_msg(~	if (bp[i].line == SIZE_MAX) core_msg(
+debug front: the hollow sign drawn as a full one (review of PR 364, R8)~test TESTS=debug_front~~src/core/draw.c~k == 5 ? "\xe2\x97\x8b" : ~
+debug front: a waiting breakpoint with a condition drawn as one with a condition (review of PR 364, R12)~test TESTS=debug_front~~src/debug/debug.c~return state != NONE && bp[i].line == SIZE_MAX ? 5 : bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;~return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : state != NONE && bp[i].line == SIZE_MAX ? 5 : 1;
