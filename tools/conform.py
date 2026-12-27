@@ -77,7 +77,7 @@ LANG = {   # a language's words, and what is typed and what operates more often 
     '.go': (GO_WORDS, GO_WORDS + ['<CR>', '<CR>', '<CR>', '<CR>', '<Tab>', '<Tab>', '<BS>', '<C-u>'])}
 EXT = ''   # the language of the case being generated
 CODES = {'<Esc>': 27, '<CR>': 13, '<BS>': 127, '<Tab>': 9, '<C-r>': 18, '<C-w>': 23, '<C-u>': 21,
-         '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-l>': 12, '<C-x>': 24, '<C-v>': 22, '<C-p>': 16,
+         '<C-t>': 20, '<C-d>': 4, '<C-o>': 15, '<C-a>': 1, '<C-l>': 12, '<C-x>': 24, '<C-v>': 22, '<C-q>': 17, '<C-p>': 16,
          '<Up>': 0x110000, '<Down>': 0x110001, '<Left>': 0x110002, '<Right>': 0x110003, '<Del>': 0x110009,
          '<Home>': 0x110016, '<End>': 0x110017, '<PageUp>': 0x110018, '<PageDown>': 0x110019,
          '<S-Tab>': 0x11000a}
@@ -277,15 +277,19 @@ def gen_macro(r):
     text = ''.join(' '.join(r.choice(WORDS) for _ in range(r.randint(1, 3))) + '\n' for _ in range(r.randint(1, 8)))
     return {'text': text, 'keys': ['q', 'q'] + c + ['q', r.choice('2345'), '@', 'q'] + r.choice([[], ['x'], ['.'], ['@', '@']])}
 
-# CTRL-V's codes, ended by their length or by the next key, and CTRL-A and
-# CTRL-X on numbers a selection cuts.  Not here: a NUL and a code past
+# CTRL-V's codes, ended by their length or by the next key, in Insert mode
+# and after r (Normal and Visual), and CTRL-A and CTRL-X on numbers a selection cuts.  Not here: a NUL and a code past
 # U+10FFFF, which a buffer of UTF-8 lines cannot hold, and $, after which
 # Neovim's . adds to MAXCOL past an int and starts at column 0.
 NUMS = ['7', '-3', '-12', '0', '99', 'a-1', 'x9', '0x1f', '-0xff', '007', '18446744073709551615', '-1x2', 'é-5', '0b101', '08']
 CODE = ['065', '65', '300', 'x41', 'x4', 'XfF', 'x', 'o101', 'o8', 'o47', 'O7', 'u00e9', 'u41', 'U1f600g', 'U0001F600', 'u', 'u12345',
-        '256', '<Tab>', '<Esc>', 'é', '-']
+        '256', '003', '013', '127', '<Tab>', '<Esc>', 'é', '-']
 def gen_code(r):
-    if r.random() < .5:
+    x = r.random()
+    if x < .25:
+        keys = r.choice([[], ['w'], ['3'], ['v', 'l'], ['v', 'j'], ['V'], ['<C-v>', 'j', 'l']]) + ['r', r.choice(['<C-v>', '<C-v>', '<C-q>']), r.choice(CODE)]
+        keys += ['l'] + r.choice([['x'], ['.'], ['j', '.'], ['u'], ['i', '<C-a>', '<Esc>']])
+    elif x < .6:
         keys = [r.choice(['i', 'A', 'R', 'o', '3i', '2A'])]
         for _ in range(r.randint(1, 3)): keys += ['<C-v>', r.choice(CODE)] + r.choice([[], ['g'], ['1'], ['8'], [' '], ['<CR>']])
         keys += ['<Esc>'] + r.choice([[], ['.'], ['u'], ['2.']])

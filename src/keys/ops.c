@@ -848,7 +848,7 @@ void op_tilde(Oparg *oap)
 
 /* ---- replace (Visual r) ---- */
 
-/* c is -'\r' for a CR itself (REPLACE_CR_NCHAR), which breaks no line */
+/* c is negative for a character from CTRL-V: a CR then breaks no line (REPLACE_CR_NCHAR) */
 int op_replace(Oparg *oap, int c)
 {
 	int cr = c < 0;
