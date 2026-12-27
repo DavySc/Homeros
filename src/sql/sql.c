@@ -839,13 +839,14 @@ static int dial(Db *d, const Spec *c, void (*fn)(void *, int), void *ctx)
 }
 
 /* A connection's catalog (sql_catalog), read on a connection of its own
-   when a buffer's session on it logs in, as SSMS's IntelliSense needs a
-   connected window (SqlCat.tla) */
+   when a buffer on it is first shown, with no login asked for (Davy,
+   2026-12-25), and at a session's login if that failed (SqlCat.tla) */
 typedef struct Cat {
 	struct Cat *next;
 	char name[NAME];
 	Db db;
-	int fd, st, pg, ora;    /* its connection while it reads (-1 none); 0 not read, 1 logging in, 3 reading, 2 read, -1 failed */
+	struct Look *look;      /* its server's lookup while st is 4 */
+	int fd, st, pg, ora;    /* its connection while it reads (-1 none); 0 not read, 4 its server looked up, 1 logging in, 3 reading, 2 read, -1 failed */
 	char db2[2 * NAME + 3]; /* Db2 for i: its schema as a literal, '' none */
 	Str cols, tabs;         /* the rows as schema\0table\0column\0 (the server sorted them); each table's first row's offset, as size_t */
 } Cat;
@@ -975,8 +976,9 @@ static void catread(const Spec *p)   /* a session on p logged in: its catalog re
    that creates, alters or drops something and after R in the explorer), on
    each connection a session is on: now if it is logged in, else at its
    next login.  A read still logging in finds them; one further is begun
-   again; the names before are served until then, also when it fails
-   (SqlCat.tla). */
+   again; the names before are served until then, also when it fails.  One
+   that failed stays failed: at 0 the next drawing would log in again, with
+   nobody asking (SqlCat.tla). */
 static void reread(const char *name)
 {
 	size_t n = strcspn(name, "/");
@@ -985,9 +987,52 @@ static void reread(const char *name)
 		Cat *c = strncmp(s->spec.name, name, n) || !strchr("/", s->spec.name[n]) ? NULL : cat(s->spec.name, 0);
 		if (!c || c->st == 1) continue;
 		int now = c->st == 3 || (s->fd >= 0 && db_state(&s->db) >= DB_READY);   /* 3: the picker may wait for it */
-		uncat(c, 0);
+		if (now || c->st == 2) uncat(c, 0);
 		if (now) catread(&s->spec);
 	}
+}
+
+/* A server is looked up in place (net_known, and up to BROWSE_MS for a
+   named instance's port), which only a login the user asked for may wait
+   for: a child of this program asks first, and once the server answered it
+   the same questions take no time (hypothesis: the system keeps the
+   answer).  l is c's, unless c was let go meanwhile (uncat). */
+struct Look { Cat *c; Spec p; };
+static int childs;   /* sql_host answers for this program's child */
+int sql_host(int argc, char **argv)
+{
+	if (argc != 4 || strcmp(argv[1], "--sql-host")) return childs = 1, -1;
+	const char *host = argv[2], *inst = argv[3];
+	char err[300];
+	int r = *inst ? net_browse(host, 1434, inst, err, sizeof err) < 0 : net_known(host, err, sizeof err) != 0;
+	if (r) fputs(err, stdout);
+	return r;
+}
+static void looked(void *ctx, int stream, const char *b, size_t n)
+{
+	struct Look *l = ctx;
+	int mine = l->c->st == 4 && l->c->look == l;
+	if (stream) {   /* why not, for uncat's message */
+		Net *t = db_net(&l->c->db);
+		if (mine && n) snprintf(t->err, sizeof t->err, "%.*s", (int)n, b);
+		return;
+	}
+	if (mine) uncat(l->c, n ? -1 : 0);
+	if (mine && !n) catread(&l->p);
+	free(l);
+}
+static void look(const Spec *p)   /* a buffer on p is shown: its names read, once */
+{
+	Cat *c = cat(p->name, 1);
+	struct Look *l = childs && c && !c->st ? malloc(sizeof *l) : NULL;
+	if (!l) return;
+	*l = (struct Look){ c, *p }, c->look = l, c->st = 4;
+#ifdef _WIN32
+	char *self = _pgmptr;
+#else
+	char self[] = "/proc/self/exe";
+#endif
+	if (proc_spawn((char *[]){ self, "--sql-host", l->p.host, l->p.inst, NULL }, NULL, looked, l) < 0) c->st = -1, free(l);
 }
 
 static void next(Sess *s);
@@ -1957,6 +2002,7 @@ static Sess *conn(const Buf *b)
 		s->looked = 1;
 		if (dialect(&s->spec)) loop_timer(recheck, (void *)(intptr_t)b->nr, 0);
 	}
+	if (s && s->spec.name[0]) look(&s->spec);
 	return s && s->spec.name[0] ? s : NULL;
 }
 

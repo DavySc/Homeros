@@ -273,8 +273,10 @@ static double now(void)
 	return (double)t.tv_sec + t.tv_nsec / 1e9;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+	int host = sql_host(argc, argv);   /* the names' child is this program */
+	if (host >= 0) return host;
 	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD"), *ora = getenv("SQL_ORA_PASSWORD");
 	if (!sa || !pg || !ora) { fprintf(stderr, "test_sql_explore: SQL_SA_PASSWORD, SQL_PG_PASSWORD and SQL_ORA_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
 	char dir[512], f[4096];

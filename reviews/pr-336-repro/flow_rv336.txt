@@ -1,0 +1,11 @@
+# reviewer's flow for PR 336: the editor binary itself reads the names when the file shows, with no F5
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ PGPASSWORD="$SQL_PG_PASSWORD" psql -q -h 127.0.0.1 -U postgres -c 'create table if not exists zrvtable336 (zcol int)'
+$ printf 'select 1\n' > q.sql
+start q.sql
+see q.sql  pg 
+$ sleep 2
+keys oselect * from zrvt
+see zrvtable336
+keys <Esc>:q!<CR>
+end
