@@ -1173,7 +1173,7 @@ debug front: a breakpoint drawn over the stopped line (test_debug_front)~test TE
 debug front: a step without its thread (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~.how = how, .thread = thread, .count = ahead};~.how = how, .thread = 0, .count = ahead};
 debug front: Shift+F5 halts, not ends (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (key == KEY_S_F5 && state != NONE) {¶		push(&(SessionCommand){.kind = SESSION_QUIT}~if (key == KEY_S_F5 && state != NONE) {¶		push(&(SessionCommand){.kind = SESSION_HALT}
 debug front: the program's end leaves the session open (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		push(&(SessionCommand){.kind = SESSION_QUIT}, sizeof(SessionCommand));¶		return;¶	}¶	sent = halted = 0;~		return;¶	}¶	sent = halted = 0;
-debug front: F9 never takes a breakpoint away (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (i < nbp) drop(i);~if (0) drop(i);
+debug front: F9 never takes a breakpoint away (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (i < nbp) for (; i < nbp; i = find(e)) drop(i);~	if (0) for (; i < nbp; i = find(e)) drop(i);
 debug front: debug_signs sees no breakpoint (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~for (int i = 0; i < nbp && !any; i += 1)~for (int i = 0; 0; i += 1)
 debug front: a program that does not start said to have ended (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~loader > 1 ? NO_START~loader > 2 ? NO_START
 debug front: a second :Debug while one runs (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~if (state != NONE) { core_msg(e, "debug: a program is being debugged~if (0) { core_msg(e, "debug: a program is being debugged
@@ -1528,7 +1528,7 @@ debug front: two breakpoints on one line both kept~test TESTS=debug_front~~src/d
 debug front: the arrow does not follow the text~test TESTS=debug_front~~src/debug/debug.c~for (size_t k; (k = (*i)++) <= (size_t)nbp;)~for (size_t k; (k = (*i)++) < (size_t)nbp;)
 debug front: the breakpoints never handed to the core~test TESTS=debug_front~~src/debug/debug.c~nbp += 1, core_marks = marks;~nbp += 1;
 debug front: the stop's arrow never handed to the core (part 13)~test TESTS=debug_front~~src/debug/debug.c~at.m = (Mark){f->line - 1, 0, 1}, core_marks = marks;~at.m = (Mark){f->line - 1, 0, 1};
-debug front: two that meet tidied while the places come, which go by number (part 13)~test TESTS=debug_front~~src/debug/debug.c~	for (int i = asks ? 0 : nbp; i--;)~	for (int i = nbp; i--;)
+debug front: two that meet tidied while the places come, which go by number (part 13)~test TESTS=debug_front~~src/debug/debug.c~	for (int i = state != NONE ? 0 : nbp; i--;)~	for (int i = nbp; i--;)
 debug front: the places answered after Shift+F5 send the run (part 14)~test TESTS=debug_front~~src/debug/debug.c~if (--asks || state != BUSY) continue;~if (--asks) continue;
 debug front: F9 halts a step, which then runs on from the halt (part 14)~test TESTS=debug_front~~src/debug/debug.c~if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);~if (state == BUSY) wish(1);
 debug front: Ctrl-C before the loader's breakpoint shows the loader's as a stop (part 14)~test TESTS=debug_front~~src/debug/debug.c~	want = 0, state = STOPPED;   /* stopped before~	loader = 0, want = 0, state = STOPPED;   /* stopped before
@@ -1552,11 +1552,14 @@ debug linux (target): a halt says it did none~test TESTS=debug_target~~src/debug
 debug test: a halt the target refused reported as a stop~test TESTS=debug_session~~src/debug/engine/engine.c~if (e->halt && e->halt(e->halt_arg) && target_halt(e->target)) return (TargetEvent){.kind = TARGET_HALT};~if (e->halt && e->halt(e->halt_arg)) return target_halt(e->target), (TargetEvent){.kind = TARGET_HALT};
 debug front: a run asks for the shown line, not the program's (part 15, DebugLine.tla)~test TESTS=debug_front~~src/debug/debug.c~ask_line(bp[i].path, bp[i].line, ~ask_line(bp[i].path, bp[i].m.line, 
 debug front: a start keeps the lines of the last (part 15)~test TESTS=debug_front~~src/debug/debug.c~bp[i].hits = 0, bp[i].line = bp[i].m.line;~bp[i].hits = 0;
-debug front: a start takes a deleted last line's breakpoint before it is put on the line in its place (part 14)~test TESTS=debug_front~~src/debug/debug.c~	tidy(e);¶	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0~	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0
 debug front: a breakpoint set in a file edited since the start does not wait (part 15, DebugLine.tla "blind")~test TESTS=debug_front~~src/debug/debug.c~bp[nbp].line = changed_since(e->buf) ? SIZE_MAX : e->win->line~bp[nbp].line = changed_since(e->buf) && 0 ? SIZE_MAX : e->win->line
-debug front: an edit undone again counts as a change (part 15)~test TESTS=debug_front~~src/debug/debug.c~return seqs[k].seq != undo_seq(b->undo);~return 1;
+debug front: an edit undone again counts as a change (part 15)~test TESTS=debug_front~~src/debug/debug.c~	return state != NONE && seq != undo_seq(b->undo);~	return state != NONE && ((void)seq, 1);
 debug front: a waiting breakpoint asked for all the same (part 15)~test TESTS=debug_front~~src/debug/debug.c~if (bp[i].line != SIZE_MAX) asks += 1, ask_line~asks += 1, ask_line
 debug front: a waiting breakpoint drawn as any (part 15)~test TESTS=debug_front~~src/debug/debug.c~bp[i].line == SIZE_MAX ? 5 :~bp[i].line == SIZE_MAX ? 1 :
 debug front: a waiting breakpoint not said (part 15)~test TESTS=debug_front~~src/debug/debug.c~	if (i == nbp - 1 && bp[i].line == SIZE_MAX) core_msg(~	if (0) core_msg(
 debug editor: Ctrl-C while it runs asks no halt (check/editor.c part 7, review of PR 310 W1)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (key == KEY_CTRL_C && state == BUSY) return wish(2), 1;~	if (key == KEY_CTRL_C && state == BUSY) return 1;
 debug editor: F9 while it runs asks no halt (check/editor.c part 7, review of PR 310 W2)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);~	if (state == BUSY && asks) wish(1);
+debug front: two that meet while it runs made one (part 15, DebugLine.tla "merges")~test TESTS=debug_front~~src/debug/debug.c~	for (int i = state != NONE ? 0 : nbp; i--;)~	for (int i = asks ? 0 : nbp; i--;)
+debug front: F9 on two that met takes one (part 15)~test TESTS=debug_front~~src/debug/debug.c~	if (i < nbp) for (; i < nbp; i = find(e)) drop(i);~	if (i < nbp) drop(i);
+debug front: a start keeps two that met (part 14)~test TESTS=debug_front~~src/debug/debug.c~	tidy(e);   /* before it runs: two that met are one */¶~¶
+debug front: a file opened since the start counts as unchanged (part 15, DebugLine.tla "blind")~test TESTS=debug_front~~src/debug/debug.c~	unsigned long seq = 0;~	unsigned long seq = undo_seq(b->undo);

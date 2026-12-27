@@ -184,14 +184,14 @@ static Mark *marks(const Buf *b, size_t *i)
 /* bp[i] gone with its strings, the last in its place */
 static void drop(int i) { free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp]; }
 
-/* Of two on one line, which deleted lines between them make (core_marks), the later goes; not while the places come,
-   which go by number */
+/* Of two on one line, which deleted lines between them make (core_marks), the later goes; not while a program runs,
+   whose lines for them still differ (DebugLine.tla, Armed), nor while the places come, which go by number */
 static void tidy(const Editor *e)
 {
 	for (const Buf *b = e->bufs; b; b = b->next)   /* past the last line (its line deleted): on it, as Neovim's extmark */
 		for (int i = 0; i < nbp; i += 1)
 			if (same(bp[i].path, b) && bp[i].m.line >= text_lines(b->text)) bp[i].m.line = text_lines(b->text) - 1;
-	for (int i = asks ? 0 : nbp; i--;)
+	for (int i = state != NONE ? 0 : nbp; i--;)
 		for (int j = 0; j < i; j += 1)
 			if (bp[j].m.line == bp[i].m.line && !strcmp(bp[j].path, bp[i].path)) { drop(i); break; }
 }
@@ -549,8 +549,8 @@ int debug_start(Editor *e, const char *cmdline)
 		return -1;
 	}
 	memcpy(m.text, cmdline, n);
+	tidy(e);   /* before it runs: two that met are one */
 	state = BUSY, loader = 2, sent = want = halted = 0;
-	tidy(e);
 	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0, bp[i].line = bp[i].m.line;   /* each session counts from 0, as Visual Studio's */
 	nseqs = 0;
 	for (const Buf *b = e->bufs; b; b = b->next) nseqs += 1;
@@ -604,12 +604,13 @@ static int find(const Editor *e)
 	return i;
 }
 
-/* b not as when the program started (an edit undone again is): its lines may no longer be the program's (a buffer
-   opened since is as on disk) */
+/* b not as when the program started (an edit undone again is): its lines may no longer be the program's (one opened
+   since: as on disk, undo state 0; buffer numbers are never used again) */
 static int changed_since(const Buf *b)
 {
-	for (int k = 0; state != NONE && k < nseqs; k += 1) if (seqs[k].nr == b->nr) return seqs[k].seq != undo_seq(b->undo);
-	return 0;
+	unsigned long seq = 0;
+	for (int k = 0; k < nseqs; k += 1) if (seqs[k].nr == b->nr) seq = seqs[k].seq;
+	return state != NONE && seq != undo_seq(b->undo);
 }
 
 static void toggle(Editor *e)
@@ -617,7 +618,7 @@ static void toggle(Editor *e)
 	const char *path = e->buf->path;
 	int i = find(e);
 	if (!path) { core_msg(e, "debug: a breakpoint needs a file"); return; }
-	if (i < nbp) drop(i);
+	if (i < nbp) for (; i < nbp; i = find(e)) drop(i);   /* two that met while it runs too */
 	else if (nbp == BREAKPOINTS) { core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS); return; }
 	else bp[nbp].path = strdup(path), bp[nbp].m = (Mark){e->win->line, 0, 1}, bp[nbp].line = changed_since(e->buf) ? SIZE_MAX : e->win->line, bp[nbp].id = ++ids, bp[nbp].cond = bp[nbp].say = NULL, bp[nbp].hits = bp[nbp].rule = bp[nbp].every = 0, nbp += 1, core_marks = marks;
 	changed();

@@ -1183,18 +1183,18 @@ int main(void)
 	typed(&e, "ggOx\x1b");
 	CHECK(t_debug_sign(e.buf, 8) == 2 && t_debug_sign(e.buf, 5) == 1 && t_debug_sign(e.buf, 7) == 1);
 	CHECK(t_debug_key(&e, KEY_CTRL_C) == 0);   /* stopped: Ctrl-C is not the debugger's */
-	/* two meet while the places come: both stay till the run has gone (its places go by number), :Break alone too; the
-	   places asked are the program's lines, which the line put above did not move (DebugLine.tla) */
+	/* two meet while it runs: both stay, as the program's lines for them differ (DebugLine.tla, Armed), :Break alone
+	   too, till the next start; the places asked are the program's lines, which the line put above did not move */
 	CHECK(t_debug_key(&e, KEY_F5));
 	places("sub/g.c", 5, 0x1000);
 	core_goto(&e, 5, 0), typed(&e, "2dd");
 	CHECK(t_debug_break(&e, "") == 0 && nbp == 3);
 	places("sub/g.c", 7, 0x1080), places("sub/g.c", 8, 0x1100);
 	ran(ENGINE_RUN, 6, 0x1000);
-	CHECK(t_debug_break(&e, "") == 0 && nbp == 2);   /* the run out: one goes */
+	CHECK(t_debug_break(&e, "") == 0 && nbp == 3);   /* the run out: both still */
 	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
 	event((SessionEvent){.gone = true}, "", 0);
-	CHECK(state == NONE && t_debug_key(&e, KEY_CTRL_C) == 0);
+	CHECK(state == NONE && t_debug_key(&e, KEY_CTRL_C) == 0 && t_debug_break(&e, "") == 0 && nbp == 2);   /* ended: one goes */
 	/* 14 (review of PR 310): what comes after Shift+F5 sends nothing; a step is not halted by F9; Ctrl-C before the
 	   loader's breakpoint leaves it to come; a wish lives one session; the breakpoints the engine takes are tidy */
 	{
@@ -1396,6 +1396,29 @@ int main(void)
 	stop(TARGET_HALT, 0);
 	places("sub/g.c", 6, 0x1000), places("sub/g.c", 8, 0x1080), places("sub/g.c", 10, 0x1100);
 	ran(ENGINE_RUN, 6, 0x1000);
+	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+	event((SessionEvent){.gone = true}, "", 0);
+	/* two that meet while it runs stay two, and F9 there takes both (DebugLine.tla, "merges"); a file opened since the
+	   start, then edited, is changed too */
+	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
+	core_goto(&e, 4, 0);
+	CHECK(t_debug_key(&e, KEY_F9));
+	core_goto(&e, 5, 0);
+	CHECK(t_debug_key(&e, KEY_F9) && t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
+	stop(TARGET_MODULE, 0);
+	places("sub/g.c", 5, 0x1000), places("sub/g.c", 6, 0x1080);
+	ran(ENGINE_RUN, 4, 0x1000);
+	core_goto(&e, 4, 0), typed(&e, "dd");
+	CHECK(nbp == 2 && t_debug_sign(e.buf, 4) == 1 && t_debug_break(&e, "") == 0 && nbp == 2 && !core_win_goto(&e, 'p', 1));
+	CHECK(t_debug_key(&e, KEY_F9) && !nbp && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	ran(ENGINE_RUN, 0, 0);
+	CHECK(!core_edit_file(&e, "late.c", 0));
+	typed(&e, "ix\x1bOy\x1b");
+	e.msg[0] = 0;
+	CHECK(t_debug_key(&e, KEY_F9) && strstr(e.msg, "changed since") && t_debug_sign(e.buf, 0) == 5 && command() == SESSION_HALT);
+	stop(TARGET_HALT, 0);
+	ran(ENGINE_RUN, 0, 0);
 	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
 	event((SessionEvent){.gone = true}, "", 0);
 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
