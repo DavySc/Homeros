@@ -10,6 +10,7 @@
    rows open and what is watched, sent with each ask for rows (ask.h). */
 #include "debug.h"
 #include "core.h"
+#include "undo.h"
 #include "keys.h"
 #include "loop.h"
 #include "str.h"
@@ -46,8 +47,12 @@ static struct Tip { int out, nr; size_t line, col; uint32_t frames, cur; } tip;
 static uint32_t frames_in;
 /* cond: where it counts a hit (NULL: always); rule, every: at which hits it stops (session.h); say: its message, and it does
    not stop (NULL: none); id: which it is while it moves in bp[]; at: where the program stands (path NULL: no line); m: the
-   line, which follows the text (core_marks) */
-static struct { char *path, *cond, *say; Mark m; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
+   line, which follows the text (core_marks); line: the one the program
+   has, taken at each start, as edits made without a build do not move the program's code (SIZE_MAX: set in a file
+   changed since the start, it waits for the next, as Visual Studio's when the source differs) (DebugLine.tla) */
+static struct { char *path, *cond, *say; Mark m; size_t line; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
+static struct { int nr; unsigned long seq; } *seqs;   /* each buffer's undo state at the start (undo_seq) */
+static int nseqs;
 static int nbp;
 static uint32_t ids;
 static char said[64];   /* why it stopped, said once the frame is in */
@@ -202,8 +207,9 @@ static void go(Editor *e)
 	ahead = ahead < (sizeof run.m.at - used) / 9 ? ahead : (uint32_t)((sizeof run.m.at - used) / 9);
 	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
 	used += 9 * (size_t)ahead, memset(of, SESSION_NONE, ahead);
-	if (!(asks = nbp)) send_run();
-	for (int i = 0; i < nbp; i += 1) ask_line(bp[i].path, bp[i].m.line, (uint32_t)i);
+	asks = 0;
+	for (int i = 0; i < nbp; i += 1) if (bp[i].line != SIZE_MAX) asks += 1, ask_line(bp[i].path, bp[i].line, (uint32_t)i);
+	if (!asks) send_run();
 	forget(&at.path);
 }
 
@@ -544,7 +550,13 @@ int debug_start(Editor *e, const char *cmdline)
 	}
 	memcpy(m.text, cmdline, n);
 	state = BUSY, loader = 2, sent = want = halted = 0;
-	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0;   /* each session counts from 0, as Visual Studio's */
+	tidy(e);
+	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0, bp[i].line = bp[i].m.line;   /* each session counts from 0, as Visual Studio's */
+	nseqs = 0;
+	for (const Buf *b = e->bufs; b; b = b->next) nseqs += 1;
+	free(seqs), seqs = malloc((size_t)nseqs * sizeof *seqs), nseqs *= seqs != NULL;
+	int k = 0;
+	for (const Buf *b = e->bufs; k < nseqs; b = b->next, k += 1) seqs[k].nr = b->nr, seqs[k].seq = undo_seq(b->undo);
 	if (out && core_buf_find(e, out)) core_buf_fill(e, core_buf_find(e, out), "\n", 1, SIZE_MAX);
 	session_start(&s, wake, NULL);
 	push(&m, sizeof m.c + n);
@@ -592,6 +604,14 @@ static int find(const Editor *e)
 	return i;
 }
 
+/* b not as when the program started (an edit undone again is): its lines may no longer be the program's (a buffer
+   opened since is as on disk) */
+static int changed_since(const Buf *b)
+{
+	for (int k = 0; state != NONE && k < nseqs; k += 1) if (seqs[k].nr == b->nr) return seqs[k].seq != undo_seq(b->undo);
+	return 0;
+}
+
 static void toggle(Editor *e)
 {
 	const char *path = e->buf->path;
@@ -599,8 +619,9 @@ static void toggle(Editor *e)
 	if (!path) { core_msg(e, "debug: a breakpoint needs a file"); return; }
 	if (i < nbp) drop(i);
 	else if (nbp == BREAKPOINTS) { core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS); return; }
-	else bp[nbp].path = strdup(path), bp[nbp].m = (Mark){e->win->line, 0, 1}, bp[nbp].id = ++ids, bp[nbp].cond = bp[nbp].say = NULL, bp[nbp].hits = bp[nbp].rule = bp[nbp].every = 0, nbp += 1, core_marks = marks;
+	else bp[nbp].path = strdup(path), bp[nbp].m = (Mark){e->win->line, 0, 1}, bp[nbp].line = changed_since(e->buf) ? SIZE_MAX : e->win->line, bp[nbp].id = ++ids, bp[nbp].cond = bp[nbp].say = NULL, bp[nbp].hits = bp[nbp].rule = bp[nbp].every = 0, nbp += 1, core_marks = marks;
 	changed();
+	if (i == nbp - 1 && bp[i].line == SIZE_MAX) core_msg(e, "debug: the file changed since the program started: the breakpoint is in from the next start");
 }
 
 int debug_key(Editor *e, int key)
@@ -675,7 +696,7 @@ int debug_disassembly(Editor *e)
 int debug_sign(const Buf *b, size_t l)
 {
 	if (at.path && at.m.line == l && same(at.path, b)) return 2;
-	for (int i = 0; i < nbp; i += 1) if ((bp[i].m.line == l || (bp[i].m.line > l && l + 1 == text_lines(b->text))) && same(bp[i].path, b)) return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;
+	for (int i = 0; i < nbp; i += 1) if ((bp[i].m.line == l || (bp[i].m.line > l && l + 1 == text_lines(b->text))) && same(bp[i].path, b)) return state != NONE && bp[i].line == SIZE_MAX ? 5 : bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;
 	return 0;
 }
 

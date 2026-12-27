@@ -61,7 +61,8 @@ int debug_break(struct Editor *e, const char *args);
 /* The sign of line l (from 0) of buffer b, for the core's sign column: 0
    none, 1 a breakpoint, 2 the line the program stopped at (with or
    without one), 3 a breakpoint with a condition or a hit count, 4 one with
-   a message.  No I/O, no allocation. */
+   a message, 5 one that waits for the next start (set in a file edited
+   since the program started).  No I/O, no allocation. */
 int debug_sign(const struct Buf *b, size_t l);
 /* Nonzero when b has any debug sign, in O(1): 'signcolumn' auto asks it
    at every width query. */
