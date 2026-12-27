@@ -4,8 +4,9 @@
       back exactly the text, flags and file identity of the last edit that
       returned, or of the one being written; nothing after a save but no
       edit.
-   2. Cut at every byte of its tail: the whole records come back, the torn
-      one is dropped, and an edit appended after it is found again.
+   2. Cut at every byte of its tail, a second base in it: the whole records
+      come back, the torn one is dropped, and an edit appended after it is
+      found again.
    3. A changed byte in any record, or garbage after the end: that record and
       everything after it are dropped, nothing before.
    4. A second editor on the same file (also by a symlink) is kept out while
@@ -30,7 +31,12 @@
 #include "str.h"
 
 static int datasyncs, fsyncs;
-int fdatasync(int fd) { datasyncs++; return (int)syscall(SYS_fdatasync, fd); }
+static int nosync;   /* the disk refuses */
+int fdatasync(int fd) { datasyncs++; if (nosync) { errno = EIO; return -1; } return (int)syscall(SYS_fdatasync, fd); }
+static size_t most = (size_t)-1;   /* what a read gives at most: Linux 2 GiB, large() less */
+ssize_t read(int fd, void *b, size_t n) { return syscall(SYS_read, fd, b, n < most ? n : most); }
+static int nocut;   /* ftruncate fails */
+int ftruncate(int fd, off_t n) { return nocut ? -1 : (int)syscall(SYS_ftruncate, fd, n); }
 int fsync(int fd) { fsyncs++; return (int)syscall(SYS_fsync, fd); }
 
 static char dir[] = "/tmp/homeros-journal-XXXXXX", path[256], jname[700];
@@ -152,8 +158,9 @@ static void killed(void)
 	printf("  killed 300 times: each recovered the last edit that returned (%d the one being written, %d had nothing left after a save)\n", mid, nothing);
 }
 
-/* a session in a child that then dies: base, then n records; snap[i] is
-   the model after i records and end[i] the journal's size then */
+/* a session in a child that then dies: base, then n records, a new base
+   behind the first half (after a refused sync); snap[i] is the model after
+   i records and end[i] the journal's size then */
 enum { NREC = 12 };
 static Model snap[NREC + 1];
 static off_t end[NREC + 1];
@@ -173,6 +180,12 @@ static void session(void)
 		end[0] = sb.st_size;
 		for (int i = 1; i <= NREC; i++) {
 			snap[i] = snap[i - 1];
+			if (i == NREC / 2) {
+				CHECK(!journal_sync(j) && !journal_edit(j, 0, 0, "x", 1, 0));
+				nosync = 1;
+				CHECK(journal_sync(j) == -1);
+				nosync = 0;
+			}
 			step(j, &t, &snap[i], 0);
 			CHECK(!stat(jname, &sb));
 			end[i] = sb.st_size;
@@ -334,6 +347,7 @@ static void large(void)
 		CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && !WEXITSTATUS(w));
 		CHECK((fd = open(jname, O_RDONLY)) >= 0 && (fn = (size_t)read(fd, f, sizeof f)) > n);
 		close(fd);
+		most = BLOCK;
 		if (n && i % 2) {
 			f[fn - 5 - rnd((unsigned)n)] ^= (char)(1 << rnd(8));
 			put(f, fn);
@@ -344,6 +358,7 @@ static void large(void)
 		}
 		text_free(t);
 		journal_close(j);
+		most = (size_t)-1;
 	}
 	printf("  %d bases of 0 to 3 blocks and a rest: recovered, or refused with one bit changed\n", N);
 }
@@ -458,6 +473,24 @@ static void durable(void)
 	   writes a new base, as the core calls it (a change journalled
 	   after the hole would replay onto the wrong text: review of PR 16) */
 	CHECK(!text_insert(t, 0, "gfe", 3));
+	/* a sync the disk refuses is no sync: said, and what it may have lost is
+	   cut off for the next change's base, what an earlier one covered kept */
+	char m[8] = { 0 };
+	CHECK(!stat(jname, &sb) && !journal_edit(j, 0, 0, "i", 1, 0) && !text_insert(t, 0, "i", 1));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1 && journal_due(j) == -1 && journal_edit(j, 0, 0, "x", 1, 0) == -1);
+	nosync = 0;
+	int jf = open(jname, O_RDONLY);
+	CHECK(!journal_base(j, t, 0, &id) && pread(jf, m, 7, sb.st_size) == 7 && !strcmp(m, "homeros") && !close(jf));
+	CHECK(!journal_sync(j));
+	/* after a save nothing of before it counts */
+	journal_saved(j);
+	CHECK(!journal_base(j, t, 0, &id));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1);
+	nosync = 0;
+	jf = open(jname, O_RDONLY);
+	CHECK(!journal_base(j, t, 0, &id) && pread(jf, m, 7, 0) == 7 && !strcmp(m, "homeros") && !close(jf));
 	struct rlimit rl, low;
 	CHECK(!getrlimit(RLIMIT_FSIZE, &rl) && !stat(jname, &sb));
 	low = (struct rlimit){ (rlim_t)sb.st_size + 40, rl.rlim_max };
@@ -465,7 +498,24 @@ static void durable(void)
 	CHECK(!setrlimit(RLIMIT_FSIZE, &low));
 	char big[100] = { 0 };
 	CHECK(journal_edit(j, 0, 0, big, sizeof big, 0) == -1);
+	/* nor has the new base room: what was there stays, all a crash now could
+	   give back (it was cut off first: Journal.tla) */
+	struct stat full;
+	CHECK(journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && full.st_size == sb.st_size);
 	CHECK(!setrlimit(RLIMIT_FSIZE, &rl));
+	/* nor after a refused sync: a later one covers the old text only, and
+	   the next change tries a base again (Journal.tla) */
+	CHECK(!journal_sync(j) && !journal_base(j, t, 0, &id));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1);
+	nosync = 0;
+	CHECK(!setrlimit(RLIMIT_FSIZE, &low) && journal_base(j, t, 0, &id) == -1 && !journal_sync(j));
+	CHECK(!stat(jname, &full) && full.st_size == sb.st_size && journal_edit(j, 0, 0, "x", 1, 0) == -1);
+	CHECK(!setrlimit(RLIMIT_FSIZE, &rl));
+	/* a torn piece that cannot be cut off hides what follows it: nothing does */
+	nocut = 1;
+	CHECK(!stat(jname, &sb) && journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && full.st_size == sb.st_size);
+	nocut = 0;
 	CHECK(!text_insert(t, 0, big, sizeof big));
 	CHECK(journal_edit(j, 0, 0, "h", 1, 7) == -1);   /* not before the new base */
 	CHECK(!journal_base(j, t, 0, &id) && !journal_edit(j, 0, 0, "h", 1, 7) && !text_insert(t, 0, "h", 1));
@@ -493,6 +543,25 @@ static void durable(void)
 	CHECK(n > 0 && write(fd, copy, (size_t)n) == n);
 	close(fd);
 	CHECK(journal_open(path, &j, &x, &st, &id) == 1 && st == 7 && text_len(x) == text_len(t));
+	/* a refused sync keeps what was recovered */
+	CHECK(!stat(jname, &sb) && !journal_edit(j, 0, 0, "x", 1, 3));
+	nosync = 1;
+	CHECK(journal_sync(j) == -1);
+	nosync = 0;
+	jf = open(jname, O_RDONLY);
+	CHECK(!journal_base(j, x, 0, &id) && pread(jf, m, 7, sb.st_size) == 7 && !strcmp(m, "homeros") && !close(jf));
+	text_free(x);
+	journal_close(j);
+	/* a torn tail that cannot be cut off when recovered: the next change
+	   needs a base, not a record behind it that no replay reaches */
+	put(copy, (size_t)n);
+	nocut = nosync = 1;
+	CHECK(journal_open(path, &j, &x, &st, &id) == 1 && journal_edit(j, 0, 0, "x", 1, 3) == -1);
+	nocut = 0;
+	CHECK(!journal_base(j, x, 0, &id) && !journal_edit(j, 0, 0, "x", 1, 3) && !stat(jname, &sb));
+	/* nor could it be synced: nothing here is known to be on the disk */
+	CHECK(journal_sync(j) == -1 && !journal_base(j, x, 0, &id) && !stat(jname, &full) && full.st_size < sb.st_size - 100);
+	nosync = 0;
 	text_free(x);
 	journal_close(j);
 	text_free(t);

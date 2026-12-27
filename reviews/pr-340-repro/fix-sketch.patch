@@ -1,0 +1,13 @@
+diff --git a/src/file/journal.c b/src/file/journal.c
+index e16d0a69..bbd50177 100644
+--- a/src/file/journal.c
++++ b/src/file/journal.c
+@@ -188,6 +188,8 @@ int journal_open(const char *path, Journal **jp, Text **t, unsigned *state, File
+ 	if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+ 	free(buf);
+ 	if (ftruncate(j->fd, (off_t)j->len)) {}   /* drop a torn tail before appending */
++	/* what a crash left is all there is: made durable, a refused sync later does not cut it off */
++	if (*t && !fdatasync(j->fd)) j->durable = j->len;
+ 	j->based = *t != NULL;
+ 	*jp = j;
+ 	return *t != NULL;

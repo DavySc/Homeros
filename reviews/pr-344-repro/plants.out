@@ -1,0 +1,19 @@
+caught      author: curs_columns() looks for a column coladvance() left unknown: 2551 sequences: 5 differ from Neovim
+caught      author: C-v on a Tab starts at the Tab's last cell: 2551 sequences: 4 differ from Neovim
+caught      author: a join keeps the column past the line's end: 2551 sequences: 3 differ from Neovim
+caught      author re-aimed: coladvance() does not leave w_virtcol: 2551 sequences: 9 differ from Neovim
+caught      author re-aimed: a move onto a Tab sets w_virtcol: tests/test_keys_map.c:608: CHECK(d.win->line == 4 && d.win->col == 7) failed
+caught      older: curs_columns() keeps w_virtcol after the cursor was seen to move: 2551 sequences: 1 differ from Neovim
+caught      older: gq on a long line it cannot break recomputes w_virtcol: 2551 sequences: 3 differ from Neovim
+caught      mine 1: core_set_want sets only VALID_VIRTCOL: 2551 sequences: 5 differ from Neovim
+NOT CAUGHT  mine 2: a closed fold's column sets only VALID_VIRTCOL
+NOT CAUGHT  mine 3: validate_virtcol sets only VALID_VIRTCOL
+caught      mine 4: curs_columns returns with both flags set: 2551 sequences: 3 differ from Neovim
+NOT CAUGHT  mine 5: curs_columns keeps the unknown column wherever the cursor is
+NOT CAUGHT  mine 6: core_set_want takes VALID_WCOL alone as a known column
+caught      mine 7: validate_virtcol takes VALID_WCOL alone as a known column: 2551 sequences: 5 differ from Neovim
+caught      mine 8: C-v on a Tab reads w_virtcol without validating it: 2551 sequences: 3 differ from Neovim
+NOT CAUGHT  mine 9: coladvance takes VALID_WCOL alone as a known column
+caught      mine 10: coladvance clears both flags when the column is not reached: 2551 sequences: 5 differ from Neovim
+caught      mine 11: a join sets the column but not through setcur: 2551 sequences: 3 differ from Neovim
+PLANTS-END

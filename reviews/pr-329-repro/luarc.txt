@@ -1,0 +1,9 @@
+# a .luarc.json overrides the editor's settings
+$ mkdir -p p && printf '{ "diagnostics": { "globals": ["frog"] } }\n' > p/.luarc.json && printf 'frog()\nvim.cmd()\nSnacks.x()\n' > p/a.lua
+start p/a.lua
+see NORMAL
+keys Gozzq()<Esc>
+see Undefined global `zzq`
+not global `frog`
+keys :q!<CR>
+end

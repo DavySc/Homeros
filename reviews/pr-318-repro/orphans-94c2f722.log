@@ -1,0 +1,3 @@
+STEP=oracle PLANT_CONV=recur_clang.pdb: check.sh rc=1 after 120 s; 0 of its processes still running then, the last gone 0 s later
+STEP=oracle PLANT_RDI=blocks_o2.rdi: check.sh rc=1 after 423 s; 0 of its processes still running then, the last gone 0 s later
+STEP=x64 PLANT_X64=threads_o2.exe: check.sh rc=1 after 91 s; 0 of its processes still running then, the last gone 0 s later
