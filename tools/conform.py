@@ -383,7 +383,9 @@ local function run(i)
   f:close()
   local old = vim.api.nvim_get_current_buf()
   -- keepalt: :edit reusing the empty buffer would make it its own
-  -- alternate file, where `nvim file` has none (CTRL-W ^ then splits)
+  -- alternate file, where `nvim file` has none (CTRL-W ^ then splits).
+  -- No plant: since main's generator of train 81, 1 case of about
+  -- 210,000 (seeds 1 to 119) reaches it, and a known entry covers it
   vim.cmd('silent keepalt edit! ' .. vim.fn.fnameescape(F))
   os.remove(F)
   local b = vim.api.nvim_get_current_buf()
