@@ -162,7 +162,7 @@ static void run(const char *path, const char *c, const char *s)
 	CHECK(!sql_disconnect(&e));
 }
 
-static void counted(void *n, const char *schema, const char *table, const char *column) { (void)schema, (void)table, (void)column, ++*(int *)n; }
+static void counted(void *n, const SqlName *o) { (void)o, ++*(int *)n; }
 
 /* s run on a connection of the test's own, to its end, without the
    loop: an answer the explorer has not read waits in its socket */
@@ -417,10 +417,10 @@ int main(int argc, char **argv)
 	for (long long t = loop_now(); loop_now() - t < 1000000000;) loop_once(10);
 	aside(0, "create table master.dbo.zcomp (a int)");
 	for (int k = 0; k < 2; k++) {
-		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "zcomp", counted, &new[k]);
+		for (long long t = loop_now(); !new[k] && loop_now() - t < (k ? 5000000000 : 1000000000);) loop_once(10), sql_catalog(&e, q, "", "zcomp", counted, &new[k]);
 		CHECK(!core_buf_goto(&e, k ? q->nr : xb->nr) && (k || (on("  \xe2\x96\xbe Databases (") && key('R') == 1 && seen("zexp"))));
 	}
-	CHECK(!new[0] && new[1] == 1 && !sql_disconnect(&e) && !core_buf_goto(&e, xb->nr));
+	CHECK(!new[0] && new[1] == 2 && !sql_disconnect(&e) && !core_buf_goto(&e, xb->nr));
 	aside(0, "drop table master.dbo.zcomp");
 	/* Postgres: databases, its schemas (those of its own), then the folders */
 	CHECK(on("pg ") && key('l') == 1 && on("Databases\n") && key('l') == 1 && seen("postgres") && !strstr(tree(), "template1"));

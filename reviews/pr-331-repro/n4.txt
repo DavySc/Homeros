@@ -1,0 +1,15 @@
+=== d1 :: "qt :: -
+create table item ([Qty Left] int, id int)
+select * from item where |
+=== d2 :: "i :: -
+create table item ([Qty Left] int, id int)
+select * from item where |
+=== d3 :: "i :: -
+create table item ([Qty Left] int, id int)
+select * from item where | and 1 = 1
+=== d4 :: "i :: -
+create table item ([Qty Left] int, id int)
+select | from item
+=== d5 :: [i :: -
+create table item ([Qty Left] int, id int)
+select * from item where |
