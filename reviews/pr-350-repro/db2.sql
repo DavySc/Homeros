@@ -1,0 +1,13 @@
+CREATE PROCEDURE p ()
+BEGIN
+  DECLARE x INT;
+  FOR r AS SELECT a FROM t DO
+    SET x = (1);
+  END FOR;
+  IF x = 1 THEN SET x = (2); END IF;
+  WHILE x < 3 DO SET x = (x + 1); END WHILE;
+  REPEAT SET x = (1); UNTIL x END REPEAT;
+  l: LOOP LEAVE l; END LOOP l;
+  CASE x WHEN 1 THEN SET x = (1); END CASE;
+  BEGIN NOT ATOMIC SET x = (3); END;
+END

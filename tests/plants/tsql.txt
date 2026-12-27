@@ -53,3 +53,25 @@ tsql: a word it lacks still gets an id (test_tsql)~test TESTS=tsql~~src/syntax/t
 tsql: an operator takes the comments' grey, not the operator face (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~case TQ_OP: return FACE_OPERATOR;¶	case TQ_WORD: return word_face(r, p, e);~case TQ_OP: return FACE_PUNCTUATION_DELIMITER;¶	case TQ_WORD: return word_face(r, p, e);
 # Not planted, because without them the colours are the same, only slower, and no check times them: a read that lands on a moved start making all known again; syntax_update starting from the token the last faces ended in.  bench5.c in the PR's description times them.
 tsql: CONCAT_WS is not in the word list, so plain (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql_words.h~"concat_ws",~"concat_wz",
+tsql: a closer closes the innermost bracket, whatever its kind (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~if (l >= PAIRS || set >> kind_of(s, l) & 1) return l;~if (set) return l;
+tsql: the ninth level has a face of its own (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~FACE_BRACKET_1 + l % 8~FACE_BRACKET_1 + l % 9
+tsql: BEGIN TRAN opens a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~" tran transaction~" transaction
+tsql: an IF after END is always PL/SQL's END IF (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~if (was == W_END_IF ? semi :~if (was == W_END_IF ? semi | 1 :
+tsql: PL/SQL's END IF; closes a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~if (was == W_END_IF ? semi :~if (was == W_END_IF ? semi & 0 :
+tsql: a CASE's END closes the block around it (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	else if (!strcmp(w, "case")) push(s, CASES);~	else if (!strcmp(w, "case")) ;
+tsql: a CASE's END takes a block's colour (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~(l >= PAIRS || kind_of(s, l) == BLOCK) ?~(l >= PAIRS || s) ?
+tsql: END CASE opens another CASE (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	return was == W_END && !strcmp(w, "case");~	return 0;
+tsql: a block goes on past GO (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	if (!strcmp(w, "go")) *s = (Pairs){ 0 };~	if (!strcmp(w, "go")) ;
+tsql: the TRY of BEGIN TRY stays a keyword (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~!strcmp(w, "try") || ~
+tsql: a word at the window's edge is coloured before the word after it is read (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~look && a.word &&~!look && a.word &&
+tsql: brackets before the window are not counted (test_tsql, random edits)~test TESTS=tsql~~src/syntax/tsql.c~	else pair(&q->r, q->lang, p, e, *k, &s->p, 0);~
+tsql: a moved start is known again with other brackets open (test_tsql, random edits)~test TESTS=tsql~~src/syntax/tsql.c~memcmp(&q->st[q->v], s, sizeof *s)~memcmp(q->st[q->v].w, s->w, sizeof s->w)
+tsql: PostgreSQL's BEGIN; opens a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	if (was == W_FIRST && semi) return 1;~	(void)semi;
+tsql: a BEGIN; inside a statement is a transaction (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	int first = !s->mid && !s->n;~	int first = !s->n;
+tsql: BEGIN WORK opens a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~conversation work isolation~conversation isolation
+tsql: BEGIN ISOLATION opens a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~work isolation~work
+tsql: END FOR and END REPEAT close a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~ if while for repeat ~ if while 
+tsql: a bracket past the 32 kept writes its kind past the array (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	if (s->n < PAIRS) s->kind[s->n / 16] |=~	s->kind[s->n / 16] |=
+tsql: a closer past the 32 kept reads a kind past the array (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~if (l >= PAIRS || set >>~if (set >>
+tsql: a bracket closed past the 32 kept clears a kind past the array (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~		if (s->n <= PAIRS) s->kind~		s->kind
+tsql: a token read twice counts twice (test_tsql, lines in two reads)~test TESTS=tsql~~src/syntax/tsql.c~paint(q, p, e, k, &s0.p, a, z, f);~paint(q, p, e, k, &s.p, a, z, f);

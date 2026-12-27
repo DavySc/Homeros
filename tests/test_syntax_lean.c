@@ -82,7 +82,12 @@ int main(int argc, char **argv)
 				while (i < n && text[i] == '\n') i++;
 				CHECK(i < n);
 				const char *w = pal[r[0] - 'a'];
-				key(got[i], k);
+				/* a bracket's level over a token VS Code leaves plain,
+				   or a string's in an interpolated one's braces (its own
+				   bracket pairs are not in its tokens) */
+				key(FACE_STRING, k);
+				if (!BRACKET(got[i])) key(got[i], k);
+				else if (strcmp(k, w)) key(FACE_NONE, k);
 				if (strcmp(k, w)) {
 					if (verbose && !diff) fprintf(stderr, "case %zu byte %zu: %s, VS Code %s: %.40s\n", ncase, i, k, w, text + i);
 					diff++;

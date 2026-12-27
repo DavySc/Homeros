@@ -104,7 +104,7 @@ static void draw(Syntax *s, const Text *t, char *out)
 			text_read(t, a, b, c);
 			for (size_t i = 0; i < c; i++) {
 				CHECK(f[i] < FACE_COUNT);
-				out[a + i] = b[i] == '\n' ? '\n' : (char)('0' + f[i]);
+				out[a + i] = b[i] == '\n' ? '\n' : (char)('0' + NVIM_FACE(f[i]));
 			}
 		}
 	}

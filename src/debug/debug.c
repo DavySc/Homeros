@@ -47,8 +47,15 @@ static struct Tip { int out, nr; size_t line, col; uint32_t frames, cur; } tip;
 static uint32_t frames_in;
 /* cond: where it counts a hit (NULL: always); rule, every: at which hits it stops (session.h); say: its message, and it does
    not stop (NULL: none); id: which it is while it moves in bp[]; at: where the program stands (path NULL: no line); m: the
-   line, which follows the text (core_marks) */
-static struct { char *path, *cond, *say; Mark m; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
+   line, which follows the text (core_marks); line: the one the program
+   has, taken at each start, as edits made without a build do not move the program's code (SIZE_MAX: set in a file
+   changed since the start, it waits for the next, as Visual Studio's when the source differs) (DebugLine.tla) */
+static struct { char *path, *cond, *say; Mark m; size_t line; uint32_t hits, rule, every, id; } bp[BREAKPOINTS], at;
+/* each file's text at the start, by its path (a buffer deleted and opened again keeps its number, and a reload starts its
+   undo again): its length and hash; and when it started */
+static struct { char *path; size_t len; uint32_t hash; } *starts;
+static int nstarts;
+static time_t started;
 static int nbp;
 static uint32_t ids;
 static char said[64];   /* why it stopped, said once the frame is in */
@@ -174,6 +181,17 @@ static void send_run(void)
 	if (want) wish(want);   /* wanted while the places came: right behind the run, which takes it (DebugPlace.tla, "early") */
 }
 
+/* str_hash of t, chunk by chunk (a hypothesis that two texts of one length differ in it: 32 bits) */
+static uint32_t hash(const Text *t)
+{
+	uint32_t h = STR_HASH0;
+	for (size_t p = 0, n; p < text_len(t); p += n) {
+		const char *c = text_chunk(t, p, &n);
+		h = str_hash(h, c, n);
+	}
+	return h;
+}
+
 static int same(const char *a, const Buf *b) { return a && b->path && !strcmp(a, b->path); }
 
 /* From the i-th on, the next of b's breakpoints, then the arrow (core_marks) */
@@ -187,22 +205,21 @@ static Mark *marks(const Buf *b, size_t *i)
 /* bp[i] gone with its strings, the last in its place */
 static void drop(int i) { free(bp[i].path), free(bp[i].cond), free(bp[i].say), bp[i] = bp[--nbp]; }
 
-/* Of two on one line, which deleted lines between them make (core_marks), the later goes; not while the places come,
-   which go by number */
+/* Of two on one line, which deleted lines between them make (core_marks), the later goes; not while a program runs,
+   whose lines for them still differ (DebugLine.tla, Armed), nor while the places come, which go by number */
 static void tidy(const Editor *e)
 {
 	for (const Buf *b = e->bufs; b; b = b->next)   /* past the last line (its line deleted): on it, as Neovim's extmark */
 		for (int i = 0; i < nbp; i += 1)
 			if (same(bp[i].path, b) && bp[i].m.line >= text_lines(b->text)) bp[i].m.line = text_lines(b->text) - 1;
-	for (int i = asks ? 0 : nbp; i--;)
+	for (int i = state != NONE ? 0 : nbp; i--;)
 		for (int j = 0; j < i; j += 1)
 			if (bp[j].m.line == bp[i].m.line && !strcmp(bp[j].path, bp[i].path)) { drop(i); break; }
 }
 
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
-static void go(Editor *e)
+static void go(void)
 {
-	tidy(e);
 	if (want == 1) want = 0;   /* it takes the breakpoints as they are now */
 	used = 0, ntook = nbp;
 	for (int i = 0; i < nbp; i += 1) took[i] = bp[i].id, used += sizeof(SessionBreak) + strlen(z(bp[i].cond)) + strlen(z(bp[i].say)) + 2;
@@ -210,12 +227,13 @@ static void go(Editor *e)
 	ahead = ahead < (sizeof run.m.at - used) / 9 ? ahead : (uint32_t)((sizeof run.m.at - used) / 9);
 	run.m.c = (SessionCommand){.kind = SESSION_RUN, .how = how, .thread = thread, .count = ahead};
 	used += 9 * (size_t)ahead, memset(of, SESSION_NONE, ahead);
-	if (!(asks = nbp)) send_run();
-	for (int i = 0; i < nbp; i += 1) ask_line(bp[i].path, bp[i].m.line, (uint32_t)i);
+	asks = 0;
+	for (int i = 0; i < nbp; i += 1) if (bp[i].line != SIZE_MAX) asks += 1, ask_line(bp[i].path, bp[i].line, (uint32_t)i);
+	if (!asks) send_run();
 	forget(&at.path);
 }
 
-static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(e); }   /* what K showed goes (DebugLook.tla, TipNow) */
+static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(); }   /* what K showed goes (DebugLook.tla, TipNow) */
 
 /* Where the program stopped: the editor opens the file at the line (the buffer has it: knowledge base L74, no file is read here) */
 static void stood(Editor *e, const AskFrame *f)
@@ -523,7 +541,7 @@ static int take(Editor *e)
 		if (--asks || state != BUSY) return 0;   /* Shift+F5 meanwhile: no run */
 		/* wanted meanwhile, while the program stood still: F9's asks again with the breakpoints now, Ctrl-C's
 		   stops there with no run (DebugPlace.tla, Send) */
-		if (want == 1) go(e);
+		if (want == 1) go();
 		else if (want == 2) stopped(e, &(TargetEvent){.kind = TARGET_HALT});
 		else send_run();
 	}
@@ -582,8 +600,16 @@ int debug_start(Editor *e, const char *cmdline)
 		return -1;
 	}
 	memcpy(m.text, cmdline, n);
+	tidy(e);   /* before it runs: two that met are one */
 	state = BUSY, loader = 2, sent = want = halted = 0;
-	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0;   /* each session counts from 0, as Visual Studio's */
+	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0, bp[i].line = bp[i].m.line;   /* each session counts from 0, as Visual Studio's */
+	while (nstarts) free(starts[--nstarts].path);
+	for (const Buf *b = e->bufs; b; b = b->next) nstarts += 1;
+	free(starts), starts = malloc((size_t)nstarts * sizeof *starts), nstarts *= starts != NULL, started = time(NULL);
+	int k = 0;
+	for (const Buf *b = e->bufs; b && k < nstarts; b = b->next)
+		if (b->path && (starts[k].path = strdup(b->path))) starts[k].len = text_len(b->text), starts[k++].hash = hash(b->text);
+	nstarts = k;
 	if (out && core_buf_find(e, out)) core_buf_fill(e, core_buf_find(e, out), "\n", 1, SIZE_MAX);
 	if (clr < 0) session_start(&s, wake, NULL);
 	push(&m, sizeof m.c + n);
@@ -631,15 +657,27 @@ static int find(const Editor *e)
 	return i;
 }
 
+/* b's text not as when the program started (an edit undone again is as it was): its lines may no longer be the
+   program's.  One not open then was as on disk, unless it was written or edited since */
+static int changed_since(const Buf *b)
+{
+	struct stat st;
+	if (state == NONE) return 0;
+	for (int k = 0; k < nstarts; k += 1)
+		if (!strcmp(starts[k].path, b->path)) return starts[k].len != text_len(b->text) || starts[k].hash != hash(b->text);
+	return core_modified(b) || (!stat(b->path, &st) && st.st_mtime >= started);
+}
+
 static void toggle(Editor *e)
 {
 	const char *path = e->buf->path;
 	int i = find(e);
 	if (!path) { core_msg(e, "debug: a breakpoint needs a file"); return; }
-	if (i < nbp) drop(i);
+	if (i < nbp) for (; i < nbp; i = find(e)) drop(i);   /* two that met while it runs too */
 	else if (nbp == BREAKPOINTS) { core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS); return; }
-	else bp[nbp].path = strdup(path), bp[nbp].m = (Mark){e->win->line, 0, 1}, bp[nbp].id = ++ids, bp[nbp].cond = bp[nbp].say = NULL, bp[nbp].hits = bp[nbp].rule = bp[nbp].every = 0, nbp += 1, core_marks = marks;
+	else bp[nbp].path = strdup(path), bp[nbp].m = (Mark){e->win->line, 0, 1}, bp[nbp].line = changed_since(e->buf) ? SIZE_MAX : e->win->line, bp[nbp].id = ++ids, bp[nbp].cond = bp[nbp].say = NULL, bp[nbp].hits = bp[nbp].rule = bp[nbp].every = 0, nbp += 1, core_marks = marks;
 	changed();
+	if (i == nbp - 1 && bp[i].line == SIZE_MAX) core_msg(e, "debug: the file changed since the program started: the breakpoint is in from the next start");
 }
 
 int debug_key(Editor *e, int key)
@@ -714,7 +752,7 @@ int debug_disassembly(Editor *e)
 int debug_sign(const Buf *b, size_t l)
 {
 	if (at.path && at.m.line == l && same(at.path, b)) return 2;
-	for (int i = 0; i < nbp; i += 1) if ((bp[i].m.line == l || (bp[i].m.line > l && l + 1 == text_lines(b->text))) && same(bp[i].path, b)) return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;
+	for (int i = 0; i < nbp; i += 1) if ((bp[i].m.line == l || (bp[i].m.line > l && l + 1 == text_lines(b->text))) && same(bp[i].path, b)) return state != NONE && bp[i].line == SIZE_MAX ? 5 : bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;
 	return 0;
 }
 
