@@ -1030,7 +1030,7 @@ static void wl_present(int id, const Grid *cur, Grid *shown)
 	   already may still need its damage */
 	const struct buf *o = !all && w->on && w->on->g.rows == g->rows && w->on->g.cols == g->cols ? w->on : NULL;
 	unsigned char dirty[g->rows];
-	paint(b->px + w->pad * w->bw + w->pad, w->bw, w->back ? w->back + w->pad : NULL, 0, g, &b->g, all, dirty);
+	paint(b->px + w->pad * w->bw + w->pad, w->bw, w->back, 0, g, &b->g, all, dirty);
 	for (int r = 0, l, h; !all && r < g->rows; r++)
 		if (!o || (o == b ? dirty[r] : paint_span(g, r, &o->g, r, &l, &h) > 0))
 			wl_surface_damage_buffer(w->surf, w->pad, w->pad + r * cell_h, g->cols * cell_w, cell_h);

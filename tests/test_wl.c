@@ -305,6 +305,15 @@ static void test_sway(void)
 	CHECK(count(KEY_RESIZE, k0) == 1);
 	size_is(1280, 800, 120);        /* the whole output */
 	draw();
+	{   /* a grid a row taller than fits inside the margins (one for an
+	       older size) is not drawn: no frame asked for */
+		Grid big = { 0 }, bs = { 0 };
+		CHECK(!grid_resize(&big, g.rows + 1, g.cols));
+		backend_wl.present(0, &big, &bs);
+		CHECK(backend_wl.ready(0) && !bs.rows);
+		grid_free(&big);
+		grid_free(&bs);
+	}
 	backend_wl.title(0, "homeros [q]");   /* main.c's: the frame's letter, as sway shows it */
 	pump(50);
 	run("SWAYSOCK=$(echo $XDG_RUNTIME_DIR/sway-ipc.*) swaymsg -t get_tree | grep -q '\"name\": \"homeros \\[q\\]\"'");

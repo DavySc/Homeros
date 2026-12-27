@@ -370,3 +370,8 @@ tools: the picker not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/too
 oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
 oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
+tools: a picker's right side in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x + b.w - 1, "│", FACE_NONE);
+tools: the selected row's borders on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~&& c > l.x && c < l.x + l.w - 1 ?~&& c >= l.x && c <= l.x + l.w - 1 ?
+tools: CursorLine stays on the first row as the selection moves (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~r == l.y + 3 + (int)(P.sel - P.top) &&~r == l.y + 3 + 0 * (int)(P.sel - P.top) &&
+tools: a CursorLine row when nothing is listed (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~!i && P.nshown && r ==~!i && r ==
+tools: the preview box not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~i < 1 + (P.what != PICK_SQL); i++)~i < 1; i++)

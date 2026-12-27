@@ -290,6 +290,17 @@ int main(void)
 		SendMessageW(win, WM_SETCURSOR, (WPARAM)win, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
 		CHECK(GetCursor() == LoadCursorW(NULL, sh[i].id));
 	}
+	{   /* in the margin left of row 4, under row 3's last cell's line: the
+	       margin is no cell, so the I-beam */
+		put(&g, 3, g.cols - 1, " ", 1, ATTR_ROW_LINE);
+		present(&g, &shown);
+		POINT at = { 0, pad() + 4 * ch + 1 };
+		ClientToScreen(win, &at);
+		SetCursorPos(at.x, at.y);
+		SendMessageW(win, WM_SETCURSOR, (WPARAM)win, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+		CHECK(GetCursor() == LoadCursorW(NULL, (LPCWSTR)IDC_IBEAM));
+		put(&g, 3, g.cols - 1, " ", 1, ATTR_NONE);
+	}
 	POINT pt = { pad() + 4 * cw + 1, pad() + 1 * ch + 1 };
 	ClientToScreen(win, &pt);
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, 2 * WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
@@ -416,6 +427,25 @@ int main(void)
 	present(&g, &shown);
 	CHECK(at(0, 0) == REV && at(0, 1) == BG);
 
+	{   /* a client area lower than the margins and a cell: 1 row (the
+	       least), which does not fit, so nothing is drawn (as wl_present) */
+		RECT wr, cr;
+		Grid one = { 0 }, none = { 0 };
+		GetWindowRect(win, &wr);
+		GetClientRect(win, &cr);
+		SetWindowPos(win, NULL, 0, 0, wr.right - wr.left, wr.bottom - wr.top - cr.bottom + 2 * pad() + ch - 1, SWP_NOMOVE | SWP_NOZORDER);
+		input(k, 1024);
+		b->size(0, &rows, &cols);
+		CHECK(rows == 1 && !grid_resize(&one, 1, cols));
+		present(&one, &none);
+		CHECK(!none.rows);
+		SetWindowPos(win, NULL, 0, 0, wr.right - wr.left, wr.bottom - wr.top, SWP_NOMOVE | SWP_NOZORDER);
+		input(k, 1024);
+		b->size(0, &rows, &cols);
+		grid_free(&one);
+		grid_free(&none);
+	}
+
 	/* a new size: KEY_RESIZE, then the whole window is drawn */
 	RECT wr;
 	GetWindowRect(win, &wr);
@@ -493,6 +523,10 @@ int main(void)
 		CHECK(t == 1 ? px(cr.right / 2 - pad(), ch + 1) == blue && cr.right / 2 == cr.bottom
 		      : t == 2 ? px(1, ch + 1) == red && px(1, y) == blue   /* half as wide as high: all of it */
 		             : px(1, y) == (t ? BG : red) && px(cr.right - 2 - 2 * pad(), y) == (t ? BG : blue));
+		/* the wallpaper under a cell is the window's at the same place, past
+		   the margin: in the middle, where red turns blue across columns, a
+		   blank cell shows what the margin above it shows */
+		CHECK(t || px(cr.right / 2 - pad(), y) == px(cr.right / 2 - pad(), -1));
 		CHECK(px(cw, 0) == px(1, ch + 1) && count(0, 1, px(cw, 0)) < cw * ch);   /* the x, over the wallpaper */
 		put(&g, 0, 1, " ", 1, ATTR_NONE);
 		present(&g, &shown);

@@ -217,7 +217,8 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 	case WM_SETCURSOR: {
 		POINT pt;
 		if (LOWORD(l) != HTCLIENT || !GetCursorPos(&pt) || !ScreenToClient(h, &pt)) break;
-		int r = (pt.y - pad(x)) / x->ch, c = (pt.x - pad(x)) / x->cw, a = r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
+		pt.x -= pad(x), pt.y -= pad(x);   /* the margin is no cell: the I-beam */
+		int r = pt.y / x->ch, c = pt.x / x->cw, a = pt.x >= 0 && pt.y >= 0 && r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
 		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : IDC_IBEAM)));
 		return TRUE;
 	}
@@ -469,13 +470,16 @@ static int win_ready(int id)
 static void win_present(int id, const Grid *g, Grid *shown)
 {
 	struct win *w = win_of(id);
-	if (!w || make_font(w)) return;
+	RECT cr;
+	if (!w || make_font(w) || !GetClientRect(w->h, &cr)) return;
+	int p = pad(w);
+	if (g->rows * w->ch > cr.bottom - 2 * p || g->cols * w->cw > cr.right - 2 * p) return;   /* a grid for an older size, as wl_present */
 	int all = w->stale || shown->rows != g->rows || shown->cols != g->cols;
 	if (all && (grid_resize(shown, g->rows, g->cols) || grid_resize(&w->on, g->rows, g->cols) || make_dib(w))) return;
 	w->stale = 0;
+	int at = p * w->dw + p;
 	unsigned char dirty[g->rows];
 	GdiFlush();   /* CreateDIBSection's rule: GDI done with the bits (the last BitBlt) before they change */
-	int p = pad(w), at = p * w->dw + p;
 	paint(w->bits + at, w->dw, w->wbits ? w->wbits + at : NULL, w->dw, g, shown, all, dirty);
 	for (int r = 0; r < g->rows; r++) if (all || dirty[r]) memcpy(&w->on.c[r * g->cols], &g->c[r * g->cols], sizeof *g->c * (size_t)g->cols);
 	HDC dc = GetDC(w->h);

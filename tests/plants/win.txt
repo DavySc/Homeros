@@ -92,8 +92,11 @@ win: F9 with Shift alone deletes all (PR 307's review R12)~win WIN=win~~src/win/
 win: Ctrl+- does nothing (test_win)~win WIN=win~~src/win/backend.c~: k == VK_OEM_MINUS || k == VK_SUBTRACT ? zoom - 1~: k == VK_OEM_MINUS || k == VK_SUBTRACT ? zoom
 win: the text grows past 300% (test_win)~win WIN=win~~src/win/backend.c~if (z >= -5 && z <= 20) {~if (z >= -5) {
 win: the text shrinks below 50% (test_win)~win WIN=win~~src/win/backend.c~if (z >= -5 && z <= 20) {~if (z <= 20) {
-win: the grid drawn in the corner, no margin (test_win's margin)~win WIN=win~~src/win/backend.c~	int p = pad(w), at = p * w->dw + p;~	int p = pad(w), at = 0;
+win: the grid drawn in the corner, no margin (test_win's margin)~win WIN=win~~src/win/backend.c~	int at = p * w->dw + p;~	int at = 0 * p;
 win: the margin left out of the window's size in cells~win WIN=win~~src/win/backend.c~	int p = w ? 2 * pad(w) : 0;~	int p = 0;
 win: the pointer's cell counted from the window's corner, not the grid's~win WIN=win~~src/win/backend.c~	int row = (py - pad(x)) / x->ch, col = (px - pad(x)) / x->cw;~	int row = py / x->ch, col = px / x->cw;
-win: the pointer's shape looked up from the window's corner~win WIN=win~~src/win/backend.c~		int r = (pt.y - pad(x)) / x->ch, c = (pt.x - pad(x)) / x->cw,~		int r = pt.y / x->ch, c = pt.x / x->cw,
+win: the pointer's shape looked up from the window's corner~win WIN=win~~src/win/backend.c~		pt.x -= pad(x), pt.y -= pad(x);~		(void)0;
 win: the margin at 96 dpi after a DPI change~win WIN=win~~src/win/backend.c~static int pad(const struct win *x) { return MulDiv(PAINT_PAD, x->dpi, 96); }~static int pad(const struct win *x) { return x ? PAINT_PAD : 0; }
+win: the pointer's shape read from before the row in the margin (PR 351's review B1)~win WIN=win~~src/win/backend.c~a = pt.x >= 0 && pt.y >= 0 && r <~a = r <
+win: a grid for an older, larger size painted past the bitmap (PR 351's review S1)~win WIN=win~~src/win/backend.c~	if (g->rows * w->ch > cr.bottom - 2 * p || g->cols * w->cw > cr.right - 2 * p) return;~	(void)cr;
+win: the wallpaper under the cells taken from the window's corner, not past the margin (PR 351's review S3)~win WIN=win~~src/win/backend.c~w->wbits ? w->wbits + at : NULL~w->wbits

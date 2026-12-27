@@ -206,6 +206,18 @@ static void projects(void)
 	int sel = (int)(pr - g.c) / g.cols + 2, x0 = (int)(pr - g.c) % g.cols;
 	for (int r = sel; r < sel + 2; r++)
 		CHECK(g.c[r * g.cols + x0].bg == (r == sel ? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT) && !(g.c[r * g.cols + x0].attr & ATTR_REV));
+	/* the selected row's borders stay NormalFloat, the box's right side
+	   FloatBorder too; the preview beside it on NormalFloat */
+	int x1 = x0;
+	while (x1 < g.cols && memcmp(g.c[sel * g.cols + x1].ch, "\xe2\x94\x82", 3)) x1++;
+	CHECK(x1 + 2 < g.cols && g.c[sel * g.cols + x0 - 2].bg == FACE_NORMAL_FLOAT && g.c[sel * g.cols + x1].bg == FACE_NORMAL_FLOAT
+	      && g.c[sel * g.cols + x1].face == FACE_FLOAT_BORDER && g.c[sel * g.cols + x1 + 2].bg == FACE_NORMAL_FLOAT);
+	/* CursorLine follows the selection; with nothing listed no row has it */
+	tools_key(&e, KEY_DOWN);
+	CHECK(drawn(" Files ") && g.c[sel * g.cols + x0].bg == FACE_NORMAL_FLOAT && g.c[(sel + 1) * g.cols + x0].bg == FACE_CURSOR_LINE);
+	type("zzqq");
+	CHECK(drawn("No matches"));
+	for (int c = x0 - 1; c < x1; c++) CHECK(g.c[sel * g.cols + c].bg == FACE_NORMAL_FLOAT);
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* Enter opens the project's a.c, not the cwd's */
 	choose(PICK_FILES, "a.c", KEY_ENTER);
