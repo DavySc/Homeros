@@ -1,0 +1,10 @@
+own 1: a failed f or t with a special key, or ; with no search before, clears the operator's inclusive | replay: 2668 sequences: 0 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 24 differ, 7 known, 0 driver errors, 0 no answer from Neovim
+own 2: the Insert-mode wheel over another window ends the insert there only for the wheel sideways | replay: 2668 sequences: 2 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 39 differ, 13 known, 0 driver errors, 0 no answer from Neovim
+own 3: the Insert-mode wheel over another window ends the insert at the right time but at the current window's cursor | replay: 2668 sequences: 4 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 52 differ, 17 known, 0 driver errors, 0 no answer from Neovim
+own 4: the wheel sideways marks the cached column stale only in the current window | replay: 2668 sequences: 0 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 14 differ, 6 known, 0 driver errors, 0 no answer from Neovim
+own 5: c at a line's end backs the cursor up, but not from Visual mode | replay: 2668 sequences: 0 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 14 differ, 6 known, 0 driver errors, 0 no answer from Neovim
+own 6: c at a line's end backs the cursor up in a CTRL-O command too | replay: 2668 sequences: 0 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 14 differ, 6 known, 0 driver errors, 0 no answer from Neovim
+own 7: a click clears the wheel's wanted-column call on the window it left, not the one it enters | replay: 2668 sequences: 2 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 15 differ, 8 known, 0 driver errors, 0 no answer from Neovim
+own 8: c at a line's end backs the cursor up with virtual_op too | replay: 2668 sequences: 0 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 14 differ, 6 known, 0 driver errors, 0 no answer from Neovim
+own 9: a redone click lands on the cell of the key, not where the mouse was last | replay: 2668 sequences: 2 differ from Neovim | aimed (clean tree: 14 differ, 6 known): 14 differ, 6 known, 0 driver errors, 0 no answer from Neovim
+finished

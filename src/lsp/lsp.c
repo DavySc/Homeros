@@ -188,17 +188,13 @@ static struct {
 } G;
 static Str q;                   /* a question's params */
 
-/* file:// and the absolute path, percent-encoded but for / and RFC 3986's
-   unreserved characters (VS Code's). */
+/* file:// and the absolute path, percent-encoded (VS Code's). */
 static char *uri(const char *abs)
 {
 	Str u = { 0 };
 	if (abs[0] == '/') str_lit(&u, "file://");
 	else str_lit(&u, "file:///");        /* C:/x is file:///C:/x (RFC 8089) */
-	for (const unsigned char *p = (const unsigned char *)abs; *p; p++)
-		if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || strchr("/-._~:", *p))
-			str_add(&u, (const char *)p, 1);
-		else str_addf(&u, "%%%02X", *p);
+	str_addurl(&u, abs);
 	return u.s;
 }
 
@@ -435,6 +431,7 @@ static void hello(Srv *s)
 /* --- what is shown ---------------------------------------------------------- */
 
 static void gpoke(const LspDoc *d);
+static void commit(void);
 
 static void dfree(LspDiag *g) { free(g->msg); free(g->code); free(g->rel); free(g->raw); }
 
@@ -603,6 +600,7 @@ void lsp_close(LspDoc *d)
 	while (*p != d) p = &(*p)->link;
 	*p = d->link;
 	forget(d);
+	int was = G.nv;
 	for (int k = G.nv; k-- > 1; )         /* VS Code drops its pins too */
 		if (G.v[k].d == d) {
 			vfree(&G.v[k]);
@@ -610,6 +608,7 @@ void lsp_close(LspDoc *d)
 			G.ask = G.ask == k ? -1 : G.ask - (G.ask > k);
 		}
 	if (G.nv && G.v->d == d) G.v->d = NULL, G.paused = 0;   /* nothing left to pause */
+	if (G.nv < was) commit();             /* forget drew them still there */
 	free(d->sess.s); free(d->diag.v); free(d->prog.v); free(d->done.v); free(d->tok.v); free(d->chg.s); free(d->log); free(d->uri); free(d);
 	if (s->docs) return;
 	/* the last file of the project: the server goes (it is freed once it

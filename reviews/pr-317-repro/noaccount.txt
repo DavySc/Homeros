@@ -1,0 +1,16 @@
+# az
+# The site's answer about you has no account name: "you" in the list of people
+# then sends an empty name, which takes the person off the item
+$ touch ~/forgehost.noaccount
+keys gr
+$ sleep 3
+keys /Test with<CR>a
+see Assignee of #1813
+keys you<CR>
+$ sleep 2; cp ~/forgehost.log /tmp/noaccount.log
+see nobody yet  #1813
+$ touch ~/forgehost.stop
+keys q
+see Needs you
+keys q:q!<CR>
+end

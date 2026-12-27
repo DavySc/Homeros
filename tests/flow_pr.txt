@@ -1,0 +1,114 @@
+# requirements (design/FEATURES.md): F4.19
+# A pull request read from start to end, for both sites: what blocks the
+# merge, the diff from Git with its comments under their lines, the files
+# marked read.  tests/forgehost.py stands in for the sites; the commits come
+# from a repository beside the clone (insteadOf), by a fetch.  Every name
+# and number is made up.
+$ git init -q --bare -b main hub.git && git init -q -b main p && cd p && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f'
+$ cd p && printf 'DECLARE @n int = 0;\nWHILE 1 = 1\nBEGIN\n\tSET @n += @@ROWCOUNT;\nEND\n' > import.sql && printf 'one\n' > notes.txt && git add . && git commit -qm init && git push -q ../hub.git main
+$ cd p && git checkout -qb import-batches && printf 'DECLARE @n int = 0;\nWHILE @n < @total\nBEGIN\n\tDELETE TOP (500) FROM staging.ledger;\n\tSET @n += @@ROWCOUNT;\nEND\n' > import.sql && printf 'one\ntwo\n' > notes.txt && git commit -qam batches && git push -q ../hub.git import-batches import-batches:refs/pull/412/head && git checkout -q main && git branch -qD import-batches && git reflog expire --expire=now --all && git gc -q --prune=now
+$ cd p && git remote add origin https://github.com/acme/ledger.git && git config url."$FLOW_DIR/hub.git".insteadOf https://github.com/acme/ledger.git && ! git rev-parse -q --verify refs/remotes/origin/import-batches && git config diff.external false
+$ python3 "$FLOW_SRC/forgehost.py"
+cd p
+start notes.txt
+see notes.txt
+keys <Space>gi
+see ○ Batch the ledger import
+keys /Batch the<CR><CR>
+see Batch the ledger import  #412
+see ✓ build passed    ○ 2 approvals to go    ○ 3 comments open
+see import-batches → main
+# the talk, a comment on a file that is not in the diff, the lines' numbers
+see Good idea.
+see on line 7 of gone.sql
+see Files  0 of 2 read
+see ○ import.sql
+see 2  - WHILE 1 = 1
+see It never ended.
+see 4  +         DELETE TOP (500)
+keys /never<CR>
+see Enter open in the browser
+# a settled one is folded; Tab opens it
+not Renamed.
+keys gg/resolved<CR><Tab>
+see was on line 4
+see Name this better.
+see Renamed.
+# s marks the file read: it folds, and stays so when the page is read again
+keys gg/○ import<CR>s
+see ✓ import.sql
+see Files  1 of 2 read
+not DELETE TOP
+$ grep -q '^412 [0-9a-f]\{40\} import.sql$' .git/homeros-read
+# the author changes the other file: this one stays read, that one was not
+$ git clone -q ../hub.git ../w && cd ../w && git config user.email t@t && git config user.name t && git checkout -q import-batches && printf 'one\nthree\n' > notes.txt && git commit -qam more && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gr
+see + three
+see ✓ import.sql
+# and now this one: it is unread again
+$ cd ../w && sed -i 's/500/250/' import.sql && git commit -qam less && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gr
+see ○ import.sql
+see Files  0 of 2 read
+# a file whose name would be a second mark, of the file evil.sh, marks only itself
+$ cd ../w && echo evil > evil.sh && echo x > "$(printf 'zz\n412 %s evil.sh' $(git hash-object evil.sh))" && git add . && git commit -qm evil && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gr
+see Files  0 of 4 read
+keys gg/○ zz<CR>s
+see Files  1 of 4 read
+see ○ evil.sh
+# s again takes the mark away
+keys s
+not Files  1 of 4 read
+see Files  0 of 4 read
+$ ! grep -q zz .git/homeros-read
+keys s
+see Files  1 of 4 read
+# an approval while GitHub still wants a review; a list it sent in part
+$ echo '{"baseRef": null, "latestOpinionatedReviews": {"nodes": [{"author": {"login": "piet"}, "state": "APPROVED"}]}, "comments": {"totalCount": 101, "nodes": []}}' > ~/forgehost.pr
+keys gggr
+see ✓ build passed    ○ a review is still required    ○ more comments on the site    ○ 3 comments open
+# names a site must not give: a refspec, which would write a branch here, and an option of git diff
+$ git clone -q ../hub.git ../x && cd ../x && git checkout -q import-batches && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m new && git push -q origin import-batches import-batches:refs/pull/412/head && echo '{"baseRefName": "main:refs/heads/planted"}' > ~/forgehost.pr
+keys gr
+see It names a branch Git does not take
+$ ! git rev-parse -q --verify refs/heads/planted && echo '{"baseRefOid": "--output=planted"}' > ~/forgehost.pr
+keys gr
+see ○ 2 approvals to go
+not It names a branch
+$ ! ls planted* 2>/dev/null
+# once it is merged its marks go
+$ grep -q '^412' .git/homeros-read && echo '{"state": "MERGED"}' > ~/forgehost.pr
+keys gr
+see merged    ✓ build passed
+see Files  0 of 4 read
+$ ! grep -q '^412' .git/homeros-read && rm ~/forgehost.pr
+# Enter goes to the line in your own file
+keys gg/DECLARE<CR><CR>
+see import.sql
+see WHILE 1 = 1
+not Description
+# Azure DevOps
+$ git remote set-url origin https://sam@dev.azure.com/acme/web/_git/ledger && git config url."$FLOW_DIR/hub.git".insteadOf https://sam@dev.azure.com/acme/web/_git/ledger
+keys <Space>gi
+see Batch the ledger import
+keys gg/Batch the<CR><CR>
+see Batch the ledger import  !412
+see ✗ Work item linking    ◐ build running    ✓ 1 approval    ○ 2 comments open
+see What happens when @total is NULL?
+see It never ended.
+see DELETE TOP (250)
+not Piet voted 10
+not Sent too soon
+# q goes back to the inbox, whose second window opens again
+keys q
+see Needs you  3
+see ○ Sam has yet to review
+keys q
+see WHILE 1 = 1
+# nothing from the site is left on disk but the read marks
+$ ! git for-each-ref refs/remotes | grep .
+$ ! grep -rIl 'Good idea' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .git
+$ touch ~/forgehost.stop
+keys :q!<CR>
+end
