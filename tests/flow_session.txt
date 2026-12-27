@@ -6,13 +6,13 @@
 # own, so the files keep their short names.  No password is written.
 # An editor started with a file, and homeros -t, neither open a session nor
 # leave one.
-$ mkdir work away $XDG_CONFIG_HOME/homeros && printf '1\n2\n3\n4 four\n5\n' > work/a.txt && printf 'bee\n' > work/b.txt && printf 'SELECT 1\n' > work/q.sql
+$ mkdir work away $XDG_CONFIG_HOME/homeros && printf '1\n2\n3\nint four\n5\n' > work/a.glsl && printf 'bee\nplain\n' > work/b.txt && printf 'SELECT 1\n' > work/q.sql
 $ printf 'lab mssql lab.invalid me shop pass=secret\nlive mssql live.invalid me shop pass=secret\ndir %s live\n' "$FLOW_DIR" > $XDG_CONFIG_HOME/homeros/sql && chmod 600 $XDG_CONFIG_HOME/homeros/sql
 cd work
 start
 see Find File
-keys :e a.txt<CR>
-see 4 four
+keys :e a.glsl<CR>
+see int four
 $ sleep 1.2
 $ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
 keys :q<CR>
@@ -21,13 +21,13 @@ $ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
 window
 see Find File
 not Last Session
-keys :e a.txt<CR>3j:vs b.txt<CR>
+keys :e a.glsl<CR>3j:vs b.txt<CR>
 see bee
 keys <Space>52:new<CR>iunsaved<Esc>:vs<CR>:e q.sql<CR>:Connect lab<CR>
 see  lab 
 see unsaved
 keys gt
-see 4 four
+see int four
 $ sleep 1.2
 kill
 $ ! grep -rq secret $XDG_STATE_HOME
@@ -39,7 +39,9 @@ keys q
 end
 window
 see 1 recovered from the crash journal
-see 4 four
+# in the window beside the current one
+lit int
+unlit plain
 see │1   bee
 not away
 keys gt
@@ -47,7 +49,7 @@ see unsaved
 see SELECT 1
 see  lab 
 keys <C-w>h:q!<CR>:q<CR>:q<CR>
-see 4 four
+see int four
 keys :q<CR>:q<CR>
 end
 window ../work/b.txt
@@ -62,11 +64,11 @@ not a crash left
 $ sed -i /^lab/d $XDG_CONFIG_HOME/homeros/sql
 keys s
 see The last session is open again
-see 4 four
+see int four
 keys :e q.sql<CR>
 see  live 
-keys :e a.txt<CR>
-see 4 four
+keys :e a.glsl<CR>
+see int four
 keys <Space>,
 see q.sql
 see b.txt
@@ -79,7 +81,7 @@ $ sleep 1.2
 keys :q<CR>
 end
 window
-see 4 four
+see int four
 not Last Session
 keys :q<CR>
 end

@@ -996,6 +996,14 @@ void core_folds(Editor *e, Buf *b, size_t r1, size_t r2)
 	}
 }
 
+int core_parse(Editor *e, Buf *b, int (*stop)(void))
+{
+	size_t r1, r2;
+	int r = syntax_update(b->syn, b->text, stop, &r1, &r2);
+	if (r1 < r2) core_folds(e, b, r1, r2);
+	return r;
+}
+
 int core_fold(Editor *e, int op, size_t line, long count)
 {
 	if (!e->win->fold) return -1;

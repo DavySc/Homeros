@@ -22,7 +22,10 @@
                    cell as tools/conform.py writes it, <ScrollWheelDown:ROW,COL>,
                    sent as the SGR report a terminal sends)
      see TEXT      the screen shows TEXT within a row, within 60 s
+     lit TEXT      as see, all of TEXT in colours that are not the text's own
+                   (the cursor's line has them everywhere)
      not TEXT      the screen, once still for 200 ms, does not show TEXT
+     unlit TEXT    as not, TEXT in such colours
      end           the editor has exited 0 (under ASan: no leak) within 60 s
      kill          the editor is killed where it stands, as by a crash
    The folder is new, and HOME and the XDG folders are in it, so nothing of
@@ -60,6 +63,8 @@ static long long now_ms(void)
 	return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
+static int lit;   /* only what is coloured counts */
+
 /* the screen as text, a row a line */
 static const char *screen(void)
 {
@@ -68,7 +73,8 @@ static const char *screen(void)
 	for (int r = 0; r < t.rows; r++, s[n++] = '\n')
 		for (int c = 0; c < t.cols; c++) {
 			const VtCell *x = vt_at(&t, r, c);
-			memcpy(s + n, x->ch, x->len), n += x->len;
+			if (lit && !x->face) s[n++] = ' ';
+			else memcpy(s + n, x->ch, x->len), n += x->len;
 		}
 	return s[n] = 0, s;
 }
@@ -192,14 +198,15 @@ int main(int argc, char **argv)
 		else if (!strncmp(line, "start", 5)) start(bin, a, 1);
 		else if (!strncmp(line, "window", 6)) start(bin, a, 0);   /* no -t: as its own window, here in the terminal */
 		else if (!strncmp(line, "keys ", 5)) type(a);
-		else if (!strncmp(line, "see ", 4)) {
-			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), want = a) && !seen && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail("see", a);
+		else if (!strncmp(line, "see ", 4) || (lit = !strncmp(line, "lit ", 4))) {
+			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), want = a) && !seen && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail(lit ? "lit" : "see", a);
 			if (t.bad) fail("see", a);
-			want = NULL, seen = 0;
+			want = NULL, seen = lit = 0;
 		}
-		else if (!strncmp(line, "not ", 4)) {
+		else if (!strncmp(line, "not ", 4) || (lit = !strncmp(line, "unlit ", 6))) {
 			while (pump(200) > 0 && !t.bad) continue;
-			if (t.bad || strstr(screen(), a)) fail("not", a);
+			if (t.bad || strstr(screen(), a)) fail(lit ? "unlit" : "not", a);
+			lit = 0;
 		}
 		else if (!strcmp(line, "end")) {
 			for (long long z = now_ms() + WAIT_MS; status < 0 && now_ms() < z; ) {

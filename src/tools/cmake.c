@@ -623,10 +623,9 @@ static int go(Editor *e, int key)
 	Str c = { 0 };
 	if (key == 'n') {
 		char re[1024];
-		size_t r1, r2, at = text_line_start(e->buf->text, e->win->line), in = line_at(e->buf->text, e->win->line, o);
+		size_t at = text_line_start(e->buf->text, e->win->line), in = line_at(e->buf->text, e->win->line, o);
 		/* the parse a frame would wait for, finished now (main.c) */
-		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);
-		if (r1 < r2) core_folds(e, e->buf, r1, r2);
+		core_parse(e, e->buf, NULL);
 		if (syntax_go_test(e->buf->syn, e->buf->text, at + (in > e->win->col ? in : e->win->col), re, sizeof re)) { core_msg(e, "go: the cursor is in no test"); return -1; }
 		str_addz(&c, strncmp(re, "^Benchmark", 10) ? "go test -v -run" : "go test -run '^$' -benchmem -bench");
 		quote(&c, re);
