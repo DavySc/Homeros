@@ -1,0 +1,48 @@
+diff --git a/src/keys/edit.c b/src/keys/edit.c
+index fcd52355..b5f3776d 100644
+--- a/src/keys/edit.c
++++ b/src/keys/edit.c
+@@ -777,7 +777,7 @@ int literal(int *k, int *c, int first)
+ 	}
+ 	*c = lit.i ? lit.cc : nc;
+ 	*k = lit.i ? nc : 0;
+-	return 1;
++	return 1 + !lit.i;
+ }
+ 
+ static void literal_key(int nc, int pending)
+diff --git a/src/keys/normal.c b/src/keys/normal.c
+index 2fbfb061..996ef8fa 100644
+--- a/src/keys/normal.c
++++ b/src/keys/normal.c
+@@ -841,8 +841,8 @@ static void nv_replace(Cmdarg *cap)
+ {
+ 	if (checkclearop(cap->oap)) return;
+ 	/* a special key aborts; <BS> (127) is Neovim's K_BS; a typed CTRL-C its got_int */
+-	if (cap->nchar >= KEY_UP || cap->nchar == 127 || cap->nchar == KEY_CTRL_C) { clearopbeep(cap->oap); return; }
+ 	int typed = cap->extra_char != 22;   /* else a Tab or a CR is itself */
++	if (cap->nchar >= KEY_UP || (typed && (cap->nchar == 127 || cap->nchar == KEY_CTRL_C))) { clearopbeep(cap->oap); return; }
+ 	if (VIsual_active) {
+ 		if (!typed && cap->nchar == '\r') cap->nchar = -'\r';
+ 		nv_operator(cap);
+@@ -870,7 +870,7 @@ static void nv_replace(Cmdarg *cap)
+ 		invoke_edit('r', cap->count1, 1);
+ 		return;
+ 	}
+-	prep_redo(cap->oap->regname, cap->count1, 0, 'r', 0, cap->nchar < ' ' ? 22 : 0, cap->nchar);
++	prep_redo(cap->oap->regname, cap->count1, 0, 'r', 0, cap->nchar < ' ' || cap->nchar == 127 ? 22 : 0, cap->nchar);
+ 	char b[4];
+ 	long nb = uni_put((unsigned char *)b, (unsigned)cap->nchar);
+ 	long z = c;
+@@ -1985,8 +1985,9 @@ static int run(void)
+ 		} else if (c == 'r' && (ca.nchar == 22 || ca.nchar == 17)) {   /* nv_replace()'s CTRL-V */
+ 			int got = 0;
+ 			for (int first = 1; !got; first = 0) { GET(left); got = literal(&left, &ca.nchar, first); }
+-			ca.extra_char = 22;
+-			if (!ca.nchar || ca.nchar == '\n' || ca.nchar > 0x10ffff) ca.nchar = KEY_CTRL_C;   /* no line here holds it */
++			/* no line here holds it; <BS> as a key aborts */
++			if (!ca.nchar || ca.nchar == '\n' || ca.nchar > 0x10ffff || (got == 2 && ca.nchar == 127)) ca.nchar = KEY_CTRL_C;
++			else ca.extra_char = 22;
+ 		}
+ 	}
+ 	/* / and ?: getcmdline() is the command line mode, which gives K_PAT

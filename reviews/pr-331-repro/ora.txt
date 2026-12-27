@@ -1,0 +1,19 @@
+=== o1 table :: plain :: SYSTEM.PLAIN_T
+select * from |
+=== o2 lower table :: low :: SYSTEM."lower"
+select * from |
+=== o3 cols lower :: . :: "mixedCol"
+select l| from "lower" l
+=== o4 cols plain :: . :: -
+select p| from plain_t p
+=== o5 order table :: ord :: SYSTEM."ORDER"
+select * from |
+=== o6 start table cols :: . :: -
+select s| from "START" s
+=== o7 schema dot :: .pl :: PLAIN_T
+select * from system|
+=== o8 file dup :: plain :: -
+select * from system.plain_t;
+select * from |
+=== o9 lowercase schema typed in file :: . :: -
+select p| from system.plain_t p
