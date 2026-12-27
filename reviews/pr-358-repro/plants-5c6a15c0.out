@@ -1,0 +1,210 @@
+NOT CAUGHT	lsp: tokens: a refresh's wait outlives its server
+NOT CAUGHT	review: \S is no key in a Lean file (keys_map)
+NOT CAUGHT	review: \S: goals that are no list count
+NOT CAUGHT	review: \Tab is no key in a Lean file (keys_map)
+caught	core: Buf.faces drawn only where there is a grammar (Lean files, the goals window)
+caught	core: Buf.faces not drawn (the goals window's colours, Lean's tokens)
+caught	core: a buffer with a server not given lsp_faces
+caught	core: a server's start failure hides "recovered from the crash journal" (test_lsp missing; review of PR 264, second pass)
+caught	core: a server's start failure hides the journal's E303 (test_lsp missing; review of PR 264, B1)
+caught	core: a server's start failure not shown when a file opens (test_lsp missing)
+caught	core: core_free frees a buffer still in the list (a later one's close reads it: test_lsp's goals at quit)
+caught	flows: Lean neither told of \S's sorry nor its goals shown until a key
+caught	flows: \S in a Lean file does nothing
+caught	flows: \Tab in a Lean file does nothing
+caught	flows: \i in a Lean file leaves the goals window
+caught	flows: \x, \c and \p in a Lean file do nothing
+caught	flows: main.c no longer asks Lean for the goals after a key
+caught	flows: the core no longer tells the abbreviations of a change (no \and to ∧)
+caught	lsp: \S asks at the line's start, not the cursor
+caught	lsp: \S asks nothing
+caught	lsp: \S on a dead server reads its answer
+caught	lsp: \S: a blank line's sorry at no indent
+caught	lsp: \S: a line of blanks counted as one with text
+caught	lsp: \S: a sorry once the cursor left the line
+caught	lsp: \S: a sorry put in another buffer at the same line
+caught	lsp: \S: a sorry though the text changed meanwhile
+caught	lsp: \S: a sorry under a "·" at its indent
+caught	lsp: \S: a tab one column
+caught	lsp: \S: an earlier \S's answer taken for a later one
+caught	lsp: \S: no goals, a sorry still
+caught	lsp: \S: one sorry for two goals
+caught	lsp: \S: the cursor left where it was
+caught	lsp: \S: the sorry not drawn until a key
+caught	lsp: \Tab does not open a closed goals window
+caught	lsp: \Tab does not open a goals window closed by :q
+caught	lsp: \Tab stays in the Lean window
+caught	lsp: a Lean file not shown keeps its worker (test_lsp_park)
+caught	lsp: a URI's #fragment kept in its file
+caught	lsp: a URI's drive is any character before ':', not a letter (/1:/x)
+caught	lsp: a change holding what is not UTF-8 sent alone
+caught	lsp: a character past U+10FFFF sent as one U+FFFD, not two
+caught	lsp: a column inside a surrogate pair goes to the next character
+caught	lsp: a cut edit log still maps what is older than it
+caught	lsp: a dead server's diagnostics stay
+caught	lsp: a drive's URI keeps the slash before it (/C:/x)
+caught	lsp: a file holding what is not UTF-8 gets changes alone
+caught	lsp: a file opened again sends its changes again (test_lsp_park)
+caught	lsp: a formatted message cut at 512 bytes (a long path's URI lost)
+caught	lsp: a full edit log is not cut
+caught	lsp: a hover answer used after the text changed (LspSync mapreply, ctx_is_valid)
+caught	lsp: a mapped end inside the deletion goes after the insertion
+caught	lsp: a new request does not cancel the last
+caught	lsp: a new server shows the old one's work
+caught	lsp: a parked Lean file shown again is not opened again (test_lsp_park)
+caught	lsp: a parked file is asked for semantic tokens (test_lsp_park)
+caught	lsp: a parked file saved sends didSave (test_lsp_park)
+caught	lsp: a parked file sends its changes while closed (test_lsp_park)
+caught	lsp: a parked file's buffer closed tells the server again (test_lsp_park)
+caught	lsp: a range wholly deleted since is kept
+caught	lsp: a range wholly past its line's end dropped
+caught	lsp: a raw message for a file no server has open is sent anyway
+caught	lsp: a raw request goes before the edits not yet sent
+caught	lsp: a raw request left waiting when its server dies
+caught	lsp: a raw request's answer not given to its caller
+caught	lsp: a rename does not see that a file was changed and opened again
+caught	lsp: a reopened file never gets didOpen
+caught	lsp: a reply shown while an edit is not yet sent
+caught	lsp: a request from the server left unanswered
+caught	lsp: a restart of a dead server opens parked files too (test_lsp_park)
+caught	lsp: a restart of a parked file closes and opens it (test_lsp_park)
+caught	lsp: a second start failure appends to the first's message (test_lsp missing; review of PR 264)
+caught	lsp: a server that cannot start leaves its message for the next file (test_lsp missing)
+caught	lsp: a server that cannot start says nothing (test_lsp missing)
+caught	lsp: a severity above 4 read past the words
+caught	lsp: an older publication replaces a newer one
+caught	lsp: an overlong 2-byte form sent as it is
+caught	lsp: bytes that are not UTF-8 sent as they are
+caught	lsp: columns sent as bytes, not UTF-16
+caught	lsp: diagnostics mapped across an edit next to what is not UTF-8
+caught	lsp: diagnostics shown at their raw positions (LspSync nomap)
+caught	lsp: diagnostics without a version ignored
+caught	lsp: files shown in other tab pages are not counted (test_lsp_park)
+caught	lsp: goals: Lean's diff marks drawn plain
+caught	lsp: goals: Lean's silent diagnostics shown as messages
+caught	lsp: goals: \c leaves an answer on its way to the pin made next
+caught	lsp: goals: \c leaves the pins
+caught	lsp: goals: \i does not close it
+caught	lsp: goals: a change of colours only not drawn
+caught	lsp: goals: a closed document stays the goals window's
+caught	lsp: goals: a closed file's paused part stays paused
+caught	lsp: goals: a cursor in the goals window left past their new end
+caught	lsp: goals: a dead server not shown
+caught	lsp: goals: a hypothesis Lean marks inserted drawn plain
+caught	lsp: goals: a key lsp_lean_key does not know pins
+caught	lsp: goals: a let's value left out
+caught	lsp: goals: a message's clipped range shown, not its full range
+caught	lsp: goals: a new pin leaves the cursor's part paused
+caught	lsp: goals: a new server asked in the old one's RPC session
+caught	lsp: goals: a pin does not follow the edits
+caught	lsp: goals: a pin in a file closed for the cap asked
+caught	lsp: goals: a pin keeps its closed file
+caught	lsp: goals: a pin not asked again after an edit
+caught	lsp: goals: a pin of a file closed from another file stays drawn
+caught	lsp: goals: a pin's line without (pinned)
+caught	lsp: goals: a refused connect asked again at once
+caught	lsp: goals: a refused connect leaves goals for another line shown
+caught	lsp: goals: a refused first question leaves Processing file...
+caught	lsp: goals: a refused question keeps the expected type shown for another line
+caught	lsp: goals: a refused question keeps the old No goals.
+caught	lsp: goals: a refused question leaves goals for another line shown
+caught	lsp: goals: a removed hypothesis drawn plain
+caught	lsp: goals: a reopened window empty until Lean says something new
+caught	lsp: goals: a restart leaves the pins as they were
+caught	lsp: goals: a restarted file shows what the old elaboration said
+caught	lsp: goals: a retry's window emptied while it waits
+caught	lsp: goals: a second question before the first is answered
+caught	lsp: goals: a server dead with a question out read as an answer
+caught	lsp: goals: an answer for where the cursor was is shown
+caught	lsp: goals: an error answer read as goals
+caught	lsp: goals: an expected type refused drops the goals answered
+caught	lsp: goals: an outdated RPC session asked again
+caught	lsp: goals: an outdated session renewed only once per file
+caught	lsp: goals: an outdated session renewed without end
+caught	lsp: goals: another file shows the last one's answers until Lean answers
+caught	lsp: goals: another file's late session taken
+caught	lsp: goals: asked while Lean elaborates the cursor's line
+caught	lsp: goals: every message called an error
+caught	lsp: goals: fullRange does not follow edits
+caught	lsp: goals: goals accomplished do not follow edits
+caught	lsp: goals: goals that are not a list read as one
+caught	lsp: goals: inaccessible names not dimmed
+caught	lsp: goals: messages from other lines shown
+caught	lsp: goals: never the bottom split on a tall screen
+caught	lsp: goals: no "Goals accomplished" (Lean's silent diagnostics ignored)
+caught	lsp: goals: no "No goals." where Lean says there are none
+caught	lsp: goals: nothing said while Lean has said nothing yet
+caught	lsp: goals: one renewal of an outdated session for all the parts
+caught	lsp: goals: paused, the cursor's part drawn anew
+caught	lsp: goals: paused, the cursor's part still follows the cursor
+caught	lsp: goals: pins drawn below the cursor's part
+caught	lsp: goals: the answer on its way when \x pins goes to the new part
+caught	lsp: goals: the expected type left out
+caught	lsp: goals: the last line has no newline, so it is not drawn
+caught	lsp: goals: the pin asked only at the next command
+caught	lsp: goals: the question about another position
+caught	lsp: goals: the window at half the width
+caught	lsp: goals: the window closed with \i opens again at the next key
+caught	lsp: goals: the window keeps the cursor
+caught	lsp: goals: two goals without lean.nvim's header
+caught	lsp: goals: what a pin's server says changed not drawn
+caught	lsp: goals: willInsert drawn as deleted
+caught	lsp: incremental diagnostics for a new version keep the old version's
+caught	lsp: incremental diagnostics replace the earlier ones
+caught	lsp: messages sent before the initialize reply
+caught	lsp: more Lean files shown than the cap: a shown one is parked (test_lsp_park)
+caught	lsp: no workspace folder, so ZLS never builds on save (test_lsp)
+caught	lsp: older diagnostics not mapped through the edits since
+caught	lsp: one Lean worker fewer than the cap (test_lsp_park)
+caught	lsp: one Lean worker more than the cap (test_lsp_park)
+caught	lsp: only the current window counts as shown (test_lsp_park)
+caught	lsp: other servers' files are capped too (test_lsp_park)
+caught	lsp: the URI not percent-encoded
+caught	lsp: the answer to initialize not kept for a bridge opened later
+caught	lsp: the edit log dropped once didChange is sent (LspSync prunesend)
+caught	lsp: the end of a range does not follow a deleted last character
+caught	lsp: the infoview does not hear the edits (lsp_tap out 1)
+caught	lsp: the infoview does not hear what the server says unasked
+caught	lsp: the infoview hears every answer, not only initialize's
+caught	lsp: the infoview hears every message sent, not only edits and closes
+caught	lsp: the least recently shown Lean file is not the one parked (test_lsp_park)
+caught	lsp: the project root never searched for
+caught	lsp: the start of a range does not follow a deleted first character
+caught	lsp: the status line counts no work begun
+caught	lsp: the status line counts no work ended
+caught	lsp: the status line names the server by its whole path
+caught	lsp: the workspace folder named by its URI, not its path (test_lsp)
+caught	lsp: tokens: UTF-16 columns read as bytes
+caught	lsp: tokens: a file opened once the server is ready not asked
+caught	lsp: tokens: a new line's start taken from the last token's
+caught	lsp: tokens: a new request without cancelling the last
+caught	lsp: tokens: a new server shows the old one's
+caught	lsp: tokens: a restarted server's legend added to the old one
+caught	lsp: tokens: a type Neovim does not colour coloured
+caught	lsp: tokens: a type past the legend read
+caught	lsp: tokens: an answer added to the last
+caught	lsp: tokens: an answer does not redraw
+caught	lsp: tokens: an answer for a text edited since shown
+caught	lsp: tokens: an answered request cancelled again
+caught	lsp: tokens: an error answer clears them
+caught	lsp: tokens: asked from inside a token, it is missed
+caught	lsp: tokens: each refresh of a burst asked for at once
+caught	lsp: tokens: each start counted from the line's
+caught	lsp: tokens: function linked to another face
+caught	lsp: tokens: more than 32 types kept
+caught	lsp: tokens: no refreshSupport offered
+caught	lsp: tokens: not asked again after an edit
+caught	lsp: tokens: not asked again on a refresh
+caught	lsp: tokens: not asked for once the server is ready
+caught	lsp: tokens: not moved by edits until the answer comes
+caught	lsp: tokens: only the first file asked once the server is ready, or after a refresh
+caught	lsp: tokens: the grammar's faces dropped
+caught	lsp: versions jump by 2
+caught	review2: \S: every question carries the same count
+caught	review2: \Tab closes and opens the goals window though it shows
+caught	review: \S asks about the line's start
+caught	review: \S: the buffer no longer compared
+caught	review: \S: the cursor stays on the asked line
+caught	review: \S: the sorry at the line's start, not its end
+caught	review: \Tab is no key in a Lean file (flow)
+caught(build)	review2: \S: a blank line takes no indent from the text above

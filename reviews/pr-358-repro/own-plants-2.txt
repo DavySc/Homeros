@@ -1,0 +1,3 @@
+review2: \Tab closes and opens the goals window though it shows~test TESTS=lsp~~src/lsp/lsp.c~		if (!core_buf_shown(e, G.nr)) lsp_goals_toggle(e);~		lsp_goals_toggle(e);
+review2: \S: a blank line takes no indent from the text above~test TESTS=lsp~~src/lsp/lsp.c~b < bn) { w = t; break; }~b < bn) { break; }
+review2: \S: every question carries the same count~test TESTS=lsp~~src/lsp/lsp.c~on_sorry, (void *)++S.n);~on_sorry, (void *)S.n);
