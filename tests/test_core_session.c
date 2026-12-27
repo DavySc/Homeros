@@ -1,4 +1,4 @@
-/* requirements (design/FEATURES.md): F1.14
+/* requirements (design/FEATURES.md): F1.15
    The session (session.h; Session.tla "ok"): editors that end and start one
    after another in child processes, as a crash's locks go only with its
    process.  What an editor had open and where its windows stood is written by

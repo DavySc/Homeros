@@ -1,0 +1,11 @@
+$ printf 'theorem t (p q : Prop) (hp : p) (hq : q) : p ∧ q := by\n  constructor\n  exact hp\n  exact hq\n' > a.lean
+start a.lean
+see 4L, 93B
+keys 2G$
+see ⊢
+keys 3G$\S
+see sorry
+keys :w<CR>
+$ sleep 0.5; cat a.lean >&2
+keys :q!<CR>:q!<CR>
+end

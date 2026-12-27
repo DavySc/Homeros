@@ -13,6 +13,7 @@
 (*               (one in a window beside the current one too);             *)
 (*  NoSpin       the loop goes round without waiting only when there is    *)
 (*               something it can do.                                      *)
+(*  Taken        input is taken: a full queue does not stay full.          *)
 (*                                                                         *)
 (* Mechanism (Variant = "ok"): draw only between commands and after the   *)
 (* last frame's callback; run at most Batch commands between frames while  *)
@@ -94,4 +95,5 @@ NoTornFrame == ~torn
 NoSpin == steps = 0 /\ Hurries => ENABLED (Take \/ Draw \/ Parse)
 Responsive == dirty ~> ~dirty
 Coloured == <>[](inq = 0) => <>[](due = {})
+Taken == inq = Cap ~> inq < Cap
 =============================================================================

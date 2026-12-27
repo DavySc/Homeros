@@ -94,7 +94,7 @@ Sync == /\ pc = "idle"
                  ELSE UNCHANGED <<synced, safe>> /\ based' = FALSE
                       /\ told' = IF Variant = "quietsync" THEN told ELSE text   \* E297
         /\ UNCHANGED <<text, file, mem, pc, written, out, torn, cut>>
-\* :w (durable, Save2.tla), then the journal is emptied
+\* :w (durable, Save.tla), then the journal is emptied
 Save == /\ pc = "idle" /\ file' = text /\ mem' = 0 /\ based' = FALSE
         /\ written' = text /\ synced' = text /\ torn' = FALSE /\ UNCHANGED <<text, dsk, pc, out, told>>
         /\ bad' = FALSE /\ safe' = 0 /\ cut' = FALSE

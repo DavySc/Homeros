@@ -9,14 +9,16 @@
 (* then reads the folder; a watch event read by the loop reads the folder *)
 (* again unless the buffer has unsaved edits (their events are dropped,   *)
 (* as oil.nvim drops them); a hidden buffer gives its watch back and is   *)
-(* read again when shown; saving or :e! reads the folder.                 *)
+(* read again when shown; saving or :e! reads the folder, and so does an  *)
+(* undo back to no unsaved edits (Davy, 2026-12-23), as a file's does     *)
+(* (FileReload.tla).                                                       *)
 (* Broken variants, each must fail:                                        *)
 (*  "readfirst" the folder is read before the watch is added, so a change *)
 (*              between the two has no event                              *)
 (*  "noreread"  a buffer shown again keeps its old listing                *)
-(*  "undo"      the ok mechanism, but an undo back to no unsaved edits    *)
-(*              reads nothing: the listing waits for the next event.      *)
-(*              oil.nvim behaves the same; this config records the gap.   *)
+(*  "undo"      an undo back to no unsaved edits reads nothing: the       *)
+(*              listing waits for the next event (oil.nvim, and Homeros   *)
+(*              before)                                                    *)
 (***************************************************************************)
 EXTENDS Naturals
 CONSTANTS MaxOps, Variant
@@ -69,9 +71,10 @@ Save == /\ modified
         /\ modified' = FALSE /\ listed' = dir
         /\ UNCHANGED <<dir, shown, step, watched, pending, ops>>
 
-Undo == /\ Variant = "undo" /\ modified /\ ops < MaxOps
+Undo == /\ shown /\ step = 0 /\ modified /\ ops < MaxOps
         /\ modified' = FALSE /\ ops' = ops + 1
-        /\ UNCHANGED <<dir, listed, shown, step, watched, pending>>
+        /\ listed' = IF Variant = "undo" THEN listed ELSE dir
+        /\ UNCHANGED <<dir, shown, step, watched, pending>>
 
 Next == Outside \/ Show \/ First \/ Second \/ Hide \/ Wake \/ Edit \/ Save \/ Undo
 Spec == Init /\ [][Next]_vars /\ WF_vars(First) /\ WF_vars(Second) /\ WF_vars(Wake) /\ WF_vars(Save)

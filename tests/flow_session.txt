@@ -1,4 +1,4 @@
-# requirements (design/FEATURES.md): F1.14
+# requirements (design/FEATURES.md): F1.15
 # Homeros's own window brings back what was open (DESIGN.md, Sessions): after a
 # crash by itself, after a quit with s on the start screen.  Two files side by
 # side, a second frame with a text without a name beside a SQL file on a
