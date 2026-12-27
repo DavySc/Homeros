@@ -191,7 +191,7 @@ cmake: a .c file compiled as C++~test TESTS=tools_cmake~~src/tools/cmake.c~!strc
 cmake: a ' in a file's name not escaped for sh~test TESTS=tools_cmake~~src/tools/cmake.c~*s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);~str_add(c, s, 1);
 cmake: the first compiler of the list whatever is on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	str_addz(&s, k[i % 3]);~	str_addz(&s, k[0]);
 cmake: an unknown subcommand builds~test TESTS=tools_cmake~~src/tools/cmake.c~	if (strcmp(sub, "build") && strcmp(sub, "clean") && strcmp(sub, net ? "configure" : "build") && !r && !ts) {~	if (0) {
-make: a relative error path read in the editor's directory, not the command's~test TESTS=tools_cmake~~src/tools/make.c~			int rel = M.dir && !path_abs(s + f);~			int rel = 0;
+make: a relative error path read in the editor's directory, not the command's~test TESTS=tools_cmake~~src/tools/make.c~		int rel = M.dir && !path_abs(s + p.a);~		int rel = 0;
 make: a command's directory not kept~test TESTS=tools_cmake~~src/tools/make.c~		M.dir = d;~		M.dir = NULL; free(d);
 cmake: the oldest index-*.json read, not the newest~test TESTS=tools_cmake~~src/tools/cmake.c~strcmp(de->d_name, idx) > 0~(!*idx || strcmp(de->d_name, idx) < 0)
 cmake: every configuration's targets, not the build type's~test TESTS=tools_cmake~~src/tools/cmake.c~		if (b.t[cs].n > 1 && strcmp(~		if (0 && strcmp(
@@ -360,6 +360,15 @@ oil: blanks before the icon column~test TESTS=tools_oil~~src/tools/oil.c~	while 
 oil: the actions go on after one that failed~test TESTS=tools_oilbuf~~src/tools/oil.c~i < C.n && !err; i++~i < C.n; i++
 oil: a listed directory's buffer keeps its name when it is renamed~test TESTS=tools_oilbuf~~src/tools/oil.c~core_buf_rename(e, x, url);¶		else {~core_buf_rename(e, x, url);¶		else if (0) {
 oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/tools/oil.c~MoveFileExW(w, v, 0)~MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING)
+tools: SPC m in a Lean file runs CMake's~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(ft, "lean")) return lean(e, key);~!strcmp(ft, "leax")) return lean(e, key);
+tools: Lean's SPC m m builds what is on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (0 && core_modified(e->buf)
+tools: Lean's SPC m c writes the buffer first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (core_modified(e->buf)
+tools: a Lean file outside a project run through lake~test TESTS=tools_cmake~~src/tools/cmake.c~term_run(e, argv + 2 * !pr,~term_run(e, argv,
+tools: a lakefile.lean is no Lean project's root~test TESTS=tools_cmake~~src/tools/cmake.c~{ "lakefile.lean", "lakefile.toml", NULL }~{ "lakefile.toml", NULL }
+tools: Lean's SPC m c runs lake build~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'c' ? "lake exe cache get"~key == 'q' ? "lake exe cache get"
+keys: no SPC m in a Lean file~test TESTS=tools_cmake~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'
+tools: Lean's SPC m r takes a file alone's run owed its build~test TESTS=tools_cmake~~src/tools/cmake.c~argv + 2 * !pr, root)) return 0;~argv + 2 * !pr, (scratch(f, "lean"), pr ? root : singledir))) return 0;
+tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (key == 'm' && core_modified(e->buf)
 oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
 oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
