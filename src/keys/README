@@ -118,11 +118,10 @@ Not traced to a fix yet (owner package 5):
   The core drops its cached column on every edit (changed_common() keeps it
   for an edit after the cursor).
 
-Not yet like Neovim, for the Visual follow-up after PR 67 (with package
-4's cases: block l from a Tab, block O past a short line, G and block o
-after $ keeping curswant MAXCOL):
-- C-v on a Tab, then J ("\t[y] 0x1f }", C-v J a BS): Neovim's cursor
-  stays inside the Tab, so a splits it into spaces; ours is on the Tab.
+Not yet like Neovim:
+- > on a Visual block that ends past a shorter line's end (" x" over
+  "-3 a", j 3l C-v k > h): Neovim's cursor stays on that line's end, so h
+  goes to its last character; ours is there already and goes one more.
 
 Neovim's own oddities, not copied:
 - . after a Visual operator on a selection that ends in $ ("ab 7 9",

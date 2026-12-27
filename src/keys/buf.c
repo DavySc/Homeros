@@ -444,7 +444,13 @@ void adjust_cursor_eol(void)
 	if (W->col > 0 && (long)W->col >= ml_len((long)W->line) && !restart_edit && E->mode != MODE_INSERT) dec_cursor();
 }
 
-void buf_changed(void) { gen++; }
+void buf_changed(void)
+{
+	/* another window or file: win_enter_ext() and buflist_getfile() clear coladd */
+	static const void *w, *b;
+	gen++;
+	if (W != w || B != b) w = W, b = B, coladd = 0;
+}
 /* changed_common()'s check_visual_pos(): a change while Visual mode is on
    (a drag or a double click in Insert mode starts it; Backspace there can
    join its line away) keeps its start on the text */

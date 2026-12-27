@@ -187693,5 +187693,100 @@
 3
 ]
 }
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"i",
+"<Esc>",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\t abc"
+]
+}
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"a",
+"<Esc>",
+"P"
+],
+"nvim": {
+"lines": [
+" \tabc"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"`",
+"a",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\t abc"
+]
+}
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"<C-w>",
+"s",
+"p"
+],
+"nvim": {
+"lines": [
+"\t abc"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "\tabc cd",
+"keys": [
+"<C-v>",
+"y",
+"X",
+"u",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\t abc cd"
+]
+}
 }
 ]

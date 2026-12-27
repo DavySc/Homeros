@@ -733,3 +733,7 @@ keys: CTRL-D in Insert mode after a page down leaves the view a line off (record
 keys: a block put keeps the cursor's offset, so the next one counts it again (recorded traces)~test TESTS=~~src/keys/ops.c~		setcur((Pos){ (long)W->line, (long)W->col, 0 });~		
 keys: h drops the offset a Visual block left, so P puts a block on the Tab's first cell (recorded traces)~test TESTS=~~src/keys/buf.c~	cursor_head((long)W->col - 1);~	dec_cursor();
 keys: the offset of a block yanked past a wide character at a line's end counts at the put (recorded traces)~test TESTS=~~src/keys/buf.c~	if (coladd == 1 && cells(l, (long)W->col) > 1) coladd = 0;~	
+keys: i and a keep the offset a Visual block left, so a put after the insert counts it (recorded traces)~test TESTS=~~src/keys/normal.c~	if (cap->cmdchar != 'A') coladd_reset();   /* its coladvance(getviscol()) */~	
+keys: a jump to a mark that is not set keeps the offset a Visual block left (recorded traces)~test TESTS=~~src/keys/normal.c~		if (!virtual_active()) coladd_reset();~		
+keys: u keeps the offset a Visual block left (recorded traces)~test TESTS=~~src/keys/normal.c~	if (n < cap->count1) coladd_reset();   /* u_undoredo() */~	
+keys: the offset a Visual block left follows the cursor into another window (recorded traces)~test TESTS=~~src/keys/buf.c~w = W, b = B, coladd = 0;~w = W, b = B;
