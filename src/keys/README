@@ -198,7 +198,7 @@ Neovim's own oddities, not copied:
   NUL; ours inserts nothing, as its lines hold none.  The same after r, for
   a NUL and an NL.
 - . after r CTRL-V ("abcd"): Neovim repeats an Esc in Visual mode as a typed
-  one, which cancels (v l r C-v Esc l .), and reads a digit as a code (r C-v
+  one, which cancels (V r C-v Esc l .), and reads a digit as a code (r C-v
   o8 l . puts CTRL-H); ours repeats the character.
 
 Counts (measured, 2026-11-17): a count folds at 999999999 as Neovim's
