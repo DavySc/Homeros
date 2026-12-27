@@ -1,0 +1,121 @@
+caught	core: an undo back to no changes reads a file its writer has only truncated
+caught	session: only the first dead editor's layout is opened (Session first)
+caught	session: the unmarked are taken beside a marked one (Session all)
+caught	session: the old layout goes before the new one is written (Session early)
+caught	session: the marks stay while the files are opened (Session retry)
+caught	session: a quit leaves the mark (Session quitmark)
+caught	session: no layout is ever marked (Session nevermark)
+caught	session: an editor started with a file leaves its layout (Session filekeeps)
+caught	session: a second dead editor's windows go over the first's
+caught	session: a size of 0 is taken as it is
+caught	session: a buffer's place past the list
+caught	session: a name longer than the layout
+caught	session: a newer Homeros's layout is taken
+caught	session: the folder changes under a file open by its short name
+caught	session: a refused write counts as written
+caught	session: the windows' shares are not put back
+caught	session: the splits are made in the start's size
+caught	session: the start's empty buffer stays in the list
+caught	session: a layout with nothing in it stays
+caught	core: a file added to the list is read at once
+caught	session: a row with no window kept is written
+caught	session: splits written deeper than they are read (test_core_session)
+caught	session: sizes set by hand are evened by the next split (test_core_session)
+caught	journal: record sum not checked
+caught	journal: torn tail left before appending
+caught	journal: no lock
+caught	journal: no new base after a save
+caught	journal: due counted from the last record
+caught	journal: sync without fdatasync
+caught	journal: a sync the disk refuses counts as done (Journal.tla deaf)
+caught	journal: a new base behind what a refused sync may have lost
+caught	journal: a save leaves the old durable length
+caught	journal: a sync that works counts a base that failed
+caught	journal: directory never fsynced
+caught	journal: readable by others
+caught	core wiring: journal kept after a save
+caught	core wiring: flags not journalled
+caught	core wiring: outside change never noted
+caught	core wiring: recovered identity replaced by the file's
+caught	journal: no new base after a failed append (review of PR 16, 2)
+caught	journal: a record that does not apply blocks the journal (review of PR 16, 2)
+caught	core wiring: recovery requires the old identity (review of PR 16, 3)
+caught	core wiring: an edit journalled with the state before it (review of PR 16, 7)
+caught	core wiring: no look after adding the watch (review of PR 16, 9)
+caught	journal: an edit appended without a base (review of PR 16, 2)
+caught	journal: an older build's journal not recovered
+caught	journal: an older build's base sum not checked
+caught	journal: the base's text left out of its sum
+caught	journal: the base's last bytes left out of its sum
+caught	journal: one lane left out of the base's sum
+caught	journal: another multiplier in the base's sum, so journals on disk go unread
+caught	journal: the base's sum without its rotation, so journals on disk go unread
+caught	core wiring: recovery ignores noeol in the bytes a buffer saves
+caught	file: stdpath reads the data variable for state
+caught	core wiring: autoread off, a file changed outside only warned
+caught	core wiring: autoread reads a buffer with changes again, dropping them
+caught	core wiring: a buffer once warned (W11) never read again
+caught	core wiring: a reload keeps the old identity, so a plain :w is refused
+caught	core wiring: a reload leaves its records in the journal
+caught	core wiring: cursors past the end of a file cut short
+caught	core wiring: read at the event, a writer's O_TRUNC before its data
+caught	core wiring: an undo back to no changes leaves the file it missed unread
+caught	core wiring: the reload's own edit warns W11
+caught	core wiring: past 'undoreload' the reload keeps an undo step
+caught	core wiring: a file that keeps changing never read until it pauses
+caught	core wiring: W11 again at each outside change after the warning
+caught	core wiring: 'undoreload' drops the undo step at 10000 lines, not past them
+caught	core wiring: a file that only grew read with an undo step
+caught	core wiring: any longer file taken as grown, its start not compared
+caught	core wiring: :e! over changes that left the start of the file, with no undo step
+caught	core wiring: a file that only grew past 10000 lines drops the history
+caught	core wiring: undo_drop keeps the old history's marks (review of PR 249)
+caught	core wiring: an overdue cap waits 100 ms more (review of PR 249)
+caught	core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)
+caught	core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275)
+caught	core wiring: the start compared but for its last byte (review of PR 275)
+caught	core wiring: the follow path keeps the old noeol (review of PR 275)
+caught	core wiring: a deleted file empties its buffer, past 10000 lines for good
+caught	core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it
+caught	core wiring: recovery compares only the length with the file's text
+caught	journal: a new base cuts the old one off first, so a full disk or a kill leaves neither
+caught	journal: only the first base is read back
+caught	journal: one read for the whole journal, which gives 2 GiB at most
+caught	journal: a new base after a torn piece that could not be cut off
+caught	journal: a torn second base takes the text before it along
+caught	journal: a refused sync cuts off what a crash left
+caught	journal: records go behind a torn tail that could not be cut off
+caught	journal: a journal the disk refuses when recovered counts as on it
+caught	journal: a text without a name takes the number of one a crash left (Session reuse)
+caught	journal: a file whose folder is gone has no journal
+caught	journal: what holds no text counts as left by a crash
+caught	journal: looking at what a crash left removes it (Session sweep)
+caught	journal: what a newer build wrote is cut off and removed
+caught	core: a text without a name asks for the journal it cannot have at every edit
+caught	core: what a crash left counts as opened when its journal is not
+caught	journal: a start keeps each journal's lock while it reads it (review of PR 352, 1)
+caught	journal: an open does not wait for another's look
+caught	journal: a text without a name is listed as a file
+caught	core: a tool's buffer gets a journal
+caught	core: a file whose journal another editor holds is journalled under a number
+caught	core: a filled buffer's journal goes on from its old text
+caught	core: the start screen's empty buffer stays in the list beside the text
+caught	journal: a look goes on as an open and cuts what it looks at (review of PR 352, 11)
+caught	core: a text without a name comes back in place of the file shown (review of PR 352, 12)
+caught	flows: a text without a name gets no journal
+caught	flows: the start does not say what a crash left (Session silent)
+caught	flows: s on the start screen opens nothing
+caught	flows: kill waits for an editor it has not ended
+caught	flows: a text without a name comes back over what was typed in the start screen (review of PR 352, 2 and 3)
+caught	flows: the start's notice behind the file's message, which cuts it off
+caught	flows: the start's notice wipes the file's message
+caught	flows: the layout is written only at the end of the editor
+caught	flows: homeros -t opens the session too
+caught	flows: a quit does not take the mark off
+caught	flows: a SQL file comes back on its folder's connection
+caught	flows: a SQL file comes back on a host named as the line that is gone
+caught	flows: the start screen does not show the last session
+caught	flows: window starts the editor as homeros -t
+caught	core wiring: g- undoes, without undo_time()'s move
+caught	core: a new buffer numbered after its load, so git looks up the wrong one (test_core_status)
+END
