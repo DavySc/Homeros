@@ -1,0 +1,15 @@
+NOBUILD M1 literal() keeps the last code's state: src/keys/edit.c:759:33: error: unused parameter 'first' [-Werror=unused-parameter]
+NOT CAUGHT M2 a code past U+10FFFF is not turned into the abort
+NOT CAUGHT M3 r CTRL-V 000 puts a NUL in the line
+NOT CAUGHT M4 r CTRL-V 010 puts a NL in the line
+NOT CAUGHT M5 r CTRL-Q is no CTRL-V
+caught M6 a block's r CTRL-V CR is a typed CR: DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught M7 . after a block's r CTRL-V CR gets the negative character: DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught M8 r CTRL-V CR breaks the line: DIFF text="abc" keys=["r", "<C-v>", "<CR>", "l", "."]
+caught M9 a block's A leaks its blanks: DIFF text="\t). <z> ,\n\tFoo. <z> ). x𝓝 ẞß --\n( 0x1f { ∀\n🇳🇱 ).\n\tა ).\n\t👩‍💻 ́ ა  éa <z>\n\t, bar_1\n\t𐐀x ა <z> �
+caught M11 a key taken as it is runs again after r: DIFF text="\t0x1f\n). x" keys=["A", "^", "<Esc>", "s", "<C-r>", ".", "<C-d>"]
+caught M13 . after r CTRL-V with a control character has no CTRL-V before any: DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+caught M14 a Visual r CTRL-V counts as typed: DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught M15 the key that ends a code runs before r: DIFF text="" keys=["r", "<C-v>", "6", "5", "i", "x", "<Esc>"]
+caught M16 the code's key is stuffed though r was not run: DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+finished
