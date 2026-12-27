@@ -1,0 +1,14 @@
+M1 literal() keeps the last code's state~test TESTS=~~src/keys/edit.c~	if (first) memset(&lit, 0, sizeof lit);¶~
+M2 a code past U+10FFFF is not turned into the abort~test TESTS=~~src/keys/normal.c~ || ca.nchar > 0x10ffff) ca.nchar = KEY_CTRL_C;~) ca.nchar = KEY_CTRL_C;
+M3 r CTRL-V 000 puts a NUL in the line~test TESTS=~~src/keys/normal.c~if (!ca.nchar || ca.nchar == '\n' ||~if (ca.nchar == '\n' ||
+M4 r CTRL-V 010 puts a NL in the line~test TESTS=~~src/keys/normal.c~if (!ca.nchar || ca.nchar == '\n' ||~if (!ca.nchar ||
+M5 r CTRL-Q is no CTRL-V~test TESTS=~~src/keys/normal.c~(ca.nchar == 22 || ca.nchar == 17)) {~(ca.nchar == 22)) {
+M6 a block's r CTRL-V CR is a typed CR~test TESTS=~~src/keys/normal.c~		if (!typed && cap->nchar == '\r') cap->nchar = -'\r';¶~
+M7 . after a block's r CTRL-V CR gets the negative character~test TESTS=~~src/keys/normal.c~? abs(cap->nchar) : 0;~? cap->nchar : 0;
+M8 r CTRL-V CR breaks the line~test TESTS=~~src/keys/normal.c~	if (typed && (cap->nchar == '\r' || cap->nchar == '\n')) {~	if (cap->nchar == '\r' || cap->nchar == '\n') {
+M9 a block's A leaks its blanks~test TESTS=~~src/keys/ops.c~				free(sp.s);¶~
+M11 a key taken as it is runs again after r~test TESTS=~~src/keys/edit.c~	*k = lit.i ? nc : 0;~	*k = nc;
+M13 . after r CTRL-V with a control character has no CTRL-V before any~test TESTS=~~src/keys/normal.c~cap->nchar < ' ' ? 22 : 0, cap->nchar);~cap->nchar < '\t' ? 22 : 0, cap->nchar);
+M14 a Visual r CTRL-V counts as typed~test TESTS=~~src/keys/normal.c~	int typed = cap->extra_char != 22;~	int typed = !VIsual_active && cap->extra_char != 22;
+M15 the key that ends a code runs before r~test TESTS=~~src/keys/normal.c~	if (!done) execute(&ca);¶	if (left) stuff_key(left);¶~	if (left) stuff_key(left);¶	if (!done) execute(&ca);¶
+M16 the code's key is stuffed though r was not run~test TESTS=~~src/keys/normal.c~			ca.extra_char = 22;¶~
