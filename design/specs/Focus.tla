@@ -108,5 +108,7 @@ Next == UKey \/ USwitch \/ UClick \/ Activate \/ Process
 Spec == Init /\ [][Next]_vars /\ WF_vars(Activate) /\ WF_vars(Process)
 
 InFrame == ~wrong
+\* every event is taken, every request answered, granted or not
+Taken == <>[](wire = <<>> /\ acts = <<>>)
 Agree == <>[](used = Budget => cur = osf)
 =============================================================================
