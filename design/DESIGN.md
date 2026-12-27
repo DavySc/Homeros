@@ -171,7 +171,7 @@ The raw client is longer, and the backend still needs font fallback, HarfBuzz sh
 
 ## Sessions
 
-What is open comes back after a crash, a power loss or a restart (Davy asked for it 2026-12-24). Built: unsaved text (F1.13) and the layout (F1.15); undo and Windows' restart are designed and specified, not built. Davy chose on 2026-12-24: after a normal quit the start screen comes as now, with `s` for the last session; quitting with unsaved text keeps refusing (E37, E162). On 2026-12-26: Homeros's own window brings back files; `homeros -t` writes and opens no layout, since Rex brings its terminals back, but says and opens on `s` what a crash left unsaved.
+What is open comes back after a crash, a power loss or a restart (Davy asked for it 2026-12-24). Built: unsaved text (F1.13), the layout (F1.15) and undo across restarts (F1.6); Windows' own restart is designed, not built. Davy chose on 2026-12-24: after a normal quit the start screen comes as now, with `s` for the last session; quitting with unsaved text keeps refusing (E37, E162). On 2026-12-26: Homeros's own window brings back files; `homeros -t` writes and opens no layout, since Rex brings its terminals back, but says and opens on `s` what a crash left unsaved.
 
 The rule: **unsaved text is kept by its own journal; the layout is a hint.** A wrong, old or missing layout costs places and splits, never text.
 
