@@ -1,0 +1,9 @@
+#+begin_example
+#+RESULTS: n
+: inside
+#+end_example
+
+#+NAME: n
+#+begin_src sql
+select 1
+#+end_src

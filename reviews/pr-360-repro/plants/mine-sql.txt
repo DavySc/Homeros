@@ -1,0 +1,18 @@
+mine: the cursor follows the end~test TESTS=sql_note~~src/sql/sql.c~if (E->buf == b && core_line_start(E, l) < d.a) core_goto(E, l, c);~;
+mine: no megabyte limit~test TESTS=sql_note~~src/sql/sql.c~(a->all++, a->rows++ >= ROWS || a->set.n > BYTES)~(a->all++, a->rows++ >= ROWS)
+mine: :noweb no refused~test TESTS=sql_note~~src/sql/sql.c~(!v[x] || !*v[x] || !strcmp(v[x], "no")); x++)~(!v[x] || !*v[x]); x++)
+mine: Disconnect does not look at a block's held session~test TESTS=sql_note~~src/sql/sql.c~if (i < nS && held(x)) return -1;~if (i < nS && !x->own && held(x)) return -1;
+mine: the status line's session is the oldest~test TESTS=sql_note~~src/sql/sql.c~(S[i]->q.n && s->q.n ? S[i]->t0 > s->t0 : S[i]->q.n || (!s->q.n && S[i]->t0 > s->t0))~(S[i]->q.n && s->q.n ? S[i]->t0 < s->t0 : S[i]->q.n || (!s->q.n && S[i]->t0 < s->t0))
+mine: a closed session's line is not read again~test TESTS=sql_note~~src/sql/sql.c~if (S[i]->fd < 0) S[i]->spec = c;~;
+mine: a named connection does not get the note's Declare values~test TESTS=sql_note~~src/sql/sql.c~if (s->own && (s->vars.n = 0, str_add(&s->vars, m->vars.s, m->vars.n)))~if (0 && (s->vars.n = 0, str_add(&s->vars, m->vars.s, m->vars.n)))
+mine: Enter on a block's error goes to the line counted from the top~test TESTS=sql_note~~src/sql/sql.c~core_goto(E, s->top + line, col);~core_goto(E, line, col);
+mine: what is typed joins the answer's undo step~test TESTS=sql_note~~src/sql/sql.c~undo_close(b->undo);   /* what is being typed is a step of its own */~;
+mine: two tables without a line between~test TESTS=sql_note~~src/sql/sql.c~if (a->o.n > 1 && a->o.s[a->o.n - 2] == '|') a->bad |= str_add(&a->o, "\n", 1);~;
+mine: the count of a table's rows is said~test TESTS=sql_note~~src/sql/sql.c~if (!set && a->set.n && !a->told && (a->told = !strcmp(p, c[0]) || !strcmp(p, c[1]))) return;~;
+mine: a block's Completion time is kept~test TESTS=sql_note~~src/sql/sql.c~if (!s->keep) putz(s, (snprintf(t, sizeof t, "\nCompletion time~if (1) putz(s, (snprintf(t, sizeof t, "\nCompletion time
+mine: a closed note's answer is written~test TESTS=sql_note~~src/sql/sql.c~if (!b) { core_msg(E, "sql: the note is closed: its block's answer is gone"); return; }~if (!b) return;
+mine: a Declare answered runs the buffer not the block~test TESTS=sql_note~~src/sql/sql.c~if (w->top) return blockrun(w);~;
+mine: copies found anywhere in a line~test TESTS=sql_note~~src/sql/sql.c~p = memchr(p, '\n', (size_t)(z - p)), p += p != NULL)~p++)
+mine: the not-text line counted from the note's top~test TESTS=sql_note~~src/sql/sql.c~size_t l = s->top ? s->top : text_line_of~size_t l = 0 * s->top ? s->top : text_line_of
+mine: discard is not silent~test TESTS=sql_note~~src/sql/sql.c~ || strstr(res, "discard");~;
+mine: a block's run does not reread names~test TESTS=sql_note~~src/sql/sql.c~if (!s->k && (s->top || !s->keep)) s->names |= renames(&s->text);~if (!s->k && (!s->keep)) s->names |= renames(&s->text);

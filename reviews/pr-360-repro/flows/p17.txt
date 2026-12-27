@@ -1,0 +1,7 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa master trust pass=%s\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf '#+begin_src sql :dbconnection localhost\nselect 1\n#+end_src\n' > note.org
+start note.org
+see begin_src
+keys j<F5>
+$ sleep 3
+see nothing-to-see
