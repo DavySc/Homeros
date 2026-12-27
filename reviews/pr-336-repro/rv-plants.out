@@ -1,0 +1,10 @@
+NOT CAUGHT  rv1 reread lets go of a read whose server is still looked up
+caught  rv2 the lookup's stdout end taken for its exit: ==6309==ERROR: AddressSanitizer: heap-use-after-free on address 0x51d000000080 at pc 0x564e3c4527b1 bp 0x7ffe4786cde0 sp 0x7ffe4786cdd0
+NOT CAUGHT  rv3 a named instance's child answers found when it is not
+NOT CAUGHT  rv4 a host's child answers found when it is not
+plant does not apply (0): 'l, looked, l) < 0) c->st = -1, free(l);'
+BROKEN  rv5 a failed spawn leaves the names as never read
+caught  rv6 the child passes the instance as the host: tests/test_sql_open.c:72: CHECK(tables() > 0 && !strcmp(sql_status(&e, e.buf), "ms") && !*e.msg) failed
+NOT CAUGHT  rv7 a failed lookup leaves the names as never read (looked up again at every draw)
+caught  rv8 the editor is not its own child: 
+caught  rv9 the editor is not its own child (unit tests): 

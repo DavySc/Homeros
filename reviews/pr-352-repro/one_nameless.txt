@@ -1,0 +1,14 @@
+# One text without a name, a crash, a start, s: the text is to be seen.
+# On 8474c7d1 the start screen stays over it (line 11).
+start
+see Find File
+keys nfirst<Esc>
+see first
+kill
+start
+see a crash left unsaved text: 1
+keys s
+see 1 recovered
+see first
+keys :q!<CR>
+end

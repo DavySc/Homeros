@@ -349,6 +349,14 @@ const char *proc_shell_path(void)
 	return sh && *sh ? sh : "cmd.exe";
 }
 
+const char *proc_self(void)
+{
+	static wchar_t w[4096];
+	static char s[3 * 4096];   /* three bytes at most for each UTF-16 unit */
+	if (!*s && GetModuleFileNameW(NULL, w, 4096) < 4096) WideCharToMultiByte(CP_UTF8, 0, w, -1, s, sizeof s, NULL, NULL);
+	return s;
+}
+
 int proc_shell(const char *cmd, const char *dir, ProcFn fn, void *ctx)
 {
 	const char *sh = proc_shell_path();
