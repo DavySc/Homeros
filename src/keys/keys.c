@@ -114,7 +114,7 @@ static int next(int *k)
 	if (!q) return 0;
 	*k = q->k[q->head++];
 	q->n--;
-	key_stuffed = q != &tb;
+	key_stuffed = q != &tb || mc_replay;   /* a replay's keys are not mapped (feedkeys(…, "n")) */
 	key_typed = 0;   /* an executed register's keys are not typed either */
 	return 1;
 }
@@ -132,14 +132,14 @@ static void run(int k, int pending)
 	while (next(&k));
 }
 
-/* a cascade's replay (mc.c), as feedkeys(…, "x") runs keys: stuffed (a
-   beep drops the rest), or typed, each on its own (a beep drops only what
+/* a cascade's replay (mc.c), as feedkeys(…, "nix") runs keys: in the
+   typeahead, after what its commands stuff (a beep drops the rest), or typed, each on its own (a beep drops only what
    a register stuffed); then Esc while Insert or Visual mode or a command
    is left open */
 void keys_run(const int *k, long n, int typed)
 {
 	if (typed) for (long i = 0; i < n; i++) run(k[i], 0);
-	else if (n) stuff(k + 1, n - 1), run(*k, 0);
+	else if (n) typebuf_ins(k + 1, n - 1), run(*k, 0);
 	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);
 }
 
@@ -198,7 +198,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	/* lean.nvim's <LocalLeader> maps (\), buffer-local to .lean */
 	{ "\\\\", "Show abbreviations for symbol under cursor" }, { "\\i", "Toggle the infoview" },
 	{ "\\r", "Restart Lean in this file" }, { "\\x", "Place an infoview pin" }, { "\\c", "Clear all current infoview pins" },
-	{ "\\p", "Pause the current infoview" },
+	{ "\\p", "Pause the current infoview" }, { "\\\t", "Jump to the current infoview" }, { "\\S", "Lean: a sorry per open goal" },
 	{ "gd", "vim.lsp.buf.definition()" },   /* Davy's (2026-11-27) */
 	{ "gO", "vim.lsp.buf.document_symbol()" }, { "gra", "vim.lsp.buf.code_action()" }, { "gri", "vim.lsp.buf.implementation()" },
 	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
@@ -655,7 +655,7 @@ static int map(Editor *e, int k)
 		if (*m == '\\') {
 			if (m[1] == 'i') lsp_goals_toggle(e);
 			else if (m[1] == 'r') lsp_restart(e->buf->lsp);
-			else if (m[1] != '\\') lsp_pin(e, m[1]);
+			else if (m[1] != '\\') lsp_lean_key(e, m[1]);
 			else snip_lookup(e);
 			return 1;
 		}
