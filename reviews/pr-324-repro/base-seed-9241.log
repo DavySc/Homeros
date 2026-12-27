@@ -1,0 +1,8 @@
+DIFF text=",\n" keys=["S", ".", "b", "x", "(", "<Esc>", "E", "u", "%", "\"", "2", "<", ")", "V", "\"", "b", "r", "é", "@", "w", "gv", "V", "f", "-", "-", "<BS>", "1", "U"]
+  nvim  [','] [1, 0]
+  ours  ['é'] [1, 0]
+DIFF text="x𝓝 [y] Foo.\n--  ).\n    \n" keys=["3", "<C-r>", "S", "<C-o>", "w", "  ", "<Esc>", "\"", "-", "4", ">", "V", "ip", "I", "∀", "<BS>", "<Down>", "<Esc>", "r", "-", " ", "gq", "[[", "gqq", "1", "R", "<Esc>", "f", "]", "<C-v>", "P", "(", "\"", "1", "d", "f", "]", "t", "."]
+  nvim  ['', '  --  ).', 'x𝓝 [y] Foo.', '-  '] [2, 6]
+  ours  ['', 'x𝓝 [y] Foo.', ' --  ). -  '] [1, 0]
+2400 sequences (seed 9241): 2 differ from Neovim (2 where Neovim wrote a split character), 7 more are known differences (tests/conform-known.json)
+EXIT 1

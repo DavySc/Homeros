@@ -41,8 +41,9 @@ void target_resume(Target *t, const uint64_t *traps, uint32_t count, uint32_t st
 void target_swallow(Target *t);
 /* While running: waits up to ms for something to happen. True once the target is stopped. */
 bool target_wait(Target *t, uint32_t ms, TargetEvent *e);
-/* While running: stops every thread where it is. */
-void target_halt(Target *t);
+/* While running: stops every thread where it is. False, having done nothing, while an attached target's breakpoint
+   of the system for the debugger is still to come: that breakpoint stops it soon (DebugRun.tla, Attach). */
+bool target_halt(Target *t);
 /* While stopped. False when the memory or the thread is not there. */
 typedef bool TargetRead(Target *t, uint64_t addr, void *bytes, uint32_t n);   /* for code that tests run on memory of their own */
 TargetRead target_read;

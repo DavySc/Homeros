@@ -28,6 +28,8 @@ int  tools_key(struct Editor *e, int key);
 /* 1 while the terminal (Ctrl+.) is open: it takes every key, Ctrl+Z too,
    so main.c does not suspend the editor (Neovim's :terminal, Ghostty). */
 int  tools_term(void);
+/* 1 while a picker or the terminal is open: tools_key takes every key. */
+int  tools_open(void);
 /* The open picker over the windows, right after core_draw.  No allocation. */
 void tools_draw(struct Editor *e, Grid *g);
 /* Opens buffer "oil:///abs/dir/" (oil's name); dir NULL is the current
@@ -62,8 +64,9 @@ size_t tools_asleep(int row, char *text, unsigned char *face);
    msg set. */
 int  tools_make(struct Editor *e, const char *cmd);
 /* SPC m and its key (m build, g configure, b build type, r run, d debug,
-   t target; F5 with no debugging session is SPC m d, Visual Studio's F5)
-   in a C or C++ buffer, or :CMake cmd (key 0): Davy's my-nvim,
+   t target, T test, n the test at the cursor (C#); F5 with no debugging
+   session is SPC m d, Visual Studio's F5) in a C or C++ buffer, or :CMake
+   cmd (key 0): Davy's my-nvim,
    lua/config/cmake.lua and ftplugin/cpp.lua.  cmd's first word is build
    (or none; configuring first without build/CMakeCache.txt), configure
    (cmake -S . -B build with the build type and compile_commands.json, -G
@@ -82,6 +85,20 @@ int  tools_make(struct Editor *e, const char *cmd);
    m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,
    warnings, -g) into stdpath("state")/cpp/<name>-<hash of its path>; m r
    and m d write it first, m r runs it in its directory, m d debugs it.
+   In a C# buffer the same keys and words drive the dotnet CLI on Visual
+   Studio's solution, the nearest directory above with a .slnx or .sln
+   (else with a .csproj, a project alone): build, clean and test with -c
+   and the configuration, test also with the rest of cmd as arguments,
+   configure is dotnet restore, type picks Debug or Release, target the
+   startup project (the solution's projects whose OutputType, else the
+   nearest Directory.Build.props', any case, is Exe or WinExe, or with
+   none whose SDK is Web or Worker; not tests), a
+   root holding both a CMakeLists.txt and a solution keeping one of each,
+   run builds, then dotnet run --no-build of it in its directory, debug
+   says there is no C# debugger yet.  SPC m n (Visual Studio's Run Tests in
+   a test): dotnet test of the method, else class, holding the cursor by
+   the language server's symbols (lsp_locs' a and z), as a --filter on its
+   full name.
    In a .zig buffer the keys m, r, t and n drive zig instead (FEATURES.md
    F5.8), the file written first: under the nearest build.zig zig build,
    zig build then zig build run on the pseudo-terminal, zig build test;
@@ -109,6 +126,7 @@ void tools_locs(struct Editor *e, const LspLoc *v, int n, int list);
 /* BufWritePost: core_write calls it after each write. */
 void tools_written(struct Editor *e, struct Buf *b);
 /* core_watch's fd fd was readable: the file manager's buffers on it are
-   read again (oil's watch_for_changes). */
+   read again (oil's watch_for_changes), one with edits when u has taken
+   them back (the core calls it then). */
 void tools_watch(struct Editor *e, int fd);
 #endif

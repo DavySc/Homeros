@@ -65,6 +65,8 @@ $(eval $(call objects,fuzz,clang,FUZZ))
 $(eval $(call objects,tsan,gcc,TSAN))
 STACK = -O2 -fcallgraph-info=su
 $(eval $(call objects,stack,gcc,STACK))
+UNUSED = -O0 -ffunction-sections
+$(eval $(call objects,unused,gcc,UNUSED))
 MCDC = -O0 -g --coverage -fcondition-coverage
 $(eval $(call objects,mcdc,gcc-14,MCDC))
 # in parallel, as they are independent; the checks that use them stay in order
@@ -88,11 +90,11 @@ TESTS = $(patsubst tests/test_%.c,%,$(wildcard tests/test_*.c))
 tests = @for t in $(1); do \
 	  gcc $(WARN) $(CPPFLAGS) $(2) -o build/$(3)/test_$$t tests/test_$$t.c $(call o,$(3),$(SRCS)) $(OBJS) $(LIBS) || exit 1; \
 	  ./build/$(3)/test_$$t || { echo "FAIL test_$$t"; exit 1; }; done
-test: build/san/homeros
+test: build/san/homeros build/san/conform_drv
 	@rm -rf build/state
 	$(call tests,$(TESTS),$(SAN),san)
-	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/conform_drv tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json
+	python3 tools/conform.py build/san/conform_drv --replay tests/conform-mc-recorded.json
 	@python3 tests/paste.py build/san/homeros -t 40000 || { echo "FAIL paste"; exit 1; }
 	@python3 tests/hup.py build/san/homeros || { echo "FAIL hup"; exit 1; }
 	@python3 tests/start.py build/san/homeros || { echo "FAIL start"; exit 1; }
@@ -102,6 +104,10 @@ test: build/san/homeros
 # the editor under ASan and UBSan, for the tests that drive the binary
 build/san/homeros: $(OBJS) san-objs | build/san
 	gcc $(WARN) $(CPPFLAGS) $(SAN) -o $@ $(call o,san,$(SRCS)) src/main.c $(OBJS) $(LIBS)
+
+# the conformance driver, for test, conform and commands
+build/san/conform_drv: $(OBJS) san-objs | build/san
+	gcc $(WARN) $(CPPFLAGS) $(SAN) -o $@ tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 
 # end-to-end flows (tests/flow.c): the editor in a terminal, used as Davy
 # uses it, across every module a task touches; a big feature adds its flow
@@ -133,10 +139,14 @@ fuzz: $(OBJS) fuzz-objs | build/fuzz
 # request's check is the same each run; CI's nightly run (nightly.yml) takes a
 # fresh SEED, and what it finds is reduced, then fixed or listed
 # (tests/conform-known.json)
-conform: $(OBJS) san-objs | build/san
+conform: build/san/conform_drv
 	@rm -rf build/state
-	gcc $(WARN) $(CPPFLAGS) $(SAN) -o build/san/conform_drv tests/conform_drv.c $(call o,san,$(LIB_SRCS)) $(OBJS) $(LIBS)
 	python3 tools/conform.py build/san/conform_drv $(CONFORM_N) $${SEED:-1}
+
+# which commands of Neovim's own index Homeros lacks (tools/commands.py)
+commands: build/san/conform_drv
+	@rm -rf build/state
+	@python3 tools/commands.py $<
 
 # Org's parser and colours against Org itself (package 16): fresh random org
 # texts fed to src/org and to emacs -Q --batch (org-element in
@@ -179,16 +189,22 @@ tsan: $(OBJS) tsan-objs | build/tsan
 # file is compiled ($(CC), into build/debug-dirs) and nm -u lists what it
 # calls: the engine's readers (all but the files that drive a target) call
 # no target_, engine_, eval_, view_ or ask_ function, and debug.c none of
-# those and no reader (rdi_, pdb_, ...): it has queue_* and session_start
+# those and no reader (rdi_, pdb_, ...): it has queue_* and session_start.
+# And no engine file, the targeters too, uses a function or a variable of
+# the editor's, nor the editor one of the engine's but queue_*, session_*
+# and ask_*
 DEBUG_TARGETERS = $(patsubst %,src/debug/engine/%.c,engine session eval view ask target)
-debug-dirs: | build/debug-dirs
-	@bad=$$( (grep -Ho '#include "[^"]*"' src/debug/engine/*.[ch] | while IFS='"' read -r f h _; do \
+debug-dirs: $(OBJS) san-objs | build/debug-dirs
+	@bad=$$( (grep -HoE '# *include *"[^"]*"' src/debug/engine/*.[ch] | while IFS='"' read -r f h _; do \
 	  case $$h in */*) echo "$$f$$h";; *) [ -e src/debug/engine/$$h ] || echo "$$f$$h";; esac; done; \
 	  grep -Ho '#include "engine/[^"]*"' src/debug/*.[ch] | grep -v -E '"engine/(queue|session|ask)\.h"'; \
 	  for f in $(filter-out $(DEBUG_TARGETERS),$(wildcard src/debug/engine/*.c)) src/debug/debug.c; do \
 	    p='target|engine|eval|view|ask'; [ $$f = src/debug/debug.c ] && p="$$p|rdi|pdb|msf|conv|unwind|x64|load"; \
 	    $(CC) $(WARN) $(CPPFLAGS) -c -o build/debug-dirs/o.o $$f || echo "$$f: does not compile"; \
-	    nm -u build/debug-dirs/o.o | grep -o -E "U ($$p)_[a-z_0-9]+$$" | sed "s|^U |$$f: |"; done) 2>/dev/null); \
+	    nm -u build/debug-dirs/o.o | grep -o -E "U ($$p)_[a-z_0-9]+$$" | sed "s|^U |$$f: |"; done; \
+	  u() { nm -u $$@ | sed -n 's/^ *U //p' | sort -u; }; d() { nm -g --defined-only $$@ | sed -n 's/.* [A-Z] //p' | sort -u; }; \
+	  eng="$(filter build/san/o/src/debug/engine/%,$(call o,san,$(SRCS)))"; ed="$(filter-out build/san/o/src/debug/engine/%,$(call o,san,$(SRCS)))"; \
+	  comm -12 <(u $$eng) <(d $$ed); comm -12 <(u $$ed) <(d $$eng) | grep -v -E '^(queue|session|ask)_') 2>/dev/null); \
 	[ -z "$$bad" ] || { echo "FAIL debug-dirs: across the engine thread's wall: $$bad"; exit 1; }
 
 # every TLA+ configuration; each .cfg's first line says pass or fail
@@ -197,13 +213,13 @@ specs:
 
 # a proof with sorry only warns, so look for it
 lean: | build
-	lean design/proofs/Undo.lean 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
+	for f in design/proofs/*.lean; do lean $$f || exit 1; done 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
 # kernels with result contracts: every goal must prove.  mcdc exempts
 # PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
-PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_line_start,text_line_of
+PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_chunk,text_line_start,text_line_of
 frama: | build
 	why3 config detect >/dev/null
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 \
@@ -241,12 +257,21 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test flows tsan debug-dirs win fuzz conform org-conform undo-diff lean frama specs dupes stack mcdc trace
+check: compilers test flows tsan debug-dirs win fuzz conform commands org-conform undo-diff lean frama specs dupes unused stack cost mcdc trace
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
 dupes:
 	@python3 tools/dupes.py
+
+# a function no path from main reaches, though its own tests pass: finished
+# work nobody wired in, or dead code.  The linker finds them (a function
+# whose address is in a file's data counts as reached when anything of that
+# data is, since -fdata-sections is off); tests/unused-known.txt lists them exactly
+unused: $(OBJS)
+	@$(MAKE) -s -j$(J) $(call o,unused,$(SRCS) src/main.c)
+	@LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/homeros $(call o,unused,$(SRCS) src/main.c) $(OBJS) $(LIBS) 2>build/unused/log || { cat build/unused/log; exit 1; }
+	@python3 tools/unused.py $(call o,unused,$(SRCS))
 
 # every requirement in design/FEATURES.md has a test that names its id, or
 # is on tests/trace-known.txt, which only shrinks (DO-178C's traceability)
@@ -263,8 +288,8 @@ trace:
 # gap in 6 runs) and no random fuzz run (libFuzzer's mutations follow
 # addresses: 400 unrelated functions linked in moved json.c's gaps, review
 # of PR 194, measured); tests run with SEED=1
-LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
-MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_journal file_core uni uni_nvim lsp
+LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/load.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
+MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_eol file_journal file_core core_nomem uni uni_nvim lsp
 MCDC_FUZZ = sql_tds sql_pg
 # (umask 0 and a writable build/mcdc: under root test_file_save's child
 # runs as nobody, and its counters count too)
@@ -287,6 +312,13 @@ stack: $(OBJS)
 	@$(MAKE) -s -j$(J) $(call o,stack,$(SRCS) src/main.c)
 	@python3 tools/stack.py $(patsubst %.c,build/stack/o/%.ci,$(SRCS) src/main.c)
 
+# instructions a key costs and allocations while drawing (tools/cost.py), on
+# stack's objects, which are the editor's own -O2
+cost: $(OBJS)
+	@$(MAKE) -s -j$(J) $(call o,stack,$(SRCS))
+	gcc $(WARN) $(CPPFLAGS) -O2 -o build/stack/cost tests/cost.c $(call o,stack,$(SRCS)) $(OBJS) $(LIBS)
+	@python3 tools/cost.py build/stack/cost
+
 # every function defined, file:line and signature: grep it before writing one
 index:
 	@grep -rnE '^(static )?[a-zA-Z_][a-zA-Z0-9_ *]*[ *][a-zA-Z_][a-zA-Z0-9_]*\([^;{]*(\{.*)?$$' --include=*.c src ref
@@ -307,4 +339,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes stack mcdc trace index compilers test flows build/san/homeros tsan debug-dirs fuzz conform org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs lean frama win wincc check planted install clean

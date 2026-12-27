@@ -149,10 +149,10 @@ Face faces[FACES] = {
 	   diagnostic span is an undercurl, Davy's pick, where catppuccin underlines */
 	{ {0, 0, 0}, {42, 43, 60}, FACE_BG, {0} },  /* cursor line: CursorLine */
 	{ {180, 190, 254}, {0, 0, 0}, FACE_FG, {0} },  /* cursor line nr: CursorLineNr */
-	{ {69, 71, 90}, {0, 0, 0}, FACE_FG, {0} },  /* line nr: LineNr */
+	{ {108, 112, 134}, {0, 0, 0}, FACE_FG, {0} },  /* line nr: LineNr; overlay0, not catppuccin's surface1, which is 1.8:1 on base where WCAG asks 3:1 (Davy, 2026-12-20: fix the UI audit) */
 	{ {205, 214, 244}, {24, 24, 37}, FACE_FG | FACE_BG, {0} },  /* status line: StatusLine, lualine_c */
 	{ {108, 112, 134}, {24, 24, 37}, FACE_FG | FACE_BG, {0} },  /* status line nc: lualine_c_inactive */
-	{ {17, 17, 27}, {0, 0, 0}, FACE_FG, {0} },  /* win separator: WinSeparator */
+	{ {108, 112, 134}, {0, 0, 0}, FACE_FG, {0} },  /* win separator: overlay0, not WinSeparator's crust, 1.14:1 on base (the tiling design) */
 	{ {69, 71, 90}, {0, 0, 0}, FACE_FG, {0} },  /* end of buffer: EndOfBuffer */
 	{ {108, 112, 134}, {0, 0, 0}, FACE_FG, {0} },  /* non text: NonText, overlay0 (catppuccin editor.lua:34) */
 	{ {0, 0, 0}, {69, 71, 90}, FACE_BOLD | FACE_BG, {0} },  /* visual: Visual */
@@ -237,4 +237,7 @@ Face faces[FACES] = {
 	{ {108, 112, 134}, {17, 17, 27}, FACE_FG | FACE_BG, {0} },  /* TabLine: overlay0 on crust */
 	{ {0, 0, 0}, {0, 0, 0}, 0, {0} },                         /* TabLineSel: Normal */
 	{ {0, 0, 0}, {24, 24, 37}, FACE_BG, {0} },                /* TabLineFill: mantle */
+	/* the line the mouse holds: lavender, and base on it (Davy's pick of the tiling design) */
+	{ {180, 190, 254}, {0, 0, 0}, FACE_FG, {0} },             /* win separator held */
+	{ {30, 30, 46}, {180, 190, 254}, FACE_FG | FACE_BG, {0} },  /* status line held */
 };

@@ -17,11 +17,13 @@ static struct { int dir, line, end; long off; } off = { '/', 0, 0, 0 };
 int no_smartcase;   /* * and # take 'ignorecase' alone */
 int no_hlsearch;    /* :noh, CTRL-L: matches not shown until the next search */
 
+static void off_reset(void) { off.dir = '/', off.line = off.end = 0, off.off = 0; }
+
 void search_reset(void)
 {
 	memset(spats, 0, sizeof spats);
 	last_idx = no_smartcase = no_hlsearch = 0;
-	off.dir = '/', off.line = off.end = 0, off.off = 0;
+	off_reset();
 }
 
 /* pat_has_uppercase(): \x \_x \%x (_x %x after \v) are not letters */
@@ -73,6 +75,15 @@ int search_regcomp(const char *pat, int save, int use, int ic, const char **msg)
 	return re_compile(used, used_ic = ic_of(used, noscs, ic), msg);
 }
 
+/* set_last_search_pat() from setreg('/'), as Davy's <C-n> sets it: a
+   new pattern searches forward with no offset */
+void search_set(const char *pat)
+{
+	const char *msg;
+	search_regcomp(pat, RE_SEARCH, RE_SEARCH, -1, &msg);
+	off_reset();
+}
+
 /* mr_pattern compiled again as search_regcomp() did ('hlsearch' compiles
    its own while :s asks) */
 void search_recompile(void)
@@ -93,9 +104,12 @@ static int after(long lnum, Pos ms, Pos me, Pos *s, Pos *e)
 	return nul_at(me) ? 0 : re_exec(lnum, me.col, s, e, NULL, NULL);
 }
 
+static Pos match_other;   /* searchit()'s end_pos: where the match ends, with end where it starts */
+
 /* searchit() for the compiled pattern: the count-th match from *pos (line
    -1: before the first, nlines(): after the last); 0 for none.  end: the
-   cursor goes to the match's last character (offset e). */
+   cursor goes to the match's last character (offset e).  wrapped NULL:
+   'nowrapscan', and a miss is not said. */
 static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 {
 	long n = nlines(), lnum = 0;
@@ -112,6 +126,12 @@ static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 		else lnum = pos->lnum;
 		for (int loop = 0; loop <= 1 && !found; loop++) {
 			for (; lnum >= 0 && lnum < n; lnum += dir, at_first = 0) {
+				if (dir == FORWARD) {
+					/* once wrapped, up to the line it started in */
+					long z = loop && start.lnum >= 0 && start.lnum < n ? start.lnum + 1 : n, l = re_line(lnum, z);
+					if (l >= z) break;
+					if (l > lnum) lnum = l, at_first = 0;
+				}
 				if ((r = re_exec(lnum, 0, &s, &e, NULL, NULL)) < 0) goto timeout;
 				if (r) {
 					ms = s, me = e;
@@ -138,7 +158,8 @@ static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 						*pos = me;
 						if (!me.col) { if (pos->lnum > 0) pos->lnum--, pos->col = ml_len(pos->lnum); }
 						else pos->col = head(ml_get(pos->lnum), me.col - 1);
-					} else *pos = ms;
+						match_other = ms;
+					} else *pos = ms, match_other = me;
 					pos->coladd = 0;
 					found = 1, first = 0;
 					break;
@@ -146,6 +167,7 @@ static int searchit(Pos *pos, int dir, long count, int end, int *wrapped)
 				if (loop && lnum == start.lnum) break;
 			}
 			at_first = 0;
+			if (!found && !wrapped) return 0;
 			if (!found && !loop) lnum = dir == BACKWARD ? n - 1 : 0, *wrapped = 1;
 		}
 	} while (--count > 0 && found);
@@ -229,6 +251,36 @@ int do_search(Oparg *oap, int dirc, const char *pat, long count, int rev, int ma
 	setcur(pos);
 	set_curswant = 1;
 	return ret;
+}
+
+/* current_search(): gn (fwd) and gN select the match at the cursor or the
+   next one, and extend a selection to it.  A search away from it first, then
+   one back, takes a match the cursor is in.  0: no match. */
+int search_select(long count, int fwd)
+{
+	const char *msg;
+	Pos at = cur(), pos = at, top = { -1, 0, 0 };
+	int w, skip = fwd && VIsual_active && lt(at, VIsual);
+	int r = search_regcomp(NULL, -1, RE_LAST, -1, &msg);
+	if (r < 0) core_msg(E, "%s", msg);
+	if (r || !searchit(&top, FORWARD, 1, 0, &w)) return 0;
+	int empty = eq(top, match_other);   /* is_zero_width() */
+	if (VIsual_active) { if (fwd) incl(&pos); else decl(&pos); }
+	for (int i = skip; i < 2; i++) {
+		int dir = i == fwd ? FORWARD : BACKWARD;
+		if (searchit(&pos, dir, i ? count : 1, dir == BACKWARD && !empty, i ? &w : NULL)) continue;
+		if (i) return 0;
+		pos = fwd ? (Pos){ -1, 0, 0 } : (Pos){ nlines() - 1, ml_len(nlines() - 1), 0 };
+	}
+	if (!VIsual_active) VIsual = pos;
+	setcur(match_other);
+	if (fwd && lt(VIsual, match_other)) {
+		if (skip) setcur(pos);
+		else dec_cursor();
+	} else if (fwd && VIsual_active && lt(match_other, VIsual)) setcur(pos);
+	VIsual_active = 1;
+	VIsual_mode = 'v';
+	return 1;
 }
 
 /* One window's lines drawn from the top down are one redraw.  It has

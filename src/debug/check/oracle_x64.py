@@ -96,5 +96,6 @@ for exe in subjects(tmp.name):
         if mine != want:
             bad += 1
             if bad <= 20: print(f"{exe} {addr}: {' '.join(bs)} {text!r}: got {mine}, want {want}")
+    if bad: break   # the rest of the sweep would say no more
 print(f"x64: {total} instructions, {bad} differ" + (f" ({crashed} pieces left out)" if crashed else ""))
 sys.exit(1 if bad or not total else 0)

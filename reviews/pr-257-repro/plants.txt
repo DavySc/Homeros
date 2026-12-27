@@ -1,0 +1,36 @@
+# the review's own plants, in the format of tests/plants/*.txt; results in reviews/pr-257.md
+rv01 redo does not put the cursors back~test TESTS=keys_mc~~src/core/core.c~	umarks_put(b, seq, saved, 0, mcnow);~	umarks_put(b, seq, saved, 0, mcnow->n > (size_t)-1 ? mcnow : NULL);
+rv02 a reload keeps the cursors~test TESTS=keys_mc~~src/core/core.c~	if (r) return r;¶	mc_drop(b);~	if (r) return r;
+rv03 core_buf_fill keeps the cursors~test TESTS=keys_mc~~src/core/core.c~	undo_drop(b);¶	mc_drop(b);~	undo_drop(b);
+rv04 recover keeps the cursors~test TESTS=keys_mc~~src/core/core.c~	b->text = t;¶	mc_drop(b);~	b->text = t;
+rv05 the cleared cursors do not follow edits~test TESTS=keys_mc~~src/core/core.c~	mc_follow(&b->mclast, pos, ndel, nins);¶~
+rv06 gQ restores cursors past the text's end~test TESTS=keys_mc~~src/keys/mc.c~if (v[i].at < end && mark_at(v[i].at, 0) < 0) add(v[i].at);~if (mark_at(v[i].at, 0) < 0) add(v[i].at);
+rv07 gQ does not move the primary back~test TESTS=keys_mc~~src/keys/mc.c~	if (n && v[0].at < end) setcur(pos_at(v[0].at)), set_curswant = 1;~
+rv08 gQ with cursors active restores anyway~test TESTS=keys_mc~~src/keys/mc.c~	if (mc_n()) { core_msg(E, "gQ: multicursor session is active"); return; }~
+rv09 gQ in a recording does not beep~test TESTS=keys_mc~~src/keys/mc.c~	if (reg_recording || E->ks.executing) { beep(); return; }¶	if (mc_n())~	if (mc_n())
+rv10 [C steps onto the cursor it is on~test TESTS=keys_mc~~src/keys/mc.c~i >= 0 && p[i] >= c; i--~i >= 0 && p[i] > c; i--
+rv11 ]C sets no jump mark~test TESTS=keys_mc~~src/keys/mc.c~	setpcmark();¶	setcur(pos_at(p[idx]));~	setcur(pos_at(p[idx]));
+rv12 3Q does not beep~test TESTS=keys_mc~~src/keys/normal.c~(!VIsual_active && cap->count0 > 2)) beep();~(!VIsual_active && cap->count0 > 9)) beep();
+rv13 Q in a recording toggles~test TESTS=keys_mc~~src/keys/normal.c~	if (reg_recording || E->ks.executing || (!VIsual_active~	if ((!VIsual_active
+rv14 d]C with cursors is not refused~test TESTS=keys_mc~~src/keys/normal.c~(oap->op_type != OP_NOP && mc_n()) || ~
+rv15 a cascade writes the clipboard~test TESTS=keys_mc~~src/keys/ops.c~(r && r != '+' && r != '*') || mc_replay) return;~(r && r != '+' && r != '*')) return;
+rv16 the last-used register is the last replay's~test TESTS=keys_mc~~src/keys/ops.c~	else y_previous = base_prev;~
+rv17 dot after a cascade repeats the last replay's buffer~test TESTS=keys_mc~~src/keys/mc.c~	regs_keep(0);¶	redo_keep(0);~	regs_keep(0);
+rv18 the primary's marks are the last replay's~test TESTS=keys_mc~~src/keys/mc.c~	B->mark[MARK_LT] = s->m[0], B->mark[MARK_GT] = s->m[1], B->mark[MARK_DOT] = s->m[2], B->mark[MARK_CARET] = s->m[3];~
+rv19 the view's top line is not put back~test TESTS=keys_mc~~src/keys/mc.c~	W->top = (size_t)pos_at(t[1].at).lnum;¶~
+rv20 curswant is the last replay's~test TESTS=keys_mc~~src/keys/mc.c~W->skipcol = s->skipcol, set_curswant = s->curswant;~W->skipcol = s->skipcol;
+rv21 a replay may toggle cursors~test TESTS=keys_mc~~src/keys/mc.c~	if (mc_replay) return;¶	size_t a = pos_byte(cur());~	size_t a = pos_byte(cur());
+rv22 a replay may clear the cursors~test TESTS=keys_mc~~src/keys/mc.c~	if (!mc_n() || mc_replay) return;~	if (!mc_n()) return;
+rv23 a cascade in another buffer than the command began in~test TESTS=keys_mc~~src/keys/mc.c~	int edit = mc_edit && B == ob && (~	int edit = mc_edit && (
+rv24 a register written alone does not cascade~test TESTS=keys_mc~~src/keys/mc.c~(B->tick != tick0 || reg_writes != writes0);~(B->tick != tick0);
+rv25 C-n does not escape the pattern~test TESTS=keys_mc~~src/keys/mc.c~for (long k = col; k < z && p - pat < (long)sizeof pat - 8; k++) {¶		if (~for (long k = col; k < z && p - pat < (long)sizeof pat - 8; k++) {¶		if (0 && 
+rv26 C-n sets no search pattern~test TESTS=keys_mc~~src/keys/mc.c~	search_set(pat);¶~
+rv27 C-n's new pattern keeps the old search offset~test TESTS=keys_mc~~src/keys/search.c~last_idx = RE_SEARCH;¶	off.dir = '/', off.line = off.end = 0, off.off = 0;~last_idx = RE_SEARCH;
+rv28 C-n on a cursor adds a second one there~test TESTS=keys_mc~~src/keys/mc.c~	if (mark_at(pos_byte(cur()), 0) < 0) add(pos_byte(cur()));~	add(pos_byte(cur()));
+rv29 a replay left in Insert mode stays there~test TESTS=keys_mc~~src/keys/keys.c~	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || normal_pending()) run(KEY_ESC, 0);~
+rv30 2Q adds a cursor~test TESTS=keys_mc~~src/keys/mc.c~	else if (i < 0 && count0 != 2) add(a);~	else if (i < 0) add(a);
+rv31 1Q removes a cursor~test TESTS=keys_mc~~src/keys/mc.c~	if (i >= 0 && count0 != 1) del(i);~	if (i >= 0) del(i);
+rv32 CTRL-L keeps no place for the primary~test TESTS=keys_mc~~src/keys/mc.c~	str_add(&B->mclast, (const char *)&a, sizeof a);~	a.at = 0, str_add(&B->mclast, (const char *)&a, sizeof a);
+rv33 a deleted overlap stays the overlap~test TESTS=keys_mc~~src/keys/mc.c~	if (at()[i].id == over) over = 0;¶~
+rv34 a cascade's replays keep beeps~test TESTS=keys_mc~~src/keys/mc.c~	redo_busy = s->busy, beeped = s->beeped;~	redo_busy = s->busy;
+rv35 the cursors of a dropped undo entry leak~test TESTS=keys_mc~~src/core/core.c~static void umarks_free(UndoMarks *u) { str_free(&u->mc); free(u); }~static void umarks_free(UndoMarks *u) { free(u); }

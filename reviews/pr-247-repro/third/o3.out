@@ -1,0 +1,42 @@
+caught  flows: a build window that is not current does not scroll to its new output (test_flows, flow_cs) :: tests/flow_cs.txt:15: FAIL see Compilation exited abnormally with code 1
+caught  flows: C#'s SPC m r does not run the program :: tests/flow_cs.txt:23: FAIL see sum 3
+caught  keys: :CMake not a command :: tests/test_tools_cmake.c:178: CHECK(logged(got, 24) > j) failed
+caught  keys: SPC m's keys all build :: tests/test_tools_cmake.c:146: CHECK(!remove("a/ran1")) failed
+caught  keys: F5 in a C or C++ file with no session does nothing :: tests/test_tools_cmake.c:373: CHECK(0) failed
+caught  keys: F5 builds and debugs in any file :: tests/test_tools_cmake.c:366: CHECK(0) failed
+caught  keys: SPC m not mapped in a C# file :: tests/test_tools_cmake.c:154: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed
+caught  make: dotnet's path(line,col) is not an error :: tests/test_tools_make.c:122: CHECK(!strcmp(e.buf->path, "a.c") && e.win->line == 1 && e.win->col == 4 && strstr(e.msg, "(1 of 4): error: no")) failed
+caught  make: a drive letter ends the path :: tests/test_tools_make.c:122: CHECK(!strcmp(e.buf->path, "a.c") && e.win->line == 1 && e.win->col == 4 && strstr(e.msg, "(1 of 4): error: no")) failed
+caught  make: a missing file is an error :: tests/test_tools_make.c:122: CHECK(!strcmp(e.buf->path, "a.c") && e.win->line == 1 && e.win->col == 4 && strstr(e.msg, "(1 of 4): error: no")) failed
+caught  make: a write does not run it again :: tests/test_tools_make.c:155: CHECK(lines_of(b) == 5 && runs() == 2) failed
+caught  make: a write runs it with its buffer in no window :: tests/test_tools_make.c:163: CHECK(runs() == 2) failed
+caught  make: Enter in its buffer opens nothing :: tests/test_tools_make.c:141: CHECK(tools_key(&e, KEY_ENTER) && e.buf != b && !strcmp(e.buf->path, "B.cs") && e.win->line == 1) failed
+caught  make: ]q is not :cnext :: tests/test_tools_make.c:122: CHECK(!strcmp(e.buf->path, "a.c") && e.win->line == 1 && e.win->col == 4 && strstr(e.msg, "(1 of 4): error: no")) failed
+caught  make: [q goes forward :: tests/test_tools_make.c:128: CHECK(!strcmp(e.buf->path, "a.c") && e.win->line == 1 && strstr(e.msg, "(1 of 4)")) failed
+caught  make: an old run's output reaches the new one's buffer :: tests/test_tools_make.c:151: CHECK(lines_of(b) == 5 && runs() == 1) failed
+caught  make on Windows: the command through the CRT's quoting, not verbatim :: make quoted: C:\users\root\AppData\Local\Temp\homeros-pick\sub\zqc.txt / E42: No Errors
+caught  make on Windows: cmd.exe without /c :: make: C:\users\root\AppData\Local\Temp\homeros-pick\proj\sub\onlygit.txt / E42: No Errors
+caught  make on Windows and Linux: a CR LF's CR kept in the message :: tests/test_tools_make.c:168: CHECK(!tools_qf(&e, 1) && strstr(e.msg, "(1 of 2): crlf") && e.msg[strlen(e.msg) - 1] == 'f') failed
+caught  make: the shell is not asked to run the command :: tests/test_tools_make.c:35: CHECK(!"the make buffer never ended in the line expected") failed
+caught  make: ]q in the current file reloads it (E37 when changed) :: tests/test_tools_make.c:131: CHECK(!core_edit(&e, 0, 0, "int z;\n", 7) && !tools_qf(&e, 1)) failed
+caught  make: its buffer is modifiable :: tests/test_tools_make.c:77: CHECK(strstr(e.msg, "E21") && lines_of(b) == 11 && !core_modified(b)) failed
+caught  make: SPC cc offers only "make " :: tests/test_tools_make.c:192: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == strlen(last) && !memcmp(e.cmd, last, e.cmdlen)) failed
+caught  make: SPC cc and SPC cC swapped :: tests/test_tools_make.c:189: CHECK(runs() == 4) failed
+caught  make: the window does not follow the output :: tests/test_tools_make.c:73: CHECK(e.wins->next && e.wins->next->buf == b && e.wins->next->line == 10) failed
+caught  make: an unended last line is dropped :: tests/test_tools_make.c:168: CHECK(!tools_qf(&e, 1) && strstr(e.msg, "(1 of 2): crlf") && e.msg[strlen(e.msg) - 1] == 'f') failed
+caught  make: ]q past the end stays put :: tests/test_tools_make.c:135: CHECK(!tools_qf(&e, 5) && strstr(e.msg, "(4 of 4)")) failed
+caught  make: :mak is not :make :: tests/test_tools_make.c:35: CHECK(!"the make buffer never ended in the line expected") failed
+caught  make: a range is ignored :: tests/test_tools_make.c:185: CHECK(strstr(e.msg, "E481") && runs() == 3) failed
+caught  make: owners.txt: a second shell choice outside src/loop :: FAIL shell outside src/loop/*: src/tools/make.c:39   (shell src/tools/make.c)
+caught  make: owners.txt: a second buffer-by-number loop outside src/core :: FAIL buf-by-nr outside src/core/*: src/tools/make.c:42   (buf-by-nr src/tools/make.c)
+caught  make: a write runs :make again over grr's list :: tests/test_lsp_locs.c:317: CHECK(text_len(list->text) == n) failed
+caught  make: grr's list leaves the cursor where it was (not botright copen) :: tests/test_lsp_locs.c:164: CHECK(e->buf->nomodifiable && !core_close(e, 1)) failed
+caught  make: grr's list keeps each line's indent :: FAIL test_lsp_locs
+caught  make: one place opened in the file it is in, not the current one :: tests/test_lsp_locs.c:306: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->path) - 4, "/o.c")) failed
+caught  make: grr's list opens on its last entry, not its first (copen) :: FAIL test_lsp_locs
+caught  make: grr's list names files by their whole path, not from the current directory :: FAIL test_lsp_locs
+caught  make: one place past the file's end goes to its last line (nvim_win_set_cursor()) :: FAIL test_lsp_locs
+caught  make: one place past the end of a new buffer leaves it on its first non-blank (:e), not 1,0 (:b) :: FAIL test_lsp_locs
+caught  make: a place in the modified buffer's own file is :e'd (E37) :: tests/test_lsp_locs.c:353: CHECK(core_modified(e->buf) && e->win->line == 0 && e->win->col == 2 && !e->msg[0]) failed
+caught  make: a .NET stack frame's path:line n is no error :: tests/test_tools_make.c:198: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->path, "B.cs") && e.win->line == 2 && strstr(e.msg, "(1 of 1)")) failed
+DONE

@@ -8,8 +8,9 @@ each statement is written down, a line each, for the flow to check.
 usage: db2host.py ANSWERS DIR PASSWORD &; DIR/port once it listens, DIR/sql
 its statements.  ANSWERS has a line an answer: the text, then its rows, all
 split by ' | ', a row's fields by ' ~ ', the first row the names; no rows:
-executed (one number: the rows it changed); !STATE CODE message: an error; ... : nothing until a cancel.  It ends
-when DIR goes, or after ten minutes."""
+executed (one number: the rows it changed); !STATE CODE message: an error; ... : nothing until a cancel; == before
+each result set of a CALL, as JTOpen reads them: SQLERRD(2) counts them, each one is opened (0x1804) once the one
+before was closed with 0xF2, and fetched a row at a time.  It ends when DIR goes, or after ten minutes."""
 import hashlib, os, socket, ssl, struct, subprocess, sys, threading, time
 
 answers, home, password = sys.argv[1:]
@@ -23,14 +24,14 @@ def cp(code, data=b""):
 def reply(params=b"", cls=0, rc=0):   # 20 bytes of header, 20 of template
     return struct.pack(">IHHIIHHII6xHi", 40 + len(params), 0, 0xE004, 0, 0, 20, 0x2800, 0, 0, cls, rc) + params
 
-def sqlca(state, code, count=0):
+def sqlca(state, code, count=0, sets=0):
     ca = bytearray(136)
-    ca[12:16], ca[104:108], ca[131:136] = struct.pack(">i", code), struct.pack(">i", count), state.encode("cp037")
+    ca[12:16], ca[100:108], ca[131:136] = struct.pack(">i", code), struct.pack(">ii", sets, count), state.encode("cp037")
     return cp(0x3807, bytes(ca))
 
-def error(state, code, text):
+def error(state, code, text, sets=0):
     t = text.encode("cp037")
-    return reply(sqlca(state, code) + cp(0x3802, struct.pack(">HH", 37, len(t)) + t), 1, code)
+    return reply(sqlca(state, code, 0, sets) + cp(0x3802, struct.pack(">HH", 37, len(t)) + t), 1, code)
 
 def described(names, width):   # VARCHAR(width) in UTF-8 that may be NULL
     head, var = b"", b""
@@ -60,7 +61,17 @@ def serve(c):
     def request():
         n = struct.unpack(">I", take(4))[0]
         return struct.pack(">I", n) + take(n - 4)
-    seed_s, rows, names = os.urandom(8), [], []
+    seed_s, rows, names, sets, shut = os.urandom(8), [], [], [], True
+    def result(a):   # a result set's rows kept, its columns sent
+        nonlocal names, rows, width
+        names, *rows = [f.split(" ~ ") for f in a]
+        width = max(len(f.encode()) for r in rows + [names] for f in r)
+        c.sendall(reply(described(names, width)))
+    def cancelled():
+        stop.wait()
+        stop.clear()
+        c.sendall(error("57014", -952, "Processing of the SQL statement ended."))
+    width = 0
     seed_c = request()[20:28]
     c.sendall(struct.pack(">IHHIIHHI", 32, 0, 0xE004, 0, 0, 12, 0xF001, 0) + seed_s)
     r = request()
@@ -89,16 +100,26 @@ def serve(c):
                 state, code, text = a[0][1:].split(" ", 2)
                 c.sendall(error(state, int(code), text))
             elif a == ["..."]:
-                stop.wait()
-                stop.clear()
-                c.sendall(error("57014", -952, "Processing of the SQL statement ended."))
+                cancelled()
+            elif a and a[0] == "==":   # a warning says how many
+                assert op == 0x1806 and p[0x3812] == b"\0\3"
+                sets, shut = [s.split(" | ") for s in " | ".join(a)[5:].split(" | == | ")], True
+                c.sendall(error("0100C", 466, f"{len(sets)} result sets are available.", len(sets)))
             elif op == 0x1806: c.sendall(reply(sqlca("00000", 0, int(a[0]) if a else 0)))
-            else:
-                names, *rows = [f.split(" ~ ") for f in a]
-                width = max(len(f.encode()) for r in rows + [names] for f in r)
-                c.sendall(reply(described(names, width)))
+            else: result(a)
+        elif op == 0x1804:
+            if not (sets and shut): c.sendall(error("24501", -501, "Cursor CRSR0001 not open."))
+            elif sets[0] == ["..."]: cancelled()
+            else: result(sets.pop(0))
+            shut = False
+        elif op == 0x180B:
+            c.sendall(reply(data(rows[:1], len(names), width)) if rows else reply(sqlca("02000", 100), 1, 100))
+            rows = rows[1:]
+        elif op == 0x180A:
+            shut = p[0x3810] == b"\xF2"
+            if not shut: sets = []
         elif op == 0x180E: c.sendall(reply(data(rows, len(names), width) if rows else b"", 2, 700))
-        elif op == 0x1FFF: break   # the job's end: no reply, as for 0x1D00 (a request block) and 0x180A (a cursor's close)
+        elif op == 0x1FFF: break   # the job's end: no reply, as for 0x1D00 (a request block)
 
 def client(s):
     try:

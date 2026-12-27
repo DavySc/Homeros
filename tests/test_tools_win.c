@@ -224,7 +224,7 @@ int main(void)
 	   a rename, a new directory and file, a delete; Enter on a directory
 	   and a file, - back with the cursor on it.  What a run before left
 	   goes first */
-	DeleteFileA("z.txt"); DeleteFileA("new.txt"); RemoveDirectoryA("nd"); RemoveDirectoryA("lnk");
+	DeleteFileA("z.txt"); DeleteFileA("q.txt"); DeleteFileA("new.txt"); RemoveDirectoryA("nd"); RemoveDirectoryA("lnk");
 	DeleteFileA("tgt\\keep"); RemoveDirectoryA("tgt"); DeleteFileA("sub\\zqw.txt"); RemoveDirectoryA("sub\\zqd");
 	CHECK(!core_edit_file(&e, "a.txt", 0) && !tools_oil(&e, NULL));
 	char url[3 * MAX_PATH], *s;
@@ -246,6 +246,11 @@ int main(void)
 	DWORD da = GetFileAttributesA("z.txt"), dn = GetFileAttributesA("nd"), dw = GetFileAttributesA("new.txt");
 	CHECK(da != INVALID_FILE_ATTRIBUTES && GetFileAttributesA("a.txt") == INVALID_FILE_ATTRIBUTES && GetFileAttributesA("b.txt") == INVALID_FILE_ATTRIBUTES);
 	CHECK(dn != INVALID_FILE_ATTRIBUTES && (dn & FILE_ATTRIBUTE_DIRECTORY) && dw != INVALID_FILE_ATTRIBUTES && !core_modified(e.buf));
+	/* a rename onto a file made after the listing: both stay */
+	put("q.txt", "q\n");
+	CHECK((i = ends(" z.txt")) >= 0 && core_line(&e, (size_t)i, &n) && !core_edit(&e, core_line_start(&e, (size_t)i) + n - 5, 1, "q", 1));
+	CHECK(!core_write(&e, e.buf, 0) && tools_key(&e, 'y'));
+	CHECK(GetFileAttributesA("z.txt") != INVALID_FILE_ATTRIBUTES && (fp = fopen("q.txt", "rb")) && fgetc(fp) == 'q' && !fclose(fp) && DeleteFileA("q.txt"));
 	CHECK((i = ends(" sub/")) >= 0);
 	core_goto(&e, (size_t)i, 0);
 	CHECK(tools_key(&e, KEY_ENTER) && strstr(e.buf->path, "/sub/"));

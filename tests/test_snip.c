@@ -297,6 +297,13 @@ static void complete(void)
 	e = typed("p.sql", "SELE");
 	feed(e, 25);
 	is(e, "SELECT\n");
+	/* none while a macro is recorded: it would type the word without the pick */
+	e = typed("p.sql", "");
+	feed(e, KEY_ESC), feed(e, 'q'), feed(e, 'q'), feed(e, 'o'), feed(e, 's');
+	CHECK(!e->npum && e->ks.recording == 'q');
+	feed(e, KEY_ESC), feed(e, 'q'), feed(e, 'o'), feed(e, 's');
+	CHECK(e->npum);
+	feed(e, KEY_ESC), core_free(e);
 	e = typed("p.sql", "Sele");
 	feed(e, 25);
 	is(e, "select\n");
@@ -338,6 +345,63 @@ static void complete(void)
 	feed(e, KEY_ESC), core_free(e);
 	e = at(t, "tota");
 	CHECK(!strcmp(shown(e), "total"));
+	feed(e, KEY_ESC), core_free(e);
+	/* a reserved word keeps its brackets; a table comes with its schema,
+	   dbo's without; two tables of one name keep their own columns */
+	static const char *const shop = "create table sales.[Order] (id int, [Group] int)\ncreate table dbo.item (k int)\n"
+	                                "create table sales.who (mine int)\ncreate table dbo.who (theirs int)\n";
+	snprintf(t, sizeof t, "%sselect * from |", shop);
+	e = at(t, "or");
+	CHECK(!strcmp(shown(e), "sales.[Order]"));
+	feed(e, KEY_BS), feed(e, KEY_BS), feed(e, 'w');
+	CHECK(!strcmp(shown(e), "who sales.who"));
+	feed(e, KEY_BS), feed(e, 'i');
+	CHECK(!strcmp(shown(e), "item"));
+	feed(e, KEY_ESC), core_free(e);
+	snprintf(t, sizeof t, "%sselect * from sales|", shop);
+	e = at(t, ".");
+	CHECK(!strcmp(shown(e), "who [Order]"));
+	feed(e, KEY_ESC), core_free(e);
+	/* a table the file names twice, once */
+	e = at("create table sales.who (mine int)\nselect * from sales.who a join |", "w");
+	CHECK(!strcmp(shown(e), "sales.who"));
+	feed(e, KEY_ESC), core_free(e);
+	/* and one that needs brackets ranks as if it had none, also when the
+	   [ is typed */
+	e = at("create table s.[Order] (id int)\ncreate table s.orders (id int)\nselect * from s.|", "order");
+	CHECK(!strcmp(shown(e), "[Order] orders"));
+	feed(e, KEY_ESC), core_free(e);
+	e = at("create table item ([Qty Left] int)\nselect * from item where |", "[qt");
+	CHECK(!strcmp(e->pum[0].word, "[Qty Left]"));
+	feed(e, 25);
+	line = core_line(e, e->win->line, &n);
+	CHECK(n == 35 && !memcmp(line, "select * from item where [Qty Left]", 35));
+	feed(e, KEY_ESC), core_free(e);
+	e = at("create table item ([Qty Left] int)\nselect * from item where [|]", "q");
+	CHECK(strcmp(e->pum[0].word, "q"));   /* what is typed so far is no name */
+	feed(e, 't');
+	CHECK(!strcmp(e->pum[0].word, "[Qty Left]"));
+	feed(e, 25);
+	line = core_line(e, e->win->line, &n);
+	CHECK(n == 35 && !memcmp(line, "select * from item where [Qty Left]", 35));
+	feed(e, KEY_ESC), core_free(e);
+	/* what a name's characters ask of it: a digit first, a ], none for # */
+	e = at("create table u ([1a] int, [a]]b] int, a# int, [_b] int, [@c] int)\nselect u| from u", ".");
+	CHECK(!strcmp(shown(e), "_b a# [1a] [@c] [a]]b]"));
+	feed(e, KEY_ESC), core_free(e);
+	snprintf(t, sizeof t, "%sselect o| from sales.[Order] o", shop);
+	e = at(t, ".");
+	CHECK(!strcmp(shown(e), "id [Group]"));
+	feed(e, KEY_ESC), core_free(e);
+	snprintf(t, sizeof t, "%sselect w| from sales.who w", shop);
+	e = at(t, ".");
+	CHECK(!strcmp(shown(e), "mine"));
+	feed(e, KEY_ESC), core_free(e);
+	snprintf(t, sizeof t, "%sselect | from dbo.who", shop);
+	e = at(t, "t");
+	CHECK(strstr(shown(e), "theirs"));
+	feed(e, KEY_BS), feed(e, 'm');
+	CHECK(strstr(shown(e), "max") && !strstr(shown(e), "mine"));
 	feed(e, KEY_ESC), core_free(e);
 	snprintf(t, sizeof t, "%sselect * from |", file);
 	e = at(t, "@");

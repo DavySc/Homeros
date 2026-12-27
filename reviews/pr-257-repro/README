@@ -1,0 +1,10 @@
+Repro files of the review of PR 257 (reviews/pr-257.md).  Run from the repository's root.
+
+crash.sh DRIVER      finding 1: sh reviews/pr-257-repro/crash.sh build/san/conform_drv
+compare.py           one case in nvim 0.13 and in the driver: lines of  "text" || keys  on stdin,
+                     NVIM=/path/to/nvim-0.13 python3 reviews/pr-257-repro/compare.py
+reduce.py OUT LOG..  reduces the DIFF lines of conform.py --mc logs (SHOW=200) against live nvim
+reduced-252.json     the 252 differences of seeds 2, 3 and 101 to 105 (1,000 cases each), reduced
+ctrl_n.c             <C-n> through the key maps (keys_input); builds as a test does
+perf.py              one x with n cursors, timed (an -O2 build of tests/conform_drv.c as build/gcc/conform_drv)
+plants.txt           the review's own plants

@@ -1,0 +1,15 @@
+git: a write acts on a repository it did not show (Git.tla ActsOnSeen)~test TESTS=git~~src/git/write.c~	if (w->ver == r->ver) return 0;~	if (r->ver) return 0;
+git: keys no longer wait for the git window's own command (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 1;¶~¶
+git: a movement does not wait for our own command (hold_check)~test TESTS=git~~src/git/keys.c~	return !r->w.slow || (~	return (
+git: the keys after a dropped command act on what was not seen (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 0;                    /* the keys after~	/* the keys after
+git: a second command during a commit's message waits behind it (hold_check)~test TESTS=git~~src/git/write.c~	if (r->editing == 1 || r->editing == 2) {~	if (0) {
+git: s is held while a commit's message is written (hold_check)~test TESTS=git~~src/git/keys.c~(r->editing != 1 && r->editing != 2 && k > 0~(k > 0
+git: Ctrl-C waits like any key (hold_check)~test TESTS=git~~src/git/keys.c~P.kind || k == KEY_CTRL_C || ~P.kind || 
+git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)~test TESTS=git~~src/git/keys.c~		f.r->own = 0;¶~
+git: a commit's end holds every key (hold_check)~test TESTS=git~~src/git/keys.c~	W.commit = editor;¶	W.slow = 1;~	W.commit = editor;
+git: a third key after an outside change waits and acts on a list not seen (hold_check)~test TESTS=git~~src/git/write.c~	if (stale(r, w)) return -1;¶~
+git: a : line's or a map's keys wait for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->mode != MODE_NORMAL || e->ks.pending || pend~pend
+git: a map's second key waits for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~pend
+git: gs waits for a commit's end (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~e->ks.pending
+git: movements wait for a refresh our command did not start (hold_check)~test TESTS=git~~src/git/git.c~	r->own = r->qn > 0;¶~
+git: Ctrl-C leaves a diff's git that hangs running (hold_check)~test TESTS=git~~src/git/keys.c~		if (f.a && f.a->busy) proc_kill(f.a->pid);¶~

@@ -51,9 +51,12 @@ Not built (FEATURES.md section 2), part two of package 5:
 - after a t or f that fails, Neovim drops a following & (Neovim's map to
   :&&) typed ahead, where : or g& still run (measured, nvim --headless
   feedkeys, 1 run each; not understood yet); ours runs it.
+- a typed Ctrl-C stops a counted p (of lines, a block or in a line) and a
+  counted Ctrl-V; Neovim's go on to the end (2000000000p still busy 8 s
+  after it, measured, 1 run each).
 - ex commands beyond :w :w! :q :q! :wq :x, :Format, :KittenPaw, ranges, :<line> and :s: :g,
   :norm, :d, :y, :e, :sp, :vs, :b; "|" between commands; the ":" motion
-  (d:5, which beeps). Visual @ and Q need :norm.
+  (d:5, which beeps). Visual @ needs :norm.
 - :s (sub.c, Neovim's do_sub()): :s/pat/rep/ with the flags & c g e n r
   i I, a count, :& :&& :~, the keys & (Neovim's map to :&&) and g&; in the
   replacement & \0-\9 ~ \u \l \U \L \e \E \r \n \t; matches over
@@ -72,7 +75,7 @@ Not built (FEATURES.md section 2), part two of package 5:
   LONG_MAX / 4 saturates, where Neovim's wraps; a ":" typed after "'<,'>"
   (blanks between) is left out, since Neovim takes it differently from one
   after "1,2" (measured, 3 runs, not understood yet).
-- Insert CTRL-K digraphs, gi.
+- Insert CTRL-K digraphs.
 - marks and the jump list: m ' ` g' g` with a-z ' ` " ^ [ ] < > { } ( ),
   as motions and in ex ranges (one getmark(), as mark_get_local()), CTRL-O
   and CTRL-I (Tab) through the jump list, and '' set where Neovim calls
@@ -80,13 +83,13 @@ Not built (FEATURES.md section 2), part two of package 5:
   first match of :s; not :N).  '[ and '] are the buffer's (opmarks()).
   tests/test_keys_ex.c checks them against nvim on random keys; measured
   2026-11-21, seeds 1-3, 3,000 each: 0 differ.  Waiting for the core
-  (package 4, asked): '[ '] after a file is read, '. and the change list
-  (g; g,), A-Z and 0-9 (set, they stay unset: E20), the jump of an undo,
+  (package 4, asked): '[ '] after a file is read, A-Z and 0-9 (set, they stay unset: E20), the jump of an undo,
   '' moved by J and the saved '' (w_prev_pcmark) moved by edits, and a
   jump list entry in another buffer (CTRL-O beeps there).
 - folds, spell, snippet jumps, CTRL-S: with their packages.
 - U (undo line) is not in FEATURES.md, so not built; Visual gUU reaches it
   (gU on the selection, then U).
+- [ Tab and ] Tab ([ CTRL-I, a jump to a keyword's definition) are not built.
 - CTRL-W Tab (CTRL-W CTRL-I) needs windows; a C whose motion
   fails sends the insert's C-w and Tab to Normal mode.
 
@@ -105,17 +108,9 @@ Waits for package 4, still differing with PR 20's core:
   finding 4; needs a core.h change from thread 0).
 
 Not traced to a fix yet (owner package 5):
-- gg, then C-v < on a line that is only a Tab ("\t\n\tfoo", gg C-v <):
-  Neovim shifts it to 4 spaces, ours to 7; without gg Neovim gives 7 too.
 - a counted insert, Left, then Tab ("\tFoo", 2 a Left Tab Esc): Neovim
   inserts one space, ours four; like s Tab below, Neovim's softtabstop
   counts from a stale cached w_virtcol.
-- after A x Esc, v 3B y, then a linewise yank (y 2j or y ][), Neovim's
-  wanted column is 5 cells and ours 0 ("\tab\n    cd", A b x Esc v 3 B y
-  y 2 j j: Neovim's column 5, ours 0).
-- block $ I with CTRL-W and CTRL-R over a ZWJ emoji that r and s split
-  earlier: Neovim and ours write different split characters (the case is
-  the example in tests/conform-known.json; no shorter one found).
 - s on a Tab that ends its line, then Tab ("(\t", l s Tab): Neovim's cached
   w_virtcol stays the Tab's last cell, since del_bytes() backs the cursor up
   and op_change() steps it forward again before check_cursor_moved() looks,
@@ -157,20 +152,30 @@ Neovim's own oddities, not copied:
   the default engine, whose program does not say it can match a line
   break; ours and the other join the lines).  Measured by the review of
   PR 90 against 'regexpengine' 1.
-- r, then R and CTRL-U or BS back over the replaced character ("  0", r 3 l R
-  C-u): Neovim's replace stack still holds what r replaced and puts it back.
-- block I, then Left past the block's start and text ("abcd\nefgh", l C-v j
-  I Left x): Neovim puts "a" in the other lines, ours "x" (its
-  Insstart_orig stays at the block's start; not traced further).
+- r, then R and CTRL-U, CTRL-W or BS back past where R began ("  0", r 3 l R
+  C-u; "abcdef", r x l l R BS): Neovim's replace stack still holds what r
+  replaced and puts it over another character.
+- v $ and an operator, then . away from column 0 ("a\nab cd ab", j w v $ ~ 0
+  w .): Neovim adds the column to MAXCOL past an int and starts at column 0.
+- Redo of a step of several changes (:%s, a block I, a counted macro), then
+  `. or g;: Neovim marks the last change it makes again, ours the first
+  changed line.
+- A counted insert, then Page Up or Page Down before Esc ("<PageDown> 2 O
+  <PageUp>"): Neovim leaves the view as it was while the count is above 1
+  (insert_check()), ours follows the cursor, so the page starts elsewhere.
 - block > over blanks that end in a combining mark ("    \u0301", C-v >):
   Neovim drops the mark.
 - an operator with v over a sentence that ends the buffer in a multibyte
-  character ("a b\nx \u10d0", gU v as; d v as leaves one byte of it):
+  character ("a b\nx \u10d0", gU v as; d v as leaves one byte of it), or typed before it:
   Neovim ends the motion inside the character.
 - Visual A over a 3-byte character ("∀" vAx), V A over a 2-byte one ("λ"
   V A 𐐀) or a cluster ("x" with U+0300 U+0301, V A .) and C-v $ ~ over a
   4-byte one ("-3 𐐀x"): Neovim writes a split character. Also when the
-  character was typed, not in the text ("    ", s 𐐀 Esc v A 0).
+  character was typed, not in the text ("    ", s 𐐀 Esc v A 0), and when a
+  block's sentence ends before one (";;;;;\né \t" in Racket, C-v is A).
+- C-v on a Tab then A before a wide character ("\t💻", C-v A;
+  "a\t好", C-v I Right Right Delete q): Neovim breaks
+  the character up as if it were a Tab, ours inserts before it.
 - C-v on a Tab then ~ u U over a multibyte character ("\té ab cd", C-v w ~;
   "\t𐐀X", C-v w u):
   Neovim moves the character to the end of the line (" ab cd É").  The Tab can be on another line of the block ("\t0x1f\n  ẞß", C-v ]] U).
@@ -184,9 +189,13 @@ Neovim's own oddities, not copied:
   stale column for motions (gq gg gql gg) but not for Insert mode.
   The same after a Visual block gq on a blank line ("  ", C-v _ gq r Tab):
   the block's coladvance() to its first column leaves w_virtcol 0.
+- CTRL-R - after "- took a piece of more than one line ("ab", "cd", v j "- d
+  i C-r -): insert_reg() puts the whole register once for each of its lines.
 - CTRL-V U with a code past U+10FFFF ("ab", i C-v U110000 Esc): Neovim
   writes bytes that are not UTF-8 (from 0x80000000 a special-key code); ours
   inserts nothing, and stops adding digits there so the code cannot overflow.
+- CTRL-V 0 (00, 000) in Insert mode ("ab", i C-v 0 x Esc): Neovim inserts a
+  NUL; ours inserts nothing, as its lines hold none.
 
 Counts (measured, 2026-11-17): a count folds at 999999999 as Neovim's
 does, and the work grows with it.  Large counts are checked by recorded
@@ -223,7 +232,9 @@ Choices:
   does), <BS> goes up a level, as which-key's state.lua.  Maps that only
   exist later (SPC i s snippets, SPC u k, SPC x, SPC c, SPC d, SPC a,
   SPC o) join the table with their packages; a map
-  typed in a macro is not recorded.
+  typed in a macro is not recorded.  A macro ends at an error message, as at
+  a beep (emsg()); the completion popup stays closed while one is recorded
+  (nvim-cmp's default).
 - 'clipboard' is unnamedplus (Davy, 2026-11-18): every yank, delete and
   put of the unnamed register, "+ and "* goes through the system clipboard
   of the Windows or Wayland window (the terminal has none, as Neovim
@@ -242,15 +253,81 @@ Choices:
   cases: 11 differ, 4 of them Visual CTRL-D/CTRL-U past a line's end and 1
   "<<U", older bugs the mouse reaches (the same without it); of the other
   6, one is conform.py's (the mouse's cell set before keys typed while a
-  press is held), 5 are not yet explained.  Not built: the
-  wheel (nv_mousescroll(); the terminal pane scrolls with it), dragging a
-  status line or separator to resize a window, the middle and right
+  press is held), 5 are not yet explained.
+  The wheel (nv_mousescroll(), ins_mousescroll(), 'mousescroll'
+  ver:3,hor:6) scrolls the window under the pointer, which stays as
+  current as it was, in every mode; sideways only with 'nowrap'; a
+  pending operator ends on the wheel up or down, the wheel sideways is its
+  motion.  conform.py's mouse cases mix it in and compare each window's
+  first line, left column and cursor: measured 2026-12-20, seeds 1, 11 to
+  14 and 21, 2,400 cases each: 0 differ outside tests/conform-known.json
+  but Neovim's split characters and older bugs the wheel only reaches
+  (the same with j, or on main).  Known: in a Visual block Neovim's
+  'virtualedit' block keeps the cursor inside a Tab or past a line's end
+  (coladd), which ours lacks; in Insert mode the wheel over another window
+  makes Neovim's ins_mousescroll() call start_arrow() with that window's
+  cursor, dropping the indent of a line the insert never touched (not
+  copied); after the wheel sideways over another window, a click into it
+  lands where Neovim has worked out its first line again (hypothesis: the
+  changed_cline_bef_curs() left pending).  Not built: Shift or Ctrl with
+  the wheel (a page), the middle and right
   buttons and modifier keys with a click, Vim's #if blocks on a double
   click, and Neovim's screen columns after concealed text (vcols[]): a
   click in an Org line with a hidden link counts the hidden characters.
+  A status line or a separator is dragged (core_drag(), src/core/win.c).
+  One drag gives Neovim's sizes: conform.py's gen_line, measured
+  2026-12-24, seeds 1, 2, 3 and 9, 1,500 cases, 0 differ; its windows
+  lie along one axis.  Windows nested in one that is squeezed keep their
+  shares instead (3 of 45 lines moved in the review of PR 328 differ).  On purpose
+  unlike it: a second drag of the same press starts from the sizes at the
+  press, Esc goes back to them, the last status line stays (Neovim raises
+  'cmdheight'), and a double click on a separator makes the windows along
+  it equal.
 - % is Neovim's built-in one for now; Davy wants matchit's word pairs too
   (2026-11-17), a follow-up PR.
 - Insert mode CTRL-X (Neovim's completion submode, e.g. CTRL-X CTRL-O)
   is not in FEATURES.md and not built: the CTRL key after it acts alone.
 - U (undo line) is not in FEATURES.md and not built.  CTRL-F and CTRL-B
   are not in it either, but package 4's screens test types them.
+- Multiple cursors (mc.c, Neovim 0.13's mcursor.c and mcursor.lua; F3.7):
+  Q (1Q, 2Q), CTRL-L, gQ, ]C [C, and Davy's <C-n> from my-nvim (a cursor
+  here, the word as * makes it the search pattern, n).  Q no longer
+  replays the last recorded register: Neovim 0.13 gave it to the cursors.
+  The cursors are the core's (Buf.mc): edits move them as extmarks
+  (core_mc_follow()), undo and redo put them back as Neovim's extmark
+  undo does.  At the end of a typed command that edited (atom_cmd_end()'s
+  effect: b:changedtick moved, Buf.tick here), the command runs again at
+  every cursor from its redo buffer, or as typed when it ran a register
+  or went through Visual mode, in a sandbox that gives the primary cursor
+  back its place, view, Visual and Insert marks, registers and redo
+  buffer; undo takes it all in one step.  A replay that leaves the
+  window or buffer the cascade began in ends the cascade there.  The
+  cursors run in the order they were placed and are kept in the
+  marktree's, which decides which of two an edit puts on one place stays.
+  tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
+  tests/conform-mc-recorded.json holds 963 of 1,000 cases of seed 2 that
+  matched, replayed by make test (measured 2026-12-18; 36 differ, 1 a
+  known crash of Neovim).  The review of PR 257 reduced the 252
+  differences of seeds 2, 3 and 101 to 105 against live nvim 0.13
+  (reviews/pr-257-repro/reduced-252.json): 194 need an Insert command with
+  cursors, where Neovim 0.13 runs the command that starts an insert at
+  every cursor at once (two cursors meeting there merge before the text is
+  typed) and shows the text at each as it is typed, and here the whole
+  insert runs again at Esc (part 2; so CTRL-O fz in that insert, which
+  beeps at a cursor with no z, drops the rest of the insert there in
+  Neovim and not here); 51 have no cursor (Neovim 0.12 to
+  0.13 changes, the harness); 7 are places: gQ after the text went, JQu,
+  two cursors meeting under g~[[, Qddt]y( (one column), and two where
+  Neovim keeps a cursor on a line that is gone (QjQjdd), which is not
+  copied.  Also known: :s moves the cursors of the lines it changes to
+  the line's end, where Neovim's splice per match keeps them (:s does not
+  run at the cursors in either); a register written alone (a yank) does
+  not cascade until each cursor has its own registers; one x takes time
+  in the square of the cursors (5 ms at 1,000, 0.8 s at 16,000, measured
+  by the review), fine by hand, to change before SPC M.  So
+  tests/conform-mc-known.json lists only Neovim's own crashes (two cases
+  of seeds 1 and 2): a live --mc run fails until part 2, and joins the
+  nightly then.  Not built: SPC M (zq*), zq, Visual Q, q=, Visual mode at
+  the cursors as Neovim does it (spans), each cursor's own registers and
+  marks, g CTRL-A, CTRL-click; the random cases send no yank, put,
+  register read or arrow key in Insert mode for that reason.

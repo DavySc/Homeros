@@ -17,6 +17,7 @@
 #include "file.h"
 #include "grid.h"
 #include "keys.h"
+#include "str.h"
 
 enum { SCROLLOFF = 6 };   /* FEATURES.md 1; keys' :s c flag scrolls by it too */
 
@@ -36,7 +37,7 @@ struct Frame;                      /* the layout tree, the core's own */
 typedef struct WinInfo {
 	struct Win *win;
 	size_t line, col;
-	int wrap;
+	int wrap, changeidx;       /* wi_changelistidx */
 	struct Fold *fold;         /* the window's folds as it left (wi_folds), or NULL */
 	struct WinInfo *next;      /* most recent first */
 } WinInfo;
@@ -50,6 +51,12 @@ typedef struct { size_t line, col; int set; } Mark;
 /* a-z are mark[0..25], then the special marks */
 enum { MARK_LBRACKET = 26, MARK_RBRACKET, MARK_LT, MARK_GT, MARK_DOT, MARK_CARET, MARK_QUOTE, MARK_N };
 enum { JUMPLIST_SIZE = 100 };      /* Neovim's, for the jump and change lists */
+
+/* An extra cursor: its byte offset, and an id that no other cursor had,
+   by which an undo group's entry finds it again, as Neovim's extmark undo
+   (kExtmarkSavePos) finds a mark: undo gives every cursor it finds the
+   place it had when the group began, redo the place it had at the undo */
+typedef struct { size_t at, id; } MCursor;
 
 typedef struct Buf {
 	Text *text;
@@ -91,6 +98,16 @@ typedef struct Buf {
 	Mark mark[MARK_N];
 	Mark change[JUMPLIST_SIZE];   /* the change list (g; g,), oldest first */
 	int nchange;
+	int change_new;            /* an undo step began since the newest entry (b_new_change) */
+	unsigned long tick;        /* b:changedtick: one more at every edit */
+	/* multiple cursors (Neovim 0.13's multicursor, keys' mc.c): the extra
+	   cursors (MCursor) in the order they were placed, and the ones CTRL-L
+	   last cleared with the cursor's first, for gQ.  Every edit moves them
+	   as extmarks (text_follow, right gravity), and an undo or redo puts
+	   those it finds back where they were before it (MCursor); a reload or
+	   a buffer's unload drops them; the core draws them in CurSearch
+	   (hl-MCursor) */
+	Str mc, mclast;
 	struct Buf *next;          /* by number */
 } Buf;
 
@@ -107,7 +124,7 @@ typedef struct Win {
 	   kept while the cursor stays at line, col in the same mode and no
 	   change invalidates it, even if the text under it changed (an undo,
 	   see core_undo) */
-	struct { size_t line, col, v; int mode, ok; } vc;
+	struct { size_t line, col, v; int mode, ok; } vc;   /* ok: 1 VALID_VIRTCOL | 2 VALID_WCOL */
 	size_t top, left, skipcol;
 	size_t scroll;             /* lines for CTRL-D and CTRL-U ('scroll'); 0 = half the height */
 	int wrap;                  /* 'wrap': off (FEATURES.md); set through core_set_wrap */
@@ -116,6 +133,7 @@ typedef struct Win {
 	                              org-toggle-pretty-entities): the core asks
 	                              syntax_conceal only when it is not 0 */
 	int y, x, h, w;
+	int set_want;              /* w_set_curswant left by the wheel while not current: keys takes it when it is */
 	struct Frame *frame;       /* its leaf in the layout */
 	/* CTRL-O CTRL-I, oldest first.  :bd forgets the buffer's entries in the
 	   current window only (do_buffer_ext); other windows may keep a buffer
@@ -158,6 +176,7 @@ typedef struct Editor {
 	Buf *bufs;                 /* every buffer, by number */
 	Win *wins;                 /* every window, in window order */
 	struct Frame *layout;
+	struct Frame *drag;        /* the mouse holds the line after this frame (core_drag_start()), or NULL */
 	Tab *tab;                  /* the current tab page (curtab) */
 	Tab *tabs;                 /* every tab page, in order (first_tabpage) */
 	/* the terminal: one screen for every tab page, which shows Neovim's
@@ -196,6 +215,12 @@ typedef struct Editor {
    list, a git refresh, a language server's reply): main.c redraws after the
    loop and clears it.  One flag for every package, defined in the core. */
 extern int core_changed;
+/* an error message (E486: ...) came: keys.c ends a macro at it, as emsg()
+   does, and clears it before each key */
+extern int core_error;
+/* an operator of several edits runs: `. and the change list wait for its
+   core_changed_lines(), which clears this */
+extern int core_changing;
 
 /* The first buffer, on path, in the first window.  0 ok, -1 error (msg set). */
 int  core_open(Editor *e, const char *path);
@@ -238,7 +263,8 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
    the oldest falling off a full list; keys call it before a jump (G, gg,
    searches), the core before its buffer commands. */
 void core_setpcmark(Editor *e);
-/* One undo or redo step, placing the cursor as u_undoredo() does; the caller
+/* One undo or redo step (redo 2: g+, a step forward in time, as
+   undo_time()), placing the cursor as u_undoredo() does; the caller
    recomputes the wanted column once its count is done, even on failure.
    1 if the step invalidated Neovim's cached cursor column, 0 if not, -1 if
    there was nothing to undo or redo. */
@@ -246,6 +272,8 @@ int  core_undo(Editor *e, int redo);
 int  core_modified(const Buf *b);
 /* Writes buffer b (:w on e->buf, or each of :wa).  0 written, -1 not (msg set). */
 int  core_write(Editor *e, Buf *b, int force);
+/* :wa: every buffer with changes (Davy, 2026-12-23). */
+void core_write_all(Editor *e, int force);
 /* A buffer's watch fd is readable: an outside change is noted, and warned
    at the buffer's next edit (W11); the file manager reads its directories
    again (tools_watch). */
@@ -292,6 +320,10 @@ int  core_fold(Editor *e, int op, size_t line, long count);
    core_update: the one way a picker, git, the infoview or :make jump to a
    position. */
 void core_goto(Editor *e, size_t line, size_t col);
+/* set_topline(): w's view starts at line top (the first line of a closed
+   fold there); the next core_update checks it as Neovim's update_topline()
+   does, scrolling only if the cursor is out of view. */
+void core_set_top(Win *w, size_t top);
 
 /* Buffers.  :e path, with force (:e!) dropping changes; path NULL is :e
    (load the file again) and "" is :enew.  The window's cursor goes back
@@ -302,6 +334,10 @@ int  core_buf_goto(Editor *e, int nr);        /* :b N */
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);
 Buf *core_buf_find(Editor *e, int nr);        /* listed buffer nr, NULL if none */
+/* b's file is at path now (the file manager moved it): its name, journal,
+   watch, language server and grammar, the text and its undo kept.  0, or -1
+   b as it was: out of memory, or another buffer has that name. */
+int  core_buf_rename(Editor *e, Buf *b, const char *path);
 Buf *core_buf_path(Editor *e, const char *path);   /* buflist_findname(): the buffer of file path (by full name, unlisted too), NULL if none */
 int  core_buf_next(Editor *e, long n);        /* :bn ]b (n > 0), :bp [b (n < 0) */
 /* CTRL-^: the alternate buffer, E23 if none.  Not core_buf_goto: a buffer
@@ -330,6 +366,11 @@ void core_buf_append(Editor *e, Buf *b, const char *s, size_t n);
 long core_buf_shown(const Editor *e, int nr);
 /* The windows on b in every tab page (b_nwindows). */
 int  core_buf_nwindows(const Editor *e, const Buf *b);
+
+/* The extra cursors of b (Buf.mc, mclast) follow an edit of bytes
+   [pos, pos + ndel) to nins bytes as extmarks do (extmark_splice()); every
+   edit calls it, and an edit that moves them itself, as do_join() does. */
+void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins);
 /* Whether a window of another tab page shows buffer nr where it is seen:
    each tab page is a frame (an OS window of its own) unless the
    terminal's tabline shows one at a time, when none is */
@@ -351,11 +392,20 @@ Win *core_mouse_win(Editor *e, int *row, int *col);
    the screen column *vcol there (mouse_comp_pos()).  1 when below the
    last line. */
 int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
+/* The mouse holds the line after window w: its separator (vertical) or its
+   status line.  core_drag() moves that line by cells from where it was at
+   the press; the windows' sizes come from those at the press, so by 0 puts
+   every one back.  Any other change of the layout lets go (drag NULL), and
+   the screen's last line, with no window after it, is never held.  even
+   (a double click) instead makes the windows along the line equal. */
+void core_drag_start(Editor *e, Win *w, int vertical, int even);
+void core_drag(Editor *e, int by);
 /* changed_lines(): the text changed from line, byte col on, with xtra
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls
    it for its own bytes; an operator whose first changed byte may come
-   later (~, g?, gu, gU) calls it for where it starts. */
+   later (~, g?, gu, gU) calls it for where it starts.  `. and the change
+   list's newest entry go there. */
 void core_changed_lines(Editor *e, size_t line, size_t col, long xtra);
 
 /* Windows.  :sp and CTRL-W s (vertical 0), :vs and CTRL-W v (1); size 0
@@ -398,8 +448,10 @@ void core_tab_enter(Editor *e, Tab *t);
    'T'. */
 int  core_win_to_tab(Editor *e, int n);
 /* :q, :close, CTRL-W c and q: close the current window.  Closing the last
-   one quits (quit set), unless a buffer is modified and !force (E37 or
-   E162).  0 ok, -1 not (msg set). */
+   one quits (quit set), unless its buffer is modified and !force (E37), or
+   another is (E162): that one is shown.  force drops the changes of the
+   current buffer, unless another window shows it, and no other's.  0 ok,
+   -1 not (msg set). */
 int  core_close(Editor *e, int force);
 int  core_only(Editor *e);                    /* :only, CTRL-W o */
 /* CTRL-W h j k l (count windows away), w W (count: to window count),
@@ -426,6 +478,13 @@ void core_scroll(Editor *e, long n);
 int  core_scroll_half(Editor *e, int dir, long count);
 int  core_scroll_page(Editor *e, int dir, long count);
 void core_scroll_cursor(Editor *e, int how);
+/* The wheel over window w, which stays as current as it was
+   (nv_mousescroll()): n lines as CTRL-E (n > 0) and CTRL-Y do, or with
+   horiz its leftcol to n (do_mousescroll_horiz(), set_leftcol(); none with
+   'wrap'): a cursor line shorter than that first gives the cursor to the
+   longest line in view, then the cursor moves into view.  1 when it moved
+   there (w_set_curswant). */
+int  core_wheel(Editor *e, Win *w, int horiz, long n);
 /* The line H, M or L goes to (how 'H' 'M' 'L'; count lines from the top or
    bottom).  so: apply scrolloff (cursor_correct()); nv_scroll() passes 0
    while an operator is pending, so d L reaches the last line shown. */

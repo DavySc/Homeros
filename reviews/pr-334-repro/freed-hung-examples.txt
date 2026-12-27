@@ -1,0 +1,93 @@
+== q1-30.out
+T 1008 start 0000000000000000
+T 2056 start 0000000000000000
+T 540 start 0000000000000000
+T 484 start 0000000000000000
+asking at 961535
+ctx 1284 ok at 961536
+ctx 1008 ok at 961536
+ctx 2056 ok at 961536
+ctx 540 ok at 961536
+HUNG on thread 484
+event 6 of thread 1284
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 1284
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 1284
+  taken, not continued: still stuck
+  continued: still stuck
+event 2 of thread 1040 start 00006ffffff40d6c
+  taken, not continued: still stuck
+  continued: still stuck
+event 1 of thread 1040 exception 80000003
+  taken, not continued: still stuck
+  continued: still stuck
+event 4 of thread 1040
+  taken, not continued: still stuck
+  continued: still stuck
+no event in 3 s
+end: STILL STUCK
+== q1-33.out
+T 1332 start 0000000000000000
+T 1200 start 0000000000000000
+T 1508 start 0000000000000000
+T 1156 start 0000000000000000
+asking at 972227
+ctx 148 ok at 972227
+ctx 1332 ok at 972227
+ctx 1200 ok at 972227
+ctx 1508 ok at 972227
+HUNG on thread 1156
+event 6 of thread 148
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 148
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 148
+  taken, not continued: still stuck
+  continued: still stuck
+event 2 of thread 428 start 00006ffffff40d6c
+  taken, not continued: still stuck
+  continued: still stuck
+event 1 of thread 428 exception 80000003
+  taken, not continued: still stuck
+  continued: still stuck
+event 4 of thread 428
+  taken, not continued: still stuck
+  continued: still stuck
+no event in 3 s
+end: STILL STUCK
+== q1-37.out
+T 1640 start 0000000000000000
+T 800 start 0000000000000000
+T 1536 start 0000000000000000
+T 1720 start 0000000000000000
+asking at 983396
+ctx 636 ok at 983400
+ctx 1640 ok at 983400
+ctx 800 ok at 983400
+ctx 1536 ok at 983400
+HUNG on thread 1720
+event 6 of thread 636
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 636
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 636
+  taken, not continued: still stuck
+  continued: still stuck
+event 2 of thread 1292 start 00006ffffff40d6c
+  taken, not continued: still stuck
+  continued: still stuck
+event 1 of thread 1292 exception 80000003
+  taken, not continued: still stuck
+  continued: still stuck
+event 4 of thread 1292
+  taken, not continued: still stuck
+  continued: still stuck
+no event in 3 s
+end: STILL STUCK

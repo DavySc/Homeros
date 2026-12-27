@@ -60,6 +60,7 @@ int main(int argc, char **argv)
 		for (DWORD start = GetTickCount(), halt_after = rnd(4); !stopped;) {
 			stopped = target_wait(t, rush ? 0 : rnd(3), &e);
 			seen[e.kind] += 1;
+			if (argc > 4 && !seen[TARGET_BREAK] && target_halt(t)) FAIL("a halt before the system's breakpoint for the debugger");
 			if (e.kind == TARGET_LATE && e.code == 0) FAIL("a late trap event found its thread already put back");
 			if (e.kind == TARGET_MODULE && !strstr(e.text, ".dll") && !strstr(e.text, ".DLL")) FAIL("a module without its path: '%s'", e.text);
 			if (e.kind == TARGET_THREAD && lives < 64) live[lives++] = e.thread;
@@ -75,7 +76,10 @@ int main(int argc, char **argv)
 				if (GetTickCount() - start > 20000) FAIL("no stop in 20 s (step of thread %u)", step);
 				continue;
 			}
-			target_halt(t);
+			if (!target_halt(t)) {   /* attached, before the system's breakpoint: that one stops it */
+				if (argc <= 4 || seen[TARGET_BREAK]) FAIL("a halt refused");
+				continue;
+			}
 			halts += 1, e.kind = TARGET_RUNNING;
 			break;
 		}

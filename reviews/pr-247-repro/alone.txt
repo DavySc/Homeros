@@ -1,0 +1,10 @@
+# a C file alone, no project seen before: SPC m r
+$ mkdir a && printf '#include <stdio.h>\nint main(void) { puts("hello alone"); getchar(); return 0; }\n' > a/x.c
+start a/x.c
+see hello alone
+keys <Space>mr
+see hello alone");
+see Compilation finished
+keys <CR>
+keys :q!<CR>
+end

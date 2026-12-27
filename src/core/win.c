@@ -79,6 +79,7 @@ static int minsize(Frame *f, Win *next, int a)
 /* frame_new_height(), frame_new_width() */
 static void new_size(Editor *e, Frame *f, int size, int first, int a)
 {
+	e->drag = NULL;   /* the sizes at the press no longer hold */
 	if (f->win) {
 		if (a == COLS) {
 			Frame *p = f;
@@ -386,6 +387,7 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 {
 	Win *old = flags & WSP_TOP ? e->wins : flags & WSP_BOT ? NULL : e->win, *w = new_wp;
 	if (flags & WSP_BOT) { old = e->wins; while (old->next) old = old->next; }
+	e->drag = NULL;
 	int vertical = flags & WSP_VERT, toplevel = flags & (WSP_TOP | WSP_BOT);
 	/* the split is on axis a; the new window's separator or status line is 1 */
 	int a = vertical ? COLS : ROWS, do_equal = 0, nsz = size, old_size = *wsize(old, a);
@@ -585,18 +587,21 @@ static void win_forget(Editor *e, Win *w)
 
 static int quit_check(Editor *e, int force)
 {
-	if (force) return 0;
-	if (core_modified(e->buf)) {
+	Buf *was = e->buf;
+	if (!force && core_modified(was)) {
 		core_msg(e, "E37: No write since last change (add ! to override)");
 		return -1;
 	}
 	for (int k = 0; k < 2; k++)
 		for (Buf *b = k ? buf_unlisted() : e->bufs; b; b = b->next)
-			if (core_modified(b)) {
+			if (core_modified(b) && b != was) {
+				/* check_changed_any() goes to it; :q! drops only the
+				   current buffer's changes (Davy, 2026-12-23) */
+				if (!core_buf_enter(e, b) && force) core_buf_delete(e, was->nr, 1);
 				core_msg(e, "E162: No write since last change for buffer \"%s\"", b->path ? b->path : "[No Name]");
 				return -1;
 			}
-	return sql_txn(e) ? -1 : 0;
+	return !force && sql_txn(e) ? -1 : 0;
 }
 
 /* win_close(): w goes; the window that gets its space becomes current if w
@@ -629,14 +634,17 @@ void win_close(Editor *e, Win *w)
 
 int core_close(Editor *e, int force)
 {
-	if (one_window(e) && e->tabs->next) { tab_close_last(e, alt_tab(e), 1); return 0; }
-	if (one_window(e)) {
+	Buf *b = e->buf;
+	if (one_window(e) && e->tabs->next) tab_close_last(e, alt_tab(e), 1);
+	else if (one_window(e)) {
 		if (quit_check(e, force)) return -1;
 		e->quit = 1;
 		return 0;
-	}
-	win_close(e, e->win);
-	return 0;
+	} else win_close(e, e->win);
+	/* close_buffer(): :q! of a buffer's last window drops its changes */
+	if (!force || !core_modified(b)) return 0;
+	FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) return 0;
+	return core_buf_delete(e, b->nr, 1);
 }
 
 /* close_others(): every other window, from the first */
@@ -814,6 +822,7 @@ static int splitmove(Editor *e, int flags, int size)
 int core_win_move(Editor *e, int how, long count)
 {
 	if (one_window(e)) return 0;
+	e->drag = NULL;
 	switch (how) {
 	case 'x': exchange(e, count); return 0;
 	case 'r': case 'R': return rotate(e, how == 'R', count ? count : 1);
@@ -925,6 +934,77 @@ void core_resize(Editor *e, int vertical, long n, int set)
 
 void core_equal(Editor *e) { win_equal(e, NULL, 0, 'b'); }
 
+/* ---- dragging a line ---- */
+
+static void keep(Frame *f)
+{
+	memcpy(f->was, f->size, sizeof f->was);
+	for (Frame *c = f->child; c; c = c->next) keep(c);
+}
+
+/* f gets size on axis a, its frames their share of it as it was at the
+   press (VS Code's proportional layout), none below its minimum: the size
+   at the press gives every frame back what it had */
+static void fit(Editor *e, Frame *f, int size, int a)
+{
+	if (f->win) { if (f->size[a] != size) win_new_size(e, f->win, size - edge(f, a), a); }
+	else if (f->layout != along(a)) for (Frame *c = f->child; c; c = c->next) fit(e, c, size, a);
+	else {
+		long sum = f->was[a], cum = 0;
+		int at = 0, need = minsize(f, NULL, a);
+		for (Frame *c = f->child; c; c = c->next) {
+			int m = minsize(c, NULL, a);
+			cum += c->was[a];
+			need -= m;
+			int end = (int)((2 * cum * size + sum) / (2 * sum));   /* its far edge, rounded */
+			if (end > size - need) end = size - need;
+			if (end < at + m) end = at + m;
+			fit(e, c, end - at, a);
+			at = end;
+		}
+	}
+	f->size[a] = size;
+}
+
+/* core_int.h */
+Frame *line_frame(const Win *w, int vertical)
+{
+	Frame *f = w->frame;
+	while (f && !(f->next && f->parent->layout == along(vertical ? COLS : ROWS))) f = f->parent;
+	return f;
+}
+
+void core_drag_start(Editor *e, Win *w, int vertical, int even)
+{
+	Frame *f = e->drag = line_frame(w, vertical);
+	if (!f) return;
+	if (even) {
+		Win *t = frame2win(f->parent);
+		equal_rec(e, e->win, 0, f->parent, vertical ? 'h' : 'v', (int[2]){ t->y, t->x }, f->parent->size);
+		win_comp_pos(e);
+		e->drag = NULL;   /* even already, no size changed */
+	} else keep(e->layout);
+}
+
+/* win_drag_status_line(), win_drag_vsep_line(): the frame on one side of
+   the line grows, those on the other shrink to their minimum, the nearest
+   first; but from the sizes at the press, not the last drag's */
+void core_drag(Editor *e, int by)
+{
+	Frame *f = e->drag;
+	if (!f) return;
+	int a = f->parent->layout == FR_ROW ? COLS : ROWS, back = by < 0, left = back ? -by : by;
+	for (Frame *c = back ? f : f->next; c; c = back ? c->prev : c->next) {
+		int g = c->was[a] - minsize(c, NULL, a);
+		if (g > left) g = left;
+		fit(e, c, c->was[a] - g, a);
+		left -= g;
+	}
+	left = (back ? -by : by) - left;
+	for (Frame *c = back ? f->next : f; c; c = back ? c->next : c->prev, left = 0) fit(e, c, c->was[a] + left, a);
+	win_comp_pos(e);
+}
+
 /* ---- tab pages (window.c), each in its own OS window (Emacs's frames) ---- */
 
 static int tab_ids;               /* Tab.id: never reused, so the backend's handle stays unique */
@@ -935,6 +1015,7 @@ Win *tab_firstwin(const Editor *e, const Tab *t) { return t == e->tab ? e->wins 
    drawing another tab page and closing its windows look at it this way */
 void tab_use(Editor *e, Tab *t)
 {
+	e->drag = NULL;
 	Tab *o = e->tab;
 	o->win = e->win; o->prev = e->prev; o->wins = e->wins; o->layout = e->layout;
 	o->rows = e->rows; o->cols = e->cols;

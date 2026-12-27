@@ -1,0 +1,9 @@
+rv1: the reload check compares one byte~test TESTS=sql_editor~~src/sql/sql.c~s->base, s->text.s, s->text.n))   /* no key~s->base, s->text.s, 1))   /* no key
+rv2: a :Declare answer runs to the end of the buffer~test TESTS=sql_editor~~src/sql/sql.c~return run(s, s->base, s->base + s->text.n, s->plan);~return run(s, s->base, text_len(core_buf_find(e, s->nr)->text), s->plan);
+rv3: a Ctrl-V block in the results refuses F5~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual == 22 && qb == e->buf) return~if (e->ks.visual == 22) return
+rv4: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;~text_line_of(b->text, i) + 1, u[i]), s->q.n = 0, -1;
+rv5: Postgres takes a NUL~test TESTS=sql_editor~~src/sql/sql.c~	if (i < n) return core_msg(E, "sql: line %zu has~	if (i < n && !kind(&s->spec)) return core_msg(E, "sql: line %zu has
+rv6: the bytes checked before the prompt, not after~test TESTS=sql_editor~~src/sql/sql.c~	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */~
+rv7: a refused batch keeps its batches~test TESTS=sql_editor~~src/sql/sql.c~text_line_of(b->text, a + i) + 1, u[i]), s->q.n = 0, -1;~text_line_of(b->text, a + i) + 1, u[i]), -1;
+rv8: an empty cell's value has no line~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';~v.n = net_unesc(v.s, v.n - 1); if (v.n) v.s[v.n++] = '\n';
+rv9: the snapshot taken before the prompt's Esc~test TESTS=sql_editor~~src/sql/sql.c~	int oom = p < 0;¶	if (z > text_len(b->text)) z = text_len(b->text);   /* the prompt's Esc took an indent away */~	int oom = p < 0;¶	if (z > text_len(b->text)) z = text_len(b->text) - 1;

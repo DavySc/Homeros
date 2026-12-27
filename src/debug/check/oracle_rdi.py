@@ -1,9 +1,10 @@
 """Compare the reader with RAD's dump of the same file (radbin --dump at the pinned commit).
-usage: oracle_rdi.py <rdiq binary> <file.rdi> <file.rdi.dump.txt.gz>
+usage: oracle_rdi.py <rdiq binary> <file.rdi>   (its dump beside it: <file.rdi>.dump.txt.gz)
 Every vmap entry, unit line table entry, source line, name, string, procedure and scope in the
 dump becomes a lookup; the reader must answer each as the dump says."""
 import bisect, gzip, re, subprocess, sys
-rdiq, rdi, dump = sys.argv[1:]
+rdiq, rdi = sys.argv[1:]
+dump = rdi + '.dump.txt.gz'
 VMAPS = {'unit_vmap': 17, 'scope_vmap': 25, 'global_variables_vmap': 28}
 q, want = [], []
 def ask(query, answer): q.append(query); want.append(answer)
@@ -61,6 +62,6 @@ got = subprocess.run([rdiq, rdi], input='\n'.join(q) + '\n', timeout=600, captur
 # names yet (slice 6 needs them), so a member's name is compared as the part after the last "::".
 def same(a, w, g): return w == g or (a[0] == 'p' and w.split(' ', 1)[0] == g.split(' ', 1)[0] and w.endswith('::' + g.split(' ', 1)[1]))
 bad = [(a, w, g) for a, w, g in zip(q, want, got) if not same(a, w, g)]
-print(f'oracle: {len(q)} lookups ({lines} line lookups), {len(got)} answers, {len(bad)} differ; tables RAD wrote out of order, skipped: {unsorted}; zero-length line entries where RAD answers differently at the exact offset: {shadowed}')
+print(f'{rdi}: {len(q)} lookups ({lines} line lookups), {len(got)} answers, {len(bad)} differ; tables RAD wrote out of order, skipped: {unsorted}; zero-length line entries where RAD answers differently at the exact offset: {shadowed}')
 for b in bad[:10]: print('  query %s: dump says [%s], reader says [%s]' % b)
 sys.exit(1 if bad or len(got) != len(q) or len(q) < 1000 else 0)

@@ -1,0 +1,15 @@
+# :q! in a split drops the file's unsaved text and journal once no window shows it
+$ echo one > a.txt && echo two > b.txt
+start a.txt
+see one
+keys ccAAA<Esc>
+keys <C-w>s:e b.txt<CR>
+see two
+keys <C-w>w
+keys :q!<CR>
+not AAA
+$ sleep 1.5; find $FLOW_DIR -path '*journal*' -type f | sort > /tmp/rv/out/j3
+keys :e a.txt<CR>
+see one
+keys :q<CR>
+end

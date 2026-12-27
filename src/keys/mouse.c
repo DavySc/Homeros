@@ -1,10 +1,11 @@
-/* The left button in Normal, Visual and Insert mode: Neovim 0.12's
+/* The left button and the wheel in Normal, Visual and Insert mode: Neovim 0.12's
    mouse.c (do_mouse(), jump_to_mouse(), check_multiclick()) with its
    defaults 'mouse' nvi, 'mousemodel' popup_setpos, 'mousetime' 500 and
    'selection' inclusive.  No modifier key reaches here, so Ctrl, Shift and
-   Alt clicks, the middle and right buttons, the tabline (the terminal
-   backend has no mouse) and folds are not built; nor is dragging a status
-   line or separator. */
+   Alt clicks, the middle and right buttons, the tabline and folds are not
+   built.  A status line or separator is dragged by core_drag().  The wheel scrolls
+   the window under it (do_mousescroll()); Shift and Ctrl with it, a page,
+   are not built. */
 #include "k.h"
 #include "loop.h"
 
@@ -14,7 +15,7 @@ enum { IN_UNKNOWN, IN_BUFFER, IN_STATUS_LINE, IN_SEP_LINE, CURSOR_MOVED = 0x100 
 static int got_click;          /* a press came, so drags and the release count */
 static int clicks;             /* check_multiclick()'s orig_num_clicks */
 static Pos orig_cursor;        /* where a multi-click selection began */
-static Win *dragwin;           /* the window whose status line or separator is pressed */
+static int press_row, press_col;   /* the cell of the last press */
 static int did_drag, status_off, sep_off, prev_row = -1, prev_col = -1;
 
 /* check_multiclick(): a press on the cell of the last mouse key within
@@ -37,7 +38,6 @@ static void multiclick(int row, int col, int press)
 void mouse_reset(void)
 {
 	got_click = clicks = did_drag = status_off = sep_off = 0;
-	dragwin = NULL;
 	prev_row = prev_col = mrow = mcol = -1;
 	t0 = 0;
 }
@@ -79,8 +79,8 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 {
 	if (flags & MOUSE_RELEASED) {
 		/* a status line pressed and let go without a drag focuses its window */
-		if (dragwin && !did_drag) flags &= ~(MOUSE_FOCUS | MOUSE_DID_MOVE);
-		dragwin = NULL;
+		if ((status_off || sep_off) && !did_drag) flags &= ~(MOUSE_FOCUS | MOUSE_DID_MOVE);
+		E->drag = NULL;
 		did_drag = 0;
 	}
 	if ((flags & MOUSE_DID_MOVE) && prev_row == row && prev_col == col) {
@@ -98,13 +98,19 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 	if (!(flags & MOUSE_FOCUS)) {
 		status_off = r >= wp->h ? r - wp->h + 1 : 0;
 		sep_off = c >= wp->w ? c - wp->w + 1 : 0;
-		dragwin = status_off || sep_off ? wp : NULL;
 		/* the corner of a status line and a separator is the status
 		   line's when a window to the right continues it (stl_connected();
 		   every status line here is) */
 		if (status_off && sep_off) sep_off = 0;
-		if (VIsual_active && (wp->buf != B || (!status_off && !sep_off && (flags & MOUSE_MAY_STOP_VIS)))) end_visual_mode();
-		if ((!dragwin || (flags & MOUSE_RELEASED)) && wp != W) {   /* win_enter() returns for curwin */
+		int line = status_off || sep_off, release = flags & MOUSE_RELEASED;
+		/* a double click makes the windows along a separator equal; a press
+		   where a quick drag ended is none, though its count is 2.  Its
+		   release is a drag's: the line may have left the pointer */
+		int even = sep_off && clicks == 2 && row == press_row && col == press_col;
+		if (line && !release) core_drag_start(E, wp, sep_off, did_drag = even);
+		if (!release) press_row = row, press_col = col;
+		if (VIsual_active && (wp->buf != B || (!line && (flags & MOUSE_MAY_STOP_VIS)))) end_visual_mode();
+		if ((!line || release) && wp != W) {   /* win_enter() returns for curwin */
 			long n = 1;
 			for (Win *w = E->wins; w != wp; w = w->next) n++;
 			Pos oc = cur();
@@ -116,10 +122,11 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 		if (status_off) return W == old_curwin ? IN_STATUS_LINE : IN_STATUS_LINE | CURSOR_MOVED;
 		if (sep_off) return W == old_curwin ? IN_SEP_LINE : IN_SEP_LINE | CURSOR_MOVED;
 	} else if (status_off || sep_off) {
-		/* win_drag_status_line() and win_drag_vsep_line() are not built,
-		   but a drag that would move the line pressed counts: its release
-		   then leaves the cursor and the window alone */
-		if (dragwin) did_drag |= status_off ? row - dragwin->y - dragwin->h + 1 - status_off : col - dragwin->x - dragwin->w + 1 - sep_off;
+		/* a drag off the line pressed counts even where the line cannot
+		   go: its release then leaves the cursor and the window alone */
+		int by = status_off ? row - press_row : col - press_col;
+		did_drag |= by;
+		core_drag(E, by);
 		return status_off ? IN_STATUS_LINE : IN_SEP_LINE;
 	} else {
 		if (flags & MOUSE_MAY_STOP_VIS) end_visual_mode();
@@ -142,13 +149,34 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 	return W != old_curwin || W->line != (size_t)old_cursor.lnum || W->col != (size_t)old_cursor.col ? IN_BUFFER | CURSOR_MOVED : IN_BUFFER;
 }
 
+/* handle_mouse_event() keeps the cell to the screen */
+static int screen_row(int k) { return mouse_row(k) < E->rows ? mouse_row(k) : E->rows - 1; }
+static int screen_col(int k) { return mouse_col(k) < E->cols ? mouse_col(k) : E->cols - 1; }
+
+/* k.h; nv_mousescroll(), ins_mousescroll() and do_mousescroll() with
+   'mousescroll' "ver:3,hor:6", Neovim's default */
+int do_mousescroll(Oparg *oap, int k)
+{
+	int what = mouse_what(k), row = screen_row(k), col = screen_col(k);
+	Win *w = core_mouse_win(E, &row, &col);
+	Pos p = cur();
+	/* Insert mode's completion popup keeps its window still */
+	if (!w || (!oap && w == W && E->npum)) return 0;
+	long left = (long)w->left + (what == KEY_WHEEL_RIGHT ? 6 : -6);
+	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) {
+		if (!oap || !checkclearop(oap)) core_wheel(E, w, 0, what == KEY_WHEEL_DOWN ? 3 : -3);   /* nv_scroll_line() */
+	} else if (core_wheel(E, w, 1, left < 0 ? 0 : left)) {
+		if (w == W) set_curswant = 1;
+		else w->set_want = 1;
+	}
+	return W->line != (size_t)p.lnum || W->col != (size_t)p.col;
+}
+
 /* k.h; do_mouse() */
 int do_mouse(Oparg *oap, int k)
 {
 	int what = mouse_what(k), is_click = what == KEY_MOUSE_LEFT, is_drag = what == KEY_MOUSE_DRAG;
-	if (what == KEY_WHEEL_UP || what == KEY_WHEEL_DOWN) return 0;   /* nv_mousescroll() is not built */
-	/* handle_mouse_event() keeps the cell to the screen */
-	int row = mouse_row(k) < E->rows ? mouse_row(k) : E->rows - 1, col = mouse_col(k) < E->cols ? mouse_col(k) : E->cols - 1;
+	int row = screen_row(k), col = screen_col(k);
 	/* the cell and the count come with a key from the window (mouse_row,
 	   check_multiclick() in os/input.c), so a click "." stuffs again is
 	   one click where the mouse was last */

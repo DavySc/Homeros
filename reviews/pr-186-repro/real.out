@@ -1,0 +1,81 @@
+--- $S/proj/src/a.cs keys :Format\n: 1.78 s, dos 0 noeol 0, msg []
+class A\n
+{\n
+\x09int a;\n
+\x09void F() { int b = 1; }\n
+}\n
+
+--- $S/proj/src/sub dir/a.cs keys :Format\n: 1.91 s, dos 0 noeol 0, msg []
+class A\n
+{\n
+\x09int a;\n
+\x09void F() { int b = 1; }\n
+}\n
+
+--- $S/proj/src/é/é.cs keys :Format\n: 1.85 s, dos 0 noeol 0, msg []
+class A\n
+{\n
+\x09int a;\n
+\x09void F() { int b = 1; }\n
+}\n
+
+--- $S/proj/src/crlf.cs keys :Format\n:w\n: 1.72 s, dos 1 noeol 0, msg ["$S/proj/src/crlf.cs" [dos] 4L, 27B written]
+class A\x0d\n
+{\n
+\x09int a;\x0d\n
+}\x0d\n
+
+0000000   c   l   a   s   s       A  \r  \r  \n   {  \r  \n  \t   i   n
+0000020   t       a   ;  \r  \r  \n   }  \r  \r  \n
+0000033
+--- $S/proj/src/bom.cs keys :Format\n:w\n: 1.84 s, dos 1 noeol 0, msg ["$S/proj/src/bom.cs" [dos] 4L, 30B written]
+\xef\xbb\xbfclass A\x0d\n
+{\n
+\x09int a;\x0d\n
+}\x0d\n
+
+0000000 357 273 277   c   l   a   s   s       A  \r  \r  \n   {  \r  \n
+0000020  \t   i   n   t       a   ;  \r  \r  \n   }  \r  \r  \n
+0000036
+--- $S/proj/src/bad.cs keys :Format\n: 1.80 s, dos 0 noeol 0, msg []
+class A\n
+{\n
+\x09int a;\n
+\x09void F( {\n
+\x09}\n
+
+--- $S/proj/src/A.Designer.cs keys :Format\n: 1.35 s, dos 0 noeol 0, msg []
+class A\n
+{\n
+  int a;\n
+    void F() {int b=1;}\n
+}\n
+
+--- $S/proj/src/noeol.cs keys :Format\n:w\n: 1.77 s, dos 0 noeol 1, msg ["$S/proj/src/noeol.cs" 4L, 19B written]
+class A\n
+{\n
+\x09int a;\n
+}\n
+
+0000000   c   l   a   s   s       A  \n   {  \n  \t   i   n   t       a
+0000020   ;  \n   }
+0000023
+--- $S/proj/src/a.cs keys jjgqqu: 1.76 s, dos 0 noeol 0, msg []
+class A\n
+{\n
+  int a;\n
+    void F() {int b=1;}\n
+}\n
+
+--- $S/proj/src/a.cs keys ix\ex:w\n: 0.00 s, dos 0 noeol 0, msg ["$S/proj/src/a.cs" 5L, 45B written]
+class A\n
+{\n
+  int a;\n
+    void F() {int b=1;}\n
+}\n
+
+class A
+{
+  int a;
+    void F() {int b=1;}
+}

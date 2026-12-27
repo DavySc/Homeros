@@ -42,6 +42,7 @@ enum { BOT_EXACT = 1, BOT_AP = 2 };   /* WinState.bv */
 struct Frame {
 	int layout;
 	int size[2];                  /* with the status line and the separator */
+	int was[2];                   /* size at the press of a line dragged (core_drag()) */
 	struct Frame *parent, *child, *next, *prev;
 	Win *win;
 	int vsep;                     /* leaf: w_vsep_width */
@@ -65,6 +66,10 @@ void lit_init(LineIt *it, const Buf *b, size_t l);
 /* The next grapheme cluster, the unit Neovim 0.12 draws and moves by: its bytes in *s (valid until the next call), their
    count returned; 0 at the end of the line. */
 size_t lit_next(LineIt *it, const unsigned char **s);
+/* Passes the printable ASCII ahead, at most max bytes, each a cluster of one
+   cell: how many.  0 near the line's end, where lit_next does as well: a
+   line of megabytes is measured in blocks, not by the character. */
+size_t lit_plain(LineIt *it, size_t max);
 
 /* core_cellw() of the cluster s[0, k) at screen column v of the line it
    reads (just past s), with w->lbr's 'linebreak' and 'breakindent'
@@ -93,6 +98,9 @@ int  win_tall(void *w, size_t l);
 size_t win_rel(const Win *w, size_t l);   /* get_cursor_rel_lnum(), as a distance */
 size_t win_botline(Editor *e, Win *w, int *empty_rows);
 void win_update(Editor *e, Win *w);   /* update_topline(), curs_columns() */
+/* the frame before the line that w's separator (vertical) or status line is
+   part of, which the mouse can move; NULL for the screen's last line */
+struct Frame *line_frame(const Win *w, int vertical);
 void win_drawn(Editor *e);            /* after drawing: w_botline as drawn */
 void win_ecmd_topline(Editor *e, Win *w);
 void win_check_cursor(Win *w);        /* check_cursor(): lnum and col in the buffer */

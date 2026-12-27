@@ -1,0 +1,27 @@
+caught  sql: explorer Enter on an Oracle table selects all its rows (test_sql_explore)  | tests/test_sql_explore.c:617: CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, size
+caught  sql: explorer Oracle query names its schema as a database (test_sql_explore)  | tests/test_sql_explore.c:617: CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, size
+caught  sql: explorer Oracle object without its schema (test_sql_explore)  | tests/test_sql_explore.c:617: CHECK(onin("h'x\n", "T1\n") && acted(KEY_ENTER, "Completion time", 0, 0, f, size
+caught  sql: explorer gd refuses an Oracle table (test_sql_explore)  | tests/test_sql_explore.c:619: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('g', "CREATE TABLE", 0, 0, f,
+caught  sql: explorer Oracle folders take SQL Server's scripts (test_sql_explore)  | tests/test_sql_explore.c:619: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('g', "CREATE TABLE", 0, 0, f,
+caught  sql: explorer Oracle INSERT sets the columns Oracle computes (test_sql_explore)  | tests/test_sql_explore.c:624: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "VALUES", 0, 0, f, sizeo
+caught  sql: explorer Oracle UPDATE sets by place (test_sql_explore)  | tests/test_sql_explore.c:626: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "WHERE", 0, 0, f, sizeof
+caught  sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)  | tests/test_sql_explore.c:638: CHECK(to(e.wins) && onin("h'x\n", "P1\n") && acted('s', "BEGIN", 0, 0, f, sizeof
+caught  sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)  | tests/test_sql_explore.c:640: CHECK(to(e.wins) && onin("h'x\n", "F1\n") && acted('s', "FROM dual", 0, 1, f, si
+caught  sql: explorer Oracle DROP takes a table's index or a package's body (test_sql_explore)  | tests/test_sql_explore.c:630: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "DROP", 0, 0, f, sizeof 
+NOT CAUGHT  r1: Oracle DROP reads every object of the name (an index, a trigger, a body)  | 
+NOT CAUGHT  r2: Oracle scripts name invisible columns  | 
+BROKEN(0) r3: Oracle scripts' columns in no order
+caught  r4: Oracle EXECUTE names a function's result as a parameter  | tests/test_sql_explore.c:640: CHECK(to(e.wins) && onin("h'x\n", "F1\n") && acted('s', "FROM dual", 0, 1, f, si
+caught  r5: Oracle EXECUTE's parameters backwards  | tests/test_sql_explore.c:638: CHECK(to(e.wins) && onin("h'x\n", "P1\n") && acted('s', "BEGIN", 0, 0, f, sizeof
+NOT CAUGHT  r8: Oracle package's menu offers EXECUTE  | 
+NOT CAUGHT  r9: Oracle view's menu offers INSERT  | 
+caught  r16: Oracle scripts' columns unquoted  | tests/test_sql_explore.c:622: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "FROM", 0, 1, f, sizeof 
+caught  r18: Oracle EXECUTE's parameter names unquoted  | tests/test_sql_explore.c:638: CHECK(to(e.wins) && onin("h'x\n", "P1\n") && acted('s', "BEGIN", 0, 0, f, sizeof
+caught  r19a: Oracle INSERT sets an identity column  | tests/test_sql_explore.c:624: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "VALUES", 0, 0, f, sizeo
+caught  r19b: Oracle INSERT sets a virtual column  | tests/test_sql_explore.c:624: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "VALUES", 0, 0, f, sizeo
+caught  r20: Oracle scripts after no CURRENT_SCHEMA  | tests/test_sql_explore.c:619: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('g', "CREATE TABLE", 0, 0, f,
+NOT CAUGHT  r21: Oracle gd's text without the terminator  | 
+caught  r22: Oracle DELETE script without its WHERE  | tests/test_sql_explore.c:628: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('s', "WHERE", 0, 0, f, sizeof
+caught  r23: Oracle K from the explorer describes nothing  | tests/test_sql_explore.c:618: CHECK(to(e.wins) && onin("h'x\n", "T1\n") && acted('K', "Completion time", 0, 0,
+DONE
+NOT CAUGHT  r3: Oracle scripts' columns in no order  | 

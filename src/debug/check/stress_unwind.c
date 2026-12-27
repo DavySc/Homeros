@@ -51,7 +51,7 @@ int main(int argc, char **argv)
 				if (depth == 0) continue;   /* the first is the thread itself; from the second on, the callers */
 				const UnwindModule *m = 0;
 				for (uint32_t i = 0; i < module_count; i += 1) if (r.rip - modules[i].base < modules[i].size) m = &modules[i];
-				bool ours = unwind_step(target_read, t, m, &r) && r.rip;
+				bool ours = unwind_step(target_read, t, m, &r, false) && r.rip;
 				if (!theirs) { beyond += ours; break; }   /* where the system's walk ends there is nothing to compare; ours may go on into what is no stack */
 				/* The system's walker can be the one that is wrong (Wine's, at a tail jump after an epilogue's pops). Ours is
            right beyond doubt when it returns to just after a direct call of the very function the thread is in. */

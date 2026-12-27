@@ -1,0 +1,27 @@
+# requirements (design/FEATURES.md): F3.7
+# Rename a word where it occurs, with several cursors (Davy's <C-n> from
+# my-nvim, Neovim 0.13's cursors): the keys place the cursors and run the
+# change again at each (src/keys/mc.c), the core moves them with every edit
+# and draws them, one undo takes the change back everywhere, and the file
+# written has it.
+$ printf 'int count = 0;\ncount++;\nreturn count;\n' > c.c
+start c.c
+see int count = 0;
+# a cursor on each count but the last, which the primary cursor is on
+keys w<C-n><C-n>
+keys ciwtotal<Esc>
+see int total = 0;
+see total++;
+see return total;
+# one undo, everywhere; redo; the cursors went with the text: once more
+keys u
+see return count;
+not total
+keys <C-r>A // n<Esc>
+see total++; // n
+see return total; // n
+keys :w<CR>
+see written
+$ [ "$(grep -c '^.*total.* // n$' c.c)" = 3 ]
+keys :q<CR>
+end

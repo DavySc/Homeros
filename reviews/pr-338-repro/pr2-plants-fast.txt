@@ -1,0 +1,41 @@
+core: a write skips the BufWritePre (test_keys_gq's format on :w)~test TESTS=keys_gq~~src/core/core.c~	keys_write_pre(e);¶~
+core: a moved buffer forgets a change from outside, so :w overwrites it~test TESTS=core_rename~~src/core/core.c~	if (!b->changed) file_id(path, &b->id);~	file_id(path, &b->id);
+core: :q! drops another buffer's changes (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force && core_modified(was)) {~	if (force) return 0;¶	if (core_modified(was)) {
+core: :q! keeps the changes it should drop (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~!core_buf_enter(e, b) && 0) core
+core: E162 does not show the buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~force && !core_buf_enter(e, b)) core
+core: :wa stops at the first buffer that fails (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				n += !str_addf(&err, "%s\n", e->msg);~				n += !str_addf(&err, "%s\n", e->msg);¶				break;
+core: :wa hides a failed write behind the next message (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n) core_msg(e, "%.*s"~	if (0) core_msg(e, "%.*s"
+core: :wa formats the current buffer, not the one it writes (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~		e->buf = b, e->win = bw ? bw : &w;~
+core: :wa leaves the buffer it wrote current (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	e->buf = ob, e->win = ow;¶	/* an empty~	/* an empty
+core: :wa! does not overwrite (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~core_write_all(E, i == 13)~core_write_all(E, 0)
+core: :wa tells only the first failure (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n > 1) core_float(~	if (0) core_float(
+core: :wa does not say which buffer has no name (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				if (!b->path) core_msg(e, "E141~				if (0) core_msg(e, "E141
+core: followers hear of an edit before its memory is there~test TESTS=core_nomem~~src/core/core.c~	based(b);¶	/* all that~	based(b);¶	if (b->journal) journal_edit(b->journal, pos, ndel, ins, nins, js);¶	/* all that
+core: written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (*said) core_msg(~	if (*said && *said == *wrote) core_msg(
+core: an undo back to no changes reads a file its writer has only truncated~test TESTS=file_core~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
+core: :q! in a split keeps what it should drop, so the last :q! says E162 (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	return core_buf_delete(e, b->nr, 1);¶~	return 0;¶
+core: :q! drops a buffer another window shows (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) return 0;¶~
+core: :wa puts one file's message before the next one's~test TESTS=keys_gq~~src/core/core.c~	*e->msg = 0;¶	keys_write_pre(e);~	keys_write_pre(e);
+core: :wa formats a hidden file with another file's cursor~test TESTS=keys_gq~~src/core/core.c~w.buf = b, w.line = w.col = 0;~w.buf = b;
+core: :wa formats a file apart from the window that shows it, whose cursor slips~test TESTS=keys_gq~~src/core/core.c~*bw = e->wins;~*bw = NULL;
+core: :wa does not tell where another program's version is kept~test TESTS=keys_gq~~src/core/core.c~	return r == SAVE_KEPT;~	return 0;
+core: :wa leaves an unlisted buffer unsaved~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;
+file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same(id, &now)) return SAVE_CHANGED;~
+file: a file deleted since is refused~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
+file: a deleted file made again over one that appeared meanwhile~test TESTS=file_save~~src/file/file.c~(force ? rename(tmp, real) : file_move(tmp, real))~(rename(tmp, real))
+file: in place, the backup a crash left overwritten (SaveInPlace reuse)~test TESTS=file_save~~src/file/file.c~O_WRONLY | O_CREAT | O_EXCL)~O_WRONLY | O_CREAT | O_TRUNC)
+core wiring: an undo back to no changes leaves the file it missed unread~test TESTS=file_core~~src/core/core.c~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);¶~
+core wiring: a file that only grew read with an undo step~test TESTS=file_core~~src/core/core.c~if (reloading != 2 && undo_record(~if (undo_record(
+save: a move refused by the kernel is tried again without the check~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶~
+core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
+main: a key the git window holds spins the loop (tests/watch.py)~test TESTS=core_nomem~~src/main.c~loop_once(ready() || ~loop_once(qn || 
+keys: :w leaves a Zig file as typed (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/keys.c~if (fmt_on(1)) buf_format~if (fmt_on(1) && fmt_kind() != 3) buf_format
+lsp: versions jump by 2~test TESTS=lsp~~src/lsp/lsp.c~	d->ver++, d->at = ++tick;¶	/* Bombus~	d->ver += 2, d->at = ++tick;¶	/* Bombus
+lsp: a rename does not see that a file was changed and opened again~test TESTS=lsp_park~~src/lsp/lsp.c~	d->ver++, d->at = ++tick;¶	d->floor~	d->ver++;¶	d->floor
+oil: the watch drops a changed buffer's edits~test TESTS=tools_oilbuf~~src/tools/oil.c~dir_of(b) && !(b->changed = 2 * core_modified(b))) refresh~dir_of(b)) refresh
+oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
+oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
+Render drain: all input runs before a frame~test TESTS=tty_render~~src/main.c~for (int i = 0; i < BATCH && ready()~for (int i = 0; qn
+undo: a group undone first edit first~test TESTS=undo~~src/undo/undo.c~if (step(u, t, &h->e[undo ? h->n - 1 - k : k], undo)) {~if (step(u, t, &h->e[k], undo)) {
+undo: a failed undo counts as done~test TESTS=core_nomem~~src/undo/undo.c~	if (undoredo(u, t, h, 1, w)) return -1;¶	u->curhead = h;¶	return 1;~	u->curhead = h;¶	return undoredo(u, t, h, 1, w) ? -1 : 1;
+undo: a group's first edits stay undone when a later one finds no memory~test TESTS=core_nomem~~src/undo/undo.c~			while (k--) step(u, t, &h->e[undo ? h->n - 1 - k : k], !undo);~

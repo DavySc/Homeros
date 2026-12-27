@@ -27,9 +27,8 @@
 #include "paint.h"
 #include <windowsx.h>
 
-enum { RING = 256, PT = 12 };   /* font size in points (hypothesis: Davy's size is not recorded) */
-/* JetBrains Mono's Nerd Font builds first (DESIGN.md), for the icons */
-static const char FAMILY[] = "JetBrainsMono Nerd Font Mono,JetBrainsMono NFM,JetBrainsMono Nerd Font,JetBrains Mono";
+enum { RING = 256, PT = 12 };   /* font size in points at zoom 0 (hypothesis: Davy's size is not recorded) */
+static int zoom;   /* tenths added to the font's size: Ctrl+= and Ctrl+- (zoomed) */
 
 /* A window per tab page, each with its monitor's DPI (so its own font
    size) and refresh period (so its own pacing) */
@@ -47,6 +46,7 @@ static struct win {
 	int dw, dh, stale;      /* the DIB's size; stale: redraw it whole */
 	int resized;
 	int sizing;             /* 1 while the user drags an edge, 2 once the size changed */
+	Grid on;                /* what it shows, for the pointer over it */
 	LONGLONG period, next;  /* QueryPerformanceCounter ticks */
 	struct win *link;
 } *wins;
@@ -55,7 +55,7 @@ static LONGLONG armed;          /* when the timer is set for */
 static int ring[RING][2], rh, rn;   /* keys the window procedure turned out, with their window */
 static int focused = -1;        /* the last of ours that had the keyboard */
 static WCHAR surr;              /* a high surrogate waiting for its low one */
-static int mrow, mcol, wheel;   /* the last mouse key's cell; wheel delta not yet a key */
+static int mrow, mcol, wheel[2];   /* the last mouse key's cell; wheel delta not yet a key, up and sideways */
 
 static struct win *win_of(int id) { struct win *w = wins; while (w && w->id != id) w = w->link; return w; }
 
@@ -110,7 +110,7 @@ static void measure_period(struct win *w)
    nothing (font.h), so each window's present calls it */
 static int make_font(struct win *w)
 {
-	if (font_open(FAMILY, MulDiv(PT, w->dpi, 72))) return -1;
+	if (font_open(FONT_FAMILY, MulDiv(PT * (10 + zoom), w->dpi, 720))) return -1;
 	int b;
 	font_cell(&w->cw, &w->ch, &b);
 	return 0;
@@ -196,26 +196,42 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		case VK_UP: put(KEY_UP, x->id); return 0;
 		case VK_DOWN: put(KEY_DOWN, x->id); return 0;
 		case VK_DELETE: put(KEY_DEL, x->id); return 0;
+		case VK_HOME: put(KEY_HOME, x->id); return 0;
+		case VK_END: put(KEY_END, x->id); return 0;
+		case VK_PRIOR: put(KEY_PGUP, x->id); return 0;
+		case VK_NEXT: put(KEY_PGDN, x->id); return 0;
 		case VK_F5: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F5 : KEY_F5, x->id); return 0;
 		case VK_F8: put(KEY_F8, x->id); return 0;
-		case VK_F9: put(KEY_F9, x->id); return 0;
+		case VK_F9: put(GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_SHIFT) < 0 ? KEY_CS_F9 : KEY_F9, x->id); return 0;
 		case VK_F11: put(GetKeyState(VK_SHIFT) < 0 ? KEY_S_F11 : KEY_F11, x->id); return 0;
 		case VK_PAUSE: put(KEY_BREAK, x->id); return 0;
 		/* no WM_CHAR follows Ctrl+. (no control character has a dot) */
 		case VK_OEM_PERIOD: if (GetKeyState(VK_CONTROL) < 0) { put(KEY_CTRL_DOT, x->id); return 0; } break;
 		}
 		break;
+	/* the resize arrows over a line between windows; no message comes while
+	   the button captures the mouse, so a drag keeps its pointer */
+	case WM_SETCURSOR: {
+		POINT pt;
+		if (LOWORD(l) != HTCLIENT || !GetCursorPos(&pt) || !ScreenToClient(h, &pt)) break;
+		int r = pt.y / x->ch, c = pt.x / x->cw, a = r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
+		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : IDC_IBEAM)));
+		return TRUE;
+	}
 	/* the button held captures the mouse, so the drag goes on outside the
 	   window; a move within a cell is no drag */
 	case WM_LBUTTONDOWN: SetCapture(h); mouse(x, KEY_MOUSE_LEFT, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
 	case WM_MOUSEMOVE: if (GetCapture() == h) mouse(x, KEY_MOUSE_DRAG, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
 	case WM_LBUTTONUP: if (GetCapture() == h) ReleaseCapture(), mouse(x, KEY_MOUSE_RELEASE, GET_X_LPARAM(l), GET_Y_LPARAM(l)); return 0;
-	case WM_MOUSEWHEEL: {   /* one key per notch (WHEEL_DELTA), as Neovim's GUIs */
+	/* one key per notch (WHEEL_DELTA), as Neovim's GUIs; a delta up or to
+	   the right is positive */
+	case WM_MOUSEWHEEL: case WM_MOUSEHWHEEL: {
 		POINT pt = { GET_X_LPARAM(l), GET_Y_LPARAM(l) };   /* screen coordinates */
+		int a = m == WM_MOUSEHWHEEL, *d = &wheel[a];
 		ScreenToClient(h, &pt);
-		for (wheel += GET_WHEEL_DELTA_WPARAM(w); wheel >= WHEEL_DELTA && rn < RING; wheel -= WHEEL_DELTA)
-			mouse(x, KEY_WHEEL_UP, pt.x, pt.y);
-		for (; wheel <= -WHEEL_DELTA && rn < RING; wheel += WHEEL_DELTA) mouse(x, KEY_WHEEL_DOWN, pt.x, pt.y);
+		for (*d += GET_WHEEL_DELTA_WPARAM(w); *d >= WHEEL_DELTA && rn < RING; *d -= WHEEL_DELTA)
+			mouse(x, a ? KEY_WHEEL_RIGHT : KEY_WHEEL_UP, pt.x, pt.y);
+		for (; *d <= -WHEEL_DELTA && rn < RING; *d += WHEEL_DELTA) mouse(x, a ? KEY_WHEEL_LEFT : KEY_WHEEL_DOWN, pt.x, pt.y);
 		return 0;
 	}
 	case WM_SIZE:
@@ -279,6 +295,7 @@ static void win_free(struct win *w)
 	if (w->wdib) DeleteObject(w->wdib);
 	if (w->dib) DeleteObject(w->dib);
 	if (w->h) { SetWindowLongPtrW(w->h, GWLP_USERDATA, 0); DestroyWindow(w->h); }
+	grid_free(&w->on);
 	free(w);
 }
 
@@ -379,6 +396,25 @@ static int win_fds(int fds[2])
 	return 2;
 }
 
+/* Ctrl+= and Ctrl+- make the text a tenth bigger or smaller in every
+   window, Ctrl+0 its first size, as VS Code, Neovide and kitty do; 50% to
+   300%.  Taken before TranslateMessage, so no WM_CHAR (Ctrl+- would give
+   Ctrl-_) follows. */
+static int zoomed(const MSG *m)
+{
+	WPARAM k = m->wParam;
+	if (m->message != WM_KEYDOWN || GetKeyState(VK_CONTROL) >= 0) return 0;
+	int z = k == VK_OEM_PLUS || k == VK_ADD ? zoom + 1 : k == VK_OEM_MINUS || k == VK_SUBTRACT ? zoom - 1
+	      : k == '0' || k == VK_NUMPAD0 ? 0 : 99;
+	if (z == 99) return 0;
+	if (z >= -5 && z <= 20) {
+		zoom = z;
+		for (struct win *w = wins; w; w = w->link)
+			if (!make_font(w)) w->resized = w->stale = 1;
+	}
+	return 1;
+}
+
 static int win_input(int *out, int *from, int n)
 {
 	MSG m;
@@ -387,6 +423,7 @@ static int win_input(int *out, int *from, int n)
 	   loop, which waits with MWMO_INPUTAVAILABLE (asked of thread 0 for
 	   loop.h) */
 	while (rn < RING && PeekMessageW(&m, NULL, 0, 0, PM_REMOVE)) {
+		if (zoomed(&m)) continue;
 		TranslateMessage(&m);
 		DispatchMessageW(&m);
 	}
@@ -430,11 +467,12 @@ static void win_present(int id, const Grid *g, Grid *shown)
 	struct win *w = win_of(id);
 	if (!w || make_font(w)) return;
 	int all = w->stale || shown->rows != g->rows || shown->cols != g->cols;
-	if (all && (grid_resize(shown, g->rows, g->cols) || make_dib(w))) return;
+	if (all && (grid_resize(shown, g->rows, g->cols) || grid_resize(&w->on, g->rows, g->cols) || make_dib(w))) return;
 	w->stale = 0;
 	unsigned char dirty[g->rows];
 	GdiFlush();   /* CreateDIBSection's rule: GDI done with the bits (the last BitBlt) before they change */
 	paint(w->bits, w->dw, w->wbits, w->dw, g, shown, all, dirty);
+	for (int r = 0; r < g->rows; r++) if (all || dirty[r]) memcpy(&w->on.c[r * g->cols], &g->c[r * g->cols], sizeof *g->c * (size_t)g->cols);
 	HDC dc = GetDC(w->h);
 	if (all) BitBlt(dc, 0, 0, w->dw, w->dh, w->mem, 0, 0, SRCCOPY);
 	else for (int r = 0; r < g->rows; r++) if (dirty[r]) BitBlt(dc, 0, r * w->ch, g->cols * w->cw, w->ch, w->mem, 0, r * w->ch, SRCCOPY);

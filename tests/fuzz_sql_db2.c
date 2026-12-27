@@ -23,7 +23,7 @@ static int run(Db2 *d, const uint8_t *s, size_t n, size_t cut, int step)
 	*d = (Db2){ .m.net.fd = sv[0], .kill.net.fd = -1, .state = step < 3 ? DB2_LOGIN : DB2_BUSY, .ccsid = 37, .level = 16 };
 	d->m.step = step < 3 ? step : step + 1;   /* S_SEED, S_START, S_ATTR; S_PREP, S_FETCH, S_EXEC (db2.c) */
 	strcpy(d->user, "U"), strcpy(d->pass, "p"), strcpy(d->schema, "S");
-	int r = str_add(&d->sql, "VALUES 1;DELETE FROM S.T;SELECT 2", 34) || (d->sql.n--, 0);
+	int r = str_add(&d->sql, "VALUES 1;DELETE FROM S.T;CALL P();SELECT 2", 43) || (d->sql.n--, 0);
 	r = r || str_add(&d->m.in, (const char *)s, cut) || db2_parse(d, &d->m);
 	drain();
 	r = r || str_add(&d->m.in, (const char *)s + cut, n - cut) || db2_parse(d, &d->m);

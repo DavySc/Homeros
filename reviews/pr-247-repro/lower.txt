@@ -1,0 +1,6 @@
+$ mkdir -p l/a l/b && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>exe</OutputType></PropertyGroup></Project>\n' > l/a/A.csproj && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n' > l/b/B.csproj && printf '<Solution>\n  <Project Path="a/A.csproj" />\n  <Project Path="b/B.csproj" />\n</Solution>\n' > l/L.slnx && printf 'System.Console.WriteLine(1);\n' > l/a/P.cs
+start l/a/P.cs
+see Console
+keys <Space>mt
+see dotnet: startup project B
+end
