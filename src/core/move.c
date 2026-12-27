@@ -635,7 +635,10 @@ static void curs_columns(Editor *e, Win *w, int may_scroll)
 			w->skipcol += (size_t)(ex * w2);
 			wrow -= ex;
 		}
-	} else if (!p_sms) w->skipcol = 0;
+	} else if (!p_sms && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;
+	/* (kept for a cursor past the end of a line as tall as the window, which
+	   needs a row below: Neovim drops it there each second time it looks,
+	   measured after :redraw!, and here every frame looks) */
 	w->frame->s.wrow = (int)wrow;
 	w->frame->s.wcol = (int)wcol;
 	w->frame->s.crow = b.crow;
