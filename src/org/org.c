@@ -3157,10 +3157,10 @@ size_t orgfx_latex(OrgFx *f, size_t line, OrgTex *out, size_t cap)
 			for (m += 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;
 			if (m == blanks(l) + 7 || !is(m++, "}")) continue;
 		} else continue;
-		if (!(n = context(m)) || OB[n - 1].t != O_LATEX) { p = m - 1; continue; }
+		if (!(n = context(m)) || OB[n - 1].t != O_LATEX) continue;   /* no match inside a match */
 		a = OB[n - 1].b;
 		out[k++] = (OrgTex){ a, z = ctx_end(n), is(a, "$$") || is(a, "\\[") };
-		p = (z > m ? z : m) - 1;
+		p = z - 1;   /* z >= m: a fragment holds its match's last character */
 	}
 	FOLD = 0;
 	return to_new(f, out, k);

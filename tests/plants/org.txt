@@ -298,7 +298,7 @@ org: struct: refusal: bullet limit one byte down (PR 200 third review)~test TEST
 org: struct: new_bul: no cut (PR 200 third review)~test TESTS=org~~src/org/org.c~	if (k > 23) k = 23;~
 org: struct: fix_bul: counter cut at 22 (PR 200 third review)~test TESTS=org~~src/org/org.c~LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~LI[i].cz - LI[i].ca < 22 ? LI[i].cz - LI[i].ca : 22
 org: latex previews: display: \[ is one~test TESTS=org~~src/org/org.c~is(a, "$$") || is(a, "\\[") };~is(a, "$$") };
-org: latex previews: the search goes on from a fragment's end~test TESTS=org~~src/org/org.c~		p = (z > m ? z : m) - 1;~		p = m - 1;
+org: latex previews: the search goes on from a fragment's end~test TESTS=org~~src/org/org.c~		p = z - 1;~		p = m - 1;
 org: latex previews: a line starting inside a fragment from the lines above~test TESTS=org~~src/org/org.c~OB[n - 1].b < l ? ctx_end(n) : l;~OB[n - 1].b < l ? l : l;
 org: latex previews: an environment's overlay deletes its keywords' fragments~test TESTS=org~~src/org/org.c~	if ((x = at_point(l)) != ORG_NONE && PE[x].type == ORG_LATEX_ENVIRONMENT) {~	if ((x = at_point(l)) != ORG_NONE && PE[x].type == ORG_LATEX_ENVIRONMENT && 0) {
 org: latex previews: an environment on its first line only~test TESTS=org~~src/org/org.c~		if (PE[x].begin == l && cap)~		if (cap)
@@ -312,3 +312,12 @@ org: one state a frame: conceal does not update~test TESTS=org~~src/org/org.c~	C
 org: latex previews: a header's key ends at the word's last colon~test TESTS=org~~src/org/org.c~		if (z != a + 14 || !lit(a, "#+LATEX_HEADER")) continue;~		if (!lit(a, "#+LATEX_HEADER")) continue;
 org: latex previews: a header's value trimmed~test TESTS=org~~src/org/org.c~		for (a = blanks(z + 1), z = eol(a); z > a && one(z - 1, " \t\r"); z--) ;~		a = blanks(z + 1), z = eol(a);
 org: struct: x reads a box after a counter of a letter~test TESTS=org~~src/org/org.c~	if (lit(a, "[@") && !digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;~
+org: one state a frame: a line starting where the new text ends is touched~test TESTS=org~~src/org/org.c~	return p > f->hc ? p - f->hc + f->ho : ORG_NONE;~	return p >= f->hc ? p - f->hc + f->ho : ORG_NONE;
+org: latex previews: cap 0 on an environment's line~test TESTS=org~~src/org/org.c~		if (PE[x].begin == l && cap) out[k++]~		if (PE[x].begin == l) out[k++]
+org: latex previews: the walk keeps to cap~test TESTS=org~~src/org/org.c~; p < e && k < cap; p++) {~; p < e; p++) {
+org: latex previews: an environment's name is not empty~test TESTS=org~~src/org/org.c~			if (m == blanks(l) + 7 || !is(m++, "}")) continue;~			if (!is(m++, "}")) continue;
+org: latex previews: * in an environment's name~test TESTS=org~~src/org/org.c~			for (m += 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;~			for (m += 7; m < e && (alpha(m) || digit(m)); m++) ;
+org: latex previews: digits in an environment's name~test TESTS=org~~src/org/org.c~			for (m += 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;~			for (m += 7; m < e && (alpha(m) || S[m] == '*'); m++) ;
+org: struct: x reads a box after [@start:N]~test TESTS=org~~src/org/org.c~!digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;~!digit(a + 2)) q = ORG_NONE;
+org: latex previews: a header's value less its \r~test TESTS=org~~src/org/org.c~z > a && one(z - 1, " \t\r"); z--) ;¶		out[k++] = (OrgTex){ a, z, 0 };~z > a && one(z - 1, " \t"); z--) ;¶		out[k++] = (OrgTex){ a, z, 0 };
+org: latex previews: \r before an environment's end dropped~test TESTS=org~~src/org/org.c~		for (z = PE[x].end; z > l && one(z - 1, " \r\t\n"); z--) ;~		for (z = PE[x].end; z > l && one(z - 1, " \t\n"); z--) ;

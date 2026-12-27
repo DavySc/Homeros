@@ -1475,6 +1475,7 @@ static const struct { size_t pos; const char *dirs, *text, *want; } todos[] = {
 	{ 5, "M", "1. a [ ] b\n", "1. a\n2. b\n-- 8\n" },
 	/* x reads no box after a counter of a letter, as org-at-item-checkbox-p (PR 200's fourth review) */
 	{ 3, "x", "- [@a] [X] b\n", "- [@a] [X] b\n-- 3\n" },
+	{ 3, "x", "- [@start:5] [X] b\n", "- [@start:5] [ ] b\n-- 3\n" },   /* a number counter: the box is read */
 	{ 5, "M", "1. a [@5] c\n2. d\n", "1. a\n2. [@5] c\n3. d\n-- 13\n" },
 	{ 8, "M", "- a\n+ b [X] c\n", "- a\n- b\n- c\n-- 10\n" },
 	{ 3, "M",
@@ -2183,6 +2184,11 @@ static double frame(const char *s, size_t m, size_t l0, size_t w, size_t c, int 
 static const struct { const char *text, *want; } texes[] = {
 	{ "a \\begin{x} b\n", "" },   /* \begin only at a line's start: Org's regexp */
 	{ "a \\begin{x}\\foo\n", "" },   /* nor the fragment it ends at */
+	{ "\\begin{} a\n", "" },   /* a name of one or more of [A-Za-z0-9*] */
+	{ "\\begin{a*} b\n", "!tex 0 10 0\n" },
+	{ "\\begin{a1} b\n", "!tex 0 10 0\n" },
+	{ "#+LATEX_HEADER: \\x\r\n", "!hdr \\x\n" },
+	{ "\\begin{x}\n\\end{x}\n\r\n \r\na\n", "!tex 0 17 1\n" },   /* the \r too before it */
 	{ "\\begin{x}\\foo\n", "!tex 9 13 0\n" },
 	{ "\\(a\nb $c\\)\n", "!tex 0 10 0\n" },   /* line 1 starts inside a fragment: the search goes on from its end */
 	{ "\\begin{x}\na\n\\end{x}\n\nb $y$ \n", "!tex 0 19 1\n!tex 23 26 0\n" },   /* the newlines after it dropped */
@@ -2411,6 +2417,22 @@ int main(void)
 	CHECK(orgfx_update(x, NULL) && orgfx_latex(x, 0, ot, 2) == 1 && ot[0].z == 8);
 	orgfx_free(x);
 	text_free(t);
+	/* a line starting where the edit's new text ends is touched by it */
+	t = text_new("a\nbx^{2}\n", 9);
+	x = t ? orgfx_new(t) : NULL;
+	CHECK(x && orgfx_update(x, NULL));
+	orgfx_edit(x, t, 2, 1, 0);
+	CHECK(!text_delete(t, 2, 1) && orgfx_conceal(x, 1, cc, 4) == 0);
+	orgfx_free(x);
+	text_free(t);
+	/* cap bounds what is written: on an environment's line, and in the walk */
+	OrgTex *few = malloc(2 * sizeof *few);
+	t = text_new("\\begin{x}\n\\end{x}\n$a$ $b$ $c$\n", 30);
+	x = t ? orgfx_new(t) : NULL;
+	CHECK(few && x && orgfx_update(x, NULL) && orgfx_latex(x, 0, few + 2, 0) == 0 && orgfx_latex(x, 2, few, 2) == 2);
+	orgfx_free(x);
+	text_free(t);
+	free(few);
 	/* valid() forgets the paragraph it read once the text changes: a fragment
 	   from the line above now holds line 2, whose span is no longer thrown */
 	unsigned char f0[24];
