@@ -18,7 +18,7 @@ keys <C-w>k/WHILE @n<CR>c
 see Finish this text first
 keys iWhy 500?<Esc>ZZ
 see          you   
-$ grep -q '^R 4 import.sql' .git/homeros-drafts-412
+$ grep -q '^R 4 [0-9a-f]* import.sql' .git/homeros-drafts-412
 $ touch ~/forgehost.stop
 keys :q!<CR>
 end

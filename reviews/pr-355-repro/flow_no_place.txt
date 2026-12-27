@@ -17,7 +17,7 @@ see : Z Z to send, Z Q to drop
 keys <C-w>kgg/Good idea<CR>c
 see GitHub has no answers
 keys <C-w>jiWhy 500?<Esc>ZZ
-$ grep -q '^R 4 import.sql' .git/homeros-drafts-412
+$ grep -q '^R 4 [0-9a-f]* import.sql' .git/homeros-drafts-412
 $ touch ~/forgehost.stop
 keys :q!<CR>
 end

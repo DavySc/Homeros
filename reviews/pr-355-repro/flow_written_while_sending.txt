@@ -20,10 +20,13 @@ $ echo 8 > ~/forgehost.wait
 keys ggR
 see Comments only
 keys Comments<CR>
+# since 4bcf63f9 c is refused until the answer is there
+keys gg/What happens<CR>c
+see Still sending
+see Review sent
 keys gg/What happens<CR>c
 see : Z Z to send, Z Q to drop
 keys iLate.<Esc>ZZ
-see Review sent
 # the draft written meanwhile is still a draft, or it was sent
 $ rm ~/forgehost.wait; sleep 2; test -e .git/homeros-drafts-412 || grep -q 'Late' ~/forgehost.sent
 $ touch ~/forgehost.stop
