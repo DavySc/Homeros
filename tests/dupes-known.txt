@@ -21,4 +21,3 @@ number-parse src/org/org.c
 number-parse src/org/org.c
 clock src/win/backend.c
 clock src/win/backend.c
-percent src/git/os.c
