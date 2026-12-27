@@ -141,7 +141,7 @@ quoting. `tests/snip_scope.txt` holds 768 random queries with SQL Server
 (**measured**; `src/snip/conform/scope.py` makes more); the rules for Db2 rest on
 IBM's manual (**hypothesis**). Where a select-list item starts it also offers window
 functions by what they compute ("running total of amount"), grouped and
-ordered as the query's own ORDER BY says; about 50,000 of them ran on the four
+ordered as the query's own ORDER BY says; about 47,000 of them ran on the four
 servers and none was refused (**measured**; DESIGN.md, New approaches). Quoted names read back as themselves
 (**proved**, `design/proofs/Quote.lean`). Ctrl-Space in Insert mode opens
 the list where no word is typed yet. When a buffer

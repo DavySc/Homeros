@@ -3,8 +3,8 @@
    name in many tables) with a place, and every column name and alias.column the
    server took there (src/snip/conform/scope.py).  Offered but refused is a
    wrong name; accepted but not offered a missing one.  And the window
-   functions offered, held to snip_windows.txt: a query, a label, its note and
-   its SQL (no note: not offered). */
+   functions offered, held to snip_windows.txt: a query, a label, its place,
+   its note and its SQL (no place: not offered). */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -101,14 +101,16 @@ int main(void)
 	}
 	int nw = 0;
 	while (getline(&line, &cap, v) > 0) {
-		char path[32], want[2048], *t[5];
+		char path[32], want[2048], *t[6];
 		if (*line == '#') continue;
-		t[0] = strtok(line, "\t"), t[1] = strtok(NULL, "\t"), t[2] = strtok(NULL, "\t\n"), t[3] = strtok(NULL, "\t"), t[4] = strtok(NULL, "\n");
+		t[0] = strtok(line, "\t"), t[1] = strtok(NULL, "\t"), t[2] = strtok(NULL, "\t\n"), t[3] = strtok(NULL, "\t"), t[4] = strtok(NULL, "\t"), t[5] = strtok(NULL, "\n");
+		for (char *p = t[1]; (p = strstr(p, "\\n")); ) *p++ = ' ', *p++ = '\n';
 		snprintf(path, sizeof path, "%s/q.sql", t[0]);
 		core_edit_file(&e, path, 1), sql_status(&e, e.buf);
 		ask(&e, "", t[1], "");
-		snprintf(want, sizeof want, t[4] ? "%s\t%s\t%s\n" : "\t%s\t", t[2], t[3], t[4]);
-		if (!strstr(wins, want) != !t[4]) nbad++, fprintf(stderr, "%s: %s\n  %s: %s", t[0], t[1], t[4] ? "not offered" : "offered", want), fprintf(stderr, "%s", wins);
+		snprintf(want, sizeof want, t[5] ? "\t%s\t%s\t%s\n" : "\t%s\t", t[2], t[4], t[5]);
+		const char *at = strstr(wins, want);
+		if (!at != !t[5] || (at && at[-1] != *t[3])) nbad++, fprintf(stderr, "%s: %s\n  %s: %s", t[0], t[1], t[5] ? "not offered so" : "offered", want), fprintf(stderr, "%s", wins);
 		nw++;
 	}
 	CHECK(nw > 20);
