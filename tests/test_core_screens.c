@@ -15,6 +15,7 @@
 #include "core.h"
 #include "fold.h"
 #include "keyname.h"
+#include "syntax.h"
 #include "uni.h"
 #include "../src/core/core_int.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
@@ -274,6 +275,14 @@ static int replay(const char *path)
 			for (int s = 0; s < nscr; s++) {
 				if (s) token(&e, &g, tokens[s - 1]);
 				core_draw(&e, NULL, &g);
+				/* main.c's deferred work once the frame is out: the
+				   current buffer's parse, then the frame again; the
+				   screen compared is the one the editor settles on */
+				size_t r1, r2;
+				if (syntax_update(e.buf->syn, e.buf->text, NULL, &r1, &r2)) {
+					if (r1 < r2) core_folds(&e, e.buf, r1, r2);
+					core_draw(&e, NULL, &g);
+				}
 				total++;
 				/* rows above the command line, the status lines by their
 				   rulers: Neovim's headless command line shows typed commands

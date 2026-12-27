@@ -9755,15 +9755,6 @@ F
 F 2a2a20680acebb7820cebb780a666f6f0a
 T new
 T k:u
-T tabsp
-T k:$
-T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
-T zo
-T bp
-T k:0
-T 2gj
-T 7C-y
-T pum:23:1:9
 P
 S 1
 S ~
@@ -9799,114 +9790,6 @@ R
 R
 R
 S Al...nge
-M - - -
-P
-S  2  Name]  No Name]X
-S 1
-R
-S ~
-S ~
-R
-R
-R
-R
-S :tab split
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-S  2+ Name]  +  Name]X
-S 1   yyyyyyyyyyyyyyy
-R
-R
-R
-R
-R
-R
-S < 1,74           All
-S 
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-S  2+ Name]  f0.org  X
-S 1
-R
-R
-R
-R
-R
-R
-S < 0,0-1          All
-S :bp
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-S  2+ Name]  + f0.orgX
-R
-R
-R
-R
-R
-R
-R
-S < 1,1            All
-R
 M - - -
 E
 C 30 40
@@ -11871,7 +11754,7 @@ T only
 T k:0
 T sp
 T k:7$
-T size:10:68
+T nop
 T zz
 T w:w
 T vs
@@ -12074,27 +11957,67 @@ S < 7,17           85%
 R
 M - - -
 P
-S 1    λx ^? longerword 全角全角全角全角全角全角全角全角全角全角全角全
-S   1 file:p5.png
-S     #
-S     #
-S     #
-S     #
-S f0.org                                            1,1            Top
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 S 7    file:p9.png
-S f0.org                                            7,17           92%
-S 
-M - - -
-P
+S     #
 R
 R
 R
 R
 R
 R
-R
-R
-R
+S < 7,17           87%
 R
 M - - -
 P
@@ -12108,75 +12031,87 @@ R
 R
 R
 R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 M - - -
 P
-S 1    λx ^? longerword 全角全角全>│1    λx ^? longerword 全角全角全角
-S   1 file:p5.png                  │  1 file:p5.png
-S     #                            │    #
-S     #                            │    #
-S     #                            │    #
-S     #                            │    #
-S f0.org         1,1            Top f0.org          1,1            Top
+S 1│1    λx ^? longerw
+S  │  1 file:p5.png
+S  │    #
+S  │    #
+S  │    #
+S  │    #
+S  │    #
+S  │  2  aaaaaaaaaaaaa
+S  │  3 aaaaaaaaaaaaaa
+S  │  4 ab漢
+S  │  5 x file:p7.png
+S  │    #
+S  │    #
+S < <,1            Top
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 R
 R
 S :vs
 M - - -
 P
-S 1    λx ^? longerword 全角全角全>│2   file:p5.png
-S   1 file:p5.png                  │    #
+S 1│  1 file:p5.png
+S  │    #
 R
 R
 R
 R
-S f0.org         1,1            Top f0.org          2,1            14%
+S  │3    aaaaaaaaaaaaa
+S  │  1 aaaaaaaaaaaaaa
+S  │  2 ab漢
+S  │  3 x file:p7.png
+S  │    #
 R
 R
-R
-M - - -
-P
-S 1    λx ^? longerword 全角全角全>│    #
-R
-S     #                            │3    aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S     #                            │  1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S     #                            │  2 ab漢
-S     #                            │  3 x file:p7.png
-S f0.org         1,1            Top f0.org          3,1            71%
-R
-R
-R
-M - - -
-P
-S 1    λx ^? longerword 全角全角全>│1    λx ^? longerword 全角全角全角
-S   1 file:p5.png                  │  1 file:p5.png
-S     #                            │    #
-S     #                            │    #
-S     #                            │    #
-S     #                            │    #
-S f0.org         1,1            Top f0.org          1,1            Top
-R
-R
-R
-M - - -
-P
-S 1    λx ^? longerword 全角全角全>│2   file:p5.png
-S   1 file:p5.png                  │    #
+S < <,1            33%
 R
 R
 R
 R
-S f0.org         1,1            Top f0.org          2,1            14%
-R
-R
-R
-M - - -
-P
-S 1    λx ^? longerword 全角全角全>│    #
 R
 R
 R
 R
-S     #                            │3    aaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-S f0.org         1,1            Top f0.org          3,1            28%
+R
+R
+R
+R
+R
 R
 R
 R
@@ -12184,13 +12119,161 @@ M - - -
 P
 R
 R
-S     #                            │3   aaaaaaaaaaaaaaaaaaaaaaaaa ^Ax
-S     #                            │  1 aaaaaaaaaaaa x
-S     #                            │  2              ა_b
-S     #                            │  3 le:p7.png    bar_1
-S f0.org [+]     1,1            Top f0.org [+]       λx
-S 7    file:p9.png                                   yyyyyyyyyyyyyyy>
-S f0.org [+]                                         z
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1│1    λx ^? longerw
+S  │  1 file:p5.png
+R
+R
+R
+R
+S  │    #
+S  │  2  aaaaaaaaaaaaa
+S  │  3 aaaaaaaaaaaaaa
+S  │  4 ab漢
+S  │  5 x file:p7.png
+R
+R
+S < <,1            Top
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1│  1 file:p5.png
+S  │    #
+R
+R
+R
+R
+S  │3    aaaaaaaaaaaaa
+S  │  1 aaaaaaaaaaaaaa
+S  │  2 ab漢
+S  │  3 x file:p7.png
+S  │    #
+R
+R
+S < <,1            33%
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1│    #
+R
+R
+R
+R
+S  │  1  aaaaaaaaaaaaa
+S  │4   aaaaaaaaaaaaaa
+S  │  1 ab漢
+S  │  2 x file:p7.png
+S  │    #
+R
+R
+R
+S < <,1            50%
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+S  │  1
+S  │4   aaaaa აx
+S  │  x
+S  │  ა_b
+S  │  bar_1
+S  │  λx
+S  │  yyyyyyyyyyyyyyy>
+S  │  z
+S < < foo2
+S     foobar2
+S     é2
+S     longerword_comp>
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 S -- INSERT --
 M - - -
 E
@@ -20385,8 +20468,6 @@ T k:15G
 T C-f
 T b:2
 T k:k
-T tabnew
-T w:|
 P
 S 1   ab漢 漢 é
 S   1 +--- 11 lines: *** h························································
@@ -20620,58 +20701,6 @@ R
 R
 R
 S :b 2
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-S  2 [No Name]  [No Name]                                                        X
-S 1
-R
-R
-R
-R
-R
-R
-R
-R
-S ~
-S ~
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-S :tabnew
 M - - -
 P
 R
@@ -21709,7 +21738,7 @@ T sp
 T w:p
 T w3:=
 T k:0
-T size:20:68
+T nop
 P
 S 1   x
 S   1 file:p9.png
@@ -21841,26 +21870,30 @@ R
 R
 M - - -
 P
-S 1   x
-S   1 file:p9.png
-S     #
-S     #
-S     #
-S     #
-S     #
-S     #
-S     #
-S     #
-S     #
-S f0.org                                            1,1            Top
-S 1   x
-S   1 file:p9.png
-S     #
-S     #
-S     #
-S     #
-S f0.org                                            1,1            Top
-S 
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 M - - -
 E
 C 15 20
@@ -24289,9 +24322,6 @@ V
 F 090a
 T new
 T C-y
-T tabnew
-T C-u
-T 7L
 P
 S 1
 S ~
@@ -24315,42 +24345,6 @@ R
 R
 S < 0,0-1          All
 S :new
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
-M - - -
-P
-S  2  Name]  No Name]X
-S 1
-R
-S ~
-S ~
-R
-R
-R
-R
-S :tabnew
-M - - -
-P
-R
-R
-R
-R
-R
-R
-R
-R
-R
-R
 M - - -
 P
 R
@@ -27181,7 +27175,7 @@ T C-f
 T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
 T C-e
 T 3C-f
-T size:23:56
+T nop
 T alt
 T k:G
 T k:Onew line<Esc>
@@ -27423,87 +27417,91 @@ R
 R
 M - - -
 P
-S   8 x ^? ^? ^? longerword ab漢 foo ). ^│1   yyyyyyy
-S   7 foo ). é                           │~
-S   6 longerword                         │~
-S   5 +---  2 lines: ** h················│~
-S   4 +--- 10 lines: ** h················│~
-S   3 +--- 10 lines: ** h················│~
-S   2 * h                                │~
-S   1 file:p3.png                        │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│~
-S   1 x file:p8.png                      │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S f0.org               29,1-8          9% <4           All
-S 
-M - - -
-P
-S   8 x ^? ^? ^? longerword ab漢 foo ). ^│1         😀 x é
-S   7 foo ). é                           │  1 ^? ^? ^? lon
-S   6 longerword                         │  2 o ). é
-S   5 +---  2 lines: ** h················│  3 ngerword
-S   4 +--- 10 lines: ** h················│  4 +---  2 line
-S   3 +--- 10 lines: ** h················│  5 +--- 10 line
-S   2 * h                                │  6 +--- 10 line
-S   1 file:p3.png                        │  7 h
-S     #                                  │  8 file:p3.png
-S     #                                  │    #
-S     #                                  │    #
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│    #
-S   1 x file:p8.png                      │  9       ab漢 (
-S     #                                  │ 10 file:p8.png
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S f0.org               29,1-8          9% <-9          Top
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 R
 M - - -
 P
+S   9         😀 x é                     │1           😀 x é
+S   8 x ^? ^? ^? longerword ab漢 foo ). ^│  1 x ^? ^? ^? longerword ab漢 foo ). ^A
+S   7 foo ). é                           │  2 foo ). é
+S   6 longerword                         │  3 longerword
+S   5 +---  2 lines: ** h················│  4 +---  2 lines: ** h·················
+S   4 +--- 10 lines: ** h················│  5 +--- 10 lines: ** h·················
+S   3 +--- 10 lines: ** h················│  6 +--- 10 lines: ** h·················
+S   2 * h                                │  7 * h
+S   1 file:p3.png                        │  8 file:p3.png
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  9         ab漢 ( ^? 😀  aaaaaaaaaaaaaa
+S   1 x file:p8.png                      │ 10 x file:p8.png
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S f0.org               29,1-8         Top f0.org                1,2-9          Top
+R
+M - - -
+P
+S   9         😀 x é                     │    #
 S   8 x ^? ^? ^? longerword ab漢 foo ). ^│    #
 S   7 foo ). é                           │    #
-S   6 longerword                         │  6  λx , aaaaaa
-S   5 +---  2 lines: ** h················│  5 h
-S   4 +--- 10 lines: ** h················│  4 λx 😀 x
-S   3 +--- 10 lines: ** h················│  3  全角全角全>
+S   6 longerword                         │  6 😀 λx , aaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   5 +---  2 lines: ** h················│  5 * h
+S   4 +--- 10 lines: ** h················│  4 ( λx 😀 x
+S   3 +--- 10 lines: ** h················│  3 漢 全角全角全角全角全角全角全角全角>
 S   2 * h                                │  2 file:p12.png
 S   1 file:p3.png                        │    #
-S     #                                  │    #
 R
 R
 R
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│    #
 S   1 x file:p8.png                      │    #
-S     #                                  │    #
 R
 R
 R
 R
 R
-S     #                                  │  1 h
-S     #                                  │40        λx é x
-S f0.org               29,1-8          9% <2-9         Bot
+R
+S     #                                  │  1 * h
+S     #                                  │40          λx é x longerword 漢
+S f0.org               29,1-8         Top f0.org                40,2-9         Bot
 R
 M - - -
 P
 R
-S   7 foo ). é                           │  6  , aaaaaaaaa
-S   6 longerword                         │  5
-S   5 +---  2 lines: ** h················│  4 😀 x
-S   4 +--- 10 lines: ** h················│  3 角全角全角全
-S   3 +--- 10 lines: ** h················│  2 e:p12.png
+R
+S   7 foo ). é                           │  6 😀 λx , aaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   6 longerword                         │  5 * h
+S   5 +---  2 lines: ** h················│  4 ( λx 😀 x
+S   4 +--- 10 lines: ** h················│  3 漢 全角全角全角全角全角全角全角全角>
+S   3 +--- 10 lines: ** h················│  2 file:p12.png
 S   2 * h                                │    #
 R
 R
@@ -27516,13 +27514,14 @@ R
 R
 R
 R
-S     #                                  │  1
-S     #                                  │40     new line
-S     #                                  │  1    λx é x lo
-S f0.org [+]           29,1-8          8% <16          Bot
+S     #                                  │  1 * h
+S     #                                  │40          new line
+S     #                                  │  1         λx é x longerword 漢
+S f0.org [+]           29,1-8         Top f0.org [+]            40,16          Bot
 R
 M - - -
 P
+R
 R
 S   7 foo ). é                           │    #
 S   6 longerword                         │    #
@@ -27534,9 +27533,9 @@ R
 R
 R
 R
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  1
-S   1 x file:p8.png                      │40     new line
-S     #                                  │  1    λx é x lo
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  1 * h
+S   1 x file:p8.png                      │40          new line
+S     #                                  │  1         λx é x longerword 漢
 S     #                                  │~
 S     #                                  │~
 S     #                                  │~
@@ -27560,7 +27559,8 @@ R
 R
 R
 R
-S   1 x file:p8.png                      │40     new linxe
+R
+S   1 x file:p8.png                      │40          new linxe
 R
 R
 R
@@ -27584,9 +27584,10 @@ R
 R
 R
 R
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  2
-S   1 x file:p8.png                      │  1    new linxe
-S     #                                  │41     λx é x lo
+R
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  2 * h
+S   1 x file:p8.png                      │  1         new linxe
+S     #                                  │41          λx é x longerword 漢
 R
 R
 R
@@ -27594,7 +27595,7 @@ R
 R
 R
 R
-S f0.org [+]           29,1-8          8% <11-16       Bot
+S f0.org [+]           29,1-8         Top f0.org [+]            41,11-16       Bot
 R
 M - - -
 E
@@ -32519,7 +32520,7 @@ T C-f
 T k:Ayyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy<Esc>
 T C-e
 T 3C-f
-T size:23:56
+T nop
 T alt
 T k:G
 T k:Onew line<Esc>
@@ -32761,87 +32762,91 @@ R
 R
 M - - -
 P
-S   8 x ^? ^? ^? longerword ab漢 foo ). ^│1   yyyyyyy
-S   7 foo ). é                           │~
-S   6 longerword                         │~
-S   5 +---  2 lines: ** h················│~
-S   4 +--- 10 lines: ** h················│~
-S   3 +--- 10 lines: ** h················│~
-S   2 * h                                │~
-S   1 file:p3.png                        │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│~
-S   1 x file:p8.png                      │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S     #                                  │~
-S f0.org               29,1-8          9% <4           All
-S 
-M - - -
-P
-S   8 x ^? ^? ^? longerword ab漢 foo ). ^│1         😀 x é
-S   7 foo ). é                           │  1 ^? ^? ^? lon
-S   6 longerword                         │  2 o ). é
-S   5 +---  2 lines: ** h················│  3 ngerword
-S   4 +--- 10 lines: ** h················│  4 +---  2 line
-S   3 +--- 10 lines: ** h················│  5 +--- 10 line
-S   2 * h                                │  6 +--- 10 line
-S   1 file:p3.png                        │  7 h
-S     #                                  │  8 file:p3.png
-S     #                                  │    #
-S     #                                  │    #
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│    #
-S   1 x file:p8.png                      │  9       ab漢 (
-S     #                                  │ 10 file:p8.png
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S     #                                  │    #
-S f0.org               29,1-8          9% <-9          Top
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
 R
 M - - -
 P
+S   9         😀 x é                     │1           😀 x é
+S   8 x ^? ^? ^? longerword ab漢 foo ). ^│  1 x ^? ^? ^? longerword ab漢 foo ). ^A
+S   7 foo ). é                           │  2 foo ). é
+S   6 longerword                         │  3 longerword
+S   5 +---  2 lines: ** h················│  4 +---  2 lines: ** h·················
+S   4 +--- 10 lines: ** h················│  5 +--- 10 lines: ** h·················
+S   3 +--- 10 lines: ** h················│  6 +--- 10 lines: ** h·················
+S   2 * h                                │  7 * h
+S   1 file:p3.png                        │  8 file:p3.png
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  9         ab漢 ( ^? 😀  aaaaaaaaaaaaaa
+S   1 x file:p8.png                      │ 10 x file:p8.png
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S     #                                  │    #
+S f0.org               29,1-8         Top f0.org                1,2-9          Top
+R
+M - - -
+P
+S   9         😀 x é                     │    #
 S   8 x ^? ^? ^? longerword ab漢 foo ). ^│    #
 S   7 foo ). é                           │    #
-S   6 longerword                         │  6  λx , aaaaaa
-S   5 +---  2 lines: ** h················│  5 h
-S   4 +--- 10 lines: ** h················│  4 λx 😀 x
-S   3 +--- 10 lines: ** h················│  3  全角全角全>
+S   6 longerword                         │  6 😀 λx , aaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   5 +---  2 lines: ** h················│  5 * h
+S   4 +--- 10 lines: ** h················│  4 ( λx 😀 x
+S   3 +--- 10 lines: ** h················│  3 漢 全角全角全角全角全角全角全角全角>
 S   2 * h                                │  2 file:p12.png
 S   1 file:p3.png                        │    #
-S     #                                  │    #
 R
 R
 R
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│    #
 S   1 x file:p8.png                      │    #
-S     #                                  │    #
 R
 R
 R
 R
 R
-S     #                                  │  1 h
-S     #                                  │40        λx é x
-S f0.org               29,1-8          9% <2-9         Bot
+R
+S     #                                  │  1 * h
+S     #                                  │40          λx é x longerword 漢
+S f0.org               29,1-8         Top f0.org                40,2-9         Bot
 R
 M - - -
 P
 R
-S   7 foo ). é                           │  6  , aaaaaaaaa
-S   6 longerword                         │  5
-S   5 +---  2 lines: ** h················│  4 😀 x
-S   4 +--- 10 lines: ** h················│  3 角全角全角全
-S   3 +--- 10 lines: ** h················│  2 e:p12.png
+R
+S   7 foo ). é                           │  6 😀 λx , aaaaaaaaaaaaaaaaaaaaaaaaaaaa
+S   6 longerword                         │  5 * h
+S   5 +---  2 lines: ** h················│  4 ( λx 😀 x
+S   4 +--- 10 lines: ** h················│  3 漢 全角全角全角全角全角全角全角全角>
+S   3 +--- 10 lines: ** h················│  2 file:p12.png
 S   2 * h                                │    #
 R
 R
@@ -32854,13 +32859,14 @@ R
 R
 R
 R
-S     #                                  │  1
-S     #                                  │40     new line
-S     #                                  │  1    λx é x lo
-S f0.org [+]           29,1-8          8% <16          Bot
+S     #                                  │  1 * h
+S     #                                  │40          new line
+S     #                                  │  1         λx é x longerword 漢
+S f0.org [+]           29,1-8         Top f0.org [+]            40,16          Bot
 R
 M - - -
 P
+R
 R
 S   7 foo ). é                           │    #
 S   6 longerword                         │    #
@@ -32872,9 +32878,9 @@ R
 R
 R
 R
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  1
-S   1 x file:p8.png                      │40     new line
-S     #                                  │  1    λx é x lo
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  1 * h
+S   1 x file:p8.png                      │40          new line
+S     #                                  │  1         λx é x longerword 漢
 S     #                                  │~
 S     #                                  │~
 S     #                                  │~
@@ -32898,7 +32904,8 @@ R
 R
 R
 R
-S   1 x file:p8.png                      │40     new linxe
+R
+S   1 x file:p8.png                      │40          new linxe
 R
 R
 R
@@ -32922,9 +32929,10 @@ R
 R
 R
 R
-S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  2
-S   1 x file:p8.png                      │  1    new linxe
-S     #                                  │41     λx é x lo
+R
+S 29          ab漢 ( ^? 😀  aaaaaaaaaaaaa│  2 * h
+S   1 x file:p8.png                      │  1         new linxe
+S     #                                  │41          λx é x longerword 漢
 R
 R
 R
@@ -32932,7 +32940,7 @@ R
 R
 R
 R
-S f0.org [+]           29,1-8          8% <11-16       Bot
+S f0.org [+]           29,1-8         Top f0.org [+]            41,11-16       Bot
 R
 M - - -
 E

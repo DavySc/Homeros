@@ -506,7 +506,9 @@ int main(void)
 	core_draw(&e, NULL, &g);
 	CHECK(win_fill(e.win, 1) == 4);
 	Win *a = e.win;
-	a->top = 1, a->frame->s.topfill = 3, a->line = 7;
+	/* winrestview(): set_topline(), so w_botline is looked at again */
+	core_set_top(a, 1);
+	a->frame->s.topfill = 3, a->line = 7;
 	core_update(&e);
 	core_draw(&e, NULL, &g);
 	CHECK(a->top == 1 && a->frame->s.topfill == 3 && a->line == 7);
