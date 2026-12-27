@@ -454,6 +454,7 @@ static void grep(void)
 	if (!file_load(f, &s, &n, &id)) {
 		Str part = { 0 };
 		str_lines(&part, s, n, module, &mods);
+		if (part.n) module(&mods, part.s, part.n);
 		str_free(&part);
 		free(s);
 	}

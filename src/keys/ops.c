@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "../file/state.h"
 #include "k.h"
 #include "loop.h"
 #include "match.h"
@@ -1956,9 +1957,10 @@ static int since_head(char *dir, char *name, const char *in, size_t len, Str *li
 	Str crlf = { 0 };
 	int n = 0, bad = 0;
 	/* as :w writes it, for git to convert as it converts the file */
+	len -= B->noeol != 0;
 	for (size_t i = 0, z; B->dos && i < len; i = z + 1) {
 		for (z = i; z < len && in[z] != '\n'; z++) {}
-		bad |= str_add(&crlf, in + i, z - i) | str_add(&crlf, "\r\n", 2);
+		bad |= str_add(&crlf, in + i, z - i) | str_add(&crlf, "\r\n", z < len ? 2 : 0);
 	}
 	bad = bad ? -1 : filter(argv, dir, B->dos ? crlf.s : in, B->dos ? crlf.n : len, 5000);
 	str_free(&crlf);
@@ -1981,7 +1983,7 @@ static int since_head(char *dir, char *name, const char *in, size_t len, Str *li
    where its output differs.  save: for :w.  0 ok, -1 with the message set. */
 static int formatprg(int k, int save, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
 {
-	char lines[48], end[24], name[PATH_MAX + 20], dir[PATH_MAX];
+	char lines[48], end[24], name[2 * PATH_MAX + 20], dir[PATH_MAX];
 	size_t l0 = text_line_of(B->text, a) + 1, l1 = text_line_of(B->text, z > a ? z - 1 : z) + 1;
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
@@ -1989,7 +1991,9 @@ static int formatprg(int k, int save, const char *in, size_t len, size_t a, size
 	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
 	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
 	FileId fid = { 0 };
-	const char *f = B->full, *b = f + strlen(f);
+	char real[PATH_MAX];
+	/* git blame does not follow a symlink, :w writes through it */
+	const char *f = k == 4 && !state_abs(B->full, real) ? real : B->full, *b = f + strlen(f);
 	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
 	snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
 	static Str since;        /* since_head()'s, and argv with them */
@@ -2074,14 +2078,14 @@ static int formatprg(int k, int save, const char *in, size_t len, size_t a, size
 int buf_format(size_t a, size_t z, int save)
 {
 	const char *res;
+	char *in = NULL;
 	size_t n;
 	int kept = 0, k = fmt_kind();
 	if (k == 1) {
 		if ((kept = sqlfmt(B->path, B->text, &a, &z, &res, &n)) < 0) return oom();
 	} else {
 		size_t len = text_len(B->text), p = 0, q = 0;
-		char *in = malloc(len + 1);
-		if (!in) return oom();
+		if (!(in = malloc(len + 1))) return oom();
 		text_read(B->text, 0, in, len);
 		int r = k == 3 ? syntax_zig_fmt(B->syn, &res, &n) : formatprg(k, save, in, len, a, z, &res, &n);
 		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");
@@ -2090,11 +2094,11 @@ int buf_format(size_t a, size_t z, int save)
 			while (p < len && p < n && in[p] == res[p]) p++;
 			while (q < len - p && q < n - p && in[len - 1 - q] == res[n - 1 - q]) q++;
 		}
-		free(in);
-		if (r) return r == -2 ? oom() : -1;
+		if (r) { free(in); return r == -2 ? oom() : -1; }
 		a = p, z = len - q, res += p, n -= p + q;
 	}
 	replace(a, z, res, n);
+	free(in);   /* res may be in it */
 	if (kept) core_msg(E, "%d statement%s kept as written", kept, kept == 1 ? "" : "s");
 	return 0;
 }

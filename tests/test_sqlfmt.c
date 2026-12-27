@@ -189,9 +189,12 @@ int main(void)
 	CHECK(mkdtemp(ch));
 	snprintf(mk, sizeof mk, "mkdir -p %s/s/tests/queries && touch %s/s/tests/clickhouse-test %s/s/tests/queries/a.sql %s/a.sql", ch, ch, ch, ch);
 	CHECK(!system(mk));
-	for (int in = 0; in < 2; in++) {
-		char p[128];
-		snprintf(p, sizeof p, in ? "%s/s/tests/queries/a.sql" : "%s/a.sql", ch);
+	/* 2: its path as typed in tests/, which names no folder of ClickHouse's */
+	char p[128], back[1024];
+	snprintf(p, sizeof p, "%s/s/tests", ch);
+	CHECK(getcwd(back, sizeof back) && !chdir(p));
+	for (int in = 0; in < 3; in++) {
+		snprintf(p, sizeof p, in == 2 ? "queries/a.sql" : in ? "%s/s/tests/queries/a.sql" : "%s/a.sql", ch);
 		path = p;
 		got = fmt(up, strlen(up), 0, strlen(up), &n);
 		CHECK(eq(got, n, in ? up : "select 1\n"));
@@ -201,7 +204,7 @@ int main(void)
 	}
 	path = NULL;
 	snprintf(mk, sizeof mk, "rm -r %s", ch);
-	CHECK(!system(mk));
+	CHECK(!chdir(back) && !system(mk));
 
 	/* the statements, each from its first token to its last */
 	const char *three = "select 1;\nif 1 = 1 begin select 2 end\n";

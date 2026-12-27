@@ -374,3 +374,4 @@ oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
 picker: grep looks into submodules (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (s = mods.s; nm--;~	for (s = mods.s; 0 && nm--;
 picker: grep leaves out every folder with a submodule's name (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"--glob=!/%s"~"--glob=!**/%s"
+picker: grep looks into the last submodule of a .gitmodules without its last newline (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		if (part.n) module(&mods, part.s, part.n);¶~

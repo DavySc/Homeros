@@ -236,8 +236,8 @@ static void clang(void)
 	/* in a repository :w formats what HEAD does not have: a line changed,
 	   one added, none for one deleted; all of a file HEAD lacks; and CR LF
 	   lines are the same lines.  gq and :Format as before */
-	char cmd[700];
-	snprintf(cmd, sizeof cmd, "cd %s && git init -q && git add m.c && git -c user.name=t -c user.email=t@e commit -qm c", sub);
+	char cmd[700], ln[176];
+	snprintf(cmd, sizeof cmd, "cd %s && git init -q && git config blame.ignoreRevsFile none && git add m.c && git -c user.name=t -c user.email=t@e commit -qm c", sub);
 	for (int dos = 0; dos < 2; dos++) {
 		CHECK((f = fopen(cf, "w")) && fputs(dos ? "int  a;\r\nint  b;\r\nint  c;\r\n" : C, f) >= 0 && !fclose(f) && !system(cmd));
 		unlink(args);
@@ -258,6 +258,19 @@ static void clang(void)
 		keys(&e, ":Format\n");
 		CHECK(!strcmp(text(&e), "int a; \nint b;\nint c;\nint d;\n"));
 		core_free(&e);
+		/* a last line without its newline is no change; a symlink's
+		   file is compared, not the link */
+		CHECK((f = fopen(cf, "w")) && fputs(dos ? "int  a;\r\nint  b;" : "int  a;\nint  b;", f) >= 0 && !fclose(f));
+		snprintf(want, sizeof want, "cd %s && git -c user.name=t -c user.email=t@e commit -qam n && ln -s %s/m.c %s/l.c", sub, sub, dir);
+		snprintf(ln, sizeof ln, "%s/l.c", dir);
+		CHECK(!system(want) && !core_open(&e, ln));
+		unlink(args);
+		keys(&e, "ddu:w\n");
+		CHECK(!strcmp(text(&e), "int  a;\nint  b;\n") && access(args, F_OK));
+		keys(&e, "ggA \033:w\n");
+		CHECK(!strcmp(text(&e), "int a; \nint  b;\n"));
+		core_free(&e);
+		unlink(ln);
 		snprintf(want, sizeof want, "rm -rf %s/.git", sub);
 		if (!dos) CHECK(!system(want));
 	}

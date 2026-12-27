@@ -186,6 +186,8 @@ static void projects(void)
 	              " && printf '[submodule \"l\"]\\n\\tpath = ext/lib\\n\\turl = x\\n[submodule \"k\"]\\n\\tpath = ext/none\\n' > .gitmodules"));
 	expect_grep("needle", "sub/b.c:1|sub/ext/lib/m.c:1|");
 	expect_grep("needle -- -g *.c", "sub/b.c:1|sub/ext/lib/m.c:1|");
+	CHECK(!system("cd proj && printf '[submodule \"l\"]\\n\\tpath = ext/lib' > .gitmodules"));
+	expect_grep("needle", "sub/b.c:1|sub/ext/lib/m.c:1|");
 	CHECK(!system("cd proj && rm -r .gitmodules ext sub/ext"));
 	CHECK(!tools_pick(&e, PICK_FILES));
 	type("sub/p");
