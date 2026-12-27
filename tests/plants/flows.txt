@@ -176,3 +176,7 @@ flows: a draft on the old side keeps its line's number when the target branch mo
 flows: c while the review is on its way~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~(k == 'c' || k == 'x' || k == 'R')~(k == 'x' || k == 'R')
 flows: R while the review is on its way~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~(k == 'c' || k == 'x' || k == 'R')~(k == 'c' || k == 'x')
 flows: a verdict refused takes the place of the one a text is written for~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~"", send_it)) event = i;~"", send_it) + 1) event = i;
+flows: a draft just above a new line moves with it~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~		if (n > at[0]) line +=~		if (n >= at[0]) line +=
+flows: only the first change above a draft moves it~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~line += at[3] - at[1];¶~line += at[3] - at[1];¶		break;¶
+flows: a draft on a text Git does not have keeps its line's number~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (!s || !*on) return 0;~	if (!s || !*on) return n;
+flows: a review's text is sent with a draft that lost its line meanwhile~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (lost(e, p)) return;   /* the page~	/* the page

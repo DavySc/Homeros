@@ -55,16 +55,42 @@ see : Z Z to send, Z Q to drop
 keys A Please.<Esc>ZZ
 see Say more. Please.
 $ b=$(git -C ../w rev-parse HEAD:import.sql); printf "R 14 $b import.sql\n\tClose it here.\nR 13 $b import.sql\n\tSay more. Please.\n" | cmp - .git/homeros-drafts-412
-# the line itself is changed: the draft is on none, and R does not send it
-$ cd ../w && sed -i '13s/.*/\tRETURN;/' import.sql && git commit -qam answer && git push -q origin import-batches import-batches:refs/pull/412/head
+# a line put between the two, and one far above: the upper one moves by one
+$ cd ../w && sed -i '13a -- between' import.sql && sed -i '1i -- far above' import.sql && git commit -qam between && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+see far above
+keys gg/Say more<CR>c
+see : Z Z to send, Z Q to drop
+keys A Soon.<Esc>ZZ
+see Say more. Please. Soon.
+$ b=$(git -C ../w rev-parse HEAD:import.sql); printf "R 16 $b import.sql\n\tClose it here.\nR 14 $b import.sql\n\tSay more. Please. Soon.\n" | cmp - .git/homeros-drafts-412
+# a text that Git does not have says nothing of where the line went
+$ cp .git/homeros-drafts-412 ../drafts && sed -i "s/$(git -C ../w rev-parse HEAD:import.sql)/$(printf %040d 7)/" .git/homeros-drafts-412
 keys gggr
 see its line was not found again
+$ cp ../drafts .git/homeros-drafts-412
+keys gr
+not its line was not found again
+# the line itself is changed: the draft is on none, and R does not send it,
+# nor does the text of a review begun before the page was read again
+keys R
+see Comments only
+keys Ask for<CR>
+see : Z Z to send, Z Q to drop
+$ cd ../w && sed -i '14s/.*/\tRETURN;/' import.sql && git commit -qam answer && git push -q origin import-batches import-batches:refs/pull/412/head
+keys iNot yet.<Esc><C-w>kgg/Say more<CR>gr
+see RETURN;
+keys <C-w>jZZ
+see The line of a draft was not found again
+$ test ! -e ~/forgehost.sent && rm .git/homeros-review-412.md
+keys j
+not The line of a draft was not found again
 keys R
 see The line of a draft was not found again
 keys gg/Say more<CR>c
 see : Z Z to send, Z Q to drop
 keys A Now.<Esc>ZZ
-see Say more. Please. Now.
+see Say more. Please. Soon. Now.
 keys gg/Say more<CR>xgg
 see 1 draft, R sends it
 keys gg/Close it here<CR>xgg
@@ -118,7 +144,7 @@ keys Approve<CR>
 see No answer came
 see ○ 5 comments open
 see 2 drafts, R sends them
-$ test "$(grep -c '^T discussion_r3$\|^R 9 ' .git/homeros-drafts-412)" = 2
+$ test "$(grep -c '^T discussion_r3$\|^R 10 ' .git/homeros-drafts-412)" = 2
 # while the review is on its way c, x and a text's end change no draft: its
 # answer takes away the drafts that were there when it was sent.  Nor does R
 # change the verdict
