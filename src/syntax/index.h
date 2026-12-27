@@ -7,9 +7,22 @@
 #include <stdint.h>
 #include "tsql.h"
 
-/* a state at a line's start, what the lexer puts there; all zero at the
-   text's start */
-typedef struct { uint32_t w[4]; } TsqlSt;
+/* The brackets open before a place: how many, and the kinds of the
+   outermost PAIRS, two bits each and 0 past the last, so that equal ones
+   compare equal.  A closer deeper than PAIRS closes the innermost. */
+enum { PAIRS = 32 };
+typedef struct { uint32_t kind[PAIRS / 16], n;
+	uint32_t word, mid;        /* tsql.c's settle(); 1 inside a statement */
+} Pairs;
+/* the bracket at c, one of ()[]{} or 0x27e8 and 0x27e9, against s, and the
+   state after it into s: its level's face, or 0 for any other c and for a
+   closer that closes nothing.  A closer closes the innermost open one of its
+   kind and those in it, so one left open does not shift what follows its
+   parent's end. */
+unsigned char pairs_face(Pairs *s, unsigned c);
+/* a state at a line's start, what the lexer puts there, and its open
+   brackets; all zero at the text's start */
+typedef struct { uint32_t w[4]; Pairs p; } TsqlSt;
 /* the line from p, a line's start, in state *s: its end past its '\n' (the
    text's end on the last line), and the state there into *s.  With f,
    faces for its bytes in [a, z) into f, from f[0]. */

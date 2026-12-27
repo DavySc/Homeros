@@ -71,3 +71,5 @@ loop: win: pty: the editor's own std handles reach the child~win WIN=loop~~src/l
 loop: 16 watches on Linux, fewer than Windows takes~test TESTS=loop~~src/loop/loop.c~enum { MAXW = 31,~enum { MAXW = 16,
 loop on Windows: a 32nd watch, which the wait cannot take beside 32 children~win WIN=loop~~src/loop/win.c~MAXW = MAXIMUM_WAIT_OBJECTS - 1 - MAXP~MAXW = MAXIMUM_WAIT_OBJECTS - MAXP
 loop on Windows: watches short of what the wait takes~win WIN=loop~~src/loop/win.c~MAXW = MAXIMUM_WAIT_OBJECTS - 1 - MAXP~MAXW = MAXIMUM_WAIT_OBJECTS - 2 - MAXP
+loop: a program that cannot find itself~test TESTS=loop~~src/loop/loop.c~{ return "/proc/self/exe"; }~{ return "/proc/self"; }
+loop: win: the program's own path in the ANSI code page~win WIN=loop~~src/loop/win.c~WideCharToMultiByte(CP_UTF8, 0, w, -1, s, sizeof s, NULL, NULL);~WideCharToMultiByte(CP_ACP, 0, w, -1, s, sizeof s, NULL, NULL);

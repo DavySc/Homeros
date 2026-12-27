@@ -3,6 +3,7 @@
    parent holding its children's byte and '\n' counts, so an edit or a lookup
    walks one root-to-leaf path.  Unlike ropey the counts are bytes, not chars:
    text.h asks for nothing else. */
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "text.h"
@@ -55,14 +56,28 @@ struct Text {
       case inner{L}: \forall Node *x, integer h, c; h >= 0 && c == nlsum(x, x->n) &&
         (\forall integer i; 0 <= i < x->n ==> lines(x->k[i].p, h, x->k[i].nl)) ==> lines(x, h + 1, c);
     }
-    // y is d levels below the root r
-    inductive in{L}(Node *y, Node *r, integer d) {
-      case root{L}: \forall Node *r; in(r, r, 0);
-      case kid{L}: \forall Node *x, *r, integer d, i; in(x, r, d) && 0 <= i < x->n ==> in(x->k[i].p, r, d + 1);
+    // a is the count n, if n fits (it does: a text has no more '\n' than bytes)
+    predicate is(integer a, integer n) = n <= SIZE_MAX ==> a == n;
+    // y is d levels below the root r, and its first byte comes after p bytes
+    // of the text, with c '\n' among them
+    inductive in{L}(Node *y, Node *r, integer d, integer p, integer c) {
+      case root{L}: \forall Node *r; in(r, r, 0, 0, 0);
+      case kid{L}: \forall Node *x, *r, integer d, i, p, c; in(x, r, d, p, c) && 0 <= i < x->n ==>
+        in(x->k[i].p, r, d + 1, p + lens(x, i), c + nlsum(x, i));
+    }
+    // byte p of the text is b
+    inductive at{L}(Text *t, integer p, char b) {
+      case at{L}: \forall Text *t, Node *y, integer p, c, o; in(y, t->r.p, t->h, p, c) && 0 <= o < y->n ==>
+        at(t, p + o, y->b[o]);
+    }
+    // the text's l-th '\n' is the byte before p
+    inductive start{L}(Text *t, integer l, integer p) {
+      case start{L}: \forall Text *t, Node *y, integer l, p, c, i; in(y, t->r.p, t->h, p, c) && 0 < i <= y->n &&
+        y->b[i - 1] == '\n' && l == c + nl(&y->b[0], i) ==> start(t, l, p + i);
     }
     predicate ok{L}(Text *t) = \valid(t) && 0 <= t->h <= 13 && tree(t->r.p, t->h, t->r.len);
     predicate apart{L}(Text *t, char *o, integer n) =
-      \forall Node *y, integer d; in(y, t->r.p, d) ==> \separated(y, o + (0 .. n - 1));
+      \forall Node *y, integer d, p, c; in(y, t->r.p, d, p, c) ==> \separated(y, o + (0 .. n - 1));
     } */
 /*@ requires \valid_read(s + (0 .. n - 1));
     assigns \nothing;
@@ -206,31 +221,50 @@ static size_t del(Kid *k, int h, size_t pos, size_t n)
 	return n;
 }
 
+/*@ ghost
+  /@ requires \valid_read(x) && i <= x->n <= K;
+     assigns \nothing;
+     ensures lens((Node *)x, i) <= lens((Node *)x, x->n); @/
+  void lens_up(const Node *x, size_t i)
+  {
+    /@ loop invariant i <= j <= x->n && lens((Node *)x, i) <= lens((Node *)x, j);
+       loop assigns j;
+       loop variant x->n - j; @/
+    for (size_t j = i; j < x->n; j++);
+  }
+*/
+
 /* The leaf holding byte pos < len; leaves pos's offset in it and adds the
    '\n' before the leaf to *nl. */
 /*@ requires ok(t) && *pos < t->r.len;
     assigns *pos, *nl;
-    ensures tree((Node *)\result, 0, \result->n) && in((Node *)\result, t->r.p, t->h) && *pos < \result->n;
-    ensures \old(*pos) - *pos + \result->n <= t->r.len; */
+    ensures \valid((Node *)\result) && \result->n <= B && *pos < \result->n && *pos <= \old(*pos) &&
+      \old(*pos) - *pos + \result->n <= t->r.len;
+    ensures \exists integer c; in((Node *)\result, t->r.p, t->h, \old(*pos) - *pos, c) && is(*nl, \old(*nl) + c); */
 static const Node *find(const Text *t, size_t *pos, size_t *nl)
 {
 	const Node *x = t->r.p;
-	/*@ loop invariant 0 <= h <= t->h && \exists integer len; tree((Node *)x, h, len) && *pos < len && \at(*pos, Pre) - *pos + len <= t->r.len && in((Node *)x, t->r.p, t->h - h);
-	    loop assigns h, x, *pos, *nl;
+	//@ ghost size_t len = t->r.len, i;
+	//@ assert in(t->r.p, t->r.p, 0, 0, 0);
+	/*@ loop invariant 0 <= h <= t->h && tree((Node *)x, h, len) && *pos < len && *pos <= \at(*pos, Pre) &&
+	      \at(*pos, Pre) - *pos + len <= t->r.len;
+	    loop invariant \exists integer c; in((Node *)x, t->r.p, t->h - h, \at(*pos, Pre) - *pos, c) && is(*nl, \at(*nl, Pre) + c);
+	    loop assigns h, x, len, i, *pos, *nl;
 	    loop variant h; */
 	for (int h = t->h; h; h--) {
 		const Kid *k = x->k;
-		/*@ ghost
-		  /@ loop invariant 0 <= j <= x->n && \forall integer i; 0 <= i <= j ==> lens((Node *)x, i) <= lens((Node *)x, j);
-		     loop assigns j;
-		     loop variant x->n - j; @/
-		  for (size_t j = 0; j < x->n; j++);
-		*/
-		/*@ loop invariant \exists integer i; 0 <= i < x->n && k == &x->k[i] && *pos < lens((Node *)x, x->n) - lens((Node *)x, i) &&
-		      *pos == \at(*pos, LoopEntry) - lens((Node *)x, i) && lens((Node *)x, i + 1) <= lens((Node *)x, x->n);
-		    loop assigns k, *pos, *nl;
-		    loop variant x->n - (k - x->k); */
-		while (*pos >= k->len) { *pos -= k->len; *nl += k->nl; k++; }
+		//@ ghost i = 0;
+		/*@ loop invariant 0 <= i < x->n && k == &x->k[i] && *pos < lens((Node *)x, x->n) - lens((Node *)x, i);
+		    loop invariant *pos + lens((Node *)x, i) == \at(*pos, LoopEntry) && *pos <= \at(*pos, LoopEntry);
+		    loop invariant 0 <= nlsum((Node *)x, i) && is(*nl, \at(*nl, LoopEntry) + nlsum((Node *)x, i));
+		    loop assigns k, i, *pos, *nl;
+		    loop variant x->n - i; */
+		while (*pos >= k->len) { *pos -= k->len; *nl += k->nl; k++; /*@ ghost i++; */ }
+		/*@ assert \forall integer p, c, q, d; in((Node *)x, t->r.p, t->h - h, p, c) && q == p + lens((Node *)x, i) &&
+		      d == c + nlsum((Node *)x, i) ==> in(k->p, t->r.p, t->h - (h - 1), q, d); */
+		//@ assert \exists integer c; in(k->p, t->r.p, t->h - (h - 1), \at(*pos, Pre) - *pos, c) && is(*nl, \at(*nl, Pre) + c);
+		//@ ghost lens_up(x, i + 1);
+		//@ ghost len = k->len;
 		x = k->p;
 	}
 	return x;
@@ -302,35 +336,75 @@ int text_delete(Text *t, size_t pos, size_t n)
 	return 0;
 }
 
+/*@ ghost
+  // memcpy's contract, byte by byte
+  /@ requires \valid_read(d + (0 .. n - 1)) && \valid_read(s + (0 .. n - 1)) && memcmp{Here,Here}(d, s, n) == 0;
+     assigns \nothing;
+     ensures \forall integer i; 0 <= i < n ==> d[i] == s[i]; @/
+  void same(const char *d, const char *s, size_t n) { }
+  /@ requires \valid_read(d + (0 .. a + n - 1)) && \valid_read(s + (0 .. b + n - 1)) &&
+       a + n <= SIZE_MAX && b + n <= SIZE_MAX && memcmp{Here,Here}(d + a, s + b, n) == 0;
+     assigns \nothing;
+     ensures \forall integer j; a <= j < a + n ==> d[j] == s[b - a + j]; @/
+  void copied(const char *d, size_t a, const char *s, size_t b, size_t n)
+  {
+    same(d + a, s + b, n);
+    /@ loop invariant 0 <= i <= n && \forall integer j; a <= j < a + i ==> d[j] == s[b - a + j];
+       loop assigns i;
+       loop variant n - i; @/
+    for (size_t i = 0; i < n; i++) {
+      /@ assert d[a + i] == s[b + i]; @/
+    }
+  }
+*/
+
+// where text_chunk's last piece is, for text_read's proof: off bytes into leaf
+//@ ghost static const Node *leaf;
+//@ ghost static size_t off;
 /*@ requires ok(t);
-    assigns *n;
+    assigns *n, leaf, off;
     ensures pos >= t->r.len ==> *n == 0;
     ensures pos < t->r.len ==> 0 < *n <= B && pos + *n <= t->r.len;
-    ensures pos < t->r.len ==>
-      \exists Node *y, integer o; in(y, t->r.p, t->h) && \valid(y) && 0 <= o && o + *n == y->n <= B && \result == &y->b[o]; */
+    ensures \forall integer i; 0 <= i < *n ==> at((Text *)t, pos + i, \result[i]);
+    ensures pos < t->r.len ==> \valid((Node *)leaf) && off + *n == leaf->n <= B && \result == &leaf->b[off] &&
+      off <= pos && \exists integer c; in((Node *)leaf, t->r.p, t->h, pos - off, c); */
 const char *text_chunk(const Text *t, size_t pos, size_t *n)
 {
 	size_t nl = 0, o = pos;
 	if (pos >= t->r.len) return *n = 0, "";
 	const Node *x = find(t, &o, &nl);
 	*n = x->n - o;
+	//@ ghost leaf = x;
+	//@ ghost off = o;
+	//@ assert \forall integer j; 0 <= j < x->n ==> at((Text *)t, pos - o + j, x->b[j]);
+	//@ assert \forall integer i; 0 <= i < *n ==> at((Text *)t, pos + i, x->b[o + i]);
 	return x->b + o;
 }
 
 /*@ requires ok(t) && \valid(out + (0 .. n - 1)) && apart(t, out, n);
-    assigns out[0 .. n - 1];
-    ensures \result <= n; */
+    assigns out[0 .. n - 1], leaf, off;
+    ensures \result == (pos >= t->r.len ? 0 : \min(n, t->r.len - pos));
+    ensures \forall integer i; 0 <= i < \result ==> at{Pre}((Text *)t, pos + i, out[i]); */
 size_t text_read(const Text *t, size_t pos, char *out, size_t n)
 {
 	size_t got = 0, k;
 	/*@ loop invariant got <= n && ok(t);
-	    loop assigns got, pos, k, out[0 .. n - 1];
+	    loop invariant pos == \at(pos, Pre) + got;
+	    loop invariant got == 0 || pos <= t->r.len;
+	    loop invariant \forall integer i; 0 <= i < got ==> at{Pre}((Text *)t, \at(pos, Pre) + i, out[i]);
+	    loop assigns got, pos, k, leaf, off, out[0 .. n - 1];
 	    loop variant n - got; */
 	while (got < n && pos < t->r.len) {
 		const char *s = text_chunk(t, pos, &k);
 		size_t m = k < n - got ? k : n - got;
-		//@ assert m <= k;
+		//@ assert off + m <= leaf->n;
+		//@ assert \separated((Node *)leaf, out + (0 .. n - 1));
+		//@ assert \forall integer j; 0 <= j < leaf->n ==> at{Pre}((Text *)t, pos - off + j, leaf->b[j]);
 		memcpy(out + got, s, m);
+		//@ ghost copied(out, got, leaf->b, off, m);
+		//@ assert \forall integer j; 0 <= j < leaf->n ==> at{Pre}((Text *)t, pos - off + j, leaf->b[j]);
+		//@ assert \forall integer j; got <= j < got + m ==> at{Pre}((Text *)t, \at(pos, Pre) + j, out[j]);
+		//@ assert \forall integer j; 0 <= j < got ==> at{Pre}((Text *)t, \at(pos, Pre) + j, out[j]);
 		got += m; pos += m;
 	}
 	return got;
@@ -361,31 +435,47 @@ int text_has(const Text *t, size_t pos, const char *s, size_t n)
 */
 
 /*@ requires ok(t) && lines(t->r.p, t->h, t->r.nl);
-    assigns \nothing; */
+    assigns \nothing;
+    ensures l == 0 ==> \result == 0;
+    ensures l > t->r.nl ==> \result == t->r.len;
+    ensures 0 < l <= t->r.nl ==> \exists integer p; start((Text *)t, l, p) && is(\result, p); */
 size_t text_line_start(const Text *t, size_t l)
 {
 	if (!l) return 0;
 	if (l > t->r.nl) return t->r.len;
 	const Node *x = t->r.p;
 	size_t pos = 0;
-	/*@ loop invariant 0 <= h <= t->h && 1 <= l && \exists integer len, c;
-	      tree((Node *)x, h, len) && lines((Node *)x, h, c) && l <= c;
-	    loop assigns h, x, l, pos;
+	//@ ghost size_t j;
+	//@ assert in(t->r.p, t->r.p, 0, 0, 0);
+	/*@ loop invariant 0 <= h <= t->h && 1 <= l <= \at(l, Pre);
+	    loop invariant \exists integer len, c; tree((Node *)x, h, len) && lines((Node *)x, h, c) && l <= c;
+	    loop invariant \exists integer p; in((Node *)x, t->r.p, t->h - h, p, \at(l, Pre) - l) && is(pos, p) && 0 <= p;
+	    loop assigns h, x, l, pos, j;
 	    loop variant h; */
 	for (int h = t->h; h; h--) {
 		const Kid *k = x->k;
-		/*@ loop invariant \exists integer i; 0 <= i < x->n && k == &x->k[i] &&
-		      1 <= l <= nlsum((Node *)x, x->n) - nlsum((Node *)x, i);
-		    loop assigns k, l, pos;
-		    loop variant x->n - (k - x->k); */
-		while (l > k->nl) { l -= k->nl; pos += k->len; k++; }
+		//@ ghost j = 0;
+		/*@ loop invariant 0 <= j < x->n && k == &x->k[j] && l <= \at(l, LoopEntry) &&
+		      1 <= l <= nlsum((Node *)x, x->n) - nlsum((Node *)x, j);
+		    loop invariant l + nlsum((Node *)x, j) == \at(l, LoopEntry);
+		    loop invariant 0 <= lens((Node *)x, j) && is(pos, \at(pos, LoopEntry) + lens((Node *)x, j));
+		    loop assigns k, j, l, pos;
+		    loop variant x->n - j; */
+		while (l > k->nl) { l -= k->nl; pos += k->len; k++; /*@ ghost j++; */ }
+		/*@ assert \forall integer p, c, q, d; in((Node *)x, t->r.p, t->h - h, p, c) && q == p + lens((Node *)x, j) &&
+		      d == c + nlsum((Node *)x, j) ==> in(k->p, t->r.p, t->h - (h - 1), q, d); */
+		//@ assert \exists integer p; in(k->p, t->r.p, t->h - (h - 1), p, \at(l, Pre) - l) && is(pos, p) && 0 <= p;
 		x = k->p;
 	}
 	/* The leaf holds the l-th '\n'.  Skip whole 32-byte blocks by count, then
 	   step bytes: one memchr per '\n' cost a thousand calls in a leaf of
 	   empty lines. */
+	//@ assert l <= nl((char *)&x->b[0], x->n) && nl((char *)&x->b[0], 0) == 0;
 	size_t i = 0, k;
+	//@ ghost size_t l0 = l;
+	//@ assert \valid((Node *)x) && \exists integer p; in((Node *)x, t->r.p, t->h, p, \at(l, Pre) - l0) && is(pos, p) && 0 <= p;
 	/*@ loop invariant i <= x->n <= B && 1 <= l <= nl((char *)&x->b[0], x->n) - nl((char *)&x->b[0], i);
+	    loop invariant l + nl((char *)&x->b[0], i) == l0;
 	    loop assigns i, k, l;
 	    loop variant x->n - i; */
 	while (x->n - i > 32 && l > (k = nls(x->b + i, 32))) {
@@ -393,13 +483,22 @@ size_t text_line_start(const Text *t, size_t l)
 		l -= k; i += 32;
 	}
 	/*@ loop invariant i <= x->n <= B && 0 <= l <= nl((char *)&x->b[0], x->n) - nl((char *)&x->b[0], i);
+	    loop invariant l + nl((char *)&x->b[0], i) == l0 && (l == 0 ==> i > 0);
+	    loop invariant l == 0 ==> x->b[i - 1] == '\n';
 	    loop assigns i, l;
 	    loop variant x->n - i; */
 	while (l) l -= x->b[i++] == '\n';
+	/*@ assert \exists integer p, c; in((Node *)x, t->r.p, t->h, p, c) && 0 < i <= x->n && x->b[i - 1] == '\n' &&
+	      c + nl((char *)&x->b[0], i) == \at(l, Pre) && is((size_t)(pos + i), p + i); */
+	//@ assert \exists integer p; start((Text *)t, \at(l, Pre), p) && is((size_t)(pos + i), p);
 	return pos + i;
 }
 
-/*@ requires ok(t); assigns \nothing; */
+/*@ requires ok(t) && lines(t->r.p, t->h, t->r.nl);
+    assigns \nothing;
+    ensures pos >= t->r.len ==> \result == t->r.nl;
+    ensures pos < t->r.len ==> \exists Node *y, integer p, c; in(y, t->r.p, t->h, p, c) && 0 <= pos - p < y->n &&
+      is(\result, c + nl(&y->b[0], pos - p)); */
 size_t text_line_of(const Text *t, size_t pos)
 {
 	if (pos >= t->r.len) return t->r.nl;

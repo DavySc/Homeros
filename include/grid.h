@@ -130,6 +130,12 @@ enum {
 	FACE_TABLINE, FACE_TABLINE_SEL, FACE_TABLINE_FILL,
 	/* the line between windows while the mouse holds it (core_drag()) */
 	FACE_WIN_SEPARATOR_HELD, FACE_STATUS_LINE_HELD,
+	/* a bracket pair by its nesting level, eight, then the first again:
+	   kittymax's rainbow-delimiters-depth-1-face to 8 as catppuccin colours
+	   them, and SQL's BEGIN and END (Davy, 2026-12-26).  A cell's bg (the
+	   selection, a match) and the cursor are drawn over it */
+	FACE_BRACKET_1, FACE_BRACKET_2, FACE_BRACKET_3, FACE_BRACKET_4, FACE_BRACKET_5,
+	FACE_BRACKET_6, FACE_BRACKET_7, FACE_BRACKET_8,
 	FACE_COUNT
 };
 /* The theme, once for every backend: a face's colours (FACE_FG, FACE_BG

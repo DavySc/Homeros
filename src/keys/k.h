@@ -217,6 +217,7 @@ void invoke_edit(int cmdchar, long count, int repl);
 void edit_restart(int r);
 void insert_check(int more);
 void insert_key(int k, int pending);
+int  literal(int *k, int *c, int first);
 int  open_cmd(int dir);
 extern Sbuf pasted;                  /* keys.c: the paste's text */
 void paste_each(void (*add)(int));   /* the paste as keys, for "." and a macro */

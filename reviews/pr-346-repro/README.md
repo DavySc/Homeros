@@ -17,3 +17,15 @@ nvim 0.12.7 on PATH.
 - plants.txt, plants.sh, plants.out: the PR's two plants and seven of mine.
 - c34601.json, chain-conform-SEED-34601.log: the case seed 34601 fails on.
 - chain.sh, chain.ok: `make check` target by target.
+
+Second pass (drv-p2 is the driver of b9dccc4a, whose source the later heads keep):
+- c8: every earlier case and ten change-list cases, second head against first.
+  c9: my plants 8, 9 and 11 (drv-m8, drv-m9, drv-m11 from mut2.sh).
+- case.py N SEED, case.out: random changes of case with g; after them.
+- wide2.out: wide.py on the second head, seeds 1 and 5.
+- plants2.txt, plants2.out: the PR's five plants, nine older ones nearby, mine.
+- c34602.json: the two cases seed 34602 fails on (base too).
+- chain2.sh, chain2.ok: the check on b9dccc4a, each fuzzer on its own; chain.ok
+  now holds the first head's whole run.
+- orgplants.out: the Org fuzzer's two byte-count plants with 407f1bbd's check.
+- fuzz_sql_ora-crash-c56a3c4c: the input of main's overflow at ora.c:557.

@@ -1,5 +1,5 @@
 /* Files: load into memory (never mmap, DESIGN.md) and save safely.
-   Linux save follows Save2.tla "exchange": identity check, temp file in the
+   Linux save follows Save.tla "ok": identity check, temp file in the
    same directory, fsync, swap atomically with renameat2(RENAME_EXCHANGE),
    then check what came out, fsync the directory.  Package 11 (src/file/)
    adds the in-place fallback for hard links and read-only directories and
@@ -122,6 +122,16 @@ typedef struct Journal Journal;
    -1: error; errno EWOULDBLOCK when another editor journals this file. */
 int  journal_open(const char *path, Journal **j, Text **t,
                   unsigned *state, FileId *id);
+/* The journal of a text without a name, which has a number for its path: n as
+   journal_left gives it, or 0 for the first number that is free and holds no
+   text.  Returns as journal_open. */
+int  journal_nameless(int n, Journal **j, Text **t, unsigned *state, FileId *id);
+/* The texts crashes left that no editor holds: fn (or NULL) gets the full
+   path of each and n 0, or path NULL and the number n (above) of one without
+   a name, and may open it.  Returns how many.  Journals without a text in
+   them are removed.  None is locked while
+   it is read, so no editor is kept from its own. */
+int  journal_left(void (*fn)(void *ctx, const char *path, int n), void *ctx);
 /* Before each change of the buffer (an edit, an undo or redo step): the first
    after journal_open or journal_saved records t, state and id as the base;
    later calls do nothing.  0 ok, -1 write error. */

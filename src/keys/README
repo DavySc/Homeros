@@ -204,7 +204,11 @@ Neovim's own oddities, not copied:
   writes bytes that are not UTF-8 (from 0x80000000 a special-key code); ours
   inserts nothing, and stops adding digits there so the code cannot overflow.
 - CTRL-V 0 (00, 000) in Insert mode ("ab", i C-v 0 x Esc): Neovim inserts a
-  NUL; ours inserts nothing, as its lines hold none.
+  NUL; ours inserts nothing, as its lines hold none.  The same after r, for
+  a NUL and an NL.
+- . after r CTRL-V ("abcd"): Neovim repeats an Esc in Visual mode as a typed
+  one, which cancels (V r C-v Esc l .), and reads a digit as a code (r C-v
+  o8 l . puts CTRL-H); ours repeats the character.
 
 Counts (measured, 2026-11-17): a count folds at 999999999 as Neovim's
 does, and the work grows with it.  Large counts are checked by recorded
