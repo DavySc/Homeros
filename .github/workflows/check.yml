@@ -146,8 +146,13 @@ jobs:
           winlink build/win/test_lsp.exe tests/test_lsp.c &&
           winlink build/win/test_infoview_win.exe tests/test_infoview_win.c -lws2_32 &&
           winlink build/win/editor.exe src/debug/check/editor.c
+      # the window's end and start by Windows (Wine's Restart Manager does nothing)
+      - run: >
+          make build/font/windows.lib && . tools/winpass.sh && . src/font/win.sh &&
+          winlink build/win/restart_win.exe tests/restart_win.c src/win/*.c src/paint/*.c src/font/*.c
+          $FONT_WIN -luser32 -lgdi32 -ldwmapi -lshell32 -lrstrtmgr
       - uses: actions/upload-artifact@v4
-        with: { name: winexe, path: "build/win/test_git_win.exe\nbuild/win/test_sql_wake.exe\nbuild/win/test_lsp.exe\nbuild/win/test_infoview_win.exe\nbuild/win/editor.exe" }
+        with: { name: winexe, path: "build/win/test_git_win.exe\nbuild/win/test_sql_wake.exe\nbuild/win/test_lsp.exe\nbuild/win/test_infoview_win.exe\nbuild/win/editor.exe\nbuild/win/restart_win.exe" }
   # the editor built from the flake (Davy's NixOS build: nixpkgs only, no
   # apt line), so a library a change adds to the build without adding it to
   # flake.nix fails here, as does a shell without ZLS (Zig's server).  path:,
@@ -190,6 +195,9 @@ jobs:
         shell: bash
       # the LSP client against its fake servers (built by winexe)
       - run: . tools/winpass.sh && pass 600 build/win/test_lsp.exe
+        shell: bash
+      # Windows ends the editor for an update and starts it again (built by winexe)
+      - run: . tools/winpass.sh && pass 180 build/win/restart_win.exe
         shell: bash
       # the infoview's child: sockets and overlapped pipes in one wait
       - run: bash src/infoview/check.sh
