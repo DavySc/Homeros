@@ -2192,7 +2192,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		b_visual.curswant = curswant();
 		/* unadjust_for_sel() does nothing for 'selection' inclusive */
 		oap->start = VIsual;
-		if (VIsual_mode == 'V') oap->start.col = 0;
+		if (VIsual_mode == 'V') oap->start.col = oap->start.coladd = 0;
 	}
 	/* closed folds whole, as do_pending_operator() includes them */
 	if (lt(oap->start, cur())) {

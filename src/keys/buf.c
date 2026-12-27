@@ -253,15 +253,15 @@ void coladvance_force(long want)
    a Tab).  In Visual mode it is getvvcol() of the cursor: with
    'virtualedit' a Tab's first cell plus coladd, and with the cursor at or
    before Visual's start ('selection' inclusive) a Tab's first cell. */
+static long vc_coladd;   /* the coladd of Win.vc's column, which moves the cursor too */
 static int moved;   /* check_cursor_moved() cleared VALID_WCOL: curs_columns() recomputes */
 
 void validate_virtcol(void)
 {
-	static long coladd;   /* Win.vc has no coladd, which moves the cursor too */
-	int same = W->vc.line == W->line && W->vc.col == W->col && coladd == cur().coladd;
+	int same = W->vc.line == W->line && W->vc.col == W->col && vc_coladd == coladd;
 	if (!same) W->vc.ok = 0, moved = 1;   /* core_set_want() cannot see a coladd dropped */
 	if (W->vc.ok & 1 && W->vc.mode == E->mode) return;
-	coladd = cur().coladd;
+	vc_coladd = coladd;
 	long v;
 	if (virtual_active()) v = getviscol();
 	else if (VIsual_active && !lt(VIsual, cur())) v = vcol_of((long)W->line, (long)W->col);
@@ -284,7 +284,7 @@ void validate_virtcol(void)
 void curs_columns(void)
 {
 	if (moved) W->vc.ok = 0;
-	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col) return;
+	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col && vc_coladd == coladd) return;
 	validate_virtcol();
 	moved = 0;
 }

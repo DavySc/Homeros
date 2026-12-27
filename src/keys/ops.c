@@ -513,7 +513,7 @@ int op_delete(Oparg *oap)
 			   the core sees the cursor where it ends (the view keeps its
 			   top line: PR 20's review, rg1_84; c and Visual d too) */
 			if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)
-				W->col = (size_t)head(ml_get(l), c - 1);
+				setcur((Pos){ l, head(ml_get(l), c - 1), 0 });
 			/* del_bytes() refuses a count below 1 (E292): ]] with an
 			   operator past a last line that starts with "}" ends before
 			   the start (findpar(), then check_pos()) */
@@ -530,6 +530,7 @@ int op_delete(Oparg *oap)
 			core_mark_join(E, (size_t)oap->end.lnum, 0, sl - oap->end.lnum, oap->start.col, 0);
 			core_edit(E, a, z - a, "", 0);
 			replace_bytes(sl, 0, 0, "", 0);   /* new generation for the line cache */
+			setcur((Pos){ sl, oap->start.col, 0 });
 			if (oap->op_type == OP_DELETE) check_cursor_col();
 		}
 	}
@@ -903,6 +904,7 @@ int op_replace(Oparg *oap, int c)
 		while (!lt(oap->end, cur())) {
 			Pos p = cur();
 			long len = ml_len(p.lnum);
+			if (gchar_cursor() == '\t') setcur((Pos){ p.lnum, p.col, 0 });   /* coladvance_force(getviscol()) */
 			if (p.col < len) {
 				/* ASCII over ASCII: the run in one edit, as swapchars() */
 				long run = c < 0x80 && c != '\r' && c != '\n' ? ascii_run(p.lnum, p.col, p.lnum == oap->end.lnum ? oap->end.col - p.col + 1 : len) : 0;

@@ -187788,5 +187788,180 @@
 "\t abc cd"
 ]
 }
+},
+{
+"text": "\tab\ncd\nef",
+"keys": [
+"<C-v>",
+"y",
+"v",
+"j",
+"p"
+],
+"nvim": {
+"lines": [
+" ef"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t\n(",
+"keys": [
+"<C-v>",
+"y",
+"v",
+"G",
+"]",
+"p"
+],
+"nvim": {
+"lines": [
+" "
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tabc cd\n\tx (y) c",
+"keys": [
+"l",
+"<C-v>",
+"h",
+"y",
+"V",
+"U",
+"P"
+],
+"nvim": {
+"lines": [
+" a\tABC CD",
+"\tx (y) c"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tabc cd",
+"keys": [
+"l",
+"<C-v>",
+"h",
+"y",
+"V",
+"G",
+"A",
+"Z",
+"<Esc>",
+"p"
+],
+"nvim": {
+"lines": [
+"\taZ abc cd"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "a\tb好\n\tc d\nx",
+"keys": [
+"l",
+"<C-v>",
+"l",
+"j",
+"y",
+"v",
+"2",
+"l",
+"p"
+],
+"nvim": {
+"lines": [
+"a b",
+"  c       c d",
+"x"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "ab\tcd",
+"keys": [
+"l",
+"l",
+"<C-v>",
+"y",
+"v",
+"$",
+"r",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"ab\r\r\r"
+]
+}
+},
+{
+"text": "\tab",
+"keys": [
+"<C-v>",
+"y",
+"g",
+"g",
+"<C-v>",
+"P"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"        ab"
+]
+}
+},
+{
+"text": "\t\n  a",
+"keys": [
+"<C-v>",
+"y",
+"g",
+"g",
+"<C-v>",
+"j",
+"k",
+"P"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"        ",
+"  a"
+]
+}
 }
 ]
