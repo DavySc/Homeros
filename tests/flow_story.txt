@@ -1,0 +1,87 @@
+# requirements (design/FEATURES.md): F4.19
+# A User Story on one page (Davy, 2026-12-24): opened from the inbox with
+# its texts, tasks, pull requests, history and comments, Enter to a task
+# and back; then a GitHub issue.  tests/forgehost.py stands in for both
+# sites; every name and number is made up.
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && echo x > f.txt && git add f.txt && git commit -qm init && git remote add origin https://sam@dev.azure.com/acme/web/_git/ledger
+$ python3 "$FLOW_SRC/forgehost.py"
+cd p
+start f.txt
+see f.txt
+keys <Space>gi
+see ◐ Export per customer
+keys /Export per<CR><CR>
+see Export per customer  #1799
+see ◐ Active
+see User Story, you, 5 points, Sprint 26
+see Customer reporting  #1702
+see Anna  asks you, 1 day ago
+see Can we leave out closed customers?
+see one file per customer & month.
+see - 10,000 rows in 5 seconds, `<b>` and all
+see Tasks  1 of 3 done
+see ✓ Add the export view
+see Anna  #1811
+see ◐ Write the export view
+see you  #1801
+see ○ Test with 10,000 rows
+see nobody yet  #1813
+see ◐ Batch the ledger import
+see ✓ build   ✓ 1 approved  !412
+see ✓ Customer numbers
+see merged  !77
+keys G
+see Anna moved it to Active, gave it to Sam
+see Piet planned it in Sprint 26
+see Comments  2
+see Which format?
+see It is **a CSV file**.
+keys gg
+see Enter open in the browser
+# a task, and the story again
+keys /Write the<CR>
+see Enter open
+keys <CR>
+see Task, you
+see Anna made it
+see Export per customer  #1799
+not nobody yet
+keys /Export per<CR><CR>
+see Tasks  1 of 3 done
+# read again, the cursor stays where it is
+keys /Write the<CR>gr
+see Reading
+see Up to date
+keys <CR>
+see Task, you
+keys q
+see You are working on
+# an issue of GitHub
+$ git remote set-url origin https://github.com/acme/ledger.git
+keys <Space>gi
+see issue  #399
+keys /Import from<CR><CR>
+see Import from the bank  #399
+see ◐ Open
+see Feature, you, January
+see Less typing  #390
+see Every morning, before anyone starts.
+see Sub-issues  1 of 2 done
+see ✓ Parse the file
+see anna  #400
+see ○ Match the invoices
+see nobody yet  #401
+not asks you
+see ◐ Faster month close
+see ◐ build   ✗ changes asked  #405
+see merged  another repository
+keys G
+see Comments  3
+see No news
+# nothing from the site is left on disk
+$ ! grep -rail -e bookkeeper -e 'one file per customer' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
+$ touch ~/forgehost.stop
+keys q
+see Needs you  2
+keys q:q!<CR>
+end

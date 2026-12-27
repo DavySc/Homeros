@@ -1,0 +1,25 @@
+# The User Story and issue screen's plants (src/git/story.c; format in tools/planted.sh)
+story: a comment you answered still asks you (test_forge)~test TESTS=forge~~src/git/story.c~is(p, d, doc_at(d, n, "author.login"), p->me) ? -1 : read;~read;
+story: a program's comment counts as the last word (test_forge)~test TESTS=forge~~src/git/story.c~if (mine && is(p, d, doc_at(d, n, "author.__typename"), "User"))~if (mine)
+story: a pull request of another repository opens as this one's (test_forge)~test TESTS=forge~~src/git/story.c~	return strcasecmp(page_str(p, d, doc_at(d, n, "url")), u) ? -1 : id;~	return id;
+story: Markdown is read as HTML, so its <b> is lost (test_forge)~test TESTS=forge~~src/git/story.c~	text(p, v, name, md ? page_str(p, d, i) : page_html(p, d, i), w);~	(void)md; text(p, v, name, page_html(p, d, i), w);
+story: a linked commit counts as a pull request, so the site is asked for one that is not there (test_forge)~test TESTS=forge~~src/git/story.c~"vstfs:///Git/PullRequestId/", 27)~"vstfs:///Git/", 13)
+story: the feature it is part of counts as one of its tasks (test_forge)~test TESTS=forge~~src/git/story.c~		if (id == up) parent = az_field(kin, n, "System.Title");¶		else if (id >= 0) {~		if (id == up) parent = az_field(kin, n, "System.Title");¶		if (id >= 0) {
+story: the comments are shown newest first (test_forge)~test TESTS=forge~~src/git/story.c~	for (k = read; k-- > asks; ) az_comment~	for (k = asks; k < read; k++) az_comment
+story: a page's address from the site goes to the browser as it came (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/story.c~	if (other && (!o.az || strcasecmp(o.org, p->site.org) || strcasecmp(o.proj, p->site.proj))) id = -1;¶	if (other) snprintf(u, sizeof u, ORG "%s/_git/%s/pullrequest/%lld", p->site.org, p->site.proj, o.repo, id);~	if (other) snprintf(u, sizeof u, "%s", page_str(p, d, doc_at(d, 0, "repository.remoteUrl")));
+flows: Enter on a task opens the browser, not the task (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	return scr >= 0 && forge_screens[scr] ? scr : -1;~	return scr == S_PR && forge_screens[scr] ? scr : -1;
+flows: g r on a story takes the cursor to its top (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~	if (!had && (now = first(&a->v)))~	if (had + 1 && (now = first(&a->v)))
+forge: bytes that are no UTF-8 hang the page (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/forge.c~		for (size_t c = (size_t)w; k > 1 && grid_width(s, k) > w; ) k = sec_fit(s, n, --c);~		while (k > 1 && grid_width(s, k) > w) k = sec_fit(s, n, sec_cols(s, k) - 1);
+story: your own last word asks you on Azure DevOps (test_forge)~test TESTS=forge~~src/git/story.c~ && !az_me(p, talk, doc_at(talk, n, "createdBy"));~;
+story: a comment asks you on an item that is not yours (test_forge)~test TESTS=forge~~src/git/story.c~	int asks = talk && mine && (n~	int asks = talk && (n
+story: a reviewer's no is not seen (test_forge)~test TESTS=forge~~src/git/story.c~		no |= *vote == '-';~		no |= 0;
+story: a GitHub draft is shown as to be reviewed (test_forge)~test TESTS=forge~~src/git/story.c~	else if (json_true(d->s.s, d->t, doc_at(d, n, "isDraft"))) review(p, build, M_NONE, "draft");~
+story: the history has no end (test_forge)~test TESTS=forge~~src/git/story.c~n-- && k < 8; )~n--; )
+story: the browser gets the story for a task's line (test_forge)~test TESTS=forge~~src/git/story.c~	long long id = s ? last_number(s) : p->id;~	long long id = p->id;
+story: parts that are not all tasks are called Tasks (test_forge)~test TESTS=forge~~src/git/story.c~all ? "Tasks" : "Parts"~"Tasks"
+story: any key on a task's line opens it (test_forge)~test TESTS=forge~~src/git/story.c~	int scr = k == KEY_ENTER ? opens(p, s) : -1;~	int scr = opens(p, s); (void)k;
+story: the project's own iteration is shown as a sprint (test_forge)~test TESTS=forge~~src/git/story.c~return s ? s + 1 : ""; }~return s ? s + 1 : path; }
+story: a closed pull request is shown as merged (test_forge)~test TESTS=forge~~src/git/story.c~	if (!open) review(p, M_NONE, M_NONE, merged ? "merged" : "closed");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))~	if (!open) review(p, M_NONE, M_NONE, "merged");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))
+story: a pull request of another repository of the project opens nothing (test_forge)~test TESTS=forge~~src/git/story.c~	if (other) snprintf(u, sizeof u,~	if (0) snprintf(u, sizeof u,
+story: a line of another repository opens the issue itself (test_forge)~test TESTS=forge~~src/git/story.c~	if (s && !*s) return;¶~
+flows: the site's answers are left on disk (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/forge.c~int page_answers(Page *p, const Ask *a)¶{~int page_answers(Page *p, const Ask *a)¶{¶	FILE *f = fopen("answers", "a"); if (f) { fwrite("", 1, 1, f); fwrite(a->out.s, 1, a->out.n, f); fclose(f); }

@@ -1,0 +1,6 @@
+‚N{"authenticatedUser":{"id":"11","displayName":"Sam"}}200
+{"id":1702,"fields":{"System.Id":1702,"System.WorkItemType":"Feature","System.State":"Active","System.Title":"Customer reporting","System.CommentCount":0,"System.IterationPath":"web"},"rev":1,"relations":[{"rel":"System.LinkTypes.Hierarchy-Forward","url":"https://dev.azure.com/acme/_apis/wit/workItems/1799","attributes":{}}]}200
+{"value":[{"name":"User Story","states":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Closed","category":"Completed"}]},{"name":"Bug","states":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Closed","category":"Completed"}]},{"name":"Task","states":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Closed","category":"Completed"}]}]}200
+{"totalCount":1,"comments":[{"createdBy":{"id":"22","displayName":"Anna"},"createdDate":"2027-01-14T06:30:00Z","format":"markdown","text":"Who takes this?"}]}200
+{"value":[]}200
+{"value":[{"id":1799,"fields":{"System.Id":1799,"System.WorkItemType":"User Story","System.State":"Active","System.Title":"Export per customer","System.CommentCount":0}}]}200
