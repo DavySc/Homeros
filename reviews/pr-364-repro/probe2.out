@@ -1,0 +1,21 @@
+PROBE A: after a line put above, stop at the breakpoint (program line 5): msg 'debug: breakpoint' cursor line 5; signs of lines 4,5,6 (from 1): 0 2 1
+PROBE A2: Run To Cursor on shown line 10 (the program's 9) asks 'sub/g.c:10'
+PROBE B: :bd 0
+PROBE B: after :w :bd buffer 'sub/g.c' msg '"q1.c" 21L, 53B written'
+PROBE B: nr 13 -> 13, undo_seq 0, first char 'x'; F9 on shown line 6: sign 5 msg 'debug: the file changed since the program started: the breakpoint is in from the next start'
+PROBE C: :bd 0
+PROBE C: nr 14 -> 14, undo_seq 1 -> 0, text unchanged; F9: sign 1 msg ''
+PROBE D: reloaded: first char 'n', lines 12001, undo_seq 0; F9 on shown line 6: sign 5 msg 'debug: the file changed since the program started: the breakpoint is in from the next start'
+PROBE E: 200 walks: the start's undo_seq met 300 times, text differed in 0 walks
+PROBE F: a file written 1.2 s before the start, opened since: sign 1 msg ''
+PROBE F2: a file written before the start in its second (same second: 0), opened since: sign 5 msg 'debug: the file changed since the program started: the breakpoint is in from the next start'
+PROBE G: run 0: F9 in a 70888896 byte file while it runs: 103.1 ms (sign 1)
+PROBE G: run 1: F9 in a 70888896 byte file while it runs: 103.6 ms (sign 1)
+PROBE G: run 2: F9 in a 70888896 byte file while it runs: 104.6 ms (sign 1)
+PROBE G: run 3: F9 in a 70888896 byte file while it runs: 103.7 ms (sign 1)
+PROBE G: run 4: F9 in a 70888896 byte file while it runs: 103.5 ms (sign 1)
+PROBE G: run 0: the start with it open: 104.3 ms
+PROBE G: run 1: the start with it open: 104.0 ms
+PROBE G: run 2: the start with it open: 103.2 ms
+PROBE G: run 3: the start with it open: 103.2 ms
+PROBE G: run 4: the start with it open: 103.6 ms

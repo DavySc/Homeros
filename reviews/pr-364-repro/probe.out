@@ -1,0 +1,11 @@
+PROBE A: after a line put above, stop at the breakpoint (program line 5): msg 'debug: breakpoint' cursor line 5; signs of lines 4,5,6 (from 1): 0 2 1
+PROBE A2: Run To Cursor on shown line 10 (the program's 9) asks 'sub/g.c:10'
+PROBE B: :bd 0
+PROBE B: after :w :bd buffer 'f.c' msg '"n1.c" 21L, 53B written'
+PROBE B: nr 10 -> 10, undo_seq 0, first char 'x'; F9 on shown line 6: sign 1 msg ''
+PROBE B: the run asks 'n1.c:6' (the program has the statement on line 5)
+PROBE C: :bd 0
+PROBE C: nr 11 -> 11, undo_seq 1 -> 0, text unchanged; F9: sign 5 msg 'debug: the file changed since the program started: the breakpoint is in from the next start'
+PROBE D: reloaded: first char 'n', lines 12001, undo_seq 0; F9 on shown line 6: sign 1 msg ''
+PROBE D: the run asks 'big.c:6' (the program has the statement on line 5)
+PROBE E: 200 walks: the start's undo_seq met 300 times, text differed in 0 walks

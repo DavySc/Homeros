@@ -1,0 +1,10 @@
+R1 a breakpoint set with no session, after one in which the file was edited, said to wait~test TESTS=debug_front~~src/debug/debug.c~	return state != NONE && seq != undo_seq(b->undo);~	return seq != undo_seq(b->undo);
+R2 a waiting breakpoint hollow after the session too~test TESTS=debug_front~~src/debug/debug.c~return state != NONE && bp[i].line == SIZE_MAX ? 5 :~return bp[i].line == SIZE_MAX ? 5 :
+R3 the start's undo state taken from another buffer~test TESTS=debug_front~~src/debug/debug.c~if (seqs[k].nr == b->nr) seq = seqs[k].seq;~seq = seqs[k].seq;
+R4 the start notes undo state 0 for every buffer~test TESTS=debug_front~~src/debug/debug.c~seqs[k].nr = b->nr, seqs[k].seq = undo_seq(b->undo);~seqs[k].nr = b->nr, seqs[k].seq = 0;
+R5 F9 that takes a breakpoint away reads the slot past the last for the message~test TESTS=debug_front~~src/debug/debug.c~	if (i == nbp - 1 && bp[i].line == SIZE_MAX) core_msg(~	if (bp[i].line == SIZE_MAX) core_msg(
+R6 a run counts on the asks of the session before~test TESTS=debug_front~~src/debug/debug.c~	asks = 0;¶	for (int i = 0; i < nbp; i += 1) if (bp[i].line != SIZE_MAX)~	for (int i = 0; i < nbp; i += 1) if (bp[i].line != SIZE_MAX)
+R7 one set while it runs in an unchanged file asks for line 1~test TESTS=debug_front~~src/debug/debug.c~changed_since(e->buf) ? SIZE_MAX : e->win->line~changed_since(e->buf) ? SIZE_MAX : 0
+R8 the hollow sign drawn as a full one~test TESTS=debug_front~~src/core/draw.c~k == 5 ? "\xe2\x97\x8b" : ~
+R9 a file undone to before the start's state counts as unchanged~test TESTS=debug_front~~src/debug/debug.c~	return state != NONE && seq != undo_seq(b->undo);~	return state != NONE && seq < undo_seq(b->undo);
+R12 a waiting breakpoint with a condition drawn as one with a condition~test TESTS=debug_front~~src/debug/debug.c~return state != NONE && bp[i].line == SIZE_MAX ? 5 : bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : 1;~return bp[i].say ? 4 : bp[i].cond || bp[i].rule ? 3 : state != NONE && bp[i].line == SIZE_MAX ? 5 : 1;

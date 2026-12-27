@@ -1,0 +1,4 @@
+S3 the last start's paths not freed~test TESTS=debug_front~~src/debug/debug.c~	while (nstarts) free(starts[--nstarts].path);~	nstarts = 0;
+S5 the start's time never taken: every file opened since counts as written since~test TESTS=debug_front~~src/debug/debug.c~nstarts *= starts != NULL, started = time(NULL);~nstarts *= starts != NULL;
+S6 a file first opened since the start always waits~test TESTS=debug_front~~src/debug/debug.c~	return b->saved_seq != undo_seq(b->undo) || (~	return 1 || b->saved_seq != undo_seq(b->undo) || (
+S8 the start keeps no hash~test TESTS=debug_front~~src/debug/debug.c~starts[k++].hash = hash(b->text);~starts[k++].hash = 0;

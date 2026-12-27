@@ -1,0 +1,19 @@
+diff --git a/tests/test_debug_front.c b/tests/test_debug_front.c
+index 88e59d1b..cf280324 100644
+--- a/tests/test_debug_front.c
++++ b/tests/test_debug_front.c
+@@ -1473,6 +1473,14 @@ int main(void)
+ 	stop(TARGET_HALT, 0);
+ 	places("n2.c", 6, 0x1000);
+ 	ran(ENGINE_RUN, 2, 0x1000);
++	/* one first opened since the start and not written since is as the program has it: in force at once (second pass of
++	   the review: stepping into another file and setting one there) */
++	CHECK(!system("seq 30 > n4.c && touch -d 2001-01-01 n4.c") && !core_edit_file(&e, "n4.c", 0));
++	core_goto(&e, 5, 0), e.msg[0] = 0;
++	CHECK(t_debug_key(&e, KEY_F9) && !e.msg[0] && t_debug_sign(e.buf, 5) == 1 && command() == SESSION_HALT);
++	stop(TARGET_HALT, 0);
++	places("n2.c", 6, 0x1000), places("n4.c", 6, 0x1080);
++	ran(ENGINE_RUN, 4, 0x1000);
+ 	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+ 	event((SessionEvent){.gone = true}, "", 0);
+ 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
