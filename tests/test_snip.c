@@ -386,6 +386,12 @@ static void complete(void)
 	CHECK(!e->pum);
 	feed(e, 'x');
 	is(e, "se = x\n");
+	/* and a word picked there goes to the blank's mirrors */
+	e = typed("p.sql", "mirr");
+	feed(e, 25);
+	for (const char *k = "distin"; *k; k++) feed(e, *k);
+	feed(e, 25), feed(e, KEY_TAB);
+	is(e, "distinct = @distinct, b\n");
 	/* none in a comment or a string */
 	e = typed("p.sql", "-- sel");
 	CHECK(!e->pum);
@@ -409,7 +415,8 @@ static void complete(void)
 	CHECK(n > 15 && !memcmp(line, "select [My Col] ", 16));
 	feed(e, KEY_ESC), core_free(e);
 	e = at(t, "tota");
-	offers(e, "a.total b.total");
+	CHECK(e->npum > 2 && !strncmp(shown(e), "a.total b.total ", 16));
+	for (int i = 2; i < e->npum; i++) CHECK(!strcmp(e->pum[i].kind, "Window"));   /* over them, and no more */
 	feed(e, KEY_ESC), core_free(e);
 	/* a reserved word keeps its brackets; a table comes with its schema,
 	   dbo's without; two tables of one name keep their own columns */
@@ -766,7 +773,7 @@ int main(int argc, char **argv)
 		static char b[1 << 17];
 		if (i < n) snprintf(b, sizeof b, "```sql\n-- s%04d : case %d\n%s\n```\n", i, i, body[i]);
 		else strcpy(b, "```sql\n-- pure\nSELECT 1\n```\n```sql\nno name\n```\n```text\n-- notsql : x\nY\n```\n"
-		               "```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
+		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
 		               "## 6. Task (default)\n```sql\n-- gtsk : t\nT\n```\n## 2. Default\n```sql\n-- gdef : d\nD\n```\n"
 		               "## 3. Context (`@<task>_type`)\n```sql\n-- dtz : c\nC\n```\n"
 		               "## 11. Shared helpers\n```sql\n-- ghlp : h\nH\n```\n");
@@ -788,7 +795,7 @@ int main(int argc, char **argv)
 		quiet();
 		popup();
 		groups();
-		insert(n + 6);
+		insert(n + 7);
 		complete();
 	}
 	return 0;

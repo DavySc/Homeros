@@ -8,7 +8,9 @@
    a .sql buffer, offering what fits where the cursor is in its statement
    (sqlfmt_units): after Q. the columns of Q's table, after FROM, JOIN and
    the other words scope_names (src/snip/scope.h) lists the tables, elsewhere the server's words, the columns and
-   aliases the cursor's query sees (scope.h), then the snippets; matched by
+   aliases the cursor's query sees (scope.h) and, where an item of a select
+   list starts, window functions by what they compute ("running total of
+   amount"), which expand as a snippet does, then the snippets; matched by
    word parts and ranked as nvim-cmp does; Ctrl-Space opens it with no word
    typed.  In a buffer with a language server the popup offers its
    completion items as cmp-nvim-lsp does (lsp_complete).  In a .lean buffer

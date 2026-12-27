@@ -82,6 +82,30 @@ snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~if (E && ext(b, ".
 snip: schema.table: the schema a table~test TESTS=snip~~src/snip/scope.c~	if (f->st == 1 && is(q, i - 1, '.')) {~	if (0) {
 snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/scope.c~	if (ok || !*w) return w;~	if (1) return w;
 snip: DECLARE @t TABLE (...) gives no columns~test TESTS=snip~~src/snip/scope.c~			if (is(q, i + 1, '(')) ddl_cols(q, i + 2, TK(q, i - 1)->w, NONE);¶~
+snip: windows: the days of an ORDER BY do not start the order~test TESTS=snip_scope~~src/snip/scope.c~days |= v.day;~days |= 0;
+snip: windows: days run as the query sorts them~test TESTS=snip_scope~~src/snip/scope.c~(own || !v->day)~(own || 1)
+snip: windows: rows counted from the oldest day on~test TESTS=snip_scope~~src/snip/scope.c~over.ord[*f == 'W'].s~over.ord[0].s
+snip: windows: an ORDER BY's name is not its value~test TESTS=snip_scope~~src/snip/scope.c~&& w->as && isname(q, a)~&& 0 && isname(q, a)
+snip: windows: ORDER BY 2 counted after a *~test TESTS=snip_scope~~src/snip/scope.c~nr ? !star && nr == i + 1~nr ? nr == i + 1
+snip: windows: sums of text~test TESTS=snip_scope~~src/snip/scope.c~(wins[w].num && !number(v))~(wins[w].num && !number(v) && 0)
+snip: windows: sums of Postgres's money~test TESTS=snip_scope~~src/snip/scope.c~(dia != 'p' && strstr(" money~(strstr(" money
+snip: windows: a GROUP BY's query offers every column~test TESTS=snip_scope~~src/snip/scope.c~!b->grp && i < COUNT(Col, cols)~i < COUNT(Col, cols)
+snip: windows: a $ in a name starts a tab stop~test TESTS=snip_scope~~src/snip/scope.c~s[n = strcspn(s, "$}\\")]~s[n = strcspn(s, "}\\")]
+snip: windows: small letters in a query in capitals~test TESTS=snip_scope~~src/snip/scope.c~over.caps = c0 == 'S';~over.caps = 0;
+snip: windows: a window function in a window function~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "over")~
+snip: windows: a - (b + c) without its parentheses~test TESTS=snip_scope~~src/snip/scope.c~v.par |= !depth && t->k == TQ_OP;~v.par |= 0;
+snip: windows: SQL Server's average of ints is an int~test TESTS=snip_scope~~src/snip/scope.c~str_addz(o, "1.0 * ");~;
+snip: windows: Oracle ranks NULL first~test TESTS=snip_scope~~src/snip/scope.c~case 'N': if (dia)~case 'N': if (0)
+snip: windows: a UNION's ORDER BY is its last query's~test TESTS=snip_scope~~src/snip/scope.c~	int o = b->first == own && b->ord ? b->ord : q->n;~	int o = b->ord ? b->ord : q->n;¶	own = b->first;
+snip: windows: a group's own column as a value~test TESTS=snip_scope~~src/snip/scope.c~no |= (j < at || (~no |= (0 || (
+snip: windows: the month that orders the rows is summed~test TESTS=snip_scope~~src/snip/scope.c~(wins[w].num && v->ty == NONE)) &&~0) &&
+snip: windows: offered after an item~test TESTS=snip_scope~~src/snip/scope.c~f->own >= 0 && (is(q, h - 1, ',') ||~f->own >= 0 && (1 ||
+snip: windows: a column of a list twice, by its name and its alias~test TESTS=snip_scope~~src/snip/scope.c~AT(Val, vals, j).col == c.w || ~
+snip: windows: Oracle's name in small letters in quotes~test TESTS=snip_scope~~src/snip/scope.c~scope_quote(o, nm, dia) == nm ? 2 : 3~scope_quote(o, nm, dia) == nm ? 3 : 3
+snip: windows: the order is not asked without an ORDER BY~test TESTS=snip_scope~~src/snip/scope.c~	over.ask = nv == n;~	over.ask = 0;
+snip: windows: a name not closed yet is a value~fuzz FUZZERS=snip_scope FUZZ_SECONDS=120~~src/snip/scope.c~if ((t->k == TQ_IDENT || t->k == TQ_STRING) && (n < 2~if (0 && (n < 2
+snip: windows: a ( not closed yet is a value~fuzz FUZZERS=snip_scope FUZZ_SECONDS=120~~src/snip/scope.c~if (by < 0 || depth || str~if (by < 0 || str
+snip: a name picked in a blank does not reach its mirrors~test TESTS=snip~~src/snip/snip.c~	if (S.b && e->mode == MODE_INSERT) after(e, 1);   /* as a key: the~	if (0) after(e, 1);   /* as a key: the
 snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/scope.c~if (!m || strcasecmp(~if (1 || strcasecmp(
 snip: after @ the @@ words with the variables~test TESTS=snip~~src/snip/scope.c~NULL, at || !((c & (TQ_RECASE~NULL, !((c & (TQ_RECASE
 snip: DELETE offers no words~test TESTS=snip~~src/snip/scope.c~(k == K_DELETE || k == K_MERGE~(k == K_MERGE
@@ -191,7 +215,7 @@ scope: ORDER BY after a UNION sees the tables~test TESTS=snip_scope~~src/snip/sc
 scope: ORDER BY without the list's names~test TESTS=snip_scope~~src/snip/scope.c~	if (clause == C_ORDER && own >= 0) cs = -1, outputs(~	if (0) cs = -1, outputs(
 scope: GROUP BY of Postgres's without the list's names~test TESTS=sql_names~~src/snip/scope.c~	if (clause == C_GROUP && dia == 'p' && own >= 0)~	if (0)
 scope: a name two tables have offered bare~test TESTS=snip_scope~~src/snip/scope.c~two |= c[j].lv == c[i].lv && c[j].s != c[i].s;~two |= 0;
-scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scope.c~find(q, from, NULL, NM(q, n0)) == c[i].s)~find(q, from, NULL, NM(q, n0)) >= -1)
+scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scope.c~find(q, from, NULL, NM(q, n0)) != c->s)~find(q, from, NULL, NM(q, n0)) < -1)
 scope: a UNION's second list names the columns~test TESTS=snip_scope~~src/snip/scope.c~b.first = cont ? blk(q, f->own)->first : k;~b.first = k;
 scope: the outer blocks not seen~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	if (clause~	} while (0);¶	if (clause
 scope: Q of an outer block unknown~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	return -1;~	} while (0);¶	return -1;

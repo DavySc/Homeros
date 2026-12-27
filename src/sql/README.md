@@ -139,7 +139,10 @@ tables, APPLY and LATERAL, `inserted`, `EXCLUDED`, aliases in ORDER BY,
 quoting. `tests/snip_scope.txt` holds 768 random queries with SQL Server
 2022's, PostgreSQL 16's and Oracle 23's own answers, and no name differs
 (**measured**; `src/snip/conform/scope.py` makes more); the rules for Db2 rest on
-IBM's manual (**hypothesis**). Quoted names read back as themselves
+IBM's manual (**hypothesis**). Where a select-list item starts it also offers window
+functions by what they compute ("running total of amount"), grouped and
+ordered as the query's own ORDER BY says; about 50,000 of them ran on the four
+servers and none was refused (**measured**; DESIGN.md, New approaches). Quoted names read back as themselves
 (**proved**, `design/proofs/Quote.lean`). Ctrl-Space in Insert mode opens
 the list where no word is typed yet. When a buffer
 on a connection is first shown, with no F5 (Davy, 2026-12-25: "Yes it
