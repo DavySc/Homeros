@@ -1,0 +1,13 @@
+Repro files of the review of PR 343 (reviews/pr-343.md).  Run from the repo's root.
+
+conf.diff     tools/conform.py with cases of my own: `patch -o conf.py tools/conform.py conf.diff`
+              (CASES=file.json takes cases from a file, ARROWS=1 puts arrow keys into the cursor cases' inserts)
+lib.py        conf.py's functions for the scripts below (conf.py beside it; NVIM = nvim 0.13, DRV = build/san/conform_drv)
+t.py          python3 t.py TEXT KEYS [TEXT KEYS ...]: each case in nvim 0.13 and here (V=1 shows both when they match)
+o.py          the same, here only
+cases.txt     t.py's output for the cases of findings 1, 3, 4 and 8
+rv.c          findings 1, 2 and 5 through keys_input(): build with make's line for tests/test_keys_mc.c, run with a case number 1 to 6
+mouse.lua     finding 5 in Neovim: nvim --clean --headless -c 'luafile mouse.lua'
+mut.py        finding 7's planted bugs: TREE = a copy of the built tree, link.sh = make's link lines for test_keys_mc and conform_drv
+fresh-seeds-diffs.txt     the differing cases of seeds 21 to 24 and of seeds 31, 32 with ARROWS=1 (300 each)
+fresh-seeds-reduced.txt   the eight of them that differ only with cursors, reduced

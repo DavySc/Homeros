@@ -115,7 +115,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 		if (h == INVALID_HANDLE_VALUE && GetLastError() != ERROR_FILE_EXISTS) break;
 	}
 	if (h == INVALID_HANDLE_VALUE) { fail(); return SAVE_ERR; }
-	/* WriteTmp: durable before the name points at it (Save2_nofsync's lesson
+	/* WriteTmp: durable before the name points at it (Save_nofsync's lesson
 	   holds for a rename too) */
 	if (write_text(h, t, n, dos) || (!FlushFileBuffers(h) && fail())) {
 		CloseHandle(h);

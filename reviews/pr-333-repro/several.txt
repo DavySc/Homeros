@@ -1,0 +1,10 @@
+DebugLine_fixed.cfg | want Follows | violated: Armed Follows Right |
+DebugLine_stays.cfg | want Follows | violated: Armed Follows |
+DebugLook_busy.cfg | want QuitLast | violated: EndsClean Fresh QuitLast TipNow |
+DebugLook_stopafterquit.cfg | want QuitLast | violated: EndsClean QuitLast |
+DebugRun_hitnorollback.cfg | want Reported | violated: Reported Whole |
+DebugStep_nohold.cfg | want Balanced | violated: Alone Balanced |
+DebugStep_nosuspend.cfg | want Balanced | violated: Alone Balanced |
+Kitten_step.cfg | want Shown | violated: Hidden Shown |
+MakeRun_current.cfg | want RightProgram | violated: RightProgram Runs |
+SqlRun_firstdone.cfg | want NoSilentLoss | violated: NoSilentLoss OwnRows |

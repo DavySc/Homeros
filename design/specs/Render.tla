@@ -8,6 +8,7 @@
 (*               multi-cursor edit is one step on screen);                 *)
 (*  Responsive   whatever the input rate, every change reaches the screen *)
 (*               (key repeat or a paste storm cannot freeze the display).  *)
+(*  Taken        input is taken: a full queue does not stay full.          *)
 (*                                                                         *)
 (* Mechanism (Variant = "ok"): draw only between commands; run at most    *)
 (* Batch commands between frames while input is pending.                   *)
@@ -55,4 +56,5 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(Take) /\ WF_vars(Step) /\ WF_vars(Draw)
 
 NoTornFrame == ~torn
 Responsive == dirty ~> ~dirty
+Taken == inq = Cap ~> inq < Cap
 =============================================================================
