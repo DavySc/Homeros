@@ -1,0 +1,16 @@
+# review of PR 363: a file with unsaved changes keeps its short name when the session goes back to its folder
+$ mkdir work away && printf 'alpha one\n' > work/a.txt && printf 'bee\n' > work/b.txt
+cd work
+window
+see Find File
+keys :e b.txt<CR>:vs a.txt<CR>ix<Esc>
+see xalpha one
+$ sleep 1.5
+kill
+cd ../away
+window
+see xalpha one
+see bee
+not work/a.txt
+keys :q!<CR>:q<CR>
+end
