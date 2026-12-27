@@ -39142,3 +39142,33 @@ S f0.org                2,1            22%
 R
 M - - -
 E
+C 6 30
+V
+F 5b5b66696c653a70322e706e675d5d0a77207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077207720772077200a5b5b66696c653a70362e706e675d5d0a5b5b66696c653a70342e706e675d5d0a6c340a6c350a
+T wrap
+T C-f
+P
+S 1   file:p2.png
+S     #
+S     #
+S   1 w w w w w w w w w w w w w
+S f0.org      1,1            Top
+S 
+M - - -
+P
+R
+R
+R
+S   1 w w w w w w w w w w w w@@@
+R
+S :set wrap
+M - - -
+P
+S 2   w w w w w w w w w w w w w
+S     w w w w w w w w w w w w w
+S     w w w w w w w w w w w w w
+S     w w w w w w w w w w w w w
+S f0.org      2,41           42%
+R
+M - - -
+E
