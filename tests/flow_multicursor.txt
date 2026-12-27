@@ -20,8 +20,16 @@ not total
 keys <C-r>A // n<Esc>
 see total++; // n
 see return total; // n
+# typing at the cursors, ended with Ctrl-C as with Esc (a typed Ctrl-C
+# interrupts, and must not stop the replays it ends: mc_cascade(); on its
+# own, as a Ctrl-C drops the keys typed with it)
+keys A!
+see return total; // n!
+keys <C-c>
+see total++; // n!
+see return total; // n!
 keys :w<CR>
 see written
-$ [ "$(grep -c '^.*total.* // n$' c.c)" = 3 ]
+$ [ "$(grep -c '^.*total.* // n!$' c.c)" = 3 ]
 keys :q<CR>
 end
