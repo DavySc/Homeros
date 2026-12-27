@@ -10,7 +10,6 @@ keys nobody<CR>
 see Not sent, as another change is on its way
 $ sleep 5
 see Tasks  2 of 3 done
-see Up to date
 see Not sent, as another change is on its way
 $ touch ~/forgehost.stop
 keys q

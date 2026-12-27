@@ -1,0 +1,16 @@
+NOT CAUGHT    mine 1a: the two "Not sent" reasons swapped (test_forge)   (make test TESTS=forge passed)
+caught        mine 1b: the two "Not sent" reasons swapped (flow_story)   (76 s): tests/flow_story.txt:114: FAIL see Not sent, as another change is on its way
+caught        mine 2: the page read again forgets that a change was not sent (flow_story)   (78 s): tests/flow_story.txt:117: FAIL see Not sent, as another change is on its way
+NOT CAUGHT    mine 3: a page is read with whatever login is kept (flow_login)   (make flows FLOWS=tests/flow_login.txt passed)
+NOT CAUGHT    mine 4a: a build's branch keeps refs/heads/ (test_forge)   (make test TESTS=forge passed)
+caught        mine 4b: a build's branch keeps refs/heads/ (flow_build)   (76 s): tests/flow_build.txt:70: FAIL see ✗ 1 test failed on main
+caught        mine 5a: a build's line is not traced to its item (test_forge)   (5 s): ==1043==ERROR: AddressSanitizer: global-buffer-overflow on address 0x55a02d9daec1 at pc 0x7f548947bf05 bp 0x7ffc1b5c9ee0 sp 0x7ffc1b5c9688
+caught        mine 5b: a build's line is not traced to its item (flow_build)   (17 s): tests/flow_build.txt:81: FAIL see ◐ Running on main
+NOT CAUGHT    mine 6: a change's target is not traced to its item (flow_story)   (make flows FLOWS=tests/flow_story.txt passed)
+NOT CAUGHT    mine 7a: what a line opens is not traced to its item (flow_story)   (make flows FLOWS=tests/flow_story.txt passed)
+caught        mine 7b: what a line opens is not traced to its item (test_forge)   (3 s): FAIL test_forge
+caught        mine 8: a GitHub task goes to another address (flow_story)   (97 s): tests/flow_story.txt:255: FAIL see nobody yet  #402
+caught        mine 9: a refused change is not marked as told, only the text's own message is (flow_story)   (87 s): tests/flow_story.txt:141: FAIL see Not sent, as the page is busy: c opens your text again
+caught        mine 10: an answer clears the line only when a refusal was told (flow_story)   (72 s): tests/flow_story.txt:100: FAIL see Up to date
+NOT CAUGHT    mine 11: a refused change's message is always kept, then() cannot replace the told flag (flow_story)   (make flows FLOWS=tests/flow_story.txt passed)
+plants done
