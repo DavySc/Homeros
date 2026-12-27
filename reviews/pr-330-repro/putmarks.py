@@ -1,6 +1,6 @@
 # putmarks.py SEED N DRIVER [OLD]: marks set, then a put or a paste of text with line breaks, then a jump to a mark and r#
 import os, json, random, sys, collections
-src = open('tools/conform.py').read(); src = src[:src.rindex('main()')].replace('timeout=600', 'timeout=60').replace("g['mc'].sort()", "g.setdefault('mc', []).sort()")
+src = open('tools/conform.py').read(); src = src.replace("if __name__ == '__main__': main()", '').rstrip().removesuffix('main()').replace('timeout=600', 'timeout=60').replace("g['mc'].sort()", "g.setdefault('mc', []).sort()")
 g = {'__file__': os.path.abspath('tools/conform.py'), '__name__': 'conform'}
 exec(compile(src, 'conform.py', 'exec'), g)
 r = random.Random(int(sys.argv[1])); cases = []
