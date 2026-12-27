@@ -1,0 +1,10 @@
+mine: NBSP and (c) dropped as if C1~test TESTS=tools_ask~~src/tools/ask.c~(s->s[i + 1] & 0xE0) == 0x80~(s->s[i + 1] & 0xC0) == 0x80
+mine: the time limit not taken back when rex answers~test TESTS=tools_ask~~src/tools/ask.c~	loop_timer(late, NULL, -1);¶~
+mine: any program's record counts as Claude~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~if s.app == "claude-code" then claude = s end~claude = s
+mine: diagnostics of the last line left out~test TESTS=tools_ask~~src/tools/ask.c~if (l < l1 || l > l2) continue;~if (l < l1 || l >= l2) continue;
+mine: stdin left open~test TESTS=tools_ask~~src/tools/ask.c~		proc_close(A.proc);¶~
+mine: rex's stdout taken for its end~test TESTS=tools_ask~~src/tools/ask.c~	if (stream) return;~	if (stream == 2) return;
+mine: a file's control characters as blanks~test TESTS=tools_ask~~src/tools/ask.c~	clean(&u, 1), clean(&c, 0);~	clean(&u, 1), clean(&c, 1);
+mine: SPC a opens an empty command line~test TESTS=tools_ask~~src/keys/keys.c~for (const char *s = ":Ask "; *s; s++)~for (const char *s = ":"; *s; s++)
+mine: the focus moves with a question too~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~      must(rex.session.focus_block{ block_id = agent.id })¶    else~    else¶      must(rex.session.focus_block{ block_id = agent.id })
+mine: Enter not pressed~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~, { key = "enter" },~,

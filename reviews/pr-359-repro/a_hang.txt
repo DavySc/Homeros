@@ -1,0 +1,15 @@
+# a rex that never reads its stdin, 100 KB selected: the editor must run on
+$ mkdir bin && printf '#!/bin/sh\necho started > started\nexec sleep 30\n' > bin/rex && chmod +x bin/rex
+$ python3 -c "print(('x'*99+'\n')*999, end='')" > big.txt
+env REX_BLOCK=b1
+start big.txt
+see NORMAL
+keys :%Ask why<CR>
+$ sleep 1 && test -e started
+keys ihello<Esc>
+see hellox
+see no answer from Rex in 5 s
+keys :%Ask again<CR>
+see no answer from Rex in 5 s
+keys :q!<CR>
+end

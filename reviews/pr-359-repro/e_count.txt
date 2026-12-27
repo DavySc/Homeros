@@ -1,0 +1,12 @@
+$ mkdir bin && printf '#!/bin/sh\ncat > in\n' > bin/rex && chmod +x bin/rex
+$ printf 'a\nb\nc\nd\n' > a.txt
+env REX_BLOCK=b1
+start a.txt
+see NORMAL
+keys 3<Space>a
+see :.,.+2Ask
+keys a|b %% # "q" \\ <lt>x> é<CR>
+see Asked Claude about a.txt:1-3
+$ cat in > $FLOW_SRC/../../e_count.out
+keys :q!<CR>
+end

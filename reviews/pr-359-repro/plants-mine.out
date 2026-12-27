@@ -1,0 +1,11 @@
+NOT CAUGHT	mine: NBSP and (c) dropped as if C1
+NOT CAUGHT	mine: the time limit not taken back when rex answers
+NOT CAUGHT	mine: any program's record counts as Claude
+caught	mine: diagnostics of the last line left out
+caught	mine: stdin left open
+caught	mine: rex's stdout taken for its end
+caught	mine: a file's control characters as blanks
+caught	mine: SPC a opens an empty command line
+caught	mine: the focus moves with a question too
+caught	mine: Enter not pressed
+END
