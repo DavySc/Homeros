@@ -776,7 +776,7 @@ void keys_input(Editor *e, int k, int pending)
 	   window during the drag can take the focus along */
 	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {
 		if (k == KEY_ESC) core_drag(e, 0);
-		e->drag = NULL;
+		core_drag_end(e);
 		if (k == KEY_ESC) return;
 	}
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */

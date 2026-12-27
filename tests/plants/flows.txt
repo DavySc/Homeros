@@ -94,6 +94,7 @@ flows: a list of comments the site cut looks whole~flows FLOWS=tests/flow_pr.txt
 flows: an outdated comment does not say where it was~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~h->line = 0, h->born =~h->line = 0, less |= 0 *
 flows: Azure DevOps' pending comment counts as settled~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~!strcmp(s, "active") || !strcmp(s, "pending")~!strcmp(s, "active")
 flows: a deleted Azure DevOps comment is shown~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~if (json_true(d->s.s, d->t, doc_at(d, c, "isDeleted")) || !strcmp~if (!strcmp
+flows: the SQL results forget the height they were given~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~	if (core_pane(E, &s->res, &results, 1)) return -1;~	results.size = 0;¶	if (core_pane(E, &s->res, &results, 1)) return -1;
 flows: eval asks the unwinder for no CFA, so the locals gcc places from it have none~flows FLOWS=tests/flow_project.txt~~src/debug/engine/eval.c~			if (!engine_unwind(e, &up, called)) return false;~			if (!engine_unwind(e, &up, called) || 1) return false;
 flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside)~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~	
 flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~loop_timer(recheck, (void *)(intptr_t)b->nr, 0);~recheck((void *)(intptr_t)b->nr);

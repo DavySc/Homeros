@@ -706,7 +706,8 @@ keys: a ] typed first in a Go line does not indent it (recorded traces)~test TES
 keys: Esc leaves a dragged line where it is (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		if (k == KEY_ESC) core_drag(e, 0);¶~
 keys: a press where a quick drag ended is a double click (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~ && row == press_row && col == press_col~
 keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)
-keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		E->drag = NULL;¶~
+keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		core_drag_end(E);¶~
+keys: a key that ends a drag gives the tool pane no size (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		core_drag_end(e);~		e->drag = NULL;
 keys: the window losing the focus lets go of the line (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~k < KEY_MOUSE && k != KEY_FOCUS)~k < KEY_MOUSE)
 keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's searchc() sets it first, so d then a failed t then d and the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {~	if (ok) cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {
 keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)

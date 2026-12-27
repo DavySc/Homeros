@@ -1,4 +1,4 @@
-# requirements (design/FEATURES.md): F5.3, F3.9
+# requirements (design/FEATURES.md): F5.3, F3.9, F1.10
 # Open a SQL file, edit it, format it, execute it and inspect the results
 # (Davy, 2026-12-06), against the PostgreSQL test server (src/sql/README.md):
 # the folder's connection (sql.h), Bombus formatting on :w (sqlfmt.h), F5
@@ -48,6 +48,17 @@ keys <C-w>k<Space>r
 not Completion time
 keys <Space>r
 see 2 │ 3 │ 9
+# C-w _ in the query leaves them a line, which is not a height given them:
+# closed and opened they are as before; the four lines given them by hand stay
+keys <C-w>_
+not 2 │ 3 │ 9
+keys <Space>r<Space>r
+see 2 │ 3 │ 9
+see Completion time
+keys <C-w>j4<C-w>_<C-w>k<Space>r<Space>r
+see Completion time
+not 2 │ 3 │ 9
+keys <C-w>j13<C-w>_<C-w>k
 # SPC l: its plan (EXPLAIN in a transaction rolled back), nothing run
 keys <Space>l
 see Query 1: Total cost

@@ -98802,3 +98802,927 @@ R
 R
 M - - -
 E
+C 50 120
+F 610a620a
+T sp
+T sp
+T sp
+T w:b
+T vs
+T w:t
+T fixh
+T w:j
+T w:j
+T fixh
+T w:k
+T w:c
+P
+S 1   a
+S   1 b
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                                                                    1,1            All
+S 
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                                                                    1,1            All
+S 1   a
+S   1 b
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S :sp
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                                                                    1,1            All
+S 1   a
+S   1 b
+R
+R
+R
+R
+R
+S ~
+S ~
+S ~
+R
+R
+R
+R
+R
+S f0                                                                                                    1,1            All
+S 1   a
+S   1 b
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S f0                                                                                                    1,1            All
+S 1   a
+S   1 b
+R
+S ~
+S ~
+S ~
+R
+R
+R
+R
+R
+S f0                                                                                                    1,1            All
+S 1   a
+S   1 b
+R
+R
+R
+R
+R
+S ~
+S ~
+S ~
+R
+S f0                                                                                                    1,1            All
+S 1   a
+S   1 b
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S 1   a                                                      │1   a
+S   1 b                                                      │  1 b
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S ~                                                          │~
+S f0                                       1,1            All f0                                        1,1            All
+S :vs
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+S ~
+S ~
+S ~
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+E
+C 30 180
+F 610a620a
+T vs
+T vs
+T fixw
+T w5:|
+T w:=
+T w:H
+P
+S 1   a
+S   1 b
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S ~
+S f0                                                                                                                                                                1,1            All
+S 
+M - - -
+P
+S 1   a                                                                                    │1   a
+S   1 b                                                                                    │  1 b
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S ~                                                                                        │~
+S f0                                                                     1,1            All f0                                                                      1,1            All
+S :vs
+M - - -
+P
+S 1   a                                                      │1   a                                                      │1   a
+S   1 b                                                      │  1 b                                                      │  1 b
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S ~                                                          │~                                                          │~
+S f0                                       1,1            All f0                                       1,1            All f0                                        1,1            All
+R
+M - - -
+P
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+R
+M - - -
+P
+S 1   a                                                      │1   a                                                                                                             │1   a
+S   1 b                                                      │  1 b                                                                                                             │  1 b
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S ~                                                          │~                                                                                                                 │~
+S f0                                       1,1            All f0                                                                                              1,1            All < All
+R
+M - - -
+P
+S 1   a                                                                          │1   a                                                                          │1   a
+S   1 b                                                                          │  1 b                                                                          │  1 b
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S ~                                                                              │~                                                                              │~
+S f0                                                           1,1            All f0                                                           1,1            All < 1,1            All
+R
+M - - -
+P
+S 1   a                                  │1   a                                                                 │1   a
+S   1 b                                  │  1 b                                                                 │  1 b
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S ~                                      │~                                                                     │~
+S f0                   1,1            All f0                                                  1,1            All f0                                                 1,1            All
+R
+M - - -
+E

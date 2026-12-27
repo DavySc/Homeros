@@ -617,7 +617,7 @@ int core_pane(Editor *e, int *nr, ToolPane *p, int go)
 	if (w) return core_win_goto(e, 'w', w);
 	int a = pane_axis(p);
 	/* sizes set, a split has only the window's own room: a line's, make it more */
-	if (a == ROWS && e->layout->set && e->win->h < 3 && !fixed(e->win->frame, a)) core_resize(e, 0, e->rows / 3, 1);
+	if (a == ROWS && e->layout->set && e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);
 	int room = p->how == 'H' ? e->cols : *wsize(e->win, a);
 	int n = p->size ? p->size : p->usual ? p->usual : room / 2, most = room / 2 > room - 1 - ROOM[a] ? room / 2 : room - 1 - ROOM[a];
 	if (!split_ins(e, n < most ? n : most, a == ROWS ? 0 : p->how == 'H' ? WSP_VERT | WSP_TOP : WSP_VERT, NULL, 0, NULL)) return -1;
@@ -625,7 +625,6 @@ int core_pane(Editor *e, int *nr, ToolPane *p, int go)
 	*nr = e->buf->nr;
 	e->win->pane = p;
 	if (!e->layout->set) core_equal(e);
-	p->shown = *wsize(e->win, a);
 	return go > 0 ? 0 : core_win_goto(e, 'p', 1);
 }
 
@@ -745,31 +744,17 @@ static int quit_check(Editor *e, int force)
 	return !force && sql_txn(e) ? -1 : 0;
 }
 
-/* A tool pane closing: a size given it by hand is its size from now on */
-static void pane_keep(Editor *e, Win *w)
-{
-	ToolPane *p = w->pane;
-	Frame *f = w->frame;
-	if (!p) return;
-	int a = pane_axis(p);
-	while (f->parent && f->parent->layout != along(a)) f = f->parent;
-	if (!f->parent) return;
-	int n = (e->layout->fitted ? f->was : f->size)[a] - edge(w->frame, a);
-	if (n != p->shown) p->size = n;
-}
-
 /* win_close(): w goes; the window that gets its space becomes current if w
    was.  The caller makes sure w is not the last window. */
 void win_close(Editor *e, Win *w)
 {
-	pane_keep(e, w);
 	Frame *parent = w->frame->parent, *alt;
 	int dir, cur = w == e->win;
 	core_wininfo_set(w->buf, w, 1);    /* close_buffer() remembers the cursor */
 	Win *to = frame_take_out(e, w, &dir, &alt);
 	/* core_pane()'s: back to the window it was opened from, as VS Code's
 	   panels, not to the one that got the space */
-	if (cur && w->pane && w->pane->shown && e->prev && e->prev != w) {
+	if (cur && w->pane && e->prev && e->prev != w) {
 		Win *back = e->prev;
 		e->prev = to;
 		to = back;
@@ -1098,6 +1083,13 @@ static void win_setsize(Editor *e, Win *w, int size, int a)
 	win_comp_pos(e);
 }
 
+/* a size set by hand along a: the tool panes that are f, or beside each other in it, open with it from now on */
+static void pane_keep(Frame *f, int a)
+{
+	if (f->win && fixed(f, a)) f->win->pane->size = *wsize(f->win, a);
+	else if (f->layout != along(a)) for (f = f->child; f; f = f->next) pane_keep(f, a);
+}
+
 void core_resize(Editor *e, int vertical, long n, int set)
 {
 	Win *w = e->win;
@@ -1106,6 +1098,7 @@ void core_resize(Editor *e, int vertical, long n, int set)
 	int a = vertical ? COLS : ROWS;
 	e->layout->set |= !one_window(e);
 	win_setsize(e, w, set ? (n ? (int)n : a == COLS ? e->cols : e->rows - 1) : *wsize(w, a) + (int)n, a);
+	pane_keep(w->frame, a);
 }
 
 void core_equal(Editor *e)
@@ -1131,7 +1124,7 @@ void core_drag_start(Editor *e, Win *w, int vertical, int even)
 	if (even) {
 		Win *t = frame2win(f->parent);
 		for (Frame *c = f; c && c != f->next->next; c = c->next)   /* a tool pane gets its usual size */
-			if (c->win && fixed(c, vertical)) win_setsize(e, c->win, c->win->pane->usual ? c->win->pane->usual : f->parent->size[vertical] / 2, vertical);
+			if (c->win && fixed(c, vertical)) c->win->pane->size = 0, win_setsize(e, c->win, c->win->pane->usual, vertical);
 		equal_rec(e, e->win, 0, f->parent, vertical ? 'h' : 'v', (int[2]){ t->y, t->x }, f->parent->size);
 		win_comp_pos(e);
 		e->drag = NULL;   /* even already, no size changed */
@@ -1158,6 +1151,15 @@ void core_drag(Editor *e, int by)
 	left = (back ? -by : by) - left;
 	for (Frame *c = back ? f->next : f; c; c = back ? c->next : c->prev, left = 0) fit(e, c, c->was[a] + left, a);
 	win_comp_pos(e);
+}
+
+void core_drag_end(Editor *e)
+{
+	Frame *f = e->drag;
+	e->drag = NULL;
+	if (!f || e->layout->fitted) return;   /* fitted: it did not move */
+	int a = f->parent->layout == FR_ROW ? COLS : ROWS;
+	if (f->size[a] != f->was[a]) pane_keep(f, a), pane_keep(f->next, a);
 }
 
 /* ---- tab pages (window.c), each in its own OS window (Emacs's frames) ---- */

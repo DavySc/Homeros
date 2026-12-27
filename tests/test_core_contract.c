@@ -568,7 +568,7 @@ int main(void)
 	int n2 = 0;
 	static ToolPane tp2 = { .how = 'j' };
 	CHECK(!core_pane(&e, &bn, &tp, 1) && !core_pane(&e, &n2, &tp2, 1) && e.buf->nr == n2);
-	CHECK(!core_close(&e, 0) && e.buf->nr == bn && !core_pane(&e, &bn, &tp, -1));
+	CHECK(!core_close(&e, 0) && e.buf->nr == bn && e.prev && !e.prev->pane && !core_pane(&e, &bn, &tp, -1));   /* CTRL-W p: the window that got the space */
 	/* only panes left, each closed in turn: the window freed is never
 	   where the cursor came from (ASan) */
 	int n3 = 0;

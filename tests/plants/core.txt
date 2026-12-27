@@ -324,7 +324,9 @@ core: a drag past the window's top scrolls a line too many (recorded traces)~tes
 core: while dragging on the last line the top row does not scroll back (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */~		(void)0;
 core: a nofile buffer counts as unsaved (test_core_contract)~test TESTS=core_contract~~src/core/core.c~b->undo && !b->nofile && undo_seq~b->undo && undo_seq
 core: core_pane goes into a buffer already shown (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (w && !go) return 0;¶~
-core: no room for a tool pane below a window of one line (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3 && !fixed(e->win->frame, a)) core_resize(e, 0, e->rows / 3, 1);¶~
+core: no room for a tool pane below a window of one line (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);¶~
+core: a tool pane at the side narrows the window of one line it is asked from (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3)~	if (e->layout->set && e->win->h < 3)
+core: the room a one-line tool pane gives another is a size given it by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);~e->win->h < 3) core_resize(e, 0, e->rows / 3, 1);
 core: core_buf_edit leaves the last line's window behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (0 && w->buf == b && w->line >= last) w->line
 core: core_buf_edit moves a window above the last line to the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;¶~
 core: :w of the file manager's buffer saves a file named oil://~test TESTS=tools_oilbuf~~src/core/core.c~	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);~	(void)0;
@@ -480,18 +482,28 @@ core: CTRL-W = evens a tool pane out (test_core_drag)~test TESTS=core_drag~~src/
 core: evening the windows forgets the room a tool pane keeps (test_core_drag)~test TESTS=core_drag~~src/core/win.c~				if (!fixed(c, a)) continue;~				if (1) continue;
 core: a tool pane shares a resized frame like any window (test_core_drag)~test TESTS=core_drag~~src/core/win.c~int mixed = !fixed(f, a), room = 0;~int mixed = 0, room = 0;
 core: a tool pane does not give way in a narrow frame (test_core_drag)~test TESTS=core_drag~~src/core/win.c~size - room < g[1].sum ? size - room : (int)g[1].sum;~(int)g[1].sum < size ? (int)g[1].sum : size - 2;
-core: a size a small frame gave a tool pane is taken for one set by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (n != p->shown) p->size = n;~	p->size = n;
-core: a tool pane closed in a smaller frame remembers the squeezed size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~(e->layout->fitted ? f->was : f->size)[a] - edge~(e->layout->fitted ? f->size : f->size)[a] - edge
-core: a tool pane forgets the size it was dragged to (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!p) return;¶	int a = pane_axis(p);~	if (p) return;¶	int a = pane_axis(p);
-core: a double click on a tool pane's line leaves its size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~			if (c->win && fixed(c, vertical)) win_setsize(~			if (0) win_setsize(
-core: windows beside a new tool pane are left uneven (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!e->layout->set) core_equal(e);¶	p->shown~	p->shown
+core: a click on a tool pane's line in a smaller frame gives it that size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!f || e->layout->fitted) return;~	if (!f) return;
+core: a click on a tool pane's line gives it a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (f->size[a] != f->was[a]) pane_keep(f, a)~	if (1) pane_keep(f, a)
+core: CTRL-W = gives a squeezed tool pane its size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set = 0;¶	win_equal(e, NULL, 0, 'b');~	e->layout->set = 0;¶	for (Win *w = e->wins; w; w = w->next) pane_keep(w->frame, COLS);¶	win_equal(e, NULL, 0, 'b');
+core: a line dragged gives every tool pane it squeezes a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~pane_keep(f, a), pane_keep(f->next, a);~pane_keep(e->layout->child, a), pane_keep(f->next, a);
+core: a tool pane beside another window is given no height by the line above both (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	else if (f->layout != along(a)) for (f = f->child; f; f = f->next) pane_keep(f, a);¶~
+core: a tool pane forgets the size it was dragged to (test_core_drag)~test TESTS=core_drag~~src/core/win.c~pane_keep(f, a), pane_keep(f->next, a);~(void)0;
+core: a tool pane forgets the size its keys gave it (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	pane_keep(w->frame, a);¶~
+core: a tool pane has room by the window it is asked from (test_core_drag)~test TESTS=core_drag~~src/core/win.c~int room = p->how == 'H' ? e->cols : *wsize(e->win, a);~int room = *wsize(e->win, a);
+core: a tool pane opened evens sizes set by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!e->layout->set) core_equal(e);¶	return go~	core_equal(e);¶	return go
+core: a double click on a tool pane's line leaves its size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~			if (c->win && fixed(c, vertical)) c->win->pane->size = 0, win_setsize(~			if (0) win_setsize(
+core: a double click gives a tool pane its usual size for now only (test_core_drag)~test TESTS=core_drag~~src/core/win.c~c->win->pane->size = 0, win_setsize(~win_setsize(
+core: windows beside a new tool pane are left uneven (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!e->layout->set) core_equal(e);¶	return go~	return go
 core: a tool pane leaves the other window no room (test_core_drag)~test TESTS=core_drag~~src/core/win.c~n < most ? n : most, a == ROWS~n < most ? n : n, a == ROWS
 core: a resize leaves a tool pane no lines (test_core_drag)~test TESTS=core_drag~~src/core/win.c~				if (panes < m) panes = m;~				;
 core: a split of a tool pane takes its own room (recorded screens)~test TESTS=core_screens~~src/core/win.c~	if (fixed(of, a)) {   /*~	if (0) {   /*
 core: a closed window's space goes to a tool pane (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (to->win && fixed(to, a))¶~	if (0)¶
 core: a closed window's space goes to the tool pane before it, not the window after it (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (p && n && fixed(p, a) && !fixed(n, a)) to = n;¶~
 core: a size set by hand takes from a tool pane first (recorded screens)~test TESTS=core_screens~~src/core/win.c~if (f != cur && f->win && fixed(f, a)) panes += f->size[a];~;
-core: a closed pane leaves the cursor in the window that got its space (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (cur && w->pane && w->pane->shown~	if (0 && w->pane && w->pane->shown
+core: a closed pane leaves the cursor in the window that got its space (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (cur && w->pane && e->prev~	if (0 && w->pane && e->prev
+core: a pane closed is not followed by CTRL-W p to the window that got its space (test_core_contract)~test TESTS=core_contract~~src/core/win.c~		e->prev = to;¶~
+core: evening leaves the tool pane the cursor is in below 'winwidth' (recorded screens)~test TESTS=core_screens~~src/core/win.c~					if (c->fix < wh) c->fix = wh;¶~
+core: a closed tool pane's space goes to a frame of windows after it (recorded screens)~test TESTS=core_screens~~src/core/win.c~if (n && n->win && !fixed(n, a)) return n;~if (n && !fixed(n, a)) return n;
 core: a pane closed twice over goes back to the window freed (test_core_contract)~test TESTS=core_contract~~src/core/win.c~e->prev && e->prev != w) {~e->prev) {
 core: entering a tool pane widens it to 'winwidth' (recorded screens)~test TESTS=core_screens~~src/core/win.c~p_wsz[a] && !fixed(f, a) && (~p_wsz[a] && (
 core: a split of a tool pane scrolls it by its new height (recorded screens)~test TESTS=core_screens~~src/core/win.c~	win_set_fraction(old);¶	if (fixed(of, a)) {   /* the room comes from the windows beside a tool pane, if they have it */¶		win_setsize(e, old, old_size + nsz + 1, a);~	if (fixed(of, a)) {¶		win_setsize(e, old, old_size + nsz + 1, a);¶		win_set_fraction(old);

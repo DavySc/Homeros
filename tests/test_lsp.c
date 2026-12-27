@@ -1407,6 +1407,22 @@ static void goals(const char *log)
 	size_t ng = 0;
 	Win *iv = lean->next ? lean->next : e.wins;
 	CHECK(iv->buf == b && iv->x > lean->x && iv->w == 160 / 3);   /* botright, a third of the width */
+	/* a width given it by hand is no height: on a tall screen it opens
+	   below, a third of it; back at the side the width is forgotten */
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, b->nr)));
+	core_resize(&e, 1, 30, 1);
+	CHECK(e.win->w == 30 && !core_win_goto(&e, 'p', 1));
+	lsp_goals_toggle(&e);
+	frame(&e, 90, 100);
+	lsp_goals_toggle(&e);
+	iv = lean->next ? lean->next : e.wins;
+	CHECK(iv->y > lean->y && iv->h == 90 / 3);
+	lsp_goals_toggle(&e);
+	frame(&e, 40, 160);
+	lsp_goals_toggle(&e);
+	b = gwin_buf(&e, &nwin);
+	iv = lean->next ? lean->next : e.wins;
+	CHECK(b && e.win == lean && iv->w == 160 / 3);
 	/* every kind of line once: none, one and two goals, done, an expected
 	   type away from the line start */
 	for (e.win->line = 0; e.win->line < 5; e.win->line++) {

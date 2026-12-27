@@ -283,6 +283,54 @@ int main(void)
 	CHECK(WIDTHS(29, 19, 20));
 	frame(50, 180);
 	CHECK(WIDTHS(40, 69, 69));
+	/* a size it gets from another window's keys or line, from a click on its
+	   line on a smaller frame or from a drag put back is not its own: it
+	   opens at 40 again (review of PR 357) */
+	for (int how = 0; how < 6; how++) {
+		fresh(50, 180);
+		CHECK(!core_split(&e, 1, 0) && !core_pane(&e, &ln, &left, 0) && WIDTHS(40, 69, 69));
+		if (how == 0) core_resize(&e, 1, 0, 1), core_equal(&e);
+		else if (how == 1) {
+			press(5, 110);
+			drag(5, 10);
+			release(5, 10);
+		} else if (how == 2) {
+			frame(50, 70);
+			core_resize(&e, 1, 3, 0);
+		} else if (how == 3) {
+			frame(50, 70);
+			press(5, 29);
+			release(5, 29);
+		} else {
+			press(5, 40);
+			if (how == 4) drag(5, 20);
+			if (how == 4) keys_input(&e, KEY_ESC, 0);
+			release(5, how == 4 ? 20 : 40);
+		}
+		CHECK(how > 3 || e.wins->w < 30);
+		CHECK(!core_pane(&e, &ln, &left, -1));
+		frame(50, 180);
+		core_equal(&e);
+		CHECK(!core_pane(&e, &ln, &left, 0) && e.wins->w == 40 && !left.size);
+	}
+	/* asked for from a window with less room, it has the frame's */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0));
+	core_resize(&e, 1, 30, 1);
+	CHECK(!core_pane(&e, &ln, &left, 0) && e.wins->w == 40 && !core_pane(&e, &ln, &left, -1));
+	/* and leaves sizes set as they are */
+	CHECK(WIDTHS(149, 30));
+	/* a key ends a drag too, where the line is */
+	fresh(50, 180);
+	CHECK(!core_pane(&e, &ln, &left, 0));
+	press(7, 40);
+	drag(7, 60);
+	keys_input(&e, 'l', 0);
+	release(7, 60);
+	CHECK(left.size == 60 && !core_pane(&e, &ln, &left, -1));
+	left.size = 0;
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_pane(&e, &ln, &left, 1) && WIDTHS(40, 69, 69));
 	/* dragged, it opens at that size from then on, but in a frame too
 	   small for it, which it does not take for a size set by hand */
 	press(5, 40);
@@ -291,6 +339,9 @@ int main(void)
 	CHECK(WIDTHS(52, 57, 69) && !core_pane(&e, &ln, &left, -1) && WIDTHS(110, 69));
 	fresh(50, 60);
 	CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(39, 20) && !core_pane(&e, &ln, &left, -1));
+	CHECK(!core_split(&e, 0, 0));
+	core_resize(&e, 0, 9, 1);          /* sizes set: no evening gives the others their room */
+	CHECK(!core_pane(&e, &ln, &left, 1) && e.wins->w == 39 && !core_pane(&e, &ln, &left, -1));
 	fresh(50, 180);
 	CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127));
 	/* closed in a frame that squeezed it, it keeps its size too */
@@ -304,7 +355,7 @@ int main(void)
 	release(6, 52);
 	press(6, 52);
 	release(6, 52);
-	CHECK(WIDTHS(40, 139));
+	CHECK(WIDTHS(40, 139) && !left.size);
 	/* the room of a window closed beside it goes to the next one, or past it */
 	CHECK(!core_win_goto(&e, 'b', 1) && !core_split(&e, 1, 0) && !core_split(&e, 0, 0) && !core_win_goto(&e, 'h', 1));
 	core_resize(&e, 1, 50, 1);
@@ -317,13 +368,27 @@ int main(void)
 	   usual size half of both; a window split off it is an ordinary one */
 	fresh(50, 180);
 	CHECK(!core_pane(&e, &bn, &below, 0) && HEIGHTS(23, 24) && !core_split(&e, 0, 0) && HEIGHTS(11, 11, 24));
-	CHECK(!core_close(&e, 0) && !core_win_goto(&e, 'b', 1));
+	/* C-w _ above it leaves it a line: half again when opened again, CTRL-W = or not */
+	core_resize(&e, 0, 0, 1);
+	CHECK(!core_close(&e, 0));
+	core_resize(&e, 0, 0, 1);
+	CHECK(HEIGHTS(46, 1) && !core_pane(&e, &bn, &below, -1) && !core_pane(&e, &bn, &below, 0) && HEIGHTS(23, 24));
+	CHECK(!core_win_goto(&e, 'b', 1));
 	core_resize(&e, 0, 12, 1);
 	CHECK(HEIGHTS(35, 12) && !core_pane(&e, &bn, &below, -1) && !core_pane(&e, &bn, &below, 0) && HEIGHTS(35, 12));
 	frame(20, 180);
 	CHECK(HEIGHTS(9, 8));
 	frame(50, 180);
 	CHECK(HEIGHTS(35, 12) && !core_win_goto(&e, 'b', 1) && !core_split(&e, 1, 0) && !e.win->pane);
+	/* its height is set by the line above it with the window beside it */
+	draw();
+	press(35, 5);
+	drag(30, 5);
+	release(30, 5);
+	CHECK(HEIGHTS(30, 17, 17) && below.size == 17);
+	press(30, 5);
+	drag(35, 5);
+	release(35, 5);
 	/* the windows beside a pane keep its height with it, as :Compare's
 	   results: a window split and closed above, evened, and another pane
 	   opened and closed between */
@@ -333,6 +398,19 @@ int main(void)
 	core_equal(&e);
 	CHECK(HEIGHTS(17, 17, 12, 12) && !core_close(&e, 0) && HEIGHTS(35, 12, 12));
 	CHECK(!core_pane(&e, &mn, &other, 1) && HEIGHTS(25, 9, 12, 12) && !core_close(&e, 0) && HEIGHTS(35, 12, 12));
+
+	/* from a window of one line: at its side it keeps its size; below, the
+	   results squeezed to a line give the Cell value room, and their size
+	   is not theirs by hand */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 0, 0));
+	core_resize(&e, 0, 1, 1);
+	CHECK(!core_pane(&e, &ln, &left, 0) && e.win->h == 1 && e.win->w == 90);
+	fresh(50, 180);
+	below.size = 0;
+	CHECK(!core_split(&e, 0, 0) && !core_pane(&e, &bn, &below, 0));
+	core_resize(&e, 0, 0, 1);
+	CHECK(!core_win_goto(&e, 'b', 1) && e.win->h == 1 && !core_pane(&e, &mn, &other, 1) && e.win->h > 2 && e.prev->h > 2 && !below.size);
 
 	/* the layout changes while the button is held: the line is let go of
 	   and the window it was may be gone (ASan) */

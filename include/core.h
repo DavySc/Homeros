@@ -118,12 +118,14 @@ typedef struct Buf {
 } Buf;
 
 /* A tool pane: one a kind, its module's static.  size: the one it was last
-   given by hand, 0 none yet, which core_pane() keeps */
+   given by hand, 0 none yet.  By hand: CTRL-W's + - _ < > | while it is the
+   current window, or a line beside it dragged and let go of.  What squeezes
+   it from another window, CTRL-W =, a drag Esc puts back and the frame's own
+   size do not count; a double click on the line at its side forgets the size */
 typedef struct {
 	char how;                  /* it opens below the current window ('j'), right of it ('l') or left of all ('H') */
 	int usual;                 /* the size it opens with until one is set by hand; 0: half the window */
-	int size, shown;           /* shown: what it opened with: 39 of a size of 52 in a frame of 60 columns,
-	                              which closing there must not take for a size set by hand */
+	int size;
 } ToolPane;
 
 /* A window shows a buffer.  The cursor is per window; top, left and
@@ -418,6 +420,9 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
    (a double click) instead makes the windows along the line equal. */
 void core_drag_start(Editor *e, Win *w, int vertical, int even);
 void core_drag(Editor *e, int by);
+/* The line is let go of where it is: a tool pane beside it, if it moved,
+   has a size given by hand. */
+void core_drag_end(Editor *e);
 /* changed_lines(): the text changed from line, byte col on, with xtra
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls
