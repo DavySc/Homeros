@@ -900,7 +900,7 @@ static void preview(void)
 			at[P.pvn++] = fit ? n : SIZE_MAX;
 		}
 		if (l + CTX >= first && fit) memcpy(ctx + n, s, k), n += k;
-		l += s[k - 1] == '\n';
+		l += k && s[k - 1] == '\n';   /* k is 0 for a line that starts with a NUL */
 	}
 	P.pvfirst = (int)first;
 	fclose(fp);

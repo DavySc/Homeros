@@ -189,6 +189,14 @@ static void projects(void)
 	type("zzqq");
 	CHECK(drawn("No matches"));
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
+	/* a previewed line that starts with a NUL byte: fgets gives it as
+	   empty, and the preview reads nothing before it */
+	CHECK(!system("cd proj && printf 'top\\n\\0nul\\nend\\n' > sub/z.bin"));
+	CHECK(!tools_pick(&e, PICK_FILES));
+	type("sub/z.bin");
+	for (long long t0 = ms(); !drawn("top") && ms() - t0 < 10000; ) loop_once(100);
+	CHECK(drawn("top"));
+	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
 	/* a comment opened above the shown lines colours them too */
 	CHECK(!system("cd proj && { echo '/*'; seq 99 | sed 's/^/filler /'; echo 'deepneedle */'; } > sub/d.c"));
 	CHECK(!tools_pick(&e, PICK_GREP));
@@ -216,6 +224,7 @@ static void projects(void)
 	tools_key(&e, KEY_DOWN);
 	CHECK(drawn(" Files ") && g.c[sel * g.cols + x0].bg == FACE_NORMAL_FLOAT && g.c[(sel + 1) * g.cols + x0].bg == FACE_CURSOR_LINE);
 	type("zzqq");
+	for (long long t0 = ms(); !drawn("No matches") && ms() - t0 < 10000; ) loop_once(100);   /* the finder's pace (until_rows) */
 	CHECK(drawn("No matches"));
 	for (int c = x0 - 1; c < x1; c++) CHECK(g.c[sel * g.cols + c].bg == FACE_NORMAL_FLOAT);
 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);

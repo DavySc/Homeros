@@ -384,3 +384,4 @@ tools: the selected row's borders on CursorLine (tools_pick)~test TESTS=tools_pi
 tools: CursorLine stays on the first row as the selection moves (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~r == l.y + 3 + (int)(P.sel - P.top) &&~r == l.y + 3 + 0 * (int)(P.sel - P.top) &&
 tools: a CursorLine row when nothing is listed (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~!i && P.nshown && r ==~!i && r ==
 tools: the preview box not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~i < 1 + (P.what != PICK_SQL); i++)~i < 1; i++)
+tools: the preview reads before a line that starts with a NUL byte (PR 351's review)~test TESTS=tools_pick~~src/tools/pick.c~l += k && s[k - 1] == '\n';~l += s[k - 1] == '\n';
