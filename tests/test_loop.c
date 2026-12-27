@@ -141,7 +141,14 @@ static void streams_and_codes(void)
 	CHECK(g.code == 3 && g.nout == 4 && !memcmp(g.out, "out\n", 4) && g.nerr == 4 && !memcmp(g.err, "err\n", 4));
 	free(g.out);
 
-	char *cat[] = { "cat", NULL };
+	/* the program itself, started again (it prints its name in /proc) */
+	char *me[] = { "readlink", (char *)proc_self(), NULL }, *cat[] = { "cat", NULL };
+	memset(&g, 0, sizeof g);
+	CHECK(proc_spawn(me, NULL, on_proc, &g) >= 0);
+	run(&g, 5000);
+	CHECK(g.code == 0 && g.nout > 9);
+	free(g.out);
+
 	memset(&g, 0, sizeof g);
 	int c = proc_spawn(cat, NULL, on_proc, &g);
 	CHECK(c >= 0 && proc_write(c, NULL, 0) == 0);   /* nothing queued yet: no memcpy to NULL */

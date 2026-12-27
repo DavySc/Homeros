@@ -28,6 +28,8 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.10](#F1.10) Splits | built | tests/test_core_drag.c |  |
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
+| [F1.13](#F1.13) After a crash | built | tests/flow_crash.txt |  |
+| [F1.14](#F1.14) Bracket pairs | built | tests/test_syntax_pairs.c | every language with brackets; a CASE's END keeps the keyword's colour |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
 | [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
 | [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
@@ -39,7 +41,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F3.4](#F3.4) mini.ai text objects | planned |  |  |
 | [F3.5](#F3.5) Syntax-node selection | planned |  |  |
 | [F3.6](#F3.6) Jump anywhere | planned |  |  |
-| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), one undo step; no SPC M, Visual Q or registers of their own at the cursors, and an insert runs again at Esc, not as it is typed |
+| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), and Insert mode at the cursors as it is typed, one undo step; no SPC M, zq, Visual Q or registers of their own at the cursors |
 | [F3.8](#F3.8) Markdown keys | planned |  |  |
 | [F3.9](#F3.9) SQL motions and K | partial | tests/test_sql_editor.c | K object info; no statement motions or objects |
 | [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
@@ -50,7 +52,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F4.6](#F4.6) SPC r refactor | partial |  | grn renames; SPC r is the SQL results toggle |
 | [F4.7](#F4.7) SPC g git | partial | tests/test_git.c | gg gs gl gL gd gb gB gi; no gh gH |
 | [F4.8](#F4.8) SPC h hunks | built | tests/test_git_signs.c |  |
-| [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys |
+| [F4.9](#F4.9) SPC d debug | partial | tests/test_debug_front.c | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl-C while it runs pauses it (Break All); F9 while it runs is in force at once (during a step, from its end); breakpoints follow their statement; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys |
 | [F4.10](#F4.10) SPC a Claude | planned |  |  |
 | [F4.11](#F4.11) SPC o org | paused |  | cit and ciT only |
 | [F4.12](#F4.12) SPC m local | partial |  | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig, m/r/t in Odin, a/m/r/t/T/n in Go |
@@ -94,6 +96,8 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.10"></a>Splits | open right and below. Sizes stay (Davy, 2026-12-24, the tiling design): splits are even until a size is set by hand, with `C-w >`, `C-w _`, a drag or the like; from then on opening and closing windows in that frame touch only the window next to them (Neovim's `noequalalways`, `E36` when that window has no room), until `C-w =` or a single window is left. When the frame itself changes size every window keeps its share, and gets back what it had with the frame's old size |
 | <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
+| <a id="F1.13"></a>After a crash | no unsaved text is lost, with or without a name (Davy 2026-12-24): the next start says how many texts a crash left, and `s` on the start screen (`SPC D`) opens them all, also when a file's folder is gone |
+| <a id="F1.14"></a>Bracket pairs | both halves of a pair in one colour by nesting level, eight colours, then the first again (Davy 2026-12-26: "I want color matching on matching pairs of brackets"), as kittymax's rainbow-delimiters with catppuccin's colours; not in Org or Markdown text. SQL's `BEGIN`/`END`, `BEGIN TRY`/`END TRY` and `BEGIN CATCH`/`END CATCH` too, counted with the parentheses (Davy 2026-12-26: "a similar thing on begin/end blocks in SQL"; no reference editor has it) |
 
 ## 2. Core Vim (both; checked against `nvim --headless`)
 

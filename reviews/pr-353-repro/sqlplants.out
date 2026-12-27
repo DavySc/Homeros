@@ -1,0 +1,14 @@
+caught sql: a set's end not taken: tests/test_sql_editor.c:417: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught sql: a reread only of the very name's sessions, not of the server's other databases (test_sql_editor): tests/test_sql_editor.c:936: CHECK(strstr(f5("ms/x5.sql", "alter table hcs.dbo.hcat drop column X\n"), "Completion") && !core_edit_file(&e, "ms/xc.sql", 0) && catalog("db
+caught sql: the batches finished leave out the times left of GO n (test_sql_editor): tests/test_sql_editor.c:629: CHECK(strstr(until("undone"), "\n2 of 5 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n")
+caught sql: RENAME does not read the names again (test_sql_editor): tests/test_sql_editor.c:934: CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && strstr(f5("ms/xc.sql", "select 1 as rename\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.W 
+caught sql: a read of the names answered with an error counts as read (test_sql_editor): tests/test_sql_editor.c:916: CHECK(!core_edit_file(&e, "pg/t.sql", 0) && catalog(PCAT) && !sql_disconnect(&e) && strstr(f5("pg/t.sql", "select 1 as one\n"), "Completion")
+caught sql: K's refusal of a byte counts its line into the query's template (test_sql_editor): tests/test_sql_editor.c:803: CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "line 2 has the byte C0")) failed
+caught sql: Db2 for i counts batches, not statements, when the connection goes (flow_sql_db2): tests/flow_sql_db2.txt:150: FAIL see 1 statement finished. The next one may
+caught sql: each result set of a Db2 CALL counts as a finished statement (flow_sql_db2): tests/flow_sql_db2.txt:150: FAIL see 1 statement finished. The next one may
+caught sql: names asked for again leave a read alone whose query is out (flow_sql_db2): tests/flow_sql_db2.txt:157: FAIL command for i in $(seq 100); do test $(grep -c "= 'LATER' ORDER" sql) = 2 && exit; sleep 0.1; done; exit 1
+caught sql: a read that is out, no session left, waits for a login once begun again (flow_sql_db2): tests/flow_sql_db2.txt:161: FAIL command for i in $(seq 100); do test $(grep -c "= 'LATER' ORDER" sql) = 3 && exit; sleep 0.1; done; exit 1
+caught S1 a CALL's last set does not count either: tests/flow_sql_db2.txt:150: FAIL see 1 statement finished. The next one may
+caught S2 a CALL's set before the last counts: tests/flow_sql_db2.txt:150: FAIL see 1 statement finished. The next one may
+caught S3 SQL Server's statements do not count: tests/test_sql_editor.c:288: CHECK(strstr(until("undone"), "\n2 statements finished. The next one may or may not have been carried out. Anything not committed is undone.\
+finished

@@ -1,0 +1,4 @@
+create table t1 (a int);¶-- see t1.|
+create table t1 (a int);¶select 1 -- |
+create table t1 (a int);¶select 1 from t1 -- where |
+create table t1 (a int);¶select 1 from t1 -- where |¶

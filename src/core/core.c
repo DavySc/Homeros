@@ -216,9 +216,15 @@ static const char *ff(const Buf *b, int noeol)
 }
 
 /* The journal's base, written before an edit's new bytes stand in the text;
-   undo_seen without it says E297 */
+   undo_seen without it says E297.  A text without a name gets its journal
+   here, at its first edit (VS Code's hot exit); refused, it is not asked for
+   again */
 static void based(Buf *b)
 {
+	Text *t;
+	unsigned st;
+	FileId id;
+	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless(0, &b->journal, &t, &st, &id)) b->jerr = 2;
 	if (b->journal && journal_base(b->journal, b->text, jstate(b), &b->id)) b->jerr = 1;
 }
 
@@ -232,8 +238,10 @@ void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins)
 {
 	Str *m[2] = { &b->mc, &b->mclast };
 	for (int k = 0; k < 2; k++)
-		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++)   /* s is NULL with none */
-			((MCursor *)m[k]->s)[i].at = text_follow(((MCursor *)m[k]->s)[i].at, 1, pos, ndel, nins);
+		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++) {   /* s is NULL with none */
+			MCursor *c = (MCursor *)m[k]->s + i;
+			c->at = text_follow(c->at, c->id <= SIZE_MAX / 2, pos, ndel, nins);
+		}
 }
 
 /* the cursors now, for an undo group (one buffer that only grows) */
@@ -269,12 +277,14 @@ static int same_id(const FileId *a, const FileId *b)
 
 static void settle(void *e);
 
+static const char NOJOURNAL[] = "E303: Unable to open journal, recovery impossible";
+
 /* After a command's change: its new state for the journal, and the
    warnings (W11 for an outside change, once; E297 if the journal failed). */
 static void jdone(Editor *e, Buf *b, unsigned before)
 {
 	if (b->journal && jstate(b) != before && journal_edit(b->journal, 0, 0, "", 0, jstate(b))) b->jerr = 1;
-	if (b->jerr) { b->jerr = 0; core_msg(e, "E297: Write error in journal"); }
+	if (b->jerr > 0) { core_msg(e, b->jerr > 1 ? NOJOURNAL : "E297: Write error in journal"); b->jerr = b->jerr > 1 ? -1 : 0; }
 	else if (b->changed == 1 && !reloading) {
 		b->changed = 2;
 		core_msg(e, "W11: Warning: File \"%s\" has changed since editing started", b->path);
@@ -382,6 +392,7 @@ void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 	/* the buffer is as written (the file manager's, which edits it) */
 	undo_drop(b);
 	mc_drop(b);
+	if (b->journal) journal_saved(b->journal);
 	b->flags &= ~(unsigned)CORE_EMPTY;
 	size_t last = buf_lines(b) ? buf_lines(b) - 1 : 0;
 	FOR_ALL_TAB_WINDOWS(e, w)   /* a frame that shows b too: drawn by its own OS window */
@@ -1290,6 +1301,56 @@ static int buf_empty(const Buf *b)
 
 static int edit_file(Editor *e, const char *path, int force, int split);
 
+/* curbuf_reusable(): an empty, unchanged buffer without a name that no other
+   window shows */
+static int reusable(Editor *e, const Buf *b)
+{
+	return !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
+}
+
+typedef struct { Editor *e; int opened; } Crashed;
+
+static void left(void *ctx, const char *path, int n)
+{
+	Crashed *c = ctx;
+	Editor *e = c->e;
+	Text *t;
+	unsigned st;
+	FileId id;
+	if (path) {
+		if (core_edit_file(e, path, 0)) return;
+	} else {
+		/* a buffer of its own: the empty one here may have a journal and undo
+		   history, and the start screen over it.  That one then goes */
+		int nr = reusable(e, e->buf) ? e->buf->nr : 0;
+		Buf *b = buf_new(e, NULL);
+		if (!b) return;
+		if (journal_nameless(n, &b->journal, &t, &st, &id) != 1) {
+			core_buf_delete(e, b->nr, 1);
+			core_msg(e, NOJOURNAL);
+			return;
+		}
+		recover(b, t, st, &id, 0);
+		if (enter_buffer(e, b, ENTER_E)) return;
+		if (nr) core_buf_delete(e, nr, 0);
+	}
+	c->opened++;
+}
+
+void core_left(Editor *e, int open)
+{
+	Crashed c = { e, 0 };
+	if (!open) {
+		char was[sizeof e->msg];
+		int k = journal_left(NULL, NULL);
+		strcpy(was, e->msg);
+		if (k) core_msg(e, "a crash left unsaved text: %d (SPC D s opens it)%s%s", k, *was ? "; " : "", was);   /* first, as a long file name fills the line */
+		return;
+	}
+	int n = journal_left(left, &c);
+	if (c.opened == n) core_msg(e, n ? "%d recovered from the crash journal (SPC , lists them)" : "No unsaved text left by a crash", n);
+}
+
 int core_edit_file(Editor *e, const char *path, int force) { return edit_file(e, path, force, 0); }
 
 /* :new and :vnew: do_ecmd() after the split has no oldwin, so the new
@@ -1355,10 +1416,9 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 	}
 	Buf *to = *path ? core_buf_path(e, path) : NULL, *prev_alt = w->alt;
 	if (to == b) return 0;
-	/* buflist_new() reuses an empty, unchanged buffer without a name that
-	   no other window shows (curbuf_reusable()); the alternate becomes the
-	   buffer itself unless there was one */
-	if (!to && !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b)) {
+	/* buflist_new() reuses such a buffer; the alternate becomes the buffer
+	   itself unless there was one */
+	if (!to && reusable(e, b)) {
 		clrallmarks(b);
 		if (*path) {
 			umarks_drop(b);            /* by address: the copy below would keep them */
@@ -1520,6 +1580,8 @@ int core_buf_delete(Editor *e, int nr, int force)
 
 /* ---- editing ---- */
 
+Mark *(*core_marks)(const Buf *b, size_t *i);
+
 /* The marks kept in lists: b's change list, then every window's jump
    list entries in b, whatever the window shows.  Call with *i = 0 until
    it returns NULL. */
@@ -1536,7 +1598,11 @@ static Mark *list_mark(Editor *e, Buf *b, size_t *i)
 			}
 			k -= (size_t)w->njump;
 		}
-		return NULL;
+		if (!core_marks) return NULL;
+		size_t j = k;   /* then the other packages' (core.h), which move j past the ones they skip: *i with it */
+		Mark *m = core_marks(b, &j);
+		*i += j - k - 1;
+		return m;
 	next:;
 	}
 }

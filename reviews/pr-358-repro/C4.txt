@@ -1,0 +1,10 @@
+$ printf 'example (p q : Prop) (hp : p) (hq : q) : p ∧ q := by\n  constructor\n\n' > a.lean
+start a.lean
+see 3L,
+keys 3G
+see ⊢
+keys \S
+$ sleep 3
+keys :w<CR>
+$ sleep 0.5; cat -A a.lean >&2
+see ZZZ
