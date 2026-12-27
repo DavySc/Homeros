@@ -367,8 +367,8 @@ def gen_keys(r):
     keys = ['/', r.choice(['o', 'x', 'fo*', '^', '\\s\\+', '$']), '<CR>'] if r.random() < .3 else []   # for gn
     for _ in range(r.randint(1, 14)):
         command(r, keys)
-    # a case that stops on a register's name stops inside a command, where
-    # the cursor of $ in a CTRL-V block shows a cell on in Neovim
+    # both sides end a half typed command with Esc (feedkeys()'s 'x',
+    # conform_drv.c), but "b is a whole one to Neovim, so its block stays
     if len(keys) > 1 and keys[-2] == '"': keys.append('<Esc>')
     return keys
 
