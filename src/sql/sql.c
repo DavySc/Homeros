@@ -30,7 +30,7 @@
 enum { NAME = 256 + 4 * 128 + 1 };
 typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, ora, port, trust, alone, bare, color; } Spec;   /* alone: the server, database - (Db2 for i's is the user's schema); bare: a host no line names; db2: Db2 for i (db its default schema); ora: Oracle (db the service); color: COLOR's */
 
-typedef struct {
+typedef struct Sess {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
 	Spec spec;              /* the connection, spec.name[0] 0 until one is found */
 	Db db;
@@ -62,7 +62,8 @@ typedef struct {
 	int cmp, nfix;
 	int k;                  /* the results are K's: their errors' places are in its own text */
 	int names;              /* a run may have changed names since completion read them (reread) */
-	char defn[NAME];        /* gd's name while its run goes, its answer into raw */
+	void (*keep)(struct Sess *s);   /* the run's answer goes into raw, not the results, and to this at its end (gd's opendef) */
+	char defn[NAME];        /* gd's name */
 	int into;               /* gd's answer replaces its own buffer's text (the explorer's gd); 2: in a window opened for it */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
 	size_t di;
@@ -311,8 +312,8 @@ static int xact(Editor *e, int key);
 static void put(Sess *s, const char *p, size_t n)
 {
 	Buf *b = s->res ? core_buf_find(E, s->res) : NULL;
-	if (*s->defn && str_add(&s->raw, p, n)) core_msg(E, "sql: out of memory");
-	if (!b || *s->defn) return;
+	if (s->keep && str_add(&s->raw, p, n)) core_msg(E, "sql: out of memory");
+	if (!b || s->keep) return;
 	s->o.n = s->lo = 0, s->at = text_len(b->text), s->line = text_lines(b->text);
 	int r = (s->cmp && !s->fix && str_add(&s->raw, p, n)) || str_lines(&s->part, p, n, take, s);
 	if (!r && s->in && !s->q.n) r = endset(s);   /* the run is over */
@@ -371,7 +372,7 @@ static void end(Sess *s)
 	int ran = s->q.n != 0;
 	s->q.n = 0, s->on = 0, put(s, "", 0);
 	if (!ran) return;   /* a connection dropped between runs: the last run's line stays */
-	if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }   /* gd's: the results as they were */
+	if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0; return; }   /* the results as they were */
 	if (s->names && (s->fd < 0 || !db_txn(&s->db))) s->names = 0, reread(s->spec.name);   /* in a transaction nobody else sees them yet: at the end of the run that ends it */
 	for (size_t i = 0; i < s->ng; i++) rows += s->g[i].rows;
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
@@ -1128,7 +1129,7 @@ static void next(Sess *s)
 	if (str_add(&s->sql, x, strlen(x)) || str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
 	s->left--;
 	if (b.npre) put(s, s->decl.s + b.pre, b.npre - 1), putz(s, "\n");   /* which value ran (Davy, 2026-11-27: a kept value wins over an edited DECLARE) */
-	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */
+	Buf *r = s->keep ? NULL : core_buf_find(E, s->res);   /* a kept answer is in no results */
 	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;
 	if (m) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };
 	send(s, s->sql.s);
@@ -1281,12 +1282,12 @@ static int go(Sess *s)
 	}
 	if (i < n) {
 		core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent",
-			text_line_of(core_buf_find(E, s->nr)->text, s->base + (s->k || *s->defn ? 0 : i)) + 1, u[i]);   /* K's and gd's text is a template */
-		*s->defn = 0, s->q.n = 0;
+			text_line_of(core_buf_find(E, s->nr)->text, s->base + (s->k || s->keep ? 0 : i)) + 1, u[i]);   /* K's and gd's text is a template */
+		s->keep = NULL, s->q.n = 0;
 		return -1;
 	}
-	if (!s->k && !*s->defn) s->names |= renames(&s->text);
-	if (*s->defn) s->raw.n = 0;
+	if (!s->k && !s->keep) s->names |= renames(&s->text);
+	if (s->keep) s->raw.n = 0;
 	else if (show(s, 1)) { s->q.n = 0; return -1; }
 	else clear(s);
 	s->i = 0, s->ended = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
@@ -1367,7 +1368,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	int oom = 0, in = 0, dots = 0;   /* in: inside ".." */
 	Str v[3] = { 0 };
 	char c, was = 0;
-	if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
+	if (gd) s->keep = opendef, s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
 	else s->k = 1;
 	s->text.n = 0, s->base = a, s->plan = 0;
 	for (size_t i = a; i < z && !oom; i++, was = c) {
@@ -1387,7 +1388,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	}
 	for (int i = 0; i < 3; i++) str_free(&v[i]);
 	SqlBatch *q = oom ? NULL : realloc(s->q.b, sizeof *q);
-	if (!q) return core_msg(E, "sql: out of memory"), -1;
+	if (!q) return s->keep = NULL, core_msg(E, "sql: out of memory"), -1;
 	s->q.b = q, s->q.cap = s->q.n = 1, *q = (SqlBatch){ .a = a, .z = a + s->text.n, .count = 1 };
 	return go(s);
 }
