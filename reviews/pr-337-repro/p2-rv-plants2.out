@@ -1,0 +1,30 @@
+29 plants
+NOT CAUGHT | ctl1 nothing changed |  the names come when the file shows, one login each test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
+caught | rv1 a CTE seen past its statement | FAIL test_sql_names
+caught | rv2 an ON sees another comma item's tables | FAIL test_snip_scope
+caught | rv3 schema.table found through its alias | FAIL test_sql_names
+caught | rv4 a bare name's home schema not first | FAIL test_sql_names
+caught | rv5 a synonym of a synonym not followed | FAIL test_sql_names
+BROKEN rv6 scope_quote writes past its buffer
+BROKEN rv7 bare writes past its buffer
+caught | rv8 TOP n taken for a column | FAIL test_sql_names
+caught | rv9 Oracle's blank fields kept | FAIL test_sql_names
+caught | rv10 an object's type from any first part | FAIL test_sql_names
+caught | rv11 a reread fills the names being served | FAIL test_sql_names
+caught | rv13 no wait while the first read is out | FAIL test_sql_names
+caught | rv14 an INSERT's values see its table | FAIL test_snip_scope
+caught | rv15 ORDER BY after a UNION sees the tables | FAIL test_snip_scope
+caught | rv16 GROUP BY takes the list's names on every server | FAIL test_sql_names
+caught | rv17 the waiting list opens again anywhere | FAIL test_snip_sql
+caught | rv19 a star of stars reads without end | FAIL test_snip
+caught | rv20 a package's routines bare | FAIL test_sql_names
+caught | rv21 a later query's failure fails the read | FAIL test_sql_names
+BROKEN rv25 no types after ::
+caught | rv26 the popup at a comment's start | FAIL test_snip
+caught | rv27 Ctrl-Space opens nothing in SQL | FAIL test_snip
+caught | rv28 a table after USING's parenthesis not the join's | FAIL test_sql_names
+caught | rv29 inserted and deleted outside a trigger's table | FAIL test_sql_names
+caught | rv30 another database's names from the buffer's own | FAIL test_sql_names
+caught | rv31 a column two tables have offered bare | FAIL test_snip
+caught | rv32 the first read's names wait for the last query | FAIL test_sql_editor
+NOT CAUGHT | ctl2 nothing changed |  the names come when the file shows, one login each test_snip_scope: 62205 names in quotes read back test_snip_scope: 0 
