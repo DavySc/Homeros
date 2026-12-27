@@ -224,6 +224,7 @@ int main(int argc, char **argv)
 	/* also with a file: the first draw measures "loaded in" for a later
 	   :Dashboard (thread 0's, agreed) */
 	tools_dash(&e, (long long)t0.tv_sec * 1000000000 + t0.tv_nsec);
+	core_left(&e, 0);
 	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
