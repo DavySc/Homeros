@@ -26,7 +26,7 @@
    takes a review of one that is not the newest.
    No action changes the drafts while a request is on its way: the answer
    takes away what was in the file when it was sent, so the screen refuses c,
-   x and a comment's end until then.
+   x, R and a comment's end until then.
    Note: the commit a vote is for is in the file before the vote is sent, so
    that an editor started again still checks it. *)
 EXTENDS Naturals, FiniteSets

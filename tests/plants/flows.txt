@@ -76,7 +76,7 @@ flows: a Db2 for i table and routine of one name, the routine first (flow_sql_db
 flows: a " in a Db2 for i name not doubled (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~REPLACE(" x ", '\"', '\"\"')~(" x ")
 flows: \i in a Lean file leaves the goals window~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			if (m[1] == 'i') lsp_goals_toggle(e);~			if (m[1] == 'i') ;
 flows: \r closes the file for Lean and does not open it again (restart flow)~flows FLOWS=tests/flow_lean_restart.txt~~src/lsp/lsp.c~	close_doc(d);¶	reopen(d);¶}~	close_doc(d);¶}
-flows: a push that changes a file leaves it marked read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~p->id, n, b ? b + 2 : "")~p->id, n, h ? h + 7 : "")
+flows: a push that changes a file leaves it marked read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~blob(v, file, 0, b))~blob(v, file, 1, b))
 flows: a pull request's commits are not fetched~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~; git fetch -q~; true git fetch -q
 flows: q on a pull request leaves the inbox's second window closed~flows FLOWS=tests/flow_pr.txt~~src/git/page.c~a->page) beside(e, a);¶	git_moved(e);~a->page) (void)beside;¶	git_moved(e);
 flows: Enter on a pull request's diff line stays where it is~flows FLOWS=tests/flow_pr.txt~~src/git/keys.c~	if (focus(e, &f)) visit(e, &f);¶}¶¶~	if (focus(e, &f) && 0) visit(e, &f);¶}¶¶
@@ -84,7 +84,7 @@ flows: the second window no longer follows the cursor in the inbox~flows FLOWS=t
 flows: a site's branch name is a refspec that writes a branch here~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~git check-ref-format \"$3\" && git check-ref-format \"$4\" ||~true ||
 flows: a site's commit name is an option of git diff~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~n >= 40 && n <= 64 && !s[n] ? s : ""~n < 9999 ? s : ""
 flows: reading a pull request moves origin's branches~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~ --refmap= ~ 
-flows: a pull request's diff goes through your diff.external~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~git diff --no-ext-diff --no-color~git diff --no-color
+flows: a pull request's diff goes through your diff.external~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~"; git diff --no-ext-diff --no-color --no-prefix~"; git diff --no-color --no-prefix
 flows: a file's name marks another file read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~str_addq(o, name, strlen(name)) < 0~str_add(o, name, strlen(name))
 flows: a second s leaves the file read~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~		if (!its) bad |= str_add(&o, s~		bad |= str_add(&o, s
 flows: a merged pull request keeps its read marks~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~	if (r->closed) marks_put(NULL, p, 0, 0);~	(void)0;
@@ -104,7 +104,7 @@ flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tes
 flows: after a lost answer the drafts that arrived stay drafts (Review.tla, blind)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (h->draft && arrived(r, h)) drop_draft~if (h->draft && arrived(r, h) && 0) drop_draft
 flows: a request is out and the drafts' file does not say so (Review.tla, nonote)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~	snprintf(r->sent, sizeof r->sent, "%s", r->head);¶	r->known = newest(r);¶	if (drafts_save(e, p)) return;~	if (drafts_save(e, p)) return;¶	snprintf(r->sent, sizeof r->sent, "%s", r->head);¶	r->known = newest(r);
 flows: a vote on a commit you had not read stands (Review.tla, plainvote)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~else if (strcmp(now, r->sent)) vote~else if (!*r->sent) vote
-flows: a draft stays at its line's number when a push moves the line~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (same ? n == h->born && (its || !*text) : its)~if (n == h->born)
+flows: a draft stays at its line's number when a push moves the line~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~		if (n > at[0]) line += at[3] - at[1];¶~
 flows: x on an open comment opens it again~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~h->open ? "resolveReviewThread" : "unresolveReviewThread"~!h->open ? "resolveReviewThread" : "unresolveReviewThread"
 flows: b checks out without fetching~flows FLOWS=tests/flow_review.txt~~src/git/keys.c~	wgit("fetch", "origin", spec, NULL);¶	wgit("checkout", name~	wgit("checkout", name
 flows: an answer to a comment is sent as a new comment~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~s[h->key] ? PULL "/threads/%s/comments?api-version=7.1" :~0 ? PULL "/threads/%s/comments?api-version=7.1" :
@@ -143,10 +143,8 @@ flows: a module beside a VERSION file, or with @v in its path, gets no gopls of 
 flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);
 flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~&story_screen, &build_screen, &log_screen~&story_screen, NULL, &log_screen
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");
-flows: a draft goes to the nearest line with its text after a push (PR 355's review, 1)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (twins > 1) h->text = 0;        /* Pr.s begins with "" */¶~
-flows: a draft whose line stood twice is not found again but sent (PR 355's review, 1)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (!same && !r->s.s[h->text]) h->line = 0;¶~
 flows: a second c moves the text that is open to another line (PR 355's review, 2)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~h->a].body : "", commented)) C = c;~h->a].body : "", commented) + 1) C = c;
-flows: x drops a draft that is on its way (PR 355's review, 3)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if ((k == 'c' || k == 'x') && p->send.pid >= 0)~	if (k == 'c' && p->send.pid >= 0)
+flows: x drops a draft that is on its way (PR 355's review, 3)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~(k == 'c' || k == 'x' || k == 'R')~(k == 'c' || k == 'R')
 flows: a comment written while the review is on its way is lost (PR 355's review, 3)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (p->send.pid >= 0) { core_msg(e, "Still sending: c opens your text again"); return; }¶~
 flows: the same words said before count as the draft arrived (PR 355's review, 4)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~ && r->said[i].at > r->known~
 flows: c outside a file reads before the sections~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~is ? sec_value(v, sec_up(v, i, T_FILE)) : "";~sec_value(v, sec_up(v, i, T_FILE));
@@ -154,7 +152,7 @@ flows: Comments only with no draft says they are sent~flows FLOWS=tests/flow_rev
 flows: a changed draft without a line stays beside its new text~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~ && (line || h->born == born))~ && (line || h->born == -born))
 flows: your own pull request offers Approve~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~p->site.az ? 5 : r->own ? 1 : 3~p->site.az ? 5 : 3
 flows: R on a closed pull request sends~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (r->closed) { core_msg(e, "This pull request is closed"); return; }~
-flows: a draft whose line is gone is sent on line 0~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~if (h->draft && !h->line && !(r->s.s[h->key] && thread_of(p->data, r->s.s + h->key))) {~if (0) {
+flows: a draft whose line is gone is sent on line 0~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~if (h->draft && !h->line && !(r->s.s[h->key] && thread_of(r, r->s.s + h->key))) {~if (0) {
 flows: another person's same words count as your draft arrived~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~if (r->said[i].mine && ~if (
 flows: c answers a comment GitHub takes no answers to~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~if (h->talk) { core_msg(e, "GitHub has no answers to this one: comment on a line, or say it with R"); return; }~
 flows: a request for changes goes out with no text~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~if (!p->site.az && i != 1 && (i == 2 || !lines))~if (0)
@@ -163,7 +161,7 @@ flows: a comment on the old side is sent for the new side (Azure DevOps)~flows F
 flows: GitHub's refusal in a 200 answer counts as sent~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~(!d->nt || doc_at(d, 0, "errors") < 0); }~1; }
 flows: a vote whose answer is lost is not checked~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~if (d->code && !took(d)) not_sent(e, p, d);~if (!took(d)) not_sent(e, p, d);
 flows: the vote on unread commits is not said after a restart~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~if (r->vote && strcmp(r->sent, r->head)) {~if (0) {
-flows: a draft is found on the other side's line~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~line_of(r, &v->sec[f], l, h->left ? '-' : '+')~line_of(r, &v->sec[f], l, '+')
+flows: a draft is found on the other side's line~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~l, h->left ? '-' : '+')) < v->sec[f].end; l++)~l, '+')) < v->sec[f].end; l++)
 flows: your own comment is not known as yours (Azure DevOps)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~p->site.az ? az_me(p, d, doc_at(d, c, "author")) : !strcmp(r->s.s + w, p->me) };~p->site.az ? 0 : !strcmp(r->s.s + w, p->me) };
 flows: b merges without fast-forward only~flows FLOWS=tests/flow_review_care.txt~~src/git/keys.c~wgit("merge", "--ff-only", to, NULL);¶	W.slow = 1;~wgit("merge", to, NULL);¶	W.slow = 1;
 flows: a text or path with a line break is taken as a draft's place~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~ || strchr(path, '\n')) {~) {
@@ -172,3 +170,9 @@ flows: your words at another line count as the draft arrived~flows FLOWS=tests/f
 flows: b holds the keys while it fetches~flows FLOWS=tests/flow_review_care.txt~~src/git/keys.c~wgit("merge", "--ff-only", to, NULL);¶	W.slow = 1;~wgit("merge", "--ff-only", to, NULL);
 flows: R goes on though the commit or your name could not be read~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (!*r->head || !*p->me) { core_msg(e, "Not all of it could be read: g r reads it again"); return; }~
 flows: x on a draft leaves it in the file~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~		drop_draft(r, h);¶		drafts_save(e, p);¶		page_redraw(e, p);~		drop_draft(r, h);¶		page_redraw(e, p);
+flows: a draft stands on the line that took the place of its own (PR 355's review, 1)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~		if (at[1] && n >= at[0] && n < at[0] + at[1]) return 0;¶~
+flows: a push above it in the file counts as no change of a draft's line~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (!strcmp(on, now)) return n;~	if (on != now) return n;
+flows: a draft on the old side keeps its line's number when the target branch moves it~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~L) c=$m;;~L) c=$2;;
+flows: c while the review is on its way~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~(k == 'c' || k == 'x' || k == 'R')~(k == 'x' || k == 'R')
+flows: R while the review is on its way~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~(k == 'c' || k == 'x' || k == 'R')~(k == 'c' || k == 'x')
+flows: a verdict refused takes the place of the one a text is written for~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~"", send_it)) event = i;~"", send_it) + 1) event = i;

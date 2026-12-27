@@ -37,8 +37,8 @@ $ grep -q '^R 4 [0-9a-f]* import.sql$' .git/homeros-drafts-412
 keys gg/Why 500<CR>xgg
 not R sends
 $ test ! -e .git/homeros-drafts-412
-# a draft on a line that stands twice: after a push nothing says which one it
-# was, so it is on neither and R does not send it
+# after a push Git says where a draft's line went, not its text: here two
+# lines that stand twice, one of them only since the push
 keys gg/PRINT<CR>jc
 see : Z Z to send, Z Q to drop
 keys iClose it here.<Esc>ZZgg
@@ -50,32 +50,39 @@ see 2 drafts, R sends them
 $ cd ../w && sed -i "1i -- 1\n\tPRINT N'';\n-- 3\n-- 4" import.sql && git commit -qam top && git push -q origin import-batches import-batches:refs/pull/412/head
 keys gggr
 see -- 4
-keys gg/Close it here<CR>
+keys gg/Say more<CR>c
+see : Z Z to send, Z Q to drop
+keys A Please.<Esc>ZZ
+see Say more. Please.
+$ b=$(git -C ../w rev-parse HEAD:import.sql); printf "R 14 $b import.sql\n\tClose it here.\nR 13 $b import.sql\n\tSay more. Please.\n" | cmp - .git/homeros-drafts-412
+# the line itself is changed: the draft is on none, and R does not send it
+$ cd ../w && sed -i '13s/.*/\tRETURN;/' import.sql && git commit -qam answer && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
 see its line was not found again
 keys R
 see The line of a draft was not found again
-keys gg/Close it here<CR>c
+keys gg/Say more<CR>c
 see : Z Z to send, Z Q to drop
-keys A Or there.<Esc>ZZ
-see Close it here. Or there.
-keys gg/Close it here<CR>xgg
-see 1 draft, R sends it
-# nor is one whose line stands twice since the push
-keys R
-see The line of a draft was not found again
+keys A Now.<Esc>ZZ
+see Say more. Please. Now.
 keys gg/Say more<CR>xgg
+see 1 draft, R sends it
+keys gg/Close it here<CR>xgg
 not R sends
 $ test ! -e .git/homeros-drafts-412 && test ! -e ~/forgehost.sent
-# the old side's line
+# the old side's line, which the target branch moves once it is merged in
 keys gg/WHILE 1 = 1<CR>c
 see : Z Z to send, Z Q to drop
 keys iGood riddance.<Esc>ZZgg
 see 1 draft, R sends it
+$ cd ../w && git checkout -q main && sed -i '2i -- the loop' import.sql && git commit -qam loop && git push -q origin main && git checkout -q import-batches && git merge -q -X ours -m merged main && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+see -- the loop
 keys R
 see Comments only
 keys Comments<CR>
 see ○ 4 comments open
-$ grep -q '"body":"Good riddance.","line":2,"side":"LEFT"' ~/forgehost.sent
+$ grep -q '"body":"Good riddance.","line":3,"side":"LEFT"' ~/forgehost.sent
 # a pushed commit you have not read: the site refuses the review, in an answer
 # of status 200, and the draft stays, also when you said the same words before
 keys gg/What happens<CR>c
@@ -113,15 +120,24 @@ see ○ 5 comments open
 see 2 drafts, R sends them
 $ test "$(grep -c '^T discussion_r3$\|^R 9 ' .git/homeros-drafts-412)" = 2
 # while the review is on its way c, x and a text's end change no draft: its
-# answer takes away the drafts that were there when it was sent
+# answer takes away the drafts that were there when it was sent.  Nor does R
+# change the verdict
 keys gg/never ended<CR>c
 see : Z Z to send, Z Q to drop
 keys iLate.<Esc><C-w>k
-$ echo 6 > ~/forgehost.slow
+$ echo 8 > ~/forgehost.slow
 keys ggR
 see Comments only
 keys Approve<CR>
 keys gg/Why 500<CR>nx
+see Still sending
+keys gg
+not Still sending
+keys R
+see Still sending
+keys gg/Why 500<CR>
+not Still sending
+keys c
 see Still sending
 keys <C-w>jZZ
 see Still sending: c opens your text again
@@ -138,6 +154,11 @@ see Comments only
 keys Ask for<CR>
 see : Z Z to send, Z Q to drop
 $ test "$(grep -c REQUEST_CHANGES ~/forgehost.sent)" = 0
+# another verdict while that text is open is not taken
+keys <C-w>kggR
+see Comments only
+keys Comments<CR>
+see Finish this text first
 $ echo '{"title": "Mine", "author": {"login": "sam"}}' > ~/forgehost.pr
 keys iNot yet.<Esc>ZZ
 see Review sent
@@ -202,7 +223,7 @@ keys Comments<CR>
 see No answer came
 see ○ 3 comments open
 not R sends
-$ test ! -e .git/homeros-drafts-412 && test "$(grep -c '"leftFileStart":{"line":2,"offset":1},"leftFileEnd":{"line":2,"offset":12}' ~/forgehost.sent)" = 1
+$ test ! -e .git/homeros-drafts-412 && test "$(grep -c '"leftFileStart":{"line":3,"offset":1},"leftFileEnd":{"line":3,"offset":12}' ~/forgehost.sent)" = 1
 # the answer to a vote is lost, and the author pushed: it is taken back
 $ echo "cd w && sed -i '1i -- more' import.sql && git commit -qam more && git push -q origin import-batches" > ~/forgehost.push && touch ~/forgehost.lose
 keys R
