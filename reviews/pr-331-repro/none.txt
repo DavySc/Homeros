@@ -1,0 +1,73 @@
+=== n1 dup schema table file+statement :: w :: -
+create table sales.who (mine int)
+select * from sales.who a join |
+=== n2 pick schema table :: or :: sales.[Order]
+create table sales.[Order] (id int)
+select * from |
+=== n3 bracket typed then schema table pick :: [or :: sales.[Order]
+create table sales.[Order] (id int)
+select * from |
+=== n4 schema bracket typed :: [or :: [Order]
+create table sales.[Order] (id int)
+select * from sales.|
+=== n5 quote typed tsql :: "or :: [Order]
+create table sales.[Order] (id int)
+select * from sales.|
+=== n6 closing bracket already there :: or :: [Order]
+create table sales.[Order] (id int)
+select * from sales.[|]
+=== n7 three part :: . :: -
+create table sales.who (mine int)
+create table dbo.who (theirs int)
+select w| from Shop.sales.who w
+=== n8 alias of bracketed schema :: . :: -
+create table [my schema].who (mine int)
+create table dbo.who (theirs int)
+select w| from [my schema].who w
+=== n9 bracketed schema dot :: . :: -
+create table [my schema].who (mine int)
+create table dbo.who (theirs int)
+select * from [my schema]|
+=== n10 table from pick with space schema :: wh :: [my schema].who
+create table [my schema].who (mine int)
+select * from |
+=== n11 col with ]] :: x :: [x]]y]
+create table t ([x]]y] int, b int)
+select | from t
+=== n12 long name :: aaa :: -
+create table t ([aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bb] int, b int)
+select | from t
+=== n13 unneeded brackets :: . :: -
+create table [dbo].[plain] ([id] int, [name] int, [Key] int)
+select p| from [dbo].[plain] p
+=== n14 update schema table set :: m :: -
+create table sales.who (mine int)
+create table dbo.who (theirs int, more int)
+update sales.who set |
+=== n15 insert into list :: . :: -
+insert into sales.who (mine) values (1)
+insert into dbo.who (theirs) values (1)
+select w| from dbo.who w
+=== n16 delete from words too :: wh :: sales.who
+create table sales.who (mine int)
+delete from |
+=== n17 temp and cte after from :: t :: -
+create table #tmp (a int)
+create table sales.tab (a int)
+select * from |
+=== n18 word select exact vs bracket :: select :: -
+create table t ([select] int, selected int)
+select * from t where |
+=== n19 dbo.who w and sales.who join both :: . :: -
+create table sales.who (mine int)
+create table dbo.who (theirs int)
+select a| from dbo.who a join sales.who b on 1 = 1
+=== n20 lone bracket no word :: [ :: -
+create table t ([Qty Left] int)
+select * from t where |
+=== n21 quoted schema.table one token? :: . :: -
+create table "sales"."who" (mine int)
+select w| from "sales"."who" w
+=== n22 var bracket :: . :: -
+declare @t table ([Group] int, [a b] int)
+select t| from @t t

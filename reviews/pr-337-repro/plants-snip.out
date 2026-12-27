@@ -1,0 +1,132 @@
+131 plants
+caught | snip: the core never tells the stops of an edit | FAIL test_snip
+caught | snip: a mark at an edge of the change ignores its gravity | test_snip: 985 of 3573 recorded vim.snippet cases differ
+caught | snip: the stops jumped to do not grow at their start | test_snip: 627 of 3573 recorded vim.snippet cases differ
+caught | snip: a stop next to the stops jumped to is pushed on (no lock) | test_snip: 38 of 3573 recorded vim.snippet cases differ
+caught | snip: text inside a placeholder counted as a placement | test_snip: 20 of 3573 recorded vim.snippet cases differ
+caught | snip: mirrors never set | test_snip: 624 of 3573 recorded vim.snippet cases differ
+caught | snip: TextChanged forgotten when a typed key leaves Insert mode | test_snip: 2 of 3573 recorded vim.snippet cases differ
+caught | snip: the cursor may leave the stops | test_snip: 45 of 3573 recorded vim.snippet cases differ
+caught | snip: a join spliced as its whole lines | test_snip: 5 of 3573 recorded vim.snippet cases differ
+caught | snip: a mirror spliced as only what changed | test_snip: 10 of 3573 recorded vim.snippet cases differ
+caught | snip: Enter at the end of a line spliced after the break | test_snip: 29 of 3573 recorded vim.snippet cases differ
+caught | snip: Enter in a line moves the rest of it whole | test_snip: 14 of 3573 recorded vim.snippet cases differ
+caught | snip: CTRL-W in select mode a window command | test_snip: 151 of 3573 recorded vim.snippet cases differ
+caught | snip: Enter with nothing picked takes the first item | FAIL test_snip
+caught | snip: the popup's Tab does not pick | FAIL test_snip
+caught | snip: the popup opens in any buffer | FAIL test_snip
+caught | snip: a block with no name line taken as a snippet | FAIL test_snip
+caught | snip: a bare stop left empty | test_snip: 91 of 3573 recorded vim.snippet cases differ
+caught | snip: unmapped S-Tab does nothing in Insert mode | test_snip: 621 of 3573 recorded vim.snippet cases differ
+caught | snip: a cursor inside a rewritten mirror stays past its text | test_snip: 1 of 3573 recorded vim.snippet cases differ
+caught | snip: an unnamed buffer asks for its .sql ending | FAIL test_snip
+caught | snip: a change on the cursor's line does not rerun CursorMoved | test_snip: 1 of 3573 recorded vim.snippet cases differ
+caught | snip: a jump's mirror write comes after its keys (its own undo step) | test_snip: 10 of 3573 recorded vim.snippet cases differ
+caught | snip: a stop ending at a line start selects up to its last byte | test_snip: 1 of 3573 recorded vim.snippet cases differ
+caught | snip: the file's group not ranked first | FAIL test_snip
+caught | snip: task snippets outside task files | FAIL test_snip
+caught | snip: proc files ranked by the word proc, not the helpers | FAIL test_snip
+caught | snip: a later word of the file name wins | FAIL test_snip
+caught | snip: a surrounded line keeps the first line's indent | FAIL test_snip
+caught | snip: no $0, the area is lost | FAIL test_snip
+caught | snip: a line area includes its indent | FAIL test_snip
+caught | snip: a character area misses its last character | FAIL test_snip
+caught | snip: the picker lists no snippets | FAIL test_snip
+caught | snip: the picker shows no description | FAIL test_snip
+caught | snip: the picker previews no body | FAIL test_snip
+caught | snip: the picker opens a file on Enter | FAIL test_snip
+caught | snip: a surround takes the text's last line break | FAIL test_snip
+caught | snip: a block surrounded corner to corner | FAIL test_snip
+caught | snip: a blank first line's indent counted one short | FAIL test_snip
+caught | snip: the list is not ranked again for a new buffer or prompt | FAIL test_snip
+caught | snip: a heading's words after its '(' count | FAIL test_snip
+caught | snip: later lines of the area are not indented as the $0 line | FAIL test_snip
+caught | snip: the picker's prompt filters the first list, not the popup's order | FAIL test_snip
+caught | snip: the preview shows the description | FAIL test_snip
+caught | snip: group() takes the last word, not the first | FAIL test_snip
+caught | snip: a task file ranks no group first | FAIL test_snip
+caught | snip: a new prompt keeps the old preview | FAIL test_snip
+caught | snip: Enter inserts the first snippet, not the selected one | FAIL test_snip
+caught | snip: the picker sorts by score again | FAIL test_snip
+caught | snip: the area takes the text's last byte on a V area too | FAIL test_snip
+caught | snip: a new prompt keeps the old selection | FAIL test_snip
+caught | snip: the popup matches inside word parts (snacks' fuzzy) | FAIL test_snip
+caught | snip: snippets ranked with the words | FAIL test_snip
+caught | snip: no shorter word first | FAIL test_snip
+caught | snip: the popup matches case as snacks' smartcase | FAIL test_snip
+caught | snip: an alias not taken to its table | FAIL test_snip
+caught | snip: a column list not read | FAIL test_snip
+caught | snip: an alias after AS not read | FAIL test_snip
+caught | snip: a CTE not a table | FAIL test_snip
+caught | snip: after FROM the words too | FAIL test_snip
+caught | snip: a column of every table in the statement's words | FAIL test_snip_scope
+caught | snip: the word typed is a name of the file | FAIL test_snip
+caught | snip: the popup in a comment | FAIL test_snip
+caught | snip: a keyword typed in capitals comes in small letters | FAIL test_snip
+caught | snip: Tab in a snippet picks in the popup | FAIL test_snip
+caught | snip: an exact match not first | FAIL test_snip
+NOT CAUGHT | snip: a word's first key reads the file to its end | ts in task files only test_snip: SPC i s lists, inserts and surrounds test_snip: the popup offers by the statement: colu
+caught | snip: the list kept for an empty word | FAIL test_snip
+caught | snip: the file walked at every word start | FAIL test_snip
+caught | snip: no popup yet taken for an open one: the timer wakes every second | FAIL test_snip
+caught | snip: the index's statements stay where an edit moved the text | FAIL test_snip
+caught | snip: the file read again at a key that edits nothing | FAIL test_snip
+caught | snip: schema.table: the schema a table | FAIL test_snip
+caught | snip: no timer after an edit | FAIL test_snip
+caught | snip: [x] loses brackets it needs | FAIL test_snip
+caught | snip: DECLARE @t TABLE (...) gives no columns | FAIL test_snip
+caught | snip: a word of a kind listed once per table | FAIL test_snip
+caught | snip: after @ the @@ words with the variables | FAIL test_snip
+caught | snip: DELETE offers no words | FAIL test_snip
+caught | snip: @@rowcount is a variable of the file | FAIL test_snip
+caught | snip: FROM a, b: b no table | FAIL test_snip
+caught | snip: a word after a pause outside its statement | FAIL test_snip
+caught | snip: columns of a #temp matched by case | FAIL test_snip
+caught | snip: T-SQL's words after @ too | FAIL test_snip
+caught | snip: the list kept after the popup closes | FAIL test_snip
+caught | snip: no bare name a column | FAIL test_snip
+caught | snip: a bare name a column of any statement's first table | FAIL test_snip
+caught | snip: f( a bare name | FAIL test_snip
+caught | snip: an alias without AS a bare name | FAIL test_snip
+caught | snip: Q of Q.x a bare name | FAIL test_snip
+caught | snip: a variable a bare name | FAIL test_snip
+caught | snip: the file's group's snippets among T-SQL's other words | FAIL test_snip
+caught | snip: every T-SQL word at one rank (sel: self before select) | FAIL test_snip
+caught | snip: a buffer without an index waits a second for it | FAIL test_snip
+caught | snip: the file's own T-SQL words ranked with the rest | FAIL test_snip
+caught | snip: a T-SQL word a bare name anywhere (NOLOCK, int, NEXT) | FAIL test_snip
+caught | snip: SELECT y = x: y a bare name | FAIL test_snip
+caught | snip: SET a = 1, b = 2: b taken for an alias | FAIL test_snip
+caught | snip: a T-SQL word after an operator no column | FAIL test_snip
+caught | snip: a T-SQL word after a comma no column | FAIL test_snip
+caught | snip: a reserved word loses its brackets | FAIL test_snip
+caught | snip: a table after FROM without its schema | FAIL test_snip
+caught | snip: dbo's tables with their schema | FAIL test_snip
+caught | snip: two tables of one name share the columns after Q. | FAIL test_snip
+caught | snip: a name in brackets ranks by its bracket | FAIL test_snip
+caught | snip: a [ typed before a picked name doubled | FAIL test_snip
+caught | snip: a ] after a picked name kept | FAIL test_snip
+caught | snip: a name that starts with a digit without brackets | FAIL test_snip
+caught | snip: a ] in a name not doubled | FAIL test_snip
+caught | snip: the name being typed between [ and ] offered | FAIL test_snip
+caught | scope: a subquery in FROM sees the tables beside it | FAIL test_snip_scope
+caught | scope: LATERAL sees no table before it | FAIL test_snip_scope
+caught | scope: T-SQL's APPLY sees the tables before a comma | FAIL test_snip_scope
+caught | scope: a join's ON sees the tables of the item before | FAIL test_snip_scope
+caught | scope: a join's ON sees the tables after it | FAIL test_snip_scope
+caught | scope: an INSERT's SELECT sees the table | FAIL test_snip_scope
+caught | scope: a common table expression seen before it is made | FAIL test_snip_scope
+caught | scope: a common table expression's list of columns not read | FAIL test_snip_scope
+caught | scope: ORDER BY after a UNION sees the tables | FAIL test_snip_scope
+caught | scope: ORDER BY without the list's names | FAIL test_snip_scope
+caught | scope: a name two tables have offered bare | FAIL test_snip_scope
+caught | scope: a UNION's second list names the columns | FAIL test_snip_scope
+caught | scope: Q.name of a Q hidden by an inner one | FAIL test_snip_scope
+caught | scope: the outer blocks not seen | FAIL test_snip_scope
+caught | scope: Q of an outer block unknown | FAIL test_snip_scope
+caught | scope: Oracle's unquoted names as the file writes them | FAIL test_snip_scope
+caught | scope: Oracle's names in capitals among small ones | FAIL test_snip_scope
+caught | scope: a common table expression of Postgres's reads itself without RECURSIVE | FAIL test_snip_scope
+caught | snip: Ctrl-Space in SQL only where a word is typed | FAIL test_snip
+caught | snip: a table with its schema not found by its own name | FAIL test_snip
+caught | scope: a star of stars read without end | FAIL test_snip

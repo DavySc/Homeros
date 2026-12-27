@@ -159,6 +159,13 @@ int main(void)
 	CHECK(text_len(e.buf->text) == 10 && text_has(e.buf->text, 0, "\xc3\xa9\xc3\xa9\xc3\xa9" "def\n", 10));
 	core_free(&e);
 
+	/* r CTRL-V with a NUL or an NL changes nothing: no line holds one, as Neovim's do */
+	memcpy(text, "abc\n", 4);
+	load(4);
+	keys("r\x16" "000" "r\x16" "010" "vlr\x16" "000" "\x1b");
+	CHECK(text_len(e.buf->text) == 4 && text_has(e.buf->text, 0, "abc\n", 4));
+	core_free(&e);
+
 	/* a line at a time and a character at a time: the same text */
 	static const char *const OP[] = { "gU", "gu", "g~" };
 	for (int o = 0; o < 3; o++) {

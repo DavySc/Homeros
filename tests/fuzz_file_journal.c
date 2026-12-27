@@ -3,6 +3,7 @@
    would (cut it, change a byte, add garbage); recovery must give exactly the
    model after the last whole record before the damage, or nothing if no
    whole base is left. */
+#include <errno.h>
 #include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -96,6 +97,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 	while (w < nr && (size_t)end[w + 1] <= at) w++;
 	if (d[0] % 3 == 2) w = nr;
 	int r = journal_open(path, &J, &t, &st, &rid);
+	if (keep > 7 && !memcmp(j, "homeros", 7) && j[7] > 2) {   /* a newer build's: refused, left alone */
+		if (r != -1 || errno != EEXIST || unlink(jname)) abort();
+		return 0;
+	}
 	if (r != (w >= 0)) abort();
 	if (r && (text_len(t) != mn[w] || text_read(t, 0, b, CAP) != mn[w] || memcmp(b, m[w], mn[w])
 	          || st != sts[w] || rid.ino != 3)) abort();
