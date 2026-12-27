@@ -31,8 +31,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 	words(d + a, n - a, &w);
 	const char *why = w.s;
 	size_t k = s.n - 1;
-	s.s[k] = '\n';   /* a buffer's text ends in a line's */
-	Text *t = text_new(s.s, k + 1);
+	s.s[k] = '\n';
+	/* the input again behind the query: a read past its end finds bytes */
+	if (str_add(&s, (const char *)d, n) || str_add(&s, "\n", 1)) abort();
+	Text *t = text_new(s.s, s.n);
 	Str q = { 0 }, v = { 0 }, x = { 0 };
 	if (!t) abort();
 	long nf = flow(t, 0, k, kinds[*d % 4], why, &q, &v);

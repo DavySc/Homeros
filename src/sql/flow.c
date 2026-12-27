@@ -230,7 +230,7 @@ static int own(Flow f, size_t n, size_t nz, size_t a, size_t z)
 	text_read(f.r.t, n, m, k);
 	/* a name in [..] or "..", or not: the same */
 	size_t q = m[0] == '[' || m[0] == '"';
-	for (int more = f.kind != 'p'; more; more = get(&f, z)) {
+	for (int more = f.kind != 'p' && k > 2 * q; more; more = get(&f, z)) {
 		size_t l = f.e - f.p, r = f.k == TQ_IDENT;
 		if ((f.k == TQ_WORD || r) && l - 2 * r == k - 2 * q && (text_read(f.r.t, f.p + r, o, k - 2 * q), !strncasecmp(m + q, o, k - 2 * q))) return 1;
 	}

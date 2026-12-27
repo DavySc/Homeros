@@ -414,9 +414,10 @@ sql: Postgres's rows below a Materialize times the outer rows~test TESTS=sql_pla
 sql: Postgres's rows below a Memoize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~ || is(nd[cur].op, "Memoize")) && nd[cur].parent~) && nd[cur].parent
 sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (1 + 0 * (l > 0 ? l : 0)) /
 sql: a recursive WITH's own steps counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!all && !own(~if (all < 2 && !own(
-sql: SQL Server's WITH that reads itself taken for a table's reader (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~int more = f.kind != 'p'; more~int more = 0; more
+sql: SQL Server's WITH that reads itself taken for a table's reader (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~int more = f.kind != 'p' && k~int more = 0 && k
 sql: a WITH's name in brackets is another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~size_t q = m[0] == '[' ||~size_t q = m[0] == ']' ||
 sql: a name in brackets read past the longest name's room (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(text_read(f.r.t, f.p + r, o, k - 2 * q), !strncasecmp(m + q, o, k - 2 * q))~(text_read(f.r.t, f.p, o, l), !strncasecmp(m + q, o + r, k - 2 * q))
+sql: a WITH's name that is one quote read without end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f.kind != 'p' && k > 2 * q;~f.kind != 'p';
 sql: TRIM's FROM taken for a table's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!was && f->trim < 2 && in(~!was && in(
 sql: every FROM after TRIM taken for its own (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!punct(f, ')') && !in(f, " select from ")~!in(f, " from ")
 sql: a query with a WITH of its own counted without it (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (k >= sizeof m || (get(&f, z) && is(&f, "with"))) return 1;~if (k >= sizeof m || !get(&f, z)) return 1;

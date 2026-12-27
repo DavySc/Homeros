@@ -89,6 +89,10 @@ int main(void)
 	memset(n, 'n', 255), n[255] = 0;
 	snprintf(w, sizeof w, "with %s as (select [%s] from t) select 1 from %s^|", n, n, n);
 	at(w, 0, "");
+	Text *cut = text_new(w, (size_t)snprintf(w, sizeof w, "with \"%s%s", n, n));   /* a quote the range ends behind */
+	Str cq = {0}, cv = {0};
+	CHECK(cut && !flow(cut, 0, 6, 0, "", &cq, &cv));
+	text_free(cut), str_free(&cq), str_free(&cv);
 	at("select trim('.' from @s) x from t^| where a = 1|", 0, "");
 	/* a WITH that reads its own rows has no steps inside, its reader has; nor
 	   has a query with a WITH of its own; PostgreSQL's reads a table unless
