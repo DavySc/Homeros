@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Differential test of src/org (package 16) against Org's own parser.
 
-    org_conform.py [-f|-t|-s|-o] DRIVER N SEED     N random org texts, fed to both
-    org_conform.py [-f|-t|-s|-o] DRIVER FILE...    given files
+    org_conform.py [-f|-t|-s|-o|-b] DRIVER N SEED     N random org texts, fed to both
+    org_conform.py [-f|-t|-s|-o|-b] DRIVER FILE...    given files
     org_conform.py -g                          writes src/org/entities.h and scripts.h
 
 DRIVER is tests/org_drv.c built; Org runs as emacs -Q --batch with
@@ -11,7 +11,8 @@ named as src/org shows them (FACES), or with -t, org-todo as cit and ciT
 run it: tools/org_todo.el, on FILE.cmd's position and directions, or with
 -s, what each line shows (orgfx_conceal): tools/org_show.el's runs, drawn
 on a cell grid (shown), or with -o, where org-open-at-point goes from each
-of FILE.cmd's positions: tools/org_open.el.  Prints the first difference of each
+of FILE.cmd's positions: tools/org_open.el, or with -b, a source block's
+header arguments and body and its results written: tools/org_babel.el.  Prints the first difference of each
 failing text (the text is kept in build/org-fail-*.org) and "N differ"."""
 import os, random, re, shutil, subprocess, sys, tempfile, unicodedata
 
@@ -452,9 +453,61 @@ def gen_show(r):
     return '\n'.join(out) + r.choice(['\n', ''])
 
 
+ARGS = [':dbconnection a', ':dbconnection b/c', ':dbbliss work', ':dbbliss "a b"', ':eval no', ':eval never-export', ':engine mssql',
+        ':results silent', ':exports both', ':var x=(f :eval no)', ':var y="q :engine z"', ':cmdline "-x', ':eval', ':var z=[1 (2]', 'x', ':dbconnection  c ', '-n 3', ':a:b']
+
+
+def gen_src(r):
+    """source blocks with header arguments from everywhere Org takes them, and results to replace"""
+    def args(k=3):
+        return ' '.join(r.choice(ARGS) for _ in range(r.randint(0, k)))
+
+    def prop():
+        # Org joins key+'s value to the outer one's and reads both as one text: a bare word there is the last key's value
+        return 'header-args' + r.choice(['', ':sql', ':sql', ':c']) + r.choice([': ', ': ', ': ', '+: :tangle no '])
+    out = []
+    for _ in range(r.randint(1, 5)):
+        ind = r.choice(['', '', '', '  ', '    '])
+        k = r.random()
+        if k < .2:
+            out.append('*' * r.randint(1, 3) + ' h')
+            if r.random() < .7:   # one property of a name a drawer: Org reads key and key+ in one order, whatever theirs
+                out += [':PROPERTIES:', ':' + prop() + args(), ':END:']
+        elif k < .3:
+            out.append('#+PROPERTY: ' + prop().replace(': ', ' ', 1) + args())
+        elif k < .4:
+            out.append(r.choice(['text', '', '- item', '- item\n', '#+RESULTS: n1', '#+results: n2\n: old', '\n| a |']))   # a table right under a result would become its last rows, and Org aligns both
+        else:
+            name = r.choice(['', '', '', 'n1', 'n2'])
+            if name:
+                out.append(ind + '#+NAME: ' + name)
+            if r.random() < .3:
+                out.append(ind + r.choice(['#+HEADER: ', '#+headers: ']) + args())
+            out.append(ind + r.choice(['#+begin_src ', '#+BEGIN_SRC ']) + r.choice(['sql', 'sql', 'sql', 'c']) + r.choice(['', ' ' + args()]))
+            out += [ind + r.choice(['select 1', ',* x', ',#+a', ',,* y', '', ', b', '/*', ',*/', '-- é']) for _ in range(r.randint(0, 3))]
+            out.append(ind + '#+end_src')
+            if r.random() < .6:
+                out += [''] * r.randint(0, 2)
+                out.append(ind + r.choice(['#+RESULTS:', '#+results:', '#+RESULTS[ab12]:', '#+RESULTS: ' + (name or 'n1')]))
+                out.append(r.choice(['', ind + ': 1\n' + ind + ': 2', ind + '| a |\n' + ind + '| 1 |', ind + ':results:\n' + ind + ': m\n' + ind + ':end:',
+                                     'text', ind + '#+begin_example\nx\n#+end_example', '[[file:a.png]]', '- a\n- b']))
+            out += [''] * r.randint(0, 2)
+    # Org writes a result on the line of a #+RESULTS: that ends the file; ours goes under it
+    return '\n'.join(out) + ('\n' if 'RESULTS' in out[-1].upper() else r.choice(['\n', '\n', '']))
+
+
+def gen_result(r):
+    kind = r.choice('tmd')
+    if kind != 't':
+        return kind, ['x'] if kind == 'm' and r.random() < .5 else [r.choice(['a b', 'é', ': c']) for _ in range(r.randint(1, 4))]
+    cols = r.randint(1, 4)
+    return kind, ['\t'.join(r.choice(['1', '-2.5', '3e4', '0x1F', '1x', 'nan', '-inf', 'uinf', '36#aZ.', '0xG', '>5', '12:30', '', '', 'a', 'name', 'a|b', 'é', '日本', '-', '.', '1,5', 'inf1', '2026-12-27'])
+                                for _ in range(cols)) for _ in range(r.randint(1, 5))]
+
+
 def run(driver, files, w):
     def emacs(fs, secs):
-        el = subprocess.run(['emacs', '-Q', '--batch', '-l', os.path.join(HERE, {'t': 'org_todo.el', 's': 'org_show.el', 'o': 'org_open.el', 0: 'org_dump.el'}.get(w, 'org_faces.el'))] + fs,
+        el = subprocess.run(['emacs', '-Q', '--batch', '-l', os.path.join(HERE, {'t': 'org_todo.el', 's': 'org_show.el', 'o': 'org_open.el', 'b': 'org_babel.el', 0: 'org_dump.el'}.get(w, 'org_faces.el'))] + fs,
                             capture_output=True, stdin=subprocess.DEVNULL, env=dict(os.environ, TZ='UTC'), timeout=secs)
         if el.returncode:
             sys.exit('emacs failed: ' + el.stderr[-2000:].decode('utf-8', 'replace'))
@@ -466,7 +519,7 @@ def run(driver, files, w):
         for f in files:
             try: out += emacs([f], 60)
             except subprocess.TimeoutExpired: out += ('== %s\n!error timeout\n' % os.path.basename(f)).encode()
-    c = subprocess.run([driver] + (['-' + w] if w in ('t', 's', 'o') else ['-f', str(w)] if w else []) + files, capture_output=True)
+    c = subprocess.run([driver] + (['-' + w] if w in ('t', 's', 'o', 'b') else ['-f', str(w)] if w else []) + files, capture_output=True)
     if c.returncode:
         sys.exit('driver failed: ' + c.stderr[-2000:].decode('utf-8', 'replace'))
 
@@ -480,7 +533,7 @@ def run(driver, files, w):
             if l.startswith('== ') and l[3:] in names:   # a text's own line may start "== "
                 cur = l[3:]
                 d[cur] = []
-            elif l or w in ('t', 's'):   # the texts org-todo leaves, blank lines and all
+            elif l or w in ('t', 's', 'b'):   # the texts org-todo leaves, blank lines and all
                 d[cur].append(l)
         return d
     # bytes: a title may hold \r or \f, which text mode would take for line ends
@@ -536,7 +589,8 @@ def main():
     todo = sys.argv[1] == '-t'
     show = sys.argv[1] == '-s'
     opens = sys.argv[1] == '-o'
-    if faces or todo or show or opens:
+    src = sys.argv[1] == '-b'
+    if faces or todo or show or opens or src:
         del sys.argv[1]
     driver = sys.argv[1]
     os.makedirs('build', exist_ok=True)
@@ -548,13 +602,18 @@ def main():
         for i in range(n):
             p = os.path.join(tmp, 't%05d.org' % i)
             with open(p, 'w', encoding='utf-8', newline='') as g:
-                t = (gen_faces if faces else (gen_struct if r.random() < .5 else gen_todo) if todo else gen_show if show else gen_open if opens else gen)(r)
+                t = (gen_faces if faces else (gen_struct if r.random() < .5 else gen_todo) if todo else gen_show if show else gen_open if opens else gen_src if src else gen)(r)
                 g.write(t)
             if opens:   # org-open-at-point at 6 characters, most where an object or a link starts
                 b = t.encode()
                 at = [i for i, c in enumerate(b) if c in b'[<:h*/_+~=$\\@{^' and (c != 104 or b[i:i + 4] == b'http')] or [0]
                 with open(p + '.cmd', 'w') as g:
                     g.write(' '.join(str(r.choice(at) + r.choice([0, 0, 1, 3]) if r.random() < .7 else r.randint(0, len(b))) for _ in range(6)) + '\n')
+            if src:   # where a source block starts, most of the time
+                at = [m.start() + 2 for m in re.finditer(rb'#\+begin_src|#\+NAME', t.encode(), re.I)] or [0]
+                kind, lines = gen_result(r)
+                with open(p + '.cmd', 'w', encoding='utf-8') as g:
+                    g.write('%d %s\n%s\n' % (r.choice(at) if r.random() < .9 else r.randint(0, len(t.encode())), kind, '\n'.join(lines)))
             if todo:   # org-todo right or left, or a structure command, at a random character or before a [ (M there: PR 200 review), 1 to 4 times
                 at = [i for i, c in enumerate(t) if c == '['] if r.random() < .3 else []
                 with open(p + '.cmd', 'w') as g:
@@ -567,7 +626,7 @@ def main():
     for k in range(0, len(files), 400):
         part = files[k:k + 400]
         # the colours are read in windows of w bytes, as the editor draws
-        el, c = run(driver, part, random.Random(k).choice([7, 64, 1024, 8192]) if faces else 't' if todo else 's' if show else 'o' if opens else 0)
+        el, c = run(driver, part, random.Random(k).choice([7, 64, 1024, 8192]) if faces else 't' if todo else 's' if show else 'o' if opens else 'b' if src else 0)
         for p in part:
             name = os.path.basename(p)
             a, b = el.get(name), c.get(name)
@@ -636,7 +695,7 @@ def main():
             bad += 1
             if bad <= 5:
                 keep = os.path.join('build', 'org-fail-' + name)
-                for x in ['', '.cmd'] if todo or opens else ['']:
+                for x in ['', '.cmd'] if todo or opens or src else ['']:
                     with open(p + x, 'rb') as f, open(keep + x, 'wb') as g:
                         g.write(f.read())
                 a, b = a or ['(no output)'], b or ['(no output)']

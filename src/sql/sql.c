@@ -17,7 +17,9 @@
 #include "loop.h"
 #include "lsp.h"
 #include "match.h"
+#include "org.h"
 #include "tools.h"
+#include "undo.h"
 #include "uni.h"
 #include "db.h"
 #include "run.h"
@@ -30,7 +32,7 @@
 enum { NAME = 256 + 4 * 128 + 1 };
 typedef struct { char name[NAME], host[256], inst[64], user[256], pass[256], db[NAME]; int pg, db2, ora, port, trust, alone, bare, color; } Spec;   /* alone: the server, database - (Db2 for i's is the user's schema); bare: a host no line names; db2: Db2 for i (db its default schema); ora: Oracle (db the service); color: COLOR's */
 
-typedef struct {
+typedef struct Sess {
 	int nr, res;            /* the query buffer, its results buffer (0 none yet) */
 	Spec spec;              /* the connection, spec.name[0] 0 until one is found */
 	Db db;
@@ -62,7 +64,13 @@ typedef struct {
 	int cmp, nfix;
 	int k;                  /* the results are K's: their errors' places are in its own text */
 	int names;              /* a run may have changed names since completion read them (reread) */
-	char defn[NAME];        /* gd's name while its run goes, its answer into raw */
+	void (*keep)(struct Sess *s);   /* the run's answer goes into raw, not the results, and to this at its end (gd's opendef) */
+	char defn[NAME];        /* gd's name */
+	/* a source block's run in an Org note (written) */
+	int own;                /* the session of the connection the block names, beside the note's */
+	int silent;             /* :results silent: into the results, not the note */
+	Str src;                /* the block as it was at F5, and which it was of how many the same */
+	size_t nth, of, top;    /* top: its first body line, from 0; 0 no block's run */
 	int into;               /* gd's answer replaces its own buffer's text (the explorer's gd); 2: in a window opened for it */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
 	size_t di;
@@ -97,10 +105,22 @@ static Sess *sess(int nr, int make)
 	return S[nS++];
 }
 
-static int is_sql(const Buf *b)
+static int ext(const Buf *b, const char *x)
 {
 	size_t n = b->path ? strlen(b->path) : 0;
-	return n > 4 && !strcmp(b->path + n - 4, ".sql");
+	return n > 4 && !strcmp(b->path + n - 4, x);
+}
+static int is_sql(const Buf *b) { return ext(b, ".sql"); }
+static int is_note(const Buf *b) { return ext(b, ".org"); }
+
+/* b's session its keys and status line mean: a note has one a connection
+   its blocks name, so the one running, else the one that ran last */
+static Sess *here(const Buf *b)
+{
+	Sess *s = sess(b->nr, 0);
+	for (size_t i = 0; i < nS && is_note(b); i++)
+		if (S[i]->nr == b->nr && (S[i]->q.n && s->q.n ? S[i]->t0 > s->t0 : S[i]->q.n || (!s->q.n && S[i]->t0 > s->t0))) s = S[i];
+	return s;
 }
 
 /* The results as SSMS's grid: the clients' text (net.h's marks) laid out
@@ -311,8 +331,8 @@ static int xact(Editor *e, int key);
 static void put(Sess *s, const char *p, size_t n)
 {
 	Buf *b = s->res ? core_buf_find(E, s->res) : NULL;
-	if (*s->defn && str_add(&s->raw, p, n)) core_msg(E, "sql: out of memory");
-	if (!b || *s->defn) return;
+	if (s->keep && str_add(&s->raw, p, n)) core_msg(E, "sql: out of memory");
+	if (!b || s->keep) return;
 	s->o.n = s->lo = 0, s->at = text_len(b->text), s->line = text_lines(b->text);
 	int r = (s->cmp && !s->fix && str_add(&s->raw, p, n)) || str_lines(&s->part, p, n, take, s);
 	if (!r && s->in && !s->q.n) r = endset(s);   /* the run is over */
@@ -371,8 +391,8 @@ static void end(Sess *s)
 	int ran = s->q.n != 0;
 	s->q.n = 0, s->on = 0, put(s, "", 0);
 	if (!ran) return;   /* a connection dropped between runs: the last run's line stays */
-	if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }   /* gd's: the results as they were */
 	if (s->names && (s->fd < 0 || !db_txn(&s->db))) s->names = 0, reread(s->spec.name);   /* in a transaction nobody else sees them yet: at the end of the run that ends it */
+	if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0; return; }   /* the results as they were */
 	for (size_t i = 0; i < s->ng; i++) rows += s->g[i].rows;
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
 		s->bad > 1 ? "Query was canceled by user" : s->bad ? "\xe2\x9c\x97 Query completed with errors" : "\xe2\x9c\x93 Query executed successfully",
@@ -630,18 +650,21 @@ static int at(Sess *s)
 	Buf *q = core_buf_find(E, s->nr);
 	if ((ln <= 0 && c <= 0) || !lo || !q) return 0;
 	struct Mark m = s->mk[lo - 1];
-	size_t z = text_len(q->text), a = m.a < z ? m.a : z, line = text_line_of(q->text, a), col = 0;
+	Text *t1 = s->top ? text_new(s->text.s, s->text.n) : q->text;   /* a block's own, from its line top */
+	if (!t1) return core_msg(E, "sql: out of memory"), 1;
+	size_t z = text_len(t1), a = m.a < z ? m.a : z, line = text_line_of(t1, a), col = 0;
 	if (ln > 0) line += (size_t)ln - 1;
 	else {   /* Postgres counts characters, not bytes */
 		for (long k = 1; k < c && a < z; k++) {
 			unsigned char u[4];
-			a += uni_len(u, text_read(q->text, a, (char *)u, z - a < 4 ? z - a : 4), 0);
+			a += uni_len(u, text_read(t1, a, (char *)u, z - a < 4 ? z - a : 4), 0);
 		}
-		line = text_line_of(q->text, a), col = a - text_line_start(q->text, line);
+		line = text_line_of(t1, a), col = a - text_line_start(t1, line);
 	}
+	if (s->top) text_free(t1);
 	long k = core_buf_shown(E, s->nr);
 	if (k ? core_win_goto(E, 'w', k) : (core_win_goto(E, 'p', 1), core_buf_goto(E, s->nr))) return 1;   /* no other window: this one */
-	core_goto(E, line, col);
+	core_goto(E, s->top + line, col);
 	return 1;
 }
 
@@ -1116,7 +1139,7 @@ static void next(Sess *s)
 		if (s->q.n && s->bad > 1) end(s);   /* cancelled: no time */
 		else if (s->q.n) {
 			char t[64];
-			putz(s, (snprintf(t, sizeof t, "\nCompletion time: %.0f ms\n", (double)(loop_now() - s->t0) / 1e6), t));
+			if (!s->keep) putz(s, (snprintf(t, sizeof t, "\nCompletion time: %.0f ms\n", (double)(loop_now() - s->t0) / 1e6), t));
 			end(s);
 		}
 		return;
@@ -1128,7 +1151,7 @@ static void next(Sess *s)
 	if (str_add(&s->sql, x, strlen(x)) || str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
 	s->left--;
 	if (b.npre) put(s, s->decl.s + b.pre, b.npre - 1), putz(s, "\n");   /* which value ran (Davy, 2026-11-27: a kept value wins over an edited DECLARE) */
-	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */
+	Buf *r = s->keep ? NULL : core_buf_find(E, s->res);   /* a kept answer is in no results */
 	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;
 	if (m) s->mk = m, m[s->nmk++] = (struct Mark){ text_len(r->text), b.a };
 	send(s, s->sql.s);
@@ -1192,11 +1215,11 @@ static const char *val(const Str *l, const char *name)
 }
 
 /* The file's DECLAREs, batch by batch (GO ends one), into d */
-static int defaults(const Buf *b, Str *out, Str *d)
+static int defaults(const Text *t, Str *out, Str *d)
 {
 	SqlBatches f = {0};
-	int r = sql_split(b->text, 0, text_len(b->text), &f) < 0;
-	for (size_t i = 0; !r && i < f.n; i++) r = sql_vars(b->text, f.b[i].a, f.b[i].z, out, d);
+	int r = sql_split(t, 0, text_len(t), &f) < 0;
+	for (size_t i = 0; !r && i < f.n; i++) r = sql_vars(t, f.b[i].a, f.b[i].z, out, d);
 	free(f.b);
 	return r;
 }
@@ -1206,18 +1229,18 @@ static int defaults(const Buf *b, Str *out, Str *d)
    first without one is asked for as Davy would type it (DataGrip's
    parameter prompt), with the file's own DECLARE of it as the default.
    0 ready, 1 asked, -1 out of memory. */
-static int params(Sess *s, const Buf *b)
+static int params(Sess *s, const Text *t)
 {
 	Str need = {0}, file = {0}, d = {0};
 	int r = 0;
 	s->decl.n = 0;
 	for (size_t i = 0; !r && i < s->q.n; i++) {
 		SqlBatch *q = &s->q.b[i];
-		r = sql_vars(b->text, q->a, q->z, &need, NULL), q->pre = s->decl.n;
+		r = sql_vars(t, q->a, q->z, &need, NULL), q->pre = s->decl.n;
 		for (size_t j = 0; !r && j < need.n; j += strlen(need.s + j) + 1) {
 			const char *v = val(&s->vars, need.s + j), *f;
 			if (v) { r = str_addf(&s->decl, "DECLARE %s %s; ", need.s + j, v); continue; }
-			if ((r = defaults(b, &file, &d))) break;
+			if ((r = defaults(t, &file, &d))) break;
 			/* the default only if the command line holds all of it, and no
 			   line break (a string's), which would be Enter */
 			char k[sizeof E->cmd];
@@ -1280,13 +1303,14 @@ static int go(Sess *s)
 		if (c >= 0x110000 || (c >= 0xD800 && c < 0xE000) || (size_t)uni_put(enc, c) != k) break;
 	}
 	if (i < n) {
-		core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent",
-			text_line_of(core_buf_find(E, s->nr)->text, s->base + (s->k || *s->defn ? 0 : i)) + 1, u[i]);   /* K's and gd's text is a template */
-		*s->defn = 0, s->q.n = 0;
+		size_t l = s->top ? s->top : text_line_of(core_buf_find(E, s->nr)->text, s->base);
+		for (size_t j = 0; j < i && (s->top || !(s->k || s->keep)); j++) l += u[j] == '\n';   /* K's and gd's text is a template */
+		core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent", l + 1, u[i]);
+		s->keep = NULL, s->q.n = 0;
 		return -1;
 	}
-	if (!s->k && !*s->defn) s->names |= renames(&s->text);
-	if (*s->defn) s->raw.n = 0;
+	if (!s->k && (s->top || !s->keep)) s->names |= renames(&s->text);
+	if (s->keep) s->raw.n = 0;
 	else if (show(s, 1)) { s->q.n = 0; return -1; }
 	else clear(s);
 	s->i = 0, s->ended = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
@@ -1295,7 +1319,8 @@ static int go(Sess *s)
 	return 0;
 }
 
-static int run(Sess *s, size_t a, size_t z, int plan)
+/* the bytes [a, z) of t (s's buffer's text, or a note's block's) */
+static int run(Sess *s, const Text *t, size_t a, size_t z, int plan)
 {
 	Buf *b = core_buf_find(E, s->nr);
 	if (idle(s, b)) return -1;
@@ -1303,14 +1328,14 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	s->q.n = 0;
 	if (plan && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
 	if (kind(&s->spec)) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
-		size_t (*u)[2], nu = plan ? sqlfmt_units(b->path, b->text, &u) : 0;
+		size_t (*u)[2], nu = plan ? sqlfmt_units(b->path, t, &u) : 0;
 		SqlBatch *q = realloc(s->q.b, (nu + 1) * sizeof *q);
 		if (!q) return -1;
 		s->q.b = q, s->q.cap = nu + 1;   /* sql_split's own, after a :Connect to SQL Server */
 		if (!plan) s->q.b[s->q.n++] = (SqlBatch){ .a = a, .z = z, .count = 1 };
 		for (size_t i = 0; i < nu; i++)
 			if (u[i][1] > a && u[i][0] < z) s->q.b[s->q.n++] = (SqlBatch){ .a = u[i][0] > a ? u[i][0] : a, .z = u[i][1] < z ? u[i][1] : z, .count = 1 };
-	} else bad = sql_split(b->text, a, z, &s->q);
+	} else bad = sql_split(t, a, z, &s->q);
 	if (bad < 0) return -1;
 	if (bad) core_msg(E, "sql: line %ld: a GO line sqlcmd refuses (Syntax error near command 'GO')", bad);
 	if (!s->q.n) {
@@ -1318,13 +1343,13 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		return bad ? -1 : 0;
 	}
 	s->plan = plan, s->k = 0;   /* plan kept for the run a :Declare prompt's answer starts */
-	int all = z == text_len(b->text), p = kind(&s->spec) ? 0 : params(s, b);   /* only SQL Server has @variables */
-	char t[4096];
+	int all = z == text_len(t), p = kind(&s->spec) ? 0 : params(s, t);   /* only SQL Server has @variables */
+	char c[4096];
 	int oom = p < 0;
-	if (all) z = text_len(b->text);   /* the prompt's Esc took an indent away, or typed a count's text again */
+	if (all) z = text_len(t);   /* the prompt's Esc took an indent away, or typed a count's text again */
 	s->text.n = 0, s->base = a;   /* the run's own copy (SqlSess.tla's Snapshot) */
 	for (size_t p = a, k; !oom && p < z; p += k)
-		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
+		k = text_read(t, p, c, z - p < sizeof c ? z - p : sizeof c), oom = !k || str_add(&s->text, c, k);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
 	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
 	return go(s);
@@ -1357,6 +1382,7 @@ static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
    K's (gd 0): its errors' places are in the template, not Davy's text, and
    Enter on one says so (at); gd's: the name into defn, the results left as
    they are */
+static int named(const char *name, Spec *c);
 static char askof;   /* the folder (T V P F) of the object the next ask is for: a table and a routine may share a name; 0 not known */
 static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const char *pg, const char *ora, const char *db2, int gd)
 {
@@ -1367,7 +1393,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	int oom = 0, in = 0, dots = 0;   /* in: inside ".." */
 	Str v[3] = { 0 };
 	char c, was = 0;
-	if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
+	if (gd) s->keep = opendef, s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
 	else s->k = 1;
 	s->text.n = 0, s->base = a, s->plan = 0;
 	for (size_t i = a; i < z && !oom; i++, was = c) {
@@ -1387,7 +1413,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	}
 	for (int i = 0; i < 3; i++) str_free(&v[i]);
 	SqlBatch *q = oom ? NULL : realloc(s->q.b, sizeof *q);
-	if (!q) return core_msg(E, "sql: out of memory"), -1;
+	if (!q) return s->keep = NULL, core_msg(E, "sql: out of memory"), -1;
 	s->q.b = q, s->q.cap = s->q.n = 1, *q = (SqlBatch){ .a = a, .z = a + s->text.n, .count = 1 };
 	return go(s);
 }
@@ -1650,6 +1676,178 @@ static void opendef(Sess *s)
 	core_msg(E, "sql: %s from %s (:w writes it, F5 runs it)", s->defn, s->spec.name);
 }
 
+/* A sql source block in an Org note, run by F5 as Org's C-c C-c does
+   (ob-sql), here on the note's own connections, which stay open.  The
+   answer goes under the block as its #+RESULTS: (org_result), one undo
+   step: a set as a table, anything else the server says as ": " lines, in
+   a drawer when there is more than one of them.  The note is edited while
+   the server works, so the block is looked for again by its text and by
+   which of its copies it was; when that is not certain the answer goes to
+   the results split (design/specs/OrgRun.tla). */
+enum { ROWS = 1000, BYTES = 1 << 20 };   /* of a set in a note, a file to be read */
+typedef struct { Str o, set, msg; size_t kept, rows, all; int parts, bad, told; } Ans;   /* told: the set's own count came */
+
+/* a set and what was said until the next one, into o */
+static void part(Ans *a)
+{
+	if (a->set.n) {
+		if (a->o.n > 1 && a->o.s[a->o.n - 2] == '|') a->bad |= str_add(&a->o, "\n", 1);   /* or Org reads two tables as one */
+		a->bad |= org_table(&a->o, a->set.s, a->set.n), a->parts++;
+		if (a->kept < a->rows) a->bad |= str_addf(&a->o, ": (%zu rows, the first %zu of them here)\n", a->rows, a->kept), a->parts++;
+	}
+	if (a->msg.n) a->bad |= str_add(&a->o, a->msg.s, a->msg.n), a->parts++;
+	a->set.n = a->msg.n = a->kept = a->rows = 0, a->told = 0;
+}
+
+static void answer(void *ctx, char *p, size_t n)   /* a line of the clients' text, as take */
+{
+	Ans *a = ctx;
+	char m = n ? *p : 0;
+	int row = m == NET_ROW[0], set = row || m == NET_HEAD[0];
+	if (m == NET_HEAD[0]) part(a);
+	if (m == NET_END[0]) return;
+	n = net_plain(p, n);
+	if (row && (a->all++, a->rows++ >= ROWS || a->set.n > BYTES)) return;
+	a->kept += (size_t)row;
+	char c[2][64];   /* the server's count of a table's own rows: the table shows them */
+	snprintf(c[0], sizeof c[0], "(%zu row%s affected)", a->rows, a->rows == 1 ? "" : "s"), snprintf(c[1], sizeof c[1], "(SELECT %zu)", a->rows);
+	if (!set && a->set.n && !a->told && (a->told = !strcmp(p, c[0]) || !strcmp(p, c[1]))) return;
+	Str *o = set ? &a->set : &a->msg;
+	if (!set) a->bad |= str_add(o, ": ", n ? 2 : 1);
+	for (size_t i = 0, j; i < n; i = j) {   /* \\ is a \; \n, \t and \r stay: a row is a line */
+		for (j = i + 1; j < n && p[j - 1] != '\\'; j++) ;
+		a->bad |= str_add(o, p + i, j - i), j += j < n && p[j - 1] == '\\' && p[j] == '\\';
+	}
+	a->bad |= str_add(o, "\n", 1);
+}
+
+/* how many of the lines' runs of t[0, n) are s's block, the nth's place in *at */
+static size_t copies(const Sess *s, const char *t, size_t n, size_t *at)
+{
+	size_t c = 0;
+	for (const char *p = t, *z = t + n; p && (size_t)(z - p) >= s->src.n; p = memchr(p, '\n', (size_t)(z - p)), p += p != NULL)
+		if (!memcmp(p, s->src.s, s->src.n) && c++ == s->nth) *at = (size_t)(p - t);
+	return c;
+}
+
+static char *all(const Buf *b, size_t *n)   /* b's text, NULL out of memory */
+{
+	char *t = malloc((*n = text_len(b->text)) + 1);
+	if (t) text_read(b->text, 0, t, *n);
+	return t;
+}
+
+static void written(Sess *s)   /* the run's end (Sess.keep) */
+{
+	Buf *b = core_buf_find(E, s->nr);
+	int err = s->raw.n && memchr(s->raw.s, NET_ERR[0], s->raw.n);
+	double ms = (double)(loop_now() - s->t0) / 1e6;
+	if (s->bad > 1) { core_msg(E, "sql: cancelled, the note is as it was"); return; }
+	if (!s->sql.n) {   /* no login, so nothing ran */
+		s->raw.n = net_plain(s->raw.s, s->raw.n);
+		for (size_t i = 0; i < s->raw.n; i++) if (s->raw.s[i] == '\n') s->raw.s[i] = ' ';
+		core_msg(E, "sql: %.*s", (int)s->raw.n, s->raw.s);
+		return;
+	}
+	if (!b) { core_msg(E, "sql: the note is closed: its block's answer is gone"); return; }
+	Ans a = {0};
+	OrgEdit d;
+	size_t n, p = 0;
+	char *t = all(b, &n);
+	Str raw = {0};
+	a.bad |= !t || str_addz(&a.o, ":results:\n") || str_add(&raw, s->raw.s, s->raw.n) || str_lines(&s->part, raw.s, raw.n, answer, &a), s->part.n = 0, part(&a);
+	if (!a.parts) a.bad |= str_addz(&a.o, ": Commands completed successfully.\n");
+	size_t skip = a.parts > 1 ? 0 : 10;   /* the drawer's first line */
+	if (!skip) a.bad |= str_addz(&a.o, ":end:\n");
+	int r = a.bad ? -1 : copies(s, t, n, &p) != s->of || org_result(t, n, p, a.o.s + skip, a.o.n - skip, &d);
+	size_t l = E->win->line, c = E->win->col;
+	if (!r) {
+		undo_close(b->undo);   /* what is being typed is a step of its own */
+		if (!core_buf_edit(E, b, d.a, d.b - d.a, d.r, d.len)) {
+			if (E->buf == b && core_line_start(E, l) < d.a) core_goto(E, l, c);   /* on the last line it would follow the end */
+			core_msg(E, "sql: %s \xc2\xb7 %zu row%s \xc2\xb7 %.0f ms \xc2\xb7 %s", err ? "\xe2\x9c\x97 errors" : "\xe2\x9c\x93 done", a.all, a.all == 1 ? "" : "s", ms, s->spec.name);
+		}
+	} else if (s->keep = NULL, !show(s, 1)) {
+		clear(s), put(s, raw.s, raw.n);
+		s->q.n = 1, end(s);   /* the run's end again, the results' */
+		core_msg(E, r < 0 ? "sql: out of memory (the answer is in the results)" : "sql: the block changed while it ran: its answer is in the results");
+	}
+	free(t), str_free(&raw), str_free(&a.o), str_free(&a.set), str_free(&a.msg);
+}
+
+static int blockrun(Sess *s)   /* s->text, the block's body */
+{
+	const Sess *m = sess(s->nr, 0);
+	if (s->own && (s->vars.n = 0, str_add(&s->vars, m->vars.s, m->vars.n))) return core_msg(E, "sql: out of memory"), -1;   /* the note's :Declare values */
+	Text *t = text_new(s->text.s, s->text.n);
+	if (!t) return core_msg(E, "sql: out of memory"), -1;
+	s->keep = s->silent ? NULL : written, s->sql.n = 0, s->bad = 0;
+	int r = run(s, t, 0, text_len(t), 0);
+	text_free(t);
+	if (!s->q.n) s->keep = NULL;   /* a value is asked for, or it ended at once */
+	else core_msg(E, "sql: running on %s (Ctrl-C cancels)", s->spec.name);
+	return r;
+}
+
+/* the session a note's block runs on: the note's, or the one of the
+   connection it names, its line read again while it is closed.  NULL msg set */
+static Sess *blocksess(const Buf *b, const char *name)
+{
+	Sess *s = sess(b->nr, 1);   /* the note's comes first (sess) */
+	Spec c;
+	if (!s || !name || !*name) return s ? s : (core_msg(E, "sql: out of memory"), NULL);
+	if (named(name, &c)) return NULL;
+	for (size_t i = 0; i < nS; i++)
+		if (S[i]->nr == b->nr && S[i]->own && !strcmp(S[i]->spec.name, c.name)) {
+			if (S[i]->fd < 0) S[i]->spec = c;
+			return S[i];
+		}
+	if (!(s = sess(-1, 1))) return core_msg(E, "sql: out of memory"), NULL;
+	s->nr = b->nr, s->own = 1, s->spec = c;
+	return s;
+}
+
+static void block(Editor *e)   /* F5 in a note */
+{
+	/* the header arguments that count (:dbbliss is :dbconnection in Davy's
+	   older notes); from VAR on they would change what runs or where, which
+	   is not done here: refused, never passed over */
+	enum { EVAL, RESULTS, CONN, BLISS, VAR };
+	static const char *const key[] = { ":eval", ":results", ":dbconnection", ":dbbliss", ":var", ":noweb", ":prologue", ":epilogue", ":engine", ":dbhost", ":dbport", ":dbuser", ":dbpassword", ":database", ":cmdline" };
+	enum { NKEY = sizeof key / sizeof *key };
+	const char *v[NKEY] = {0};
+	Buf *b = e->buf;
+	OrgSrc k = {0};
+	size_t n, x;
+	char *t = all(b, &n);
+	int r = t ? org_src(t, n, core_line_start(e, e->win->line) + e->win->col, &k) : -1;
+	Sess *s = NULL;
+	for (const char *p = k.args.s, *z = p ? p + k.args.n : p; p < z; p += strlen(p) + 1) {
+		const char *a = p;
+		p += strlen(p) + 1;
+		for (int i = 0; i < NKEY; i++) if (!strcasecmp(a, key[i])) v[i] = p;   /* the last counts */
+	}
+	for (x = VAR; x < NKEY && (!v[x] || !*v[x] || !strcmp(v[x], "no")); x++) ;
+	const char *res = v[RESULTS] ? v[RESULTS] : "";
+	if (r < 0) core_msg(e, "sql: out of memory");
+	else if (e->ks.visual) core_msg(e, "sql: F5 in a note runs the whole block the cursor is in, not a selection");
+	else if (!r || strcmp(k.lang, "sql")) core_msg(e, "sql: no sql source block here");
+	else if (v[EVAL] && (!strcmp(v[EVAL], "no") || !strcmp(v[EVAL], "never"))) core_msg(e, "sql: this block has :eval %s", v[EVAL]);
+	else if (x < NKEY) core_msg(e, "sql: F5 does not do a block's %s", key[x]);
+	else if (strstr(res, "append") || strstr(res, "prepend")) core_msg(e, "sql: F5 replaces a block's results, it does not append or prepend");
+	else if ((s = blocksess(b, v[CONN] ? v[CONN] : v[BLISS])) && !idle(s, b)) {
+		s->src.n = s->text.n = s->nth = 0;
+		s->silent = strstr(res, "silent") || strstr(res, "none") || strstr(res, "discard");
+		if (str_add(&s->src, t + k.begin, k.end - k.begin) || str_add(&s->text, k.body.s, k.body.n)) core_msg(e, "sql: out of memory");
+		else {
+			s->nth = copies(s, t, k.begin, &x), s->of = copies(s, t, n, &x);
+			for (s->top = text_line_of(b->text, k.end - 1), x = 0; x < k.body.n; x++) s->top -= k.body.s[x] == '\n';
+			blockrun(s);
+		}
+	}
+	free(t), str_free(&k.body), str_free(&k.args);
+}
+
 /* F5's query (the selection, or the whole buffer; in the results their
    query's, as SSMS) run with plan (-1: SPC L's).  0 not a SQL buffer, 1 taken */
 static int f5(Editor *e, Sess *s, int plan)
@@ -1660,7 +1858,7 @@ static int f5(Editor *e, Sess *s, int plan)
 	size_t a = 0, z = text_len(qb->text);
 	if (e->ks.visual == 22 && qb == e->buf) return core_msg(e, "sql: select with v or V, not a Ctrl-V block"), 1;
 	if (e->ks.visual && qb == e->buf) core_visual(e, &a, &z);   /* the selection */
-	run(s, a, z, plan < 0 ? 2 * s->act : plan);
+	run(s, qb->text, a, z, plan < 0 ? 2 * s->act : plan);
 	return 1;
 }
 
@@ -1687,7 +1885,8 @@ int sql_key(Editor *e, int key)
 	}
 	if (key != KEY_F5 && key != KEY_BREAK && key != KEY_CTRL_C && key != KEY_ENTER && key != 'K') return 0;
 	E = e;
-	Sess *s = sess(e->buf->nr, 0);
+	Sess *s = here(e->buf);
+	if (key == KEY_F5 && is_note(e->buf)) return block(e), 1;
 	if (key == 'K') return e->mode == MODE_NORMAL && is_sql(e->buf) && ((s = s ? s : sess(e->buf->nr, 1)) ? help(e, s) : core_msg(e, "sql: out of memory"), 1);
 	if (key == KEY_ENTER) return s && s->res == e->buf->nr && e->mode == MODE_NORMAL && !e->ks.pending && (whole(s) || at(s));   /* as make_key */
 	if (key != KEY_F5) {
@@ -1724,7 +1923,7 @@ int sql_plan(Editor *e, int actual)
 int sql_results(Editor *e)
 {
 	E = e;
-	Sess *s = sess(e->buf->nr, 0);
+	Sess *s = here(e->buf);
 	if (!s || !s->res || !core_buf_find(e, s->res)) { core_msg(e, "sql: no results yet (F5 runs the query)"); return -1; }
 	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s, 0);
 }
@@ -1900,7 +2099,7 @@ int sql_compare(Editor *e, const char *names)
 		dress(s);
 	}
 	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
-	for (int i = 0; i < n; i++) run(G.s[i], a, z, 0);
+	for (int i = 0; i < n; i++) run(G.s[i], qb->text, a, z, 0);
 	G.ready = 1;
 	finish();   /* every run may have ended at once (no connection) */
 	return 0;
@@ -1919,9 +2118,14 @@ int sql_disconnect(Editor *e)
 {
 	E = e;
 	Sess *s = sess(e->buf->nr, 0), *d = NULL;
-	if (held(s)) return -1;
-	for (size_t i = 0; s && i < nS; i++)   /* in the query its comparison's too, which hold logins and transactions (PR 230's review) */
-		if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0) d = d ? d : S[i], drop(S[i]);   /* the server ends each: its temp tables, an open transaction rolled back */
+	/* in the query its comparison's too, which hold logins and transactions
+	   (PR 230's review), in a note its blocks'; all looked at before one goes */
+	for (size_t i = 0; s && i < 2 * nS; i++) {
+		Sess *x = S[i % nS];
+		if (x != s && x->nr != e->buf->nr) continue;
+		if (i < nS && held(x)) return -1;
+		if (i >= nS && x->fd >= 0) d = d ? d : x, drop(x);   /* the server ends each: its temp tables, an open transaction rolled back */
+	}
 	if (!d) { core_msg(e, "sql: not connected"); return -1; }
 	core_msg(e, "sql: disconnected from %s (F5 connects again)", d->spec.name);
 	return 0;
@@ -1949,7 +2153,7 @@ static void recheck(void *nr)
 /* b's session with its connection, or NULL; the folder's looked up once */
 static Sess *conn(const Buf *b)
 {
-	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
+	Sess *s = is_sql(b) ? sess(b->nr, 1) : is_note(b) ? here(b) : NULL;   /* a note's once it has one: most hold no SQL */
 	Spec c = { 0 };
 	if (s && !s->spec.name[0] && !s->looked) {
 		if (!folder(b->full, &c)) s->spec = c;
@@ -2164,8 +2368,8 @@ int sql_catalog(Editor *e, const Buf *b, const char *table, void (*fn)(void *ctx
 int sql_declare(Editor *e, const char *arg)
 {
 	E = e;
-	Sess *s = sess(e->buf->nr, is_sql(e->buf));
-	if (!s) return core_msg(e, "sql: :Declare is for a .sql buffer"), -1;
+	Sess *s = sess(e->buf->nr, is_sql(e->buf) || is_note(e->buf));
+	if (!s) return core_msg(e, "sql: :Declare is for a .sql buffer or an Org note"), -1;
 	if (!*arg) {   /* the list */
 		char m[sizeof e->msg] = "sql:";
 		for (size_t i = 0, n; i < s->vars.n; i += n + strlen(s->vars.s + i + n) + 1)
@@ -2185,11 +2389,13 @@ int sql_declare(Editor *e, const char *arg)
 	const char *rest = arg + n + strspn(arg + n, " \t");
 	if (!*rest) return 0;
 	if (str_add(&s->vars, name, n + 1) || str_add(&s->vars, rest, strlen(rest) + 1)) return core_msg(e, "sql: out of memory"), -1;
-	if (W != s) return 0;
+	Sess *w = W;
+	if (w != s && !(w && w->own && w->nr == s->nr)) return 0;
 	W = NULL;
+	if (w->top) return blockrun(w);
 	if (!text_has(core_buf_find(e, s->nr)->text, s->base, s->text.s, s->text.n))   /* no key came between, but a reload from disk */
 		return core_msg(e, "sql: the file changed while F5 asked: nothing sent"), -1;
-	return run(s, s->base, s->base + s->text.n, s->plan);   /* the F5 whose prompt this answers */
+	return run(s, core_buf_find(e, s->nr)->text, s->base, s->base + s->text.n, s->plan);   /* the F5 whose prompt this answers */
 }
 
 int sql_dialect(const Text *t)

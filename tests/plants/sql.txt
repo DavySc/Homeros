@@ -95,7 +95,7 @@ sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if
 sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !*o->pass && strcmp(o->user, "-") && kp < 0)~if (0)
 sql: [IPv6] keeps its brackets (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *h = a[2] + (a[2][0] == '[')~char *h = a[2] + 0
 specs: SqlSess's cancelled run goes on with its batches~specs~find design/specs -name '*.cfg' ! -name SqlSess_ok.cfg -delete~design/specs/SqlSess_ok.cfg~Variant = "ok"~Variant = "keep"
-sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d = d ? d : S[i], drop(S[i]);~d = d ? d : S[i];
+sql: :Disconnect keeps the session (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~d = d ? d : x, drop(x);~d = d ? d : x;
 sql: a second F5 during a run starts another (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->q.n) { core_msg(E, s->cancel ?~if (s->cancel) { core_msg(E, s->cancel ?
 sql: the cancel flag outlives its answer (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->cancel) s->cancel = 0, s->i = s->q.n;~if (s->cancel) s->i = s->q.n;
 sql: a port with letters after it is taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~port > 65535 || (p && *p))~port > 65535)
@@ -115,7 +115,7 @@ sql: the catalog's query in lower case (a case-sensitive database) (test_sql_edi
 sql: the catalog's columns by name, not position (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~x ORDER BY 1, 2, o");   /* hcs~x ORDER BY 1, 2, 3");   /* hcs
 sql: Postgres's own schemas in the catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ WHERE s NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2, o"~ ORDER BY 1, 2, o"
 sql: a failed catalog not read again at the next login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!c || c->st > 0) return;~	if (!c || c->st) return;
-sql: the catalog of a buffer that is not .sql (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;~Sess *s = sess(b->nr, 1);
+sql: the catalog of a buffer that is not .sql (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Sess *s = is_sql(b) ? sess(b->nr, 1) : is_note(b) ? here(b) : NULL;~Sess *s = sess(b->nr, 1);
 sql: the catalog's connection left open once read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		uncat(c, r ? -1 : 2);~		c->st = r ? -1 : 2;
 sql: a catalog's dead connection kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (r || now == DB_DEAD) { uncat(c, -1); return; }~	if (r || now == DB_DEAD) return;
 sql: a name's escaped tab kept escaped in the catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~net_unesc(p, (size_t)(n + 1 - p))~(size_t)(n + 1 - p)
@@ -197,14 +197,14 @@ sql: a procedure's parameters asked for (test_sql_editor)~test TESTS=sql_editor~
 sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DECLARE %s %s; "~"DECLARE %s %s;\n"
 sql: a kept value asked for again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (v) { r = str_addf~			if (0) { r = str_addf
 sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (v) {   /* forgotten, or replaced */~	if (0) {   /* forgotten, or replaced */
-sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~p = kind(&s->spec) ? 0 : params(s, b);~p = params(s, b);
+sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~p = kind(&s->spec) ? 0 : params(s, t);~p = params(s, t);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
 sql: a default with a line break (a string's) typed, its break as Enter (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f ? f : ""
 sql: a default the command line cannot hold typed cut (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~> (int)sizeof k - 4) snprintf~> 99999) snprintf
 sql: the default typed byte by byte, not as characters (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~l = uni_len((const unsigned char *)k, m, i), keys_feed(E, (int)uni_cp((const unsigned char *)k, m, i), i + l < m);~l = 1, keys_feed(E, (unsigned char)k[i], i + l < m);
 sql: Esc leaves the F5 waiting, so a :Declare typed later runs it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	W = NULL, *pickfor = 0;~	*pickfor = 0;
-sql: a :Declare by hand runs the session's last F5 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (W != s) return 0;~	if (0) return 0;
-sql: the defaults read across GO (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (size_t i = 0; !r && i < f.n; i++) r = sql_vars(b->text, f.b[i].a, f.b[i].z, out, d);~r = r || sql_vars(b->text, 0, text_len(b->text), out, d);
+sql: a :Declare by hand runs the session's last F5 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (w != s && !(w && w->own && w->nr == s->nr)) return 0;~	if (!w) w = s;
+sql: the defaults read across GO (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (size_t i = 0; !r && i < f.n; i++) r = sql_vars(t, f.b[i].a, f.b[i].z, out, d);~r = r || sql_vars(t, 0, text_len(t), out, d);
 sql: CASE's ELSE and END end a DECLARE (test_sql_vars)~test TESTS=sql_vars~~src/sql/run.c~!depth && !cases && is(w, stmt)~!depth && is(w, stmt)
 sql: a statement word inside ( ) ends a DECLARE (test_sql_vars)~test TESTS=sql_vars~~src/sql/run.c~!depth && !cases && is(w, stmt)~!cases && is(w, stmt)
 sql: a comma inside ( ) ends a DECLARE item (test_sql_editor)~test TESTS=sql_editor~~src/sql/run.c~(*w == ';' || (*w == ',' && !depth))~(*w == ';' || *w == ',')
@@ -291,7 +291,7 @@ sql: an instance name of 32 bytes refused (test_sql)~test TESTS=sql~~src/sql/net
 sql: a signal starts the Browser's second again (test_sql)~test TESTS=sql~~src/sql/net.c~(w = poll(&p, 1, (int)(left / 1000000)))~(w = poll(&p, 1, BROWSE_MS))
 sql: F5 splits here though the results show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~else if (show(s, 1)) {~else if (show(s, 0)) {
 sql: SPC r does not show results here that show in another frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_below(e, &s->res, -1) : show(s, 0);~core_below(e, &s->res, -1) : show(s, 1);
-sql: Postgres's position counted in bytes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			a += uni_len(u, text_read(q->text, a, (char *)u, z - a < 4 ? z - a : 4), 0);~			a += text_read(q->text, a, (char *)u, 1);
+sql: Postgres's position counted in bytes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			a += uni_len(u, text_read(t1, a, (char *)u, z - a < 4 ? z - a : 4), 0);~			a += text_read(t1, a, (char *)u, 1);
 sql: an error's line counted from the run's first batch (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	struct Mark m = s->mk[lo - 1];~	struct Mark m = s->mk[0];
 sql: a procedure's line taken as the query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (commas > 3) return~	if (commas > 9) return
 sql: any line with ", Line n" taken as an error's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ln = !pg && n > 4 && !memcmp(t, "Msg ", 4) ? after(t, n, ", Line ") : -1;~ln = !pg ? after(t, n, ", Line ") : -1;
@@ -369,7 +369,7 @@ sql: :Compare's filler taken as a message (test_sql_editor)~test TESTS=sql_edito
 sql: :Compare's marks read on from the last comparison (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->nfix = nw, s->di = 0;~s->nfix = nw;
 sql: :Compare's sets mixed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (a->k != b->k) return a->k < b->k ? -1 : 1;¶~
 sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (na != nb) return na~if (na != nb && 0) return na
-sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
+sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (i >= nS && x->fd >= 0)~if (i >= nS && x == s && x->fd >= 0)
 sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->base + s->text.n, s->plan);~s->base + s->text.n, 0);
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.n = 0, s->on = 0,~s->q.n = 0,
 sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
@@ -422,7 +422,7 @@ sql: an operator with no name compared through a null pointer~test TESTS=sql_pla
 sql: an open SQL Server transaction not seen (test_sql_editor)~test TESTS=sql_editor~~src/sql/db.h~: d->t.txn != 0; }~: 0; }
 sql: a failed Postgres transaction taken as none (test_sql_editor)~test TESTS=sql_editor~~src/sql/db.h~d->g.txn == 'T' || d->g.txn == 'E'~d->g.txn == 'T'
 sql: a Postgres plan's own BEGIN taken as Davy's transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ && !(s->spec.pg && (s->on == 1 || s->on == -1)); }~; }
-sql: :Disconnect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (held(s)) return -1;¶	for (size_t i = 0; s~if (0) return -1;¶	for (size_t i = 0; s
+sql: :Disconnect drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (i < nS && held(x)) return -1;~
 sql: the status line without TRAN (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
 sql: quitting drops an open transaction (test_sql_editor)~test TESTS=sql_editor~~src/core/win.c~return !force && sql_txn(e) ? -1 : 0;~return 0;
 sql: a Postgres plan's transaction Davy's once its ROLLBACK is sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->on = on ? 1 + sp : -s->on;~s->on = on ? 1 + sp : 0;
@@ -497,10 +497,10 @@ sql: a typed password checked against the file's mode (review 262 finding 2) (te
 sql: the password typed used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (kp >= 0 && !*o->pass) snprintf(~if (0 && kp >= 0 && !*o->pass) snprintf(
 sql: no pass= asks (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return *asking ? (askx = 0, askpass(e, c.user)) : -1;~return *asking && 0 ? (askx = 0, askpass(e, c.user)) : -1;
 sql: the answer connects (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!askx) sql_connect(e, nm);~if (0) sql_connect(e, nm);
-sql: gd's answer not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn && str_add(&s->raw, p, n))~if (0 && str_add(&s->raw, p, n))
-sql: gd's answer into the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!b || *s->defn) return;~if (!b) return;
-sql: gd's answer read with the last one's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) s->raw.n = 0;~if (*s->defn) s->raw.n += 0;
-sql: gd clears the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) s->raw.n = 0;¶	else if (show(s, 1))~if (*s->defn) s->raw.n = 0;¶	if (show(s, 1))
+sql: gd's answer not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep && str_add(&s->raw, p, n))~if (0 && str_add(&s->raw, p, n))
+sql: gd's answer into the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!b || s->keep) return;~if (!b) return;
+sql: gd's answer read with the last one's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) s->raw.n = 0;~if (s->keep) s->raw.n += 0;
+sql: gd clears the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) s->raw.n = 0;¶	else if (show(s, 1))~if (s->keep) s->raw.n = 0;¶	if (show(s, 1))
 sql: gd's error not said (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *v = failure(o), *z,~char *v = NULL, *z,
 sql: gd opens a NULL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!v || !strcmp(v, "NULL"))~if (!v)
 sql: gd keeps the server's CRLF (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (v[i] != '\r' || i + 1 == n~if (1 || i + 1 == n
@@ -511,10 +511,10 @@ sql: gd leaves CREATE as it is (test_sql_editor)~test TESTS=sql_editor~~src/sql/
 sql: gd reads a comment as the first word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~while ((*e = tsql_token(r, p, k)) > p && (*k == TQ_SPACE || *k == TQ_COMMENT)) p = *e;~while ((*e = tsql_token(r, p, k)) > p && *k == TQ_SPACE) p = *e;
 sql: gd's buffer on the folder's connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (ns) ns->spec = s->spec;~if (0) ns->spec = s->spec;
 sql: gd in a buffer that is not SQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!is_sql(b)) return 0;¶	Sess *s = sess(b->nr, 1);~	Sess *s = sess(b->nr, 1);
-sql: gd's answer not opened (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }~if (*s->defn) { if (0) opendef(s); *s->defn = 0, s->into = 0; return; }
+sql: gd's answer not opened (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0; return; }~if (s->keep) { if (0) s->keep(s); s->keep = NULL, s->into = 0; return; }
 sql: gd takes the names' line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(h || !(h = p))) {~(h || (h = p))) {
 sql: gd replaces a file there (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int there = core_buf_path(E, path) || !stat(path, &st);~int there = core_buf_path(E, path) || (stat(path, &st), 0);
-sql: gd's message without the name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;~if (gd) s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1) * 0 + 1] = 0, *s->defn = 'x';
+sql: gd's message without the name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (gd) s->keep = opendef, s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;~if (gd) s->keep = opendef, s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1) * 0 + 1] = 0, *s->defn = 'x';
 sql: gd and CTRL-] the language server's in a .sql buffer (test_sql_editor)~test TESTS=sql_editor~~src/keys/keys.c~&& sql_def(E)) return;~&& 0) return;
 sql: gd's SQL Server buffer without USE (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~: "USE %s\nGO\n", d)~: "-- %s\nGO\n", d)
 sql: gd's PostgreSQL buffer without the search path (review 258 pass 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"SELECT set_config('search_path', %s, false);\n" : s->spec.ora~"-- %s;\n" : s->spec.ora
@@ -522,8 +522,8 @@ sql: gd's search path on a view's buffer only (review 258 pass 3, m12) (test_sql
 sql: gd's empty search path left out, F5 then refused (review 258 pass 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~#define PGB "select quote_literal(current_setting('search_path')) as b, "~#define PGB "select quote_literal(nullif(current_setting('search_path'), '\"\"')) as b, "
 sql: gd's view without its schema (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| c.relnamespace::regnamespace || '.' || quote_ident(c.relname) ||~|| quote_ident(c.relname) ||
 sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;~	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : ms;¶	if (idle(s, b)) return -1;
-sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0; return; }~if (*s->defn) { opendef(s), *s->defn = 0, s->into = 0, s->k = 1; return; }
-sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;¶	if (m) s->mk = m,~	Buf *r = *s->defn ? NULL : core_buf_find(E, s->res);   /* gd's batch is in no results */¶	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);¶	if (m && r) s->mk = m,
+sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0; return; }~if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0, s->k = 1; return; }
+sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	Buf *r = s->keep ? NULL : core_buf_find(E, s->res);   /* a kept answer is in no results */¶	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;¶	if (m) s->mk = m,~	Buf *r = s->keep ? NULL : core_buf_find(E, s->res);   /* a kept answer is in no results */¶	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);¶	if (m && r) s->mk = m,
 sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && dialect(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
 sql: gd takes a materialized view for a view (rv4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ and c.relkind = 'v')) as d",~)) as d",
 sql: gd leaves an upper-case CREATE as it is (rv9) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strncasecmp(v + p, "create", 6)~!strncmp(v + p, "create", 6)
@@ -754,15 +754,15 @@ sql: F5 sends a surrogate~test TESTS=sql_editor~~src/sql/sql.c~(c >= 0xD800 && c
 sql: F5 sends a character past U+10FFFF~test TESTS=sql_editor~~src/sql/sql.c~if (c >= 0x110000 || (c >= 0xD800~if ((c >= 0xD800
 sql: F5 on a Ctrl-V block runs its whole lines~test TESTS=sql_editor~~src/sql/sql.c~e->ks.visual == 22 && qb~e->ks.visual == 23 && qb
 sql: a :Declare answer runs what a reload put there~test TESTS=sql_editor~~src/sql/sql.c~if (!text_has(core_buf_find(e, s->nr)->text, s->base, s->text.s, s->text.n))~if (0)
-sql: the F5 before a :Declare ends where the text did before Esc~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z > text_len(b->text)) z = text_len(b->text);
-sql: the F5 before a :Declare reads past the text Esc cut~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z < text_len(b->text)) z = text_len(b->text);
+sql: the F5 before a :Declare ends where the text did before Esc~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(t);~	if (all && z > text_len(t)) z = text_len(t);
+sql: the F5 before a :Declare reads past the text Esc cut~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(t);~	if (all && z < text_len(t)) z = text_len(t);
 sql: the Cell value window draws nothing~test TESTS=sql_editor~~src/sql/sql.c~v.s[v.n++] = '\n';~v.s[v.n] = '\n';
 sql: a character past U+FFFF sent as its first half~test TESTS=sql_editor~~src/sql/tds.c~put_le(b, w[x], 2)~put_le(b, w[0], 2)
 sql: the reload check compares one byte~test TESTS=sql_editor~~src/sql/sql.c~s->base, s->text.s, s->text.n))   /* no key~s->base, s->text.s, 1))   /* no key
 sql: a Ctrl-V block in the results refuses F5~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual == 22 && qb == e->buf) return~if (e->ks.visual == 22) return
-sql: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~->text, s->base + (s->k~->text, (s->k
-sql: K and gd send a name that is not text, so the server reads another~test TESTS=sql_editor~~src/sql/sql.c~	if (i < n) {¶		core_msg(E, "sql: line~	if (i < n && !s->k && !*s->defn) {¶		core_msg(E, "sql: line
-sql: a gd refused for its bytes makes the next F5 a gd~test TESTS=sql_editor~~src/sql/sql.c~		*s->defn = 0, s->q.n = 0;~		s->q.n = 0;
+sql: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~->text, s->base);~->text, 0);
+sql: K and gd send a name that is not text, so the server reads another~test TESTS=sql_editor~~src/sql/sql.c~	if (i < n) {¶		size_t l = s->top~	if (i < n && !s->k && !s->keep) {¶		size_t l = s->top
+sql: a gd refused for its bytes makes the next F5 a gd~test TESTS=sql_editor~~src/sql/sql.c~		s->keep = NULL, s->q.n = 0;~		s->q.n = 0;
 sql: an empty cell's value has no line~test TESTS=sql_editor~~src/sql/sql.c~v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';~v.n = net_unesc(v.s, v.n - 1); if (v.n) v.s[v.n++] = '\n';
 sql: a connection lost in a run does not say how far it got~test TESTS=sql_editor~~src/sql/sql.c~	if (s->i < s->q.n && s->left < s->q.b[s->i].count && !s->k) {~	if (0) {
 sql: a connection lost in K's query speaks of batches~test TESTS=sql_editor~~src/sql/sql.c~s->q.b[s->i].count && !s->k) {~s->q.b[s->i].count) {

@@ -1,0 +1,12 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa master trust pass=%s\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+# :eval query, :results file, :colnames no, :results raw
+$ printf '#+begin_src sql :dbconnection pg :eval query :results file :file out.txt :colnames no\nselect 7 as n\n#+end_src\n' > note.org
+start note.org
+see begin_src
+keys j<F5>
+see done · 1 row
+keys :w<CR>
+see written
+$ cp note.org "$OUT"/p04.org
+keys :q!<CR>
+end

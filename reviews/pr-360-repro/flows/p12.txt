@@ -1,0 +1,11 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa master trust pass=%s\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+# the file's :results silent with the block's :results table (Org: "table silent")
+$ printf '#+PROPERTY: header-args :dbconnection pg :results silent\n#+begin_src sql :results table\nselect 41+1 as n\n#+end_src\n' > note.org
+start note.org
+see begin_src
+keys jj<F5>
+see 42
+keys :w<CR>
+see written
+$ cp note.org "$OUT"/p12.org
+keys :q!<CR>:q!<CR>

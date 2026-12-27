@@ -1,0 +1,9 @@
+#+begin_comment
+#+RESULTS: n
+: inside
+#+end_comment
+
+#+NAME: n
+#+begin_src sql
+select 1
+#+end_src

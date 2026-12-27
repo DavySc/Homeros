@@ -1,0 +1,9 @@
+mine: results_line without [hash]~org-conform ORG_N=2000 SEED=1~~src/org/org.c~(l == q + 10 || S[q + 9] == '[' || z > a)) return p;~(l == q + 10 || z > a)) return p;
+mine: a file link under RESULTS is not replaced~org-conform ORG_N=2000 SEED=1~~src/org/org.c~if (is(blanks(o->a), "[[") && q > o->a + 4 && is(q - 2, "]]")) o->b = nextl(q);   /* a file's link */¶		else if~if~
+mine: header-args+ replaces~org-conform ORG_N=2000 SEED=1~~src/org/org.c~return n == k ? 1 : n == k + 1 && S[p + k] == '+' ? 2 : 0;~return n == k ? 1 : n == k + 1 && S[p + k] == '+' ? 1 : 0;
+mine: a headline's drawer counts for blocks outside it~org-conform ORG_N=2000 SEED=1~~src/org/org.c~if (own && h != ORG_NONE && (PE[h].begin > x->begin || PE[h].end <= x->begin)) continue;~if (own && h != ORG_NONE && (PE[h].begin > x->begin)) continue;
+mine: the result's kinds without the list~org-conform ORG_N=2000 SEED=1~~src/org/org.c~ORG_SRC_BLOCK, ORG_ITEM, ORG_PLAIN_LIST, ORG_TABLE~ORG_SRC_BLOCK, ORG_ITEM, ORG_TABLE
+mine: unnamed results looked for under another parent~org-conform ORG_N=2000 SEED=1~~src/org/org.c~ && PE[q].parent == x->parent) k = results_line~) k = results_line
+mine: a quoted value keeps its quotes~org-conform ORG_N=2000 SEED=1~~src/org/org.c~if (e > w + 1 && S[w] == '"' && S[e - 1] == '"') w++, e--;~;
+mine: table pads whatever the size~test TESTS=org~~src/org/org.c~pad = all <= PAD / (rows + 1);~pad = 1 || all <= PAD / (rows + 1);
+mine: number: inf with any sign char~org-conform ORG_N=2000 SEED=1~~src/org/org.c~return n == 3 || strchr("-+u", *c) != NULL;~return 1;

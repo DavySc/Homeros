@@ -1,0 +1,10 @@
+# :results merged from the file's property and the block: Org gives "table silent" (silent) and "table append" (append)
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\n' "$SQL_PG_PASSWORD" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf '#+PROPERTY: header-args :dbconnection pg :results append\n#+begin_src sql :results table\nselect 41+1 as n\n#+end_src\n\n#+RESULTS:\n: kept by append\n' > note.org
+start note.org
+see begin_src
+keys jj<F5>
+see done · 1 row
+keys :w<CR>
+see written
+$ cp note.org "$OUT"/p01.org

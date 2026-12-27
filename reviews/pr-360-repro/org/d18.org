@@ -1,0 +1,6 @@
+	#+begin_src sql
+	select 1
+	#+end_src
+
+	#+RESULTS:
+	: old

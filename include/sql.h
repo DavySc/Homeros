@@ -21,8 +21,12 @@ struct Buf;
    the results (SSMS's Alt+F1: sp_help; on PostgreSQL its sets from the
    catalog).  F8 anywhere opens the object explorer docked left, goes to
    it, or in it closes it; there l, h, Enter and R open, close and read
-   its nodes again (SSMS's Object Explorer).  Otherwise only in a .sql
-   buffer or its results: 1 taken, 0 not. */
+   its nodes again (SSMS's Object Explorer).  In an Org note F5 runs the
+   sql source block the cursor is in, as Org's C-c C-c does, on the
+   connection its :dbconnection names, else the folder's or :Connect's, and
+   its answer goes under the block as its #+RESULTS: (Davy, 2026-12-27);
+   Ctrl-C, :Connect, :Disconnect, :Declare and the status line work there
+   too.  Otherwise only in a .sql buffer or its results: 1 taken, 0 not. */
 int  sql_key(struct Editor *e, int key);
 /* gd (and CTRL-]) in a .sql buffer: the procedure, function or view the
    cursor is on, its definition from the server opened in a .sql buffer of
@@ -73,7 +77,9 @@ const char *sql_pick(struct Editor *e, int i, const char **detail, int *face);
    are read (or the read fails, msg set), -1 msg set. */
 int  sql_expand(struct Editor *e, const char *name);
 /* b's connection for its status line, as name/db, marked as sql_pick's
-   while live, and TRAN after it while a transaction is open; NULL for a buffer that is not SQL or has none yet.  No
+   while live, and TRAN after it while a transaction is open; NULL for a
+   buffer that is not SQL or has none yet, and for an Org note before its
+   first F5; then its running or last run's.  No
    allocation after b's first call, which reads the connections file once. */
 const char *sql_status(struct Editor *e, const struct Buf *b);
 /* b's connection's colour (color= on its line): the face its name is drawn
