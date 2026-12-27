@@ -6,7 +6,9 @@ flow() makes of the query's text alone must give the same numbers.  The
 queries have joins of every kind (nested, APPLY and LATERAL, a comma), ON and
 WHERE with AND, OR, BETWEEN and CASE, clause words in comments and strings,
 GROUP BY and HAVING, UNION and EXCEPT, and WITH, recursive or behind an
-INSERT.  Tables of the session's
+INSERT.  Then N random UPDATEs and DELETEs: what preview()'s SELECT shows of
+each (its rows, how often each is matched, each column's new value) against
+the rows the statement itself returns, rolled back.  Tables of the session's
 own.  Test servers only."""
 import random, subprocess, sys
 
@@ -122,6 +124,37 @@ class Gen:
             return '%s%s%sselect %s from %s where %s > 9' % (into, w, nl(), col, last, col), want, ''
         return q + r.choice(['', '\norder by 1']), want, row
 
+    def change(self):
+        """an UPDATE or DELETE that returns its rows' ids and new values, and how many columns it sets"""
+        r, nl, ms = self.r, self.nl, self.ms
+        a = r.choice('ol')
+        cols = r.sample(list(TABLES[a][1]), r.randint(0, 2))
+        links = [((set(x[:2]) - {a}).pop(), x[2]) for x in LINKS if a in x[:2]]
+        b, on = r.choice(links) if r.random() < .6 else ('', '')
+        have = [a] + ([b] if b else [])
+        val = lambda c: r.choice(['%s + 1' % r.choice([a + '.' + c, have[-1] + '.id']), 'null', str(r.randint(0, 99)), have[-1] + '.' + r.choice(['id', *TABLES[have[-1]][1]]),
+                                  "case when %s.id in (1, 2, 3) then 4 else 5 end" % a, 'default', '(select max(id) from %s where id < 5)' % self.t['s']])
+        sets = []
+        for c in cols:
+            v = val(c)
+            if ms and v != 'default' and r.random() < .2: sets.append('%s += %s' % (c, v))
+            else: sets.append('%s%s = %s' % (r.choice([a + '.', '']) if ms else '', r.choice([c, ('[%s]' if ms else '"%s"') % c]), v))
+        ps = [self.pred(have) for _ in range(r.randint(0, 2))]
+        t, named = self.t[a], r.random() < .8 or not ms or b
+        out = ', '.join('%s.%s' % ('inserted' if cols else 'deleted', c) if ms else '%s.%s' % (a, c) for c in ['id'] + cols)
+        verb = 'update' if cols else 'delete' + r.choice([' from', ''] if ms else [' from'])
+        if ms:
+            to = r.choice([a, t]) if named else t
+            fr = nl() + 'from %s %s' % (t, a) + (nl() + 'join %s %s on %s' % (self.t[b], b, on) if b else '') if named else ''
+            if not named: ps, sets = [p.replace(a + '.', t + '.') for p in ps], [s.replace(a + '.', t + '.') for s in sets]
+            elif to == t: sets = [s[2:] if s.startswith(a + '.') else s for s in sets]   # SET's own column has no alias there
+            s = verb + ' ' + to + nl() + ('set ' + (',' + nl()).join(sets) + nl() if sets else '') + 'output ' + out + fr
+        else:
+            if b: ps.insert(0, on)
+            s = '%s %s%s%s%s' % (verb, t, r.choice([' as ', ' ']), a, nl()) + ('set ' + (',' + nl()).join(sets) + nl() if sets else '') + (('from ' if cols else 'using ') + self.t[b] + ' ' + b if b else '')
+        s += nl() + 'where ' + (nl() + 'and ').join(ps) if ps else ''
+        return s + ('' if ms else nl() + 'returning ' + out), len(cols)
+
 def call(args, text):
     p = subprocess.run([drv, *args], input=text.encode(), capture_output=True, timeout=300)
     if p.returncode: sys.exit('test_sql %s failed: %s' % (args, p.stderr.decode()[:600]))
@@ -148,5 +181,34 @@ for ms in (1, 0):
     bad = [i for i, (_, want, _) in enumerate(cases) if len(exp[i]) != len(want) or int(made[i][0]) != len(want) or [got[i].get(k) for k in range(len(want))] != exp[i]]
     for i in bad[:2]: print('DIFF got %s want %s\n%s\nwhy: %s\n%s' % (got[i], exp[i], *cases[i][::2], made[i][1]))
     print('%s row counts seed %d: %d queries, %d counts, %d queries differ' % ('mssql' if ms else 'pg', seed, N, sum(map(len, exp)), len(bad)))
+    rc |= bool(bad)
+
+    cases = [g.change() for _ in range(N)]
+    made = [m.split(' ', 1) for m in call(['preview', '0' if ms else 'p'], ''.join('%s\0\0' % q for q, _ in cases)).split('\0')[:-1]]
+    batch = ("set nocount on;\n" if ms else '') + g.setup() + ('' if ms else '\ncommit;')   # what a rollback leaves
+    for i, (r, p) in enumerate(made):
+        if r != '0': sys.exit('change %d: preview() says %s\n%s' % (i, r, cases[i][0]))
+    for i, ((q, _), (_, p)) in enumerate(zip(cases, made)):
+        batch += "\nselect 'case %d';\n%s;\nselect 'real';\nbegin%s;\n%s;\nrollback;" % (i, p, ' tran' if ms else '', q)
+    seen, real, at = [[] for _ in cases], [[] for _ in cases], None
+    for l in call(['run', '-t'] + ([] if ms else ['-p']), batch).split('\n'):
+        f = l.split('\t')
+        if l.startswith('case '): i, at = int(l[5:]), seen
+        elif l == 'real': at = real
+        elif l.startswith(('ERROR', 'Msg ')): sys.exit('change %d: %s\n%s\n%s' % (i, l, cases[i][0], made[i][1]))
+        elif at and (f[0].isdigit() or f[0] == 'NULL'): at[i].append(f)
+    bad, rows, twice = [], 0, 0
+    for i, ((_, n), (r, p)) in enumerate(zip(cases, made)):
+        many, by = 'as matches' in p, {}
+        for f in seen[i]:   # [matches,] now, new, ..., the row (its id first)
+            by.setdefault(f[many + 2 * n], []).append(f)
+        ok = r == '0' and {f[0] for f in real[i]} == set(by) and len(real[i]) == len(by)
+        for f in real[i] if ok else []:
+            new = {tuple(x[many + 2 * k + 1].replace('DEFAULT', 'NULL') for k in range(n)) for x in by[f[0]]}
+            ok &= tuple(f[1:]) in new and (not many or all(int(x[0]) == len(by[f[0]]) for x in by[f[0]]))
+            rows, twice = rows + 1, twice + (len(new) > 1)
+        if not ok: bad.append(i)
+    for i in bad[:2]: print('DIFF %s\n%s %s\npreview %s\nreal %s' % (cases[i][0], *made[i], seen[i][:5], real[i][:5]))
+    print('%s previews seed %d: %d changes of %d rows (%d with more than one new value), %d differ' % ('mssql' if ms else 'pg', seed, N, rows, twice, len(bad)))
     rc |= bool(bad)
 sys.exit(rc)

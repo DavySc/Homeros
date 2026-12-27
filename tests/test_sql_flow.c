@@ -51,6 +51,18 @@ static void sql(const char *q, int kind, const char *why, const char *want)
 	str_free(&o);
 }
 
+/* q's preview, or what it returns */
+static void pre(const char *q, int kind, int r, const char *want)
+{
+	Str o = {0};
+	Text *t = text_new(q, strlen(q));
+	int k = preview(t, 0, strlen(q), kind, &o);
+	CHECK(!str_add(&o, "", 1));
+	if (k != r || (!r && strcmp(o.s, want))) fprintf(stderr, "%s\nwant %d %s\ngot %d %s\n", q, r, want, k, o.s);
+	CHECK(k == r && (r || !strcmp(o.s, want)));
+	text_free(t), str_free(&o);
+}
+
 /* q's steps with the counts c (-1: no answer): each note as line:face:text */
 static void notes(const char *q, const char *why, const long long *c, size_t nc, const char *want)
 {
@@ -94,6 +106,7 @@ int main(void)
 	CHECK(cut && !flow(cut, 0, 6, 0, "", &cq, &cv));
 	text_free(cut), str_free(&cq), str_free(&cv);
 	at("select trim('.' from @s) x from t^| where a = 1|", 0, "");
+	at("select trim(char(32) from @s) x from t^|", 0, "");
 	/* a WITH that reads its own rows has no steps inside, its reader has; nor
 	   has a query with a WITH of its own; PostgreSQL's reads a table unless
 	   it says RECURSIVE; what is before a WITH, and a table's hints */
@@ -108,7 +121,7 @@ int main(void)
 	/* a table variable's rows are its batch's; a value's nodes() and IS
 	   DISTINCT FROM are none */
 	Str o = {0}, v = {0};
-	static const char *const tv[] = { "select 1 from t join @v v on 1 = 1", "select 1 from t, @v", "select 1 from t where a in (select a from @v)", "with c as (select a from @v) select a from c", "select trim(a) from @v", "select trim from @v", "select trim((select a from @v)) from t" };
+	static const char *const tv[] = { "select 1 from t join @v v on 1 = 1", "select 1 from t, @v", "select 1 from t where a in (select a from @v)", "with c as (select a from @v) select a from c", "select trim(a) from @v", "select trim from @v", "select trim((select a from @v)) from t", "select trim(char(32) from 'a') from @v" };
 	for (size_t i = 0; i < sizeof tv / sizeof *tv; i++) {
 		Text *t = text_new(tv[i], strlen(tv[i]));
 		CHECK(t && flow(t, 0, strlen(tv[i]), 0, "", &o, &v) == -2);
@@ -116,7 +129,8 @@ int main(void)
 	}
 	str_free(&o), str_free(&v);
 	at("select 1 from t^| cross apply @x.nodes('/a') n(x)| where a is distinct from @v|", 0, "");
-	/* PostgreSQL's $$ strings */
+	/* PostgreSQL's $$ strings; $1 starts none */
+	at("select 1 from t^| where a in ($1, $2)| and b in ($1, $2)|", 'p', "");
 	at("select 1 from t^| where a = $$ and 'b$$| and c = $q$ $$ and $q$|", 'p', "");
 	/* Oracle: the hierarchy is FROM's right after it, and no step after a WHERE */
 	at("select level from dual connect by level < 5^| where 1 = 1|", 'o', "");
@@ -137,6 +151,28 @@ int main(void)
 	sql("insert into q with c as (select 1 a) select a from c", 0, "", "with c as (select 1 a)\nselect 0 n, count(*) c from c;\n");
 	sql("select a from t option (maxrecursion 0);", 0, "", "\nselect 0 n, count(*) c from t option (maxrecursion 0);\n");
 	sql("with c as (select 1 a) select a from c select a from c", 0, "", "with c as (select 1 a)\nselect 0 n, count(*) c from c;\n\nselect 1 n, count(*) c from c;\n");
+	sql("select a from t option (maxrecursion 5) select a from u", 0, "", "\nselect 0 n, count(*) c from t option (maxrecursion 5);\n\nselect 1 n, count(*) c from u;\n");
+	/* SPC m p: the table by the name it has in FROM, or beside FROM; a column in every form it knows */
+	pre("update dbo.orders set a = 1, [b c] += 2 -- x\n, o.d = default from orders o join (l join t on 1 = 1) on 2 = 2 where o.i = 3 option (recompile);", 0, 0,
+		"select count(*) over (partition by o.%%physloc%%) as matches, o.a, (1\n) as [new a], o.[b c], o.[b c] + (2\n) as [new b c], o.d, 'DEFAULT' as [new d], o.*\nfrom  orders o join (l join t on 1 = 1) on 2 = 2\nwhere o.i = 3\noption (recompile)");
+	pre("update t set a = u.a output inserted.a into #x from u where t.i = u.i", 0, 0, "select count(*) over (partition by t.%%physloc%%) as matches, t.a, (u.a\n) as [new a], t.*\nfrom t,  u\nwhere t.i = u.i");
+	pre("delete top (3) o from (a join tempdb..#o as o on 1 = 1)", 0, 0, "select top (3) count(*) over (partition by o.%%physloc%%) as matches, o.*\nfrom  (a join tempdb..#o as o on 1 = 1)");
+	pre("delete d from (select * from t where i = 1) d", 0, 0, "select d.*\nfrom  (select * from t where i = 1) d");
+	pre("with c as (select 1 a) delete c with (tablockx) where [update] = 1 and c.set = 2", 0, 0, "with c as (select 1 a) select c.*\nfrom c\nwhere [update] = 1 and c.set = 2");
+	pre("update only s.t as o set \"B\" = case when a is distinct from 3 then u.b end from u where o.i = u.i returning *", 'p', 0,
+		"select count(*) over (partition by o.tableoid, o.ctid) as matches, o.\"B\", (case when a is distinct from 3 then u.b end\n) as \"new B\", o.*\nfrom only s.t as o,  u\nwhere o.i = u.i");
+	pre("delete from t using u where t.i = u.i", 'p', 0, "select count(*) over (partition by t.tableoid, t.ctid) as matches, t.*\nfrom t,  u\nwhere t.i = u.i");
+	pre("delete t o where close = 1", 'o', 0, "select o.*\nfrom t o\nwhere close = 1");
+	/* what it does not know, and a statement that would run with it */
+	static const struct { int r; const char *q; } no[] = {
+		{ -2, "update @t set a = 1" }, { -2, "delete t from t join @t v on 1 = 1" }, { -2, "update t set a = (select 1 from @t)" },
+		{ -3, "select 1" }, { -3, "merge t using u on 1 = 1 when matched then delete;" }, { -3, "insert into t select 1" }, { -3, "" },
+		{ -4, "update t set (a, b) = (1, 2)" }, { -4, "update t set @v = 1" }, { -4, "update t set a.write('x', 1, 2)" }, { -4, "delete t where current of c" }, { -4, "update t" }, { -4, "delete" },
+		{ -4, "update t set a = 1 delete from t" }, { -4, "delete t where a = 1 exec p" }, { -4, "delete t; delete u" }, { -4, "delete t delete u" }, { -4, "delete t from t o truncate table u" },
+		{ -4, "delete t option (recompile) drop table t" }, { -4, "with c as (select 1 a) exec p delete t" }, { -4, "delete top drop table t" },
+		{ -4, "delete \"x delete from u" }, { -4, "delete t where a = 'x" }, { -4, "delete t option exec p)" }, { -4, "delete t with exec p)" }, { -4, "delete t where a is distinct exec p" }, { -4, "delete t where a = (1" }, { -4, "delete t where a = $$ delete u where b = $$" } };
+	for (size_t i = 0; i < sizeof no / sizeof *no; i++) pre(no[i].q, 0, no[i].r, "");
+	pre("delete from t; delete from u", 'p', -4, "");
 	/* the notes: numbers right-aligned in one column, two after the longest line */
 	NOTES("select *\nfrom t\njoin long_name u on 1 = 1\nwhere a = 1\nand b = 2\ngroup by c\nhaving d = 1", "",
 		"1:                      1,000 rows\n2!  12,345  12.3 for each\n3:                12,345\n4:                       5  drops 12,340\n5:                      1 group\n6:                     0 groups  drops 1\n", 1000, 12345, 12345, 5, 1, 0);
@@ -151,6 +187,6 @@ int main(void)
 	/* :Why: where the row is lost, or that there was none; more rows made after it say so */
 	NOTES("select *\nfrom t\njoin u on 1 = 1\nwhere a = 1\nand b = 1", "t.i = 1", "1:           1 row\n2!  2  2 for each\n3X      0  lost here\n4:         0\n", 1, 2, 0, 0);
 	NOTES("select *\nfrom t\nwhere a = 1", "t.i = 1", "1X      0 rows  there is none\n2:  0\n", 0, 0);
-	printf("test_sql_flow: steps, counting queries, notes\n");
+	printf("test_sql_flow: steps, counting queries, previews, notes\n");
 	return 0;
 }

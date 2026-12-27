@@ -20,8 +20,9 @@ typedef struct {
 	int k;
 	char w[16];          /* a word's text ("" for a longer one, or none) */
 	int from, was;       /* the token before is FROM, JOIN or APPLY; DISTINCT */
-	int trim;            /* 1 after TRIM, 2 in its brackets before their FROM */
+	int trim;            /* 1 after TRIM, 2 in its brackets before their FROM, more in brackets there */
 	int var, bad;        /* it reads a table variable; no memory */
+	int two;             /* not one whole statement: a word that starts another (until), a quote or bracket left open */
 } Flow;
 
 static int punct(Flow *f, int c) { return f->k == TQ_PUNCT && tsql_byte(&f->r, f->p) == c; }
@@ -57,6 +58,7 @@ static int get(Flow *f, size_t z)
 	for (f->end = f->e;; ) {
 		size_t p = f->e;
 		if (p >= z || (f->e = tsql_token(&f->r, p, &f->k)) <= p) return f->e = f->end, 0;
+		f->two |= f->r.open || f->e > z;
 		if (f->e > z) f->e = z;   /* a string left open runs on past it */
 		if (f->k == TQ_SPACE || f->k == TQ_COMMENT) continue;
 		size_t s = dollar(f, p, z);
@@ -66,8 +68,8 @@ static int get(Flow *f, size_t z)
 		text_read(f->r.t, p, f->w, n), f->w[n] = 0;
 		/* @t's rows are its batch's; @x.nodes() is a value's */
 		f->var |= from && f->k == TQ_VAR && tsql_byte(&f->r, p) == '@' && tsql_byte(&f->r, f->e) != '.';
-		f->was = was, f->from = !was && f->trim < 2 && in(f, " from join apply ");
-		f->trim = is(f, "trim") ? 1 : f->trim && (f->trim < 2 ? punct(f, '(') : !punct(f, ')') && !in(f, " select from ")) ? 2 : 0;
+		f->was = was, f->from = !was && f->trim != 2 && in(f, " from join apply ");
+		f->trim = is(f, "trim") ? 1 : f->trim == 1 ? 2 * punct(f, '(') : !f->trim || in(f, " select from ") ? 0 : f->trim + punct(f, '(') - punct(f, ')');
 		return 1;
 	}
 }
@@ -75,7 +77,9 @@ static int get(Flow *f, size_t z)
 /* past the ')' of the '(' just read */
 static void close(Flow *f, size_t z)
 {
-	for (int d = 1; d && get(f, z);) d += punct(f, '(') - punct(f, ')');
+	int d = 1;
+	while (d && get(f, z)) d += punct(f, '(') - punct(f, ')');
+	f->two |= d;
 }
 
 /* FOR is a table's FOR SYSTEM_TIME AS OF */
@@ -219,21 +223,25 @@ static void selects(Flow *f, size_t z)
 	finish(f, q0, opt);
 }
 
+/* are the names [a, z) and [b, y) the same, each in [..] or "..", or not */
+static int same(Flow *f, size_t a, size_t z, size_t b, size_t y)
+{
+	int c = tsql_byte(&f->r, a), d = tsql_byte(&f->r, b);
+	if (c == '[' || c == '"') a++, z--;
+	if (d == '[' || d == '"') b++, y--;
+	if (z <= a || y <= b || z - a != y - b) return 0;
+	for (; a < z; a++, b++) if (tolower(tsql_byte(&f->r, a)) != tolower(tsql_byte(&f->r, b))) return 0;
+	return 1;
+}
+
 /* the query [a, z) of a WITH, named [n, nz), reads its own rows (never
    PostgreSQL's without RECURSIVE), or has a WITH of its own */
 static int own(Flow f, size_t n, size_t nz, size_t a, size_t z)
 {
-	char m[256], o[256];
-	size_t k = nz - n;
 	f.e = a;
-	if (k >= sizeof m || (get(&f, z) && is(&f, "with"))) return 1;
-	text_read(f.r.t, n, m, k);
-	/* a name in [..] or "..", or not: the same */
-	size_t q = m[0] == '[' || m[0] == '"';
-	for (int more = f.kind != 'p' && k > 2 * q; more; more = get(&f, z)) {
-		size_t l = f.e - f.p, r = f.k == TQ_IDENT;
-		if ((f.k == TQ_WORD || r) && l - 2 * r == k - 2 * q && (text_read(f.r.t, f.p + r, o, k - 2 * q), !strncasecmp(m + q, o, k - 2 * q))) return 1;
-	}
+	int more = get(&f, z);
+	if (more && is(&f, "with")) return 1;
+	for (; more && f.kind != 'p'; more = get(&f, z)) if ((f.k == TQ_WORD || f.k == TQ_IDENT) && same(&f, n, nz, f.p, f.e)) return 1;
 	return 0;
 }
 
@@ -262,12 +270,162 @@ long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, 
 		Flow g = f;
 		close(&f, z);
 		if (!all && !own(g, n, nz, g.e, f.p)) selects(&g, f.p), f.bad = g.bad;
-		f.w1 = f.e, f.var |= g.var;
+		f.w1 = f.e;
 		if (!get(&f, z)) break;
 	}
 	f.e = f.w1;
 	selects(&f, z);
 	return f.bad ? -1 : f.var ? -2 : (long)(v->n / sizeof(FlowStep));
+}
+
+/* the token starts another statement: only SQL Server's needs no ; before it */
+static int starts(const Flow *f)
+{
+	return !f->kind && f->k == TQ_WORD && in(f, " insert update delete merge select exec execute truncate drop create alter declare set if while begin commit rollback print return go grant revoke use waitfor kill backup restore dbcc deny throw raiserror save goto open close fetch deallocate bulk checkpoint shutdown ");
+}
+
+/* from the token just read to the next of the words l outside brackets, or
+   to the statement's end: 0 there; with ",..", to a comma too; two when
+   another statement starts before it, which would run with the preview */
+static int until(Flow *f, size_t z, int more, const char *l)
+{
+	for (int dot = 0; more && !punct(f, ';') && !(*l == ',' && punct(f, ',')) && (dot || f->was || f->k != TQ_WORD || !in(f, l)); more = get(f, z)) {
+		f->two |= !dot && starts(f);
+		dot = punct(f, '.');
+		if (punct(f, '(')) close(f, z);
+	}
+	return more && !punct(f, ';');
+}
+
+typedef struct { size_t a, z, last; } Name;   /* a name's text; its last part's start */
+
+/* the name (dbo.[a b]) at the token just read, and past it: more to read */
+static int name(Flow *f, size_t z, Name *m)
+{
+	int more = 1;
+	*m = (Name){ f->p, f->e, f->p };
+	while (more && (f->k == TQ_WORD || f->k == TQ_IDENT || f->k == TQ_VAR)) {
+		m->last = f->p, m->z = f->e;
+		if (!(more = get(f, z)) || !punct(f, '.')) break;
+		while ((more = get(f, z)) && punct(f, '.')) {}   /* tempdb..#t */
+	}
+	return more;
+}
+
+/* an [AS] alias at the token just read, into m, and past it: more to read */
+static int alias(Flow *f, size_t z, int more, Name *m)
+{
+	if (more && is(f, "as")) more = get(f, z);
+	if (!more || (f->k != TQ_IDENT && (f->k != TQ_WORD || starts(f) || in(f, " set output from where using option returning with on join inner left right full cross outer natural tablesample pivot unpivot for values ")))) return more;
+	*m = (Name){ f->p, f->e, f->p };
+	return get(f, z);
+}
+
+/* the table the statement changes, named m, in SQL Server's FROM from f->e
+   to z: m becomes the name it has there; 0 when it is not there */
+static int target(Flow f, size_t z, Name *m)
+{
+	Name was = *m;
+	int found = 0, at = 1;   /* at: a table comes next */
+	for (int more = get(&f, z); more;) {
+		Flow g = f;
+		Name t = { 0 }, as = { 0 };
+		int in = punct(&f, '(');
+		if (in && at && get(&g, z) && !is(&g, "select") && !is(&g, "values")) { more = get(&f, z); continue; }   /* a join in brackets */
+		if (in) close(&f, z);
+		if (!at) { at = !in && (f.from || punct(&f, ',')), more = get(&f, z); continue; }
+		more = alias(&f, z, in ? get(&f, z) : name(&f, z, &t), &as), at = more && (f.from || punct(&f, ','));
+		if (at) more = get(&f, z);
+		if (as.z && same(&f, as.a, as.z, was.a, was.z)) return *m = as, 1;
+		if (!found && same(&f, t.last, t.z, was.last, was.z)) found = 1, *m = as.z ? as : t;
+	}
+	return found;
+}
+
+/* q: " as " and the name of the column [a, z)'s new value */
+static void newname(Flow *f, size_t a, size_t z)
+{
+	int c = tsql_byte(&f->r, a), in = c == '[' || c == '"';
+	put(f, f->kind ? " as \"new " : " as [new "), bytes(f, a + (size_t)in, z - (size_t)in), put(f, f->kind ? "\", " : "], ");
+}
+
+int preview(const Text *t, size_t a, size_t z, int kind, Str *q)
+{
+	enum { NONE = -3, ODD = -4 };
+	Flow f = { .r = { .t = t }, .kind = kind, .q = q, .e = a };
+	Name m, by, col;
+	size_t top = 0, topz = 0, tz, fa = 0, fz = 0, wa = 0, wz = 0, oa = 0, oz = 0;
+	q->n = 0;
+	int more = get(&f, z);
+	if (more && is(&f, "with")) more = until(&f, z, more, " update delete merge insert select ");
+	int joined = 0, upd = more && is(&f, "update");
+	if (!upd && !(more && is(&f, "delete"))) return NONE;
+	bytes(&f, a, f.p), put(&f, "select ");
+	more = get(&f, z);
+	if (!kind && is(&f, "top")) {
+		top = f.p;
+		if (!get(&f, z) || f.k == TQ_WORD) return ODD;
+		if (punct(&f, '(')) close(&f, z);
+		topz = f.e, more = get(&f, z);
+		if (is(&f, "percent")) topz = f.e, more = get(&f, z);
+	}
+	if (!upd && more && is(&f, "from")) more = get(&f, z);
+	size_t ta = f.p;
+	if (kind == 'p' && is(&f, "only")) more = get(&f, z);
+	if (!more || starts(&f) || (f.k != TQ_WORD && f.k != TQ_IDENT && f.k != TQ_VAR)) return ODD;
+	f.var |= tsql_byte(&f.r, f.p) == '@';
+	more = name(&f, z, &m), tz = m.z;
+	if (!kind && more && is(&f, "with") && get(&f, z) && punct(&f, '(')) close(&f, z), more = get(&f, z);   /* its locks are the change's */
+	by = (Name){ 0 }, more = alias(&f, z, more, &by);
+	if (by.z) tz = by.z, m = by;
+	Flow s = f;   /* at SET */
+	if (upd && !(more && is(&f, "set"))) return ODD;
+	more = until(&f, z, upd ? get(&f, z) : more, " output from using where option returning ");
+	if (more && is(&f, "output")) more = until(&f, z, more, " from where option ");
+	if (more && (is(&f, "from") || is(&f, "using"))) {
+		fa = f.e;
+		Flow g = f;
+		more = until(&f, z, get(&f, z), " where option returning "), fz = f.end;
+		if (!kind && target(g, fz, &m)) ta = tz = 0;
+		for (joined = tz > 0; !joined && get(&g, fz);) joined = in(&g, " join apply ") || punct(&g, ',');
+	}
+	if (more && is(&f, "where")) {
+		wa = f.e, more = get(&f, z);
+		if (more && is(&f, "current")) return ODD;   /* a cursor's row */
+		more = until(&f, z, more, " option returning "), wz = f.end;
+	}
+	if (more && is(&f, "option")) {
+		oa = f.p;
+		if (!get(&f, z) || !punct(&f, '(')) return ODD;
+		close(&f, z), oz = f.e, more = get(&f, z);
+	}
+	if (more && is(&f, "returning")) more = until(&f, z, more, "");
+	if (f.two || (more && !punct(&f, ';')) || get(&f, z)) return ODD;
+	if (top) bytes(&f, top, topz), put(&f, " ");
+	if (joined) {   /* one row matched twice gets one of its new values, no telling which */
+		put(&f, "count(*) over (partition by "), bytes(&f, m.a, m.z);
+		if (kind) put(&f, ".tableoid, "), bytes(&f, m.a, m.z), put(&f, ".ctid) as matches, ");
+		else put(&f, ".%%physloc%%) as matches, ");
+	}
+	for (int on = upd; on; on = punct(&s, ',')) {
+		if (!get(&s, z) || tsql_byte(&s.r, s.p) == '@' || !name(&s, z, &col) || s.k != TQ_OP || tsql_byte(&s.r, s.e - 1) != '=') return ODD;   /* (a, b) = .., @v = .., a[1] = .., a.write(..) */
+		size_t op = s.p, eq = s.e - 1;
+		int more = get(&s, z), n = more && is(&s, "default");
+		size_t e = s.p;
+		more = until(&s, z, more, ", output from where option returning ");
+		bytes(&f, m.a, m.z), put(&f, "."), bytes(&f, col.last, col.z), put(&f, ", ");
+		if (n) put(&f, "'DEFAULT'");
+		else {
+			if (op < eq) bytes(&f, m.a, m.z), put(&f, "."), bytes(&f, col.last, col.z), put(&f, " "), bytes(&f, op, eq), put(&f, " ");
+			put(&f, "("), bytes(&f, e, s.end), put(&f, "\n)");
+		}
+		newname(&f, col.last, col.z);
+	}
+	bytes(&f, m.a, m.z), put(&f, ".*\nfrom "), bytes(&f, ta, tz);
+	if (fa) put(&f, tz ? ", " : ""), bytes(&f, fa, fz);
+	if (wa) put(&f, "\nwhere"), bytes(&f, wa, wz);
+	if (oa) put(&f, "\n"), bytes(&f, oa, oz);
+	return f.bad ? -1 : f.var || s.var ? -2 : 0;
 }
 
 /* n with its thousands apart */

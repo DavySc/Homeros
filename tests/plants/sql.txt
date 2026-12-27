@@ -413,13 +413,11 @@ sql: Postgres's rows below a Materialize times the outer rows~test TESTS=sql_pla
 sql: Postgres's rows below a Memoize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~ || is(nd[cur].op, "Memoize")) && nd[cur].parent~) && nd[cur].parent
 sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (1 + 0 * (l > 0 ? l : 0)) /
 sql: a recursive WITH's own steps counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!all && !own(~if (all < 2 && !own(
-sql: SQL Server's WITH that reads itself taken for a table's reader (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~int more = f.kind != 'p' && k~int more = 0 && k
-sql: a WITH's name in brackets is another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~size_t q = m[0] == '[' ||~size_t q = m[0] == ']' ||
-sql: a name in brackets read past the longest name's room (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(text_read(f.r.t, f.p + r, o, k - 2 * q), !strncasecmp(m + q, o, k - 2 * q))~(text_read(f.r.t, f.p, o, l), !strncasecmp(m + q, o + r, k - 2 * q))
-sql: a WITH's name that is one quote read without end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f.kind != 'p' && k > 2 * q;~f.kind != 'p';
-sql: TRIM's FROM taken for a table's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!was && f->trim < 2 && in(~!was && in(
-sql: every FROM after TRIM taken for its own (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!punct(f, ')') && !in(f, " select from ")~!in(f, " from ")
-sql: a query with a WITH of its own counted without it (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (k >= sizeof m || (get(&f, z) && is(&f, "with"))) return 1;~if (k >= sizeof m || !get(&f, z)) return 1;
+sql: SQL Server's WITH that reads itself taken for a table's reader (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~for (; more && f.kind != 'p'; more~for (; 0 && more; more
+sql: a WITH's name in brackets is another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (c == '[' || c == '"') a++, z--;~if (c == '"') a++, z--;
+sql: TRIM's FROM taken for a table's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!was && f->trim != 2 && in(~!was && in(
+sql: every FROM after TRIM taken for its own (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~in(f, " select from ") ? 0 : f->trim + punct(f, '(') - punct(f, ')');~in(f, " from ") ? 0 : f->trim;
+sql: a query with a WITH of its own counted without it (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (more && is(&f, "with")) return 1;~
 sql: an INSERT's WITH left out of its counts (test_sql)~test TESTS=sql~~src/sql/flow.c~f.w0 = f.w1 = with ? f.p : a;~f.w0 = f.w1 = a, with = with && f.p == a, f.e = with ? f.e : a;
 sql: a table's hint WITH (..) taken for a query's WITH (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~with = get(&g, z) && !punct(&g, '(');~with = get(&g, z);
 sql: a second SELECT read as the first one's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~again = key && s.read &&~again = 0 && s.read &&
@@ -429,6 +427,28 @@ sql: a table variable after a comma not seen (test_sql_flow)~test TESTS=sql_flow
 sql: a value's nodes() taken for a table variable (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ && tsql_byte(&f->r, f->e) != '.';~;
 sql: PostgreSQL's $$ string read as words (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (s) f->e = s, f->k = TQ_STRING;~(void)s;
 sql: OPTION (MAXRECURSION) left out of the counts (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (opt) put(f, " ")~if (0) put(f, " ")
+sql: the brackets in TRIM's own not counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->trim + punct(f, '(') - punct(f, ')');~f->trim * !punct(f, ')');
+sql: an OPTION with no bracket hides a statement (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!get(&f, z) || !punct(&f, '(')) return ODD;~if (!get(&f, z)) return ODD;
+sql: SQL Server's $$ hides a statement as PostgreSQL's string would (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f->kind != 'p' || tsql_byte(&f->r, p) != '$')~if (tsql_byte(&f->r, p) != '$')
+sql: $1, $ starts a string on PostgreSQL (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (c < 0x80 && !isalnum(c) && c != '_') return 0;~
+sql: a second SELECT takes the first one's OPTION (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~finish(f, q0, opt), q0 = f->q->n, opt = 0;~finish(f, q0, opt), q0 = f->q->n;
+sql: a preview of an alias SQL Server's FROM gives another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!kind && target(g, fz, &m)) ta = tz = 0;~(void)target;
+sql: a preview's join in brackets skipped over (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!is(&g, "select") && !is(&g, "values")~0
+sql: a preview counts matches with no join (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~joined = tz > 0; !joined && get(~joined = 1; !joined && get(
+sql: a preview keeps UPDATE's table locks (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!kind && more && is(&f, "with") && get(&f, z) && punct(&f, '(')) close(&f, z), more = get(&f, z);~if (!kind && more && is(&f, "with") && get(&f, z)) close(&f, z), tz = f.e, more = get(&f, z);
+sql: a preview's += shows only what is added (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~			if (op < eq) bytes(&f, m.a~			if (0) bytes(&f, m.a
+sql: a preview's line comment swallows its bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~bytes(&f, e, s.end), put(&f, "\n)");~bytes(&f, e, s.end), put(&f, ")");
+sql: a statement behind an UPDATE runs with its preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || (more~if ((more
+sql: a quote left open closes at its copy and lets the rest run (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->two |= f->r.open || f->e > z;~
+sql: a bracket left open previewed (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	f->two |= d;~
+sql: a statement behind a ; runs unseen by the preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ || get(&f, z)) return ODD;~) return ODD;
+sql: the next statement's first word taken for an alias (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(f->k != TQ_WORD || starts(f) || in(~(f->k != TQ_WORD || in(
+sql: a preview of a table variable (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	f.var |= tsql_byte(&f.r, f.p) == '@';¶~
+sql: a cursor's row previewed as all rows (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (more && is(&f, "current")) return ODD;~
+sql: a preview's second statement (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=30~~src/sql/flow.c~if (f.two || (more~if ((more
+sql: a preview not READ ONLY on PostgreSQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == PREVIEW && on ?~0 && on ?
+sql: a preview in a transaction is not READ ONLY (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SAVEPOINT homeros; SET TRANSACTION READ ONLY~SAVEPOINT homeros
+sql: a preview's error taken to Davy's text (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan == PREVIEW) s->k = 1, core_msg~if (plan == PREVIEW) core_msg
 sql: a BETWEEN's AND taken for a condition's end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (is(f, "between")) between++;~if (0) between++;
 sql: a CASE's AND taken for a condition's end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (key && (cases || is(f, "case")))~if (key && cases)
 sql: the steps before an OR stay (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (st == WHERE && s.or) f->q->n~if (0) f->q->n
@@ -449,7 +469,7 @@ sql: a string left open runs a step past the statement (fuzz_sql_flow)~fuzz FUZZ
 sql: a clause's end past the text (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=20~~src/sql/flow.c~FlowStep v = { at, f->v->n~FlowStep v = { at + 1, f->v->n
 sql: row counts shown after the text changed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && b->tick == s->tick && i <~f && i <
 sql: the counts of a text changed while the server counted shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (b->tick != s->tick) { core_msg~if (0) { core_msg
-sql: a count's writes stay on PostgreSQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan == COUNTS && !s->spec.pg)~(s->plan == COUNTS)
+sql: a count's writes stay on PostgreSQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan >= COUNTS && !s->spec.pg)~(s->plan >= COUNTS)
 sql: a second count's notes added to the first's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->note.n = 0;¶	if (!b) return;~	if (!b) return;
 sql: a :Why too long cut and counted (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (strlen(why) >= sizeof s->why) return~	if (0) return
 sql: more notes on a line than fit (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~i < s->note.n / sizeof *f && n < 16; i++)~i < s->note.n / sizeof *f; i++)

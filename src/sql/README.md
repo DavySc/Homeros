@@ -179,6 +179,37 @@ a WHERE has none, so the counts above it are of the rows before it; a
 condition that only a later one keeps from failing (`1 / x = 2 and x <> 0`)
 can fail in its count, which has no later ones.
 
+### An UPDATE or DELETE before it happens
+
+SPC m p (Davy, 2026-12-27) shows in the results what the UPDATE or DELETE
+under the cursor would do: each row its own FROM and WHERE find, each column
+it sets, now and `new`, then the whole row. With a join, `matches` says how
+often a row is matched: more than once, and the server keeps one of the new
+values without a word. `flow.c`'s `preview()` makes one SELECT of the parts
+of the statement's own text, so it takes no locks an UPDATE would, unlike a
+run rolled back, which is what DataGrip's makers advise.
+
+It never changes data. On SQL Server, where one statement may follow another
+with no `;`, a text that is not one whole statement (another one's first
+word, a quote or bracket left open) is refused; on PostgreSQL the SELECT runs
+in a READ ONLY transaction, rolled back after it, or a savepoint made so, and
+the server itself refuses a change. Oracle and Db2 for i run what starts with
+SELECT or WITH as a query. As with the row counts, nothing is previewed while
+SQL Server has a transaction open.
+
+`tests/test_sql_flow.py` runs random UPDATEs and DELETEs and rolls them back,
+and compares the rows and values each returns with its preview: 13,200
+statements, 1,108,496 rows on SQL Server 2022 and PostgreSQL 17, 0 differ;
+8,708 of the rows had more than one possible value, and got one of those
+shown (**measured**, seeds 1 to 22). Oracle's are tried by the flow test
+only, Db2's not at all. Limits: a value is shown before it becomes the
+column's type (1.7 for an int column); triggers and constraints are not
+shown; `NEWID()` and the like differ when it really runs; TOP takes the first
+rows of the join, not of the table; a view changed through a join has no
+`matches`, so the server refuses its preview. `(a, b) = ..`, `@v = ..`,
+`a.write(..)`, a cursor's row and MERGE are refused with a message. The row
+counts do not read `WITH XMLNAMESPACES`.
+
 Completion (package 19) asks `sql_catalog` for the names of the buffer's
 connection, or of another database on its server: one list, sorted, of the
 tables, views, routines, sequences, synonyms, types, schemas and databases
