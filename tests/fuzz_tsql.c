@@ -14,10 +14,11 @@
 
 static size_t r1, r2;   /* syntax_update's changed fold rows, unused here */
 
-static const char *const tok[48] = {
+static const char *const tok[53] = {
 	"'", "N'", "\"", "[", "]", "/*", "*/", "--", "\n", "<", ">", "=", "@@ERROR", "LEFT(", "sys.", "x ",
 	"1", "0x", "e", "E", "+", "-", ".", "as", "f", "9", " ", "|", "*", "N", "@", "#",
 	"\\", ":", "{", "}", "//", "true", "null", ",", ".decl ", ":-", "->", "count", "number", "_", "?", "u",
+	"(", ")", "begin ", "end ", "case ",
 };
 static const uint8_t *d;
 static size_t n, at;
@@ -34,7 +35,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 	size_t bn = 0;
 	for (unsigned k = byte() % 64; k--; ) {
 		unsigned c = byte();
-		const char *s = c < 128 ? tok[c % 48] : (const char *)&d[at - 1];
+		const char *s = c < 128 ? tok[c % 53] : (const char *)&d[at - 1];
 		size_t l = c < 128 ? strlen(s) : 1;
 		if (bn + l < sizeof b) memcpy(b + bn, s, l), bn += l;
 	}
@@ -69,7 +70,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
 			size_t pos = byte() * len / 256, del = byte() % 8;
 			if (del > len - pos) del = len - pos;
 			unsigned c = byte();
-			const char *ins = c < 128 ? tok[c % 48] : (const char *)&d[at - 1];
+			const char *ins = c < 128 ? tok[c % 53] : (const char *)&d[at - 1];
 			size_t il = c < 128 ? strlen(ins) : 1;
 			static char sp[4096];
 			if (c == 127) ins = memset(sp, ' ', sizeof sp), il = (byte() % 4 + 1) << 10;

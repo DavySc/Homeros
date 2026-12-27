@@ -29,6 +29,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F1.13](#F1.13) After a crash | built | tests/flow_crash.txt |  |
+| [F1.14](#F1.14) Bracket pairs | built | tests/test_syntax_pairs.c | every language with brackets; a CASE's END keeps the keyword's colour |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
 | [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
 | [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
@@ -40,7 +41,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F3.4](#F3.4) mini.ai text objects | planned |  |  |
 | [F3.5](#F3.5) Syntax-node selection | planned |  |  |
 | [F3.6](#F3.6) Jump anywhere | planned |  |  |
-| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), one undo step; no SPC M, Visual Q or registers of their own at the cursors, and an insert runs again at Esc, not as it is typed |
+| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), and Insert mode at the cursors as it is typed, one undo step; no SPC M, zq, Visual Q or registers of their own at the cursors |
 | [F3.8](#F3.8) Markdown keys | planned |  |  |
 | [F3.9](#F3.9) SQL motions and K | partial | tests/test_sql_editor.c | K object info; no statement motions or objects |
 | [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
@@ -96,6 +97,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
 | <a id="F1.13"></a>After a crash | no unsaved text is lost, with or without a name (Davy 2026-12-24): the next start says how many texts a crash left, and `s` on the start screen (`SPC D`) opens them all, also when a file's folder is gone |
+| <a id="F1.14"></a>Bracket pairs | both halves of a pair in one colour by nesting level, eight colours, then the first again (Davy 2026-12-26: "I want color matching on matching pairs of brackets"), as kittymax's rainbow-delimiters with catppuccin's colours; not in Org or Markdown text. SQL's `BEGIN`/`END`, `BEGIN TRY`/`END TRY` and `BEGIN CATCH`/`END CATCH` too, counted with the parentheses (Davy 2026-12-26: "a similar thing on begin/end blocks in SQL"; no reference editor has it) |
 
 ## 2. Core Vim (both; checked against `nvim --headless`)
 
