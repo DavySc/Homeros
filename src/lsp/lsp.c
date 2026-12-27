@@ -2237,7 +2237,7 @@ void lsp_goals_toggle(Editor *e)
 /* lean.nvim's sorry.fill, given Lean's answer to $/lean/plainGoal at the
    line S asked from: a sorry below it, or a "· sorry" a goal; dropped once
    the text changed or the cursor left the line meanwhile */
-static struct { const Buf *b; size_t line; unsigned long tick; } S;
+static struct { const Buf *b; size_t line; unsigned long tick; uintptr_t n; } S;
 
 /* vim.fn.indent() of line l (tabs 8), its blanks' bytes in *a and its
    length in *n */
@@ -2251,20 +2251,22 @@ static size_t ind(Editor *e, size_t l, size_t *a, size_t *n)
 
 static void on_sorry(void *ctx, const char *m, size_t len)
 {
-	(void)ctx; (void)len;
+	(void)len;
 	Editor *e = G.e;
-	if (!m) return;                           /* the server died first */
+	if (!m || (uintptr_t)ctx != S.n) return;  /* the server died first, or a later \\S asked */
 	int gs = json_get(m, tk, json_get(m, tk, 0, "result"), "goals"), ng = gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : 0;
 	if (!ng || e->buf != S.b || e->buf->tick != S.tick || e->win->line != S.line) return;
 	size_t a, n, b, bn, w = ind(e, S.line, &a, &n);
-	for (size_t l = S.line; !w && a == n && l--; )   /* calculate_indent: prevnonblank()'s */
-		if ((w = ind(e, l, &b, &bn)) || b < bn) break;
+	for (size_t l = S.line, t; !w && a == n && l--; )   /* calculate_indent: prevnonblank()'s */
+		if (t = ind(e, l, &b, &bn), b < bn) { w = t; break; }
 	const unsigned char *s = core_line(e, S.line, &bn);
 	w += 2 * (n - a >= 2 && !memcmp(s + a, "\xC2\xB7", 2));   /* below a "·", its goal's indent */
 	q.n = 0;
 	for (int k = 0; k < ng; k++) str_addf(&q, "\n%*s%ssorry", (int)w, "", ng > 1 ? "\xC2\xB7 " : "");
 	if (core_edit(e, core_line_start(e, S.line) + n, 0, q.s, q.n)) return;   /* one change, as nvim_buf_set_lines */
 	core_goto(e, S.line + 1, w + 3 * (ng > 1));   /* on the s */
+	core_changed = 1;                         /* no key comes to draw it, */
+	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */
 }
 
 /* lean.nvim's \\x, \\c and \\p: the cursor's part is pinned where it is
@@ -2282,12 +2284,11 @@ void lsp_lean_key(Editor *e, int c)
 		str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"position\":", d->uri);
 		putpos(&q, d->t, core_line_start(e, e->win->line) + e->win->col);
 		str_lit(&q, "}");
-		lsp_send(d->uri, "$/lean/plainGoal", q.s, q.n, on_sorry, NULL);
+		lsp_send(d->uri, "$/lean/plainGoal", q.s, q.n, on_sorry, (void *)++S.n);
 		return;
 	}
 	if (c == '\t') {
-		G.off = 0;
-		lsp_goals(e);
+		if (!core_buf_shown(e, G.nr)) lsp_goals_toggle(e);   /* :q or C-w o left it hidden */
 		long n = core_buf_shown(e, G.nr);
 		if (n) core_win_goto(e, 'w', n);
 		return;

@@ -256,5 +256,11 @@ lsp: \S: one sorry for two goals~test TESTS=lsp~~src/lsp/lsp.c~ng > 1 ? "\xC2\xB
 lsp: \S: the cursor left where it was~test TESTS=lsp~~src/lsp/lsp.c~	core_goto(e, S.line + 1, w + 3 * (ng > 1));   /* on the s */~
 lsp: \S asks nothing~test TESTS=lsp~~src/lsp/lsp.c~"$/lean/plainGoal", q.s, q.n, on_sorry~"$/lean/plainGoaL", q.s, q.n, on_sorry
 lsp: \Tab stays in the Lean window~test TESTS=lsp~~src/lsp/lsp.c~		if (n) core_win_goto(e, 'w', n);~		if (!n) core_win_goto(e, 'w', n);
-lsp: \Tab does not open a closed goals window~test TESTS=lsp~~src/lsp/lsp.c~	if (c == '\t') {¶		G.off = 0;~	if (c == '\t') {
-lsp: \S on a dead server reads its answer~test TESTS=lsp~~src/lsp/lsp.c~	if (!m) return;                           /* the server died first */¶~
+lsp: \Tab does not open a closed goals window~test TESTS=lsp~~src/lsp/lsp.c~		if (!core_buf_shown(e, G.nr)) lsp_goals_toggle(e);   /* :q or C-w o left it hidden */¶~
+lsp: \Tab does not open a goals window closed by :q~test TESTS=lsp~~src/lsp/lsp.c~		if (!core_buf_shown(e, G.nr)) lsp_goals_toggle(e);~		if (!core_buf_shown(e, G.nr)) { G.off = 0; lsp_goals(e); }
+lsp: \S on a dead server reads its answer~test TESTS=lsp~~src/lsp/lsp.c~	if (!m || (uintptr_t)ctx != S.n) return;~	if ((uintptr_t)ctx != S.n) return;
+lsp: \S: an earlier \S's answer taken for a later one~test TESTS=lsp~~src/lsp/lsp.c~	if (!m || (uintptr_t)ctx != S.n) return;~	if (!m || !ctx) return;
+lsp: \S: a line of blanks counted as one with text~test TESTS=lsp~~src/lsp/lsp.c~		if (t = ind(e, l, &b, &bn), b < bn) {~		if ((t = ind(e, l, &b, &bn)) || b < bn) {
+lsp: \S: the sorry not drawn until a key~test TESTS=lsp~~src/lsp/lsp.c~	core_changed = 1;                         /* no key comes to draw it, */¶~
+lsp: \S: a sorry put in another buffer at the same line~test TESTS=lsp~~src/lsp/lsp.c~	if (!ng || e->buf != S.b || ~	if (!ng || ~
+lsp: \S asks at the line's start, not the cursor~test TESTS=lsp~~src/lsp/lsp.c~		putpos(&q, d->t, core_line_start(e, e->win->line) + e->win->col);¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"~		putpos(&q, d->t, core_line_start(e, e->win->line));¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"

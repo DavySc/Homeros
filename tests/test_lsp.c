@@ -720,12 +720,14 @@ static void fhandle(const char *m, size_t n)
 		else str_addf(&r, "{\"jsonrpc\":\"2.0\",\"id\":%ld,\"result\":{\"sessionId\":\"%ld\"}}", json_int(m, ft, id), ++fsess);
 		fsend(&r);
 		free(r.s);
-	} else if (gmode && !strcmp(meth, "$/lean/plainGoal")) {   /* sorry.fill's question: two goals on a λ line, none on '#', else one */
+	} else if (gmode && !strcmp(meth, "$/lean/plainGoal")) {   /* sorry.fill's question: two goals on a λ line, none at or past a '#', else one */
 		const char *b;
 		size_t n;
 		Str r = { 0 };
-		fline(json_int(m, ft, json_get(m, ft, json_get(m, ft, p, "position"), "line")), &b, &n);
-		int k = memchr(b, '#', n) ? 0 : 1 + (memmem(b, n, "\xCE\xBB", 2) != NULL);
+		int at = json_get(m, ft, p, "position");
+		long c = json_int(m, ft, json_get(m, ft, at, "character"));
+		fline(json_int(m, ft, json_get(m, ft, at, "line")), &b, &n);
+		int k = memchr(b, '#', (size_t)c < n ? (size_t)c + 1 : n) ? 0 : 1 + (memmem(b, n, "\xCE\xBB", 2) != NULL);
 		str_addf(&r, "{\"jsonrpc\":\"2.0\",\"id\":%ld,\"result\":{\"rendered\":\"\",\"goals\":%s}}", json_int(m, ft, id), k == 2 ? "[\"a\",\"b\"]" : k ? "[\"a\"]" : "{}");
 		fsend(&r);
 		free(r.s);
@@ -1413,15 +1415,18 @@ static void goals(const char *log)
 	lsp_lean_key(&e, '\t');
 	CHECK(e.win == iv && !core_win_goto(&e, 'p', 1) && e.win == lean);
 	/* \S: a sorry per goal below the cursor's line (lean.nvim's sorry.fill),
-	   at its indent, else the last line's with text, two more under a "·";
-	   one change, which u takes back; none for no goals, or once the cursor
-	   left the line or the text changed */
+	   at its indent, else the last line's with text (one of blanks has
+	   none), two more under a "·"; drawn at once, one change, which u takes
+	   back; none for no goals, or once the cursor left the line or the text
+	   changed */
 	static const struct { const char *text; size_t line, col; const char *want; size_t wl, wc; int edit; } sorry[] = {
 		{ "", 2, 0, "\xCE\xBB x \xF0\x9D\x93\x9D\n\xC2\xB7 sorry\n\xC2\xB7 sorry\ndone", 3, 3, 0 },
 		{ "", 0, 0, "one\nsorry\n\n", 1, 0, 0 },
 		{ "\t\xC2\xB7 a\n\n", 9, 0, "\t\xC2\xB7 a\n          sorry\n\n", 10, 10, 0 },
 		{ "  b\n\n", 10, 0, "  b\n\n  sorry\n", 11, 2, 0 },
+		{ "  b\n      \n\n", 11, 0, "  b\n      \n\n  sorry\n", 12, 2, 0 },
 		{ "", 6, 0, NULL, 6, 0, 0 },
+		{ "a #\n", 9, 2, NULL, 9, 2, 0 },
 		{ "", 0, 0, NULL, 4, 0, 0 },
 		{ "", 0, 0, NULL, 0, 0, 1 },
 	};
@@ -1431,6 +1436,7 @@ static void goals(const char *log)
 		undo_close(e.buf->undo);
 		lsp_flush(e.buf->lsp);
 		e.win->line = sorry[k].line, e.win->col = sorry[k].col;
+		core_changed = 0;
 		lsp_lean_key(&e, 'S');
 		if (!sorry[k].want) e.win->line = sorry[k].wl;   /* the cursor goes meanwhile, or the text changes */
 		if (sorry[k].edit) { CHECK(!core_edit(&e, n0, 0, "Q", 1)); nt++; }
@@ -1439,10 +1445,30 @@ static void goals(const char *log)
 		size_t n = text_read(e.buf->text, 0, got, 1 << 15);
 		CHECK(want ? memmem(got, n, want, strlen(want)) != NULL : n == n0 + nt);
 		CHECK(e.win->line == sorry[k].wl && e.win->col == sorry[k].wc);
-		if (want) CHECK(core_undo(&e, 0) > 0 && text_len(e.buf->text) == n0 + nt);
+		if (want) CHECK(core_changed && core_undo(&e, 0) > 0 && text_len(e.buf->text) == n0 + nt);
 		CHECK(!core_edit(&e, n0, nt, "", 0));
 		undo_close(e.buf->undo);
 	}
+	/* a second \S before the first's answer: only its own goals, one sorry */
+	size_t n0 = text_len(e.buf->text);
+	e.win->line = 2, e.win->col = 0;
+	lsp_lean_key(&e, 'S');
+	e.win->line = 0;
+	lsp_lean_key(&e, 'S');
+	for (long long t0 = ms(); ms() - t0 < 3000 && text_len(e.buf->text) == n0; ) loop_once(10);
+	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
+	ng = text_read(e.buf->text, 0, got, 1 << 15);
+	CHECK(ng == n0 + 6 && !memcmp(got, "one\nsorry\n", 10) && core_undo(&e, 0) > 0);
+	/* another buffer meanwhile, at the same line and b:changedtick: nothing */
+	int lnr = e.buf->nr;
+	unsigned long tk0 = e.buf->tick;
+	lsp_lean_key(&e, 'S');
+	CHECK(!core_edit_file(&e, "other", 1));
+	e.buf->tick = tk0;
+	int onr = e.buf->nr;
+	for (long long t0 = ms(); ms() - t0 < 300; ) loop_once(10);
+	CHECK(text_len(e.buf->text) == 1 && !core_buf_goto(&e, lnr) && !core_buf_delete(&e, onr, 1));   /* its one empty line */
+	CHECK(text_len(e.buf->text) == n0 && e.win->line == 0);
 	e.win->line = 0, e.win->col = 0;
 	lsp_flush(e.buf->lsp);
 	/* every kind of line once: none, one and two goals, done, an expected
@@ -1747,12 +1773,22 @@ static void goals(const char *log)
 	lsp_goals_toggle(&e);
 	lsp_goals(&e);
 	CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1);
+	n0 = text_len(e.buf->text);                /* \S's sorry drawn with no goals window to */
+	core_changed = 0;
+	lsp_lean_key(&e, 'S');
+	for (long long t0 = ms(); ms() - t0 < 3000 && text_len(e.buf->text) == n0; ) loop_once(10);
+	CHECK(text_len(e.buf->text) > n0 && core_changed && core_undo(&e, 0) > 0);
 	e.cols = 60;
 	lsp_goals_toggle(&e);
 	b = gwin_buf(&e, &nwin);
 	iv = lean->next ? lean->next : e.wins;
 	CHECK(b && nwin == 2 && e.win == lean && iv->buf == b && iv->y > lean->y && iv->h == 40 / 3);
 	lsp_goals_toggle(&e);                     /* \Tab opens it too, and goes there */
+	lsp_lean_key(&e, '\t');
+	b = gwin_buf(&e, &nwin);
+	CHECK(b && nwin == 2 && e.win->buf == b && !core_win_goto(&e, 'p', 1) && e.win == lean);
+	lsp_lean_key(&e, '\t');                  /* closed by :q: \Tab opens it again */
+	CHECK(!core_close(&e, 1) && e.win == lean);
 	lsp_lean_key(&e, '\t');
 	b = gwin_buf(&e, &nwin);
 	CHECK(b && nwin == 2 && e.win->buf == b && !core_win_goto(&e, 'p', 1) && e.win == lean);
