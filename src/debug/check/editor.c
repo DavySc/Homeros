@@ -9,7 +9,9 @@
    4. Shift+F5 ends a stopped program; F5 is no key of the debugger's after;
    5. in Tmpl.cpp (tmpl.exe), a line in each instance of a template: at the stop in each, Ctrl+Shift+F10 moves
       within it, not refused for the other's place;
-   6. in Loop.c (loop.exe), a message on a line of a loop that never waits: Output fills, and Shift+F5 still ends it.
+   6. in Loop.c (loop.exe), a message on a line of a loop that never waits: Output fills, and Shift+F5 still ends it;
+   7. in Loop.c with no breakpoint: Ctrl-C halts it in the loop; run on, F9 on the loop's line while it runs stops it
+      there (Davy, 2026-12-23).
    In 1, before F5: Ctrl+F10 (Run To Cursor), Ctrl+Shift+F10 (Set Next Statement), :Break hits, if and log, K (a
    DataTip) and :Memory, as the steps there say. */
 #include <stdio.h>
@@ -216,7 +218,24 @@ int main(int argc, char **argv)
 	WANT(debug_key(&e, KEY_S_F5) && strstr(e.msg, "ended"));
 	for (int i = 0; i < 200 && debug_key(&e, KEY_F5); i++) loop_once(50);   /* 10 s */
 	WANT(!debug_key(&e, KEY_F5));
+	/* 7 */
+	WANT(debug_key(&e, KEY_CS_F9));
+	WANT(!debug_start(&e, ".\\loop.exe"));
+	for (int i = 0; i < 20; i++) loop_once(50);   /* in the loop by now */
+	core_goto(&e, 0, 0), e.msg[0] = 0;   /* off the loop: the halt brings the cursor there */
+	WANT(debug_key(&e, KEY_CTRL_C));
+	until("debug: halted");
+	WANT(strstr(e.msg, "halted") && !strstr(e.msg, "no source") && e.win->line >= 3 && e.win->line <= 6);
+	WANT(debug_key(&e, KEY_F5));
+	for (int i = 0; i < 10; i++) loop_once(50);
+	core_goto(&e, 5, 0), e.msg[0] = 0;
+	WANT(debug_key(&e, KEY_F9));   /* while it runs */
+	until("debug: breakpoint");
+	WANT(strstr(e.msg, "breakpoint") && e.win->line == 5);
+	WANT(debug_key(&e, KEY_S_F5));
+	for (int i = 0; i < 200 && debug_key(&e, KEY_F5); i++) loop_once(50);
+	WANT(!debug_key(&e, KEY_F5));
 	if (failed) return 1;
-	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's hit count, condition and message, K's value, Memory 1, Disassembly and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances; Shift+F5 ends a loop through a breakpoint with a message\n");
+	printf("editor: a breakpoint, F10, F11, Shift+F11, Run To Cursor, Set Next Statement, a breakpoint's hit count, condition and message, K's value, Memory 1, Disassembly and F5 to the end with the engine thread; a file of the same name is no breakpoint; a source gone says so; Shift+F5 ends; Set Next Statement in each of a template's instances; Shift+F5 ends a loop through a breakpoint with a message; Ctrl-C halts it, F9 while it runs stops it there\n");
 	return 0;
 }
