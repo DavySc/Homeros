@@ -795,6 +795,14 @@ sql: Db2 for i's split: a CASE expression's THEN starts a statement (test_sql_db
 sql: Db2 for i's split: a name after a . and a blank (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~sql_part(c) && s[prev] != '.'~sql_part(c)
 sql: Db2 for i's split: a number that ends in a . (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~(isdigit((unsigned char)c) && s[j] == '.')~0
 sql: Db2 for i's split: a block cut in two runs its rest (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~"END", "ELSE", "ELSEIF", "UNTIL", "WHEN"~"ELSE", "ELSEIF", "UNTIL", "WHEN"
+sql: Db2 for i: a CALL's result sets never opened (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶~
+sql: Db2 for i: only a CALL's first result set shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~return next(d);
+sql: Db2 for i: a cancel still opens a CALL's result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->left > 0 && d->state != DB2_CANCEL)~if (d->left > 0)
+sql: Db2 for i: a cancel while a set is read opens the next (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->state == DB2_CANCEL ? 0 : d->left - (d->left > 0)~d->left - (d->left > 0)
+sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left = 0, (err &&~return (err &&
+sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
+sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
+sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p
 sql: a second read of the names that fails empties completion (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	c->fd = -1, c->st = st;~	c->fd = -1, c->st = st;¶	if (st < 0) c->cols.n = c->tabs.n = 0;
 sql: an error for an answer counts as names read again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *v = failure(o);   /* a timeout~const char *v = NULL;   /* a timeout
 specs: SqlCat keeping a read whose query is out when a run changes names~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "skipreading"
@@ -816,14 +824,18 @@ sql: Oracle: a mark's byte in a message kept (test_sql)~test TESTS=sql~~src/sql/
 sql: Oracle: a package's part looked up as a schema's object (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.ora && dots > 1) v[2].n = 0;~(void)dots;
 sql: Oracle: a name without a schema looked up in the login's (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~? "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')" : "CURRENT SCHEMA"~? "USER" : "CURRENT SCHEMA"
 sql: Oracle: every year before 1583 a leap year (review 321) (test_sql)~test TESTS=sql~~src/sql/ora.c~y - 2000 - (y & 3)~y - 2000
-sql: Db2 for i: a CALL's result sets never opened (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~		if (d->left > 0 && d->state != DB2_CANCEL) return results(d);¶~
-sql: Db2 for i: only a CALL's first result set shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left > 0 ? results(d) : next(d);~return next(d);
-sql: Db2 for i: a cancel still opens a CALL's result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->left > 0 && d->state != DB2_CANCEL)~if (d->left > 0)
-sql: Db2 for i: a cancel while a set is read opens the next (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~d->state == DB2_CANCEL ? 0 : d->left - (d->left > 0)~d->left - (d->left > 0)
-sql: Db2 for i: a result set that fails to open is asked for for ever (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~return d->left = 0, (err &&~return (err &&
-sql: Db2 for i: the warning that counts a CALL's result sets shown (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~
-sql: Db2 for i: every warning of a CALL dropped (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~!(d->left > 0 && rc == 466) && ~!d->call && 
-sql: Db2 for i: an UPDATE's count read as result sets (test_sql_db2)~test TESTS=sql_db2~~src/sql/db2.c~if (d->call && ca.p~if (ca.p
+sql: a file shown reads no names until F5 (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (s && s->spec.name[0]) look(~	if (s && s->spec.name[0] && s->fd >= 0) look(
+sql: a failed login tried again at every file shown (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~struct Look *l = childs && c && !c->st ?~struct Look *l = childs && c && c->st <= 0 ?
+sql: the server looked up in place when a file shows (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	struct Look *l = childs && c && !c->st ?~	if (c && !c->st) { catread(p); return; }¶	struct Look *l = c && !c->st ?
+sql: a lookup's end taken for the connection that replaced it (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~l->c->st == 4 && l->c->look == l;~l->c->st == 4;
+sql: a server that is not found logged in to all the same (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (mine) uncat(l->c, n ? -1 : 0);~	n = 0;¶	if (mine) uncat(l->c, 0);
+specs: SqlCat trying a failed login again unasked~specs~find design/specs -name '*.cfg' ! -name SqlCat_ok.cfg -delete~design/specs/SqlCat_ok.cfg~ Variant = "ok"~ Variant = "eager"
+sql: a program without the child's answer starts itself (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~struct Look *l = childs && c && !c->st ?~struct Look *l = c && !c->st ?
+sql: R in the explorer after a failed login has the next drawing log in again (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~if (now || c->st == 2) uncat(c, 0);~uncat(c, 0);
+sql: a lookup that failed is asked again at every drawing (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (mine) uncat(l->c, n ? -1 : 0);~	if (mine) uncat(l->c, 0);
+sql: a named instance's child answers found when it is not (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~net_browse(host, 1434, inst, err, sizeof err) < 0 :~net_browse(host, 1434, inst, err, sizeof err) > 0 :
+sql: a host's child answers found when it is not (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~: net_known(host, err, sizeof err) != 0;~: net_known(host, err, sizeof err) == 7;
+sql: a list that waited for a server not found does not say why (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~	if (r) fputs(err, stdout);¶~
 sql: Oracle: a sequence or type looked for in the login's schema first (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~'PACKAGE'); IF o
 sql: explorer Oracle materialized view hidden from a login that may only read it (review 345) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT owner, object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW'))~SELECT owner, mview_name FROM all_mviews))
 sql: explorer Oracle materialized view among the tables too (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(object_type <> 'TABLE' OR~(1 = 1 OR
