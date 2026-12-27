@@ -82,7 +82,9 @@ const char    *lsp_name(const LspDoc *d, int *work);
    the byte in it, and the text: the line's, or "[Kind] name" for a
    symbol.  line SIZE_MAX: the file alone (clangd's switchSourceHeader).
    a, z: signature help's active parameter, bytes [a, z) of text (a == z:
-   none); 0 otherwise. */
+   none); a documentSymbol's range, the lines [a, z) it spans (its end's
+   line too when the end is past that line's start: test at the cursor
+   asks what holds it); 0 otherwise. */
 typedef struct { char *path, *text; size_t line, col, a, z; } LspLoc;
 /* n -1: no answer: an error (v->text says it as Neovim's handlers do,
    "server: code: message") or the server died (v NULL).  v is freed
@@ -91,7 +93,10 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
 /* method's answer about byte pos of d's text (textDocument/definition,
    references, implementation, typeDefinition; documentSymbol about the
    file; clangd's textDocument/switchSourceHeader): locations sorted by
-   file and position as Neovim sorts them; symbols in the server's order,
+   file and position as Neovim sorts them (csharp-ls's framework code,
+   csharp:/ URIs: the first one's decompiled source, from csharp/metadata,
+   written to stdpath("state")/csharp/<assembly>/<symbol>.cs, its places
+   there, the others none); symbols in the server's order,
    their children after them; tag: places in the server's order, as
    vim.lsp.tagfunc takes them for C-]; references only from a list.  A
    file's lines come from its open document, else from the file (none if
@@ -126,9 +131,9 @@ typedef struct { char *path, *text; size_t l, c, el, ec; } LspEdit;
 size_t lsp_byte(const Text *t, size_t l, size_t c);
 /* The editor's (keys.c): applies edits as vim.lsp.util.apply_workspace_edit()
    does, for a rename, a code action and a server's workspace/applyEdit
-   request.  0 applied, -1 not.  n -1: v->text, a file's URI, changed since
-   the edits were made for it, whose edits were left out, after the other
-   files' went in (design/specs/LspEdits.tla). */
+   request, but in all their files or in none (Davy, 2026-12-23).  0
+   applied, -1 not.  n -1: v->text, a file's URI, changed since the edits
+   were made for it, so none were (design/specs/LspEdits.tla). */
 extern int (*lsp_apply)(const LspEdit *v, int n);
 
 /* One completion item as nvim-cmp's LSP source takes it: word is matched
@@ -186,6 +191,11 @@ const char *lsp_action(int i);
 struct Editor;
 void lsp_goals(struct Editor *e);
 void lsp_goals_toggle(struct Editor *e);   /* \i: close it, or open it again */
+/* lean.nvim's keys: \x ('x') pins what the goals window shows at the
+   cursor, \c ('c') clears every pin, \p ('p') pauses the cursor's part
+   or lets it follow the cursor again; the pins show above it, as in VS
+   Code's infoview.  Any other c does nothing. */
+void lsp_pin(struct Editor *e, int c);
 
 /* The infoview bridge (package 14) relays Lean's JSON as it passes,
    unparsed.  lsp_tap, when set, is given each message a Lean server

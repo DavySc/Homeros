@@ -62,7 +62,7 @@ org: todo: an outer drawer's :END: indented as the line above~test TESTS=org~~sr
 org: todo: an hour repeater without a time goes on where Org stops~test TESTS=org~~src/org/org.c~		if (what == 'h' && !hm) { err = 1; break; }~
 org: todo: a stamp Org cannot read back goes on where Org stops~test TESTS=org~~src/org/org.c~if ((ts = ts_around(re)) == ORG_NONE) { err = 1; break; }~if ((ts = ts_around(re)) == ORG_NONE) break;
 org: show: an entity's {} left showing (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~hide(p, is(x, "{}") ? x + 2 : x, u);~hide(p, x, u);
-org: show: the character after an entity hidden with it when it takes two bytes (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~hide(p, is(x, "{}") ? x + 2 : x, u);~hide(p, e == x + 2 ? e : x, u);
+org: show: the character after an entity hidden with it when it takes two bytes~test TESTS=org~~src/org/org.c~hide(p, is(x, "{}") ? x + 2 : x, u);~hide(p, e == x + 2 ? e : x, u);
 org: show: an entity of no cell (\zwj) shown (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~strlen(u), 0) == 1) hide(~strlen(u), 0) >= 0) hide(
 org: show: after an entity the next one is looked for past its end (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~		if (u) p = e - 2;~		if (u) p = e - 1;
 org: show: Davy's \top missing (against Org with org-entities-user)~org-conform ORG_N=2000 SEED=1~~src/org/entities.h~{ "top", "⊤" }, ~
@@ -199,16 +199,6 @@ org: open: the blanks after a planning line are the section's~test TESTS=org~~sr
 org: open: a radio link's newline is a space~test TESTS=org~~src/org/org.c~k->f == 'b' || k->f == 'r' ? ' ' : 0~k->f == 'b' ? ' ' : 0
 org: open: the forward half of the global line count~test TESTS=org~~src/org/org.c~z = k > z ? k : z; z-- > 0~z = z + 0 * k; z-- > 0
 org: open: paragraphs fold case (BEGIN_, CLOCK:, \begin{)~test TESTS=org~~src/org/org.c~int (*k)(size_t, const char *) = FOLD ? lit : is;~int (*k)(size_t, const char *) = is;
-org: latex previews: display: \[ is one~test TESTS=org~~src/org/org.c~		if (a >= l && (!k || a > out[k - 1].a)) out[k++] = (OrgTex){ a, z, !n || is(a, "$$") || is(a, "\\[") };~		if (a >= l && (!k || a > out[k - 1].a)) out[k++] = (OrgTex){ a, z, !n || is(a, "$$") };
-org: latex previews: a fragment found again is listed once~test TESTS=org~~src/org/org.c~(!k || a > out[k - 1].a)~(1)
-org: latex previews: a fragment from a line above is not listed again~test TESTS=org~~src/org/org.c~		if (a >= l && (!k ||~		if ((!k ||
-org: latex previews: an environment at its affiliated keyword's line~test TESTS=org~~src/org/org.c~	if (af && s == l && cap) {~	if (0 && af && s == l && cap) {
-org: latex previews: an environment's overlay hides the fragments after the match that finds it~test TESTS=org~~src/org/org.c~"\\[") };¶		if (!n) break;~"\\[") };¶		if (0) break;
-org: latex previews: a keyword line's walk starts at the first keyword~test TESTS=org~~src/org/org.c~	s = af ? PE[x].begin : l;~	s = l;
-org: latex previews: blanks and newlines after a fragment dropped~test TESTS=org~~src/org/org.c~		for (z = ctx_end(n); z > a && one(z - 1, " \r\t\n"); z--) ;~		z = ctx_end(n);
-org: latex previews: \begin only at a line's start~test TESTS=org~~src/org/org.c~		else if (p == blanks(l) && lit(p, "\\begin{")) {~		else if (lit(p, "\\begin{")) {
-org: latex previews: a header's key ends at the word's last colon~test TESTS=org~~src/org/org.c~		if (z != a + 14 || !lit(a, "#+LATEX_HEADER")) continue;~		if (!lit(a, "#+LATEX_HEADER")) continue;
-org: latex previews: a header's value trimmed~test TESTS=org~~src/org/org.c~		for (a = blanks(z + 1), z = eol(a); z > a && one(z - 1, " \t\r"); z--) ;~		a = blanks(z + 1), z = eol(a);
 org: struct: promote stops at level 1~test TESTS=org~~src/org/org.c~if (up && l == 1) return~if (up && l == 0) return
 org: struct: priority past C or A goes~test TESTS=org~~src/org/org.c~if (v < 'A' || v > 'C') wrep~if (v < 'A') wrep
 org: struct: a new priority goes after the keyword~test TESTS=org~~src/org/org.c~if (k != ORG_NONE) wins(k, " [#B]"); else~if (0) wins(k, " [#B]"); else
@@ -307,3 +297,18 @@ org: struct: refusal: bullet limit one byte up (PR 200 third review)~test TESTS=
 org: struct: refusal: bullet limit one byte down (PR 200 third review)~test TESTS=org~~src/org/org.c~bullet_end(p) - blanks(p) > 22 || (y~bullet_end(p) - blanks(p) > 21 || (y
 org: struct: new_bul: no cut (PR 200 third review)~test TESTS=org~~src/org/org.c~	if (k > 23) k = 23;~
 org: struct: fix_bul: counter cut at 22 (PR 200 third review)~test TESTS=org~~src/org/org.c~LI[i].cz - LI[i].ca < 21 ? LI[i].cz - LI[i].ca : 21~LI[i].cz - LI[i].ca < 22 ? LI[i].cz - LI[i].ca : 22
+org: latex previews: display: \[ is one~test TESTS=org~~src/org/org.c~is(a, "$$") || is(a, "\\[") };~is(a, "$$") };
+org: latex previews: the search goes on from a fragment's end~test TESTS=org~~src/org/org.c~		p = (z > m ? z : m) - 1;~		p = m - 1;
+org: latex previews: a line starting inside a fragment from the lines above~test TESTS=org~~src/org/org.c~OB[n - 1].b < l ? ctx_end(n) : l;~OB[n - 1].b < l ? l : l;
+org: latex previews: an environment's overlay deletes its keywords' fragments~test TESTS=org~~src/org/org.c~	if ((x = at_point(l)) != ORG_NONE && PE[x].type == ORG_LATEX_ENVIRONMENT) {~	if ((x = at_point(l)) != ORG_NONE && PE[x].type == ORG_LATEX_ENVIRONMENT && 0) {
+org: latex previews: an environment on its first line only~test TESTS=org~~src/org/org.c~		if (PE[x].begin == l && cap)~		if (cap)
+org: latex previews: blanks and newlines after an environment dropped~test TESTS=org~~src/org/org.c~		for (z = PE[x].end; z > l && one(z - 1, " \r\t\n"); z--) ;~		z = PE[x].end;
+org: latex previews: \begin only at a line's start~test TESTS=org~~src/org/org.c~		else if (p == l && lit(m = blanks(l), "\\begin{")) {~		else if (lit(m = p, "\\begin{")) {
+org: one state a frame: spans past the edit move with the text~test TESTS=org~~src/org/org.c~(OrgTex){ o[i].a - f->ho + f->hc, o[i].z - f->ho + f->hc, o[i].display }~(OrgTex){ o[i].a, o[i].z, o[i].display }
+org: one state a frame: a span the edit touches dropped~test TESTS=org~~src/org/org.c~		else if (o[i].a >= f->ho) o[j++]~		else o[j++]
+org: one state a frame: an edited line shows nothing~test TESTS=org~~src/org/org.c~	return p > f->hc ? p - f->hc + f->ho : ORG_NONE;~	return p > f->hc ? p - f->hc + f->ho : p;
+org: one state a frame: lines above the edit kept~test TESTS=org~~src/org/org.c~	if (!f->dirty || (line < text_lines(f->t) && text_line_start(f->t, line + 1) <= f->lo)) return p;~	if (!f->dirty) return p;
+org: one state a frame: conceal does not update~test TESTS=org~~src/org/org.c~	CL = old_line(f, line);~	orgfx_update(f, NULL);¶	CL = old_line(f, line);
+org: latex previews: a header's key ends at the word's last colon~test TESTS=org~~src/org/org.c~		if (z != a + 14 || !lit(a, "#+LATEX_HEADER")) continue;~		if (!lit(a, "#+LATEX_HEADER")) continue;
+org: latex previews: a header's value trimmed~test TESTS=org~~src/org/org.c~		for (a = blanks(z + 1), z = eol(a); z > a && one(z - 1, " \t\r"); z--) ;~		a = blanks(z + 1), z = eol(a);
+org: struct: x reads a box after a counter of a letter~test TESTS=org~~src/org/org.c~	if (lit(a, "[@") && !digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;~

@@ -26,26 +26,28 @@
 (advice-add 'compose-region :before
             (lambda (a z &optional c &rest _) (put-text-property a z 'org-show-c (cons a c))))
 (require 'ox-latex)
-(defun org-show-tex ()   ; in order of their starts (an environment's caption may hold one found first)
+;; org-latex-preview's overlays: Org's own walk, the image stubbed; an
+;; overlay it makes may be deleted by a later one over it (a captioned
+;; environment's over its keywords' fragments), so what it leaves is read
+(defvar org-show-made nil)
+(advice-add 'org-create-formula-image :override #'ignore)
+(advice-add 'org-place-formula-image :before
+            (lambda (_l blk b e v &rest _)
+              (push (list b e (if (or blk (string-match-p "\\`\\(\\$\\$\\|\\\\\\[\\)" v)) 1 0)) org-show-made)))
+(setq org-preview-latex-image-directory (file-name-as-directory (make-temp-file "org-show" t)))
+(defun org-show-tex ()
   ;; known difference: font-lock lends an unclosed source block's language
   ;; syntax to the text below it (c-mode's "=" is punctuation, so "$v$=" is
   ;; a fragment there); orgfx_latex reads with Org's own syntax table
   (with-silent-modifications (remove-text-properties (point-min) (point-max) '(syntax-table nil)))
-  (let (done out)
-    (goto-char (point-min))
-    (while (re-search-forward "\\$\\|\\\\[([]\\|^[ \t]*\\\\begin{[A-Za-z0-9*]+}" nil t)
-      (unless (seq-some (lambda (r) (and (<= (car r) (point)) (< (point) (cdr r)))) done)   ; its overlay
-        (let* ((c (org-element-context)) (ty (org-element-type c)))
-          (when (memq ty '(latex-environment latex-fragment))
-            (let ((b (org-element-begin c))
-                  (e (save-excursion (goto-char (org-element-end c)) (skip-chars-backward " \r\t\n") (point))))
-              (unless (member (cons b e) done)   ; found again at its end: Org makes the same overlay again
-                (push (cons b e) done)
-                (push (list (1- (position-bytes b)) (1- (position-bytes e))
-                            (if (or (eq ty 'latex-environment) (string-match-p "\\`\\(\\$\\$\\|\\\\\\[\\)" (org-element-property :value c))) 1 0))
-                      out)
-                (goto-char b)))))))
-    (dolist (x (sort out (lambda (x y) (< (car x) (car y))))) (princ (format "!tex %d %d %d\n" (car x) (nth 1 x) (nth 2 x)))))
+  (setq org-show-made nil)
+  (org--latex-preview-region (point-min) (point-max))
+  (dolist (o (sort (seq-filter (lambda (o) (eq (overlay-get o 'org-overlay-type) 'org-latex-overlay)) (overlays-in (point-min) (point-max)))
+                   (lambda (x y) (< (overlay-start x) (overlay-start y)))))
+    (let ((b (overlay-start o)) (e (overlay-end o)))
+      (princ (format "!tex %d %d %d\n" (1- (position-bytes b)) (1- (position-bytes e))
+                     (nth 2 (seq-find (lambda (r) (and (= (car r) b) (= (nth 1 r) e))) org-show-made))))
+      (delete-overlay o)))
   (let ((h (plist-get (org-export--get-inbuffer-options (org-export-get-backend 'latex)) :latex-header)))
     (when h (dolist (x (split-string h "\n")) (princ (format "!hdr %s\n" x))))))
 (defun org-show-runs (kind prop val)
@@ -72,4 +74,5 @@
             (org-show-runs "d" 'display (lambda (v) (let ((r (funcall raise v))) (and r (< r 0))))))
           (org-show-tex))
       (error (princ (format "!error %S\n" err))))))
+(delete-directory org-preview-latex-image-directory t)
 (setq command-line-args-left nil)

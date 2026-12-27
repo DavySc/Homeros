@@ -1,0 +1,18 @@
+$ cp -r /tmp/rv/cs2/X . && dotnet restore X/X.csproj > restore.log 2>&1
+start X/T.cs
+see public record R
+$ sleep 25
+keys 5G<Space>mn
+see FullyQualifiedName~A.B.C.R.
+see Compilation finished
+keys 6G<Space>mn
+see Compilation finished
+keys 11G<Space>mn
+see FullyQualifiedName=A.B.C.R.T2
+see Compilation finished
+keys 8G<Space>mn
+see Compilation finished
+$ sleep 2
+keys 14G<Space>mn
+see Compilation finished
+see FullyQualifiedName=A.B.C.R+I+Deep.T3

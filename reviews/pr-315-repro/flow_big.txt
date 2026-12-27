@@ -1,0 +1,21 @@
+# How long a large pull request takes to open: 400 C files of 300 changed lines each.
+$ git init -q --bare -b main hub.git && git init -q -b main p && cd p && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f'
+$ cd p && for i in $(seq 400); do for j in $(seq 300); do echo "int f${i}_$j(int a) { return a + $j; /* x */ }"; done > f$i.c; done && printf 'n\n' > notes.txt && git add . && git commit -qm init && git push -q ../hub.git main
+$ cd p && git checkout -qb import-batches && sed -i 's/a + /a * 2 + /' f*.c && git commit -qam batches && git push -q ../hub.git import-batches import-batches:refs/pull/412/head && git checkout -q main && git branch -qD import-batches && git reflog expire --expire=now --all && git gc -q --prune=now
+$ cd p && git remote add origin https://github.com/acme/ledger.git && git config url."$FLOW_DIR/hub.git".insteadOf https://github.com/acme/ledger.git
+$ python3 /home/claude/probe/reviews/pr-315-repro/host.py
+cd p
+start notes.txt
+see notes.txt
+keys <Space>gi
+see ○ Batch the ledger import
+$ date +%s.%N > ~/t0
+keys /Batch the<CR><CR>
+see Files  0 of 400 read
+$ date +%s.%N > ~/t1
+keys gg
+see Batch the ledger import
+$ ps -o rss= -C homeros > ~/rss
+keys /NEVERTHERE<CR>
+see STOP
+end

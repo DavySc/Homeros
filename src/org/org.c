@@ -2074,13 +2074,22 @@ static void hidel(size_t a, size_t z)
 	if (z > CE) z = CE;
 	if (a < z) hide(a, z, "");
 }
+/* where line starts in the text at the last update, as orgfx_faces reads
+   it: one parse per frame, the deferred update refreshes both; ORG_NONE
+   on a line the edits since touched */
+static size_t old_line(const OrgFx *f, size_t line)
+{
+	size_t p = text_line_start(f->t, line);
+	if (!f->dirty || (line < text_lines(f->t) && text_line_start(f->t, line + 1) <= f->lo)) return p;
+	return p > f->hc ? p - f->hc + f->ho : ORG_NONE;
+}
 size_t orgfx_conceal(OrgFx *f, size_t line, Conceal *out, size_t cap)
 {
-	orgfx_update(f, NULL);
 	S = (const unsigned char *)f->s; N = f->n; PE = f->e; PK = f->k; X = f;
-	CL = text_line_start(f->t, line); CE = eol(CL);
+	CL = old_line(f, line);
 	C = out; CN = 0; CCAP = cap;
-	if (CL >= N && N) return 0;
+	if (CL == ORG_NONE || (CL >= N && N)) return 0;
+	CE = eol(CL);
 	size_t pl = CL ? prevl(CL) : 0, b = blanks(CL);
 	Scan c = (FZ = 0, scan_at(f, pl));   /* a headline may end a block: from the line above */
 	if (CL) while (link_next(&c, CL)) ;
@@ -3111,52 +3120,56 @@ static int valid(size_t l)
 	return m == ORG_NONE || l < VM || l > VC;
 }
 
+/* the spans o[0, k) of the last update's text in the text now (as
+   orgfx_faces: one parse per frame), less those an edit since touched */
+static size_t to_new(const OrgFx *f, OrgTex *o, size_t k)
+{
+	size_t j = 0;
+	for (size_t i = 0; i < k; i++)
+		if (!f->dirty || o[i].z <= f->lo) o[j++] = o[i];
+		else if (o[i].a >= f->ho) o[j++] = (OrgTex){ o[i].a - f->ho + f->hc, o[i].z - f->ho + f->hc, o[i].display };
+	return j;
+}
 /* org-format-latex's walk (org-latex-preview): at the end of each match of
    $, \( or \[, or of a line's \begin{name}, org-element-context; a fragment
-   or environment beginning on the line is kept, its blanks after dropped,
-   and found again from a match inside it.  Org passes over what an
-   environment's overlay covers: from the match that finds one, a line's
-   walk stops, and on its affiliated keywords' lines the walk starts at the
-   first of them.  An environment is kept on the line of its first keyword
-   (its \begin line finds it if they do not).  Known difference, as
-   cookie_at: radio links are not looked for */
+   or environment is kept, its blanks after dropped, and the search goes on
+   from its end (so a line starts inside a fragment from the lines before).
+   An environment is kept on its first line, and nothing else on its lines:
+   its overlay deletes those of its keywords' values (org-place-formula-image).
+   Known difference, as cookie_at: radio links are not looked for */
 size_t orgfx_latex(OrgFx *f, size_t line, OrgTex *out, size_t cap)
 {
-	size_t k = 0, l, e, m, a, z, x, s;
-	orgfx_update(f, NULL);
+	size_t k = 0, l, e, m, a, z, x, p;
 	S = (const unsigned char *)f->s; N = NN = f->n; PE = f->e; PK = f->k; X = NULL; LO = 0; RN = 0;
-	l = text_line_start(f->t, line), e = eol(l);
-	if (l >= N && N) return 0;
-	int af = (x = at_point(l)) != ORG_NONE && PE[x].type == ORG_LATEX_ENVIRONMENT && PE[x].aff > l;
-	s = af ? PE[x].begin : l;
-	if (af && s == l && cap) {
+	if ((l = old_line(f, line)) == ORG_NONE || (l >= N && N)) return 0;
+	e = eol(l);
+	if ((x = at_point(l)) != ORG_NONE && PE[x].type == ORG_LATEX_ENVIRONMENT) {
 		for (z = PE[x].end; z > l && one(z - 1, " \r\t\n"); z--) ;
-		out[k++] = (OrgTex){ l, z, 1 };
+		if (PE[x].begin == l && cap) out[k++] = (OrgTex){ l, z, 1 };
+		return to_new(f, out, k);
 	}
 	FOLD = 1;   /* context() parses, as cookie_at */
-	for (size_t p = s; p < e && k < cap; p++) {
+	int n = context(l);
+	for (p = n && OB[n - 1].t == O_LATEX && OB[n - 1].b < l ? ctx_end(n) : l; p < e && k < cap; p++) {
 		if (S[p] == '$') m = p + 1;
 		else if (S[p] == '\\' && one(p + 1, "([")) m = p + 2;
-		else if (p == blanks(l) && lit(p, "\\begin{")) {
-			for (m = p + 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;
-			if (m == p + 7 || !is(m++, "}")) continue;
+		else if (p == l && lit(m = blanks(l), "\\begin{")) {
+			for (m += 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;
+			if (m == blanks(l) + 7 || !is(m++, "}")) continue;
 		} else continue;
-		int n = context(m);
-		if (n ? OB[n - 1].t != O_LATEX : EL == ORG_NONE || PE[EL].type != ORG_LATEX_ENVIRONMENT) continue;
-		a = n ? OB[n - 1].b : PE[EL].begin;
-		for (z = ctx_end(n); z > a && one(z - 1, " \r\t\n"); z--) ;
-		if (a >= l && (!k || a > out[k - 1].a)) out[k++] = (OrgTex){ a, z, !n || is(a, "$$") || is(a, "\\[") };
-		if (!n) break;
+		if (!(n = context(m)) || OB[n - 1].t != O_LATEX) { p = m - 1; continue; }
+		a = OB[n - 1].b;
+		out[k++] = (OrgTex){ a, z = ctx_end(n), is(a, "$$") || is(a, "\\[") };
+		p = (z > m ? z : m) - 1;
 	}
 	FOLD = 0;
-	return k;
+	return to_new(f, out, k);
 }
 /* org-export's :latex-header (org-export--get-inbuffer-options): each
    LATEX_HEADER keyword's value, trimmed, in order */
 size_t orgfx_latex_header(OrgFx *f, OrgTex *out, size_t cap)
 {
 	size_t k = 0, a, z;
-	orgfx_update(f, NULL);
 	S = (const unsigned char *)f->s; N = f->n;
 	for (size_t i = 0; i < f->k && k < cap; i++) {
 		if (f->e[i].type != ORG_KEYWORD) continue;
@@ -3165,7 +3178,7 @@ size_t orgfx_latex_header(OrgFx *f, OrgTex *out, size_t cap)
 		for (a = blanks(z + 1), z = eol(a); z > a && one(z - 1, " \t\r"); z--) ;
 		out[k++] = (OrgTex){ a, z, 0 };
 	}
-	return k;
+	return to_new(f, out, k);
 }
 
 /* ---- the searches: org-link-search, org-link--search-radio-target ---- */
@@ -4342,7 +4355,8 @@ static const char *toggle_box(size_t pos)
 	if (!single) lo = meta_end(b, 1), hi = next_head(b);
 	else lo = b, hi = eol(b);
 	if ((lo = next_item(lo, hi)) == ORG_NONE) { r = "No item in subtree"; goto out; }
-	cookies(blanks(bullet_end(lo)), 1, &q);
+	cookies(a = blanks(bullet_end(lo)), 1, &q);
+	if (lit(a, "[@") && !digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;   /* its counter-re takes digits only (org-list-allow-alphabetical off) */
 	ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';   /* org-at-item-checkbox-p: blanks after the box */
 	for (size_t p = lo; p < hi && (q = next_item(p, hi)) != ORG_NONE; ) {
 		size_t n0 = N, bot = lstruct(q);

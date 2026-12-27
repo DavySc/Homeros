@@ -186,7 +186,7 @@ static int w_unlink(const char *p)
 static int w_rename(const char *a, const char *b)
 {
 	wchar_t w[PATH_MAX], v[PATH_MAX];
-	return wpath(a, w) || wpath(b, v) ? -1 : MoveFileExW(w, v, MOVEFILE_REPLACE_EXISTING) ? 0 : werr();
+	return wpath(a, w) || wpath(b, v) ? -1 : MoveFileExW(w, v, 0) ? 0 : werr();
 }
 
 /* a new empty file, or the one there (run's create) */
@@ -216,7 +216,7 @@ static char *w_getcwd(char *out, size_t cap)
 #define mkdir(p, mode) w_mkdir(p)
 #define rmdir w_rmdir
 #define unlink w_unlink
-#define rename w_rename
+#define move w_rename
 #define open w_open
 #define getcwd w_getcwd
 #else
@@ -229,6 +229,8 @@ static void os_path(const char *p, char *out, size_t cap)
 	out[n] = 0;
 }
 #define posix_path os_path
+
+#define move file_move   /* a file made since the listing stays, as with copyfile's O_EXCL */
 #endif
 
 /* cache.lua: entries by id; dir NULL once forgotten.  old marks the
@@ -1056,7 +1058,7 @@ static int run(const OilAction *a)
 	case OIL_DELETE: return rm_r(a->etype, a->src);
 	/* recursive_move: a rename, or else (another device, but any error
 	   does it) a copy and a delete */
-	case OIL_MOVE: return rename(a->src, a->dst) && (cp_r(a->etype, a->src, a->dst) || rm_r(a->etype, a->src)) ? -1 : 0;
+	case OIL_MOVE: return move(a->src, a->dst) && (cp_r(a->etype, a->src, a->dst) || rm_r(a->etype, a->src)) ? -1 : 0;
 	default: return cp_r(a->etype, a->src, a->dst);
 	}
 }
@@ -1179,7 +1181,7 @@ static int render(Editor *e, Buf *b, const char *name, int fetch)
 /* watch_for_changes (view.lua): a directory changed on disk.  An oil
    buffer on screen (only those are watched) is read again, the cursor on
    the entry and column it was on, which oil leaves to the line; a modified
-   one stays.  On Linux the watch is every directory's, so a listing that
+   one stays until u takes its edits back (Davy, 2026-12-23).  On Linux the watch is every directory's, so a listing that
    is the same is left as it is. */
 static void refresh(Editor *e, Buf *b)
 {
@@ -1195,7 +1197,7 @@ static void refresh(Editor *e, Buf *b)
 void tools_watch(Editor *e, int fd)
 {
 	for (Buf *b = e->bufs; b; b = b->next)
-		if (b->watch == fd && dir_of(b) && !core_modified(b)) refresh(e, b);
+		if (b->watch == fd && dir_of(b) && !(b->changed = 2 * core_modified(b))) refresh(e, b);   /* 2: missed, no W11 */
 }
 
 /* w:oil_original_buffer, for q: what a window showed before oil */
@@ -1278,14 +1280,39 @@ static void short_path(char *out, size_t cap, const char *p, int dir)
 	os_path(t, out, cap);
 }
 
+/* the open files move a moved go with it, unsaved text and all, and the
+   directories listed (util.update_moved_buffers) */
+static void follow(Editor *e, const OilAction *a)
+{
+	char p[PATH_MAX], url[PATH_MAX + 6];
+	for (Buf *x = e->bufs; x; x = x->next) {
+		const char *d = dir_of(x);
+		if (!x->path || (!d && !x->text)) continue;
+		posix_path(d ? d : x->full, p, sizeof p);
+		if (!oil_follow(a, p, sizeof p)) continue;
+		if (!d) os_path(p, url, sizeof url), core_buf_rename(e, x, url);
+		else {
+			char *u = (snprintf(url, sizeof url, "oil://%s", p), strdup(url));
+			if (!u) continue;
+			core_buf_watch(e, x, NULL);
+			free(x->path);
+			x->path = x->full = u;
+			watch(e, x);
+		}
+	}
+}
+
 /* the answer: y runs the actions and shows every oil buffer from the
    cache again (rerender_all_oil_buffers), n keeps the edits */
 static void answer(Editor *e, int yes)
 {
 	if (C.discard && yes) render(e, C.discard, NULL, 1);
 	if (C.n && yes) {
-		int done;
-		const char *err = oil_apply(C.a, C.n, &done);
+		const char *err = NULL;
+		for (int i = 0, done; i < C.n && !err; i++) {
+			err = oil_apply(&C.a[i], 1, &done);
+			if (done) follow(e, &C.a[i]);
+		}
 		for (Buf *x = e->bufs; x; x = x->next) if (dir_of(x)) render(e, x, NULL, 0);
 		if (err) core_msg(e, "%s", err);
 	}

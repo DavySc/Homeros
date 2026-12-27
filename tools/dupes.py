@@ -9,9 +9,8 @@
  - owned: a mechanism's telltale (tests/owners.txt) outside its owner files,
    the same job written differently, which no token comparison can see.
   tools/dupes.py [MIN] [files...]   default: every .c and .h under src/ ref/ include/
-The last two read only the editor's modules (src/*/, ref/, include/): the
-programs in src/*/*/ (benches, probes, the infoview server) are separate
-programs, like tests/, not the editor.
+The last two read only the editor: the benches, checks, probes and the
+infoview's servers in src/*/*/ are separate programs, like tests/.
 Findings listed in tests/dupes-known.txt (a copy its owner has yet to fold)
 pass; exit 1 on any other, or on a listed one that is gone, so the list only
 shrinks."""
@@ -68,7 +67,7 @@ def main(argv):
 	m = int(argv[0]) if argv and argv[0].isdigit() else 50
 	files = [a for a in argv if not a.isdigit()] or sorted(
 		f for d in ('src', 'ref', 'include') for f in glob.glob(d + '/**/*.[ch]', recursive=True))
-	mods = [f for f in files if f.count('/') <= 2 - f.startswith(('ref/', 'include/'))]
+	mods = [f for f in files if not re.match(r'src/\w+/(bench|check|oracle|probe|serve|test)/', f)]
 	hits = []   # (known-list key, message)
 	src = {f: clean(f) for f in files}
 	seen, toks = {}, {f: tokens(src[f]) for f in files}
@@ -91,7 +90,7 @@ def main(argv):
 				hits.append((f'{g} {f} {zlib.crc32(s.encode()):08x}', f'renamed copy: {g}:{j} {f}:{n}'))
 	for name, rx, own in (l.rstrip('\n').split(' | ') for l in open('tests/owners.txt') if l.strip() and l[0] != '#'):
 		for f in mods:
-			if f.startswith('include/') or any(fnmatch.fnmatch(f, o) for o in own.split()): continue
+			if any(fnmatch.fnmatch(f, o) for o in own.split()): continue
 			for n, line in enumerate(src[f], 1):
 				if re.search(rx, line):
 					hits.append((f'{name} {f}', f'{name} outside {own}: {f}:{n}'))

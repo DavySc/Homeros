@@ -144,11 +144,12 @@ int main(void)
 	/* keys */
 	static const WPARAM chars[] = { 'a', 0xD835, 0xDCDD, 8, 27, 0xDCDD, 0xE9, 13 };
 	for (unsigned i = 0; i < sizeof chars / sizeof *chars; i++) PostMessageW(win, WM_CHAR, chars[i], 0);
-	static const WPARAM vks[] = { VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_DELETE };
-	for (unsigned i = 0; i < 5; i++) PostMessageW(win, WM_KEYDOWN, vks[i], 0);
-	CHECK(input(k, 1) == 11);   /* one slot per call: nothing lost; the lone 0xDCDD gives none */
+	static const WPARAM vks[] = { VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN, VK_DELETE, VK_HOME, VK_END, VK_PRIOR, VK_NEXT };
+	for (unsigned i = 0; i < 9; i++) PostMessageW(win, WM_KEYDOWN, vks[i], 0);
+	CHECK(input(k, 1) == 15);   /* one slot per call: nothing lost; the lone 0xDCDD gives none */
 	CHECK(k[0] == 'a' && k[1] == 0x1D4DD && k[2] == KEY_BS && k[3] == KEY_ESC && k[4] == 0xE9
-	      && k[5] == KEY_ENTER && k[6] == KEY_LEFT && k[7] == KEY_RIGHT && k[8] == KEY_UP && k[9] == KEY_DOWN && k[10] == KEY_DEL);
+	      && k[5] == KEY_ENTER && k[6] == KEY_LEFT && k[7] == KEY_RIGHT && k[8] == KEY_UP && k[9] == KEY_DOWN && k[10] == KEY_DEL
+	      && k[11] == KEY_HOME && k[12] == KEY_END && k[13] == KEY_PGUP && k[14] == KEY_PGDN);
 	BYTE ks[256] = { 0 };
 	ks[VK_CONTROL] = 0x80;
 	SetKeyboardState(ks);
@@ -180,15 +181,31 @@ int main(void)
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_KEYDOWN, VK_F5, 0);
 	PostMessageW(win, WM_KEYDOWN, VK_F11, 0);
-	CHECK(input(k, 4) == 2 && k[0] == KEY_S_F5 && k[1] == KEY_S_F11);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);      /* Shift alone, and below Control alone: F9 still */
+	CHECK(input(k, 4) == 3 && k[0] == KEY_S_F5 && k[1] == KEY_S_F11 && k[2] == KEY_F9);
 	ks[VK_CONTROL] = 0x80;                        /* F10 with Control comes as a system key too */
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
-	CHECK(input(k, 4) == 1 && k[0] == KEY_CS_F10);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
+	CHECK(input(k, 4) == 2 && k[0] == KEY_CS_F10 && k[1] == KEY_CS_F9);
 	ks[VK_SHIFT] = 0;
 	SetKeyboardState(ks);
 	PostMessageW(win, WM_SYSKEYDOWN, VK_F10, 0);
-	CHECK(input(k, 4) == 1 && k[0] == KEY_C_F10);
+	PostMessageW(win, WM_KEYDOWN, VK_F9, 0);
+	CHECK(input(k, 4) == 2 && k[0] == KEY_C_F10 && k[1] == KEY_F9);
+	/* Ctrl+= makes the text bigger (no key of its own), Ctrl+0 its first size */
+	int zw, zh, bw, bh;
+	b->cell(0, &zw, &zh);
+	PostMessageW(win, WM_KEYDOWN, VK_OEM_PLUS, 0);
+	int nz = input(k, 4);
+	for (int i = 0; i < nz; i++) CHECK(k[i] == KEY_RESIZE);
+	b->cell(0, &bw, &bh);
+	CHECK(bh > zh);
+	PostMessageW(win, WM_KEYDOWN, '0', 0);
+	nz = input(k, 4);
+	for (int i = 0; i < nz; i++) CHECK(k[i] == KEY_RESIZE);
+	b->cell(0, &bw, &bh);
+	CHECK(bw == zw && bh == zh);
 	ks[VK_CONTROL] = 0;
 	SetKeyboardState(ks);
 	for (int i = 0; i < 600; i++) PostMessageW(win, WM_CHAR, 'x', 0);
@@ -240,12 +257,27 @@ int main(void)
 	PostMessageW(win, WM_MOUSEMOVE, 0, MAKELPARAM(6 * cw, 4 * ch));
 	CHECK(input(k, 8) == 4 && k[0] == key_mouse(KEY_MOUSE_LEFT, 2, 3) && k[1] == key_mouse(KEY_MOUSE_DRAG, 4, 5)
 	      && k[2] == key_mouse(KEY_MOUSE_DRAG, 4, 0) && k[3] == key_mouse(KEY_MOUSE_RELEASE, 4, 0));
+	/* the pointer over a line between windows: the resize arrows */
+	static const struct { int attr; LPCWSTR id; } sh[] = {
+		{ ATTR_COL_LINE, (LPCWSTR)IDC_SIZEWE }, { ATTR_ROW_LINE, (LPCWSTR)IDC_SIZENS }, { ATTR_NONE, (LPCWSTR)IDC_IBEAM } };
+	for (int i = 0; i < 3; i++) {
+		put(&g, 3, 6, " ", 1, sh[i].attr);
+		present(&g, &shown);
+		POINT at = { 6 * cw + 1, 3 * ch + 1 };
+		ClientToScreen(win, &at);
+		SetCursorPos(at.x, at.y);
+		SendMessageW(win, WM_SETCURSOR, (WPARAM)win, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+		CHECK(GetCursor() == LoadCursorW(NULL, sh[i].id));
+	}
 	POINT pt = { 4 * cw + 1, 1 * ch + 1 };
 	ClientToScreen(win, &pt);
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, 2 * WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 2), MAKELPARAM(pt.x, pt.y));
 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, -WHEEL_DELTA / 2), MAKELPARAM(pt.x, pt.y));
 	CHECK(input(k, 8) == 3 && k[0] == key_mouse(KEY_WHEEL_UP, 1, 4) && k[1] == k[0] && k[2] == key_mouse(KEY_WHEEL_DOWN, 1, 4));
+	PostMessageW(win, WM_MOUSEHWHEEL, MAKEWPARAM(0, WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
+	PostMessageW(win, WM_MOUSEHWHEEL, MAKEWPARAM(0, -WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));
+	CHECK(input(k, 8) == 2 && k[0] == key_mouse(KEY_WHEEL_RIGHT, 1, 4) && k[1] == key_mouse(KEY_WHEEL_LEFT, 1, 4));
 
 	/* the clipboard: UTF-8 with LF in, UTF-16 with CRLF on the clipboard */
 	static const char clip[] = "a\n\xc3\xa9\xf0\x9d\x93\x9d";   /* a, LF, é, 𝓝 */

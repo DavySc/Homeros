@@ -1,0 +1,27 @@
+--- /home/claude/Homeros/src/debug/check/stress_target.c	2026-12-25 10:41:25.980018892 +0000
++++ s.c	2026-12-25 11:45:20.241452424 +0000
+@@ -56,11 +56,11 @@
+ 		for (int i = 0; i < 3; i += 1) if (known && !step && rnd(3) == 0) traps[trap_count++] = fn[i];
+ 		if (trap_count && rnd(8) == 0) traps[trap_count] = traps[0], trap_count += 1;
+ 		target_resume(t, traps, trap_count, step);
+-		if (!round && argc > 4 && target_halt(t)) FAIL("a halt before the system's breakpoint for the debugger");
+ 		bool stopped = false;
+ 		for (DWORD start = GetTickCount(), halt_after = rnd(4); !stopped;) {
+ 			stopped = target_wait(t, rush ? 0 : rnd(3), &e);
+ 			seen[e.kind] += 1;
++			if (argc > 4 && !seen[TARGET_BREAK] && target_halt(t)) FAIL("a halt before the system's breakpoint for the debugger");
+ 			if (e.kind == TARGET_LATE && e.code == 0) FAIL("a late trap event found its thread already put back");
+ 			if (e.kind == TARGET_MODULE && !strstr(e.text, ".dll") && !strstr(e.text, ".DLL")) FAIL("a module without its path: '%s'", e.text);
+ 			if (e.kind == TARGET_THREAD && lives < 64) live[lives++] = e.thread;
+@@ -76,7 +76,10 @@
+ 				if (GetTickCount() - start > 20000) FAIL("no stop in 20 s (step of thread %u)", step);
+ 				continue;
+ 			}
+-			if (!target_halt(t)) continue;   /* attached, before the system's breakpoint: that one stops it */
++			if (!target_halt(t)) {   /* attached, before the system's breakpoint: that one stops it */
++				if (argc <= 4 || seen[TARGET_BREAK]) FAIL("a halt refused");
++				continue;
++			}
+ 			halts += 1, e.kind = TARGET_RUNNING;
+ 			break;
+ 		}

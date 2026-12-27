@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include "core.h"
 #include "file.h"
@@ -65,6 +66,14 @@ static const char *const zls_roots[] = { "zls.json", "build.zig", ".git", NULL }
    folder, which file_root gives when neither is found */
 static const char *const ols_argv[] = { "ols", NULL };
 static const char *const ols_roots[] = { "ols.json", ".git", NULL };
+/* nvim-lspconfig's lua_ls, but the nearest mark wins: there a .luarc.json
+   beats a nearer stylua.toml */
+static const char *const luals_argv[] = { "lua-language-server", NULL };
+static const char *const luals_roots[] = { ".emmyrc.json", ".luarc.json", ".luarc.jsonc", ".luacheckrc",
+	".stylua.toml", "stylua.toml", "selene.toml", "selene.yml", ".git", NULL };
+/* nvim-lspconfig's gopls */
+static const char *const gopls_argv[] = { "gopls", NULL };
+static const char *const gopls_roots[] = { "go.work", "go.mod", ".git", NULL };
 static const LspServer table[] = {
 	{ "lean", "lean4", lean_argv, lean_roots, 1 },
 	{ "c", "c", clangd_argv, clangd_roots, 0 },
@@ -76,6 +85,8 @@ static const LspServer table[] = {
 	{ "sql", "sql", bombus_argv, no_roots, 0 },
 	{ "zig", "zig", zls_argv, zls_roots, 0 },
 	{ "odin", "odin", ols_argv, ols_roots, 0 },
+	{ "lua", "lua", luals_argv, luals_roots, 0 },
+	{ "go", "go", gopls_argv, gopls_roots, 0 },
 	{ NULL, NULL, NULL, NULL, 0 },
 };
 const LspServer *lsp_servers = table;
@@ -93,6 +104,8 @@ typedef struct Srv {
 	char *root;
 	int proc;               /* -1: not running */
 	int ready;              /* initialize answered: messages may go */
+	int loose;              /* no mark above its files: told of no folder */
+	int asks;               /* initialize waits for nvim (on_dirs()) */
 	int closing;            /* its last file closed: freed once it exits */
 	Str in, held;           /* bytes read and not yet handled; messages waiting for ready */
 	Str init;               /* a Lean server's answer to initialize, for a bridge opened later */
@@ -105,12 +118,14 @@ typedef struct Srv {
 	LspDoc *docs;
 	struct Srv *link;
 } Srv;
+static long tick;               /* didChanges sent for any file */
 
 struct LspDoc {
 	Srv *s;
 	char *uri;
 	const Text *t;
 	long ver;               /* didChanges sent */
+	long at;                /* the last one's tick */
 	int bad;                /* holds what is not UTF-8: changes go as the whole text */
 	Str chg;                /* this command's contentChanges, not yet sent */
 	Set diag, prog, done;   /* done: Lean's goals accomplished (its silent diagnostics) */
@@ -123,6 +138,7 @@ struct LspDoc {
 	long floor;             /* the oldest version the log can map from */
 	long seen;              /* a Lean file: when last in a window (lsp_goals' count) */
 	int parked;             /* a Lean file closed to its server, not shown (lsp_goals) */
+	Str sess;               /* Lean's RPC session (lean.nvim's rpc.open), its JSON token as Lean sent it */
 	LspDoc *link;
 };
 
@@ -140,35 +156,45 @@ static int ntk;
 /* Text and one FACE_* per byte. */
 typedef struct { Str t, f; } Out;
 
-/* What it shows: the cursor (pos) of the last current window on a Lean
-   document d, at d's version ver.  One question at a time goes to Lean;
-   want: what is shown is owed a new one.  sess is Lean's RPC session for d
-   (lean.nvim's rpc.open), its JSON token as Lean sent it.  The last
-   answers: ng goals (-1: none at all), drawn in goals, and the expected
-   type in term; all is what the window holds, next the text that may
-   replace it.  again: the session was renewed once for this question. */
-static struct {
-	Editor *e;
-	int nr, off, busy, want, again, shown, ng;
+/* What one part of the window shows: what Lean says at pos in d, asked
+   at d's version ver; want: owed a new answer; again: its session was
+   renewed once for this question.  The last answers: ng goals (-1: none
+   at all), drawn in goals, and the expected type in term; body is all of
+   it as drawn.  d NULL: the cursor's file was closed. */
+typedef struct {
 	LspDoc *d;
 	size_t pos;
 	long ver;
-	Str sess;
-	Out goals, term, all, next;
+	int want, again, shown, ng;
+	Out goals, term, body;
+} View;
+
+static void vfree(View *v)
+{
+	Str *s[] = { &v->goals.t, &v->goals.f, &v->term.t, &v->term.f, &v->body.t, &v->body.f };
+	for (int k = 0; k < 6; k++) str_free(s[k]);
+}
+
+/* The window: v[0] follows the cursor of the last current window on a
+   Lean document (but while paused, \p), v[1..nv) are the pins (\x), as
+   VS Code's infoview shows them.  One question at a time goes to Lean,
+   about v[ask].  all is what the window holds, next the text that may
+   replace it. */
+static struct {
+	Editor *e;
+	int nr, off, busy, paused, nv, ask;
+	View *v;
+	Out all, next;
 } G;
 static Str q;                   /* a question's params */
 
-/* file:// and the absolute path, percent-encoded but for / and RFC 3986's
-   unreserved characters (VS Code's). */
+/* file:// and the absolute path, percent-encoded (VS Code's). */
 static char *uri(const char *abs)
 {
 	Str u = { 0 };
 	if (abs[0] == '/') str_lit(&u, "file://");
 	else str_lit(&u, "file:///");        /* C:/x is file:///C:/x (RFC 8089) */
-	for (const unsigned char *p = (const unsigned char *)abs; *p; p++)
-		if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || strchr("/-._~:", *p))
-			str_add(&u, (const char *)p, 1);
-		else str_addf(&u, "%%%02X", *p);
+	str_addurl(&u, abs);
 	return u.s;
 }
 
@@ -273,7 +299,9 @@ static void lint(void *ctx)
 {
 	LspDoc *d = ctx;
 	LspDiag *v;
-	int n = sqlfmt_check(d->t, &v);
+	char *path = lsp_fname(d->uri);
+	int n = path ? sqlfmt_check(path, d->t, &v) : -1;
+	free(path);
 	clear(&d->diag);
 	if (n >= 0) free(d->diag.v), d->diag = (Set){ v, n, n, d->ver };
 	core_changed = 1;
@@ -291,6 +319,55 @@ static void open_doc(LspDoc *d)
 	tokens(d);
 }
 
+static int is_lua(const Srv *s) { return s->def->argv == luals_argv; }
+static int is_go(const Srv *s) { return s->def->argv == gopls_argv; }
+
+/* abs, of root root, is Go's own library (its go.mod is in GOROOT/src and
+   src/cmd, with a VERSION saying "go1..." beside src) or a dependency in the
+   module cache, GOPATH/pkg/mod/path@version/ (one moved by GOMODCACHE gets
+   a gopls of its own) */
+static int go_library(const char *abs, const char *root)
+{
+	char f[PATH_MAX + 32], v[4] = "";
+	for (int i = 0; i < 2 && strcmp(v, "go1"); i++) {
+		snprintf(f, sizeof f, "%s%s/../VERSION", root, i ? "/.." : "");
+		FILE *h = fopen(f, "r");
+		if (h) { if (!fgets(v, sizeof v, h)) *v = 0; fclose(h); }
+	}
+	const char *m = strstr(abs, "pkg/mod/");
+	if (!m) m = strstr(abs, "pkg\\mod\\");
+	return !strcmp(v, "go1") || (m && strchr(m, '@'));
+}
+
+/* Where Neovim keeps the Lua that LuaLS should know, a JSON array: its
+   runtime and the folder of vim.pack's plugins, loaded or not (my-nvim
+   lists that folder's own; LuaLS finds a module at any depth).  Asked of
+   nvim once, while the first LuaLS starts: median 12 ms (10 to 28, 7
+   runs), but over a second from a cold disk (measured in PR 329's review
+   and after), so
+   LuaLS's initialize waits for the answer and the editor does not.  None
+   without nvim, or from one that says other things, which would leave
+   LuaLS an answer it cannot read. */
+static Str nvim_dirs;
+static int nvim_asked;   /* an nvim runs: its answer is for every LuaLS waiting */
+static void hello(Srv *s);
+static void on_dirs(void *ctx, int stream, const char *b, size_t n)
+{
+	(void)ctx;
+	if (stream == 1 && b) str_add(&nvim_dirs, b, n);
+	if (stream) return;
+	nvim_asked = 0;
+	if (nvim_dirs.n && strncmp(nvim_dirs.s, "[\"", 2)) nvim_dirs.n = 0;
+	for (Srv *s = srvs; s; s = s->link)
+		if (s->asks && !s->closing) hello(s);
+}
+static int ask_nvim(void)
+{
+	char *argv[] = { "nvim", "--headless", "--clean", "+lua io.write(vim.json.encode({ vim.env.VIMRUNTIME, vim.fn.stdpath('data') .. '/site/pack/core/opt' }))", "+q", NULL };
+	if (!nvim_asked && !nvim_dirs.n) nvim_asked = proc_spawn(argv, NULL, on_dirs, NULL) >= 0;
+	return nvim_asked;
+}
+
 static void start(Srv *s)
 {
 	s->ready = s->ntypes = 0;
@@ -299,22 +376,30 @@ static void start(Srv *s)
 	s->work = -1;
 	s->proc = builtin(s) ? -1 : proc_spawn((char *const *)s->def->argv, s->root, out, s);
 	if (s->proc < 0) return;
+	s->asks = is_lua(s) && ask_nvim();
+	if (!s->asks) hello(s);
+}
+
+/* The initialize request */
+static void hello(Srv *s)
+{
+	s->asks = 0;
 	char *u = uri(s->root);
 	o.n = 0;
-	str_addf(&o, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\",\"params\":{\"processId\":%ld,\"rootUri\":\"", (long)getpid());
-	if (u) str_add(&o, u, strlen(u));
+	str_addf(&o, "{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\",\"params\":{\"processId\":%ld", (long)getpid());
 	/* Neovim's workspace_folders, the root its name: ZLS runs its
 	   build-on-save only for a workspace folder (research/zig.md: none
 	   without it, 5 of 5 runs) */
-	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");
-	if (u) str_add(&o, u, strlen(u));
-	str_lit(&o, "\",\"name\":\"");
-	str_addq(&o, s->root, strlen(s->root));
+	if (!s->loose) {
+		str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\":[{\"uri\":\"%s\",\"name\":\"", u ? u : "", u ? u : "");
+		str_addq(&o, s->root, strlen(s->root));
+		str_lit(&o, "\"}]");
+	}
 	free(u);
 	/* Lean: incremental diagnostics (else 420 MB of JSON, measured in
 	   kittymax) and widgets (the infoview, package 14); $/progress for the
 	   status line (lualine's lsp_status) */
-	str_lit(&o, "\"}],\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
+	str_lit(&o, ",\"capabilities\":{\"textDocument\":{\"publishDiagnostics\":{\"versionSupport\":true,\"relatedInformation\":true},"
 	        "\"hover\":{\"contentFormat\":[\"markdown\",\"plaintext\"]},\"synchronization\":{\"didSave\":true},"
 	        /* Neovim's: links (a definition's name, not its whole range) and nested symbols */
 	        "\"definition\":{\"linkSupport\":true},\"typeDefinition\":{\"linkSupport\":true},\"implementation\":{\"linkSupport\":true},"
@@ -326,8 +411,19 @@ static void start(Srv *s)
 	        "\"signatureHelp\":{\"signatureInformation\":{\"activeParameterSupport\":true,\"parameterInformation\":{\"labelOffsetSupport\":true}}},"
 	        "\"rename\":{},\"codeAction\":{\"isPreferredSupport\":true,\"codeActionLiteralSupport\":{\"codeActionKind\":{\"valueSet\":"
 	        "[\"\",\"quickfix\",\"refactor\",\"refactor.extract\",\"refactor.inline\",\"refactor.rewrite\",\"source\",\"source.organizeImports\"]}}}},"
-	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true}}");
+	        "\"workspace\":{\"semanticTokens\":{\"refreshSupport\":true},\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true}");
+	/* LuaLS asks for its settings (handle()) only of a client that says it has some */
+	if (is_lua(s)) str_lit(&o, ",\"configuration\":true");
+	str_lit(&o, "},\"window\":{\"workDoneProgress\":true},\"general\":{\"positionEncodings\":[\"utf-16\"]},\"lean\":{\"incrementalDiagnosticSupport\":true,\"silentDiagnosticSupport\":true},"
+	        /* csharp-ls: framework code's definitions as csharp:/ URIs (none without, measured with 0.28.0) */
+	        "\"experimental\":{\"csharp\":{\"metadataUris\":true}}}");
 	if (s->def->lean) str_lit(&o, ",\"initializationOptions\":{\"hasWidgets\":true}");
+	/* completion fills in the parameters' names, as Davy has clangd do; no link to
+	   pkg.go.dev under K; and
+	   gopls watches the module's files itself, or a git checkout, a go get
+	   or generated code would leave it with the old ones (measured: it never
+	   saw a change on disk without this, in 1.6 s with it) */
+	if (is_go(s)) str_lit(&o, ",\"initializationOptions\":{\"usePlaceholders\":true,\"linksInHover\":false,\"fileWatcher\":\"fsnotify\"}");
 	str_lit(&o, "}}");
 	frame(s, 1);
 }
@@ -335,6 +431,7 @@ static void start(Srv *s)
 /* --- what is shown ---------------------------------------------------------- */
 
 static void gpoke(const LspDoc *d);
+static void commit(void);
 
 static void dfree(LspDiag *g) { free(g->msg); free(g->code); free(g->rel); free(g->raw); }
 
@@ -362,7 +459,8 @@ static void forget(LspDoc *d)
 	clear(&d->tok);
 	d->tokid = 0;
 	d->prog.ver = -1;                   /* elaborated anew: no word on it yet */
-	if (d == G.d) G.shown = 0, G.sess.n = 0;    /* a new server: its own RPC sessions */
+	d->sess.n = 0;                      /* a new server: its own RPC sessions */
+	for (int k = 0; k < G.nv; k++) G.v[k].shown &= G.v[k].d != d;
 	core_changed = 1;
 	gpoke(d);
 }
@@ -379,7 +477,7 @@ static void close_doc(LspDoc *d)
 static void reopen(LspDoc *d)
 {
 	forget(d);
-	d->ver++;
+	d->ver++, d->at = ++tick;
 	d->floor = d->ver;
 	d->nlog = 0;
 	d->chg.n = 0;   /* its didOpen sends the whole text */
@@ -393,9 +491,16 @@ static size_t shift_end(size_t z, size_t pos, size_t ndel, size_t nins)
 	return z <= pos ? z : z <= pos + ndel ? pos : z - ndel + nins;
 }
 
+/* where a goes: past what is inserted at it, as a mark that does not
+   stay left (Neovim's extmark, right_gravity) */
+static size_t shift_start(size_t a, size_t pos, size_t ndel, size_t nins)
+{
+	return a < pos ? a : (a > pos + ndel ? a : pos + ndel) - ndel + nins;
+}
+
 static int shift(LspDiag *g, size_t pos, size_t ndel, size_t nins)
 {
-	size_t a = g->a < pos ? g->a : (g->a > pos + ndel ? g->a : pos + ndel) - ndel + nins;
+	size_t a = shift_start(g->a, pos, ndel, nins);
 	size_t z = shift_end(g->z, pos, ndel, nins), fz = shift_end(g->fz, pos, ndel, nins);
 	if (g->a == g->z) z = a;
 	else if (a >= z) return 0;
@@ -430,8 +535,15 @@ LspDoc *lsp_open(const char *path, const Text *t)
 #ifdef _WIN32
 	for (char *p = abs; ok && *p; p++) if (*p == '\\') *p = '/';   /* a URI has '/' */
 #endif
+	/* framework code gd wrote (decompiled()): no server of its own, which
+	   would find no project there */
 	char r[PATH_MAX];
-	if (ok) file_root(abs, def->roots, r);
+	file_stdpath(r, sizeof r, 1, "/csharp/");
+#ifdef _WIN32
+	for (char *p = r; *p; p++) if (*p == '\\') *p = '/';   /* as abs */
+#endif
+	if (ok && !strncmp(abs, r, strlen(r))) return NULL;
+	int none = ok && file_root(abs, def->roots, r);
 	char *root = ok ? strdup(r) : NULL, *u = ok ? uri(abs) : NULL;
 	LspDoc *d = calloc(1, sizeof *d);
 	/* no $/lean/fileProgress yet; versions from 1, since a version 0 an
@@ -439,10 +551,17 @@ LspDoc *lsp_open(const char *path, const Text *t)
 	if (d) d->prog.ver = -1, d->ver = 1;
 	if (!d || !root || !u) { free(d); free(root); free(u); return NULL; }
 	Srv *s = srvs;
-	while (s && (s->def->argv != def->argv || s->closing || strcmp(s->root, root))) s = s->link;
+	/* gd into a library stays with the gopls that led there, as
+	   nvim-lspconfig's root_dir has it: it has read the library already,
+	   and a second one would read it again */
+	int lib = def->argv == gopls_argv && go_library(abs, root);
+	while (s && (s->def->argv != def->argv || s->closing || (!lib && strcmp(s->root, root)))) s = s->link;
 	if (!s) {
 		if (!(s = calloc(1, sizeof *s))) { free(root); free(d); free(u); return NULL; }
 		s->def = def; s->root = root;
+		/* as Neovim: LuaLS reads every Lua file of a folder it is told
+		   of (1,983 MB beside 850 files, 242 MB alone, 1 run each) */
+		s->loose = is_lua(s) && none;
 		start(s);
 		if (s->proc < 0 && !builtin(s)) {
 			/* Neovim's message (vim/lsp/_transport.lua), shortened: Neovim
@@ -450,7 +569,7 @@ LspDoc *lsp_open(const char *path, const Text *t)
 			   line would cut the reason off at 80 columns (review of PR 264);
 			   this one fits there with every server in the table */
 			fail.n = 0;
-			str_addf(&fail, "Spawning `%s` failed: not installed, not on PATH, or not executable", def->argv[0]);
+			str_addf(&fail, "Spawning `%s` failed: not on PATH, or not executable", def->argv[0]);
 			lsp_failed = fail.s;
 			free(root); free(s); free(d); free(u); return NULL;
 		}
@@ -481,8 +600,16 @@ void lsp_close(LspDoc *d)
 	while (*p != d) p = &(*p)->link;
 	*p = d->link;
 	forget(d);
-	if (G.d == d) G.d = NULL;
-	free(d->diag.v); free(d->prog.v); free(d->done.v); free(d->tok.v); free(d->chg.s); free(d->log); free(d->uri); free(d);
+	int was = G.nv;
+	for (int k = G.nv; k-- > 1; )         /* VS Code drops its pins too */
+		if (G.v[k].d == d) {
+			vfree(&G.v[k]);
+			memmove(G.v + k, G.v + k + 1, (size_t)(--G.nv - k) * sizeof *G.v);
+			G.ask = G.ask == k ? -1 : G.ask - (G.ask > k);
+		}
+	if (G.nv && G.v->d == d) G.v->d = NULL, G.paused = 0;   /* nothing left to pause */
+	if (G.nv < was) commit();             /* forget drew them still there */
+	free(d->sess.s); free(d->diag.v); free(d->prog.v); free(d->done.v); free(d->tok.v); free(d->chg.s); free(d->log); free(d->uri); free(d);
 	if (s->docs) return;
 	/* the last file of the project: the server goes (it is freed once it
 	   has exited, since the loop still calls lsp_out until then) */
@@ -510,6 +637,8 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 	shift_set(&d->prog, pos, ndel, nins);
 	shift_set(&d->done, pos, ndel, nins);
 	shift_set(&d->tok, pos, ndel, nins);
+	for (int k = 0; k < G.nv; k++)          /* a part moves as lean.nvim's pin's extmark does */
+		if (G.v[k].d == d) G.v[k].pos = shift_start(G.v[k].pos, pos, ndel, nins);
 	if (builtin(d->s)) return;
 	Ed e = { d->ver, { 0, 0 }, { 0, 0 }, { 0, 0 } };
 	where(t, pos, &e.s.l, &e.s.c);
@@ -547,7 +676,7 @@ void lsp_edit(LspDoc *d, const Text *t, size_t pos, size_t ndel, const char *ins
 void lsp_flush(LspDoc *d)
 {
 	if (!d || !d->chg.n || d->parked) return;   /* reopen() sends it all */
-	d->ver++;
+	d->ver++, d->at = ++tick;
 	/* Bombus's extension checks 400 ms after the last change (a check
 	   of a 585 KB script takes 34 ms: too long for every key) */
 	if (builtin(d->s)) { d->chg.n = 0; loop_timer(lint, d, 400); return; }
@@ -727,13 +856,26 @@ static void ranges(LspDoc *d, Set *v, long ver, const char *m, int arr, int add)
 	core_changed = 1;
 }
 
-static LspDoc *doc(Srv *s, const char *m, int uri)
+/* the open document of URI u, or NULL.  A server's own spelling of it is
+   ours again once decoded: gopls leaves an @ as it is (the module cache's
+   path@version), where uri() writes %40 */
+static LspDoc *doc_of(const char *u)
 {
-	for (LspDoc *d = s->docs; d; d = d->link) {
-		size_t l = strlen(d->uri);
-		if (uri >= 0 && tk[uri].type == 's' && tk[uri].z - tk[uri].a == l && !memcmp(m + tk[uri].a, d->uri, l)) return d;
-	}
-	return NULL;
+	LspDoc *d = NULL;
+	char *f = lsp_fname(u), *own = f ? uri(f) : NULL;
+	for (Srv *s = srvs; own && s && !d; s = s->link)
+		for (d = s->docs; d && strcmp(d->uri, own); d = d->link) ;
+	free(f); free(own);
+	return d;
+}
+
+/* the one of server s that token tok of m names */
+static LspDoc *doc(const Srv *s, const char *m, int tok)
+{
+	char *u = str(m, tok);
+	LspDoc *d = u ? doc_of(u) : NULL;
+	free(u);
+	return d && d->s == s ? d : NULL;
 }
 
 /* The face of each token type the server named in its legend, as Neovim
@@ -811,9 +953,8 @@ void lsp_faces(const Buf *b, size_t a, size_t z, unsigned char *face)
 		for (size_t j = v->v[i].a > a ? v->v[i].a : a; j < v->v[i].z && j < z; j++) face[j - a] = (unsigned char)v->v[i].sev;
 }
 
-static int apply(const char *m, int we, const char *uri, long ver);
-static char *cmduri;   /* executeCommand's file while it runs, and its version */
-static long cmdver;
+static int apply(const char *m, int we, long at);
+static long cmdat = -1;   /* executeCommand's tick while it runs */
 
 /* the strings of array arr that are one byte once unescaped (clangd's
    "\"") into to, NUL-ended */
@@ -835,11 +976,17 @@ static void handle(Srv *s, const char *m, size_t n)
 		   applied as Neovim's handler does, answered applied unless it
 		   failed (refused as newer than the edits still is: its pcall saw
 		   no error) */
-		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmduri, cmdver) != 0 : -1;
+		int ok = is(m, meth, "workspace/applyEdit") ? apply(m, json_get(m, tk, p, "edit"), cmdat) != 0 : -1;
 		o.n = 0;
 		str_lit(&o, "{\"jsonrpc\":\"2.0\",\"id\":");
 		putraw(&o, m, id);
-		if (ok < 0) str_lit(&o, ",\"result\":null}");
+		/* Davy's settings (my-nvim lua/lang/lua.lua), which a .luarc.json
+		   in the root overrides; the first item asked for is the section
+		   Lua, the others are VS Code's own and stay unanswered */
+		if (is_lua(s) && is(m, meth, "workspace/configuration"))
+			str_addf(&o, ",\"result\":[{\"runtime\":{\"version\":\"LuaJIT\"},\"diagnostics\":{\"globals\":[\"vim\",\"Snacks\"]},"
+			         "\"workspace\":{\"library\":%s,\"checkThirdParty\":false},\"telemetry\":{\"enable\":false}}]}", nvim_dirs.n ? nvim_dirs.s : "[]");
+		else if (ok < 0) str_lit(&o, ",\"result\":null}");
 		else str_addf(&o, ",\"result\":{\"applied\":%s}}", ok ? "true" : "false");
 		send(s);
 		/* Lean answers with what it has elaborated, then asks again, in
@@ -957,15 +1104,6 @@ const char *lsp_name(const LspDoc *d, int *work)
 const char *lsp_uri(const LspDoc *d) { return d ? d->uri : NULL; }
 const char *lsp_init(const LspDoc *d, size_t *n) { *n = d ? d->s->init.n : 0; return *n ? d->s->init.s : NULL; }
 
-/* the open document of uri u, or NULL */
-static LspDoc *doc_of(const char *u)
-{
-	LspDoc *d = NULL;
-	for (Srv *s = srvs; s && !d; s = s->link)
-		for (d = s->docs; d && strcmp(d->uri, u); d = d->link) ;
-	return d;
-}
-
 int lsp_send(const char *u, const char *method, const char *params, size_t n, LspRawFn fn, void *ctx)
 {
 	LspDoc *d = doc_of(u);
@@ -998,7 +1136,9 @@ typedef struct {
 	int sort, one, hover;   /* lsp_locs': sort the places, a Location alone counts, hover 1 or signature help 2;
 	                           3 workspace symbols, the last asked only, as a hover */
 	int calls;              /* 1 incoming, 2 outgoing: the item asked for; -1, -2: its calls */
-	LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
+	long at; LspLocFn loc; LspErrFn ed; LspActionsFn ac; LspItemsFn it;
+	char *first, *meta, *file;   /* the answer naming csharp:/ URI meta, and the file its source went to ("" none) */
+	size_t nfirst;
 } Ask;
 static const Ask *sym;   /* the last workspace/symbol asked, from any file, while it waits */
 
@@ -1010,19 +1150,19 @@ static Ask *ask(const LspDoc *d, void *ctx)
 	return a;
 }
 
-static void ask_free(Ask *a) { if (a == sym) sym = NULL; free(a->uri); free(a); }
+static void ask_free(Ask *a) { if (a == sym) sym = NULL; free(a->uri); free(a->first); free(a->meta); free(a->file); free(a); }
 
 /* lsp_send's request with a's answer to fn: 0, or -1 with a freed; a
-   keeps the version it was sent at */
+   keeps the version and the tick it was sent at */
 static int asked(const char *method, LspRawFn fn, Ask *a)
 {
 	LspDoc *d = doc_of(a->uri);
-	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, 0;
+	if (!lsp_send(a->uri, method, q.s, q.n, fn, a)) return a->id = d->s->next - 1, a->ver = d->ver, a->at = tick, 0;
 	ask_free(a);
 	return -1;
 }
 
-typedef struct { char *uri, *text; Pos p; } Hit;
+typedef struct { char *uri, *text; Pos p; size_t a, z; } Hit;
 static Hit *hits;
 static int nhits, caphits;
 
@@ -1052,7 +1192,7 @@ static void hit(char *uri, Pos p, char *text)
 		Hit *h = realloc(hits, (size_t)c * sizeof *h);
 		if (h) hits = h, caphits = c;
 	}
-	if (uri && nhits < caphits) hits[nhits++] = (Hit){ uri, text, p };
+	if (uri && nhits < caphits) hits[nhits++] = (Hit){ uri, text, p, 0, 0 };
 	else free(uri), free(text);
 }
 
@@ -1077,7 +1217,12 @@ static void symbols(const char *m, int arr, const char *uri)
 		         in ? " in " : "", in ? in : "", dep ? " (deprecated)" : "");
 		free(name); free(in);
 		if (loc >= 0) hit(str(m, json_get(m, tk, loc, "uri")), start_of(m, json_get(m, tk, loc, "range")), t.s);
-		else if (sel >= 0) hit(strdup(uri), start_of(m, sel), t.s);
+		else if (sel >= 0) {   /* DocumentSymbol: its range's lines kept */
+			int n0 = nhits, g = json_get(m, tk, e, "range");
+			Pos z = pos(m, json_get(m, tk, g, "end"));
+			hit(strdup(uri), start_of(m, sel), t.s);
+			if (nhits > n0) hits[n0].a = start_of(m, g).l, hits[n0].z = z.l + (z.c > 0);
+		}
 		else free(t.s);
 		symbols(m, json_get(m, tk, e, "children"), uri);
 	}
@@ -1235,6 +1380,33 @@ static char *failed(const char *m, const char *uri)
 	return t.s;
 }
 
+static void located(void *ctx, const char *m, size_t n);
+
+/* csharp/metadata's answer for w->meta: its source as
+   stdpath("state")/csharp/<assembly>/<symbol>.cs, then the first answer
+   read again */
+static void decompiled(void *ctx, const char *m, size_t n)
+{
+	Ask *w = ctx;
+	int r = m && json_parse(m, n, &tk, &ntk) >= 0 ? json_get(m, tk, 0, "result") : -1;
+	char *as = str(m, json_get(m, tk, r, "assemblyName")), *sy = str(m, json_get(m, tk, r, "symbolName")), *src = str(m, json_get(m, tk, r, "source"));
+	char f[PATH_MAX] = "", name[600];
+	FILE *o = NULL;
+	/* the names come from an assembly's metadata, a package's too: one holding a separator, or an assembly named "..", would be
+	   a file outside the folder (a symbol's ".." is the file "...cs") */
+	if (as && sy && src && !strpbrk(as, "/\\") && !strpbrk(sy, "/\\") && strcmp(as, "..") && snprintf(name, sizeof name, "/csharp/%.250s/%.250s.cs", as, sy) > 0) {
+		file_stdpath(f, sizeof f, 1, name);
+		file_mkdirs(f);
+		o = fopen(f, "wb");
+	}
+	if (!o || fputs(src, o) < 0) *f = 0;
+	if (o && fclose(o)) *f = 0;
+	w->file = strdup(f);
+	free(as); free(sy); free(src);
+	if (w->file) located(w, w->first, w->nfirst);
+	else w->loc(w->ctx, NULL, -1), ask_free(w);
+}
+
 static void located(void *ctx, const char *m, size_t n)
 {
 	Ask *w = ctx;
@@ -1290,6 +1462,27 @@ static void located(void *ctx, const char *m, size_t n)
 		/* locations_to_items(): by URI, then position; symbols as given,
 		   and a tag's (vim.lsp.tagfunc's) */
 		if (!sym && w->sort && nhits > 1) qsort(hits, (size_t)nhits, sizeof *hits, hitcmp);
+		/* framework code (csharp-ls's csharp:/ URIs): the first such
+		   file's decompiled source, from csharp/metadata, written to the
+		   state directory, then its places named in that file
+		   (csharpls-extended-lsp.nvim shows it in a buffer of the URI's
+		   name); the others none */
+		for (int i = 0; i < nhits && !w->calls; i++) {
+			if (strncmp(hits[i].uri, "csharp:/", 8)) continue;
+			if (w->file) {
+				if (*w->file && !strcmp(hits[i].uri, w->meta)) free(hits[i].uri), hits[i].uri = uri(w->file);
+				continue;
+			}
+			if (!(w->meta = strdup(hits[i].uri)) || !(w->first = malloc(n))) break;
+			memcpy(w->first, m, n), w->nfirst = n;
+			for (int k = 0; k < nhits; k++) free(hits[k].uri), free(hits[k].text);
+			q.n = 0;
+			str_lit(&q, "{\"textDocument\":{\"uri\":\""); str_addq(&q, w->meta, strlen(w->meta)); str_lit(&q, "\"}}");
+			LspLocFn fn = w->loc;
+			void *c = w->ctx;
+			if (asked("csharp/metadata", decompiled, w)) fn(c, NULL, -1);   /* the server is gone, and asked() freed w */
+			return;
+		}
 		v = calloc((size_t)nhits + 1, sizeof *v);
 		nv = v ? 0 : -1;
 	}
@@ -1313,7 +1506,7 @@ static void located(void *ctx, const char *m, size_t n)
 		free(at);
 		at = h->uri;
 		LspLoc *l = &v[nv++];
-		*l = (LspLoc){ f, h->text, h->p.l, 0, 0, 0 };
+		*l = (LspLoc){ f, h->text, h->p.l, 0, h->a, h->z };
 		if (h->p.l == (size_t)-1) continue;
 		const unsigned char *b = (const unsigned char *)"";
 		size_t len = 0;
@@ -1405,15 +1598,14 @@ static void edit_add(const char *f, const char *m, int e)
 }
 
 /* the TextEdits of array arr in the file of uri token u, made for its
-   version named (0: not named; then, for file uri, ver, the version it
-   was asked at, -1 none).  Its URI instead when it is open and changed
-   since (LspEdits.tla; vim.lsp.util's "newer than edits") */
-static const char *edits_of(const char *m, int u, int arr, long named, const char *uri, long ver)
+   version named (0: not named; then at, the tick when all was asked, -1
+   not asked).  Its URI instead when it is open and changed since
+   (LspEdits.tla; vim.lsp.util's "newer than edits") */
+static const char *edits_of(const char *m, int u, int arr, long named, long at)
 {
 	char *s = str(m, u), *f = s ? lsp_fname(s) : NULL;
 	LspDoc *d = s ? doc_of(s) : NULL;
-	long b = named > 0 ? named : uri && s && !strcmp(s, uri) ? ver : -1;
-	const char *r = d && b >= 0 && !current(d, b) ? d->uri : NULL;
+	const char *r = d && (named > 0 ? !current(d, named) : at >= 0 && (d->at > at || d->chg.n)) ? d->uri : NULL;
 	for (int k = 0, e; !r && f && (e = json_at(tk, arr, k)) >= 0; k++) edit_add(f, m, e);
 	free(s); free(f);
 	return r;
@@ -1422,31 +1614,30 @@ static const char *edits_of(const char *m, int u, int arr, long named, const cha
 /* A WorkspaceEdit's text edits into eds, as apply_workspace_edit() takes
    them: documentChanges' TextDocumentEdits when it has them (a file
    created, renamed or deleted there is not done: no resourceOperations
-   are offered), else changes, file by file.  A file that changed since
-   is left out, the others kept, as apply_workspace_edit() goes on past
-   it; NULL, or the last such file's URI (edits_of) */
-static const char *wsedit(const char *m, int we, const char *uri, long ver)
+   are offered), else changes, file by file.  NULL, or the URI of a file
+   that changed since (edits_of) */
+static const char *wsedit(const char *m, int we, long at)
 {
 	int dc = json_get(m, tk, we, "documentChanges"), ch = json_get(m, tk, we, "changes");
 	const char *r = NULL, *s;
 	edits_free();
 	for (int k = 0, x; (x = json_at(tk, dc, k)) >= 0; k++) {
 		int td = json_get(m, tk, x, "textDocument"), v = json_get(m, tk, td, "version");
-		if ((s = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, uri, ver))) r = s;
+		if ((s = edits_of(m, json_get(m, tk, td, "uri"), json_get(m, tk, x, "edits"), v >= 0 && tk[v].type == 'p' ? json_int(m, tk, v) : 0, at))) r = s;
 	}
 	if (dc < 0 && ch >= 0 && tk[ch].type == 'o')
-		for (int u = ch + 1; u < tk[ch].end; u = tk[tk[u].end].end) if ((s = edits_of(m, u, tk[u].end, 0, uri, ver))) r = s;
+		for (int u = ch + 1; u < tk[ch].end; u = tk[tk[u].end].end) if ((s = edits_of(m, u, tk[u].end, 0, at))) r = s;
 	return r;
 }
 
-/* WorkspaceEdit we of m through lsp_apply, asked for file uri at version
-   ver (NULL: not asked): 1 applied (also when it holds no edits), 0 not,
-   -1 a file refused (changed since; lsp_apply was told, after the
-   others) */
-static int apply(const char *m, int we, const char *uri, long ver)
+/* WorkspaceEdit we of m through lsp_apply, asked at tick at (-1: not
+   asked): 1 applied (also when it holds no edits), 0 not, -1 none of it
+   (a file changed since; lsp_apply was told): apply_workspace_edit()
+   leaves only that file out, Davy wants all or none (2026-12-23) */
+static int apply(const char *m, int we, long at)
 {
-	const char *u = wsedit(m, we, uri, ver);
-	int ok = !neds || (lsp_apply && !lsp_apply(eds, neds));
+	const char *u = wsedit(m, we, at);
+	int ok = u || !neds || (lsp_apply && !lsp_apply(eds, neds));
 	edits_free();
 	if (u && lsp_apply) lsp_apply(&(LspEdit){ .text = (char *)u }, -1);
 	return u ? -1 : ok;
@@ -1466,7 +1657,7 @@ static void renamed(void *ctx, const char *m, size_t n)
 	Ask *a = ctx;
 	char *err;
 	int r = result(m, n, a, &err);
-	if (r >= 0 && tk[r].type == 'o') apply(m, r, a->uri, a->ver);
+	if (r >= 0 && tk[r].type == 'o') apply(m, r, a->at);
 	else a->ed(a->ctx, err ? err : "");
 	free(err); ask_free(a);
 }
@@ -1486,10 +1677,10 @@ int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx)
 }
 
 /* the last code actions' answer (its result, as JSON), their file and
-   the version they were asked at */
+   the tick they were asked at */
 static Str acts;
 static char *actsuri;
-static long actsver;
+static long actsat;
 
 static void acted(void *ctx, const char *m, size_t n)
 {
@@ -1499,7 +1690,7 @@ static void acted(void *ctx, const char *m, size_t n)
 	acts.n = 0;
 	free(actsuri);
 	actsuri = a->uri;
-	actsver = a->ver;
+	actsat = a->at;
 	a->uri = NULL;
 	if (r >= 0 && tk[r].type == 'a') putraw(&acts, m, r);
 	const char **t = calloc(r >= 0 && tk[r].type == 'a' ? (size_t)tk[r].n + 1 : 1, sizeof *t);
@@ -1552,7 +1743,7 @@ int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx)
 }
 
 /* the command answered: a later applyEdit was not asked for */
-static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; free(cmduri); cmduri = NULL; }
+static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; cmdat = -1; }
 
 /* the CodeAction's edit, then its command; an element that is a Command
    itself is run (Neovim's on_code_action_results(), Client:exec_cmd()) */
@@ -1591,13 +1782,12 @@ const char *lsp_action(int i)
 		if (args >= 0) str_lit(&q, ",\"arguments\":"), putraw(&q, m, args);
 		str_lit(&q, "}");
 	}
-	int ok = e < 0 ? 1 : apply(m, e, actsuri, actsver);
+	int ok = e < 0 ? 1 : apply(m, e, actsat);
 	if (!ok) return "Code action failed";
 	if (c < 0) return NULL;   /* refused or not, the command runs (apply_action()) */
 	if (unknown) return said.s;
-	free(cmduri);
-	if (!(cmduri = strdup(actsuri)) || lsp_send(cmduri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
-	cmdver = doc_of(cmduri)->ver;
+	if (lsp_send(actsuri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
+	cmdat = tick;
 	return NULL;
 }
 
@@ -1709,11 +1899,11 @@ static void putj(Out *o, const char *m, int i, unsigned char f)
 /* blocks are one blank line apart (lean.nvim's Element:concat) */
 static void block(Out *o) { if (o->t.n) put(o, "\n\n", 2, FACE_NONE); }
 
-static void range(Out *o, size_t a, size_t z, const char *fmt, unsigned char f)
+static void range(Out *o, const Text *t, size_t a, size_t z, const char *fmt, unsigned char f)
 {
 	size_t l, c, k, d;
-	where(G.d->t, a, &l, &c);
-	where(G.d->t, z, &k, &d);
+	where(t, a, &l, &c);
+	where(t, z, &k, &d);
 	q.n = 0;
 	str_addf(&q, fmt, l + 1, c + 1, k + 1, d + 1);    /* std.lsp's range_to_string */
 	put(o, q.s, q.n, f);
@@ -1774,48 +1964,72 @@ static void gfaces(const Buf *b, size_t a, size_t z, unsigned char *f)
 	for (size_t i = a; i < z; i++) f[i - a] = i < G.all.f.n ? (unsigned char)G.all.f.s[i] : FACE_NONE;
 }
 
-static void cat(Out *o, const Out *p) { block(o); str_add(&o->t, p->t.s, p->t.n); str_add(&o->f, p->f.s, p->f.n); }
+static void cat(Out *o, const Out *p) { str_add(&o->t, p->t.s, p->t.n); str_add(&o->f, p->f.s, p->f.n); }
 
-/* Whether set v has a range over the cursor's line (lean.nvim's
+/* Whether set s has a range over the line of v's position (lean.nvim's
    progress.at and goals_accomplished_at). */
-static int over(const Set *v)
+static int over(const View *v, const Set *s)
 {
-	size_t line = text_line_of(G.d->t, G.pos);
-	for (int k = 0; k < v->n; k++)
-		if (text_line_of(G.d->t, v->v[k].a) <= line && line <= text_line_of(G.d->t, v->v[k].z)) return 1;
+	size_t line = text_line_of(v->d->t, v->pos);
+	for (int k = 0; k < s->n; k++)
+		if (text_line_of(v->d->t, s->v[k].a) <= line && line <= text_line_of(v->d->t, s->v[k].z)) return 1;
 	return 0;
 }
 
-/* The window gets what lean.nvim's components draw, in its order: the
-   goals (wrap_goals' title), the expected type, the messages that start
-   on the cursor line (diagnostics_at) with their full range; or its words
-   while Lean has said nothing here yet, or once the server is dead. */
-static void commit(void)
+/* What lean.nvim's components draw for v, in its order: the goals
+   (wrap_goals' title), the expected type, the messages that start on its
+   line (diagnostics_at) with their full range; or its words while Lean has
+   said nothing there yet, or once the server is dead. */
+static void body(View *v)
 {
 	static const char *const sev[] = { "error", "warning", "information", "hint" };
-	Buf *b = gbuf();
-	if (!b || !G.d) return;
-	Out *o = &G.next;
+	Out *o = &v->body;
 	o->t.n = o->f.n = 0;
-	if (G.d->s->proc < 0) putz(o, "\xF0\x9F\xAA\xA6 The Lean language server is dead.", FACE_NONE);   /* 🪦 */
-	else if (!G.shown) putz(o, "Processing file...", FACE_NONE);
+	if (v->d->s->proc < 0) putz(o, "\xF0\x9F\xAA\xA6 The Lean language server is dead.", FACE_NONE);   /* 🪦 */
+	else if (!v->shown) putz(o, "Processing file...", FACE_NONE);
 	else {
-		if (over(&G.d->done)) putz(o, "Goals accomplished \xF0\x9F\x8E\x89", FACE_MARKUP_HEADING);   /* 🎉 */
-		else if (!G.ng) putz(o, "No goals.", FACE_MARKUP_HEADING);
-		if (G.goals.t.n) cat(o, &G.goals);
-		if (G.term.t.n) cat(o, &G.term);
-		size_t line = text_line_of(G.d->t, G.pos);
-		for (int k = 0; k < G.d->diag.n; k++) {
-			const LspDiag *g = &G.d->diag.v[k];
+		if (over(v, &v->d->done)) putz(o, "Goals accomplished \xF0\x9F\x8E\x89", FACE_MARKUP_HEADING);   /* 🎉 */
+		else if (!v->ng) putz(o, "No goals.", FACE_MARKUP_HEADING);
+		if (v->goals.t.n) block(o), cat(o, &v->goals);
+		if (v->term.t.n) block(o), cat(o, &v->term);
+		size_t line = text_line_of(v->d->t, v->pos);
+		for (int k = 0; k < v->d->diag.n; k++) {
+			const LspDiag *g = &v->d->diag.v[k];
 			unsigned char f = (unsigned char)(FACE_DIAG_ERROR + g->sev - 1);
-			if (text_line_of(G.d->t, g->a) != line) continue;
+			if (text_line_of(v->d->t, g->a) != line) continue;
 			block(o);
 			putz(o, "\xE2\x96\xBC ", f);                  /* ▼ */
-			range(o, g->a, g->fz, "%zu:%zu-%zu:%zu: ", f);
+			range(o, v->d->t, g->a, g->fz, "%zu:%zu-%zu:%zu: ", f);
 			putz(o, sev[g->sev - 1], f);
 			putz(o, ":\n", f);
 			if (g->msg) putz(o, g->msg, FACE_NONE);
 		}
+	}
+}
+
+/* The window gets the pins, then the cursor's part (VS Code's order),
+   with pins or paused each under VS Code's InfoStatusBar line (lean.nvim
+   draws none: it has a window for each) */
+static void commit(void)
+{
+	Buf *b = gbuf();
+	if (!b) return;
+	Out *o = &G.next;
+	o->t.n = o->f.n = 0;
+	for (int k = 1; k <= G.nv; k++) {
+		View *v = &G.v[k % G.nv];
+		if (!v->d) continue;
+		if (k < G.nv || !G.paused) body(v);
+		block(o);
+		if (G.nv > 1 || G.paused) {          /* basename(pos.uri), as it is in the URI */
+			size_t l, c;
+			where(v->d->t, v->pos, &l, &c);
+			q.n = 0;
+			str_addf(&q, "\xE2\x96\xBC %s:%zu:%zu%s\n", strrchr(v->d->uri, '/') + 1, l + 1, c,   /* ▼ */
+			         k < G.nv ? " (pinned)" : G.paused ? " (paused)" : "");
+			put(o, q.s, q.n, FACE_PUNCTUATION_SPECIAL);
+		}
+		cat(o, &v->body);
 	}
 	put(o, "\n", 1, FACE_NONE);              /* core's lines end in one: the last is drawn */
 	if (o->t.n == G.all.t.n && !memcmp(o->t.s, G.all.t.s, o->t.n) && !memcmp(o->f.s, G.all.f.s, o->f.n)) return;
@@ -1829,106 +2043,124 @@ static void on_sess(void *ctx, const char *m, size_t n);
 static void on_goals(void *ctx, const char *m, size_t n);
 static void on_term(void *ctx, const char *m, size_t n);
 
-/* Asks fn's question about the cursor: Lean's RPC session, or a call in it */
-static void gsend(const char *method, LspRawFn fn)
+/* Asks fn's question about v: Lean's RPC session, or a call in it */
+static void gsend(const View *v, const char *method, LspRawFn fn)
 {
+	LspDoc *d = v->d;
 	q.n = 0;
-	if (fn == on_sess) str_addf(&q, "{\"uri\":\"%s\"}", G.d->uri);
+	if (fn == on_sess) str_addf(&q, "{\"uri\":\"%s\"}", d->uri);
 	else {
 		str_lit(&q, "{\"sessionId\":");
-		str_add(&q, G.sess.s, G.sess.n);
+		str_add(&q, d->sess.s, d->sess.n);
 		str_addf(&q, ",\"method\":\"%s\",", method);
 		for (int k = 0; k < 2; k++) {       /* Lean wants both: the call's and its method's */
-			str_addf(&q, "\"textDocument\":{\"uri\":\"%s\"},\"position\":", G.d->uri);
-			putpos(&q, G.d->t, G.pos);
+			str_addf(&q, "\"textDocument\":{\"uri\":\"%s\"},\"position\":", d->uri);
+			putpos(&q, d->t, v->pos);
 			str_addz(&q, k ? "}}" : ",\"params\":{");
 		}
 	}
-	G.busy = !lsp_send(G.d->uri, fn == on_sess ? "$/lean/rpc/connect" : "$/lean/rpc/call", q.s, q.n, fn, G.d);
+	G.busy = !lsp_send(d->uri, fn == on_sess ? "$/lean/rpc/connect" : "$/lean/rpc/call", q.s, q.n, fn, d);
 }
 
+/* Asks about the first part owed an answer whose file Lean has done with
+   there, the cursor's first */
 static void gask(void)
 {
-	if (!G.d || !G.want || G.busy || !gbuf()) return;
-	if (G.d->s->proc < 0) { commit(); return; }
-	if (over(&G.d->prog) || G.d->prog.ver < 0) { if (!G.shown) commit(); return; }   /* elaborating here (or no word yet) */
-	G.want = 0;
-	if (!G.sess.n) gsend(NULL, on_sess);
-	else gsend("Lean.Widget.getInteractiveGoals", on_goals);
+	if (G.busy || !gbuf()) return;
+	for (int k = 0; k < G.nv; k++) {
+		View *v = &G.v[k];
+		if (!v->d || !v->want || v->d->parked) continue;
+		if (v->d->s->proc < 0) { commit(); continue; }
+		if (over(v, &v->d->prog) || v->d->prog.ver < 0) { if (!v->shown) commit(); continue; }   /* elaborating there (or no word yet) */
+		v->want = 0;
+		G.ask = k;
+		if (!v->d->sess.n) gsend(v, NULL, on_sess);
+		else gsend(v, "Lean.Widget.getInteractiveGoals", on_goals);
+		return;
+	}
 }
 
 /* What d's server said changed: shown again. */
 static void gpoke(const LspDoc *d)
 {
-	if (d == G.d) { commit(); gask(); }
+	for (int k = 0; k < G.nv; k++)
+		if (G.v[k].d == d) { commit(); gask(); return; }
 }
 
-/* Lean gave no answer here: what was shown for elsewhere goes (the
-   expected type alone when the goals here were answered) */
-static void none(int term)
+/* Lean gave no answer there: what was shown for elsewhere goes (the
+   expected type alone when the goals there were answered) */
+static void none(View *v, int term)
 {
-	if (G.want || !G.d) return;
-	G.term.t.n = G.term.f.n = 0;
-	if (!term) G.goals.t.n = G.goals.f.n = 0, G.ng = -1;
-	G.shown = 1;
+	if (v->want) return;
+	v->term.t.n = v->term.f.n = 0;
+	if (!term) v->goals.t.n = v->goals.f.n = 0, v->ng = -1;
+	v->shown = 1;
 	commit();
 }
 
-/* An answer that came too late (the cursor or the text moved, the server
-   died) or from an outdated session (Lean's -32900, after it elaborated the
-   file anew): ask again, after -32900 once a question, so a server that
-   keeps refusing is not asked in a loop. */
-static int late(const char *m, int term)
+/* The part the answer is for, or NULL for an answer that came too late
+   (the cursor or the text moved, the server died, the pin went) or from an
+   outdated session (Lean's -32900, after it elaborated the file anew): ask
+   again, after -32900 once a question, so a server that keeps refusing is
+   not asked in a loop. */
+static View *asking(const void *ctx) { return G.ask >= 0 && G.ask < G.nv && G.v[G.ask].d == ctx ? &G.v[G.ask] : NULL; }
+
+static View *late(const void *ctx, const char *m, int term)
 {
-	G.busy = 0;
+	View *v = asking(ctx);
 	int e = m ? json_get(m, tk, 0, "error") : 0;   /* no answer at all: none */
-	if (!m || is(m, json_get(m, tk, e, "code"), "-32900")) { G.sess.n = 0; G.want |= !G.again; G.again = 1; }
-	if (e >= 0) none(term);
-	if (G.want || !G.d || e >= 0) { gask(); return 1; }
-	return 0;
+	G.busy = 0;
+	if (v && (!m || is(m, json_get(m, tk, e, "code"), "-32900"))) { v->d->sess.n = 0; v->want |= !v->again; v->again = 1; }
+	if (v && e >= 0) none(v, term);
+	if (!v || v->want || e >= 0) { gask(); return NULL; }
+	return v;
 }
 
 static void on_sess(void *ctx, const char *m, size_t n)
 {
 	(void)n;
+	View *v = asking(ctx);
 	int x = m ? json_get(m, tk, json_get(m, tk, 0, "result"), "sessionId") : -1;
 	G.busy = 0;
 	/* refused: asked again only once the cursor or the text moves */
-	if (x >= 0 && ctx == G.d) { G.sess.n = 0; putraw(&G.sess, m, x); G.want = 1; }
-	else if (m && ctx == G.d) none(0);
+	if (v && x >= 0) { v->d->sess.n = 0; putraw(&v->d->sess, m, x); v->want = 1; }
+	else if (v && m) none(v, 0);
 	gask();
 }
 
 /* lean.nvim's components.goal_at and its wrap_goals */
 static void on_goals(void *ctx, const char *m, size_t n)
 {
-	(void)ctx; (void)n;
-	if (late(m, 0)) return;
+	(void)n;
+	View *v = late(ctx, m, 0);
+	if (!v) return;
 	int gs = json_get(m, tk, json_get(m, tk, 0, "result"), "goals");
-	Out *o = &G.goals;
+	Out *o = &v->goals;
 	o->t.n = o->f.n = 0;
-	G.ng = gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : -1;
-	if (G.ng > 1) { q.n = 0; str_addf(&q, "\xE2\x96\xBC %d goals\n", G.ng); put(o, q.s, q.n, FACE_DIAG_HINT); }
-	for (int k = 0; k < G.ng; k++) { if (k) put(o, "\n\n", 2, FACE_NONE); goal(o, m, json_at(tk, gs, k)); }
-	gsend("Lean.Widget.getInteractiveTermGoal", on_term);
+	v->ng = gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : -1;
+	if (v->ng > 1) { q.n = 0; str_addf(&q, "\xE2\x96\xBC %d goals\n", v->ng); put(o, q.s, q.n, FACE_DIAG_HINT); }
+	for (int k = 0; k < v->ng; k++) { if (k) put(o, "\n\n", 2, FACE_NONE); goal(o, m, json_at(tk, gs, k)); }
+	gsend(v, "Lean.Widget.getInteractiveTermGoal", on_term);
 }
 
 /* lean.nvim's interactive_term_goal */
 static void on_term(void *ctx, const char *m, size_t n)
 {
-	(void)ctx; (void)n;
-	if (late(m, 1)) return;
+	(void)n;
+	View *v = late(ctx, m, 1);
+	if (!v) return;
 	int r = json_get(m, tk, 0, "result"), x = json_get(m, tk, r, "range");
-	G.term.t.n = G.term.f.n = 0;
+	v->term.t.n = v->term.f.n = 0;
 	if (x >= 0) {
 		Pos a = pos(m, json_get(m, tk, x, "start")), z = pos(m, json_get(m, tk, x, "end"));
 		q.n = 0;
 		str_addf(&q, "\xE2\x96\xBC expected type (%zu:%zu-%zu:%zu)\n", a.l + 1, a.c + 1, z.l + 1, z.c + 1);
-		put(&G.term, q.s, q.n, FACE_PUNCTUATION_SPECIAL);
-		goal(&G.term, m, r);
+		put(&v->term, q.s, q.n, FACE_PUNCTUATION_SPECIAL);
+		goal(&v->term, m, r);
 	}
-	G.shown = 1;
+	v->shown = 1;
 	commit();
+	gask();                                  /* the next part owed one */
 }
 
 /* Davy, 2026-12-19 (a card): a Lean file's worker holds its imports
@@ -1969,7 +2201,8 @@ void lsp_goals(Editor *e)
 	park(e);
 	G.e = e;
 	LspDoc *d = e->buf->lsp;
-	if (!d || !d->s->def->lean) return;
+	if (!G.nv && (G.v = calloc(1, sizeof *G.v))) G.nv = 1;
+	if (!d || !d->s->def->lean || !G.nv) return;
 	int fresh = !G.off && !gbuf();
 	if (fresh) {
 		int v = 2 * e->cols > 5 * e->rows;      /* lean.nvim: wider than 2.5 times as tall */
@@ -1981,8 +2214,10 @@ void lsp_goals(Editor *e)
 		core_win_goto(e, 'p', 1);
 	}
 	size_t pos = core_line_start(e, e->win->line) + e->win->col;
-	if (d != G.d) G.sess.n = G.shown = 0;
-	if (d != G.d || pos != G.pos || d->ver != G.ver) { G.d = d; G.pos = pos; G.ver = d->ver; G.want = 1; G.again = 0; }
+	View *c = G.v;
+	if (!G.paused && (d != c->d || pos != c->pos)) { c->shown &= d == c->d; c->d = d; c->pos = pos; c->ver = -1; }
+	for (View *v = G.v + G.paused; v < G.v + G.nv; v++)
+		if (v->d && v->ver != v->d->ver) { v->ver = v->d->ver; v->want = 1; v->again = 0; }
 	if (fresh) { G.all.t.n = 0; commit(); }   /* the new buffer holds nothing yet */
 	gask();
 }
@@ -1997,4 +2232,27 @@ void lsp_goals_toggle(Editor *e)
 	if (b) core_buf_delete(e, b->nr, 1);
 	G.nr = 0;
 	if (!G.off) lsp_goals(e);
+}
+
+/* lean.nvim's \\x, \\c and \\p: the cursor's part is pinned where it is
+   (it keeps what it shows) and a new one follows the cursor; the pins go;
+   the cursor's part stops following and asking, or goes on. */
+void lsp_pin(Editor *e, int c)
+{
+	View *p;
+	if (!G.nv) return;
+	if (c == 'p') G.paused = !G.paused;
+	else if (c == 'c') {
+		for (View *v = G.v + 1; v < G.v + G.nv; v++) vfree(v);
+		G.nv = 1;
+		G.ask = G.ask ? -1 : 0;         /* an answer on its way for a pin is no one's */
+	} else if (c == 'x' && G.v->d && (p = realloc(G.v, (size_t)(G.nv + 1) * sizeof *p))) {
+		G.v = p;
+		p[G.nv++] = p[0];               /* its strings go with it */
+		p[0] = (View){ 0 };
+		G.paused = 0;
+		if (G.ask == 0) G.ask = G.nv - 1;   /* an answer on its way is the pin's */
+	}
+	lsp_goals(e);
+	commit();
 }

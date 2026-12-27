@@ -1,0 +1,457 @@
+STALEDIFF x003.org 8 T
+STALEDIFF x003.org 9 T
+STALEDIFF x003.org 10 T
+STALEDIFF x003.org 11 T
+STALEDIFF x003.org 12 T
+STALEDIFF x003.org 13 T
+STALEDIFF x003.org 14 T
+STALEDIFF x003.org 15 T
+STALEDIFF x003.org 16 T
+STALEDIFF x003.org 17 T
+STALEDIFF x003.org 18 T
+STALEDIFF x003.org 19 T
+STALEDIFF x003.org 20 T
+STALEDIFF x003.org 21 T
+STALEDIFF x003.org 22 T
+STALEDIFF x003.org 23 T
+STALEDIFF x003.org 24 T
+STALEDIFF x003.org 25 T
+STALEDIFF x003.org 26 T
+STALEDIFF x003.org 27 T
+STALEDIFF x003.org 37 T
+STALEDIFF x003.org 38 T
+STALEDIFF x003.org 39 T
+STALEDIFF x003.org 40 T
+STALEDIFF x003.org 41 T
+STALEDIFF x003.org 42 T
+STALEDIFF x003.org 43 T
+STALEDIFF x003.org 44 T
+STALEDIFF x003.org 45 T
+STALEDIFF x003.org 46 T
+STALEDIFF x003.org 47 T
+STALEDIFF x003.org 48 T
+NOANSWER boxtexts/x006.org 23 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 24 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 25 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 26 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 27 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 28 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 29 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 30 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 37 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x006.org 38 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF x013.org 33 T
+STALEDIFF x013.org 34 T
+STALEDIFF x013.org 35 T
+STALEDIFF x013.org 36 T
+STALEDIFF x013.org 37 T
+STALEDIFF x014.org 56 T
+STALEDIFF x014.org 57 T
+STALEDIFF x014.org 58 T
+STALEDIFF x014.org 59 T
+STALEDIFF x014.org 60 T
+STALEDIFF x014.org 61 T
+STALEDIFF x014.org 62 T
+STALEDIFF x016.org 21 T
+NOANSWER boxtexts/x016.org 22 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 8 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 9 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 10 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 11 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 12 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 13 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 14 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 15 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 16 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 17 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 18 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 19 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 20 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 21 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 22 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 23 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 24 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 25 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 26 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 27 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 28 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 29 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 30 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 31 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 32 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x017.org 33 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 13 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 13 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 14 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 14 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 15 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 15 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 16 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 16 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 17 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 17 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 18 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 18 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 19 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 19 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 20 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 20 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 21 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 21 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 22 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 22 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 23 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 23 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 24 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 24 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 25 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 25 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 26 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 26 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 27 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 27 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 28 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 28 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 29 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 29 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 30 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 30 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 31 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 31 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 32 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 32 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 33 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 33 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 34 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 34 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 35 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 35 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 36 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 36 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 37 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 38 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 38 x !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x020.org 39 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x025.org 8 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x025.org 9 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x025.org 10 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x025.org 11 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x025.org 12 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x025.org 13 T !error (args-out-of-range 0 1)
+STALEDIFF x025.org 22 T
+STALEDIFF x025.org 23 T
+STALEDIFF x025.org 24 T
+STALEDIFF x025.org 25 T
+STALEDIFF x025.org 26 T
+STALEDIFF x025.org 27 T
+STALEDIFF x025.org 28 T
+STALEDIFF x025.org 29 T
+STALEDIFF x025.org 30 T
+STALEDIFF x025.org 31 T
+STALEDIFF x025.org 32 T
+STALEDIFF x025.org 33 T
+STALEDIFF x025.org 34 T
+STALEDIFF x025.org 35 T
+STALEDIFF x025.org 36 T
+STALEDIFF x025.org 37 T
+STALEDIFF x025.org 38 T
+STALEDIFF x025.org 39 T
+STALEDIFF x025.org 40 T
+STALEDIFF x025.org 41 T
+STALEDIFF x025.org 42 T
+STALEDIFF x025.org 43 T
+STALEDIFF x025.org 44 T
+STALEDIFF x025.org 45 T
+STALEDIFF x025.org 46 T
+STALEDIFF x025.org 47 T
+STALEDIFF x025.org 48 T
+STALEDIFF x025.org 49 T
+STALEDIFF x025.org 50 T
+STALEDIFF x025.org 51 T
+STALEDIFF x025.org 52 T
+STALEDIFF x029.org 24 T
+STALEDIFF x029.org 25 T
+STALEDIFF x029.org 26 T
+NOANSWER boxtexts/x034.org 26 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 27 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 28 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 29 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 30 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 31 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 32 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 33 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 34 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 35 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 36 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 37 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 38 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 39 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 40 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 41 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 42 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 43 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 44 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 45 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 46 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 47 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x034.org 48 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF x035.org 8 T
+STALEDIFF x035.org 9 T
+STALEDIFF x035.org 10 T
+NOANSWER boxtexts/x042.org 39 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 40 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 41 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 42 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 43 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 44 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 45 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 46 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 47 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 48 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 49 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 50 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 51 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 52 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 53 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 54 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 55 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 56 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 57 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 58 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 59 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x042.org 60 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF x046.org 23 T
+STALEDIFF x046.org 24 T
+STALEDIFF x046.org 25 T
+STALEDIFF x046.org 26 T
+STALEDIFF x046.org 27 T
+STALEDIFF x046.org 28 T
+STALEDIFF x046.org 29 T
+STALEDIFF x046.org 30 T
+STALEDIFF x046.org 31 T
+STALEDIFF x046.org 32 T
+STALEDIFF x046.org 33 T
+STALEDIFF x046.org 34 T
+STALEDIFF x046.org 35 T
+STALEDIFF x046.org 36 T
+STALEDIFF x046.org 37 T
+STALEDIFF x046.org 38 T
+STALEDIFF x046.org 39 T
+STALEDIFF x046.org 40 T
+STALEDIFF x046.org 41 T
+STALEDIFF x046.org 42 T
+STALEDIFF x046.org 43 T
+STALEDIFF x046.org 44 T
+STALEDIFF x046.org 45 T
+STALEDIFF x046.org 46 T
+STALEDIFF x046.org 47 T
+NOANSWER boxtexts/x049.org 5 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 6 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 7 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 8 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 9 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 10 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 11 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 12 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 13 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 14 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER boxtexts/x049.org 15 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF x051.org 12 T
+STALEDIFF x051.org 13 T
+STALEDIFF x051.org 14 T
+STALEDIFF x051.org 15 T
+STALEDIFF x051.org 16 T
+STALEDIFF x051.org 17 T
+STALEDIFF x051.org 18 T
+STALEDIFF x051.org 19 T
+STALEDIFF x051.org 20 T
+STALEDIFF x051.org 21 T
+STALEDIFF x051.org 22 T
+STALEDIFF x051.org 23 T
+STALEDIFF x051.org 24 T
+STALEDIFF x051.org 25 T
+NOANSWER boxtexts/x059.org 4 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 5 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 6 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 7 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 8 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 9 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 10 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 11 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 12 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 13 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 14 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 15 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 16 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 17 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 18 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 19 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 20 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 21 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 30 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x059.org 37 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF x065.org 19 T
+STALEDIFF x065.org 20 T
+STALEDIFF x065.org 21 T
+STALEDIFF x065.org 22 T
+STALEDIFF x065.org 23 T
+STALEDIFF x065.org 24 T
+STALEDIFF x067.org 12 T
+STALEDIFF x067.org 13 T
+STALEDIFF x067.org 14 T
+STALEDIFF x067.org 15 T
+STALEDIFF x067.org 16 T
+STALEDIFF x067.org 17 T
+STALEDIFF x067.org 18 T
+STALEDIFF x067.org 19 T
+STALEDIFF x067.org 20 T
+STALEDIFF x067.org 21 T
+STALEDIFF x067.org 22 T
+STALEDIFF x067.org 23 T
+STALEDIFF x067.org 24 T
+STALEDIFF x067.org 25 T
+STALEDIFF x067.org 26 T
+STALEDIFF x067.org 27 T
+STALEDIFF x067.org 28 T
+STALEDIFF x071.org 9 T
+STALEDIFF x071.org 10 T
+STALEDIFF x071.org 11 T
+STALEDIFF x071.org 12 T
+STALEDIFF x071.org 13 T
+STALEDIFF x071.org 14 T
+STALEDIFF x071.org 15 T
+NOANSWER boxtexts/x074.org 4 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 5 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 6 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 7 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 8 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 9 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 10 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 11 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 12 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 13 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 14 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 15 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 16 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 17 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x074.org 18 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x078.org 30 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 37 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 38 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 39 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 40 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 41 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 42 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 43 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 44 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 45 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 46 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 47 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 48 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 49 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 50 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 51 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 52 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 53 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 54 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 55 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 56 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x078.org 57 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x087.org 4 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 5 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 6 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 7 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 8 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 9 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 10 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 11 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 12 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 13 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 14 T !error (args-out-of-range 0 1)
+STALEDIFF x087.org 15 T
+STALEDIFF x087.org 16 T
+NOANSWER boxtexts/x087.org 17 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 18 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 19 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 20 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 21 T !error (args-out-of-range 0 1)
+STALEDIFF x087.org 30 T
+NOANSWER boxtexts/x087.org 31 T !error (args-out-of-range 0 1)
+NOANSWER boxtexts/x087.org 32 T !error (args-out-of-range 0 1)
+STALEDIFF x088.org 5 T
+STALEDIFF x088.org 6 T
+STALEDIFF x088.org 7 T
+STALEDIFF x088.org 8 T
+STALEDIFF x088.org 9 T
+STALEDIFF x088.org 10 T
+STALEDIFF x088.org 11 T
+STALEDIFF x088.org 12 T
+STALEDIFF x088.org 13 T
+STALEDIFF x088.org 14 T
+STALEDIFF x088.org 15 T
+STALEDIFF x088.org 16 T
+STALEDIFF x088.org 17 T
+STALEDIFF x088.org 18 T
+STALEDIFF x088.org 19 T
+STALEDIFF x088.org 20 T
+STALEDIFF x088.org 21 T
+STALEDIFF x088.org 22 T
+STALEDIFF x088.org 23 T
+STALEDIFF x088.org 24 T
+STALEDIFF x088.org 25 T
+STALEDIFF x111.org 7 T
+STALEDIFF x111.org 8 T
+STALEDIFF x111.org 9 T
+STALEDIFF x112.org 31 T
+STALEDIFF x112.org 32 T
+STALEDIFF x112.org 33 T
+STALEDIFF x112.org 34 T
+STALEDIFF x112.org 35 T
+STALEDIFF x112.org 36 T
+STALEDIFF x112.org 37 T
+STALEDIFF x112.org 38 T
+STALEDIFF x112.org 39 T
+STALEDIFF x112.org 40 T
+STALEDIFF x112.org 41 T
+STALEDIFF x112.org 42 T
+STALEDIFF x112.org 43 T
+STALEDIFF x112.org 44 T
+STALEDIFF x112.org 45 T
+STALEDIFF x112.org 46 T
+STALEDIFF x114.org 8 T
+STALEDIFF x114.org 9 T
+STALEDIFF x114.org 10 T
+STALEDIFF x114.org 11 T
+STALEDIFF x114.org 12 T
+STALEDIFF x114.org 13 T
+STALEDIFF x114.org 14 T
+STALEDIFF x114.org 15 T
+STALEDIFF x114.org 16 T
+NOANSWER boxtexts/x116.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 37 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 38 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 39 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 40 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER boxtexts/x116.org 41 T !error (wrong-type-argument number-or-marker-p nil)
+0 of 16407 differ, no answer 253, stale and differ 203, stale and equal 15, lost 0 (Org lost nothing 0, Homeros lost ink 0), Homeros error where Org none 0

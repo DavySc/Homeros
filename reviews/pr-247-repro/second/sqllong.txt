@@ -1,0 +1,12 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select n, n * n as square from generate_series(1, 200) as g (n)\n' > q.sql
+start q.sql
+see q.sql  pg 
+keys <F5>
+see Query executed successfully
+see 1 │ 1 │ 1
+keys <F5>
+see Query executed successfully
+$ sleep 1
+see 1 │ 1 │ 1
+end

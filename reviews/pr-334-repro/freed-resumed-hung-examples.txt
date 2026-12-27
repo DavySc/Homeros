@@ -1,0 +1,81 @@
+== r1-35.out
+T 384 start 0000000000000000
+T 1376 start 0000000000000000
+T 1396 start 0000000000000000
+T 1180 start 0000000000000000
+asking at 1145241
+ctx 596 ok at 1145242
+ctx 384 ok at 1145242
+ctx 1376 ok at 1145242
+ctx 1396 ok at 1145243
+HUNG on thread 1180
+the three workers resumed: still stuck
+the first thread (the maker of the short-lived ones) resumed: still stuck
+event 6 of thread 596
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 596
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 596
+  taken, not continued: still stuck
+  continued: still stuck
+event 2 of thread 1164 start 00006ffffff40d6c
+  taken, not continued: still stuck
+ctx 1180 ok at 1150532
+  continued: back
+end: back
+== r2-15.out
+T 1880 start 0000000000000000
+T 864 start 0000000000000000
+T 944 start 0000000000000000
+T 1664 start 0000000000000000
+asking at 1139158
+ctx 1268 ok at 1139158
+ctx 1880 ok at 1139158
+ctx 864 ok at 1139158
+ctx 944 ok at 1139158
+HUNG on thread 1664
+the three workers resumed: still stuck
+the first thread (the maker of the short-lived ones) resumed: still stuck
+event 6 of thread 1268
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 1268
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 1268
+  taken, not continued: still stuck
+  continued: still stuck
+event 2 of thread 368 start 00006ffffff40d6c
+  taken, not continued: still stuck
+ctx 1664 ok at 1144396
+  continued: back
+end: back
+== r2-20.out
+T 1412 start 0000000000000000
+T 1664 start 0000000000000000
+T 920 start 0000000000000000
+T 680 start 0000000000000000
+asking at 1147772
+ctx 64 ok at 1147772
+ctx 1412 ok at 1147772
+ctx 1664 ok at 1147772
+ctx 920 ok at 1147772
+HUNG on thread 680
+the three workers resumed: still stuck
+the first thread (the maker of the short-lived ones) resumed: still stuck
+event 6 of thread 64
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 64
+  taken, not continued: still stuck
+  continued: still stuck
+event 6 of thread 64
+  taken, not continued: still stuck
+  continued: still stuck
+event 2 of thread 1284 start 00006ffffff40d6c
+  taken, not continued: still stuck
+ctx 680 ok at 1152961
+  continued: back
+end: back

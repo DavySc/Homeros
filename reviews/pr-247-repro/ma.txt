@@ -1,0 +1,7 @@
+$ mkdir -p r/app && printf '<Project><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup></Project>\n' > r/app/App.csproj && printf 'class P {}\n' > r/app/P.cs
+start r/app/P.cs
+see class P
+keys <Space>ma
+$ sleep 2
+see zzz
+end

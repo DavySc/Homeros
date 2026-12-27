@@ -1,0 +1,6 @@
+caught org: struct: M gives the new item the box its text reads as | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: struct: M gives the new item the counter its text reads as | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: struct: refusal: bullet limit one byte up (PR 200 third review) | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: struct: refusal: bullet limit one byte down (PR 200 third review) | tests/test_org.c:2373: CHECK(!strcmp(got, todos[i].want)) failed
+caught org: struct: new_bul: no cut (PR 200 third review) | ==6397==ABORTING
+caught org: struct: fix_bul: counter cut at 22 (PR 200 third review) | /home/claude/logs/mut/org.c:4082:51: runtime error: index 24 out of bounds for 

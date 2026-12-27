@@ -54,6 +54,10 @@ enum { BOT_EXACT = 1, BOT_AP = 2 };   /* WinState.bv */
 struct Frame {
 	int layout;
 	int size[2];                  /* with the status line and the separator */
+	int was[2];                   /* the size chosen: a drag and layout_resize() work from it */
+	int set;                      /* the top frame: 'noequalalways', from the first size set by hand to CTRL-W = */
+	int fitted;                   /* the top frame: size is was fitted to the screen, not chosen */
+	int entered;                  /* the top frame: a window was entered since, fitted sizes on screen */
 	struct Frame *parent, *child, *next, *prev;
 	Win *win;
 	int vsep;                     /* leaf: w_vsep_width */
@@ -77,6 +81,10 @@ void lit_init(LineIt *it, const Buf *b, size_t l);
 /* The next grapheme cluster, the unit Neovim 0.12 draws and moves by: its bytes in *s (valid until the next call), their
    count returned; 0 at the end of the line. */
 size_t lit_next(LineIt *it, const unsigned char **s);
+/* Passes the printable ASCII ahead, at most max bytes, each a cluster of one
+   cell: how many.  0 near the line's end, where lit_next does as well: a
+   line of megabytes is measured in blocks, not by the character. */
+size_t lit_plain(LineIt *it, size_t max);
 
 /* core_cellw() of the cluster s[0, k) at screen column v of the line it
    reads (just past s), with w->lbr's 'linebreak' and 'breakindent'
@@ -107,6 +115,9 @@ int  win_image(const Win *w, size_t l);   /* the image shown below line l (image
 int  win_fill(const Win *w, size_t l);    /* win_get_fill(): its rows, above line l + 1 */
 size_t win_botline(Editor *e, Win *w, int *empty_rows);
 void win_update(Editor *e, Win *w);   /* update_topline(), curs_columns() */
+/* the frame before the line that w's separator (vertical) or status line is
+   part of, which the mouse can move; NULL for the screen's last line */
+struct Frame *line_frame(const Win *w, int vertical);
 void win_drawn(Editor *e);            /* after drawing: w_botline as drawn */
 void win_ecmd_topline(Editor *e, Win *w);
 void win_check_cursor(Win *w);        /* check_cursor(): lnum and col in the buffer */
@@ -115,7 +126,6 @@ void win_new_height(Editor *e, Win *w, int h);
 void win_new_width(Editor *e, Win *w, int wd);
 void win_cursor_pos(Editor *e, Win *w, int *wrow, int *wcol);
 void scroll_halfway(Editor *e, Win *w, int atend, int prefer_above);
-void win_set_topline(Win *w, long l);   /* set_topline(): the first line of a closed fold */
 void win_invalidate(Win *w);          /* changed_line_abv_curs_win(): update_topline() looks again */
 void win_changed(Win *w, size_t l1, size_t l2, long xtra);   /* changed_common()'s skipcol */
 

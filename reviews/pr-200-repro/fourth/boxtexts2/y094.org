@@ -1,0 +1,4 @@
+  2. [X]  [ ]x two words [@start:3] 
+1. [/]
+a. [50%] tag ::  [ ]x [@start:3] 
+3. [X] [@2] [@a] [-] word

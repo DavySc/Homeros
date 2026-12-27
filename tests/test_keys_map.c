@@ -66,8 +66,9 @@ static long long wait_hint(Editor *e, Grid *g)
 
 int main(void)
 {
-	char path[] = "/tmp/keys_mapXXXXXX";   /* outside any Git repository */
-	int fd = mkstemp(path);
+	/* outside any Git repository; SQL, whose SPC l, L and r the panel shows */
+	char path[] = "/tmp/keys_mapXXXXXX.sql";
+	int fd = mkstemps(path, 4);
 	CHECK(fd >= 0 && write(fd, "abcb\n", 5) == 5 && !close(fd));
 	static Editor e;
 	CHECK(!core_open(&e, path));
@@ -288,7 +289,7 @@ int main(void)
 	feed(&e, "g");                             /* shown: at once */
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 22, " SPC \xc2\xbb +git ") && row_has(&g, 18, "b \xe2\x9e\x9c Git branches") && row_has(&g, 19, "B \xe2\x9e\x9c Open on GitHub") && row_has(&g, 18, "s \xe2\x9e\x9c Git status"));
+	CHECK(row_has(&g, 22, " SPC \xc2\xbb +git ") && row_has(&g, 18, "b \xe2\x9e\x9c Git branches") && row_has(&g, 19, "B \xe2\x9e\x9c Open in the browser") && row_has(&g, 19, "s \xe2\x9e\x9c Git status"));
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -314,15 +315,21 @@ int main(void)
 	feed(&e, "u0v ");                          /* Visual: SPC i s only */
 	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	feed(&e, "\033\033");
-	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig */
-	char *p0 = e.buf->path, cpp[] = "w.cpp", zig[] = "w.zig";
-	for (int z = 0; z < 2; z++) {
-		e.buf->path = z ? zig : cpp;
+	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig, .NET's
+	   in a .cs, Lean's in a .lean; SPC m d is C++'s only */
+	char *p0 = e.buf->path, *files[] = { "w.cpp", "w.zig", "w.cs", "w.lean" }, *heads[] = { "+C/C++ ", "+Zig ", "+.NET ", "+Lean " }, *rows[] = { "C++: ", "Zig: ", ".NET: ", "Lean: " };
+	for (int z = 0; z < 4; z++) {
+		char head[32];
+		e.buf->path = files[z];
+		snprintf(head, sizeof head, " SPC \xc2\xbb %s", heads[z]);
 		feed(&e, " m");
-		CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, z ? " SPC \xc2\xbb +Zig " : " SPC \xc2\xbb +C/C++ "));
-		int zs = 0, cs = 0;
-		for (int r = 0; r < 22; r++) zs += row_has(&g, r, "Zig: "), cs += row_has(&g, r, "C++: ");
-		CHECK(z ? zs && !cs : cs && !zs);
+		CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head));
+		int n[4] = { 0 }, d = 0;
+		for (int r = 0; r < 22; r++) {
+			for (int l = 0; l < 4; l++) n[l] += row_has(&g, r, rows[l]);
+			d += row_has(&g, r, "d \xe2\x9e\x9c");
+		}
+		CHECK(n[z] && n[0] + n[1] + n[2] + n[3] == n[z] && !d == (z > 0));
 		feed(&e, "\033");
 	}
 	e.buf->path = p0;
@@ -447,9 +454,11 @@ int main(void)
 	CHECK(d.mode == MODE_NORMAL && at(&d, "* TODO a\n", 0));
 	core_free(&d);
 	/* frames (tab pages): Emacs's C-x 5 keys as SPC 5, gt, CTRL-W T */
-	memcpy(path + sizeof path - 7, "XXXXXX", 6);
+	strcpy(path + sizeof path - 11, "XXXXXX");   /* not SQL */
 	fd = mkstemp(path);
 	CHECK(fd >= 0 && write(fd, "abcb\n", 5) == 5 && !close(fd) && !core_open(&d, path));
+	feed(&d, "grn");                           /* no server here */
+	CHECK(!strcmp(d.msg, "vim.lsp: method \"textDocument/rename\" is not supported by any server activated for this buffer"));
 	int ntab = 0;
 	feed(&d, "\x1b 52");                       /* make-frame (Esc: the c above left an operator) */
 	for (Tab *t = d.tabs; t; t = t->next) ntab++;
@@ -509,8 +518,11 @@ int main(void)
 	CHECK(at(&d, "abcdefghij\n", 0) && d.tab->key == 'z' && !d.ks.pending);
 	feed(&d, "2 5zx");                         /* the count before goes with the jump */
 	CHECK(at(&d, "bcdefghij\n", 0) && !d.ks.pending);
-	feed(&d, " 5");
-	CHECK(!grid_resize(&g, 24, 80) && wait_hint(&d, &g) > 0);
+	feed(&d, " ");                             /* SPC l, L and r are SQL's: not shown here */
+	CHECK(!grid_resize(&g, 24, 80) && wait_hint(&d, &g) > 0 && row_has(&g, 22, "SPC"));
+	for (int r = 0; r < 24; r++) CHECK(!row_has(&g, r, "SQL"));
+	feed(&d, "\x1b 5");
+	CHECK(wait_hint(&d, &g) > 0);
 	feed(&d, "zuuu");                          /* the jump closes which-key's panel */
 	CHECK(wait_hint(&d, &g) < 0);
 	grid_free(&g);
@@ -590,7 +602,7 @@ int main(void)
 	/* a move onto a Tab leaves w_virtcol as it was (coladvance()), so the
 	   curswant a window option sets is the Tab's last cell: in nvim 0.12
 	   4G 4H :set wrap j ends on 5,7 (measured) */
-	memcpy(path + sizeof path - 7, "XXXXXX", 6);
+	strcpy(path + sizeof path - 11, "XXXXXX");   /* not SQL */
 	fd = mkstemp(path);
 	static const char tab[] = "a\nb\nc\n\t \nabcdefghijkl 5\nabcdefghijkl 6\n";
 	CHECK(fd >= 0 && write(fd, tab, sizeof tab - 1) == sizeof tab - 1 && !close(fd) && !core_open(&d, path));
@@ -598,6 +610,12 @@ int main(void)
 	core_set_wrap(&d, 1);
 	keys_input(&d, 'j', 0);
 	CHECK(d.win->line == 4 && d.win->col == 7);
+	/* a block A before a wide character keeps it whole (Neovim splits its bytes) */
+	feed(&d, "gg3ddjdG");
+	for (int i = 0; i < 2; i++) {
+		feed(&d, "0lDa"), keys_input(&d, i ? 0x1F4BB : 0x597D, 0), feed(&d, "\0330\x16" "Ax\033");
+		CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1));
+	}
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

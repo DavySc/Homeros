@@ -1,0 +1,4 @@
+run 1 rc=0 269 s: test_keys_ex: 3000 random ranges, 3000 mark and jump sequences, 3000 searches, 3000 substitutions, 3000 answered and 300
+run 2 rc=0 281 s: test_keys_ex: 3000 random ranges, 3000 mark and jump sequences, 3000 searches, 3000 substitutions, 3000 answered and 300
+run 3 rc=0 287 s: test_keys_ex: 3000 random ranges, 3000 mark and jump sequences, 3000 searches, 3000 substitutions, 3000 answered and 300
+done

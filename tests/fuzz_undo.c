@@ -30,7 +30,10 @@ static void hook(void *ctx, const Text *t, size_t pos, size_t nd, const char *in
 {
 	(void)ctx;
 	size_t n = text_read(t, 0, b, CAP);
-	if (n != mirn || memcmp(b, mir, n) || pos > n || nd > n - pos || n - nd + ni > CAP) abort();
+	/* the new bytes stand after the old ones already */
+	if (n != mirn + ni || pos > mirn || nd > mirn - pos || memcmp(b, mir, pos + nd)
+	    || memcmp(b + pos + nd, ins, ni) || memcmp(b + pos + nd + ni, mir + pos + nd, mirn - pos - nd)) abort();
+	n = mirn;
 	memmove(mir + pos + ni, mir + pos + nd, n - pos - nd);
 	memcpy(mir + pos, ins, ni);
 	mirn = n - nd + ni;

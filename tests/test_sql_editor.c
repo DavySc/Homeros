@@ -10,11 +10,16 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #ifdef _WIN32   /* src/sql/check.sh builds it for Windows (make win) */
+#include <winsock2.h>
 #include <direct.h>
+#define SHUT_RDWR SD_SEND   /* the server closes it then; SD_BOTH reports no FD_CLOSE (Wine) */
+typedef int socklen_t;
 #define mkdir(p, m) _mkdir(p)
 #define setenv(k, v, o) _putenv_s(k, v)
 #define TMP getenv("TEMP")
 #else
+#include <arpa/inet.h>
+#include <sys/socket.h>
 #define TMP "/tmp"
 #endif
 #include "check.h"
@@ -103,7 +108,6 @@ static void hcat(void *ctx, const char *schema, const char *table, const char *c
 		snprintf(o + strlen(o), 256 - strlen(o), column ? "%s.%s.%s " : "%s.%s ", schema, table, column);
 }
 
-/* the catalog of the current buffer's connection once read (3 s at most): its columns, hcat's in o */
 /* the screen's text after a redraw, each row's cells' bytes */
 static Grid g;
 static const char *screen(void)
@@ -187,11 +191,23 @@ static const char *picked(void)
 	return t;
 }
 
-static int catalog(char *o)
+/* the catalog of the current buffer's connection gives hcat's columns as want (5 s at most) */
+static int catalog(const char *want)
 {
-	int n = 0;
-	for (int i = 0; i < 300 && !(n = sql_catalog(&e, e.buf, "hcat", hcat, (*o = 0, o))); i++) loop_once(10);
-	return n;
+	char o[256];
+	for (int i = 0; i < 500; i++, loop_once(10)) if (sql_catalog(&e, e.buf, "hcat", hcat, (*o = 0, o)) >= 0 && !strcmp(o, want)) return 1;
+	fprintf(stderr, "hcat: \"%s\", not \"%s\"\n", o, want);
+	return 0;
+}
+
+/* the connections to port cut, as by a network that goes */
+static void cut(int port)
+{
+	struct sockaddr_in a;
+	for (int fd = 3; fd < 1 << 16; fd++) {   /* a SOCKET on Windows */
+		socklen_t n = sizeof a;
+		if (!getpeername(fd, (struct sockaddr *)&a, &n) && a.sin_family == AF_INET && ntohs(a.sin_port) == port) shutdown(fd, SHUT_RDWR);
+	}
 }
 
 /* path holding sql, opened and run to its end */
@@ -201,6 +217,9 @@ static const char *f5(const char *path, const char *sql)
 	CHECK(!core_edit_file(&e, path, 0) && sql_key(&e, KEY_F5) == 1);
 	return until("Completion time");
 }
+
+/* the one number a query answers on SQL Server */
+static int number(const char *sql) { return atoi(strstr(f5("ms/v.sql", sql), "\n1 \xe2\x94\x82 ") + 6); }
 
 /* a one-column, one-row set (ASCII, under sql.c's CAP) as the results lay
    it out: the names on their rule, the row, its count */
@@ -235,7 +254,7 @@ static Buf *def(const char *name)
    transaction kept, K, gd, completion's catalog, what it lacks */
 static void oracle(const char *conf, const char *pass)
 {
-	char f[1024], cat[256];
+	char f[1024];
 	const char *d;
 	snprintf(f, sizeof f, "ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\noi oracle 127.0.0.1\\I system FREEPDB1 pass=x\nop oracle 127.0.0.1 system FREEPDB1\nobad oracle 127.0.0.1 hnobody FREEPDB1 trust pass=x\ndir ~/ora ora\n", pass);
 	put(conf, f, 0600);
@@ -250,17 +269,26 @@ static void oracle(const char *conf, const char *pass)
 	Buf *q = e.buf;
 	CHECK(strstr(res, "ORA-00904") && enter_at("(at character ", 0) == 1 && e.buf == q && e.win->line == 1 && e.win->col == 7);
 	/* a schema's things, its names in capitals, quoted, and behind a synonym */
-	CHECK(strstr(f5("ora/m.sql", "begin execute immediate 'drop user hed cascade'; exception when others then null; end;\n/\ncreate user hed no authentication quota unlimited on users;\n"
+	CHECK(strstr(f5("ora/m.sql", "begin execute immediate 'drop user hed cascade'; exception when others then null; end;\n/\nbegin execute immediate 'drop user hk cascade'; exception when others then null; end;\n/\nbegin execute immediate 'drop table system.hview'; exception when others then null; end;\n/\ncreate user hed no authentication quota unlimited on users;\n"
 		"create table hed.hcat (k number(9) primary key, \"v w\" varchar2(9 char) default 'x' not null, b date);\ncreate or replace synonym hed_s for hed.hcat;\n"
-		"create or replace view hed.hview as select k from hcat;\ncreate or replace procedure hed.\"h p\"(a in number, b out varchar2) is\nbegin\n  b := 'it''s';\nend;\n/\n"), "Completion time") && !strstr(res, "ORA-"));
+		"create or replace view hed.hview as select k from hcat;\ncreate or replace procedure hed.\"h p\"(a in number, b out varchar2) is\nbegin\n  b := 'it''s';\nend;\n/\n"
+		"create package hed.hk is procedure q; end;\n/\ncreate sequence hed.hseq;\ncreate type hed.htype as object (a number);\n/\ncreate user hk no authentication quota unlimited on users;\ncreate table hk.q (a number);\ncreate table hview (a number);\ncreate or replace package hed is x number; end;\n/\n")   /* names that take the ones asked for, if misread */, "Completion time") && !strstr(res, "ORA-"));
 	/* a transaction: TRAN on the status line, :Disconnect refused until it ends */
 	tran = 0, f5("ora/t.sql", "insert into hed.hcat (k) values (1)\n");
 	CHECK(strstr(res, "(1 row affected)") && tran && sql_txn(&e) && strstr(sql_status(&e, e.buf), "TRAN") && sql_disconnect(&e) && strstr(e.msg, "transaction"));
 	f5("ora/t.sql", "rollback\n");
 	CHECK(!sql_txn(&e) && !sql_disconnect(&e));
-	CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && f5("ora/t.sql", "select 1 as one from dual\n") && catalog(cat) == 3 && !strcmp(cat, "HED.HCAT.K HED.HCAT.v w HED.HCAT.B "));
+	CHECK(f5("ora/t.sql", "select 1 as one from dual\n") && catalog("HED.HCAT.K HED.HCAT.v w HED.HCAT.B "));
+#ifndef _WIN32   /* Oracle closes a half-closed connection only once the sleep is over (cut) */
+	/* the connection cut in a run: the statements that finished */
+	f5("ora/cut.sql", "select 1 as one from dual;\nselect 2 as two from dual;\n");
+	CHECK(!text_insert(e.buf->text, text_len(e.buf->text), "begin dbms_session.sleep(20); end;\n/\n", 37) && sql_key(&e, KEY_F5) == 1 && !strstr(results(), "TWO") && strstr(until("TWO"), "TWO"));
+	for (int i = 0; i < 50; i++) loop_once(10);
+	cut(1521);
+	CHECK(strstr(until("undone"), "\n2 statements finished. The next one may or may not have been carried out. Anything not committed is undone.\n"));
+#endif
 	/* K: the table through its synonym, a procedure's arguments; no such name: empty sets */
-	put("ora/k.sql", "select * from hed_s;\nselect * from hed.hview;\ncall hed.\"h p\"(1);\nselect * from hnone;\n", 0600);
+	put("ora/k.sql", "select * from hed_s;\nselect * from hed.hview;\ncall hed.\"h p\"(1);\nselect * from hnone;\ncall hed.hk.q();\nselect hed.hseq, hed.htype from dual;\n", 0600);
 	CHECK(!core_edit_file(&e, "ora/k.sql", 0) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1));
 	until("Completion time");
 	CHECK(strstr(res, "HCAT") && strstr(res, "VARCHAR2(9)") && strstr(res, "NUMBER(9,0)") && strstr(res, "primary key") && strstr(res, "UNIQUE") && !strstr(res, "ORA-"));
@@ -271,8 +299,13 @@ static void oracle(const char *conf, const char *pass)
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "ORA-") && !strstr(res, "PLS-") && !sql_disconnect(&e) && !core_buf_goto(&e, q->nr));
 	CHECK(def("hview") && strstr(text_of(e.buf), "\"HED\".\"HVIEW\"") && !core_buf_goto(&e, q->nr));
 	CHECK(def("hed_s") && strstr(text_of(e.buf), "CREATE TABLE \"HED\".\"HCAT\"") && !core_buf_goto(&e, q->nr));
+	CHECK(def("hk.q") && strstr(text_of(e.buf), "PACKAGE \"HED\".\"HK\"") && !core_buf_goto(&e, q->nr));
+	CHECK(def("hseq") && strstr(text_of(e.buf), "CREATE SEQUENCE") && !core_buf_goto(&e, q->nr));
+	CHECK(def("htype") && strstr(text_of(e.buf), "TYPE \"HED\".\"HTYPE\"") && !core_buf_goto(&e, q->nr));
 	CHECK(!def("hnone") && strstr(e.msg, "no definition of hnone on ora"));
-	CHECK(strstr(f5("ora/z.sql", "drop user hed cascade;\ndrop synonym hed_s;\n"), "Completion time") && !strstr(res, "ORA-"));
+	f5("ora/c.sql", "alter session set current_schema = hed;\nselect * from hview;\n");
+	CHECK((core_goto(&e, 1, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "VIEW") && !strstr(res, "TABLE") && !strstr(res, "ORA-"));   /* the session's schema, not the login's */
+	CHECK(strstr(f5("ora/z.sql", "drop user hed cascade;\ndrop user hk cascade;\ndrop table system.hview;\ndrop package system.hed;\ndrop synonym hed_s;\n"), "Completion time") && !strstr(res, "ORA-"));
 }
 
 int main(void)
@@ -587,6 +620,28 @@ int main(void)
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 5 as five\n", 17));
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("1 row)"), one("five", "5")));
+	/* the connection cut in a run: the batches that finished, GO's times
+	   counted; in K's query, or between runs, none is said */
+	put("ms/cut.sql", "select 1 as a\ngo 2\nwaitfor delay '0:0:20'\ngo\nselect 3 as c\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/cut.sql", 0) && sql_key(&e, KEY_F5) == 1);
+	for (int i = 0; i < 100; i++) loop_once(10);
+	cut(1433);
+	CHECK(strstr(until("undone"), "\n2 of 4 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n") && !strstr(res, "\xe2\x94\x82 c\n"));
+	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1 from sys.objects\n", 26) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && until("Completion time") && sql_key(&e, 'K') == 1);
+	cut(1433);
+	for (int i = 0; i < 50; i++) loop_once(10);
+	CHECK(strstr(results(), "closed the connection") && !strstr(res, "undone"));
+	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	cut(1433);
+	for (int i = 0; i < 50; i++) loop_once(10);
+	CHECK(!strstr(results(), "undone"));
+	/* and when Davy closes it: :Disconnect or :Connect in a run is no success */
+	for (int i = 0; i < 2; i++) {
+		put("ms/cut2.sql", "waitfor delay '0:0:20'\n", 0600);
+		CHECK(!core_edit_file(&e, "ms/cut2.sql", 1) && !sql_connect(&e, "ms") && sql_key(&e, KEY_F5) == 1);
+		for (int k = 0; k < 100; k++) loop_once(10);
+		CHECK(!(i ? sql_connect(&e, "pg") : sql_disconnect(&e)) && strstr(results(), "\n0 of 1 batch finished. Batch 1 may ") && strstr(e.wins->next->buf->status, "completed with errors"));
+	}
 	/* GO 0 runs its batch no time (sqlcmd) */
 	put("ms/j.sql", "select 9 as nine\ngo 0\nselect 8 as eight\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/j.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "eight") && !strstr(res, "nine"));
@@ -598,6 +653,45 @@ int main(void)
 	CHECK(sql_key(&e, KEY_F5) == 1);
 	keys_feed(&e, KEY_ESC, 0);
 	CHECK(strstr(until("Completion time"), "Unclosed quotation mark after the character string 'caf\xc3\xa9'"));
+	/* only what the buffer shows is sent: not a Ctrl-V block's whole lines,
+	   not a batch cut at a NUL or with a byte that is not UTF-8 (U+FFFD is) */
+	put("ms/kb.sql", "select 1 as a\n -- \xef\xbf\xbd\n, 2 as b\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/kb.sql", 0));
+	keys_visual(&e, 22, 0);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "not a Ctrl-V block"));
+	keys_feed(&e, KEY_ESC, 0);
+	static const struct { size_t n; const char *s, *line; } bad[] = {   /* and what Neovim's UTF-8 takes: overlong, a surrogate, past U+10FFFF */
+		{ 1, "\0", "byte 00" }, { 1, "\xe9", "byte E9" }, { 2, "\xc0\xa7", "byte C0" }, { 2, "\xc0\x80", "byte C0" }, { 3, "\xe0\x80\xaf", "byte E0" },
+		{ 3, "\xed\xa0\x80", "byte ED" }, { 3, "\xed\xbf\xbf", "byte ED" }, { 4, "\xf0\x8f\xbf\xbf", "byte F0" }, { 4, "\xf4\x90\x80\x80", "byte F4" },
+	};
+	for (size_t i = 0; i < 2 * sizeof bad / sizeof *bad; i++) {   /* the whole buffer, then line 2 selected */
+		size_t k = i / 2;
+		CHECK(!text_insert(e.buf->text, 14, bad[k].s, bad[k].n));
+		core_goto(&e, 1, 0);
+		if (i % 2) keys_visual(&e, 'V', 1);
+		CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "line 2 has the ") && strstr(e.msg, bad[k].line));
+		keys_feed(&e, KEY_ESC, 0);
+		CHECK(!text_delete(e.buf->text, 14, bad[k].n));
+	}
+	CHECK(!text_insert(e.buf->text, 14, "\xe9", 1) && !sql_connect(&e, "pg") && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "byte E9"));
+	CHECK(!text_delete(e.buf->text, 14, 1) && !sql_connect(&e, "ms"));
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\xe2\x94\x82 a \xe2\x94\x82 b\n"));
+	/* from the results, whatever is selected there, the whole query again */
+	CHECK(!core_win_goto(&e, 'j', 1) && e.buf->nonumber);
+	keys_visual(&e, 22, 0);
+	CHECK(sql_key(&e, KEY_F5) == 1 && !strstr(e.msg, "Ctrl-V") && strstr(until("Completion time"), "\xe2\x94\x82 a \xe2\x94\x82 b\n"));
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!core_win_goto(&e, 'k', 1) && !sql_disconnect(&e));
+	/* the server's own copy of the batch is the buffer, byte for byte */
+	static const char *const sent[][2] = {
+		{ "ms/sent.sql", "select text from sys.dm_exec_requests cross apply sys.dm_exec_sql_text(sql_handle) where session_id = @@spid\n/*\t\\t \xc3\xa9 e\xcc\x81 \xf0\x9f\x90\xb8 \xef\xbf\xbd \xed\x9f\xbf \xee\x80\x80 \xf4\x8f\xbf\xbf \xe0\xa0\x80 \x7f\x01 */  \n" },
+		{ "pg/sent.sql", "select current_query()\n/*\t\\t \xc3\xa9 e\xcc\x81 \xf0\x9f\x90\xb8 \xef\xbf\xbd \xed\x9f\xbf \xee\x80\x80 \xf4\x8f\xbf\xbf \xe0\xa0\x80 \x7f\x01 */  \n" },
+	};
+	for (int i = 0; i < 2; i++) {
+		CHECK(strstr(f5(sent[i][0], sent[i][1]), "Completion") && enter_at("\n1 \xe2\x94\x82 select", 1) == 0);
+		core_goto(&e, e.win->line, 5);
+		CHECK(sql_key(&e, KEY_ENTER) == 1 && !strncmp(text_of(e.buf), sent[i][1], strlen(sent[i][1])) && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1) && !sql_disconnect(&e));
+	}
 	/* the folders: the longest dir line, ~, a folder with spaces, /ms not holding /msx */
 	put("ms/deep/l.sql", "select version() v\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/deep/l.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "PostgreSQL"));
@@ -703,7 +797,12 @@ int main(void)
 	core_goto(&e, 1, 16);   /* while F5 runs: refused; after SPC l: no plan */
 	CHECK(sql_key(&e, KEY_F5) == 1 && sql_key(&e, 'K') == 1 && strstr(e.msg, "a query is running") && until("Completion time"));
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "Query 1:") && sql_key(&e, 'K') == 1 && strstr(until("Completion time"), "Column_name") && !strstr(res, "Query 1:"));
-	CHECK(!sql_disconnect(&e));
+	/* its name is sent as shown too, or not at all: C0 A7 is no quote */
+	CHECK(!text_insert(e.buf->text, 0, "select 1\nselect 1 from [h\xc0\xa7; print 42 --]\n", 42));
+	core_goto(&e, 1, 16);
+	CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "line 2 has the byte C0"));
+	CHECK((*e.msg = 0, sql_def(&e)) == 1 && strstr(e.msg, "line 2 has the byte C0"));
+	CHECK(!text_delete(e.buf->text, 9, 33) && sql_key(&e, KEY_F5) == 1 && strstr(until("(No column name)"), "(No column name)") && until("Completion time") && !sql_disconnect(&e));   /* F5 is F5 again */
 	/* gd: a procedure's or view's definition from the server in a .sql
 	   buffer of its own beside the query, named for it, on the query's
 	   connection: CREATE OR ALTER (SSMS's Modify) */
@@ -751,46 +850,81 @@ int main(void)
 	/* the catalog (completion's): read when a session on the connection
 	   logs in, on a connection of its own, closed once read; the columns
 	   in their order, names with a tab or a backslash whole; one per connection,
-	   kept; NULL reads it again; :Connect drops it; a failed read is tried
+	   kept; :Connect drops it; a failed read is tried
 	   at the next login; only .sql buffers; never a message */
+#define PCAT "public.hcat.k public.hcat.b public.hcat.v w public.hcat.t\tab public.hcat.a\\b "
+#define HCAT "dbo.hcat.k dbo.hcat.b dbo.hcat.v w dbo.hcat.t\tab dbo.hcat.a\\b "
 	char cat[256];
-	const char *users = "select count(*) n from sys.dm_exec_sessions where is_user_process = 1\n";
+	const char *users = "select count(*) n from sys.dm_exec_sessions where is_user_process = 1 and program_name <> 'SQLServerCEIP'\n";   /* the server's own telemetry comes and goes */
 	CHECK(strstr(f5("ms/q.sql", "drop table if exists hca\ncreate table hca (y int)\ndrop table if exists hcb\ncreate table hcb (y int)\ndrop table if exists hcat\ncreate table hcat (k int, b int, [v w] nvarchar(9), [t\tab] int, [a\\b] int)\n"), "Completion"));
-	int n = atoi(strstr(f5("ms/v.sql", users), "\n1 \xe2\x94\x82 ") + 6);
-	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 5 && !strcmp(cat, "dbo.hcat.k dbo.hcat.b dbo.hcat.v w dbo.hcat.t\tab dbo.hcat.a\\b "));
-	/* the count is the table's alone (hca before it, hcb after it), a whole name, never empty */
-	CHECK(sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_catalog(&e, e.buf, "", hcat, cat) && !sql_catalog(&e, e.buf, "hc", hcat, cat));
-	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "dbo.hcat "));   /* the tables, once each */
-	int same = 0;
-	for (int i = 0; i < 20 && !same; i++) same = atoi(strstr(f5("ms/v.sql", users), "\n1 \xe2\x94\x82 ") + 6) == n;
+	CHECK(catalog(HCAT));
+	for (int i = 0; i < 50; i++) loop_once(10);
+	int n = number(users), same = 0;
+	CHECK(strstr(f5("ms/v.sql", "drop table if exists hcat3\n"), "Completion"));
+	for (int i = 0; i < 100; i++) loop_once(10);
+	for (int i = 0; i < 100 && !same; i++) same = number(users) == n;
 	CHECK(same);
-	CHECK(strstr(f5("ms/r.sql", "alter table hcat add z int\n"), "Completion"));
-	for (int i = 0; i < 100; i++) loop_once(10);   /* r.sql's login read nothing: once per connection */
-	CHECK(catalog(cat) > 0 && !strstr(cat, ".z "));
+	/* another buffer's login reads nothing, once per connection: a column that no word told of stays unseen */
+	CHECK(strstr(f5("ms/v.sql", "exec('al' + 'ter table hcat add z int')\n"), "Completion") && !strstr(res, "Msg"));
+	CHECK(strstr(f5("ms/r0.sql", "select 1 as one\n"), "Completion"));
+	for (int i = 0; i < 100; i++) loop_once(10);
+	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && catalog(HCAT) && strstr(f5("ms/r1.sql", "exec('al' + 'ter table hcat drop column z')\n"), "Completion") && !strstr(res, "Msg") && !core_edit_file(&e, "ms/q.sql", 0));
+	/* the count is the table's alone (hca before it, hcb after it), a whole name, never empty */
+	CHECK(sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) == 5 && sql_catalog(&e, e.buf, "hca", hcat, cat) == 1 && sql_catalog(&e, e.buf, "hcb", hcat, cat) == 1 && !sql_catalog(&e, e.buf, "", hcat, cat) && !sql_catalog(&e, e.buf, "hc", hcat, cat));
+	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "dbo.hcat "));   /* the tables, once each */
+	/* another buffer's ALTER, in a transaction: read again only once it is
+	   committed, and never without names meanwhile (Davy, 2026-12-23) */
+	CHECK(strstr(f5("ms/r.sql", "begin tran\nalter table hcat add z int\n"), "Completion"));
+	for (int i = 0; i < 100; i++) loop_once(10);
+	CHECK(catalog(HCAT) && strstr(f5("ms/r.sql", "commit\n"), "Completion") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) >= 5 && catalog(HCAT "dbo.hcat.z "));
+	/* sp_rename and SELECT INTO change names too */
+	CHECK(strstr(f5("ms/r.sql", "exec sp_rename 'hcat.z', 'zz', 'COLUMN'\n"), "Completion") && catalog(HCAT "dbo.hcat.zz "));
+	CHECK(strstr(f5("ms/r.sql", "drop table if exists hold exec sp_rename 'hcat', 'hold'\n"), "Completion") && catalog(""));
+	CHECK(strstr(f5("ms/r.sql", "select k, b into hcat from hold\n"), "Completion") && catalog("dbo.hcat.k dbo.hcat.b "));
+	CHECK(strstr(f5("ms/r.sql", "drop table hcat exec sp_rename 'hold', 'hcat' exec sp_rename 'hcat.zz', 'z', 'COLUMN'\n"), "Completion") && catalog(HCAT "dbo.hcat.z "));
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "ms") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) == 0 && !*cat);
 	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && !sql_catalog(&e, e.buf, "hcat", hcat, cat));
-	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog(cat) > 0 && !strcmp(cat, "dbo.hcat.k dbo.hcat.b dbo.hcat.v w dbo.hcat.t\tab dbo.hcat.a\\b dbo.hcat.z "));
+	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog(HCAT "dbo.hcat.z "));
 	snprintf(f, sizeof f, "drop table if exists hcat; create table hcat (k int, b int, \"v w\" text, \"t\tab\" int, \"a\\b\" int);"
 		" do $$ begin create role hlim login; exception when duplicate_object then null; end $$;"
-		" alter role hlim password '%s' connection limit 1; grant select on hcat to hlim\n", pg);
-	CHECK(strstr(f5("pg/s.sql", f), "Completion") && !sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) > 0 && !strcmp(cat, "public.hcat.k public.hcat.b public.hcat.v w public.hcat.t\tab public.hcat.a\\b "));
+		" alter role hlim password '%s' connection limit 1; alter role hlim reset statement_timeout; grant select on hcat to hlim\n", pg);
+	CHECK(strstr(f5("pg/s.sql", f), "Completion") && catalog(PCAT));
 	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "public.hcat "));
-	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "dbo.hcat.k dbo.hcat.b dbo.hcat.v w dbo.hcat.t\tab dbo.hcat.a\\b dbo.hcat.z "));
+	/* the ALTER of a transaction, which Postgres lets nobody wait for: read at the COMMIT's run */
+	CHECK(strstr(f5("pg/s.sql", "begin; alter table hcat add z int\n"), "Completion"));
+	for (long long t = loop_now(); loop_now() - t < 1000000000;) loop_once(10);
+	CHECK(catalog(PCAT) && strstr(f5("pg/s.sql", "commit\n"), "Completion") && catalog(PCAT "public.hcat.z "));
+	CHECK(strstr(f5("pg/s.sql", "alter table hcat drop z\n"), "Completion") && catalog(PCAT));
+	CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, HCAT "dbo.hcat.z "));
 	put("pg/t.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/t.sql", 0) && !sql_connect(&e, "lim") && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	for (int i = 0; i < 100; i++) loop_once(10);
 	CHECK(!sql_catalog(&e, e.buf, "hcat", hcat, cat));   /* its one connection is the session's */
 	CHECK(strstr(f5("pg/u.sql", "alter role hlim connection limit 2\n"), "Completion"));
 	CHECK(!core_edit_file(&e, "pg/t.sql", 0) && !sql_disconnect(&e) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
-	CHECK(catalog(cat) > 0 && !strcmp(cat, "public.hcat.k public.hcat.b public.hcat.v w public.hcat.t\tab public.hcat.a\\b "));
+	CHECK(catalog(PCAT));
+	/* read again in vain, no connection left or its query timed out: the names stay */
+	CHECK(strstr(f5("pg/t.sql", "create temp table if not exists hx (i int)\n"), "Completion") && catalog(PCAT));
+	for (int k = 0; k < 2; k++) {
+		CHECK(strstr(f5(k ? "pg/u1.sql" : "pg/u0.sql", k ? "alter role hlim connection limit 2; alter role hlim set statement_timeout = 1\n" : "alter role hlim connection limit 1\n"), "Completion"));
+		CHECK(!core_edit_file(&e, "pg/t.sql", 0) && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+		for (int i = 0; i < 100; i++) loop_once(10);
+		CHECK(catalog(PCAT));
+	}	CHECK(strstr(f5("pg/u2.sql", "alter role hlim reset statement_timeout\n"), "Completion"));
+
 	CHECK(strstr(f5("ms/w.sql", "if db_id('hcs') is null create database hcs collate Latin1_General_CS_AS\n"), "Completion"));
 	CHECK(strstr(f5("ms/x.sql", "drop table if exists hcs.dbo.hcat\ncreate table hcs.dbo.hcat (K int)\n"), "Completion"));
 	/* the same name in a second schema: each table its own, both found */
 	CHECK(strstr(f5("ms/x2.sql", "use hcs\nif schema_id('hz') is null exec('create schema hz')\ndrop table if exists hz.hcat\ncreate table hz.hcat (Q int)\n"), "Completion") && !sql_disconnect(&e));
 	put("ms/xc.sql", "select 1 as one\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && !sql_connect(&e, "cs") && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
-	CHECK(!sql_catalog(&e, e.buf, NULL, NULL, NULL) && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q "));
+	CHECK(catalog("dbo.hcat.K hz.hcat.Q "));
 	CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat "));
+	/* INSERT INTO reads nothing again: another connection's column stays unseen, until a run with a CREATE */
+	CHECK(strstr(f5("ms/x3.sql", "alter table hcs.dbo.hcat add W int\n"), "Completion"));
+	CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && strstr(f5("ms/xc.sql", "select 1 as recreate insert into hcat (K) values (1)\n"), "Completion"));
+	for (int i = 0; i < 100; i++) loop_once(10);
+	CHECK(catalog("dbo.hcat.K hz.hcat.Q ") && strstr(f5("ms/xc.sql", "create table #t (i int)\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
 	CHECK(!sql_disconnect(&e));   /* Windows's loop watches 31 handles: a session fewer leaves the catalog one */
 	Buf *here = e.buf;   /* and every session so far gone: the cases below open more (a train's run met the limit at the :Declare case once) */
 	for (Buf *b = e.bufs; b; b = b->next) if (!core_buf_goto(&e, b->nr)) sql_disconnect(&e);
@@ -852,12 +986,9 @@ int main(void)
 	/* :Disconnect in the query logs out of its comparison's connections,
 	   which hold logins and may hold transactions (PR 230's review) */
 	CHECK(!sql_disconnect(&e) && !core_win_goto(&e, 'w', 2) && sql_disconnect(&e) && strstr(e.msg, "not connected") && !core_win_goto(&e, 'w', 3) && sql_disconnect(&e) && !core_win_goto(&e, 'w', 1) && !core_only(&e));
-	/* NULL before this buffer's login dials nothing: its login reads it */
 	put("ms/xd.sql", "select 1 as one\n", 0600);
-	CHECK(!core_edit_file(&e, "ms/xd.sql", 0) && !sql_connect(&e, "cs") && !sql_catalog(&e, e.buf, NULL, NULL, NULL));
-	for (int i = 0; i < 100; i++) loop_once(10);
-	CHECK(!sql_catalog(&e, e.buf, "hcat", hcat, cat) && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog(cat) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q "));
-	CHECK(sql_catalog(&e, e.buf, "HCAT", hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat.K hz.hcat.Q "));   /* ASCII case ignored, also here */
+	CHECK(!core_edit_file(&e, "ms/xd.sql", 0) && !sql_connect(&e, "cs") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
+	CHECK(sql_catalog(&e, e.buf, "HCAT", hcat, (*cat = 0, cat)) == 3 && !strcmp(cat, "dbo.hcat.K dbo.hcat.W hz.hcat.Q "));   /* ASCII case ignored, also here */
 	put("ms/y.txt", "x\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/y.txt", 0) && !sql_catalog(&e, e.buf, "hcat", hcat, cat));
 	put("msx/o.sql", "select 1\n", 0600);
@@ -992,11 +1123,35 @@ int main(void)
 	typed("\x1b:Declare @a int = 9\r");
 	for (int i = 0; i < 50; i++) loop_once(10);
 	CHECK(e.mode == MODE_NORMAL && !strstr(results(), " 18 \xe2\x94\x82 @b") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @a int = 9;"));
+	/* the file reloaded while F5 asks: never what now stands at its place */
+	CHECK(!sql_declare(&e, "@a"));
+	core_goto(&e, 1, 0);
+	keys_visual(&e, 'V', 1);
+	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE);
+	put("ms/pa.sql", "declare @a int = 3\nselect @a * 4 as d, '@b' as [@c] -- @e\nselect 1/0\ngo\nselect 7 + @a as h\n", 0600);
+	for (int i = 0; i < 300 && !text_has(e.buf->text, 31, "4", 1); i++) loop_once(10);
+	CHECK(text_has(e.buf->text, 31, "4", 1));
+	typed("\x15" "Declare @a int = 9\r");
+	CHECK(e.mode == MODE_NORMAL && strstr(e.msg, "the file changed while F5 asked"));
 	CHECK(sql_declare(&e, "a int") && strstr(e.msg, ":Declare @name"));
 	char longname[160] = "@";
 	memset(longname + 1, 'x', 129);
 	CHECK(sql_declare(&e, longname) && strstr(e.msg, ":Declare @name"));   /* 128 bytes at most, as the server's names */
 	CHECK(!sql_disconnect(&e));   /* the loop's watches are few: each test's session ends */
+	/* F5 on a new line in Insert: the prompt's Esc takes its indent away */
+	put("ms/pi.sql", "\tselect @a as a\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pi.sql", 0) && !sql_connect(&e, "ms"));
+	typed("o");
+	CHECK(text_len(e.buf->text) == 25 && sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && text_len(e.buf->text) == 17 && !strstr(e.msg, "memory"));
+	typed("int = 8\r");
+	CHECK(strstr(until("Completion time"), one("a", "8")) && !sql_disconnect(&e));
+	/* or types a count's text again: all of it is sent */
+	put("ms/pj.sql", "select @a as a\nselect 105 as b\n", 0600);
+	CHECK(!core_edit_file(&e, "ms/pj.sql", 0) && !sql_connect(&e, "ms"));
+	typed("3I ");
+	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && text_len(e.buf->text) == 34);
+	typed("int = 8\r");
+	CHECK(strstr(until("Completion time"), one("b", "105")) && !sql_disconnect(&e));
 	/* a DECLARE across lines, with a comment and a ;: typed as one line;
 	   a non-ASCII default as its characters; none when the command line
 	   cannot hold it or it holds a line break */
@@ -1092,20 +1247,24 @@ int main(void)
 	size_t cx = (size_t)(strstr(g, "xxx") - strstr(g, "\n1 ")) - 1;
 	CHECK(!core_win_goto(&e, 'j', 1) && e.buf == rb);
 	core_goto(&e, 2, cx);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 50);
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf != rb && text_len(e.buf->text) == 51 && strstr(screen(), "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"));   /* all 50 drawn */
 	int cv = e.buf->nr, nw = nwins();   /* one Cell value buffer and window */
 	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, rb->nr)) && e.buf == rb);
 	core_goto(&e, 2, 12);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf->nr == cv && nwins() == nw && text_len(e.buf->text) == 4 && !core_close(&e, 1) && e.buf == rb);
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && e.buf->nr == cv && nwins() == nw && text_len(e.buf->text) == 5 && !core_close(&e, 1) && e.buf == rb);
 	core_goto(&e, 2, 0);
 	CHECK(sql_key(&e, KEY_ENTER) == 0);
 	core_goto(&e, 0, 5);
 	CHECK(sql_key(&e, KEY_ENTER) == 0 && !core_win_goto(&e, 'k', 1));
+	g = f5("ms/z.sql", "select '' as v, 1 as w\n");   /* an empty value: one empty line */
+	CHECK(strstr(g, "\n1 \xe2\x94\x82") && !core_win_goto(&e, 'j', 1));
+	core_goto(&e, 2, 6);
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 1 && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	/* the same session's next run: no cut value of the last run */
 	g = f5("ms/z.sql", "select N'NULL' s, null n, replicate(N'x', 40) l, N'\xe6\x97\xa5\xe6\x9c\xac' w, N'\xc3\xa9' e\n");
 	CHECK(!core_win_goto(&e, 'j', 1));
 	core_goto(&e, 2, cx);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 40 && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_len(e.buf->text) == 41 && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	CHECK(!sql_disconnect(&e));
 	/* two sets in one reply after a message: the second's names in their
 	   face (the lines before the first counted once) */
@@ -1121,7 +1280,7 @@ int main(void)
 	CHECK(strstr(g, "\n2 \xe2\x94\x82 ab   \xe2\x94\x82 a  \xe2\x94\x82 x\n"));
 	CHECK(!core_win_goto(&e, 'j', 1));
 	core_goto(&e, 2, 24);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 3 && !memcmp(cat, "a\tb", 3) && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 4 && !memcmp(cat, "a\tb\n", 4) && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	core_goto(&e, 2, 24);
 	CHECK(sql_key(&e, KEY_ENTER) == 0);   /* the query's own, on a line that is a row's in the results */
 	CHECK(!sql_disconnect(&e));
@@ -1161,7 +1320,7 @@ int main(void)
 	   show: the set ends, its messages and the reason after it */
 	put("pg/die.sql", "select g, pg_sleep(0.3 * g), case when g = 2 then pg_terminate_backend(pg_backend_pid()) end, repeat('x', 9000) from generate_series(1, 2) g\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/die.sql", 0) && sql_key(&e, KEY_F5) == 1);
-	CHECK(strstr(until("57P01"), "\n(2 rows)\n\n" MSGS "FATAL 57P01: terminating connection"));
+	CHECK(strstr(until("57P01"), "\n(2 rows)\n\n" MSGS "FATAL 57P01: terminating connection") && strstr(until("undone"), "\n0 of 1 batch finished. Batch 1 may "));
 	/* a long set: the widths from its first 500 rows, a later wider value
 	   whole, its row's next cell pushed right (Enter finds it), the row
 	   numbers wide enough for 7 digits */
@@ -1169,7 +1328,7 @@ int main(void)
 	CHECK(strstr(g, "\n    500 \xe2\x94\x82 v \xe2\x94\x82 7\n    501 \xe2\x94\x82 longer \xe2\x94\x82 7\n") && strstr(g, "\n    600 \xe2\x94\x82 longer \xe2\x94\x82 7\n(600 rows)\n"));
 	CHECK(!core_win_goto(&e, 'j', 1));
 	core_goto(&e, 502, 22);
-	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 1 && *cat == '7' && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
+	CHECK(sql_key(&e, KEY_ENTER) == 1 && text_read(e.buf->text, 0, cat, sizeof cat) == 2 && *cat == '7' && !core_close(&e, 1) && !core_win_goto(&e, 'k', 1));
 	/* a name no line has: a SQL Server host on the Windows login (off
 	   Windows its error; under Wine SSPI's), alone or with a database;
 	   SSMS's host,port; "trust" after it as a line's; the picker lists

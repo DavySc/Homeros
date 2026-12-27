@@ -107,6 +107,7 @@ static int show(FILE *o, const char *b, size_t n)
 	Text *t = text_new(b, n);
 	OrgFx *x = t ? orgfx_new(t) : NULL;
 	if (!x) return 1;
+	orgfx_update(x, NULL);   /* conceal answers from the last update, as the faces */
 	for (size_t l = 0; l <= text_lines(t); l++) {
 		Conceal c[64];
 		size_t k = orgfx_conceal(x, l, c, 64), L = text_line_start(t, l), p = L, e = p;

@@ -15,5 +15,5 @@ mkdir -p build/win
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPREFIX=$PWD/build/win/prefix-tty
 exe=build/win/test_tty_win.exe
 zig cc -target x86_64-windows-gnu -std=c17 -Wall -Wextra -Werror -Iinclude -O1 -g \
-  -fsanitize=undefined -fsanitize-trap=undefined -o "$exe" tests/test_tty_win.c src/tty/tty.c src/grid/grid.c src/uni/uni.c src/str/str.c ref/theme.c src/loop/*.c -lshell32 -lws2_32
+  -fsanitize=undefined -fsanitize-trap=undefined -o "$exe" tests/test_tty_win.c src/tty/tty.c src/tools/match.c src/grid/grid.c src/uni/uni.c src/str/str.c ref/theme.c src/loop/*.c -lshell32 -lws2_32
 pass 120 "$exe" $run || { echo "FAIL test_tty_win"; exit 1; }
