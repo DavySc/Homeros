@@ -1,0 +1,29 @@
+28 plants
+caught | sql: R in the explorer does not read completion's names again (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R keeps the old children (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on a server does not read its databases again (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R does not dial again while a login hangs (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R takes the answer of a read asked before it (SqlExplore Fresh, rv1) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer Ctrl-C leaves no word (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer l on a failed node does not read again (rv36) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R loses the Databases count while it reads (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R loses a folder's count while it reads (review finding 3) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R closes what was open below (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on System databases reads the folder itself (review finding 2) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on an object reads the object (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer F8 does not read the file again (rv21) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer never names a failed login's fix (rv3) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on a heading or server leaves the cursor on the first line (pass 2, B) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on an object leaves the cursor on the first line while it reads (pass 2, B) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on an object leaves the cursor on its folder (pass 2, B) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R puts the cursor back though it moved meanwhile (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R keeps the open nodes of an earlier R (m2) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on Databases closes an open system database (review 273 pass 3, C) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer an older R's place kept at the next R (pass 3, D; n1) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer a kept path opens every node made there later (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer R on a heading goes to a server of that name (n6) (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer compare names a database twice (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer compare on a heading names nothing right (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer SQL Server names not bracketed (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer Postgres names not quoted (test_sql_explore) | FAIL test_sql_explore
+caught | sql: explorer Oracle query names its schema as a database (test_sql_explore) | FAIL test_sql_explore
