@@ -2,7 +2,7 @@
 -- assets/rex-ask.lua, the text Davy installs, against a pane "agent" and
 -- keeps what the pane is sent in the file "pane" and the focus in "focus".
 -- What Claude tells of itself is the word in the file "claude" (none: its
--- pane shows the shell).  The calls are those of Rex's Lua reference
+-- pane shows the shell); another program there always tells of itself too.  The calls are those of Rex's Lua reference
 -- (superlogical.com/rex/docs/reference/lua) and the helpers those of Davy's
 -- init.lua; the records' fields are a hypothesis until it ran in Rex.
 -- usage: nvim -l rex.lua ASK.LUA do ask_agent --args -
@@ -25,7 +25,9 @@ rex = {
   block = { call = function(kind, what, o)
     assert(kind == TERMINAL and what == "program_status" and o.block_id == "b2")
     local f = io.open("claude")
-    return { records = f and { { app = "claude-code", state = f:read("l") } } or {} }
+    local r = { { app = "other", state = "blocked" } }
+    if f then table.insert(r, 1, { app = "claude-code", state = f:read("l") }) end
+    return { records = r }
   end },
   session = { focus_block = function(o) save("focus", o.block_id) return {} end },
 }

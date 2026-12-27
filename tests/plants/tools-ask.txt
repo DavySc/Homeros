@@ -14,10 +14,11 @@ ask: control characters sent~test TESTS=tools_ask~~src/tools/ask.c~else if ((c >
 ask: Delete sent~test TESTS=tools_ask~~src/tools/ask.c~(c >= ' ' && c != 127)~(c >= ' ')
 ask: C1's control characters sent~test TESTS=tools_ask~~src/tools/ask.c~if (c == 0xC2 && ~if (0 && 
 ask: a line's end in the question presses Enter~test TESTS=tools_ask~~src/tools/ask.c~	clean(&u, 1), clean(&c, 0);~	clean(&u, 0), clean(&c, 0);
-ask: rex's failure told as asked~test TESTS=tools_ask~~src/tools/ask.c~	if (!n) core_msg(A.e, "Asked~	if (n < 256) core_msg(A.e, "Asked
+ask: rex's failure told as asked~test TESTS=tools_ask~~src/tools/ask.c~	if (!n) core_msg(ctx, "Asked~	if (n < 256) core_msg(ctx, "Asked
 ask: rex's words not shown~test TESTS=tools_ask~~src/tools/ask.c~	else if (A.err.n) core_msg~	else if (0) core_msg
 ask: the last failure's words shown again~test TESTS=tools_ask~~src/tools/ask.c~	A.what.n = A.err.n = 0;~	A.what.n = 0;
-ask: waits for rex without end~test TESTS=tools_ask~~src/tools/ask.c~		loop_timer(late, NULL, WAIT_MS);~
+ask: waits for rex without end~test TESTS=tools_ask~~src/tools/ask.c~WAIT_MS = 5000~WAIT_MS = 500000
 ask: the message not drawn~test TESTS=tools_ask~~src/tools/ask.c~	core_changed = 1;~
 ask: a severity named by the next one's word (lsp_diag_line, as SPC x x)~test TESTS=tools_ask~~src/lsp/lsp.c~type[d->sev - 1]~type[d->sev % 4]
 the connections file known by / only~test TESTS=syntax~~src/syntax/syntax.c~strchr("/\\", path[pn - 4])~strchr("/", path[pn - 4])
+ask: U+00A0 to U+00BF taken for control characters~test TESTS=tools_ask~~src/tools/ask.c~& 0xE0) == 0x80~& 0xC0) == 0x80

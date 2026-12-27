@@ -135,7 +135,8 @@ flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=te
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");
 flows: the lines selected do not reach Claude, only the cursor's~flows FLOWS=tests/flow_ask.txt~~src/keys/keys.c~if (ask) tools_ask(E, (size_t)l1, (size_t)l2, a);~if (ask) tools_ask(E, W->line, W->line, a);
 flows: the question and the code swapped on their way to Rex~flows FLOWS=tests/flow_ask.txt~~src/tools/ask.c~{\"question\":\"~{\"context\":\"
-flows: a question typed while Claude waits for an answer~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~if claude.state == "blocked" then~if false then
-flows: a question typed into the shell once Claude has gone~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~if not claude then error("Claude is not running in the agent pane.", 0) end~claude = claude or {}
+flows: a question typed while Claude waits for an answer~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~if s.state == "blocked" then~if false then
+flows: a question typed into the shell once Claude has gone~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~if not claude then error("Claude is not running in the agent pane.", 0) end~
 flows: the question pasted, not typed~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~{ text = " " .. args.question .. " " }~{ paste = args.question .. " " }
 flows: an empty question sent off~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~if args.question == "" then~if false then
+flows: another program in the agent pane taken for Claude~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~if s.app == "claude-code" then~if s.app then

@@ -15,7 +15,7 @@
 enum { MOST = 100000, WAIT_MS = 5000 };   /* the most text sent, in bytes (Davy's yes to the design) */
 
 /* rex's process (-1 none), what is asked about, rex's stderr */
-static struct { Editor *e; int proc; Str what, err; } A = { .proc = -1 };
+static struct { int proc; Str what, err; } A = { .proc = -1 };
 
 static void late(void *ctx)
 {
@@ -27,14 +27,12 @@ static void late(void *ctx)
 
 static void on_rex(void *ctx, int stream, const char *b, size_t n)
 {
-	(void)ctx;
 	if (stream == 2 && n) str_add(&A.err, b, n);
 	if (stream) return;
-	loop_timer(late, NULL, -1);
 	A.proc = -1;
-	if (!n) core_msg(A.e, "Asked Claude about %s", A.what.s);
-	else if (A.err.n) core_msg(A.e, "%.*s", (int)strcspn(A.err.s, "\r\n"), A.err.s);
-	else core_msg(A.e, "Ask: rex ended with exit code %zu", n);
+	if (!n) core_msg(ctx, "Asked Claude about %s", A.what.s);
+	else if (A.err.n) core_msg(ctx, "%.*s", (int)strcspn(A.err.s, "\r\n"), A.err.s);
+	else core_msg(ctx, "Ask: rex ended with exit code %zu", n);
 	core_changed = 1;
 }
 
@@ -91,9 +89,8 @@ void tools_ask(Editor *e, size_t l1, size_t l2, const char *q)
 	str_lit(&o, "\",\"context\":\"");
 	str_addq(&o, c.s, c.n);
 	if (str_lit(&o, "\"}")) core_msg(e, "Ask: out of memory");
-	else if ((A.proc = proc_spawn((char *[]){ "rex", "do", "ask_agent", "--args", "-", NULL }, NULL, on_rex, NULL)) < 0) core_msg(e, "Ask: rex did not start");
+	else if ((A.proc = proc_spawn((char *[]){ "rex", "do", "ask_agent", "--args", "-", NULL }, NULL, on_rex, e)) < 0) core_msg(e, "Ask: rex did not start");
 	else {
-		A.e = e;
 		proc_write(A.proc, o.s, o.n);
 		proc_close(A.proc);
 		loop_timer(late, NULL, WAIT_MS);

@@ -82,10 +82,10 @@ int main(void)
 	   pane: Escape, Delete, C1's CSI; a line's end from CTRL-R in the
 	   question is a blank */
 	type("ggyj");
-	put("src/c", "\x1b[201~\x7f\xc2\x9b\xc3\xa9x\n");
+	put("src/c", "\x1b[201~\x7f\xc2\x9b\xc2\xa9\xc3\xa9x\n");
 	CHECK(!core_edit_file(&e, "src/c", 1));
 	type("$x");
-	ask(" a\x12" "0?\r", "{\"question\":\"one \\\"1\\\"  two?\",\"context\":\"src/c:1 (unsaved changes)\\n[201~\xc3\xa9\\n\"}", "Asked Claude about src/c:1");
+	ask(" a\x12" "0?\r", "{\"question\":\"one \\\"1\\\"  two?\",\"context\":\"src/c:1 (unsaved changes)\\n[201~\xc2\xa9\xc3\xa9\\n\"}", "Asked Claude about src/c:1");
 
 	/* a diagnostic goes with its own line only (Bombus's, in this process) */
 	put("q.sql", "select 1\nSELECT 2\n");

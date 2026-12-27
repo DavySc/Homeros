@@ -9,13 +9,15 @@ rex.action{
   name = "ask_agent", title = "Ask Agent", category = "Mine",
   args = { question = "string", context = "string" },
   run = function(ctx, args)
-    local agent, claude = pane(ctx, "agent"), nil
+    local agent, claude = pane(ctx, "agent"), false
     local r = must(rex.block.call(TERMINAL, "program_status", { block_id = agent.id }))
     for _, s in ipairs(r.records or {}) do
-      if s.app == "claude-code" then claude = s end
+      if s.app == "claude-code" then
+        claude = true
+        if s.state == "blocked" then error("Claude is waiting for your answer in its pane.", 0) end
+      end
     end
     if not claude then error("Claude is not running in the agent pane.", 0) end
-    if claude.state == "blocked" then error("Claude is waiting for your answer in its pane.", 0) end
     if args.question == "" then
       must(agent:input{ parts = { { paste = args.context } } })
       must(rex.session.focus_block{ block_id = agent.id })
