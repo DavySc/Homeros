@@ -100,6 +100,8 @@ void git_unwatch(Repo *r)
 	r->wt = NULL;
 }
 
+int git_random(unsigned v[2]) { return getentropy(v, 2 * sizeof *v); }
+
 int git_real(const char *path, char *out) { return realpath(path, out) ? 0 : -1; }
 
 /* rename-file across file systems: copy, then delete (mv does both, for a
@@ -136,13 +138,12 @@ int git_trash(const char *src)
 		char when[32];
 		time_t t = time(NULL);
 		strftime(when, sizeof when, "%Y-%m-%dT%H:%M:%S", localtime(&t));
-		fputs("[Trash Info]\nPath=", f);
-		for (const unsigned char *s = (const unsigned char *)src; *s; s++)
-			if ((*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || (*s >= '0' && *s <= '9') || strchr("/-_.~", *s)) fputc(*s, f);
-			else fprintf(f, "%%%02X", *s);
-		fprintf(f, "\nDeletionDate=%s\n", when);
+		Str p = { 0 };
+		int bad = str_addurl(&p, src);
+		if (!bad) fprintf(f, "[Trash Info]\nPath=%s\nDeletionDate=%s\n", p.s, when);
+		str_free(&p);
 		fclose(f);
-		if (rename(src, dst) && (errno != EXDEV || move(src, dst))) { file_remove(info); return -1; }
+		if (bad || (rename(src, dst) && (errno != EXDEV || move(src, dst)))) { file_remove(info); return -1; }
 		return 0;
 	}
 	return -1;
