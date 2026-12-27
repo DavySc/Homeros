@@ -1,0 +1,25 @@
+# PR 319 review: a build that runs is read again every 10 s.  At 83b7aaf5 one
+# reading the site does not answer took the page away and ended the reading
+# for good (no further GET, never "Passed"); at 9ca56452 the next reading
+# brings the page back.
+$ mkdir -p p/src && cd p && git init -q -b main && git config user.email t@t && git config user.name anna && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && git remote add origin https://github.com/acme/ledger.git
+$ cd p && printf 'int n;\nint total;\n\tint close(void) {\n\t\treturn total;\n\t}\n' > src/close.c && git add . && git commit -qm 'Close the books' && sed -i "s/int n/int m/" src/close.c && git commit -qam 'Rename n' && sed -i 4s/total/totl/ src/close.c && git commit -qam 'Close the month faster'
+$ R319=blip FORGEHOST="$FLOW_SRC/forgehost.py" python3 @HOST@
+cd p
+start src/close.c
+see int total;
+keys <Space>gi
+see ✗ main
+keys /✗ main<CR><CR>
+see ✗ 1 error on main
+keys ry
+see ◐ Running on main
+# the second reading gets 404
+see The build not read
+# the reading after it is answered
+see ✓ Passed on main
+$ sleep 25
+$ grep -c 'GET api.github.com/repos/acme/ledger/actions/runs/23456789012$' ~/forgehost.log > ~/n; cat ~/n; grep -qx 4 ~/n
+$ touch ~/forgehost.stop
+keys qq:q!<CR>
+end
