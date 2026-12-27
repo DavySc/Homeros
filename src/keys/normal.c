@@ -844,9 +844,13 @@ static void nv_Replace(Cmdarg *cap)
 static void nv_replace(Cmdarg *cap)
 {
 	if (checkclearop(cap->oap)) return;
-	/* a special key aborts; <BS> (127) is Neovim's K_BS; a typed CTRL-C its got_int */
+	/* a special key aborts; <BS> (127) is Neovim's K_BS; a typed CTRL-C its
+	   got_int.  A character from CTRL-V comes as its negative: itself, whatever it is */
 	if (cap->nchar >= KEY_UP || cap->nchar == 127 || cap->nchar == KEY_CTRL_C) { clearopbeep(cap->oap); return; }
-	if (VIsual_active) { nv_operator(cap); return; }
+	if (VIsual_active) {
+		nv_operator(cap);
+		return;
+	}
 	const char *s = ml_get((long)W->line);
 	long len = ml_len((long)W->line), c = (long)W->col, chars = 0;
 	for (long i = c; i < len; i += clen(s, len, i)) chars++;
@@ -869,10 +873,10 @@ static void nv_replace(Cmdarg *cap)
 		invoke_edit('r', cap->count1, 1);
 		return;
 	}
-	prep_redo(cap->oap->regname, cap->count1, 0, 'r', 0, 0, 0);
-	redo_append(cap->nchar);
+	prep_redo(cap->oap->regname, cap->count1, 0, 'r', 0, 0, cap->nchar);
+	int nchar = abs(cap->nchar);
 	char b[4];
-	long nb = uni_put((unsigned char *)b, (unsigned)cap->nchar);
+	long nb = uni_put((unsigned char *)b, (unsigned)nchar);
 	long z = c;
 	for (long i = 0; i < cap->count1; i++) z += clen(s, len, z);
 	char *r = malloc((size_t)nb * (size_t)cap->count1);
@@ -884,7 +888,7 @@ static void nv_replace(Cmdarg *cap)
 	changed((long)W->line, (long)W->col);
 	b_op_start = (Pos){ (long)W->line, c, 0 }, b_op_end = cur();
 	set_curswant = 1;
-	set_last_insert(cap->nchar);
+	set_last_insert(nchar);
 }
 
 static void n_swapchar(Cmdarg *cap)
@@ -1966,7 +1970,7 @@ static int run(void)
 	if (ctrl_w) ca.nchar = c, c = 23;
 	ca.cmdchar = c;
 	idx_valid = known(c);
-	int done = 0;
+	int done = 0, left = 0;   /* the key that ended an r CTRL-V code */
 	if (!idx_valid) {
 		clearopbeep(&oa);
 		done = 1;
@@ -1982,6 +1986,12 @@ static int run(void)
 		if (ca.nchar == KEY_ESC || ca.extra_char == KEY_ESC) {
 			clearop(&oa);
 			done = 1;
+		} else if (c == 'r' && (ca.nchar == 22 || ca.nchar == 17)) {   /* nv_replace()'s CTRL-V */
+			int got = 0;
+			for (int first = 1; !got; first = 0) { GET(left); got = literal(&left, &ca.nchar, first); }
+			/* no line here holds a NUL or an NL; <BS> as a key aborts */
+			if (!ca.nchar || ca.nchar == '\n' || (got == 2 && ca.nchar == KEY_BS)) ca.nchar = KEY_UP;
+			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;
 		}
 	}
 	/* / and ?: getcmdline() is the command line mode, which gives K_PAT
@@ -1995,6 +2005,7 @@ static int run(void)
 	if (!done && c == 23 && (ca.nchar == 'g' || ca.nchar == 7)) GET(ca.extra_char);
 #undef GET
 	if (!done) execute(&ca);
+	if (left) stuff_key(left);
 	/* normal_finish_command() */
 	if (!done) {
 		if (!finish_op && !oa.op_type && !(cmd_flags(c) & KEEPREG)) clearop(&oa);
@@ -2220,7 +2231,8 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 			resel_VIsual_line_count = oap->line_count;
 		}
 		if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->motion_force == 0) {
-			int nchar = oap->op_type == OP_REPLACE ? cap->nchar : 0;
+			/* a CR from CTRL-V is repeated as a typed one ("reverse what nv_replace() did") */
+			int nchar = oap->op_type != OP_REPLACE ? 0 : cap->nchar == -'\r' ? '\r' : cap->nchar;
 			if (cap->cmdchar == 'g' && (cap->nchar == 'n' || cap->nchar == 'N'))   /* "." finds the next match */
 				prep_redo(oap->regname, cap->count0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type), 0, 'g', cap->nchar);
 			else prep_redo(oap->regname, 0, 0, 'v', get_op_char(oap->op_type), get_extra_op_char(oap->op_type), nchar);

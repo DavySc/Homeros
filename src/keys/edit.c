@@ -736,7 +736,7 @@ static void insert_special(int c)
 	static const struct { int key; const char *s; } name[] = { { KEY_UP, "<Up>" }, { KEY_DOWN, "<Down>" }, { KEY_LEFT, "<Left>" },
 		{ KEY_RIGHT, "<Right>" }, { KEY_DEL, "<Del>" }, { KEY_HOME, "<Home>" }, { KEY_END, "<End>" }, { KEY_PGUP, "<PageUp>" }, { KEY_PGDN, "<PageDown>" },
 		{ KEY_S_TAB, "<S-Tab>" }, { KEY_BS, "<BS>" } };
-	if (c >= KEY_UP || (c == KEY_BS && !lit.i)) {   /* Backspace, not CTRL-V 127 */
+	if (c >= KEY_UP || (c == KEY_BS && !lit.i && !key_stuffed)) {   /* Backspace, not CTRL-V 127 or its repeat */
 		size_t k = 0;
 		while (k < sizeof name / sizeof *name && name[k].key != c) k++;
 		if (k == sizeof name / sizeof *name) return;
@@ -751,13 +751,15 @@ static void insert_special(int c)
 	if (!stop_arrow()) insertchar(c, 0, 1);
 }
 
-/* get_literal(), one key at a time: CTRL-V then a character, or a decimal
-   (3 digits), octal (o, 3), hex (x, 2) or Unicode (u 4, U 8) code; the key
-   that ends a short code is handled after it (vungetc()) */
-
-static int literal_key(int nc, int pending)
+/* get_literal(), one key at a time, the first one with first: CTRL-V then a
+   character, or a decimal (3 digits), octal (o, 3), hex (x, 2) or Unicode
+   (u 4, U 8) code.  0 while it wants another key, 2 for a key taken as it
+   is, else 1; *c is the character and *k the key that ended a short code,
+   to be handled after it (vungetc()), or 0 */
+int literal(int *k, int *c, int first)
 {
-	int brk = 0;
+	if (first) memset(&lit, 0, sizeof lit);
+	int brk = 0, nc = *k;
 	if (nc == 'x' || nc == 'X') lit.hex = 1;
 	else if (nc == 'o' || nc == 'O') lit.octal = 1;
 	else if (nc == 'u' || nc == 'U') lit.unicode = nc;
@@ -771,10 +773,17 @@ static int literal_key(int nc, int pending)
 	if (!brk) {
 		if (lit.cc > 255 && !lit.unicode) lit.cc = 255;
 		nc = 0;
-		if (lit.hex ? lit.i < 2 : lit.unicode ? lit.i < (lit.unicode == 'u' ? 4 : 8) : lit.i < 3) return 1;
+		if (lit.hex ? lit.i < 2 : lit.unicode ? lit.i < (lit.unicode == 'u' ? 4 : 8) : lit.i < 3) return 0;
 	}
-	int cc = lit.cc;
-	if (lit.i == 0) { cc = nc; nc = 0; }
+	*c = lit.i ? lit.cc : nc;
+	*k = lit.i ? nc : 0;
+	return 1 + !lit.i;
+}
+
+static void literal_key(int nc, int pending)
+{
+	int cc;
+	if (!literal(&nc, &cc, 0)) return;
 	lit.on = 0;
 	/* NUL is stored as NL, which this buffer cannot hold in a line */
 	/* a code typed past U+10FFFF: Neovim writes bytes that are not UTF-8
@@ -782,7 +791,6 @@ static int literal_key(int nc, int pending)
 	if (cc != 0 && cc != '\n' && (lit.i == 0 || cc <= 0x10FFFF)) insert_special(cc);
 	if (E->mode == MODE_INSERT) insert_check(pending);
 	if (nc) insert_key(nc, pending);
-	return 1;
 }
 
 /* in_cinkeys() with indent/go.vim's 'indentkeys': the key just typed indents

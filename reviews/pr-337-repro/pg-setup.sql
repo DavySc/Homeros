@@ -1,0 +1,10 @@
+drop schema if exists rv cascade; create schema rv;
+create table rv.t1 (id int not null, "Name" text, "a""b" int, "order" int);
+create table rv."Mixed T" ("x y" int, plain int);
+create view rv.v1 as select id, "Name" from rv.t1;
+create function rv.fval(x int) returns int language sql as 'select 1';
+create function rv.ftab(y int) returns table (m int, n text) language sql as 'select 1, null::text';
+create procedure rv.p1(k int, inout r int) language sql as 'select 1';
+create sequence rv.sq;
+create type rv.mood as enum ('a');
+create table rv.zlast (i int);

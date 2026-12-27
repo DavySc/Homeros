@@ -1,0 +1,9 @@
+rv1 reread lets go of a read whose server is still looked up~test TESTS=sql_open~~src/sql/sql.c~if (!c || c->st == 1 || c->st == 4) continue;~if (!c || c->st == 1) continue;
+rv2 the lookup's stdout end taken for its exit~test TESTS=sql_open~~src/sql/sql.c~	if (stream) return;¶	if (l->c->st == 4~	if (stream == 2) return;¶	if (l->c->st == 4
+rv3 a named instance's child answers found when it is not~test TESTS=sql_open~~src/sql/sql.c~net_browse(host, 1434, inst, err, sizeof err) < 0 :~net_browse(host, 1434, inst, err, sizeof err) > 0 :
+rv4 a host's child answers found when it is not~test TESTS=sql_open~~src/sql/sql.c~: net_known(host, err, sizeof err) != 0;~: net_known(host, err, sizeof err) == 7;
+rv5 a failed spawn leaves the names as never read~test TESTS=sql_open~~src/sql/sql.c~l, looked, l) < 0) c->st = -1, free(l);~l, looked, l) < 0) c->st = 0, free(l);
+rv6 the child passes the instance as the host~test TESTS=sql_open~~src/sql/sql.c~"--sql-host", l->p.host, l->p.inst, NULL~"--sql-host", l->p.host, l->p.host, NULL
+rv7 a failed lookup leaves the names as never read (looked up again at every draw)~test TESTS=sql_open~~src/sql/sql.c~		uncat(l->c, n ? -1 : 0);~		uncat(l->c, 0);
+rv8 the editor is not its own child~flows FLOWS="tests/flow_sql.txt tests/flow_sql_ora.txt tests/flow_sql_compare.txt"~~src/main.c~	if (argc == 4 && !strcmp(argv[1], "--sql-host")) return sql_host(argv[2], argv[3]);   /* the editor's own child */~
+rv9 the editor is not its own child (unit tests)~test TESTS="sql_open sql_editor snip_sql"~~src/main.c~	if (argc == 4 && !strcmp(argv[1], "--sql-host")) return sql_host(argv[2], argv[3]);   /* the editor's own child */~

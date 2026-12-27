@@ -22,6 +22,8 @@ flows: the core no longer tells the abbreviations of a change (no \and to ∧)~f
 flows: K not taken (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~if (key == 'K') return e->mode~if (key == 'K' && 0) return e->mode
 flows: gd not SQL's (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~&& sql_def(E)) return;~&& 0) return;
 flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/tools/pick.c~			if (!sql_expand(e, t)) relist();~			(void)t;
+flows: a server's names never reach the popup (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/snip/scope.c~	int n = sql_catalog(E, E->buf, db, name, fn, ctx);~	int n = 0; if (0) sql_catalog(E, E->buf, db, name, fn, ctx);
+flows: the editor is not its own child, so no names come at open (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/main.c~	int host = sql_host(argc, argv);   /* the editor's own child */~	int host = -1;
 flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
 flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
@@ -60,7 +62,7 @@ flows: a . in a Db2 for i delimited name splits it (flow_sql_db2)~flows FLOWS=te
 flows: Db2 for i's definition is its first line (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(!v || s->spec.db2) &&~!v &&
 flows: Db2 for i's definition gets OR ALTER (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int alter = !kind(&s->spec) &&~int alter = !s->spec.ora &&
 flows: a db2 line with - opens a list of databases (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~a[1][0] != 'd' && ~
-flows: Db2 for i's catalog of every library read (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2, ORDINAL_POSITION", c->db2);~SYSCOLUMNS ORDER BY 1, 2, ORDINAL_POSITION");
+flows: Db2 for i's catalog of every library read (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/names.c~QSYS2.SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2,~QSYS2.SYSCOLUMNS WHERE '' <> %s ORDER BY 1, 2,
 flows: Db2 for i's password substitute with its seeds swapped (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~str_add(&s, (char *)sseed, 8) || str_add(&s, (char *)l->cseed, 8)~str_add(&s, (char *)l->cseed, 8) || str_add(&s, (char *)sseed, 8)
 flows: a Db2 for i cancel names no job (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->job, 26, 0)~d->user, 26, 0)
 flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~			if (!depth) break;~			break;
@@ -131,6 +133,13 @@ flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/synt
 flows: SPC m r in a .go file builds but runs nothing~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~root : singledir, key == 'r' ? ran : NULL);~root : singledir, NULL);
 flows: a module beside a VERSION file, or with @v in its path, gets no gopls of its own~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~return !strcmp(v, "go1") || (m && strchr(m, '@'));~return *v || strstr(abs, "@v");
 flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);
+flows: a text without a name gets no journal~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless~	if (0 && journal_nameless
+flows: the start does not say what a crash left (Session silent)~flows FLOWS=tests/flow_crash.txt~~src/main.c~	core_left(&e, 0);¶~
+flows: s on the start screen opens nothing~flows FLOWS=tests/flow_crash.txt~~src/tools/dash.c~	case 's': core_left(e, 1); return 1;~	case 's': return 1;
+flows: kill waits for an editor it has not ended~flows FLOWS=tests/flow_crash.txt~~tests/flow.c~CHECK(!kill(pid, SIGKILL) && waitpid(pid, NULL, 0) == pid);~CHECK(!kill(pid, 0) && waitpid(pid, NULL, WNOHANG) == pid);
+flows: a text without a name comes back over what was typed in the start screen (review of PR 352, 2 and 3)~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~		if (enter_buffer(e, b, ENTER_E)) return;¶~
+flows: the start's notice behind the file's message, which cuts it off~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~"a crash left unsaved text: %d (SPC D s opens it)%s%s", k, *was ? "; " : "", was);~"%s%sa crash left unsaved text: %d (SPC D s opens it)", was, *was ? "; " : "", k);
+flows: the start's notice wipes the file's message~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~k, *was ? "; " : "", was);~k, "", "");
 flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~&story_screen, &build_screen, &log_screen~&story_screen, NULL, &log_screen
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");
 flows: the lines selected do not reach Claude, only the cursor's~flows FLOWS=tests/flow_ask.txt~~src/keys/keys.c~if (ask) tools_ask(E, (size_t)l1, (size_t)l2, a);~if (ask) tools_ask(E, W->line, W->line, a);

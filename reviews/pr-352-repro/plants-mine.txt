@@ -1,0 +1,10 @@
+mine 1: a text without a name is listed as a file~test TESTS=file_journal~~src/file/journal.c~	int n = atoi(name);   /* a path's name starts with no digit */~	int n = 0;
+mine 2: a newer build's journal under a number stops a new text~test TESTS=file_journal~~src/file/journal.c~errno != EWOULDBLOCK && errno != EEXIST)) return r;~errno != EWOULDBLOCK)) return r;
+mine 3: a journal with no text in it stays~test TESTS=file_journal~~src/file/journal.c~	if (!r) journal_close(j);   /* no text in it: nobody misses it */~	if (!r) leave(j, t);
+mine 4: a buffer that is no file gets a journal~test TESTS=file_core~~src/core/core.c~	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0~	if (!b->journal && !b->path && b->jerr >= 0
+mine 5: a file whose journal another editor holds is journalled under a number~test TESTS=file_core~~src/core/core.c~	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0~	if (!b->journal && !b->nofile && b->jerr >= 0
+mine 6: a filled buffer keeps its journal's text~test TESTS=file_core~~src/core/core.c~	mc_drop(b);¶	if (b->journal) journal_saved(b->journal);~	mc_drop(b);
+mine 7: a base's path of any length is copied~test TESTS=file_journal~~src/file/journal.c~	if (!*file && pl < PATH_MAX) memcpy~	if (!*file) memcpy
+mine 8: E303 for a text without a name at every command~test TESTS=file_core~~src/core/core.c~b->jerr = b->jerr > 1 ? -1 : 0; }~b->jerr = 0; }
+mine 9: the recovered text is not drawn~test TESTS=file_core~~src/core/core.c~		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == e->buf) win_invalidate(w);¶	}¶	c->opened++;~	}¶	c->opened++;
+mine 10: the start's count wipes the message before it~test TESTS=file_core~~src/core/core.c~"%s%sa crash left unsaved text: %d (SPC D s opens it)", was, *was ? "; " : "", k);~"%s%sa crash left unsaved text: %d (SPC D s opens it)", "", "", k);

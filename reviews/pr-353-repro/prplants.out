@@ -1,0 +1,8 @@
+caught keys: CTRL-V o takes an 8 as an octal digit (recorded traces): DIFF text="ab\n" keys=["i", "<C-v>", "o8", "<Esc>"]
+caught keys: CTRL-V x takes three digits (recorded traces): DIFF text="ab\n" keys=["i", "<C-v>", "x418", "<Esc>"]
+caught keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces): DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+caught keys: r CTRL-V CR on a block breaks its lines (recorded traces): DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught keys: . after r CTRL-V CR breaks the line (recorded traces): DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+caught keys: the key that ends r CTRL-V's code is lost (recorded traces): DIFF text="abc" keys=["r", "<C-v>", "6", "5", "l", "."]
+caught keys: a block's A pads a short line with 256 blanks at most (recorded traces): DIFF text="é\nabc" keys=["l", "<C-v>", "j", "3", "0", "0", "l", "A", "x", "<Esc>", ".", "u"]
+finished

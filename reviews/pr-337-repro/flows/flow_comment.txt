@@ -1,0 +1,9 @@
+# reviewer: a sentence's dot at the end of a line comment
+$ printf 'create table t1 (aaa int, aab int);\n' > q.sql
+start q.sql
+see create table t1
+keys Go-- done.
+$ sleep 1
+not Keyword
+keys <Esc>:q!<CR>
+end
