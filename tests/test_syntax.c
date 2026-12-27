@@ -147,15 +147,24 @@ static void faces_split(Syntax *s, size_t n, unsigned char *out)
 	}
 }
 
-/* the faces as Neovim's side writes them: one char per byte, '\n' kept; a
-   bracket's level (test_syntax_pairs.c checks those) is @punctuation.bracket
-   there (test_syntax.lua makes a Lua table's braces so) */
+/* the faces as Neovim's side writes them: one char per byte, '\n' kept,
+   and ! for a bracket's level */
 static void render(const Text *t, const unsigned char *f, char *out)
 {
 	static char b[MAXT];
 	size_t n = text_read(t, 0, b, sizeof b);
-	for (size_t i = 0; i < n; i++) out[i] = b[i] == '\n' ? '\n' : (char)('0' + NVIM_FACE(f[i]));
+	for (size_t i = 0; i < n; i++) out[i] = b[i] == '\n' ? '\n' : BRACKET(f[i]) ? '!' : (char)('0' + f[i]);
 	out[n] = 0;
+}
+
+/* where n faces render() wrote differ from Neovim's in v first, or n; a
+   level (test_syntax_pairs.c checks those) is a bracket there, or a Lua
+   table's brace, @constructor */
+static size_t differ_at(const char *w, const char *v, size_t n)
+{
+	size_t i = 0;
+	while (i < n && (w[i] == v[i] || (w[i] == '!' && (v[i] == '0' + FACE_PUNCTUATION_BRACKET || v[i] == '0' + FACE_CONSTRUCTOR)))) i++;
+	return i;
 }
 
 /* a failing case's text and edits, so a failure on CI can be replayed
@@ -1083,11 +1092,11 @@ int main(void)
 	for (int c = 0; c < n; c++) {
 		size_t wl = strlen(want[c]);
 		CHECK((size_t)(q - o) + wl <= on);
-		if (strncmp(q, want[c], wl)) {
+		if (differ_at(want[c], q, wl) < wl) {
 			differ++;
 			for (size_t i = 0, line = 1; i < wl; i++) {
 				if (want[c][i] == '\n') { line++; continue; }
-				if (q[i] != want[c][i]) {
+				if (!differ_at(want[c] + i, q + i, 1)) {
 					fprintf(stderr, "%s/%d.%s line %zu: face %d in Neovim, %d here\n",
 					        dir, c, ext[c % NL], line, (unsigned char)q[i] - '0', (unsigned char)want[c][i] - '0');
 					show(dir, c);
@@ -1132,7 +1141,7 @@ int main(void)
 		CHECK(v < ns + sn);
 		ve = memchr(v + 1, '#', (size_t)(ns + sn - v - 1));
 		if (!ve) ve = ns + sn;
-		if (we - w != ve - v || memcmp(w, v, (size_t)(we - w))) {
+		if (we - w != ve - v || differ_at(w, v, (size_t)(we - w)) < (size_t)(we - w)) {
 			snap_differ++;
 			fprintf(stderr, "%s/%.*s: a frame before the parse differs from Neovim's\n", dir,
 			        (int)strcspn(w + 1, "\n"), w + 1);
