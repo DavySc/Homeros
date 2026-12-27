@@ -413,9 +413,9 @@ sql: Postgres's nested loop's inner grandchildren run once~test TESTS=sql_plan~~
 sql: Postgres's rows below a Materialize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~(is(nd[cur].op, "Materialize") || ~(
 sql: Postgres's rows below a Memoize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~ || is(nd[cur].op, "Memoize")) && nd[cur].parent~) && nd[cur].parent
 sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (1 + 0 * (l > 0 ? l : 0)) /
-sql: a recursive WITH's own steps counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!all && !own(~if (!own(
+sql: a recursive WITH's own steps counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!all && !own(~if (all < 2 && !own(
 sql: SQL Server's WITH that reads itself taken for a table's reader (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~int more = f.kind != 'p'; more~int more = 0; more
-sql: a WITH's name in brackets is another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~size_t q = m[0] == '[' ||~size_t q = 0 && m[0] == '[' ||
+sql: a WITH's name in brackets is another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~size_t q = m[0] == '[' ||~size_t q = m[0] == ']' ||
 sql: a query with a WITH of its own counted without it (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (k >= sizeof m || (get(&f, z) && is(&f, "with"))) return 1;~if (k >= sizeof m || !get(&f, z)) return 1;
 sql: an INSERT's WITH left out of its counts (test_sql)~test TESTS=sql~~src/sql/flow.c~f.w0 = f.w1 = with ? f.p : a;~f.w0 = f.w1 = a, with = with && f.p == a, f.e = with ? f.e : a;
 sql: a table's hint WITH (..) taken for a query's WITH (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~with = get(&g, z) && !punct(&g, '(');~with = get(&g, z);
