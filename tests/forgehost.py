@@ -11,8 +11,16 @@ import http.server, json, os, pathlib, ssl, subprocess, sys, threading, time
 home = os.path.expanduser("~") + "/"
 ended = "denied" in sys.argv
 
-def ago(minutes):
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - minutes * 60))
+began = last = time.time()
+
+def ago(minutes, since=began):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(since - minutes * 60))
+
+def later():
+    """the time of a new comment: later than the one before, as a person's is"""
+    global last
+    last = max(time.time(), last + 1)
+    return ago(0, last)
 
 DAY = 24 * 60
 
@@ -36,6 +44,63 @@ def said(who, text):
     return {"isResolved": False, "path": "src/close.c", "comments": {"nodes": [
         {"author": {"__typename": "User", "login": who}, "body": text}]}}
 
+# --- what a review changes, kept while the server runs. ~/forgehost.lose:
+# the next change is made but its answer never comes; ~/forgehost.drop: it is
+# not even made, and these comments are, [login, text, line or thread] each;
+# ~/forgehost.push: a command that runs while a vote is made, the author's push
+
+made = {"threads": [], "answers": {}, "settled": {}, "vote": 0}
+
+def knob(name):
+    """What the flow wrote to ~/forgehost.NAME, None without it"""
+    try:
+        with open(home + "forgehost." + name) as f:
+            return f.read().strip()
+    except FileNotFoundError:
+        return None
+
+def once(name):
+    """The same, taken away: "yes" for an empty file, "" without it"""
+    text = knob(name)
+    if text is None:
+        return ""
+    pathlib.Path(home + "forgehost." + name).unlink(missing_ok=True)   # curl asks several at once
+    return text or "yes"
+
+def change_github(asked):
+    q, v = asked["query"], asked["variables"]
+    if others := once("drop"):
+        for who, text, at in json.loads(others):
+            new = comment(300 + len(made["threads"]), who, text, later())
+            made["answers"].setdefault(at, []).append(new) if isinstance(at, str) else made["threads"].append(on("import.sql", at, [new]))
+        return None
+    if "olveReviewThread(" in q:
+        made["settled"][v["i"]] = "unresolve" not in q
+        return {"data": {}}
+    if v["c"] != commit_of("refs/pull/412/head"):
+        return {"data": None, "errors": [{"message": "commitOID is not part of the pull request"}]}
+    for t in v["t"]:
+        made["threads"].append(on(t["path"], t["line"], [comment(100 + len(made["threads"]), "sam", t["body"], later())], side=t["side"], node=f"new{len(made['threads'])}"))
+    for i in range(sum(k[0] == "i" for k in v)):
+        made["answers"].setdefault(v[f"i{i}"], []).append(comment(200 + i, "sam", v[f"a{i}"], later()))
+    if v["e"] == "APPROVE":
+        made["vote"] = 1
+    return {"data": {"addPullRequestReview": {"clientMutationId": None}}}
+
+def change_azure(method, path, body):
+    path = path.split("?")[0]
+    if "/reviewers/" in path:
+        if once_push := once("push"):
+            subprocess.run(once_push, shell=True, check=True, cwd=os.environ["FLOW_DIR"], capture_output=True)
+        made["vote"] = body["vote"]
+    elif method == "PATCH":
+        made["settled"][path.split("/")[-1]] = body["status"]
+    elif path.endswith("/comments"):
+        made["answers"].setdefault(path.split("/")[-2], []).append(dict(body, at=later()))
+    else:
+        made["threads"].append(dict(body, at=later()))
+    return {}
+
 def github(asked):
     if b"pullRequest(number" in asked:
         return pull_github()
@@ -52,33 +117,36 @@ def github(asked):
 def commit_of(ref):
     return subprocess.run(["git", "-C", os.environ["FLOW_DIR"] + "/hub.git", "rev-parse", ref], capture_output=True, text=True).stdout.strip()
 
-def comment(number, who, text, minutes=120):
-    return {"databaseId": number, "author": {"login": who}, "body": text, "createdAt": ago(minutes)}
+def comment(number, who, text, at=None):
+    return {"databaseId": number, "author": {"login": who}, "body": text, "createdAt": at or ago(120)}
 
-def on(path, line, comments, side="RIGHT", resolved=False, outdated=False):
-    return {"isResolved": resolved, "isOutdated": outdated, "path": path, "line": line, "originalLine": 4, "diffSide": side, "comments": {"nodes": comments}}
+def on(path, line, comments, side="RIGHT", resolved=False, outdated=False, node=None):
+    node = node or f"node{comments[0]['databaseId']}"
+    return {"id": node, "isResolved": made["settled"].get(node, resolved), "isOutdated": outdated, "path": path, "line": line, "originalLine": line or 4,
+            "diffSide": side, "comments": {"nodes": comments + made["answers"].get(node, [])}}
 
 def pull_github():
     """~/forgehost.pr, when it is there, has fields to answer in place of these"""
     new = json.load(open(home + "forgehost.pr")) if os.path.exists(home + "forgehost.pr") else {}
-    return {"data": {"repository": {"pullRequest": dict({"title": "Batch the ledger import", "state": "OPEN", "isDraft": False,
+    return {"data": {"viewer": {"login": "sam"}, "repository": {"pullRequest": dict({"id": "PR_1", "isCrossRepository": False, "title": "Batch the ledger import", "state": "OPEN", "isDraft": False,
         "body": "Imports now go in batches of 500 rows.", "createdAt": ago(2 * DAY), "author": {"login": "anna"},
         "headRefName": "import-batches", "baseRefName": "main", "mergeable": "MERGEABLE", "reviewDecision": "REVIEW_REQUIRED",
         "headRefOid": commit_of("refs/pull/412/head"), "baseRefOid": commit_of("main"),
-        "baseRef": {"refUpdateRule": {"requiredApprovingReviewCount": 2}}, "latestOpinionatedReviews": {"nodes": []},
+        "baseRef": {"refUpdateRule": {"requiredApprovingReviewCount": 2}}, "latestOpinionatedReviews": {"nodes": [{"author": {"login": "sam"}, "state": "APPROVED"}] if made["vote"] else []},
         "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "SUCCESS"}}}]},
         "comments": {"nodes": [comment(1, "piet", "Good idea.")]}, "reviews": {"nodes": [comment(2, "piet", "")]},
         "reviewThreads": {"nodes": [
             on("import.sql", 2, [comment(3, "piet", "What happens when @total is NULL?")]),
             on("import.sql", 2, [comment(4, "anna", "It never ended.")], side="LEFT"),
             on("import.sql", None, [comment(5, "piet", "Name this better."), comment(6, "anna", "Renamed.")], resolved=True, outdated=True),
-            on("gone.sql", 7, [comment(7, "piet", "Still needed?")])]}}, **new)}}}
+            on("gone.sql", 7, [comment(7, "piet", "Still needed?")])] + made["threads"]}}, **new)}}}
 
 def pull_azure():
-    def said(who, text, kind="text"):
-        return {"author": who, "commentType": kind, "content": text, "publishedDate": ago(120)}
+    def said(who, text, kind="text", at=None):
+        return {"author": who, "commentType": kind, "content": text, "publishedDate": at or ago(120)}
     def thread(number, status, where, *comments):
-        return {"id": number, "status": status, "threadContext": where, "comments": list(comments)}
+        return {"id": number, "status": made["settled"].get(str(number), status), "threadContext": where,
+                "comments": list(comments) + [said(ME, c["content"], at=c["at"]) for c in made["answers"].get(str(number), [])]}
     def rule(kind, status, **settings):
         return {"status": status, "configuration": {"isEnabled": True, "isBlocking": True, "settings": settings,
                 "type": {"id": kind, "displayName": "Work item linking"}}}
@@ -93,11 +161,14 @@ def pull_azure():
             thread(2, "active", {"filePath": "/import.sql", "leftFileStart": {"line": 2, "offset": 1}, "leftFileEnd": {"line": 2, "offset": 9}},
                    said(ANNA, "It never ended.")),
             thread(3, "fixed", None, said(PIET, "Good idea.")),
-            thread(4, "active", None, said(ANNA, "Piet voted 10", "system"))]}),
+            thread(4, "active", None, said(ANNA, "Piet voted 10", "system"))] + [
+                thread(100 + i, "active", t["threadContext"], said(ME, t["comments"][0]["content"], at=t["at"])) for i, t in enumerate(made["threads"])]}),
+        ("pullRequests/412/iterations/2/changes", {"changeEntries": [{"changeTrackingId": 1, "item": {"path": "/import.sql"}},
+                                                                     {"changeTrackingId": 2, "item": {"path": "/notes.txt"}}]}),
         ("pullRequests/412/iterations", {"value": [
             {"id": 1, "sourceRefCommit": {"commitId": "0" * 40}, "commonRefCommit": {"commitId": "0" * 40}},
             {"id": 2, "sourceRefCommit": {"commitId": commit_of("import-batches")}, "commonRefCommit": {"commitId": commit_of("main")}}]}),
-        ("pullRequests/412?", dict(az_pr(412, "Batch the ledger import", ANNA, (ME, 0), (PIET, 10)), status="active",
+        ("pullRequests/412?", dict(az_pr(412, "Batch the ledger import", ANNA, (ME, made["vote"]), (PIET, 10)), status="active",
                                    repository={"project": {"id": "0a1b"}})),
     ]
 
@@ -111,19 +182,9 @@ def issue(number, title, state, *who, **more):
 changed, talk, tasks, hub_talk, hub_tasks = {}, [], [], [], []      # by item: its fields; comments; new tasks
 revs = {1799: 60}
 
-def knob(name):
-    """What the flow wrote to ~/forgehost.NAME, None without it"""
-    try:
-        with open(home + "forgehost." + name) as f:
-            return f.read().strip()
-    except FileNotFoundError:
-        return None
-
 def someone(hub):
     """The flow has somebody else give story 1799 or issue 399 the title in ~/forgehost.other"""
-    title = knob("other")
-    if title:
-        os.remove(home + "forgehost.other")
+    if title := once("other"):
         set_(*((399, "title") if hub else (1799, "System.Title")), title)
 
 def set_(number, field, value):
@@ -373,14 +434,19 @@ class Site(http.server.BaseHTTPRequestHandler):
         with open(home + "forgehost.log", "a") as f:
             f.write(f"{self.command} {self.headers['Host']}{self.path}\n")
         hub = self.headers["Host"] == "api.github.com"
+        review = b"mutation" in asked and b"Review" in asked if hub else self.command != "GET" and "/pullRequests/" in self.path
+        if review:
+            with open(home + "forgehost.sent", "a") as f:
+                f.write(f"{self.command} {self.path.split('?')[0]} {asked.decode()}\n")
         known = self.headers.get("Authorization") == ("Bearer made-up" if hub else "Basic c2FtOm1hZGUtdXA=")
         other = self.headers.get("Authorization", "").startswith("Basic" if hub else "Bearer")
         if other:
             open(home + "other-login.log", "a").write(self.headers["Host"] + "\n")
         someone(hub)
-        if self.command == knob("slow"):
-            pathlib.Path(home + "forgehost.slow").unlink(missing_ok=True)   # curl asks several at once
-            time.sleep(2)
+        slow = (knob("slow") or "").split()   # a method, and seconds unless 2
+        if slow[:1] == [self.command]:
+            once("slow")
+            time.sleep(float((slow + [2])[1]))
         code, body = 404, {"message": "Not here"}
         if self.headers["Host"] == LOGS:
             hub, known = True, "Authorization" not in self.headers
@@ -391,6 +457,8 @@ class Site(http.server.BaseHTTPRequestHandler):
             code, body = 500, {"message": "Server is busy"}
         elif (a := gh_builds(self.command, self.headers["Host"], self.path) if hub else az_builds(self.command, self.path)) is not None:
             code, body = 302 if isinstance(a, str) and a.startswith("https:") else 200, a
+        elif review:
+            code, body = 200, change_github(json.loads(asked)) if hub else change_azure(self.command, self.path, json.loads(asked))
         elif hub and (self.path != "/graphql" or b"mutation" in asked):
             code, body = 200, hub_change(self.command, self.path, json.loads(asked or "{}"))
         elif not hub and (self.command == "PATCH" or "/$Task?" in self.path or "/comments?format" in self.path):
@@ -404,6 +472,9 @@ class Site(http.server.BaseHTTPRequestHandler):
                 if part in self.path:
                     code, body = 200, a
                     break
+        if body is None or (review and once("lose")):
+            self.connection.unwrap().close()
+            return
         text = (body if isinstance(body, str) else json.dumps(body)).encode() if code != 302 else b"<html>Object moved</html>"
         self.send_response(code)
         if code == 302 and body:
@@ -412,7 +483,7 @@ class Site(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(text)
 
-    do_GET = do_POST = do_PATCH = do_DELETE = answer
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = answer
 
     def log_message(self, *a):
         pass

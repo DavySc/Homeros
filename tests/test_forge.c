@@ -192,7 +192,7 @@ static void shows(const Screen *screen, const char *seed, long long id, int az, 
 	sec_close(&seen);
 	CHECK(!sec_render(&seen));
 	const char *l = seen.text.s;
-	for (int i = 0; i < seen.nsec; i++) CHECK(!p->s->key(NULL, p, &seen, i, 'x'));   /* no key of its own */
+	for (int i = 0; i < seen.nsec; i++) CHECK(!p->s->key(NULL, p, &seen, i, 'z'));   /* no key of its own */
 	for (; *want; want++) {
 		if (**want == '@') {
 			Str u = { 0 };
@@ -588,6 +588,15 @@ static void on_loop(void)
 	str_free(&c);
 	moved();
 	every(seed);
+
+	/* a branch is checked out also when a file changed a moment ago: Git
+	   itself keeps what would be lost */
+	while (git_repos->busy || git_repos->dirty) CHECK(loop_once(10) == 0);
+	sh("echo y > repo/new.txt");
+	git_check_out(git_repos, "refs/heads/x", "-f");
+	CHECK(git_repos->own);
+	while (git_repos->own) CHECK(loop_once(10) == 0);
+	CHECK(strstr(e.msg, "not a valid branch name"));
 	/* the login is nowhere but in what our curl kept */
 	sh("! grep -rq made-up- args repo/f.txt $(ls -d repo/.git/* | grep -v config)");
 	git_free();

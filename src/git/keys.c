@@ -1186,6 +1186,21 @@ static void checkout_go(Editor *e, Repo *r, const char *a)
 	wsend(r, NULL, "Git finished");
 }
 
+/* ref of origin as local branch name: fetched, checked out (made when it is
+   not there, git-checkout's guess) and brought up to it, if that loses nothing */
+void git_check_out(Repo *r, const char *ref, const char *name)
+{
+	char spec[1024], to[600];
+	snprintf(to, sizeof to, "refs/remotes/origin/%s", name);
+	snprintf(spec, sizeof spec, "+%s:%s", ref, to);
+	wgit("check-ref-format", "--branch", name, NULL);   /* the site gave it: "-f" is no option here */
+	wgit("fetch", "origin", spec, NULL);
+	wgit("checkout", name, "--", NULL);
+	wgit("merge", "--ff-only", to, NULL);
+	W.slow = W.any = 1;
+	wsend(r, NULL, "Git finished");
+}
+
 /* magit-checkout (b b) */
 static void branch_checkout(Editor *e, const Foc *f)
 {
