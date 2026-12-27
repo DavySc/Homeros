@@ -1,0 +1,12 @@
+--- a/src/tools/cmake.c	2026-12-25 18:21:52.539359305 +0000
++++ b/src/tools/cmake.c	2026-12-25 18:21:52.550186706 +0000
+@@ -534,8 +534,7 @@
+ 	if (key != 'c' && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+ 	if (key == 'r') {
+ 		char *argv[] = { "lake", "env", "lean", "--run", (char *)f, NULL };
+-		scratch(f, "lean");                   /* its folder in singledir */
+-		if (!term_run(e, argv + 2 * !pr, pr ? root : singledir)) return 0;
++		if (!term_run(e, argv + 2 * !pr, root)) return 0;   /* outside a project file_root left the file's folder */
+ 		core_msg(e, "lean: cannot start %s", argv[2 * !pr]);
+ 		return -1;
+ 	}
