@@ -169,7 +169,7 @@ static int type_on(const Q *q, int i)
 {
 	int w = i - is_word(q, i, "time") - 2 * is_word(q, i, "zone");
 	return ((is_word(q, w, "with") || is_word(q, w, "without")) && is_word(q, w + 1, "time")) || (is_word(q, i, "precision") && is_word(q, i - 1, "double"))
-	    || (is_word(q, i, "varying") && (is_word(q, i - 1, "character") || is_word(q, i - 1, "bit")));
+	    || is_word(q, i, "varying");
 }
 /* a word that takes another part of a value: a name after it is no alias */
 static int joins(const Q *q, int i)
@@ -1165,7 +1165,7 @@ static int last_name(const Q *q, int a, int z)
 static Val value(Q *q, Lvl l, int a, int z, int as)
 {
 	static const char text_fn[] = " concat concat_ws upper lower initcap trim ltrim rtrim substr substring left right replace format to_char string_agg listagg ";
-	int by = last_name(q, a, z), depth = 0, cs = 0, call = -1;   /* call: the end of a call's parentheses */
+	int by = last_name(q, a, z), depth = 0, cs = 0, call = -1, str = 0;   /* call: the end of a call's parentheses; str: the operand is a text or a time */
 	const char *w = as < 0 && by < 0 ? "" : NM(q, TK(q, as < 0 ? by : as)->w);
 	Val v = { NONE, intern(&nn, w, strlen(w)), NONE, NONE, a, 0, as >= 0, 0, 0 };
 	size_t at = nn.n, part[3];
@@ -1179,15 +1179,16 @@ static Val value(Q *q, Lvl l, int a, int z, int as)
 		if (memchr(b, '\n', n) || (i > a && t[-1].z < t->s && str_add(&nn, " ", 1)) || str_add(&nn, b, n)) return v;
 		if (call < 0 && !cs) {
 			if (t->k == TQ_OP ? among(" = < > <= >= <> != !< !> ^= ~ ~* !~ !~* @> <@ && ", NM(q, t->w)) : joins(q, i) && !names_one(q, i)) return v;
-			v.str |= t->k == TQ_STRING || names_one(q, i) || (t->k == TQ_OP && !strcmp(NM(q, t->w), "||"));
-			if (is(q, i, '(') && i > a && (t[-1].k == TQ_WORD || t[-1].k == TQ_IDENT)) call = t->m, v.str |= among(text_fn, NM(q, t[-1].w));
+			if (t->k == TQ_OP && !cast(q, i)) v.str |= str || !strcmp(NM(q, t->w), "||"), str = 0;
+			str |= t->k == TQ_STRING || names_one(q, i);
+			if (is(q, i, '(') && i > a && (t[-1].k == TQ_WORD || t[-1].k == TQ_IDENT)) call = t->m, str |= among(text_fn, NM(q, t[-1].w));
 		}
-		if (call < 0 ? cast(q, i - 1) : kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) v.str = !among(num_types, NM(q, t->w)) || (dia == 'p' && is_word(q, i, "money"));
+		if (call < 0 ? cast(q, i - 1) : kw(q, i - 1) == K_AS) str = !among(num_types, NM(q, t->w)) || (dia == 'p' && is_word(q, i, "money"));
 		cs += (t->kw == K_CASE) - (t->kw == K_END), call = i == call ? -1 : call;
 		depth += is(q, i, '(') - is(q, i, ')'), v.par |= !depth && t->k == TQ_OP;
 	}
 	if (by < 0 || depth || str_add(&nn, "", 1)) return v;
-	v.x = at;
+	v.x = at, v.str |= str;
 	for (int i = a; i < z; i++) {   /* its columns */
 		if (!isname(q, i) || is(q, i + 1, '.') || is(q, i + 1, '(')) continue;
 		int from = chain(q, i, part), s = part[1] == NONE ? -1 : find(q, l, NULL, NM(q, part[1]));
