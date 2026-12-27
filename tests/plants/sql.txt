@@ -413,14 +413,27 @@ sql: Postgres's nested loop's inner grandchildren run once~test TESTS=sql_plan~~
 sql: Postgres's rows below a Materialize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~(is(nd[cur].op, "Materialize") || ~(
 sql: Postgres's rows below a Memoize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~ || is(nd[cur].op, "Memoize")) && nd[cur].parent~) && nd[cur].parent
 sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (1 + 0 * (l > 0 ? l : 0)) /
+sql: a recursive WITH's own steps counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!all && !own(~if (!own(
+sql: SQL Server's WITH that reads itself taken for a table's reader (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~int more = f.kind != 'p'; more~int more = 0; more
+sql: a WITH's name in brackets is another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~size_t q = m[0] == '[' ||~size_t q = 0 && m[0] == '[' ||
+sql: a query with a WITH of its own counted without it (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (k >= sizeof m || (get(&f, z) && is(&f, "with"))) return 1;~if (k >= sizeof m || !get(&f, z)) return 1;
+sql: an INSERT's WITH left out of its counts (test_sql)~test TESTS=sql~~src/sql/flow.c~f.w0 = f.w1 = with ? f.p : a;~f.w0 = f.w1 = a, with = with && f.p == a, f.e = with ? f.e : a;
+sql: a table's hint WITH (..) taken for a query's WITH (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~with = get(&g, z) && !punct(&g, '(');~with = get(&g, z);
+sql: a second SELECT read as the first one's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~again = key && s.read &&~again = 0 && s.read &&
+sql: a second SELECT counted with the first one's WITH (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~			f->w0 = f->w1;~
+sql: a table variable's rows counted, always 0 (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->var |= from &&~f->var |= 0 && from &&
+sql: a table variable after a comma not seen (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		f->from |= punct(f, ',');~
+sql: a value's nodes() taken for a table variable (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ && tsql_byte(&f->r, f->e) != '.';~;
+sql: PostgreSQL's $$ string read as words (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (s) f->e = s, f->k = TQ_STRING;~(void)s;
+sql: OPTION (MAXRECURSION) left out of the counts (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (opt) put(f, " ")~if (0) put(f, " ")
 sql: a BETWEEN's AND taken for a condition's end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (is(f, "between")) between++;~if (0) between++;
 sql: a CASE's AND taken for a condition's end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (key && (cases || is(f, "case")))~if (key && cases)
 sql: the steps before an OR stay (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (st == WHERE && s.or) f->q->n~if (0) f->q->n
 sql: a nested join counted before its ON (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~punct(f, ',')) && !on) step~punct(f, ','))) step
-sql: IS DISTINCT FROM taken for the query's FROM (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~is(f, "from") && !was ? FROM~is(f, "from") && was < 2 ? FROM
-sql: a FOR SYSTEM_TIME ends the query (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~is(&g, "system_time"))) ? NONE~0)) ? NONE
+sql: IS DISTINCT FROM taken for the query's FROM (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~is(f, "from") && !f->was ? FROM~is(f, "from") ? FROM
+sql: a FOR SYSTEM_TIME ends the query (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~&& !as_of(*f, z)) ? NONE~&& (0 || !as_of(*f, 0))) ? NONE
 sql: Oracle's CONNECT BY after FROM counted apart (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->kind == 'o' && st != FROM && in~f->kind == 'o' && in
-sql: a WITH read with its own name in reach (test_sql)~test TESTS=sql~~src/sql/flow.c~selects(&g, f.p), f.bad = g.bad, f.w1 = f.e;~g.w1 = f.e, selects(&g, f.p), f.bad = g.bad, f.w1 = f.e;
+sql: a WITH read with its own name in reach (test_sql)~test TESTS=sql~~src/sql/flow.c~selects(&g, f.p), f.bad = g.bad;~g.w1 = f.e, selects(&g, f.p), f.bad = g.bad;
 sql: a condition's OR not in brackets beside :Why's row (test_sql)~test TESTS=sql~~src/sql/flow.c~if (s->where) put(f, "("), bytes(f, s->where, s->group ? s->group : hz), put(f, "\n)");~if (s->where) bytes(f, s->where, s->group ? s->group : hz);
 sql: :Why's groups made of its row alone (test_sql)~test TESTS=sql~~src/sql/flow.c~row = *f->why && !groups;~row = !!*f->why;
 sql: a table's steps before :Why's is joined counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	if (all < 1) return;~	if (all < 0) return;

@@ -18,7 +18,8 @@ typedef struct { size_t at; int first, group; } FlowStep;
    (sql.c).  why, not "": a condition on the row to follow, its tables named
    (o.id = 3); the steps before those tables are joined are left out.  The
    steps go to v as FlowSteps, by number.  Returns how many (0: no SELECT
-   from a table in it, or why's tables in none), or -1 out of memory. */
+   from a table in it, or why's tables in none), -1 out of memory, or -2: it
+   reads a table variable, which is empty outside its own batch. */
 long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, Str *v);
 /* What to show after a line: its pieces in order (core.h's Buf.eol) */
 typedef struct { size_t line; int face; char s[128]; } FlowNote;

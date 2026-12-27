@@ -1303,22 +1303,16 @@ static int go(Sess *s)
 	return 0;
 }
 
-/* the run about to go, a statement's text, becomes the one that counts its
-   rows, sent by go() as gd's: its answer into raw, for counted() */
-static int count(Sess *s, const Buf *b, size_t a, size_t z)
+/* the query that counts the rows of b's [a, z), into q */
+static int count(Sess *s, const Buf *b, size_t a, size_t z, Str *q)
 {
-	Str q = { 0 };
-	long n = flow(b->text, a, z, kind(&s->spec), s->why, &q, &s->step);
+	q->n = 0;
+	long n = flow(b->text, a, z, kind(&s->spec), s->why, q, &s->step);
 	if (n <= 0) {
-		str_free(&q), s->q.n = 0;
-		core_msg(E, n ? "sql: out of memory" : *s->why ? "sql: name the row by its table's name in this query (:Why o.id = 3)" : "sql: no SELECT from a table here to count");
+		core_msg(E, n == -1 ? "sql: out of memory" : n ? "sql: this reads a table variable, which is empty outside its own batch: not counted" : *s->why ? "sql: name the row by its table's name in this query (:Why o.id = 3)" : "sql: no SELECT from a table here to count");
 		return -1;
 	}
-	str_free(&s->text), s->text = q;
-	s->q.b[0].z = a + q.n;
-	s->keep = counted, s->tick = b->tick;
-	core_msg(E, "sql: counting (Ctrl-C cancels)");
-	return go(s);
+	return 0;
 }
 
 static int run(Sess *s, size_t a, size_t z, int plan)
@@ -1326,7 +1320,9 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	Buf *b = core_buf_find(E, s->nr);
 	if (idle(s, b)) return -1;
 	long bad = 0;
+	static Str cq;   /* the counts' own text, made before a :Declare is asked for */
 	s->q.n = 0;
+	if (plan == COUNTS && count(s, b, a, z, &cq)) return -1;
 	if (plan % COUNTS && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
 	if (kind(&s->spec) || plan == COUNTS) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
 		size_t (*u)[2], nu = plan % COUNTS ? sqlfmt_units(b->path, b->text, &u) : 0;
@@ -1353,7 +1349,13 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
 	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
-	return plan == COUNTS ? count(s, b, a, z) : go(s);
+	if (plan == COUNTS) {   /* sent as gd's: the answer into raw, for counted() */
+		Str was = s->text;
+		s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;
+		s->keep = counted, s->tick = b->tick;
+		core_msg(E, "sql: counting (Ctrl-C cancels)");
+	}
+	return go(s);
 }
 
 /* the name at byte at of t, in the lexer's tokens (tsql.h): words, [..],

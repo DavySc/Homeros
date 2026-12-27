@@ -1,5 +1,6 @@
 /* Row counts inside a query (flow.h): the clauses found in the lexer's
    tokens (tsql.h), and the text up to the end of each one counted. */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +19,8 @@ typedef struct {
 	size_t p, e, end;    /* the token read, the end of the one before it */
 	int k;
 	char w[16];          /* a word's text ("" for a longer one, or none) */
-	int bad;
+	int from, was;       /* the token before is FROM, JOIN or APPLY; DISTINCT */
+	int var, bad;        /* it reads a table variable; no memory */
 } Flow;
 
 static int is(const Flow *f, const char *w) { return !strcasecmp(f->w, w); }
@@ -31,17 +33,37 @@ static int in(const Flow *f, const char *l)
 	return 0;
 }
 
+/* the end of PostgreSQL's $tag$..$tag$ string at p, 0 when none is there */
+static size_t dollar(Flow *f, size_t p, size_t z)
+{
+	size_t n = 1, k;
+	if (f->kind != 'p' || tsql_byte(&f->r, p) != '$') return 0;
+	for (int c; p + n < z && (c = tsql_byte(&f->r, p + n)) != '$'; n++) if (c < 0x80 && !isalnum(c) && c != '_') return 0;
+	n++;
+	for (size_t e = p + n; e + n <= z; e++) {
+		for (k = 0; k < n && tsql_byte(&f->r, e + k) == tsql_byte(&f->r, p + k); k++) {}
+		if (k == n) return e + n;
+	}
+	return 0;
+}
+
 /* the next token before z that is no blank or comment; 0 none */
 static int get(Flow *f, size_t z)
 {
+	int from = f->from, was = f->k == TQ_WORD && is(f, "distinct");
 	for (f->end = f->e;; ) {
 		size_t p = f->e;
 		if (p >= z || (f->e = tsql_token(&f->r, p, &f->k)) <= p) return f->e = f->end, 0;
 		if (f->e > z) f->e = z;   /* a string left open runs on past it */
 		if (f->k == TQ_SPACE || f->k == TQ_COMMENT) continue;
+		size_t s = dollar(f, p, z);
+		if (s) f->e = s, f->k = TQ_STRING;
 		size_t n = f->k == TQ_WORD && f->e - p < sizeof f->w ? f->e - p : 0;
 		f->p = p;
 		text_read(f->r.t, p, f->w, n), f->w[n] = 0;
+		/* @t's rows are its batch's; @x.nodes() is a value's */
+		f->var |= from && f->k == TQ_VAR && tsql_byte(&f->r, p) == '@' && tsql_byte(&f->r, f->e) != '.';
+		f->was = was, f->from = !was && in(f, " from join apply ");
 		return 1;
 	}
 }
@@ -53,6 +75,9 @@ static void close(Flow *f, size_t z)
 {
 	for (int d = 1; d && get(f, z);) d += punct(f, '(') - punct(f, ')');
 }
+
+/* FOR is a table's FOR SYSTEM_TIME AS OF */
+static int as_of(Flow f, size_t z) { return get(&f, z) && is(&f, "system_time"); }
 
 static void put(Flow *f, const char *s) { f->bad |= str_addz(f->q, s); }
 
@@ -86,8 +111,9 @@ static int joined(const Flow *f, size_t a, size_t z)
 
 /* A SELECT being read: where its list, FROM and the clauses after it start
    (0: not there), where FROM ends, HAVING itself; the steps and q as they
-   were before it and before its WHERE; or: an OR in that WHERE */
-typedef struct { size_t list, from, fz, where, group, hp, having, v0, wv, wq; int or; } Sel;
+   were before it and before its WHERE; or: an OR in that WHERE;
+   read: its SELECT is */
+typedef struct { size_t list, from, fz, where, group, hp, having, v0, wv, wq; int or, read; } Sel;
 
 /* the step that ends at at, in the statement that starts at q0 of q: its
    number and its rows, from the clauses read so far */
@@ -116,32 +142,44 @@ static void step(Flow *f, const Sel *s, size_t q0, size_t at)
 	f->bad |= str_add(f->v, (const char *)&v, sizeof v);
 }
 
+/* the end of the counts from q0 of q on, with the query's OPTION, if any */
+static void finish(Flow *f, size_t q0, size_t opt)
+{
+	if (f->q->n == q0) return;
+	if (opt) put(f, " "), bytes(f, opt, f->end);
+	put(f, ";\n");
+}
+
 /* the steps of the SELECT from f->e to z, or of each side of a UNION, in
-   one statement */
+   one statement; and those of a SELECT after it with no ; between, in one
+   of its own */
 static void selects(Flow *f, size_t z)
 {
 	enum { NONE, LIST, FROM, WHERE, GROUP, HAVING };
 	Sel s = { .v0 = f->v->n };
-	size_t q0 = f->q->n, run = 0;       /* run: where the words before JOIN start */
+	/* run: where the words before JOIN start; opt: OPTION (MAXRECURSION 0) */
+	size_t q0 = f->q->n, run = 0, opt = 0;
 	/* on: JOINs without their ON yet; how: a CROSS or NATURAL (1), an
 	   OUTER (2) among run's words */
-	int st = NONE, cases = 0, between = 0, on = 0, how = 0, dot = 0, distinct = 0, more;
+	int st = NONE, cases = 0, between = 0, on = 0, how = 0, dot = 0, more;
 	do {
 		more = get(f, z);
-		int key = more && f->k == TQ_WORD && !dot, was = distinct;
+		int key = more && f->k == TQ_WORD && !dot;
 		size_t at = f->end;
-		dot = more && punct(f, '.'), distinct = key && is(f, "distinct");
+		dot = more && punct(f, '.');
 		if (more && punct(f, '(')) { close(f, z), run = 0; continue; }
 		if (key && (cases || is(f, "case"))) { cases += is(f, "case") - is(f, "end"); continue; }
 		int side = key && in(f, " union except intersect minus "), to = st;
-		Flow g = *f;
-		if (!more || side || punct(f, ';')) to = NONE;
-		else if (key && st == LIST) to = is(f, "from") && !was ? FROM : LIST;   /* not IS DISTINCT FROM's */
+		if (more && punct(f, ';')) more = 0;
+		int again = key && s.read && is(f, "select");   /* another statement, with no ; between */
+		if (!more || side || again) to = NONE;
+		else if (key && st == LIST) to = is(f, "from") && !f->was ? FROM : LIST;   /* not IS DISTINCT FROM's */
 		else if (key && st > LIST)
 			to = in(f, " order limit offset fetch window option ") || (f->kind == 'o' && st != FROM && in(f, " start connect "))   /* right after FROM they are part of it */
-				|| (is(f, "for") && !(get(&g, z) && is(&g, "system_time"))) ? NONE   /* a table FOR SYSTEM_TIME AS OF stays */
+				|| (is(f, "for") && !as_of(*f, z)) ? NONE
 				: is(f, "where") ? WHERE : is(f, "group") ? GROUP : is(f, "having") ? HAVING : st;
-		if (to != st) {
+		if (key && !f->kind && is(f, "option")) opt = f->p;
+		if (to != st || again) {
 			if (st == WHERE && s.or) f->q->n = s.wq, f->v->n = s.wv;   /* one condition, whole */
 			if (st > LIST) step(f, &s, q0, at);
 			if (st == FROM) s.fz = at;
@@ -149,11 +187,13 @@ static void selects(Flow *f, size_t z)
 			if (to == WHERE) s.where = f->e, s.wv = f->v->n, s.wq = f->q->n;
 			if (to == GROUP) s.group = f->p;
 			if (to == HAVING) s.hp = f->p, s.having = f->e;
-			if (side) s = (Sel){ .v0 = f->v->n };
+			if (side || again) s = (Sel){ .v0 = f->v->n };
 			st = to, run = 0;
-			continue;
+			if (!again) continue;
+			finish(f, q0, opt), q0 = f->q->n, opt = 0;
+			f->w0 = f->w1;
 		}
-		if (key && st == NONE && is(f, "select")) st = LIST, s.list = f->p;
+		if (key && st == NONE && is(f, "select")) st = LIST, s.list = f->p, s.read = 1;
 		if (key && st == WHERE) {
 			if (is(f, "between")) between++;
 			else if (is(f, "or")) s.or = 1;
@@ -169,30 +209,63 @@ static void selects(Flow *f, size_t z)
 		int join = key && is(f, "join"), apply = key && run && how && is(f, "apply");
 		/* a table ends once each JOIN has its ON (a JOIN b JOIN c ON .. ON ..) */
 		if ((join || apply || punct(f, ',')) && !on) step(f, &s, q0, run ? run : at);
+		f->from |= punct(f, ',');
 		on += join && !(run && how & 1);
 		on -= on && key && (is(f, "on") || is(f, "using"));
 		run = 0;
 	} while (more);
-	if (f->q->n > q0) put(f, ";\n");
+	finish(f, q0, opt);
+}
+
+/* the query [a, z) of a WITH, named [n, nz), reads its own rows (never
+   PostgreSQL's without RECURSIVE), or has a WITH of its own */
+static int own(Flow f, size_t n, size_t nz, size_t a, size_t z)
+{
+	char m[256], o[256];
+	size_t k = nz - n;
+	f.e = a;
+	if (k >= sizeof m || (get(&f, z) && is(&f, "with"))) return 1;
+	text_read(f.r.t, n, m, k);
+	/* a name in [..] or "..", or not: the same */
+	size_t q = m[0] == '[' || m[0] == '"';
+	for (int more = f.kind != 'p'; more; more = get(&f, z)) {
+		size_t l = f.e - f.p, r = f.k == TQ_IDENT;
+		if ((f.k == TQ_WORD || r) && l - 2 * r == k - 2 * q && (text_read(f.r.t, f.p, o, l), !strncasecmp(m + q, o + r, k - 2 * q))) return 1;
+	}
+	return 0;
 }
 
 long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, Str *v)
 {
 	Flow f = { .r = { .t = t }, .kind = kind, .why = why, .q = q, .v = v, .w0 = a, .w1 = a, .e = a };
+	int with = 0, all = 0;
 	v->n = 0;
+	/* past what is before the query (INSERT INTO t, CREATE VIEW v AS); a
+	   table's hints are WITH (..) */
+	while (!with && get(&f, z) && !is(&f, "select")) {
+		if (punct(&f, '(')) close(&f, z);
+		if (!is(&f, "with")) continue;
+		Flow g = f;
+		with = get(&g, z) && !punct(&g, '(');
+	}
+	f.e = with ? f.e : a, f.w0 = f.w1 = with ? f.p : a;
 	/* WITH name (columns) AS MATERIALIZED (query), ..: each query with the
-	   ones before it only, since its own name may be a table's in it */
-	for (int with = get(&f, z) && is(&f, "with"); with && !f.bad; with = punct(&f, ',')) {
+	   ones before it only, since its own name may be a table's in it; none of
+	   one that reads its own rows: PostgreSQL's say RECURSIVE */
+	for (; with && !f.bad; with = punct(&f, ',')) {
+		if (get(&f, z) && kind == 'p' && is(&f, "recursive")) all = 1, get(&f, z);
+		size_t n = f.p, nz = f.e;
 		while (get(&f, z) && !is(&f, "as")) if (punct(&f, '(')) close(&f, z);
 		while (get(&f, z) && !punct(&f, '(')) {}
 		Flow g = f;
 		close(&f, z);
-		selects(&g, f.p), f.bad = g.bad, f.w1 = f.e;
+		if (!all && !own(g, n, nz, g.e, f.p)) selects(&g, f.p), f.bad = g.bad;
+		f.w1 = f.e, f.var |= g.var;
 		if (!get(&f, z)) break;
 	}
 	f.e = f.w1;
 	selects(&f, z);
-	return f.bad ? -1 : (long)(v->n / sizeof(FlowStep));
+	return f.bad ? -1 : f.var ? -2 : (long)(v->n / sizeof(FlowStep));
 }
 
 /* n with its thousands apart */

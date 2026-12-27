@@ -85,6 +85,30 @@ int main(void)
 	at("select t.from, t.x from t^| where t.group = 1|", 0, "");
 	/* each side of a UNION, each WITH, more statements' end */
 	at("with x (a) as (select b from t^|), y as materialized (select a from x^| where a > 1|) select * from y^| union all select 2 from z^|; select 3", 'p', "");
+	/* a WITH that reads its own rows has no steps inside, its reader has; nor
+	   has a query with a WITH of its own; PostgreSQL's reads a table unless
+	   it says RECURSIVE; what is before a WITH, and a table's hints */
+	at("with [r] as (select 1 n union all select n + 1 from R where n < 5) select n from r^| where n > 2|", 0, "");
+	at("with recursive a as (select 1 from t), r as (select 1 n union all select n + 1 from r where n < 5) select n from r^| where n > 2|", 'p', "");
+	at("with t as (select a from t^| where a = 1|) select a from t^|", 'p', "");
+	at("with a as (with c as (select 1 x) select x from c) select x from a^|", 'p', "");
+	at("insert into rvt (a) with c as (select a from u^|) select a from c^| where a = 1|", 'p', "");
+	at("insert into t with (tablock) select a from u^|", 0, "");
+	/* a statement after it with no ; between */
+	at("select a from t^| where a = 1| select b from u^| order by b select c from w^|", 0, "");
+	/* a table variable's rows are its batch's; a value's nodes() and IS
+	   DISTINCT FROM are none */
+	Str o = {0}, v = {0};
+	static const char *const tv[] = { "select 1 from t join @v v on 1 = 1", "select 1 from t, @v", "select 1 from t where a in (select a from @v)", "with c as (select a from @v) select a from c" };
+	for (size_t i = 0; i < sizeof tv / sizeof *tv; i++) {
+		Text *t = text_new(tv[i], strlen(tv[i]));
+		CHECK(t && flow(t, 0, strlen(tv[i]), 0, "", &o, &v) == -2);
+		text_free(t);
+	}
+	str_free(&o), str_free(&v);
+	at("select 1 from t^| cross apply @x.nodes('/a') n(x)| where a is distinct from @v|", 0, "");
+	/* PostgreSQL's $$ strings */
+	at("select 1 from t^| where a = $$ and 'b$$| and c = $q$ $$ and $q$|", 'p', "");
 	/* Oracle: the hierarchy is FROM's right after it, and no step after a WHERE */
 	at("select level from dual connect by level < 5^| where 1 = 1|", 'o', "");
 	at("select level from t^| where a = 1| start with b = 1 connect by prior a = b", 'o', "");
@@ -101,6 +125,9 @@ int main(void)
 	sql("select a from t group by a", 0, "t.i = 3", "\nselect 0 n, count(*) c from t\n where (t.i = 3\n) union all select 1 n, count(*) c from (select 1 x from t group by a\n having sum(case when t.i = 3\n then 1 else 0 end) > 0\n) q;\n");
 	sql("select a from t group by 1 having max(a) = 2", 'p', "", "\nselect 0 n, count(*) c from t union all select 1 n, count(*) c from (select a from t group by 1\n) q union all select 2 n, count(*) c from (select a from t group by 1 \n having ( max(a) = 2\n)\n) q;\n");
 
+	sql("insert into q with c as (select 1 a) select a from c", 0, "", "with c as (select 1 a)\nselect 0 n, count(*) c from c;\n");
+	sql("select a from t option (maxrecursion 0);", 0, "", "\nselect 0 n, count(*) c from t option (maxrecursion 0);\n");
+	sql("with c as (select 1 a) select a from c select a from c", 0, "", "with c as (select 1 a)\nselect 0 n, count(*) c from c;\n\nselect 1 n, count(*) c from c;\n");
 	/* the notes: numbers right-aligned in one column, two after the longest line */
 	NOTES("select *\nfrom t\njoin long_name u on 1 = 1\nwhere a = 1\nand b = 2\ngroup by c\nhaving d = 1", "",
 		"1:                      1,000 rows\n2!  12,345  12.3 for each\n3:                12,345\n4:                       5  drops 12,340\n5:                      1 group\n6:                     0 groups  drops 1\n", 1000, 12345, 12345, 5, 1, 0);

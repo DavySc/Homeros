@@ -145,7 +145,11 @@ step where the last one goes says `lost here`; the names are the query's own
 `flow.c` finds the clauses with Bombus's lexer, so a word in a string, a
 comment, a bracket or a CASE is none. It sends one SELECT, a `UNION ALL` of a
 `count(*)` a step, made only of prefixes of the query's own text. A WHERE
-with an OR outside brackets is one step. Grouped rows count as groups. It
+with an OR outside brackets is one step. Grouped rows count as groups. A
+WITH that reads its own rows (a recursive one) shows no counts inside, since
+one step of it is no query; what reads it does. A statement that reads a
+table variable is refused with a message: the variable is empty outside its
+own batch. It
 sends nothing but a SELECT, on the query's own connection, so the query sees
 its temp tables; a `:Declare` is asked for as F5 asks. What it costs: about
 as many runs of the query as it has steps. On a query over 1,000,000 rows
@@ -162,8 +166,9 @@ convert, Msg 245; **measured**), so there nothing is counted while one is
 open.
 
 `tests/test_sql_flow.py` compares the counts with the counts of the parts a
-random query was made of: 13,200 queries, 69,986 counts on SQL Server 2022
-and PostgreSQL 17, 0 differ (**measured**, seeds 1 to 22). Oracle's are tried by
+random query was made of, recursive WITHs and an INSERT's WITH included:
+13,200 queries, 66,632 counts on SQL Server 2022 and PostgreSQL 17, 0 differ
+(**measured**, seeds 1 to 22). Oracle's are tried by
 the flow test only, Db2's not at all. Limits: DISTINCT, TOP and LIMIT have no
 step; Oracle's hierarchy after a WHERE has none, so the counts above it are
 of the rows before it; a

@@ -37,6 +37,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 	if (!t) abort();
 	long nf = flow(t, 0, k, kinds[*d % 4], why, &q, &v);
 	const FlowStep *f = (const FlowStep *)v.s;
+	if (nf == -2) v.n = q.n = 0, nf = 0;   /* a table variable: not counted */
 	if (nf != (long)(v.n / sizeof *f) || !nf != !q.n) abort();
 	for (long i = 0; i < nf; i++) if (!f[i].at || f[i].at > k || (i && f[i].at < f[i - 1].at) || (!i && !f[i].first)) abort();
 	/* an answer of a row for each step, and the input's own bytes */

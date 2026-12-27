@@ -53,6 +53,10 @@ see :Declare @lim
 keys int = 1<CR>
 see v (n)   3 rows
 see where v.n > @lim                    2  drops 1
+# a table variable is empty outside its batch: said before F5's :Declare asks
+keys ggVGcselect * from @t t<Esc><Space>mr
+see this reads a table variable
+not :Declare @t
 keys ggVGcbegin tran;<Esc><F5>
 see Query executed
 keys ggVGcselect *<CR>from (values (1)) v (n)<Esc><Space>mr

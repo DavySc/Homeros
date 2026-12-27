@@ -5,7 +5,8 @@ SELECT that counts each of its steps, from the parts it was made of; what
 flow() makes of the query's text alone must give the same numbers.  The
 queries have joins of every kind (nested, APPLY and LATERAL, a comma), ON and
 WHERE with AND, OR, BETWEEN and CASE, clause words in comments and strings,
-GROUP BY and HAVING, UNION and EXCEPT, and WITH.  Tables of the session's
+GROUP BY and HAVING, UNION and EXCEPT, and WITH, recursive or behind an
+INSERT.  Tables of the session's
 own.  Test servers only."""
 import random, subprocess, sys
 
@@ -35,6 +36,8 @@ class Gen:
             rows = '(select value i from generate_series(1, %d)) g' if self.ms else 'generate_series(1, %d) i'
             out.append('create %stable %s (id int not null%s);' % ('' if self.ms else 'temp ', self.t[a], ''.join(', %s int' % c for c in cols)))
             out.append('insert into %s select i%s from %s;' % (self.t[a], made, rows % n))
+        # what an INSERT fills, and a table a recursive WITH is named as (SQL Server's # is not in a WITH's name)
+        out.append('create table #sink (x int);' if self.ms else 'create temp table sink (x int); create temp table r as select i n from generate_series(1, 7) i;')
         # PostgreSQL's JIT took 36 of these queries' 37 s (measured)
         return '\n'.join(out + ([] if self.ms else ['set jit = off;']))
 
@@ -97,6 +100,10 @@ class Gen:
 
     def query(self, why):
         r, nl = self.r, self.nl
+        if not why and r.random() < .1:   # rows of its own, no counts inside
+            w = 'with%s%s r as%s(select 1 n union all select n + 1 from r where n < %d)' % (nl(), '' if self.ms else 'recursive', nl(), r.randint(3, 60))
+            end = r.choice(['', ' option (maxrecursion 70)']) if self.ms else ''
+            return '%s%sselect n from r where n > 2%s' % (w, nl(), end), [w + ' select count(*) from r', w + ' select count(*) from r where n > 2'], ''
         q, want, row = self.select(why)
         k = 1 if why else r.random()
         if k < .2:
@@ -111,7 +118,8 @@ class Gen:
                 want += ['%s select count(*) from %s' % (w, n), '%s select count(*) from b' % w]
                 last = 'b'
             want += ['%s select count(*) from %s' % (w, last), '%s select count(*) from %s where %s > 9' % (w, last, col)]
-            return '%s%sselect %s from %s where %s > 9' % (w, nl(), col, last, col), want, ''
+            into = r.choice(['', 'insert into %ssink%s' % ('#' if self.ms else '', nl())])
+            return '%s%s%sselect %s from %s where %s > 9' % (into, w, nl(), col, last, col), want, ''
         return q + r.choice(['', '\norder by 1']), want, row
 
 def call(args, text):
