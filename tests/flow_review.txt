@@ -81,7 +81,7 @@ $ git diff --quiet; test $? = 1 && git checkout -q import.sql && rm ~/forgehost.
 $ git remote set-url origin https://sam@dev.azure.com/acme/web/_git/ledger && git config url."$FLOW_DIR/hub.git".insteadOf https://sam@dev.azure.com/acme/web/_git/ledger && rm ~/forgehost.sent
 $ touch ~/forgehost.stop && sleep 0.3 && rm ~/forgehost.stop && python3 "$FLOW_SRC/forgehost.py"
 keys qq<Space>gi
-see ○ Batch the ledger import
+see User Story
 keys gg/Batch the<CR><CR>
 see Batch the ledger import  !412
 see ✓ 1 approval    ○ 2 comments open

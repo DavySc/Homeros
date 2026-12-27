@@ -1197,7 +1197,7 @@ void git_check_out(Repo *r, const char *ref, const char *name)
 	wgit("fetch", "origin", spec, NULL);
 	wgit("checkout", name, "--", NULL);
 	wgit("merge", "--ff-only", to, NULL);
-	W.slow = 1;
+	W.slow = W.any = 1;
 	wsend(r, NULL, "Git finished");
 }
 
