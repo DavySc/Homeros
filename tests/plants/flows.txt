@@ -24,7 +24,7 @@ flows: gd not SQL's (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~&
 flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/tools/pick.c~			if (!sql_expand(e, t)) relist();~			(void)t;
 flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
-flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text), 1);~	;
 flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\"~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolder\"
 flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()]~"\0\0\0CC.O\0G"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ net = 0; exec(e, zroot, "zig"); }~{ (void)e; }

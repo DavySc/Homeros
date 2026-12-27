@@ -38,7 +38,7 @@ keys: gqq is not gqgq (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~	if (
 keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_INDENT && oap->end.lnum
 keys: the save looks for .slang only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~			if (n <= 1 || (n == 3 && d[1] == ':')) break;~			break;
 keys: a relative path looks for .slang from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~	if (0) {
-keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text));~case 8: ;
+keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text), 0);~case 8: ;
 keys: gq breaks before the blank at textwidth, not at it (recorded traces)~test TESTS=~~src/keys/ops.c~				if (i > wantcol) {~				if (i >= wantcol) {
 keys: gq leaves the cursor on the last paragraph line, not the last line it went over (recorded traces)~test TESTS=~~src/keys/ops.c~	}¶	W->line = (size_t)l;¶}~	}¶}
 keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)~test TESTS=~~src/keys/ops.c~if (need_set_indent) set_indent(~if (need_set_indent && 0) set_indent(
@@ -364,7 +364,7 @@ keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)
 keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
 keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 :~is_ft(".odin") ? 6 :
 keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
-keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, k == 5 ? 30000 : 1000)~proc_wait(id, 1000)
+keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~k == 5 ? 30000 : 1000)~1000)
 keys: :w formats C# under a .slang (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 5 && save) return 0;¶~
 keys: dotnet format's CRs reach the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), ~
 keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~file_save(name, B->text, len, 0, &fid~file_save(name, B->text, len, B->dos, &fid
@@ -712,3 +712,9 @@ keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's 
 keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
 keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces)~test TESTS=~~src/keys/mouse.c~	set_curswant = W->set_want = 0;~	set_curswant = 0;
 keys: ; with no search before it, or f then a special key, clears the operator's inclusive, where Neovim's searchc() and nv_csearch() return before they set it, so d then the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	searchc_inclusive = cap->oap->inclusive;~	searchc_inclusive = 0;
+keys: :w lays out all of a C file in a repository, not only the lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~int nc = k == 4 && save ?~int nc = 0 && save ?
+keys: :w runs clang-format on a file with no line changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (!nc) { *res = in, *n = len; return 0; }~	if (!nc) nc = -1;
+keys: :Format of a C file in a repository lays out only the lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~int nc = k == 4 && save ?~int nc = k == 4 ?
+keys: a CR LF file's lines all count as changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~str_add(&crlf, "\r\n", 2)~str_add(&crlf, "\n", 1)
+keys: a C file new since HEAD is not laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (bad) return -1;¶	/* "<object>~	if (bad) return 0;¶	/* "<object>
+keys: clang-format is told only the first lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~for (int i = 0; i < nc; i++, s +=~for (int i = 0; i < 1; i++, s +=

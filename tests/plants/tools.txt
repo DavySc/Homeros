@@ -372,3 +372,5 @@ tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=
 oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
 oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
+picker: grep looks into submodules (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (s = mods.s; nm--;~	for (s = mods.s; 0 && nm--;
+picker: grep leaves out every folder with a submodule's name (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"--glob=!/%s"~"--glob=!**/%s"
