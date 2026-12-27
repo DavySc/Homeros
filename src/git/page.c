@@ -374,12 +374,19 @@ void page_read(Editor *e, Aux *a)
 	git_moved(e);
 }
 
+int page_busy(Editor *e, const Page *p)
+{
+	const Aux *a = aux_of(p->no);
+	if (a && !a->reading && p->send.pid < 0) return 0;
+	core_msg(e, a && a->reading ? "Still reading" : "Still sending");
+	return 1;
+}
+
 int page_send(Editor *e, Page *p, void (*then)(Editor *, Page *, const Doc *), const char *method, const char *type, const char *body,
               const char *fmt, ...)
 {
-	Aux *a = aux_of(p->no);
 	Ask *k = &p->send;
-	if (!a || a->reading || k->pid >= 0) { core_msg(e, a && a->reading ? "Still reading" : "Still sending"); return -1; }
+	if (page_busy(e, p)) return -1;
 	va_list ap;
 	va_start(ap, fmt);
 	k->cfg.n = 0;

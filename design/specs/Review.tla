@@ -10,7 +10,11 @@
 
    Retry: what a send after an unknown outcome does.
      "look"   reads the pull request's comments first and drops the drafts
-              that are there (each draft carries its own mark)
+              that are there.  A draft is known there by your name, its
+              words and its place, on a comment newer than every one read
+              before the send (pr.c's Pr.known): the same words said there
+              before are not it.  Left: the same words sent there from a
+              browser between that reading and this send
      "blind"  sends the draft again
      "forget" drops a draft when it is sent, not when the reply came
    VoteBy: what ties the vote to the commit the person read.
@@ -18,6 +22,11 @@
      "check"   the request cannot (Azure DevOps): the head is read again after
                it, and a vote that may stand on a head never shown is withdrawn
      "plain"   nothing
+   With "commit" the vote stands on the commit it names whether or not the site
+   takes a review of one that is not the newest.
+   No action changes the drafts while a request is on its way: the answer
+   takes away what was in the file when it was sent, so the screen refuses c,
+   x and a comment's end until then.
    Note: the commit a vote is for is in the file before the vote is sent, so
    that an editor started again still checks it. *)
 EXTENDS Naturals, FiniteSets

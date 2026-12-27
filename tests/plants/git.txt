@@ -111,7 +111,7 @@ forge: a resolved or answered comment still needs you~test TESTS=forge~~src/git/
 forge: a review whose build failed needs you~test TESTS=forge~~src/git/inbox.c~build == M_BAD ? G_WAITS : G_NEEDS~build == M_BAD ? G_NEEDS : G_NEEDS
 forge: a task stands beside its story~test TESTS=forge~~src/git/inbox.c~	while (i < in->n && !(x->up > 0 && inside(x, &in->it[i]))) i++;~	while (i < in->n && !(x->up < 0 && inside(x, &in->it[i]))) i++;
 forge: a change is not sent again when the login had ended~test TESTS=forge~~src/git/page.c~	if (!p->renew && page_no_login(d.code) && !ask_login(p, k)) {~	if (0 && !ask_login(p, k)) {
-forge: a change is sent while the page is read or another is out~test TESTS=forge~~src/git/page.c~	if (!a || a->reading || k->pid >= 0) {~	if (!a) {
+forge: a change is sent while the page is read or another is out~test TESTS=forge~~src/git/page.c~	if (page_busy(e, p)) return -1;~
 forge: a kept login that ended is not asked for again on reading~test TESTS=forge~~src/git/page.c~	if (!p->fresh && denied(p)) {~	if (0 && denied(p)) {
 forge: a page closed while curl runs is written to (ASan)~test TESTS=forge~~src/git/page.c~	*q = NULL;¶	for~	for
 forge: ZQ keeps the text it dropped~test TESTS=forge~~src/git/page.c~	if (!ok || !n) file_remove(T.path);~	if (!ok || !n) ;

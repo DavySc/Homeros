@@ -11,8 +11,16 @@ import http.server, json, os, ssl, subprocess, sys, threading, time
 home = os.path.expanduser("~") + "/"
 ended = "denied" in sys.argv
 
-def ago(minutes):
-    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - minutes * 60))
+began = last = time.time()
+
+def ago(minutes, since=began):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(since - minutes * 60))
+
+def later():
+    """the time of a new comment: later than the one before, as a person's is"""
+    global last
+    last = max(time.time(), last + 1)
+    return ago(0, last)
 
 DAY = 24 * 60
 
@@ -37,8 +45,9 @@ def said(who, text):
         {"author": {"__typename": "User", "login": who}, "body": text}]}}
 
 # --- what a review changes, kept while the server runs. ~/forgehost.lose:
-# the next change is made but its answer never comes; ~/forgehost.push: a
-# command that runs while a vote is made, the author's push
+# the next change is made but its answer never comes; ~/forgehost.drop: it is
+# not even made, and these comments are, [login, text, line or thread] each;
+# ~/forgehost.push: a command that runs while a vote is made, the author's push
 
 made = {"threads": [], "answers": {}, "settled": {}, "vote": 0}
 
@@ -53,15 +62,20 @@ def once(name):
 
 def change_github(asked):
     q, v = asked["query"], asked["variables"]
+    if others := once("drop"):
+        for who, text, at in json.loads(others):
+            new = comment(300 + len(made["threads"]), who, text, later())
+            made["answers"].setdefault(at, []).append(new) if isinstance(at, str) else made["threads"].append(on("import.sql", at, [new]))
+        return None
     if "olveReviewThread(" in q:
         made["settled"][v["i"]] = "unresolve" not in q
         return {"data": {}}
     if v["c"] != commit_of("refs/pull/412/head"):
         return {"data": None, "errors": [{"message": "commitOID is not part of the pull request"}]}
     for t in v["t"]:
-        made["threads"].append(on(t["path"], t["line"], [comment(100 + len(made["threads"]), "sam", t["body"], 0)], side=t["side"], node=f"new{len(made['threads'])}"))
+        made["threads"].append(on(t["path"], t["line"], [comment(100 + len(made["threads"]), "sam", t["body"], later())], side=t["side"], node=f"new{len(made['threads'])}"))
     for i in range(sum(k[0] == "i" for k in v)):
-        made["answers"].setdefault(v[f"i{i}"], []).append(comment(200 + i, "sam", v[f"a{i}"], 0))
+        made["answers"].setdefault(v[f"i{i}"], []).append(comment(200 + i, "sam", v[f"a{i}"], later()))
     if v["e"] == "APPROVE":
         made["vote"] = 1
     return {"data": {"addPullRequestReview": {"clientMutationId": None}}}
@@ -75,9 +89,9 @@ def change_azure(method, path, body):
     elif method == "PATCH":
         made["settled"][path.split("/")[-1]] = body["status"]
     elif path.endswith("/comments"):
-        made["answers"].setdefault(path.split("/")[-2], []).append(body)
+        made["answers"].setdefault(path.split("/")[-2], []).append(dict(body, at=later()))
     else:
-        made["threads"].append(body)
+        made["threads"].append(dict(body, at=later()))
     return {}
 
 def github(asked):
@@ -96,8 +110,8 @@ def github(asked):
 def commit_of(ref):
     return subprocess.run(["git", "-C", os.environ["FLOW_DIR"] + "/hub.git", "rev-parse", ref], capture_output=True, text=True).stdout.strip()
 
-def comment(number, who, text, minutes=120):
-    return {"databaseId": number, "author": {"login": who}, "body": text, "createdAt": ago(minutes)}
+def comment(number, who, text, at=None):
+    return {"databaseId": number, "author": {"login": who}, "body": text, "createdAt": at or ago(120)}
 
 def on(path, line, comments, side="RIGHT", resolved=False, outdated=False, node=None):
     node = node or f"node{comments[0]['databaseId']}"
@@ -121,11 +135,11 @@ def pull_github():
             on("gone.sql", 7, [comment(7, "piet", "Still needed?")])] + made["threads"]}}, **new)}}}
 
 def pull_azure():
-    def said(who, text, kind="text"):
-        return {"author": who, "commentType": kind, "content": text, "publishedDate": ago(120)}
+    def said(who, text, kind="text", at=None):
+        return {"author": who, "commentType": kind, "content": text, "publishedDate": at or ago(120)}
     def thread(number, status, where, *comments):
         return {"id": number, "status": made["settled"].get(str(number), status), "threadContext": where,
-                "comments": list(comments) + [said(ME, c["content"]) for c in made["answers"].get(str(number), [])]}
+                "comments": list(comments) + [said(ME, c["content"], at=c["at"]) for c in made["answers"].get(str(number), [])]}
     def rule(kind, status, **settings):
         return {"status": status, "configuration": {"isEnabled": True, "isBlocking": True, "settings": settings,
                 "type": {"id": kind, "displayName": "Work item linking"}}}
@@ -141,7 +155,7 @@ def pull_azure():
                    said(ANNA, "It never ended.")),
             thread(3, "fixed", None, said(PIET, "Good idea.")),
             thread(4, "active", None, said(ANNA, "Piet voted 10", "system"))] + [
-                thread(100 + i, "active", t["threadContext"], said(ME, t["comments"][0]["content"])) for i, t in enumerate(made["threads"])]}),
+                thread(100 + i, "active", t["threadContext"], said(ME, t["comments"][0]["content"], at=t["at"])) for i, t in enumerate(made["threads"])]}),
         ("pullRequests/412/iterations/2/changes", {"changeEntries": [{"changeTrackingId": 1, "item": {"path": "/import.sql"}},
                                                                      {"changeTrackingId": 2, "item": {"path": "/notes.txt"}}]}),
         ("pullRequests/412/iterations", {"value": [
@@ -425,9 +439,8 @@ class Site(http.server.BaseHTTPRequestHandler):
         if other:
             open(home + "other-login.log", "a").write(self.headers["Host"] + "\n")
         someone(hub)
-        if self.command == "POST" and os.path.exists(home + "forgehost.slow"):
-            os.remove(home + "forgehost.slow")
-            time.sleep(2)
+        if self.command == "POST" and (slow := once("slow")):
+            time.sleep(2 if slow == "yes" else float(slow))
         code, body = 404, {"message": "Not here"}
         if self.headers["Host"] == LOGS:
             hub, known = True, "Authorization" not in self.headers
@@ -453,7 +466,7 @@ class Site(http.server.BaseHTTPRequestHandler):
                 if part in self.path:
                     code, body = 200, a
                     break
-        if review and once("lose"):
+        if body is None or (review and once("lose")):
             self.connection.unwrap().close()
             return
         text = (body if isinstance(body, str) else json.dumps(body)).encode() if code != 302 else b"<html>Object moved</html>"

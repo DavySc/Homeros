@@ -36,7 +36,8 @@ typedef struct {
 	long line, born;           /* 0: on the file; born: as it was when the comment was made */
 	size_t node;               /* GitHub's name for it */
 	int draft;                 /* yours, not sent: the key is the thread it answers, or "" */
-	size_t text;               /* and the line's text, which finds it after a push */
+	size_t on, text;           /* the commit its line is of; the line's text, which finds it in another: "" when
+	                              more lines have it */
 	int a, z;                  /* its comments, [a, z) of Pr.said */
 	size_t at;                 /* the line of Pr.diff it stands under; a file's heading; 0 not in the diff */
 } Thread;
@@ -53,9 +54,10 @@ typedef struct {
 	size_t coloured;           /* bytes that got their language's colours */
 	int files, digits;         /* how many; the widest line number */
 	size_t node, ref;          /* GitHub's name for it; the ref to check it out from */
-	int own, vote;             /* it is yours; Azure DevOps' vote of yours, 0 none */
+	int own, vote, will;       /* it is yours; Azure DevOps' vote of yours, 0 none; the one that follows the comments */
 	char head[65];             /* the commit read */
 	char sent[65];             /* a request about that commit went out, its outcome not known yet */
+	long known;                /* the newest comment on the site when it did: what it brought is newer */
 	Str marks;                 /* the files read: "ID BLOB PATH\n" each, of every pull request; PATH as in JSON:
 	                              a name may hold a line break */
 } Pr;
@@ -230,8 +232,7 @@ static void github(Page *p, const Doc *d, int n)
 		h->line = json_int(d->s.s, d->t, doc_at(d, t, "line"));
 		if (h->line < 0) h->line = 0;
 		h->born = json_int(d->s.s, d->t, doc_at(d, t, "originalLine"));
-		size_t node = keep_at(p, d, t, "id");
-		h->node = node;
+		h->node = keep_at(p, d, t, "id");
 		less |= cut(d, t, "comments");
 		for (int i = 0, m; (m = json_at(d->t, doc_at(d, t, "comments.nodes"), i)) >= 0; i++) say(p, h, d, m, "author.login", "body", "createdAt");
 	}
@@ -606,29 +607,30 @@ static void marks_put(Editor *e, Page *p, int file, int add)
 
 /* --- drafts: your comments that are not sent -------------------------------------------- */
 
-static const char *drafts_name(const Page *p, char out[32]) { snprintf(out, 32, "drafts-%lld", p->id); return out; }
+static const char *write_name(const Page *p, const char *what, char out[32]) { snprintf(out, 32, "%s-%lld", what, p->id); return out; }
 
-/* .git/homeros-drafts-ID: "sent COMMIT" while the outcome of a request is
-   not known; then for each draft "T thread", or "L" (the old side's) or "R"
-   with the line and path and "|" and the line's text; its text, each line
-   after a tab */
+/* .git/homeros-drafts-ID: "sent COMMIT TIME" while the outcome of a request
+   is not known (Pr.sent, Pr.known); then for each draft "T thread", or "L"
+   (the old side's) or "R" with the line, the commit it is of and the path,
+   and "|" and the line's text; its text, each line after a tab */
 static int drafts_save(Editor *e, Page *p)
 {
 	const Pr *r = p->data;
 	const char *s = r->s.s;
 	char name[32];
 	Str o = { 0 };
-	int bad = *r->sent ? str_addf(&o, "sent %s\n", r->sent) : 0;
+	int bad = *r->sent ? str_addf(&o, "sent %s %ld\n", r->sent, r->known) : 0;
 	for (const Thread *h = r->th; h < r->th + r->nth; h++) {
 		if (!h->draft) continue;
-		bad |= s[h->key] ? str_addf(&o, "T %s\n", s + h->key) : str_addf(&o, "%c %ld %s\n|%s\n", h->left ? 'L' : 'R', h->line ? h->line : h->born, s + h->path, s + h->text);
+		bad |= s[h->key] ? str_addf(&o, "T %s\n", s + h->key) : str_addf(&o, "%c %ld %s %s\n|%s\n", h->left ? 'L' : 'R', h->line ? h->line : h->born,
+		                                                                 h->line ? r->head : s + h->on, s + h->path, s + h->text);
 		for (const char *b = s + r->said[h->a].body, *z; ; b = z + 1) {
 			z = b + strcspn(b, "\n");
 			bad |= str_addf(&o, "\t%.*s\n", (int)(z - b), b);
 			if (!*z) break;
 		}
 	}
-	bad |= bad ? 1 : kept_save(e, p, drafts_name(p, name), &o);
+	bad |= bad ? 1 : kept_save(e, p, write_name(p, "drafts", name), &o);
 	str_free(&o);
 	return bad;
 }
@@ -639,13 +641,15 @@ static Thread *thread_of(Pr *r, const char *key)
 	return NULL;
 }
 
-/* Where a draft stands now: under the thread it answers, or under the line
-   that has its text on its side of the file, the nearest one when a push
-   moved it; line 0 when no line has it any more */
+/* Where a draft stands now: under the thread it answers, or under its line.
+   In another commit that is the one line with its text on its side of the
+   file; line 0 when none has it, or more than one had or have: a comment
+   goes to no line you did not choose */
 static void place(Pr *r, Thread *h)
 {
 	const View *v = &r->diff;
 	const char *text = r->s.s + h->text;
+	int same = !strcmp(r->s.s + h->on, r->head), twins = 0;
 	h->at = 0;
 	h->line = 0;
 	if (r->s.s[h->key]) {
@@ -655,24 +659,27 @@ static void place(Pr *r, Thread *h)
 	}
 	int f = r->files > 0 ? sec_file(v, 0, r->s.s + h->path) : -1;
 	if (f < 0) return;
-	h->at = v->sec[f].start + 1;
 	for (size_t l = v->sec[f].start + 1; (l = line_of(r, &v->sec[f], l, h->left ? '-' : '+')) < v->sec[f].end; l++) {
 		const Line *q = &v->ln[l];
 		long n = (long)(h->left ? q->src : q->wl);
-		if (strlen(text) != q->len - 1 || memcmp(text, v->pool.s + q->off + 1, q->len - 1)) continue;
-		if (!h->line || labs(n - h->born) < labs(h->line - h->born)) h->line = n, h->at = l + 1;
+		int its = strlen(text) == q->len - 1 && !memcmp(text, v->pool.s + q->off + 1, q->len - 1);
+		twins += its;
+		if (same ? n == h->born && (its || !*text) : its) h->line = n, h->at = l + 1;
 	}
+	if (twins > 1) h->text = 0;        /* Pr.s begins with "" */
+	if (!same && !r->s.s[h->text]) h->line = 0;
+	if (!h->line) h->at = v->sec[f].start + 1;
 }
 
-static void draft(Page *p, const char *key, int left, long line, const char *path, const char *text, const char *body)
+static void draft(Page *p, const char *key, int left, long line, const char *on, const char *path, const char *text, const char *body)
 {
 	Pr *r = p->data;
-	size_t t = keep(p, text), b = keep(p, body), you = keep(p, "you");
+	size_t t = keep(p, text), b = keep(p, body), you = keep(p, "you"), o = keep(p, on);
 	Thread *h = thread(p, key, path);
 	Said *c = h ? more(p, (void **)&r->said, &r->nsaid, &r->csaid, sizeof *c) : NULL;
 	if (!c) return;
 	*c = (Said){ .who = you, .body = b };
-	h->draft = 1; h->left = left; h->born = line; h->text = t; h->z = r->nsaid;
+	h->draft = 1; h->left = left; h->born = line; h->text = t; h->on = o; h->z = r->nsaid;
 	place(r, h);
 }
 
@@ -682,7 +689,8 @@ static void drop_draft(Pr *r, Thread *h)
 	memmove(h, h + 1, (size_t)--r->nth * sizeof *h - i * sizeof *h);
 }
 
-/* the site has draft h: the same words of yours at the same place */
+/* the site has draft h: the same words of yours at the same place, newer
+   than all that was there before the request */
 static int arrived(const Pr *r, const Thread *h)
 {
 	const char *s = r->s.s;
@@ -692,10 +700,17 @@ static int arrived(const Pr *r, const Thread *h)
 		for (int i = t->a + to; i < (to ? t->z : t->a + 1); i++) {
 			const char *a = s + r->said[i].body, *b = s + r->said[h->a].body;
 			for (; *a && (*a == *b || *a == '\r'); a++) b += *a == *b;
-			if (r->said[i].mine && !*b && a[strspn(a, "\r\n ")] == 0) return 1;
+			if (r->said[i].mine && r->said[i].at > r->known && !*b && a[strspn(a, "\r\n ")] == 0) return 1;
 		}
 	}
 	return 0;
+}
+
+static long newest(const Pr *r)
+{
+	long at = 0;
+	for (int i = 0; i < r->nsaid; i++) if (r->said[i].at > at) at = r->said[i].at;
+	return at;
 }
 
 /* The drafts from the file.  After a request whose outcome is not known
@@ -705,31 +720,34 @@ static void drafts_load(Page *p)
 	Pr *r = p->data;
 	Str o = { 0 }, b = { 0 };
 	char name[32], *z, *n;
-	int was;
-	kept_load(p, drafts_name(p, name), &o);
+	kept_load(p, write_name(p, "drafts", name), &o);
 	for (char *s = o.n ? o.s : NULL; s && *s; s = z) {
-		char *l = s, *path = "", *text = "";
+		char *l = s, *on = "", *path = "", *text = "";
 		if ((z = strchr(s, '\n'))) *z++ = 0; else break;
-		if (!strncmp(l, "sent ", 5)) { snprintf(r->sent, sizeof r->sent, "%s", l + 5); continue; }
+		if (!strncmp(l, "sent ", 5)) {
+			snprintf(r->sent, sizeof r->sent, "%.*s", (int)strcspn(l + 5, " "), l + 5);
+			r->known = strtol(l + 5 + strcspn(l + 5, " "), NULL, 10);
+			continue;
+		}
 		if (!strchr("TLR", *l) || l[1] != ' ') continue;
-		long line = *l == 'T' ? 0 : strtol(l + 2, &path, 10);
+		long line = *l == 'T' ? 0 : strtol(l + 2, &on, 10);
+		on += *on == ' ';
+		path = on + strcspn(on, " ");
+		if (*path) *path++ = 0;
 		if (*z == '|' && (n = strchr(z, '\n'))) { text = z + 1; *n = 0; z = n + 1; }
 		b.n = 0;
 		for (; *z == '\t' && (n = strchr(z, '\n')); z = n + 1)
 			if ((b.n && str_add(&b, "\n", 1)) || str_add(&b, z + 1, (size_t)(n - z - 1))) p->r.bad = 1;
-		draft(p, *l == 'T' ? l + 2 : "", *l == 'L', line, path + (*path == ' '), text, b.n ? b.s : "");
+		draft(p, *l == 'T' ? l + 2 : "", *l == 'L', line, on, path, text, b.n ? b.s : "");
 	}
 	str_free(&o); str_free(&b);
 	if (!*r->sent) return;
-	was = r->nth;
 	for (Thread *h = r->th; h < r->th + r->nth; ) if (h->draft && arrived(r, h)) drop_draft(r, h); else h++;
 	/* your vote may stand on a commit you had not read: that stays said */
 	if (r->vote && strcmp(r->sent, r->head)) {
-		if (was != r->nth) drafts_save(NULL, p);
 		fact(p, M_BAD, "your vote may stand on commits you had not read: R votes again");
-		return;
-	}
-	*r->sent = 0;
+		r->known = newest(r);
+	} else *r->sent = 0;
 	drafts_save(NULL, p);
 }
 
@@ -745,8 +763,7 @@ static void parse(Page *p)
 	if (n < 0 || d->t[n].type != 'o') { r->title = 0; return; }
 	char ref[512];
 	ref_of(p, d, n, ref, sizeof ref);
-	size_t at = keep(p, ref);
-	r->ref = at;
+	r->ref = keep(p, ref);
 	if (p->site.az) azure(p, d);
 	else github(p, d, n);
 	if ((d = page_raw(p, Q_DIFF, 0)) && !p->r.bad) wash(p, d);
@@ -799,7 +816,7 @@ static void card(Page *p, View *v, const Thread *h, int x, int w)
 		putz(o, FACE_DASHBOARD_FROG, s + c->who); putz(o, FACE_COMMENT, "  ");
 		if (!h->draft) { put_ago(p, o, FACE_COMMENT, c->at); putz(o, FACE_COMMENT, " ago"); }
 		else if (s[h->key]) putz(o, FACE_COMMENT, "in answer");
-		else if (!h->line) putz(o, FACE_COMMENT, "its line is gone");
+		else if (!h->line) putz(o, FACE_COMMENT, "its line was not found again");
 		long n = h->line ? h->line : h->born;
 		if (!h->draft && i == h->a && *path && (!h->at || (n > 0 && !sign(r, h->at - 1)))) {
 			char at[64];
@@ -995,27 +1012,31 @@ static void check_out(Page *p)
 /* --- reviewing ---------------------------------------------------------------------------- */
 
 /* what the text being written is for: a line of the diff or a thread */
-static struct { char key[64], path[PATH_MAX], text[4096]; int left; long line; } C;
+typedef struct { char key[64], on[65], path[PATH_MAX], text[4096]; int left; long line; } Spot;
+static Spot C;
 
-/* the draft at C's place: one a place */
-static Thread *draft_at(Pr *r)
+/* the first draft at a place: one a place; born tells those with line 0 apart */
+static Thread *draft_at(Pr *r, const Spot *c, long line, long born)
 {
 	const char *s = r->s.s;
 	for (Thread *h = r->th; h < r->th + r->nth; h++)
-		if (h->draft && !strcmp(s + h->key, C.key) && (*C.key || (!strcmp(s + h->path, C.path) && h->left == C.left && h->line == C.line))) return h;
+		if (h->draft && !strcmp(s + h->key, c->key) && (*c->key || (!strcmp(s + h->path, c->path) && h->left == c->left && h->line == line && (line || h->born == born)))) return h;
 	return NULL;
 }
-
-static const char *write_name(const Page *p, const char *what, char out[32]) { snprintf(out, 32, "%s-%lld", what, p->id); return out; }
 
 static void commented(Editor *e, Page *p, const char *text)
 {
 	Pr *r = p->data;
-	Thread *h = draft_at(r);
 	char name[32];
-	if (h) drop_draft(r, h);
-	draft(p, C.key, C.left, C.line, C.path, C.text, text);
-	if (!p->r.bad && !drafts_save(e, p)) page_draft_done(p, write_name(p, "comment", name));
+	/* the answer takes away the drafts that were there when it was asked */
+	if (p->send.pid >= 0) { core_msg(e, "Still sending: c opens your text again"); return; }
+	draft(p, C.key, C.left, C.line, C.on, C.path, C.text, text);
+	if (p->r.bad) return;
+	/* the page can have been read again since c: only now its line is known */
+	const Thread *n = &r->th[r->nth - 1];
+	Thread *h = draft_at(r, &C, n->line, n->born);
+	if (h != n) drop_draft(r, h);
+	if (!drafts_save(e, p)) page_draft_done(p, write_name(p, "comment", name));
 	page_redraw(e, p);
 }
 
@@ -1028,32 +1049,35 @@ static void comment(Editor *e, Page *p, View *v, int i)
 	size_t l = e->win->line < v->nvis ? v->ln[v->vis[e->win->line]].src : 0;
 	const Thread *h = NULL;
 	char name[32];
-	memset(&C, 0, sizeof C);
+	Spot c = { 0 };
+	snprintf(c.on, sizeof c.on, "%s", r->head);
 	if (t >= 0) {
-		h = thread_at(r, v, t);
-		if (h && h->talk) { core_msg(e, "GitHub has no answers to this one: comment on a line, or say it with R"); return; }
-		if (h && h->draft) {
-			snprintf(C.path, sizeof C.path, "%s", r->s.s + h->path);
-			snprintf(C.text, sizeof C.text, "%s", r->s.s + h->text);
-			C.left = h->left; C.line = h->line;
+		if (!(h = thread_at(r, v, t))) return;
+		if (h->talk) { core_msg(e, "GitHub has no answers to this one: comment on a line, or say it with R"); return; }
+		snprintf(c.key, sizeof c.key, "%s", r->s.s + h->key);
+		if (h->draft) {
+			snprintf(c.path, sizeof c.path, "%s", r->s.s + h->path);
+			snprintf(c.text, sizeof c.text, "%s", r->s.s + h->text);
+			c.left = h->left; c.line = h->line ? h->line : h->born;
+			if (!h->line) snprintf(c.on, sizeof c.on, "%s", r->s.s + h->on);
 		}
-		if (h) snprintf(C.key, sizeof C.key, "%s", r->s.s + h->key);
 	} else {
-		char c = l ? sign(r, l - 1) : 0;
-		const Line *q = c ? &r->diff.ln[l - 1] : NULL;
-		const char *path = sec_value(v, sec_up(v, i, T_FILE));
+		char is = l ? sign(r, l - 1) : 0;
+		const Line *q = is ? &r->diff.ln[l - 1] : NULL;
+		const char *path = is ? sec_value(v, sec_up(v, i, T_FILE)) : "";
 		/* a text or name with a line's end would not come back from the file */
-		if (!q || c == '\\' || q->len > sizeof C.text || strlen(path) >= sizeof C.path || strchr(path, '\n')) {
+		if (!q || is == '\\' || q->len > sizeof c.text || strlen(path) >= sizeof c.path || strchr(path, '\n')) {
 			core_msg(e, "Put the cursor on a line of the diff or on a comment");
 			return;
 		}
-		strcpy(C.path, path);
-		memcpy(C.text, r->diff.pool.s + q->off + 1, q->len - 1);
-		C.left = c == '-';
-		C.line = (long)(C.left ? q->src : q->wl);
+		strcpy(c.path, path);
+		memcpy(c.text, r->diff.pool.s + q->off + 1, q->len - 1);
+		c.left = is == '-';
+		c.line = (long)(c.left ? q->src : q->wl);
 	}
-	h = draft_at(r);
-	page_write(e, p, write_name(p, "comment", name), h ? r->s.s + r->said[h->a].body : "", commented);
+	if (!h || !h->draft) h = draft_at(r, &c, c.line, 0);
+	/* a text that is open keeps its own place */
+	if (!page_write(e, p, write_name(p, "comment", name), h ? r->s.s + r->said[h->a].body : "", commented)) C = c;
 }
 
 /* What the site said to a change it did not take, and the page read again:
@@ -1123,8 +1147,6 @@ static void gh_send(Editor *e, Page *p, const char *event, const char *text)
 	str_free(&q); str_free(&v); str_free(&b);
 }
 
-static int vote_now;               /* the vote R chose, for after the comments; Azure DevOps' numbers, 0 none */
-
 #define SITE p->site.org, p->site.proj, p->site.repo, p->id
 
 static void vote(Editor *e, Page *p, void (*then)(Editor *, Page *, const Doc *), int n)
@@ -1167,7 +1189,7 @@ static void az_next(Editor *e, Page *p)
 	Thread *h = r->th;
 	while (h < r->th + r->nth && !h->draft) h++;
 	if (h == r->th + r->nth) {
-		if (vote_now) vote(e, p, az_voted, vote_now);
+		if (r->will) vote(e, p, az_voted, r->will);
 		else all_sent(e, p, "Comments sent");
 		return;
 	}
@@ -1177,6 +1199,7 @@ static void az_next(Editor *e, Page *p)
 	if (!s[h->key]) {
 		const Doc *d = page_doc(p, Q_CHANGES, 0), *it = page_doc(p, Q_ROUNDS, 0);
 		const char *side = h->left ? "left" : "right";
+		const Line *q = &r->diff.ln[h->at - 1];
 		int a = d ? doc_at(d, 0, "changeEntries") : -1, c = -1;
 		for (int k = 0; d && (c = json_at(d->t, a, k)) >= 0; k++) {
 			const char *f = page_str(p, d, doc_at(d, c, "item.path"));
@@ -1184,7 +1207,7 @@ static void az_next(Editor *e, Page *p)
 		}
 		bad |= str_addz(&b, "],\"status\":1,\"threadContext\":{\"filePath\":\"/") || str_addq(&b, s + h->path, strlen(s + h->path)) < 0
 			|| str_addf(&b, "\",\"%sFileStart\":{\"line\":%ld,\"offset\":1},\"%sFileEnd\":{\"line\":%ld,\"offset\":%zu}}", side, h->line, side, h->line,
-			            sec_cols(s + h->text, strlen(s + h->text)) + 1);
+			            sec_cols(r->diff.pool.s + q->off + 1, q->len - 1) + 1);
 		if (c >= 0 && it) bad |= str_addf(&b, ",\"pullRequestThreadContext\":{\"changeTrackingId\":%ld,\"iterationContext\":{\"firstComparingIteration\":1,"
 		                                  "\"secondComparingIteration\":%lld}}", json_int(d->s.s, d->t, doc_at(d, c, "changeTrackingId")),
 		                                  page_id(p, it, doc_at(it, az_push(it), "id")));
@@ -1210,31 +1233,36 @@ static void az_sent(Editor *e, Page *p, const Doc *d)
 static const struct { const char *name, *event; int vote; } verdict[] = {
 	{ "Comments only", "COMMENT", 0 }, { "Approve", "APPROVE", 10 }, { "Ask for changes", "REQUEST_CHANGES", -10 },
 	{ "Approve with suggestions", NULL, 5 }, { "Wait for the author", NULL, -5 } };
-static int event;
+static int event;                  /* that the text being written goes with */
 
-static void send_it(Editor *e, Page *p, const char *text)
+static void send_as(Editor *e, Page *p, int i, const char *text)
 {
 	Pr *r = p->data;
+	if (page_busy(e, p)) return;
 	/* before the request: an editor that ends now looks when it is back */
 	snprintf(r->sent, sizeof r->sent, "%s", r->head);
+	r->known = newest(r);
 	if (drafts_save(e, p)) return;
-	vote_now = verdict[event].vote;
+	r->will = verdict[i].vote;
 	if (p->site.az) az_next(e, p);
-	else gh_send(e, p, verdict[event].event, text);
+	else gh_send(e, p, verdict[i].event, text);
 }
+
+static void send_it(Editor *e, Page *p, const char *text) { send_as(e, p, event, text); }
 
 static void chosen(Editor *e, int i)
 {
 	Page *p = page_here(e, &pr_screen);
 	const Pr *r = p ? p->data : NULL;
-	int lines = 0;
+	int lines = 0, drafts = 0;
 	char name[32];
 	if (!r) return;
-	event = i;
-	for (int k = 0; k < r->nth; k++) lines += r->th[k].draft && !r->s.s[r->th[k].key];
+	for (int k = 0; k < r->nth; k++) drafts += r->th[k].draft, lines += r->th[k].draft && !r->s.s[r->th[k].key];
 	/* GitHub takes a request for changes, and a review with no comment on a line, only with a text of its own */
-	if (!p->site.az && i != 1 && (i == 2 || !lines)) page_write(e, p, write_name(p, "review", name), "", send_it);
-	else send_it(e, p, "");
+	if (!p->site.az && i != 1 && (i == 2 || !lines)) {
+		if (!page_write(e, p, write_name(p, "review", name), "", send_it)) event = i;
+	} else if (!i && !drafts) core_msg(e, "There is no draft to send: c writes one");
+	else send_as(e, p, i, "");
 }
 
 /* R: the review: what you say of it as a whole, and all drafts */
@@ -1247,7 +1275,7 @@ static void review(Editor *e, Page *p)
 	if (!*r->head || !*p->me) { core_msg(e, "Not all of it could be read: g r reads it again"); return; }
 	for (const Thread *h = r->th; h < r->th + r->nth; h++)
 		if (h->draft && !h->line && !(r->s.s[h->key] && thread_of(p->data, r->s.s + h->key))) {
-			core_msg(e, "The place of a draft is gone: x drops it, or write it at another line");
+			core_msg(e, "The line of a draft was not found again: write it at another line, then x this one");
 			return;
 		}
 	for (int i = 0; i < n; i++) names[i] = verdict[i].name;
@@ -1288,6 +1316,7 @@ static int key(Editor *e, Page *p, View *v, int i, int k)
 	if (!r || !r->title) return 0;
 	int f = sec_up(v, i, T_FILE), t = sec_up(v, i, T_THREAD);
 	Thread *h = t < 0 ? NULL : thread_at(r, v, t);
+	if ((k == 'c' || k == 'x') && p->send.pid >= 0) { core_msg(e, "Still sending"); return 1; }   /* as in commented */
 	switch (k) {
 	case 'c': comment(e, p, v, i); return 1;
 	case 'x': if (h) settle(e, p, h); return 1;

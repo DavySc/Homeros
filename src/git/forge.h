@@ -171,6 +171,7 @@ void page_confirm(struct Editor *e, struct Repo *r, void (*yes)(struct Editor *e
    and none while the page is being read: -1, msg set. */
 int  page_send(struct Editor *e, Page *p, void (*then)(struct Editor *e, Page *p, const Doc *d), const char *method, const char *type,
                const char *body, const char *fmt, ...) __attribute__((format(printf, 7, 8)));
+int  page_busy(struct Editor *e, const Page *p);   /* 1: page_send would refuse now, msg says why */
 /* A text to write, in a window below: ZZ gives it to then, ZQ drops it, both
    coming back to p's window.  It is a file of the repository's .git named
    after name ("comment-405"), so a text that was not finished or not sent is

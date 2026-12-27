@@ -22,7 +22,7 @@ keys /DELETE TOP<CR>c
 see : Z Z to send, Z Q to drop
 keys iWhy 500?<Esc>ZZ
 see          you   
-$ printf 'R 4 import.sql\n|\tDELETE TOP (500) FROM staging.ledger;\n\tWhy 500?\n' | cmp - .git/homeros-drafts-412
+$ printf "R 4 $(git -C ../w rev-parse HEAD) import.sql\n|\tDELETE TOP (500) FROM staging.ledger;\n\tWhy 500?\n" | cmp - .git/homeros-drafts-412
 # c there again changes it; ZQ would leave it
 keys gg/DELETE TOP<CR>c
 see : Z Z to send, Z Q to drop
