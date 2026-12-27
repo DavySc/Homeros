@@ -40,6 +40,10 @@ src/image/image.c image_load
 src/image/image.c image_put
 src/image/image.c image_size
 src/image/latex.c image_latex
+src/org/org.c orgfx_latex
+src/org/org.c orgfx_latex_header
+src/syntax/syntax.c syntax_latex
+src/syntax/syntax.c syntax_latex_header
 # the same: Org link following, clocks, priorities, tags
 src/org/org.c org_agenda_ts
 src/org/org.c org_bk_head
