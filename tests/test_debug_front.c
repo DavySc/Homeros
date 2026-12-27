@@ -1196,7 +1196,7 @@ int main(void)
 	event((SessionEvent){.gone = true}, "", 0);
 	CHECK(state == NONE && t_debug_key(&e, KEY_CTRL_C) == 0 && t_debug_break(&e, "") == 0 && nbp == 2);   /* ended: one goes */
 	/* 14 (review of PR 310): what comes after Shift+F5 sends nothing; a step is not halted by F9; Ctrl-C before the
-	   loader's breakpoint leaves it to come; a wish lives one session; the breakpoints the engine takes are tidy */
+	   loader's breakpoint leaves it to come; a wish lives one session; the breakpoints the engine takes at the start are tidy */
 	{
 	char gp[300];
 	snprintf(gp, sizeof gp, "%s/sub/g.c", dir);

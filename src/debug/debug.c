@@ -210,9 +210,8 @@ static void tidy(const Editor *e)
 }
 
 /* A run of kind h (engine.h): first the addresses of the breakpoints, one ask each, then the run with them (go) */
-static void go(Editor *e)
+static void go(void)
 {
-	tidy(e);
 	if (want == 1) want = 0;   /* it takes the breakpoints as they are now */
 	used = 0, ntook = nbp;
 	for (int i = 0; i < nbp; i += 1) took[i] = bp[i].id, used += sizeof(SessionBreak) + strlen(z(bp[i].cond)) + strlen(z(bp[i].say)) + 2;
@@ -226,7 +225,7 @@ static void go(Editor *e)
 	forget(&at.path);
 }
 
-static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(e); }   /* what K showed goes (DebugLook.tla, TipNow) */
+static void start_run(Editor *e, uint32_t h) { core_float(e, NULL, 0, 0, NULL), how = h, state = BUSY, go(); }   /* what K showed goes (DebugLook.tla, TipNow) */
 
 /* Where the program stopped: the editor opens the file at the line (the buffer has it: knowledge base L74, no file is read here) */
 static void stood(Editor *e, const AskFrame *f)
@@ -536,7 +535,7 @@ static void woke(void *ctx, int fd)
 			if (--asks || state != BUSY) continue;   /* Shift+F5 meanwhile: no run */
 			/* wanted meanwhile, while the program stood still: F9's asks again with the breakpoints now, Ctrl-C's
 			   stops there with no run (DebugPlace.tla, Send) */
-			if (want == 1) go(e);
+			if (want == 1) go();
 			else if (want == 2) stopped(e, &(TargetEvent){.kind = TARGET_HALT});
 			else send_run();
 		}

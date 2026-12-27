@@ -1517,7 +1517,7 @@ debug front: a halt for each key (DebugPlace.tla "twice")~test TESTS=debug_front
 debug front: F9 while it runs waits for a stop (DebugPlace.tla "nohalt")~test TESTS=debug_front~~src/debug/debug.c~	if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);~	if (0) wish(1);
 debug front: Ctrl-C's halt runs on as F9's (DebugPlace.tla "redoall")~test TESTS=debug_front~~src/debug/debug.c~if (t->kind == TARGET_HALT && want == 1) {~if (t->kind == TARGET_HALT && want) {
 debug front: F9's halt shown as a stop (DebugPlace.tla Quiet)~test TESTS=debug_front~~src/debug/debug.c~if (t->kind == TARGET_HALT && want == 1) {~if (t->kind == TARGET_HALT && want == 3) {
-debug front: F9 while the places come: the run goes with the old ones~test TESTS=debug_front~~src/debug/debug.c~			if (want == 1) go(e);~			if (0) go(e);
+debug front: F9 while the places come: the run goes with the old ones~test TESTS=debug_front~~src/debug/debug.c~			if (want == 1) go();~			if (0) go();
 debug front: Ctrl-C while the places come: it runs anyway~test TESTS=debug_front~~src/debug/debug.c~			else if (want == 2) stopped(~			else if (0) stopped(
 debug front: a wish outlives the stop that showed~test TESTS=debug_front~~src/debug/debug.c~	want = 0, state = STOPPED;   /* stopped before~	state = STOPPED;   /* stopped before
 debug front: a run counts as out after its stop~test TESTS=debug_front~~src/debug/debug.c~	sent = halted = 0;¶	if (t->thread)~	halted = 0;¶	if (t->thread)
@@ -1539,7 +1539,6 @@ debug front: a halt wanted before a run with no breakpoints not sent behind it (
 debug front: a new session keeps the last one's wish (part 14)~test TESTS=debug_front~~src/debug/debug.c~	state = BUSY, loader = 2, sent = want = halted = 0;~	state = BUSY, loader = 2;
 debug front: Ctrl+Shift+F9 while it runs waits for a stop (part 14)~test TESTS=debug_front~~src/debug/debug.c~		if (nbp) changed();~		if (nbp) core_changed = 1;
 debug front: the 65th breakpoint, refused, halts the program (part 14)~test TESTS=debug_front~~src/debug/debug.c~{ core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS); return; }~core_msg(e, "debug: %d breakpoints are the most", BREAKPOINTS);
-debug front: two that met go to the engine as two (part 14)~test TESTS=debug_front~~src/debug/debug.c~	tidy(e);¶	if (want == 1)~	(void)tidy, (void)e;¶	if (want == 1)
 debug front: another file's breakpoints move with this buffer's text (part 14, R4)~test TESTS=debug_front~~src/debug/debug.c~		if (same(k < (size_t)nbp ? bp[k].path : at.path, b)) return~		if (b && (k < (size_t)nbp || at.path)) return
 debug front: F9 while a step's places come is not asked again (second review of PR 310, S3)~test TESTS=debug_front~~src/debug/debug.c~	if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);~	if (state == BUSY && how == ENGINE_RUN) wish(1);
 debug win: a halt before the system's breakpoint for an attaching debugger (DebugRun.tla attachhalt)~win WIN=debug STEP=win~~src/debug/engine/target.c~	if (t->early) return false;¶~¶
