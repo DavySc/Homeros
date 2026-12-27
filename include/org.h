@@ -131,14 +131,15 @@ typedef struct { size_t a, b, len, cur; const char *r, *err; } OrgEdit;
 int org_struct(const char *s, size_t n, size_t pos, int cmd, OrgEdit *e);
 /* The source block at pos as org-babel-get-src-block-info (Org 9.8.7) reads
    it: [begin, end) from its first affiliated keyword to its #+end_src
-   line's end; its language (cut at 15 bytes); its body, less the commas
+   line's end; its language; its body, less the commas
    that escape a * or #+ at a line's start (its indentation kept, unlike
    Org's); its header arguments as ":key\0value\0", the last of a key
    being the one that counts: those of #+PROPERTY: header-args lines, of the
    header-args properties of the headlines around it, then its own.  A
    value's Lisp and :var are not evaluated, #+SETUPFILE is not read.  body
    and args grow and are the caller's to free.  1 ok, 0 no source block
-   there, -1 out of memory. */
+   there or one whose language is longer than lang holds, -1 out of memory.
+   Thread 0's, as the two below, agreed 2026-12-27. */
 typedef struct { size_t begin, end; char lang[16]; Str body, args; } OrgSrc;
 int org_src(const char *s, size_t n, size_t pos, OrgSrc *b);
 /* org-babel-insert-result with :results replace: the edit (OrgEdit's a, b,
@@ -149,7 +150,8 @@ int org_src(const char *s, size_t n, size_t pos, OrgSrc *b);
 int org_result(const char *s, size_t n, size_t pos, const char *r, size_t rn, OrgEdit *e);
 /* The lines s[0, n), cells between tabs, the first the names, as an Org
    table at o's end, laid out as org-table-align does (a column of numbers
-   to the right); a | in a cell is \vert{}.  0 ok, -1 out of memory. */
+   to the right); a | in a cell is \vert{}.  The one aligner of Org tables:
+   Tab in a table uses it once it is built.  0 ok, -1 out of memory. */
 int org_table(Str *o, const char *s, size_t n);
 /* What org-open-at-point (Org 9.8.7) does at pos (a byte of s, at a
    character's start), with Davy's settings (kitty-org.el: SPC o o, and RET

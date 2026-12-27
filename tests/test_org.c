@@ -2501,6 +2501,35 @@ int main(void)
 		CHECK(org_tags("* a :x:", 7, 2, 7, &z) == 4 && z == 7);
 		CHECK(org_prio("[#A] b", 6, 0, 6, 0, &z) == 'A' && z == 4);
 	}
+	/* org_src, org_result and org_table, each case Org 9.8.7's own answer
+	   (tools/org_babel.el; random ones: org_conform.py -b) */
+	{
+		static const char doc[] = "#+PROPERTY: header-args :a file :b file :c file\n#+PROPERTY: header-args:sql :b sql\n* h\n:PROPERTIES:\n:header-args: :a drawer :c drawer :d \"q\"\n:END:\n"
+			"#+NAME: n\n#+HEADER: :c header\n#+begin_src sql :c line :e\n  ,* x\n,,#+y\n, z\n#+end_src\n\ntext\n#+RESULTS: n\n| old |\nafter\n";
+		static const char *const want[] = { ":a", "drawer", ":b", "sql", ":c", "header", ":d", "q", ":e", "" };
+		OrgSrc b = { 0 };
+		size_t n = sizeof doc - 1, pos = (size_t)(strstr(doc, "  ,* x") - doc);
+		CHECK(org_src(doc, n, pos, &b) == 1 && !strcmp(b.lang, "sql") && b.body.n == 15 && !memcmp(b.body.s, "  * x\n,#+y\n, z\n", 15));
+		CHECK(!memcmp(doc + b.begin, "#+NAME: n\n", 10) && !memcmp(doc + b.end, "\ntext\n", 6));
+		for (int i = 0; i < 10; i += 2) {
+			const char *v = NULL;
+			for (size_t j = 0; j < b.args.n; j += strlen(b.args.s + j) + 1) {
+				int hit = !strcmp(b.args.s + j, want[i]);
+				j += strlen(b.args.s + j) + 1;
+				if (hit) v = b.args.s + j;
+			}
+			CHECK(v && !strcmp(v, want[i + 1]));
+		}
+		OrgEdit o;
+		CHECK(!org_result(doc, n, pos, ": 1\n", 4, &o) && o.len == 4 && !memcmp(o.r, ": 1\n", 4) && !memcmp(doc + o.a, "| old |\n", 8) && !memcmp(doc + o.b, "after\n", 6));
+		CHECK(!org_src(doc, n, 0, &b) && org_result(doc, n, 0, ": 1\n", 4, &o) == 1);
+		static const char lang[] = "#+begin_src abcdefghijklmno\n#+end_src\n#+begin_src abcdefghijklmnop\n#+end_src\n";   /* 15 bytes are held, 16 never cut */
+		CHECK(org_src(lang, sizeof lang - 1, 0, &b) == 1 && strlen(b.lang) == 15 && !org_src(lang, sizeof lang - 1, 40, &b));
+		Str t2 = { 0 };
+		static const char tab[] = "n\tname\n-1.5\t\303\251|\n10\t\346\227\245\n";
+		CHECK(!org_table(&t2, tab, sizeof tab - 1) && !strcmp(t2.s, "|    n | name     |\n|------+----------|\n| -1.5 | \303\251\\vert{} |\n|   10 | \346\227\245       |\n"));
+		str_free(&t2), str_free(&b.body), str_free(&b.args);
+	}
 	printf("test_org: %zu texts and %zu TODO and structure steps agree with Org\n", sizeof cases / sizeof *cases, sizeof todos / sizeof *todos);
 	return 0;
 }

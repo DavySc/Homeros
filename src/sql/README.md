@@ -129,6 +129,56 @@ EXPLAIN's prefix taken off, so Enter lands on the query's character. A
 selection holding no statement Bombus reads (CREATE VIEW) says so. The
 BEGIN, ROLLBACK and EXPLAIN tags are not shown.
 
+## SQL in an Org note
+
+F5 in a `sql` source block of a `.org` file runs that block, as Org's
+C-c C-c (`ob-sql`) does, and writes the answer under it as its `#+RESULTS:`,
+one undo step (Davy, 2026-12-27: "the sql notebook work (org babel").
+
+    #+begin_src sql :dbconnection work
+    select name, total from invoices
+    #+end_src
+
+    #+RESULTS:
+    | name  | total |
+    |-------+-------|
+    | first |    12 |
+
+One set and nothing said is a table; everything else the server says is a
+`: ` line, and when there is more than one of these they go in a
+`:results:` drawer. A set's first 1000 rows (or its first megabyte) are
+written, with a line saying how many there were. An error replaces the old
+answer; a cancelled run and a failed login leave the note as it was. NULL is
+`NULL`, a `|` in a value `\vert{}` (Org's own), a line break `\n`.
+
+- **Which connection**: `:dbconnection name` (Org's own), or `:dbbliss name`
+  as in Davy's older notes, a name (or name/db) of the connections file; on
+  the block, in a headline's `:header-args:`, or for the whole note in
+  `#+PROPERTY: header-args:sql :dbconnection name`. A block that names none
+  runs on the note's `:Connect`, else on its folder's `dir` line. A note has
+  one session a connection, kept open, so a temp table is there for the next
+  block; blocks on different connections run at once. The status line shows
+  the running or last one, Ctrl-C cancels it.
+- **Header arguments**: `:eval no` and `never` refuse; `:results silent` (or
+  `none`) shows the answer in the results split instead. What would change
+  what runs, or where, and is not done here is refused, never passed over:
+  `:var`, `:noweb`, `:prologue`, `:epilogue`, `:cmdline`, ob-sql's `:engine`
+  and `:dbhost` ... `:database`, and `:results append` and `prepend`. Others
+  do nothing.
+- **The note may be edited meanwhile**: the block is found again by its text
+  and by which of its copies it was. When it was changed, or a copy came or
+  went, the answer goes to the results split and not under other SQL
+  (`design/specs/OrgRun.tla`).
+- Not as Org: the body's indentation is sent as it is (the server's line
+  numbers are the block's), `#+SETUPFILE` and Lisp values are not read.
+
+`org_src`, `org_result` and `org_table` (src/org) read the block and place
+the answer; `tools/org_conform.py -b` compares them with Org 9.8.7's
+org-babel-get-src-block-info and org-babel-insert-result on random files
+(**measured**, 2026-12-27: 0 of 6,000 differ, seeds 1 to 4).
+
+## Completion and connections
+
 Completion (package 19) asks `sql_catalog` for the tables of the buffer's
 connection, or one table's columns (its name in any case, in every schema),
 as SSMS's IntelliSense does: an index of each table's first row makes a

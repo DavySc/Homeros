@@ -1,0 +1,35 @@
+# Plants for SQL in an Org note (package 22, src/sql/sql.c; format in tools/planted.sh)
+sql note: a set's rows are not counted out of the note~test TESTS=sql_note~~src/sql/sql.c~a->rows++ >= ROWS || a->set.n > BYTES~a->rows++ >= ROWS + 1 || a->set.n > BYTES
+sql note: a set's megabyte is no bound~test TESTS=sql_note~~src/sql/sql.c~a->rows++ >= ROWS || a->set.n > BYTES~a->rows++ >= ROWS
+sql note: two tables with nothing between them, which Org reads as one~test TESTS=sql_note~~src/sql/sql.c~a->o.s[a->o.n - 2] == '|'~0
+sql note: a table's own count is said again under it~test TESTS=sql_note~~src/sql/sql.c~(a->told = !strcmp(p, c[0]) || !strcmp(p, c[1]))~(a->told = 0)
+sql note: every count of as many rows is dropped~test TESTS=sql_note~~src/sql/sql.c~a->set.n && !a->told && (a->told~a->set.n && (a->told
+sql note: a backslash stays doubled in a cell~test TESTS=sql_note~~src/sql/sql.c~j += j < n && p[j - 1] == '\\' && p[j] == '\\';~(void)0;
+sql note: a drawer round every answer~test TESTS=sql_note~~src/sql/sql.c~a.parts > 1 ? 0 : 10;~0;
+sql note: a drawer round none~test TESTS=sql_note~~src/sql/sql.c~a.parts > 1 ? 0 : 10;~10;
+sql note: nothing said, nothing written~test TESTS=sql_note~~src/sql/sql.c~	if (!a.parts) a.bad |=~	if (0) a.bad |=
+sql note: an answer goes to the first copy of its block (OrgRun_first)~test TESTS=sql_note~~src/sql/sql.c~c++ == s->nth)~c++ == 0)
+sql note: an answer goes to a copy when there are fewer (OrgRun_uncounted)~test TESTS=sql_note~~src/sql/sql.c~copies(s, t, n, &p) != s->of~!copies(s, t, n, &p)
+sql note: a login that failed is written over the old answer~test TESTS=sql_note~~src/sql/sql.c~	if (!s->sql.n) {   /* no login~	if (0) {   /* no login
+sql note: a cancelled run is written over the old answer~test TESTS=sql_note~~src/sql/sql.c~	if (s->bad > 1) { core_msg(E, "sql: cancelled, the~	if (0) { core_msg(E, "sql: cancelled, the
+sql note: u takes back what was typed with the answer~test TESTS=sql_note~~src/sql/sql.c~		undo_close(b->undo);~		;
+sql note: the cursor on the last line follows the answer~test TESTS=sql_note~~src/sql/sql.c~core_line_start(E, l) < d.a) core_goto~0) core_goto
+sql note: the answer to a changed block goes nowhere~test TESTS=sql_note~~src/sql/sql.c~s->keep = NULL, !show(s, 1)~s->keep = NULL, 0
+sql note: the changed block's results say nothing of the run's end~test TESTS=sql_note~~src/sql/sql.c~s->q.n = 1, end(s);~(void)0;
+sql note: a block's run shows its Completion time~test TESTS=sql_note~~src/sql/sql.c~if (!s->keep) putz(s, (snprintf~putz(s, (snprintf
+sql note: the note's connection for a block that names one~test TESTS=sql_note~~src/sql/sql.c~blocksess(b, v[CONN] ? v[CONN] : v[BLISS])~blocksess(b, NULL)
+sql note: Davy's :dbbliss passed over~test TESTS=sql_note~~src/sql/sql.c~v[CONN] ? v[CONN] : v[BLISS]~v[CONN]
+sql note: the first of a header argument counts~test TESTS=sql_note~~src/sql/sql.c~v[i] = p;   /* the last counts */~v[i] = v[i] ? v[i] : p;
+sql note: :eval no runs~test TESTS=sql_note~~src/sql/sql.c~v[EVAL] && (!strncmp~0 && (!strncmp
+sql note: :var passed over~test TESTS=sql_note~~src/sql/sql.c~else if (x < NKEY)~else if (0)
+sql note: :results append replaces~test TESTS=sql_note~~src/sql/sql.c~strstr(res, "append") ||~0 ||
+sql note: :results silent is written in the note~test TESTS=sql_note~~src/sql/sql.c~strstr(res, "silent") || strstr(res, "none")~0
+sql note: any language's block runs as SQL~test TESTS=sql_note~~src/sql/sql.c~!r || strcmp(k.lang, "sql")~!r
+sql note: a selection in a note runs the block~test TESTS=sql_note~~src/sql/sql.c~else if (e->ks.visual) core_msg(e, "sql: F5 in a note~else if (0) core_msg(e, "sql: F5 in a note
+sql note: an error's line is the block's, not the note's (Enter)~test TESTS=sql_note~~src/sql/sql.c~core_goto(E, s->top + line, col);~core_goto(E, line, col);
+sql note: the not-text message's line is the block's, not the note's~test TESTS=sql_note~~src/sql/sql.c~size_t l = s->top ? s->top :~size_t l = s->top ? 0 :
+sql note: a block's connection does not get the note's :Declare values~test TESTS=sql_note~~src/sql/sql.c~if (s->own && (s->vars.n = 0, str_add(&s->vars, m->vars.s, m->vars.n)))~if (0 && m)
+sql note: a block's F5 does not go on after its :Declare~test TESTS=sql_note~~src/sql/sql.c~if (w != s && !(w && w->own && w->nr == s->nr)) return 0;~if (w != s) return 0;
+sql note: Ctrl-C and the status line mean the note's first connection~test TESTS=sql_note~~src/sql/sql.c~		if (S[i]->nr == b->nr && (S[i]->q.n && s->q.n~		if (0 && (S[i]->q.n && s->q.n
+sql note: :Disconnect loses a transaction on a block's connection~test TESTS=sql_note~~src/sql/sql.c~if (i < nS && held(x)) return -1;~if (x == s && i < nS && held(x)) return -1;
+sql note: a closed connection's line is not read again~test TESTS=sql_note~~src/sql/sql.c~if (S[i]->fd < 0) S[i]->spec = c;~(void)0;

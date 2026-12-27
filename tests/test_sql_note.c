@@ -9,14 +9,6 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#ifdef _WIN32   /* src/sql/check.sh builds it for Windows (make win) */
-#include <direct.h>
-#define mkdir(p, m) _mkdir(p)
-#define setenv(k, v, o) _putenv_s(k, v)
-#define TMP getenv("TEMP")
-#else
-#define TMP "/tmp"
-#endif
 #include "check.h"
 #include "core.h"
 #include "keys.h"
@@ -90,11 +82,10 @@ int main(void)
 {
 	const char *sa = getenv("SQL_SA_PASSWORD"), *pg = getenv("SQL_PG_PASSWORD");
 	if (!sa || !pg) { fprintf(stderr, "test_sql_note: SQL_SA_PASSWORD and SQL_PG_PASSWORD: start the test servers as src/sql/README.md says\n"); return 1; }
-	char dir[512], f[4096];
+	char dir[] = "/tmp/sql_noteXXXXXX", f[4096];
 	atexit(last);
-	snprintf(dir, sizeof dir, "%s/sql_noteXXXXXX", TMP);
 	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700));
-	setenv("XDG_CONFIG_HOME", dir, 1), setenv("XDG_STATE_HOME", dir, 1), setenv("HOME", dir, 1), setenv("USERPROFILE", dir, 1);
+	setenv("XDG_CONFIG_HOME", dir, 1), setenv("XDG_STATE_HOME", dir, 1), setenv("HOME", dir, 1);
 	snprintf(f, sizeof f, "ms mssql 127.0.0.1 sa master trust pass=%s\npg pg 127.0.0.1 postgres postgres trust pass=%s\nbad pg 127.0.0.1 postgres postgres trust pass=x\ndir %s ms\n", sa, pg, dir);
 	put("homeros/sql", f), put("n.org", "");
 	CHECK(!core_open(&e, "n.org") && !sql_status(&e, e.buf));
@@ -132,8 +123,12 @@ int main(void)
 	const char *s = B " :dbconnection bad\nselect 1\n" E_ "\n#+RESULTS:\n: old\n";
 	note(s);
 	CHECK(f5(1) == 1 && !strcmp(until("password authentication failed"), s) && strstr(e.msg, "Check the user and pass="));
+	char *x = strstr(f, "pass=x");   /* its line put right: read again */
+	snprintf(x, sizeof f - (size_t)(x - f), "pass=%s\ndir %s ms\n", pg, dir), put("homeros/sql", f);
+	CHECK(f5(1) == 1 && strstr(until("done"), "\n#+RESULTS:\n| ?column? |\n"));
 
-	/* refused, never passed over */
+	/* refused, never passed over; the last of a key counts */
+	CHECK(gives(B " :eval no :eval yes\nselect 1 as a\n" E_, 1, "done", R "| a |\n|---|\n| 1 |\n"));
 	CHECK(says(B " :eval no\nselect 1\n" E_, 1, ":eval no") && says(B " :eval never-export\nselect 1\n" E_, 1, ":eval never"));
 	CHECK(says(B " :var x=1\nselect $x\n" E_, 1, ":var") && says(B " :dbhost prod\nselect 1\n" E_, 1, ":dbhost") && says(B " :noweb yes\nselect 1\n" E_, 1, ":noweb"));
 	CHECK(says(B " :results append\nselect 1\n" E_, 1, "append"));
@@ -174,7 +169,7 @@ int main(void)
 	CHECK(!core_buf_edit(&e, e.buf, 0, 0, "new\n\n", 5));
 	CHECK(!strcmp(until("done"), "new\n\n" W "a\n" W A "\nb\n" W));
 	note(W "a\n" W);
-	CHECK(f5(6) == 1 && !core_buf_edit(&e, e.buf, 0, strlen(W), "", 0) && !strcmp(until("changed while it ran"), "a\n" W));
+	CHECK(f5(1) == 1 && !core_buf_edit(&e, e.buf, 0, strlen(W), "", 0) && !strcmp(until("changed while it ran"), "a\n" W));
 	CHECK(strstr(results(), "\xe2\x94\x82 five\n") && strstr(e.wins->next->buf->status, "\xe2\x9c\x93 Query executed successfully \xc2\xb7 1 row") && !core_win_goto(&e, 'w', 2) && !core_close(&e, 0));
 	note("ab\n" W);
 	CHECK(f5(2) == 1 && !core_buf_edit(&e, e.buf, 3 + 15, 0, " :eval no", 9) && strstr(until("changed while it ran"), "#+begin_src sql :eval no\nwait") && !strstr(T, "RESULTS"));

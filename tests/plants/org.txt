@@ -149,6 +149,13 @@ org: colours: a definition's span put whole again for every reference below it (
 org: colours: the look ahead's link search from the reference's line, not the line below (against Org)~org-conform ORG_N=2000 SEED=1~~src/org/org.c~Hit h[2] = { { c->fq, c->fq }, { c->fq, c->fq } };~Hit h[2] = { { l, l }, { l, l } };
 org: colours: a line's end looked for again at every byte, plain lines too (the plain line against its first sixteenth)~test TESTS=org~~src/org/org.c~	for (p = l; p < e; p++)   /* | *\(<[lrc]?[0-9]*>\) */~	for (p = l; p < eol(l); p++)   /* | *\(<[lrc]?[0-9]*>\) */
 org: open: a footnote's definition at its begin, not after its label~test TESTS=org~~src/org/org.c~			return (x = fn_at(d, la, lz, "]:")) ? x : d;~			return d;
+org: result: an indented block's results at the margin~org-conform ORG_N=2000 SEED=1~~src/org/org.c~in = new ? x->begin : k, w = blanks(in) - in;~in = new ? x->begin : k, w = 0;
+org: src: a drawer's header arguments before the file's~test TESTS=org~~src/org/org.c~PE[y].type != (own ? ORG_NODE_PROPERTY : ORG_KEYWORD)~PE[y].type != (own ? ORG_KEYWORD : ORG_NODE_PROPERTY)
+org: src: #+HEADER: before the block's own line~test TESTS=org~~src/org/org.c~	k = k || header_args(&b->args, l, eol(l));¶	for~	for
+org: src: a language's name cut at 15 bytes~test TESTS=org~~src/org/org.c~	if (l - e >= sizeof b->lang) return el_free(), 0;~	;
+org: src: the escaping comma sent to the server~test TESTS=org~~src/org/org.c~int c = q > p && S[q - 1] == ',' && (is(q, "*") || is(q, "#+"));~int c = 0;
+org: table: numbers to the left~test TESTS=org~~src/org/org.c~int right = 2 * c[i].num >= c[i].full;~int right = 0;
+org: table: a | ends the cell~test TESTS=org~~src/org/org.c~(q < z && str_addz(o, "\\vert{}"))~(q < z && str_addz(o, "|"))
 org: open: no radio links~test TESTS=org~~src/org/org.c~	if (RN && radio_at(bolp(p) ? p : uni_prev(S, N, p), &a, &z)) r~	if (0 && radio_at(bolp(p) ? p : uni_prev(S, N, p), &a, &z)) r
 org: open: verbatim holds objects~test TESTS=org~~src/org/org.c~	return t == O_CODE || t == O_VERB ? obj(o, t, p, c + 1, ORG_NONE, 0) : obj(o, t, p, c + 1, p + 1, c);~	return obj(o, t, p, c + 1, p + 1, c);
 org: open: a subscript's braces not its contents~test TESTS=org~~src/org/org.c~		return S[q] == '{' ? obj(o, t, p, z + 1, q + 1, z) : obj(o, t, p, z + 1, q, z + 1);~		return obj(o, t, p, z + 1, ORG_NONE, 0);

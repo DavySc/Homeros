@@ -242,6 +242,26 @@ static void check_struct(const char *s, size_t n, size_t pos, int cmd)
 	check_org(t, m);
 }
 
+/* a source block's result written, and again: the block as it was, the same text */
+static void check_babel(const char *s, size_t n, size_t pos)
+{
+	static char t[1 << 15], u[1 << 15];
+	OrgSrc b = { 0 }, c = { 0 };
+	OrgEdit o;
+	if (org_src(s, n, pos, &b) == 1) {
+		if (b.end > n || b.begin > pos || pos > b.end || org_result(s, n, pos, ": 1\n", 4, &o) || o.a > o.b || o.b > n) abort();
+		size_t m = o.a + o.len + n - o.b, at = b.begin + (o.b <= b.begin ? o.len - (o.b - o.a) : 0);
+		memcpy(t, s, o.a), memcpy(t + o.a, o.r, o.len), memcpy(t + o.a + o.len, s + o.b, n - o.b);
+		if (memcmp(t + at, s + b.begin, b.end - b.begin)) abort();
+		if (org_src(t, m, at + (pos - b.begin), &c) == 1 && !org_result(t, m, at + (pos - b.begin), ": 1\n", 4, &o)) {
+			size_t k = o.a + o.len + m - o.b;
+			memcpy(u, t, o.a), memcpy(u + o.a, o.r, o.len), memcpy(u + o.a + o.len, t + o.b, m - o.b);
+			if (k != m || memcmp(t, u, m)) abort();
+		}
+	}
+	str_free(&b.body), str_free(&b.args), str_free(&c.body), str_free(&c.args);
+}
+
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 {
 	static const char *const frag[] = { "* ", "** ", "*** ", "\n", "\n", "\n", " ", "  ", "\t", "- ", "+ ",
@@ -252,7 +272,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		"|-", "+--+", ": x", "-----", "%%(x)", "[fn:1] ", "\\begin{x}", "\\end{x}", "TODO ", "DONE ", "[#A] ",
 		"COMMENT ", ":a:b:", "x", "y", "é", "#", ":", "|", "[", "\r", "[[", "]]", "][", "<<", ">>", "<<<", ">>>",
 		"[fn:", "[fn:1]", "*b*", "=v=", "_", "^", "\\alpha", "\\", "$", "@@", "{{{", "}}}", "[cite:@k", ";", "radio",
-		"https://x", "file:", "<http:", "call_f(", "src_c{", "#cid", "(ref:a)", ":CUSTOM_ID: ", "#+NAME: ", "\u00a0",
+		"https://x", "file:", "<http:", "call_f(", "src_c{", "#cid", "(ref:a)", ":CUSTOM_ID: ", "#+NAME: ", "#+begin_src sql\n", "#+end_src\n", "#+RESULTS:", "#+RESULTS: a\n", ": 1\n", "#+PROPERTY: header-args", ":header-args", ":results:\n", "\u00a0",
 		"ssh://h/", "<URL:", "me@x.org", "<a@b>", "www.", "HTTPS:", "\"", "\u0663", "\u00e9t\u00e9", "      \t", " \t- " };
 	static char s[1 << 14];
 	size_t len = 0, nf = sizeof frag / sizeof *frag;
@@ -274,6 +294,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		check_struct(s, len, pos, "<>KJPp}{][uhtTM*x"[d[3] % 17]);
 		while (pos > 0 && pos < len && (s[pos] & 0xc0) == 0x80) pos--;
 		check_open(s, len, pos);
+		check_babel(s, len, pos);
 	}
 	return 0;
 }

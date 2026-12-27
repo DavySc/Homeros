@@ -2118,9 +2118,14 @@ int sql_disconnect(Editor *e)
 {
 	E = e;
 	Sess *s = sess(e->buf->nr, 0), *d = NULL;
-	for (size_t i = 0; s && i < nS; i++) if ((S[i] == s || S[i]->nr == e->buf->nr) && held(S[i])) return -1;
-	for (size_t i = 0; s && i < nS; i++)   /* in the query its comparison's too, which hold logins and transactions (PR 230's review) */
-		if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0) d = d ? d : S[i], drop(S[i]);   /* the server ends each: its temp tables, an open transaction rolled back */
+	/* in the query its comparison's too, which hold logins and transactions
+	   (PR 230's review), in a note its blocks'; all looked at before one goes */
+	for (size_t i = 0; s && i < 2 * nS; i++) {
+		Sess *x = S[i % nS];
+		if (x != s && x->nr != e->buf->nr) continue;
+		if (i < nS && held(x)) return -1;
+		if (i >= nS && x->fd >= 0) d = d ? d : x, drop(x);   /* the server ends each: its temp tables, an open transaction rolled back */
+	}
 	if (!d) { core_msg(e, "sql: not connected"); return -1; }
 	core_msg(e, "sql: disconnected from %s (F5 connects again)", d->spec.name);
 	return 0;
