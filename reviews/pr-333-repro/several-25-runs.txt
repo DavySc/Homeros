@@ -1,0 +1,10 @@
+     25 DebugLine_fixed.cfg fail Follows OK
+     25 DebugLine_stays.cfg fail Follows OK
+     25 DebugLook_busy.cfg fail QuitLast OK
+     25 DebugLook_stopafterquit.cfg fail QuitLast OK
+     25 DebugRun_hitnorollback.cfg fail Reported OK
+     25 DebugStep_nohold.cfg fail Balanced OK
+     25 DebugStep_nosuspend.cfg fail Balanced OK
+     25 Kitten_step.cfg fail Shown OK
+     25 MakeRun_current.cfg fail RightProgram OK
+     25 SqlRun_firstdone.cfg fail NoSilentLoss OK
