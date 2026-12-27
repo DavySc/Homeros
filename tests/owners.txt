@@ -30,8 +30,8 @@ clock | \b(clock_gettime|QueryPerformanceCounter|gettimeofday|GetTickCount64|tim
 # a path made absolute (file_full).  git and lsp need the resolved path, the
 # one git and the server see; file_full keeps the last name as typed
 abs-path | \b(realpath|_fullpath|GetFullPathName\w*)\s*\( | src/file/* src/git/os.c src/lsp/lsp.c
-# percent-encoding a path (RFC 3986), lsp's file URI
-percent | %%%02X | src/lsp/lsp.c
+# percent-encoding for a URL (RFC 3986; str_addurl)
+percent | %%%02X | src/str/*
 # days to and from a civil date (date_days, date_civil): Hinnant's eras
 civil-date | 719468|146097 | src/date/*
 # running a command line through the user's shell (proc_shell, proc_shell_path)
@@ -51,6 +51,8 @@ utf16-encode | 0xD800 *\+ | src/uni/*
 fnv-hash | 16777619 | src/str/*
 # a mouse key's cell packed into the key (key_mouse() and its parts)
 mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
+# the sites' login and their requests: one place holds a secret (Davy: nothing may leak)
+forge-login | [^ ]=true credential fill|write-out = | src/git/page.c
 # a thread: only the debugger's (DESIGN.md, "The one exception", rule 1)
 thread | \b(pthread_create|thrd_create|CreateThread|_beginthread(ex)?)\s*\( | src/debug/engine/*
 # a place that follows an edit with a gravity, as an extmark (text_follow:

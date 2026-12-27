@@ -1,0 +1,29 @@
+F{"data":{"repository":{"pullRequest":{"title":"Batch the ledger import","state":"OPEN","isDraft":true,"body":"Imports now go in **batches**.\n\nOf 500 rows.","createdAt":"2027-01-13T08:00:00Z","author":{"login":"anna"},"headRefName":"import-batches","baseRefName":"main","mergeable":"CONFLICTING","reviewDecision":"REVIEW_REQUIRED","headRefOid":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","baseRefOid":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","baseRef":{"refUpdateRule":{"requiredApprovingReviewCount":2}},"latestOpinionatedReviews":{"nodes":[{"author":{"login":"piet"},"state":"CHANGES_REQUESTED"},{"author":{"login":"sam"},"state":"APPROVED"}]},"commits":{"nodes":[{"commit":{"statusCheckRollup":{"state":"SUCCESS"}}}]},"comments":{"nodes":[{"databaseId":1,"author":{"login":"piet"},"body":"Good idea.","createdAt":"2027-01-15T06:00:00Z"}]},"reviews":{"nodes":[{"databaseId":2,"author":{"login":"piet"},"body":"","createdAt":"2027-01-15T06:00:00Z"},{"databaseId":8,"author":{"login":"sam"},"body":"Looks right.","createdAt":"2027-01-15T06:00:00Z"}]},"reviewThreads":{"nodes":[{"isResolved":false,"isOutdated":false,"path":"import.sql","line":9999,"diffSide":"RIGHT","comments":{"nodes":[{"databaseId":3,"author":{"login":"piet"},"body":"What happens when @total is NULL?","createdAt":"2027-01-15T06:00:00Z"},{"databaseId":9,"author":{"login":"anna"},"body":"Nothing.","createdAt":"2027-01-15T06:00:00Z"}]}},{"isResolved":false,"isOutdated":false,"path":"import.sql","line":9999,"diffSide":"LEFT","comments":{"nodes":[{"databaseId":4,"author":{"login":"anna"},"body":"It never ended.","createdAt":"2027-01-15T06:00:00Z"}]}},{"isResolved":false,"isOutdated":true,"path":"import.sql","line":null,"diffSide":"RIGHT","comments":{"nodes":[{"databaseId":5,"author":{"login":"piet"},"body":"Name this better.","createdAt":"2027-01-15T06:00:00Z"}]}},{"isResolved":false,"isOutdated":false,"path":"import.sql","line":12,"diffSide":"RIGHT","comments":{"nodes":[{"databaseId":6,"author":{"login":"piet"},"body":"And here?","createdAt":"2027-01-15T06:00:00Z"}]}},{"isResolved":true,"isOutdated":false,"path":"gone.sql","line":7,"diffSide":"RIGHT","comments":{"nodes":[{"databaseId":7,"author":{"login":"piet"},"body":"Still needed?","createdAt":"2027-01-15T06:00:00Z"}]}}]}}}}}200
+diff --git import.sql import.sql
+index 1111111111111111111111111111111111111111..2222222222222222222222222222222222222222 100644
+--- import.sql
++++ import.sql
+@@ -9998,6 +9998,8 @@ CREATE PROC dbo.import
+ DECLARE @n int = 0;
+-WHILE 1 = 1
+-	SELECT 'café one';
++WHILE @n < @total
++	SELECT 'cafè one';
+ BEGIN
+-	DELETE staging.ledger;
++	DELETE TOP (500)
++	FROM staging.ledger;
+ 	SET @n += 1;
+ END
+diff --git old name.txt notes.txt
+similarity index 90%
+rename from old name.txt
+rename to notes.txt
+index 3333333333333333333333333333333333333333..4444444444444444444444444444444444444444 100644
+--- old name.txt
++++ notes.txt
+@@ -1 +1 @@
+-one
+\ No newline at end of file
++two
+200

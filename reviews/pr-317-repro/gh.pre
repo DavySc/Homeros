@@ -1,0 +1,10 @@
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && echo x > f.txt && git add f.txt && git commit -qm init && git remote add origin https://github.com/acme/ledger.git
+$ python3 "$FLOW_SRC/../reviews/pr-317-repro/host.py"
+cd p
+start f.txt
+see f.txt
+keys <Space>gi
+see issue  #399
+keys /Import from<CR><CR>
+see Import from the bank  #399
+see s state   a assign

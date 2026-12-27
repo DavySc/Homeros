@@ -25,12 +25,12 @@ void view_clear(View *v)
 void view_free(View *v)
 {
 	str_free(&v->pool);
-	str_free(&v->text); str_free(&v->face);
+	str_free(&v->text); str_free(&v->face); str_free(&v->bg);
 	free(v->ln); free(v->sec); free(v->vis);
 	*v = (View){ .cache = v->cache };
 }
 
-static int grow(void **p, size_t *cap, size_t need, size_t size)
+int sec_grow(void **p, size_t *cap, size_t need, size_t size)
 {
 	if (need <= *cap) return 0;
 	size_t c = *cap ? *cap * 2 : 64;
@@ -42,6 +42,12 @@ static int grow(void **p, size_t *cap, size_t need, size_t size)
 }
 
 const char *sec_value(const View *v, int i) { return v->sec[i].value ? v->pool.s + v->sec[i].value : ""; }
+
+int sec_up(const View *v, int i, int type)
+{
+	while (i >= 0 && v->sec[i].type != type) i = v->sec[i].parent;
+	return i;
+}
 
 /* Types as text in idents, so a cache survives a rebuild */
 int sec_ident(const View *v, int i, Str *out)
@@ -82,7 +88,7 @@ int sec_cache_set(View *v, int i)
 int sec_open(View *v, int type, const char *value, size_t vlen, int hide)
 {
 	if (v->nopen == (int)(sizeof v->open / sizeof *v->open)) return -1;
-	if (grow((void **)&v->sec, &v->csec, (size_t)v->nsec + 1, sizeof *v->sec)) return -1;
+	if (sec_grow((void **)&v->sec, &v->csec, (size_t)v->nsec + 1, sizeof *v->sec)) return -1;
 	size_t off = 0;
 	if (value) {
 		if (!v->pool.n && str_add(&v->pool, "", 1)) return -1;   /* offset 0 is "none" */
@@ -106,14 +112,28 @@ int sec_open(View *v, int type, const char *value, size_t vlen, int hide)
 
 int sec_line(View *v, const char *s, size_t n)
 {
-	if (grow((void **)&v->ln, &v->cln, v->nln + 1, sizeof *v->ln)) return -1;
+	if (sec_grow((void **)&v->ln, &v->cln, v->nln + 1, sizeof *v->ln)) return -1;
 	size_t off = v->pool.n;
 	if (str_add(&v->pool, s, n)) return -1;
 	/* a newline in a file's name would end the line: shown as NUL (^@),
 	   as Vim swaps the two in memory */
 	for (char *p = v->pool.s + off; (p = memchr(p, '\n', (size_t)(v->pool.s + off + n - p))); ) *p = 0;
-	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1, 0, 0 };
+	v->ln[v->nln++] = (Line){ off, n, v->nopen ? v->open[v->nopen - 1] : -1, 0, 0, 0, 0 };
 	return 0;
+}
+
+int sec_linef(View *v, const char *s, const char *face, size_t n)
+{
+	if (sec_line(v, s, n)) return -1;
+	v->ln[v->nln - 1].face = v->pool.n;
+	return str_add(&v->pool, face, n);
+}
+
+int sec_bg(View *v, const char *bg)
+{
+	Line *l = &v->ln[v->nln - 1];
+	l->bg = v->pool.n;
+	return str_add(&v->pool, bg, l->len + 1);
 }
 
 static int sec_linez(View *v, const char *s) { return sec_line(v, s, strlen(s)); }
@@ -175,12 +195,22 @@ static int paint(View *v, size_t l, const char *s, size_t n)
 	else if (file && n >= 3 && !memcmp(s, PART, 3)) { mark = 3; m = FACE_MARKUP_HEADING_3; }
 	else if (file && n >= 3 && !memcmp(s, NOT, 3)) { mark = 3; m = FACE_COMMENT; }
 	else if (hunk && v->ln[l].src && n >= 4) mark = 4;
+	if (v->ln[l].face) {
+		if (str_add(&v->face, v->pool.s + v->ln[l].face, v->ln[l].len)) return -1;
+		k = v->ln[l].len;
+	}
 	for (; k < mark; k++) if (str_add(&v->face, (const char *)&m, 1)) return -1;
 	char c = k < n ? s[k] : 0;
 	unsigned char f = top ? FACE_MARKUP_HEADING : !hunk ? FACE_NONE
 		: v->sec[i].start == l || (c == '@' && v->ln[l].src && k + 1 < n && s[k + 1] == '@') ? FACE_DIFF_DELTA
 		: c == '+' ? FACE_DIFF_PLUS : c == '-' ? FACE_DIFF_MINUS : FACE_NONE;
 	for (; k < n; k++) if (str_add(&v->face, (const char *)&f, 1)) return -1;
+	/* a view without backgrounds keeps none; the mark of a folded section
+	   and the line break take the last byte's */
+	const Line *q = &v->ln[l];
+	if (!q->bg && !v->bg.n) return 0;
+	while (v->bg.n < v->face.n - n) if (str_add(&v->bg, "", 1)) return -1;
+	for (k = 0; k < n; k++) if (str_add(&v->bg, q->bg ? v->pool.s + q->bg + (k < q->len ? k : q->len) : "", 1)) return -1;
 	return 0;
 }
 
@@ -188,14 +218,14 @@ static int paint(View *v, size_t l, const char *s, size_t n)
    (magit-section-hide makes the content invisible, not the heading). */
 int sec_render(View *v)
 {
-	v->text.n = v->face.n = 0;
+	v->text.n = v->face.n = v->bg.n = 0;
 	v->nvis = 0;
 	for (size_t l = 0; l < v->nln; l++) {
 		int shown = 1;
 		for (int i = v->ln[l].sec; i >= 0 && shown; i = v->sec[i].parent)
 			if (v->sec[i].hidden && l > v->sec[i].start) shown = 0;
 		if (!shown) continue;
-		if (grow((void **)&v->vis, &v->cvis, v->nvis + 1, sizeof *v->vis)) return -1;
+		if (sec_grow((void **)&v->vis, &v->cvis, v->nvis + 1, sizeof *v->vis)) return -1;
 		v->vis[v->nvis++] = l;
 		size_t t0 = v->text.n;
 		if (str_add(&v->text, v->pool.s + v->ln[l].off, v->ln[l].len)) return -1;
@@ -527,7 +557,7 @@ static int place(const View *src, int h, int staged, Ent **e, size_t *n, size_t 
 	for (size_t l = src->sec[h].start + 1; l < src->sec[h].end; l++) {
 		char s = sign(src, l);
 		if (s == '\\') { if (*n) (*e)[*n - 1].nl = l; continue; }
-		if (grow((void **)e, cap, *n + 1, sizeof **e)) return -1;
+		if (sec_grow((void **)e, cap, *n + 1, sizeof **e)) return -1;
 		(*e)[*n] = (Ent){ k, l, 0, *n, s == out, staged };
 		++*n;
 		if (s == ' ' || s == in) k++;
@@ -588,7 +618,7 @@ static int compose(View *v, const View *src, int fs, int fu, int *ns, int *nu)
 	for (int s = 0; s < 2; s++)
 		for (int h = f[s] + 1; f[s] >= 0 && h < src->sec[f[s]].after; h = src->sec[h].after) {
 			if (!strncmp(at(src, src->sec[h].start), "@@ -", 4)) {
-				if (grow((void **)&run, &cr, nr + 1, sizeof *run) || place(src, h, !s, &e, &n, &ce, &run[nr])) goto out;
+				if (sec_grow((void **)&run, &cr, nr + 1, sizeof *run) || place(src, h, !s, &e, &n, &ce, &run[nr])) goto out;
 				nr++;
 				continue;
 			}
@@ -839,7 +869,7 @@ out:
 /* --- the log buffer (magit-log-mode) ------------------------------------------ */
 
 /* magit--age: the first unit the age reaches at least once, rounded */
-static int age(long now, long at, Str *out)
+int sec_age(long now, long at, Str *out)
 {
 	static const struct { const char *one, *many; unsigned long w; } u[] = {
 		{ "year", "years", 31556952 }, { "month", "months", 2629746 }, { "week", "weeks", 604800 },
@@ -856,7 +886,7 @@ static int age(long now, long at, Str *out)
 }
 
 /* columns of UTF-8 text: code points (wide characters count one; hypothesis) */
-static size_t cols(const char *s, size_t n)
+size_t sec_cols(const char *s, size_t n)
 {
 	size_t c = 0;
 	for (size_t i = 0; i < n; i++) c += ((unsigned char)s[i] & 0xc0) != 0x80;
@@ -864,7 +894,7 @@ static size_t cols(const char *s, size_t n)
 }
 
 /* the first bytes of s that fill at most w columns */
-static size_t fit(const char *s, size_t n, size_t w)
+size_t sec_fit(const char *s, size_t n, size_t w)
 {
 	size_t i = 0, c = 0;
 	while (i < n) {
@@ -901,15 +931,15 @@ int parse_logbuf(View *v, const char *s, size_t n, const Branch *b, int width, l
 		    || ref_labels(d, b, &refs)) goto out;
 		if (refs.n && (str_add(&t, refs.s, refs.n) || str_add(&t, " ", 1))) goto out;
 		if (str_add(&t, sub.p, sub.n)) goto out;
-		size_t c = cols(t.s, t.n);
-		if (c > text) t.n = fit(t.s, t.n, text);
+		size_t c = sec_cols(t.s, t.n);
+		if (c > text) t.n = sec_fit(t.s, t.n, text);
 		for (; c < text; c++) if (str_add(&t, " ", 1)) goto out;
-		size_t an = fit(au.p, au.n, 18), ac = cols(au.p, an);
+		size_t an = sec_fit(au.p, au.n, 18), ac = sec_cols(au.p, an);
 		if (str_add(&t, au.p, an)) goto out;
 		for (; ac < 19; ac++) if (str_add(&t, " ", 1)) goto out;
 		char num[32];
 		snprintf(num, sizeof num, "%.*s", (int)(at.n < 31 ? at.n : 31), at.p);
-		if (age(now, strtol(num, NULL, 10), &t)) goto out;
+		if (sec_age(now, strtol(num, NULL, 10), &t)) goto out;
 		if (sec_open(v, T_COMMIT, hash.p, hash.n, 0) < 0 || sec_line(v, t.s, t.n)) goto out;
 		sec_close(v);
 	}
