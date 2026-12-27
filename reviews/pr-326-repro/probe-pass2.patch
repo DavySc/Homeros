@@ -1,0 +1,25 @@
+diff --git a/tests/test_lsp.c b/tests/test_lsp.c
+index f65d8c0e..2c4abd76 100644
+--- a/tests/test_lsp.c
++++ b/tests/test_lsp.c
+@@ -1683,6 +1683,20 @@ static void goals(const char *log)
+ 	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
+ 	CHECK(ng > npin && !memcmp(got, pin, npin));
+ 	lsp_pin(&e, 'c');
++	if (getenv("RV")) {                       /* the review's second-pass probe */
++		#define SHOW(tag) do { ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15); fprintf(stderr, "=== %s ===\n%.*s", tag, (int)ng, got); } while (0)
++		#define SPIN(t) for (long long t0 = ms(); ms() - t0 < (t); ) { loop_once(10); lsp_goals(&e); }
++		lsp_pin(&e, 'x');
++		CHECK(!core_buf_goto(&e, nr1));
++		SPIN(1000);
++		SHOW("pin in y, cursor in x, settled");
++		CHECK(!core_buf_delete(&e, nr2, 1));
++		SPIN(1000);
++		SHOW("y closed from x; 1 s later");
++		e.win->line = e.win->line ? 0 : 1; SPIN(1000);
++		SHOW("cursor moved in x; 1 s later");
++		exit(0);
++	}
+ 	/* a pin in y.txt and the cursor's part paused there, y.txt closed:
+ 	   both go, the window follows the cursor again */
+ 	lsp_pin(&e, 'x');
