@@ -159,7 +159,7 @@ lacks CTRL-W_CTRL-I CTRL-W CTRL-I  # same as "CTRL-W i"
 lacks CTRL-W_CTRL-N CTRL-W CTRL-N  # same as "CTRL-W n"
 unseen CTRL-W_CTRL-Z CTRL-W CTRL-Z  # same as "CTRL-W z"
 unseen CTRL-W_CTRL-] CTRL-W CTRL-]  # same as "CTRL-W ]"
-lacks CTRL-W_CTRL-^ CTRL-W CTRL-^  # same as "CTRL-W ^"
+unseen CTRL-W_CTRL-^ CTRL-W CTRL-^  # same as "CTRL-W ^"
 unseen CTRL-W_< CTRL-W <  # decrease current window width N columns
 unseen CTRL-W_> CTRL-W >  # increase current window width N columns
 lacks CTRL-W_H CTRL-W H  # move current window to the far left
@@ -167,7 +167,7 @@ lacks CTRL-W_L CTRL-W L  # move current window to the far right
 unseen CTRL-W_P CTRL-W P  # go to preview window
 lacks CTRL-W_T CTRL-W T  # move current window to a new tabpage
 unseen CTRL-W_] CTRL-W ]  # split window and jump to tag under cursor
-lacks CTRL-W_^ CTRL-W ^  # split current window and edit alternate file N
+unseen CTRL-W_^ CTRL-W ^  # split current window and edit alternate file N
 unseen CTRL-W_d CTRL-W d  # split window and jump to definition under the cursor
 unseen CTRL-W_f CTRL-W f  # split window and edit file name under the cursor
 unseen CTRL-W_F CTRL-W F  # split window and edit file name under the cursor and jump to the line number following the file name.

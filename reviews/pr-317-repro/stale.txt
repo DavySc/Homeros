@@ -1,0 +1,25 @@
+# az
+# A text that was not sent (the site answered 500) waits as a draft.  Later somebody
+# else changes the item; i then opens the old draft with no word that it is one, and
+# Z Z puts it over the site's text with the new revision.
+keys ggi
+see Type Z Z
+$ touch ~/forgehost.fail
+keys A, mine<Esc>ZZ
+see Not changed, your text is kept: Server is busy
+$ touch ~/forgehost.other
+keys gr
+see Export per region  #1799
+keys jjgg
+not your text is kept
+keys i
+see Type Z Z
+see Export per customer, mine
+keys ZZ
+see Export per customer, mine  #1799
+$ cp ~/forgehost.log /tmp/stale-2.log
+$ touch ~/forgehost.stop
+keys q
+see Needs you
+keys q:q!<CR>
+end
