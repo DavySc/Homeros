@@ -1,0 +1,35 @@
+# requirements (design/FEATURES.md): F4.16
+# Asking Claude about the code beside it (Davy, 2026-12-26: "I need a way to
+# easily and ergonomically ask Claude questions when running homeros in
+# terminal mode in rex"): SPC a, the command line, the diagnostics, a child
+# process and Rex's action (assets/rex-ask.lua, on tests/rex.lua's stand-in)
+$ mkdir bin && printf '#!/bin/sh\nexec nvim --headless --clean -l "%s/rex.lua" "%s/../assets/rex-ask.lua" "$@"\n' "$FLOW_SRC" "$FLOW_SRC" > bin/rex && chmod +x bin/rex
+$ printf 'select 1\nSELECT 2\nselect 3\n' > q.sql
+start q.sql
+see NORMAL
+# outside Rex
+keys <Space>awhy?<CR>
+see Ask: Homeros is not running in Rex
+keys :q<CR>
+end
+env REX_BLOCK=b1
+start q.sql
+see I   1 SELECT
+# Claude not there, or waiting for an answer of its own: nothing is sent
+keys <Space>awhy?<CR>
+see Claude is not running in the agent pane.
+$ echo blocked > claude
+keys @:
+see Claude is waiting for your answer in its pane.
+$ test ! -e pane && echo idle > claude
+# the lines selected, with the finding on one of them; the cursor and the
+# keys stay in the code
+keys jVj<Space>awhy?<CR>
+see Asked Claude about q.sql:2-3
+$ head -n1 pane | grep -qx ' why? q.sql:2-3' && sed -n 2p pane | grep -q '^line 2: info: case: ' && test "$(sed -n '3,$p' pane)" = "$(printf 'SELECT 2\nselect 3\n<enter>')" && test ! -e focus && rm pane
+# no question: the lines wait in Claude's box, with the keys
+keys ggx<Space>a<CR>
+see Asked Claude about q.sql:1
+$ test "$(cat pane)" = "$(printf 'q.sql:1 (unsaved changes)\nelect 1')" && test "$(cat focus)" = b2
+keys :q!<CR>
+end

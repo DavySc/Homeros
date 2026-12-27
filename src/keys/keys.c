@@ -167,6 +167,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	/* Emacs's C-x 5 frame keys, as SPC 5 (C-x is Vim's decrement) */
 	{ " 5", "+frame" }, { " 50", "Delete frame" }, { " 51", "Delete other frames" }, { " 52", "New frame" },
 	{ " 5f", "Find file in new frame" }, { " 5m", "Move window to frame" }, { " 5n", "Frame letter" }, { " 5o", "Other frame" },
+	{ " a", "Ask Claude" },   /* the Claude in Rex's agent pane (tools_ask; Davy, 2026-12-27) */
 	{ " c", "+compile" }, { " ca", "Code action" }, { " cc", "Compile" }, { " cC", "Recompile" },
 	{ " D", "Dashboard" },
 	{ " e", "File manager" },   /* Davy, 2026-12-01: "spc e like dired" */
@@ -213,13 +214,13 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
    (C or C++, Zig, .NET, Odin, Go, Lean: the first letter of the description after a +); in
-   Visual mode only SPC i s, a snippet around the area (package 19's,
-   agreed), and its group */
+   Visual mode only SPC a, about its lines, and SPC i s, a snippet around
+   the area (package 19's, agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
 	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0\0\0ZC.O\0G"[fmt_kind()]))
-	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
+	    && (!E->ks.visual || !strcmp(m, " a") || !strncmp(m, " is", strlen(m)));
 }
 
 /* Neovim 0.12's LSP maps, C-] (its tagfunc: the first definition, as a
@@ -296,12 +297,9 @@ void lsp_go(const char *method, const char *tag)
 
 /* SPC x x (Davy's Trouble diagnostics): every open file's diagnostics as
    the quickfix list, as vim.diagnostic.setqflist() makes it (toqflist():
-   by buffer, then place, as lsp.h keeps them), each message after its
-   type's word as a compiler writes it ("error: "), its lines joined
-   (qf_fmt_text()) and its leading blanks left out (skipwhite()) */
+   by buffer, then place, as lsp.h keeps them) */
 static void diag_list(Editor *e)
 {
-	static const char *const type[] = { "error", "warning", "info", "note" };
 	LspLoc *v = NULL;
 	Str t = { 0 };
 	int n = 0;
@@ -315,10 +313,7 @@ static void diag_list(Editor *e)
 		for (int i = 0; i < nd; i++, n++) {
 			size_t l = text_line_of(b->text, d[i].a);
 			v[n] = (LspLoc){ .path = b->full, .line = l, .col = d[i].a - text_line_start(b->text, l), .a = t.n };
-			str_addf(&t, "%s: ", type[d[i].sev - 1]);
-			for (const char *m = d[i].msg + strspn(d[i].msg, " \t"); *m; m++)
-				if (*m != '\n') str_add(&t, m, 1);
-				else for (str_add(&t, " ", 1); m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}
+			lsp_diag_line(&t, d + i);
 			str_add(&t, "", 1);
 		}
 	}
@@ -700,6 +695,7 @@ static int map(Editor *e, int k)
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
 		case 'm': tools_cmake(e, m[2], NULL); break;
 		case 'x': diag_list(e); break;
+		case 'a': for (const char *s = ":Ask "; *s; s++) keys_feed(e, *s, 0); break;   /* ":" itself puts the area's '<,'> there */
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
 		/* Davy's emacs SPC cc compile (prompts) and cC recompile */
@@ -936,8 +932,9 @@ static void ex(void)
 		else if (*p != ',') break;
 	}
 	while (*p == ' ' || *p == '\t' || *p == ':') p++;
-	/* :s[ubstitute] :& :~ (:&& is :& with the flag &), on the cursor's
-	   line by default; line 0 is line 1 (no EX_ZEROR) */
+	/* :s[ubstitute] :& :~ (:&& is :& with the flag &) and :Ask [question]
+	   (tools.h), on the cursor's line by default; line 0 is line 1 (no
+	   EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
 	/* :noh[lsearch], :sp, :vs, :new, :vne, and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
 	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
@@ -982,11 +979,15 @@ static void ex(void)
 		else debug_start(E, a);
 		return;
 	}
-	if (k ? k <= 10 && !strncmp(p, "substitute", k) : (k = *p == '&' || *p == '~')) {
+	int ask = k == 3 && !strncmp(p, "Ask", 3) && (!p[3] || p[3] == ' ');
+	if (ask || (k ? k <= 10 && !strncmp(p, "substitute", k) : (k = *p == '&' || *p == '~'))) {
 		if (!n) l1 = l2 = cur;
 		if (l1 > l2) { core_msg(E, "E493: Backwards range given"); return; }
 		if (l1 < 0 || l2 > nlines()) { core_msg(E, "E16: Invalid range"); return; }
-		ex_sub(l1 > 0 ? l1 - 1 : 0, l2 > 0 ? l2 - 1 : 0, *p, p + k + strspn(p + k, " \t"));
+		l1 -= l1 > 0, l2 -= l2 > 0;
+		char *a = p + k + strspn(p + k, " \t");
+		if (ask) tools_ask(E, (size_t)l1, (size_t)l2, a);
+		else ex_sub(l1, l2, *p, a);
 		return;
 	}
 	static const char *const cmds[] = { "", "w", "w!", "q", "q!", "wq", "wq!", "x", "Format", "KittenPaw", "Disconnect", "Dashboard", "wa", "wa!" };

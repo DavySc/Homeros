@@ -23,7 +23,7 @@ P11 | built | Files and crash journal | src/file | safe save on Linux and Window
 P12 | built | Syntax | src/syntax | tree-sitter colours and folds, own lexers for T-SQL, Lean, Org and Zig
 P13 | built | LSP and Lean | src/lsp | the LSP client (clangd, rust-analyzer, csharp-ls, slang-server, Lean, Bombus in-process)
 P14 | built | Infoview bridge | src/infoview | VS Code's Lean infoview in a browser, on Linux and Windows (PR 138)
-P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make; no Claude Code integration, no diagnostics list
+P15 | partial | Daily tools | src/tools | pickers (files, grep, buffers, registers, projects), file manager, dashboard, terminal (Ctrl+.), :make, :Ask (SPC a) to Claude Code in Rex; no diagnostics list
 P16 | paused | Org | src/org | parser checked against Org, colours, conceal, TODO keys, structure editing, link following, LaTeX previews; agenda waits in PR 203; no capture, refile, clocking or export
 P17 | built | Git (magit) | src/git | status as one list, stage and unstage lines and hunks, commit, log, diff, branches, fetch, pull, push, stash, gutter signs; the inbox of GitHub and Azure DevOps, a pull request to read, a User Story or issue to read and change, a build and its logs
 P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format on save and lint findings, T-SQL, PostgreSQL and Db2 for i
@@ -86,13 +86,13 @@ F4.6 | partial | SPC r refactor | | grn renames; SPC r is the SQL results toggle
 F4.7 | partial | SPC g git | | gg gs gl gL gd gb gB gi; no gh gH
 F4.8 | built | SPC h hunks | |
 F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys
-F4.10 | planned | SPC a Claude | |
+F4.10 | built | SPC a Claude | | one key, :Ask (F4.16)
 F4.11 | paused | SPC o org | | cit and ciT only
 F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig, m/r/t in Odin, a/m/r/t/T/n in Go
 F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s; no SPC b s n t q H
 F4.14 | built | Git UI (magit) | | P17
 F4.15 | partial | Debugger | | P23
-F4.16 | planned | Claude integration | |
+F4.16 | built | Claude integration | | :Ask to the Claude Code in Rex's agent pane; never run in Rex itself yet
 F4.17 | out | RSS | |
 F4.18 | out | eshell, M-x, eval | |
 F4.19 | partial | GitHub and Azure DevOps | | P17; the inbox (SPC g i), a pull request to read, a story or issue to read and change, a build and its logs; reviewing a pull request happens in the browser until it is built

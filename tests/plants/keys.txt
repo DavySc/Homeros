@@ -71,7 +71,7 @@ keys: i) and a) look for the unclosed bracket with quotes special, so from insid
 keys: i) and a) look for the closing bracket with quotes not special, as for the opening one (recorded traces)~test TESTS=~~src/keys/motion.c~	cpo_match = 0;¶~
 keys: a SPC that completes no map drops Space's own motion (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	keys_feed(e, l[0], 1);¶~
 keys: the keys after a failed map skip the pickers, git and the maps, so SPC SPC ff moves and the dashboard's q records a macro (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	for (int i = 1; i < n; i++) keys_input(e, l[i], i < n - 1);~	for (int i = 1; i < n; i++) keys_feed(e, l[i], i < n - 1);
-keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));~	    ;
+keys: SPC maps other than SPC a and SPC i s also run in Visual mode (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	    && (!E->ks.visual || !strcmp(m, " a") || !strncmp(m, " is", strlen(m)));~	    ;
 keys: a map that runs leaves the count typed before it for the next command (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	if (drop) { npend = 0; opcount = 0; clearop(&oa); }~	if (drop) npend = 0;
 keys: SPC after an operator starts a map instead of being its motion (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	if (oa.op_type != OP_NOP) return 0;¶~
 keys: an incomplete map does not keep the next key, so a picker or git can take it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		return e->ks.pending = 1;   /* keys_input()~		return 1;   /* keys_input()
@@ -476,10 +476,10 @@ keys: :CMake not a command~test TESTS=tools_cmake~~src/keys/keys.c~	    cmk = k 
 keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);
 keys: F5 in a C or C++ file with no session does nothing~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;~	if (0) return tools_cmake(e, 'd', NULL), 1;
 keys: F5 builds and debugs in any file~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return~	if (!nlead && k == KEY_F5) return
-keys: SPC x x names a severity by the next one's word~test TESTS=lsp_locs~~src/keys/keys.c~type[d[i].sev - 1]~type[d[i].sev % 4]
-keys: SPC x x keeps a message's line breaks~test TESTS=lsp_locs~~src/keys/keys.c~				if (*m != '\n') str_add(&t, m, 1);~				if (1) str_add(&t, m, 1);
-keys: SPC x x keeps the blanks after a message's line break~test TESTS=lsp_locs~~src/keys/keys.c~m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}~0; m++) {}
-keys: SPC x x keeps a message's leading blanks~test TESTS=lsp_locs~~src/keys/keys.c~d[i].msg + strspn(d[i].msg, " \t"); *m; m++)~d[i].msg; *m; m++)
+keys: SPC x x names a severity by the next one's word~test TESTS=lsp_locs~~src/lsp/lsp.c~type[d->sev - 1]~type[d->sev % 4]
+keys: SPC x x keeps a message's line breaks~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (*m != '\n') str_add(o, m, 1);~		if (1) str_add(o, m, 1);
+keys: SPC x x keeps the blanks after a message's line break~test TESTS=lsp_locs~~src/lsp/lsp.c~m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}~0; m++) {}
+keys: SPC x x keeps a message's leading blanks~test TESTS=lsp_locs~~src/lsp/lsp.c~d->msg + strspn(d->msg, " \t"); *m; m++)~d->msg; *m; m++)
 keys: SPC x x puts a diagnostic at its line's start~test TESTS=lsp_locs~~src/keys/keys.c~.col = d[i].a - text_line_start(b->text, l), .a = t.n };~.col = 0, .a = t.n };
 keys: SPC x x does nothing~test TESTS=lsp_locs~~src/keys/keys.c~		case 'x': diag_list(e); break;~		case 'x': if (0) diag_list(e); break;
 keys: grc's empty answer: a message, not the empty quickfix list~test TESTS=lsp_locs~~src/keys/keys.c~(n == 0 && k != 3)~n == 0

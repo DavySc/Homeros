@@ -13,6 +13,7 @@
 #ifndef LSP_H
 #define LSP_H
 #include <stddef.h>
+#include "str.h"
 #include "text.h"
 
 typedef struct LspDoc LspDoc;
@@ -70,6 +71,11 @@ void    lsp_faces(const struct Buf *b, size_t a, size_t z, unsigned char *face);
 void    lsp_restart(LspDoc *d);
 
 const LspDiag *lsp_diags(const LspDoc *d, int *n);
+/* d's message after its type's word as a compiler writes it ("error: "),
+   its lines joined (qf_fmt_text()) and its leading blanks left out
+   (skipwhite()): SPC x x's list and what :Ask sends (thread 0's,
+   agreed) */
+void    lsp_diag_line(Str *o, const LspDiag *d);
 const LspDiag *lsp_progress(const LspDoc *d, int *n);
 /* lualine's lsp_status: the server's name (argv[0]'s basename, a client's
    default name), NULL for d NULL; *work is -1 before any $/progress, else
