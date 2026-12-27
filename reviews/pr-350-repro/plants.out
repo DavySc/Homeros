@@ -1,0 +1,35 @@
+NOT CAUGHT    mine: a node deeper than DEEP is entered   (make test TESTS="syntax_pairs syntax" passed)
+NOT CAUGHT    mine: a bracket deeper than PAIRS writes its kind   (make test TESTS="tsql syntax_pairs" passed)
+NOT CAUGHT    mine: a closer deeper than PAIRS clears a kind   (make test TESTS="tsql syntax_pairs" passed)
+NOT CAUGHT    mine: a closer deeper than PAIRS reads a kind   (make test TESTS="tsql syntax_pairs" passed)
+NOT CAUGHT    mine: BEGIN WORK and BEGIN ISOLATION open a block   (make test TESTS=tsql passed)
+caught        mine: BEGIN DISTRIBUTED and BEGIN DIALOG open a block   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+NOT CAUGHT    mine: END FOR and END REPEAT close a block   (make test TESTS=tsql passed)
+caught        mine: Zig's brackets in a string or comment get a level   (5 s): tests/test_syntax_pairs.c:60: CHECK(!strcmp(got, want)) failed
+caught        mine: a bracket before the window is coloured   (4 s): ==31500==ERROR: AddressSanitizer: SEGV on unknown address 0x529100056262 (pc 0x563660c5fa7d bp 0x7fffcd619220 sp 0x7fffcd6190a0 T0)
+NOT CAUGHT    mine: a missing bracket colours the byte after it   (make test TESTS="syntax_pairs syntax" passed)
+NOT CAUGHT    mine: the frame's token is painted into the kept state   (make test TESTS=tsql passed)
+NOT CAUGHT    mine: a word past five bytes is read with no word waiting   (make test TESTS=tsql passed)
+NOT CAUGHT    mine: a subtree before the window is entered   (make test TESTS="syntax_pairs syntax" passed)
+caught        syntax: a node's brackets start again from the first level (test_syntax_pairs)   (4 s): tests/test_syntax_pairs.c:60: CHECK(!strcmp(got, want)) failed
+caught        syntax: a window past MANY children of a list has no levels (test_syntax_pairs, a long list's end)   (4 s): tests/test_syntax_pairs.c:89: CHECK(f[n - 7] == FACE_BRACKET_2 && f[n - 5] == FACE_BRACKET_2 && f[n - 3] == FACE_BRACKET_1) failed
+caught        syntax: the braces of a Lua table have no level (test_syntax_pairs)   (3 s): tests/test_syntax_pairs.c:60: CHECK(!strcmp(got, want)) failed
+caught        syntax: a bracket that is no bracket by the highlights gets a level (test_syntax_pairs, a Markdown link)   (4 s): tests/test_syntax_pairs.c:60: CHECK(!strcmp(got, want)) failed
+caught        syntax: the frame after a key loses the levels it recomputes (test_syntax_pairs, a key before the last bracket)   (4 s): tests/test_syntax_pairs.c:60: CHECK(!strcmp(got, want)) failed
+caught        syntax: Zig's brackets have no level (test_syntax_pairs)   (4 s): tests/test_syntax_pairs.c:60: CHECK(!strcmp(got, want)) failed
+caught        syntax: Lean's brackets have no level (test_syntax_pairs)   (4 s): tests/test_syntax_pairs.c:60: CHECK(!strcmp(got, want)) failed
+NOT CAUGHT    syntax: a line of Lean forgets the brackets open before it (test_syntax_pairs)   (make test TESTS=syntax_pairs passed)
+caught        tsql: a closer closes the innermost bracket, whatever its kind (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: the ninth level has a face of its own (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: BEGIN TRAN opens a block (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: an IF after END is always PL/SQL's END IF (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: PL/SQL's END IF; closes a block (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a CASE's END closes the block around it (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a CASE's END takes a block's colour (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: END CASE opens another CASE (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a block goes on past GO (test_tsql, lines)   (3 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: the TRY of BEGIN TRY stays a keyword (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a word at the window's edge is coloured before the word after it is read (test_tsql, lines)   (2 s): tests/test_tsql.c:331: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: brackets before the window are not counted (test_tsql, random edits)   (2 s): tests/test_tsql.c:437: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: a moved start is known again with other brackets open (test_tsql, random edits)   (3 s): tests/test_tsql.c:437: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+plants done
