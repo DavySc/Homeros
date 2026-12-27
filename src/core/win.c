@@ -752,7 +752,7 @@ void win_close(Editor *e, Win *w)
 	int dir, cur = w == e->win;
 	core_wininfo_set(w->buf, w, 1);    /* close_buffer() remembers the cursor */
 	Win *to = frame_take_out(e, w, &dir, &alt);
-	/* core_pane()'s: back to the window it was opened from, as VS Code's
+	/* core_pane()'s: back to the window before (CTRL-W p), as VS Code's
 	   panels, not to the one that got the space */
 	if (cur && w->pane && e->prev && e->prev != w) {
 		Win *back = e->prev;

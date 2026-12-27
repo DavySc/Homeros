@@ -560,6 +560,11 @@ int main(void)
 	snprintf(was, sizeof was, "%s", tree());
 	CHECK(query != e.wins && to(query) && key(KEY_F8) == 1 && e.buf == xb && key(KEY_F8) == 1 && !core_buf_shown(&e, xb->nr) && e.win == query);
 	CHECK(key(KEY_F8) == 1 && e.buf == xb && e.win == e.wins && !strcmp(tree(), was));
+	/* opened from one query, entered from another: back to the last */
+	CHECK(to(query) && !core_split(&e, 0, 0) && e.win != query && e.win != e.wins->next);
+	Win *last = e.win;
+	CHECK(key(KEY_F8) == 1 && e.buf == xb && key(KEY_F8) == 1 && e.win == last && !core_close(&e, 0));
+	CHECK(to(query) && key(KEY_F8) == 1 && e.buf == xb);
 	/* F8 from Insert or Visual mode: ended, as Esc ends them */
 	CHECK(key(KEY_F8) == 1 && e.win == query && (keys_input(&e, 'i', 0), e.mode == MODE_INSERT) && key(KEY_F8) == 1 && e.buf == xb && e.mode == MODE_NORMAL);
 	CHECK(key(KEY_F8) == 1 && (keys_input(&e, 'v', 0), e.ks.visual) && key(KEY_F8) == 1 && e.buf == xb && !e.ks.visual && e.mode == MODE_NORMAL);

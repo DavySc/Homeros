@@ -2639,12 +2639,8 @@ static void xrefresh(size_t i)
 static int xtoggle(Editor *e)
 {
 	long w = xbuf ? core_buf_shown(e, xbuf) : 0;
-	if (w && e->buf->nr == xbuf) {   /* back to the window F8 came from (CTRL-W p), one up once this one is gone */
-		long p = 0, me = 0, n = 0;
-		for (Win *v = e->wins; v; v = v->next) n++, p = v == e->prev ? n : p, me = v == e->win ? n : me;
-		if (n == 1) return core_msg(e, "sql: the explorer is the only window"), 0;
-		return core_close(e, 0) || (p && core_win_goto(e, 'w', p - (me < p)));
-	}
+	if (w && e->buf->nr == xbuf)   /* core_close() goes back to the window F8 came from */
+		return e->wins->next ? core_close(e, 0) : (core_msg(e, "sql: the explorer is the only window"), 0);
 	if (w) return core_win_goto(e, 'w', w);
 	if (xroots()) return core_msg(e, "sql: out of memory"), -1;
 	static ToolPane pane = { .how = 'H', .usual = 40 };

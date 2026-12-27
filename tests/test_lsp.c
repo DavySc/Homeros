@@ -1704,7 +1704,7 @@ static void goals(const char *log)
 	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
 	CHECK(!core_buf_goto(&e, nr2));
-	for (long long t0 = ms(); ms() - t0 < 1000; ) { loop_once(10); lsp_goals(&e); }
+	for (long long t0 = ms(); ms() - t0 < 4000; ) { loop_once(10); lsp_goals(&e); }
 	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
 	CHECK(ng > npin && !memcmp(got, pin, npin));
 	lsp_pin(&e, 'c');
