@@ -162,13 +162,13 @@ int main(void)
 	/* a pin in a file then closed for the cap, owed an answer: not
 	   asked while closed (the fake logs Lean's RPC as a message to it) */
 	show(2);
-	lsp_pin(&e, 'x');
+	lsp_lean_key(&e, 'x');
 	CHECK(!core_edit(&e, 0, 0, "z", 1));
 	after();
 	for (int i = 3; i < 7; i++) show(i);
 	show(1);
 	CHECK(!strcmp(open_now(), "f1 f3 f4 f5 f6" C));
-	lsp_pin(&e, 'c');
+	lsp_lean_key(&e, 'c');
 	for (int i = 2; i < 7; i++) show(i);
 	CHECK(!strcmp(open_now(), "f2 f3 f4 f5 f6" C));
 	/* f0, typed into while closed, opens again with its text; f2 goes */

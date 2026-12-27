@@ -720,6 +720,15 @@ static void fhandle(const char *m, size_t n)
 		else str_addf(&r, "{\"jsonrpc\":\"2.0\",\"id\":%ld,\"result\":{\"sessionId\":\"%ld\"}}", json_int(m, ft, id), ++fsess);
 		fsend(&r);
 		free(r.s);
+	} else if (gmode && !strcmp(meth, "$/lean/plainGoal")) {   /* sorry.fill's question: two goals on a λ line, none on '#', else one */
+		const char *b;
+		size_t n;
+		Str r = { 0 };
+		fline(json_int(m, ft, json_get(m, ft, json_get(m, ft, p, "position"), "line")), &b, &n);
+		int k = memchr(b, '#', n) ? 0 : 1 + (memmem(b, n, "\xCE\xBB", 2) != NULL);
+		str_addf(&r, "{\"jsonrpc\":\"2.0\",\"id\":%ld,\"result\":{\"rendered\":\"\",\"goals\":%s}}", json_int(m, ft, id), k == 2 ? "[\"a\",\"b\"]" : k ? "[\"a\"]" : "{}");
+		fsend(&r);
+		free(r.s);
 	} else if (!strcmp(meth, "$/lean/rpc/call")) {
 		if (rpc.id) wrong("a question about goals before the last was answered");
 		if (refuse == 2 && ++ncall > 2) wrong("asked %d times in outdated sessions, nothing changed", ncall);
@@ -1398,6 +1407,44 @@ static void goals(const char *log)
 	size_t ng = 0;
 	Win *iv = lean->next ? lean->next : e.wins;
 	CHECK(iv->buf == b && iv->x > lean->x && iv->w == 160 / 3);   /* botright, a third of the width */
+	/* \Tab: the goals window, where it stays (infoview.go_to) */
+	lsp_lean_key(&e, '\t');
+	CHECK(e.win == iv);
+	lsp_lean_key(&e, '\t');
+	CHECK(e.win == iv && !core_win_goto(&e, 'p', 1) && e.win == lean);
+	/* \S: a sorry per goal below the cursor's line (lean.nvim's sorry.fill),
+	   at its indent, else the last line's with text, two more under a "·";
+	   one change, which u takes back; none for no goals, or once the cursor
+	   left the line or the text changed */
+	static const struct { const char *text; size_t line, col; const char *want; size_t wl, wc; int edit; } sorry[] = {
+		{ "", 2, 0, "\xCE\xBB x \xF0\x9D\x93\x9D\n\xC2\xB7 sorry\n\xC2\xB7 sorry\ndone", 3, 3, 0 },
+		{ "", 0, 0, "one\nsorry\n\n", 1, 0, 0 },
+		{ "\t\xC2\xB7 a\n\n", 9, 0, "\t\xC2\xB7 a\n          sorry\n\n", 10, 10, 0 },
+		{ "  b\n\n", 10, 0, "  b\n\n  sorry\n", 11, 2, 0 },
+		{ "", 6, 0, NULL, 6, 0, 0 },
+		{ "", 0, 0, NULL, 4, 0, 0 },
+		{ "", 0, 0, NULL, 0, 0, 1 },
+	};
+	for (size_t k = 0; k < sizeof sorry / sizeof *sorry; k++) {
+		size_t n0 = text_len(e.buf->text), nt = strlen(sorry[k].text);
+		CHECK(!core_edit(&e, n0, 0, sorry[k].text, nt));
+		undo_close(e.buf->undo);
+		lsp_flush(e.buf->lsp);
+		e.win->line = sorry[k].line, e.win->col = sorry[k].col;
+		lsp_lean_key(&e, 'S');
+		if (!sorry[k].want) e.win->line = sorry[k].wl;   /* the cursor goes meanwhile, or the text changes */
+		if (sorry[k].edit) { CHECK(!core_edit(&e, n0, 0, "Q", 1)); nt++; }
+		const char *want = sorry[k].want;
+		for (long long t0 = ms(); ms() - t0 < (want ? 3000 : 300) && text_len(e.buf->text) == n0 + nt; ) loop_once(10);
+		size_t n = text_read(e.buf->text, 0, got, 1 << 15);
+		CHECK(want ? memmem(got, n, want, strlen(want)) != NULL : n == n0 + nt);
+		CHECK(e.win->line == sorry[k].wl && e.win->col == sorry[k].wc);
+		if (want) CHECK(core_undo(&e, 0) > 0 && text_len(e.buf->text) == n0 + nt);
+		CHECK(!core_edit(&e, n0, nt, "", 0));
+		undo_close(e.buf->undo);
+	}
+	e.win->line = 0, e.win->col = 0;
+	lsp_flush(e.buf->lsp);
 	/* every kind of line once: none, one and two goals, done, an expected
 	   type away from the line start */
 	for (e.win->line = 0; e.win->line < 5; e.win->line++) {
@@ -1498,25 +1545,25 @@ static void goals(const char *log)
 	gcheck(&e, &w, got);
 	e.win->line = 10, e.win->col = 2;
 	lsp_goals(&e);                            /* asked, not answered yet: the answer is the pin's */
-	lsp_pin(&e, 'x');
+	lsp_lean_key(&e, 'x');
 	e.win->line = 0, e.win->col = 0;
 	gparts(&e, &w, got, (Part[]){ { 10, 2, " (pinned)" }, { 0, 0, "" } }, 2);
 	CHECK(!core_edit(&e, 0, 0, "ab\n", 3));     /* more bytes than the pin's column */
 	lsp_flush(e.buf->lsp);
 	e.win->line = 12;
 	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, "" } }, 2);
-	lsp_pin(&e, 'x');
+	lsp_lean_key(&e, 'x');
 	e.win->line = 0;
 	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, " (pinned)" }, { 0, 0, "" } }, 3);
-	lsp_pin(&e, 'p');
+	lsp_lean_key(&e, 'p');
 	e.win->line = 11, e.win->col = 4;
 	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, " (pinned)" }, { 0, 0, " (paused)" } }, 3);
-	lsp_pin(&e, 'p');
+	lsp_lean_key(&e, 'p');
 	gparts(&e, &w, got, (Part[]){ { 11, 2, " (pinned)" }, { 12, 0, " (pinned)" }, { 11, 4, "" } }, 3);
-	lsp_pin(&e, 'c');
-	lsp_pin(&e, 'q');                         /* not one of its keys: nothing */
+	lsp_lean_key(&e, 'c');
+	lsp_lean_key(&e, 'q');                         /* not one of its keys: nothing */
 	gcheck(&e, &w, got);
-	lsp_pin(&e, 'p');
+	lsp_lean_key(&e, 'p');
 	e.win->line = 12;
 	gparts(&e, &w, got, (Part[]){ { 11, 4, " (paused)" } }, 1);
 	/* a message there since: the paused part stays as it was (VS Code's
@@ -1529,12 +1576,12 @@ static void goals(const char *log)
 	lsp_flush(e.buf->lsp);
 	for (long long t0 = ms(); ms() - t0 < 300; ) { loop_once(10); lsp_goals(&e); }
 	CHECK(text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15) == nwas && !memcmp(got, was, nwas));
-	lsp_pin(&e, 'p');
+	lsp_lean_key(&e, 'p');
 	e.win->line = 11, e.win->col = 4;
 	gcheck(&e, &w, got);                      /* its warning too */
-	lsp_pin(&e, 'p');
+	lsp_lean_key(&e, 'p');
 	e.win->line = 12;
-	lsp_pin(&e, 'x');                         /* the new part follows the cursor again */
+	lsp_lean_key(&e, 'x');                         /* the new part follows the cursor again */
 	gparts(&e, &w, got, (Part[]){ { 11, 4, " (pinned)" }, { 12, 4, "" } }, 2);
 	/* the pin asked next as soon as the cursor's part is answered, not at
 	   the next command: Lean quiet (no message to draw again on), no
@@ -1562,10 +1609,10 @@ static void goals(const char *log)
 	for (long long t0 = ms(); ms() - t0 < 3000 && !memmem(got, ng, "done itR", 8); loop_once(10))
 		ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
 	CHECK(memmem(got, ng, "done itR", 8));
-	lsp_pin(&e, 'c');
-	lsp_pin(&e, 'x');
+	lsp_lean_key(&e, 'c');
+	lsp_lean_key(&e, 'x');
 	gparts(&e, &w, got, (Part[]){ { 12, 0, " (pinned)" }, { 12, 0, "" } }, 2);
-	lsp_pin(&e, 'c');
+	lsp_lean_key(&e, 'c');
 	int paused = 0;
 	static const char *const ins[] = { "a", "\xCE\xBB", "!", "\n", "done ", "\xF0\x9D\x93\x9D", "?", "" };
 	for (int step = 0; step < 300; step++) {
@@ -1597,7 +1644,7 @@ static void goals(const char *log)
 		} else if (a < 70) {                       /* pins come and go with answers on their way */
 			int c = "xcp"[rnd(3)];
 			paused = c == 'p' ? !paused : c == 'x' ? 0 : paused;
-			lsp_pin(&e, c);
+			lsp_lean_key(&e, c);
 		} else loop_once((int)rnd(20));
 		if (e.win->line >= core_lines(&e) - 1 && e.win->line) e.win->line--, e.win->col = 0;
 		size_t n;
@@ -1608,8 +1655,8 @@ static void goals(const char *log)
 		lsp_goals(&e);
 		CHECK(e.win == lean);
 		if (step % 50 == 49) {
-			lsp_pin(&e, 'c');
-			if (paused) lsp_pin(&e, 'p'), paused = 0;
+			lsp_lean_key(&e, 'c');
+			if (paused) lsp_lean_key(&e, 'p'), paused = 0;
 			gcheck(&e, &w, got);
 		}
 	}
@@ -1645,8 +1692,8 @@ static void goals(const char *log)
 	   under x.txt's name */
 	CHECK(!core_buf_goto(&e, nr1));
 	lsp_goals(&e);
-	lsp_pin(&e, 'p');
-	lsp_pin(&e, 'p');
+	lsp_lean_key(&e, 'p');
+	lsp_lean_key(&e, 'p');
 	CHECK(text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15) == 19 && !memcmp(got, "Processing file...\n", 19));
 	gcheck(&e, &w, got);
 	CHECK(!core_buf_goto(&e, nr2));
@@ -1658,7 +1705,7 @@ static void goals(const char *log)
 	const char *uy = lsp_uri(e.buf->lsp);
 	CHECK(!core_buf_goto(&e, nr1));
 	gcheck(&e, &w, got);
-	lsp_pin(&e, 'x');
+	lsp_lean_key(&e, 'x');
 	CHECK(!core_buf_goto(&e, nr2));
 	for (long long t0 = ms(); ms() - t0 < 1000; ) { loop_once(10); lsp_goals(&e); }
 	lsp_restart(core_buf_find(&e, nr1)->lsp);
@@ -1682,11 +1729,11 @@ static void goals(const char *log)
 	for (long long t0 = ms(); ms() - t0 < 1000; ) { loop_once(10); lsp_goals(&e); }
 	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
 	CHECK(ng > npin && !memcmp(got, pin, npin));
-	lsp_pin(&e, 'c');
+	lsp_lean_key(&e, 'c');
 	/* a pin in y.txt and the cursor's part paused there, y.txt closed
 	   from x.txt: both go at once, the window follows the cursor again */
-	lsp_pin(&e, 'x');
-	lsp_pin(&e, 'p');
+	lsp_lean_key(&e, 'x');
+	lsp_lean_key(&e, 'p');
 	CHECK(!core_edit(&e, 0, 0, "a", 1));
 	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
@@ -1695,8 +1742,8 @@ static void goals(const char *log)
 	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
 	CHECK(!memmem(got, ng, "\xE2\x96\xBC", 3));   /* gone at once, the cursor still */
 	gcheck(&e, &w, got);
-	/* closed by \i: it stays closed; opened on a tall screen: below, a
-	   third of the height */
+	/* closed by \i: it stays closed; opened on a tall screen (by \i, then
+	   \Tab): below, a third of the height */
 	lsp_goals_toggle(&e);
 	lsp_goals(&e);
 	CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1);
@@ -1705,6 +1752,10 @@ static void goals(const char *log)
 	b = gwin_buf(&e, &nwin);
 	iv = lean->next ? lean->next : e.wins;
 	CHECK(b && nwin == 2 && e.win == lean && iv->buf == b && iv->y > lean->y && iv->h == 40 / 3);
+	lsp_goals_toggle(&e);                     /* \Tab opens it too, and goes there */
+	lsp_lean_key(&e, '\t');
+	b = gwin_buf(&e, &nwin);
+	CHECK(b && nwin == 2 && e.win->buf == b && !core_win_goto(&e, 'p', 1) && e.win == lean);
 	gcheck(&e, &w, got);
 	/* the server dies: lean.nvim's tombstone; started again, goals again;
 	   then it dies with a question out, after an outdated session's */
@@ -1717,12 +1768,14 @@ static void goals(const char *log)
 			for (long long t0 = ms(); ms() - t0 < 300; ) { loop_once(10); lsp_goals(&e); }
 		}
 		CHECK(!lsp_send(lsp_uri(e.buf->lsp), "$/test/die", "{}", 2, NULL, NULL));
+		size_t nt = text_len(e.buf->text);
+		lsp_lean_key(&e, 'S');                /* asked after: its answer never comes, nothing changes */
 		for (long long t0 = ms(); ms() - t0 < 1000; loop_once(10)) {
 			lsp_goals(&e);
 			ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
 			if (ng == strlen(dead) && !memcmp(got, dead, ng)) break;
 		}
-		CHECK(ng == strlen(dead) && !memcmp(got, dead, ng));
+		CHECK(ng == strlen(dead) && !memcmp(got, dead, ng) && text_len(e.buf->text) == nt);
 		/* nothing from the new server yet: nothing from the old one shows */
 		lsp_restart(e.buf->lsp);
 		lsp_goals(&e);

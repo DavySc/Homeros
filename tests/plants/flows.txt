@@ -116,7 +116,7 @@ flows: stylua formats a file its .styluaignore names~flows FLOWS=tests/flow_lua.
 flows: LuaLS reads the whole folder of a file with no mark above it~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~s->loose = is_lua(s) && none;~s->loose = 0 && none;
 flows: :w in a .lua file does not format~flows FLOWS=tests/flow_lua.txt~~src/keys/keys.c~k == 7 || k == 8~k == 8
 flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
-flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_pin(e, m[1]);~			else if (m[1] != '\\') ;
+flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_lean_key(e, m[1]);~			else if (m[1] != '\\') ;
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~
@@ -133,3 +133,4 @@ flows: a module beside a VERSION file, or with @v in its path, gets no gopls of 
 flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);
 flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~&story_screen, &build_screen, &log_screen~&story_screen, NULL, &log_screen
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");
+flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	if (c == 'S' && d) {~	if (c == 'Z' && d) {
