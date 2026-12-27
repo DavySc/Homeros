@@ -237,7 +237,7 @@ int main(void)
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "a \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c"));
-	for (int i = 0; i < 4; i++) keys_input(&e, 4, 0);   /* past its end: stays there, so <c-u> from it */
+	for (int i = 0; i < 5; i++) keys_input(&e, 4, 0);   /* past its end: stays there, so <c-u> from it */
 	keys_input(&e, 21, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -262,11 +262,11 @@ int main(void)
 	grid_clear(&n);
 	keys_draw(&e, &n);
 	CHECK(row_has(&n, 19, "a \xe2\x9e\x9c"));
-	for (int i = 0; i < 4; i++) keys_input(&e, 4, 0);
+	for (int i = 0; i < 5; i++) keys_input(&e, 4, 0);
 	keys_input(&e, 21, 0);
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 19, "g \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
+	CHECK(row_has(&n, 19, "i \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
 	n.crow = 0;                                /* now it fits: from its top */
 	grid_clear(&n);
 	keys_draw(&e, &n);
@@ -276,10 +276,10 @@ int main(void)
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 17, "a \xe2\x9e\x9c"));
-	g.crow = 11;                               /* the row above it: it moves too */
+	g.crow = 10;                               /* the row above it: it moves too */
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 14, "a \xe2\x9e\x9c") && g.c[12 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(row_has(&g, 13, "a \xe2\x9e\x9c") && g.c[11 * 80].bg != FACE_NORMAL_FLOAT);
 	g.crow = 0;
 	feed(&e, "f");                             /* short ones: which-key's columns of 20 at least */
 	grid_clear(&g);

@@ -7,7 +7,7 @@ ask: a second question while one is on its way~test TESTS=tools_ask~~src/tools/a
 ask: the connections file's passwords sent~test TESTS=tools_ask~~src/tools/ask.c~	if (syntax_conns(b->full)) {~	if (0) {
 ask: any length sent~test TESTS=tools_ask~~src/tools/ask.c~	if (z - a > MOST) {~	if (0) {
 ask: exactly 100 KB refused~test TESTS=tools_ask~~src/tools/ask.c~z - a > MOST~z - a >= MOST
-ask: the full path, not the one from the current directory~test TESTS=tools_ask~~src/tools/ask.c~name = path_rel(cwd, strlen(cwd), name, &n);~name = path_rel(cwd, strlen(cwd), name, &(size_t){ n });
+ask: the full path, not the one from the current directory~test TESTS=tools_ask~~src/tools/ask.c~name = path_rel(cwd, strlen(cwd), name, &n);~(void)path_rel(cwd, strlen(cwd), name, &(size_t){ n });
 ask: unsaved changes not told~test TESTS=tools_ask~~src/tools/ask.c~core_modified(b) ? " (unsaved changes)" : ""~""
 ask: other lines' diagnostics go too~test TESTS=tools_ask~~src/tools/ask.c~		if (l < l1 || l > l2) continue;~		(void)l2;
 ask: control characters sent~test TESTS=tools_ask~~src/tools/ask.c~else if ((c >= ' ' && c != 127) || c == '\n' || c == '\t')~else
