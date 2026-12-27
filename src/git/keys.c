@@ -205,6 +205,7 @@ static void ask(Editor *e, Repo *r, int kind, Answer *fn, const char *fmt, ...)
 
 /* magit-confirm: "...? (y or n) " */
 #define confirm(e, r, fn, ...) ask(e, r, P_YN, fn, __VA_ARGS__)
+void page_confirm(Editor *e, Repo *r, Answer *yes, const char *q) { confirm(e, r, yes, "%s (y or n) ", q); }
 
 /* The answer acts on what the question was put about (Git.tla ActsOnSeen):
    if the view was read again since, the sections under the cursor may be
@@ -731,8 +732,7 @@ static int one_pick(Editor *e, const Foc *f, size_t *b, size_t *z, Str *p)
 	}
 	if (!files) return 0;
 	for (size_t l = *b; l <= *z; l++) {
-		int k = sec_at(v, l);
-		while (k >= 0 && v->sec[k].type != T_FILE) k = v->sec[k].parent;
+		int k = sec_up(v, sec_at(v, l), T_FILE);
 		if (k >= 0 && (!p->n || strcmp(p->s + p->n - strlen(sec_value(v, k)) - 1, sec_value(v, k))))
 			str_add(p, sec_value(v, k), strlen(sec_value(v, k)) + 1);
 	}
@@ -1133,6 +1133,12 @@ static void visit(Editor *e, const Foc *f)
 	}
 	snprintf(path, sizeof path, "%s/%s", f->r->top, rel);
 	if (!core_edit_file(e, path, 0)) core_goto(e, line, 0);
+}
+
+void git_visit(Editor *e)
+{
+	Foc f;
+	if (focus(e, &f)) visit(e, &f);
 }
 
 /* --- branches ------------------------------------------------------------------- */

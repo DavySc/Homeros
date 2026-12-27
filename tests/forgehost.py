@@ -36,13 +36,70 @@ def said(who, text):
     return {"isResolved": False, "path": "src/close.c", "comments": {"nodes": [
         {"author": {"__typename": "User", "login": who}, "body": text}]}}
 
-def github():
+def github(asked):
+    if b"pullRequest(number" in asked:
+        return pull_github()
     return {"data": {"viewer": {"login": "sam"},
         "repository": {"url": "https://github.com/acme/ledger", "defaultBranchRef": {"name": "main", "target": commit("FAILURE", ("tests", "FAILURE"))}, "ref": None},
         "asked": {"nodes": [pr(412, "Batch the ledger import", "anna", "SUCCESS"), pr(409, "Retry on deadlock", "piet", "FAILURE")]},
         "mine": {"nodes": [pr(405, "Faster month close", "sam", "PENDING", [said("piet", "Why twice?"), said("sam", "Done")])]},
         "todo": {"nodes": [{"number": 399, "title": "Import from the bank", "url": "https://github.com/acme/ledger/issues/399",
                             "body": "Every morning.", "createdAt": ago(9 * DAY), "author": {"login": "anna"}}]}}}
+
+# --- one pull request (flow_pr.txt) ----------------------------------------
+# its diff is Git's: the flow's repository has the commits, as refs/pull/412
+
+def commit_of(ref):
+    return subprocess.run(["git", "-C", os.environ["FLOW_DIR"] + "/hub.git", "rev-parse", ref], capture_output=True, text=True).stdout.strip()
+
+def comment(number, who, text, minutes=120):
+    return {"databaseId": number, "author": {"login": who}, "body": text, "createdAt": ago(minutes)}
+
+def on(path, line, comments, side="RIGHT", resolved=False, outdated=False):
+    return {"isResolved": resolved, "isOutdated": outdated, "path": path, "line": line, "originalLine": 4, "diffSide": side, "comments": {"nodes": comments}}
+
+def pull_github():
+    """~/forgehost.pr, when it is there, has fields to answer in place of these"""
+    new = json.load(open(home + "forgehost.pr")) if os.path.exists(home + "forgehost.pr") else {}
+    return {"data": {"repository": {"pullRequest": dict({"title": "Batch the ledger import", "state": "OPEN", "isDraft": False,
+        "body": "Imports now go in batches of 500 rows.", "createdAt": ago(2 * DAY), "author": {"login": "anna"},
+        "headRefName": "import-batches", "baseRefName": "main", "mergeable": "MERGEABLE", "reviewDecision": "REVIEW_REQUIRED",
+        "headRefOid": commit_of("refs/pull/412/head"), "baseRefOid": commit_of("main"),
+        "baseRef": {"refUpdateRule": {"requiredApprovingReviewCount": 2}}, "latestOpinionatedReviews": {"nodes": []},
+        "commits": {"nodes": [{"commit": {"statusCheckRollup": {"state": "SUCCESS"}}}]},
+        "comments": {"nodes": [comment(1, "piet", "Good idea.")]}, "reviews": {"nodes": [comment(2, "piet", "")]},
+        "reviewThreads": {"nodes": [
+            on("import.sql", 2, [comment(3, "piet", "What happens when @total is NULL?")]),
+            on("import.sql", 2, [comment(4, "anna", "It never ended.")], side="LEFT"),
+            on("import.sql", None, [comment(5, "piet", "Name this better."), comment(6, "anna", "Renamed.")], resolved=True, outdated=True),
+            on("gone.sql", 7, [comment(7, "piet", "Still needed?")])]}}, **new)}}}
+
+def pull_azure():
+    def said(who, text, kind="text"):
+        return {"author": who, "commentType": kind, "content": text, "publishedDate": ago(120)}
+    def thread(number, status, where, *comments):
+        return {"id": number, "status": status, "threadContext": where, "comments": list(comments)}
+    def rule(kind, status, **settings):
+        return {"status": status, "configuration": {"isEnabled": True, "isBlocking": True, "settings": settings,
+                "type": {"id": kind, "displayName": "Work item linking"}}}
+    return [
+        ("policy/evaluations?artifactId=vstfs:///CodeReview/CodeReviewId/0a1b/412&", {"value": [
+            rule("fa4e907d-c16b-4a4c-9dfa-4906e5d171dd", "approved", minimumApproverCount=2),
+            rule("0609b952-1397-4640-95ec-e00a01b2c241", "running", buildDefinitionId=7),
+            rule("40e92b44-2fe1-4dd6-b3d8-74a9c21d0c6e", "rejected")]}),
+        ("pullRequests/412/threads?$iteration=2&", {"value": [
+            thread(1, "pending", {"filePath": "/import.sql", "rightFileStart": {"line": 2, "offset": 1}, "rightFileEnd": {"line": 2, "offset": 9}},
+                   said(PIET, "What happens when @total is NULL?"), dict(said(PIET, "Sent too soon"), isDeleted=True)),
+            thread(2, "active", {"filePath": "/import.sql", "leftFileStart": {"line": 2, "offset": 1}, "leftFileEnd": {"line": 2, "offset": 9}},
+                   said(ANNA, "It never ended.")),
+            thread(3, "fixed", None, said(PIET, "Good idea.")),
+            thread(4, "active", None, said(ANNA, "Piet voted 10", "system"))]}),
+        ("pullRequests/412/iterations", {"value": [
+            {"id": 1, "sourceRefCommit": {"commitId": "0" * 40}, "commonRefCommit": {"commitId": "0" * 40}},
+            {"id": 2, "sourceRefCommit": {"commitId": commit_of("import-batches")}, "commonRefCommit": {"commitId": commit_of("main")}}]}),
+        ("pullRequests/412?", dict(az_pr(412, "Batch the ledger import", ANNA, (ME, 0), (PIET, 10)), status="active",
+                                   repository={"project": {"id": "0a1b"}})),
+    ]
 
 def issue(number, title, state, *who, **more):
     was = changed.get(number, {})
@@ -159,7 +216,7 @@ def states(*pairs):
 AGILE = states(("New", "Proposed"), ("Active", "InProgress"), ("Closed", "Completed"))
 
 def azure():
-    return [
+    return pull_azure() + [
         ("connectionData", {"authenticatedUser": {"id": "11", "properties": {"Account": {"$type": "System.String", "$value": ME["uniqueName"]}} if knob("noaccount") is None else {}}}),
         ("pullRequests/405/threads", {"value": [
             {"id": 1, "status": "active", "threadContext": {"filePath": "/src/close.c"}, "comments": [
@@ -180,6 +237,80 @@ def azure():
         ("build/builds?", {"value": [build(90, "refs/heads/main", "failed"), build(89, "refs/heads/main", "succeeded"),
                                      build(88, "refs/pull/409/merge", "failed"), build(87, "refs/pull/405/merge", None)]}),
     ]
+
+# --- builds (tests/flow_build.txt) -----------------------------------------
+# The flow's repository p has the commits: the last one's build failed, the
+# one two before it passed.  Asked to run its failed jobs again it runs, and
+# has passed the second time it is asked for after that.
+
+LOGS = "logs.example"      # where GitHub keeps a job's log: no login may come there
+reads = None               # how often the build was asked for since it runs again
+
+def sha(rev):
+    return subprocess.run(["git", "-C", os.environ["FLOW_DIR"] + "/p", "rev-parse", rev], check=True, capture_output=True, text=True).stdout.strip()
+
+def log(where, *lines):
+    return "\ufeff" + "".join(f"2026-12-24T10:39:{i:02}.1234567Z {line}\r\n" for i, line in enumerate((
+        "##[group]Run make test", "make test", "##[endgroup]", f"{where}src/close.c:2:5: warning: unused 'n'",
+        "\x1b[31mtwo tests\x1b[0m", *lines, "##[error]Process completed with exit code 2.")))
+
+def gh_job(number, name, how, *steps):
+    at = {"started_at": ago(18), "completed_at": ago(12)}
+    return dict(at, id=number, name=name, status="completed", conclusion=how,
+                steps=[dict(at, name=n, status="completed", conclusion=c) for n, c in steps])
+
+def gh_builds(method, host, path):
+    global reads
+    if host == LOGS:
+        return log("/home/runner/work/ledger/ledger/", "/home/runner/work/ledger/ledger/src/close.c:4:9: error: 'totl' undeclared")
+    if path.endswith("/runs/23456789012/rerun-failed-jobs") and method == "POST":
+        reads = 0
+        return {}
+    if path.endswith("/runs/23456789012"):
+        how = "failure"
+        if reads is not None:
+            reads += 1
+            how = None if reads < 2 else "success"
+        return {"name": "ledger-ci", "head_branch": "main", "head_sha": sha("HEAD"), "status": "completed" if how else "in_progress",
+                "conclusion": how, "workflow_id": 7, "created_at": ago(18), "run_started_at": ago(18), "updated_at": ago(12)}
+    if "/runs/23456789012/jobs" in path:
+        bad = "failure" if reads is None else "success"
+        return {"jobs": [gh_job(71, "docs", "success", ("Build the manual", "success")),
+                         gh_job(72, "tests", bad, ("Check out", "success"), ("Run make test", bad), ("Upload", "skipped"))]}
+    if "/workflows/7/runs?branch=main&status=success" in path:
+        return {"workflow_runs": [{"head_sha": sha("HEAD~2"), "updated_at": ago(3 * DAY)}]}
+    if path.endswith("/jobs/72/logs"):
+        return f"https://{LOGS}/72?sig=x"
+
+def az_builds(method, path):
+    global reads
+    if "builds/90/stages/Test?" in path and method == "PATCH":
+        reads = 0
+        return {}
+    if "builds/90?" in path:
+        how = "failed"
+        if reads is not None:
+            reads += 1
+            how = None if reads < 2 else "succeeded"
+        return {"definition": {"id": 7, "name": "nightly"}, "sourceBranch": "refs/heads/main", "sourceVersion": sha("HEAD"),
+                "status": "completed" if how else "inProgress", "result": how, "queueTime": ago(18), "startTime": ago(18), "finishTime": ago(12)}
+    if "builds/90/timeline" in path:
+        def record(i, up, kind, name, result, start, **more):
+            return dict({"id": i, "parentId": up, "type": kind, "name": name, "state": "completed", "result": result,
+                         "startTime": ago(start), "finishTime": ago(12), "log": {"id": 12}}, **more)
+        return {"records": [record("t2", "j1", "Task", "Test the ledger", "failed", 15), record("j1", "p1", "Job", "Linux", "failed", 18),
+                            record("s1", None, "Stage", "All tests", "failed", 18, identifier="Test"), record("p1", "s1", "Phase", "x", "failed", 18),
+                            record("s2", None, "Stage", "Lint", "succeeded", 19, identifier="Lint"),
+                            record("t1", "j1", "Task", "Compile", "succeeded", 17), record("c1", "s1", "Checkpoint", "x", "succeeded", 18)]}
+    if "definitions=7&branchName=refs/heads/main&resultFilter=succeeded" in path:
+        return {"value": [{"sourceVersion": sha("HEAD~2"), "finishTime": ago(3 * DAY)}]}
+    if "builds/90/logs/12?" in path:
+        return log("/__w/1/s/", "Failed Totals.Round")
+    if "test/runs?buildUri=vstfs:///Build/Build/90&" in path:
+        return {"value": [{"id": 5}]}
+    if "test/Runs/5/results?outcomes=Failed" in path:
+        return {"value": [{"testCaseTitle": "Totals round up", "errorMessage": "Expected 3, got 2\r\nat x", "stackTrace":
+                           "   at Check.Equal() in D:\\a\\1\\s\\lib\\check.cs:line 9\r\n   at Totals.Round() in D:\\a\\1\\s\\src\\close.c:line 4"}]}
 
 def link(rel, url):
     return {"rel": rel, "url": url, "attributes": {}}
@@ -251,26 +382,32 @@ class Site(http.server.BaseHTTPRequestHandler):
             pathlib.Path(home + "forgehost.slow").unlink(missing_ok=True)   # curl asks several at once
             time.sleep(2)
         code, body = 404, {"message": "Not here"}
+        if self.headers["Host"] == LOGS:
+            hub, known = True, "Authorization" not in self.headers
         if ended or not known or self.command == knob("ended"):
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)
         elif hub and self.command == "GET" and os.path.exists(home + "forgehost.fail"):
             os.remove(home + "forgehost.fail")
             code, body = 500, {"message": "Server is busy"}
+        elif (a := gh_builds(self.command, self.headers["Host"], self.path) if hub else az_builds(self.command, self.path)) is not None:
+            code, body = 302 if isinstance(a, str) and a.startswith("https:") else 200, a
         elif hub and (self.path != "/graphql" or b"mutation" in asked):
             code, body = 200, hub_change(self.command, self.path, json.loads(asked or "{}"))
         elif not hub and (self.command == "PATCH" or "/$Task?" in self.path or "/comments?format" in self.path):
             assert self.headers["Content-Type"] == ("application/json" if "/comments?" in self.path else "application/json-patch+json")
             code, body = az_change(self.path, json.loads(asked))
         elif hub:
-            code, body = 200, github_issue() if b"issue(number" in asked else github()
+            code, body = 200, github_issue() if b"issue(number" in asked else github(asked)
         else:
             # the story's batch asks for who has each task, the inbox's does not
             for part, a in (azure_story(asked) if b"AssignedTo\"]" in asked or not asked else []) + azure():
                 if part in self.path:
                     code, body = 200, a
                     break
-        text = json.dumps(body).encode() if code != 302 else b"<html>Object moved</html>"
+        text = (body if isinstance(body, str) else json.dumps(body)).encode() if code != 302 else b"<html>Object moved</html>"
         self.send_response(code)
+        if code == 302 and body:
+            self.send_header("Location", body)
         self.send_header("Content-Length", str(len(text)))
         self.end_headers()
         self.wfile.write(text)
