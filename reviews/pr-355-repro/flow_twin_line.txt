@@ -19,9 +19,12 @@ see          you
 $ cd ../w && sed -i '1i -- 1\n-- 2\n-- 3\n-- 4\n-- 5' import.sql && git commit -qam top && git push -q origin import-batches import-batches:refs/pull/412/head
 keys gggr
 see -- 5
-# the second END or no line at all, never the first (since 4bcf63f9: no line, and R refuses)
+# Git's diff says where it went: the second END, now line 14
 keys ggR
-$ sleep 2; ! grep -q '"line":9,' ~/forgehost.sent 2>/dev/null
+see Comments only
+keys Comments<CR>
+see Review sent
+$ grep -q '"line":14,' ~/forgehost.sent
 $ touch ~/forgehost.stop
 keys :q!<CR>
 end

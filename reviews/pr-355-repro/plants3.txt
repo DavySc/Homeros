@@ -1,0 +1,9 @@
+rv3: a draft on a line the push changed keeps its number~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~		if (at[1] && n >= at[0] && n < at[0] + at[1]) return 0;¶~
+rv3: a line just above an insertion moves with it~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~		if (n > at[0]) line += at[3] - at[1];~		if (n >= at[0]) line += at[3] - at[1];
+rv3: a draft whose file Git could not compare keeps its number~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~	if (!s || !*on) return 0;~	if (!s || !*on) return n;
+rv3: an old-side draft is compared with the newest commit~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~case $k in L) c=$m;; R) c=$2;;~case $k in L) c=$2;; R) c=$2;;
+rv3: a draft keeps the other side's text name~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~		blob(&r->diff, sec_file(&r->diff, 0, path), c.left, c.on);~		blob(&r->diff, sec_file(&r->diff, 0, path), !c.left, c.on);
+rv3: a draft that lost its line after R is sent~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~	if (lost(e, p)) return;   /* the page can have been read again since R */¶~
+rv3: R while the review is on its way~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~(k == 'c' || k == 'x' || k == 'R') && p->send.pid >= 0~(k == 'c' || k == 'x') && p->send.pid >= 0
+rv3: only the first hunk of Git's diff is read~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~		if (n > at[0]) line += at[3] - at[1];¶	}~		if (n > at[0]) line += at[3] - at[1];¶		break;¶	}
+rv3: a saved draft keeps the old text name with its new line~flows FLOWS="tests/flow_review.txt tests/flow_review_care.txt"~~src/git/pr.c~s + (h->line ? h->now : h->on), s + h->path);~s + h->on, s + h->path);

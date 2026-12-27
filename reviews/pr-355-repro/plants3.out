@@ -1,0 +1,9 @@
+caught        rv3: a draft on a line the push changed keeps its number: tests/flow_review_care.txt:61: FAIL see its line was not found again
+NOT CAUGHT    rv3: a line just above an insertion moves with it
+NOT CAUGHT    rv3: a draft whose file Git could not compare keeps its number
+caught        rv3: an old-side draft is compared with the newest commit: tests/flow_review_care.txt:82: FAIL see Comments only
+caught        rv3: a draft keeps the other side's text name: tests/flow_review.txt:24: FAIL see          you   
+NOT CAUGHT    rv3: a draft that lost its line after R is sent
+caught        rv3: R while the review is on its way: tests/flow_review_care.txt:137: FAIL see Still sending
+NOT CAUGHT    rv3: only the first hunk of Git's diff is read
+caught        rv3: a saved draft keeps the old text name with its new line: - .git/homeros-drafts-412 differ: char 6, line 1

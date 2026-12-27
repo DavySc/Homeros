@@ -1,0 +1,35 @@
+# 3rd pass, control: a line put between two drafts: the one above stays, the one below is one down
+$ git init -q --bare -b main hub.git && git init -q -b main p && cd p && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f'
+$ cd p && printf 'DECLARE @n int = 0;\nWHILE 1 = 1\nBEGIN\n\tSET @n += @@ROWCOUNT;\nEND\n' > import.sql && git add . && git commit -qm init && git push -q ../hub.git main
+$ cd p && git checkout -qb import-batches && printf 'DECLARE @n int = 0;\nIF @a = 1\nBEGIN\nEND\nIF @b = 1\nBEGIN\n\tSET @n = 2;\n\tSET @n = 3;\nEND\n' > import.sql && git commit -qam batches && git push -q ../hub.git import-batches import-batches:refs/pull/412/head && git checkout -q main && git branch -qD import-batches
+$ cd p && git remote add origin https://github.com/acme/ledger.git && git config url."$FLOW_DIR/hub.git".insteadOf https://github.com/acme/ledger.git
+$ python3 "$FLOW_SRC/forgehost.py"
+$ git clone -q hub.git w && cd w && git config user.email t@t && git config user.name t && git checkout -q import-batches
+cd p
+start import.sql
+see import.sql
+keys <Space>gi
+see ○ Batch the ledger import
+keys /Batch the<CR><CR>
+see Batch the ledger import  #412
+keys /SET @n = 2<CR>c
+see : Z Z to send, Z Q to drop
+keys iAbove the new line.<Esc>ZZ
+see Above the new line.
+keys gg/SET @n = 3<CR>c
+see : Z Z to send, Z Q to drop
+keys iBelow the new line.<Esc>ZZgg
+see 2 drafts, R sends them
+$ cd ../w && sed -i '7a -- between' import.sql && git commit -qam between && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+$ sleep 2
+keys /between<CR>
+see -- between
+keys ggR
+see Comments only
+keys Comments<CR>
+see Review sent
+$ grep -q '"body":"Above the new line.","line":7,' ~/forgehost.sent && grep -q '"body":"Below the new line.","line":9,' ~/forgehost.sent
+$ touch ~/forgehost.stop
+keys :q!<CR>
+end

@@ -22,9 +22,7 @@ keys gggr
 see line three
 $ sleep 1
 keys ggR
-see Comments only
-keys Comments<CR>
-$ sleep 2
+see The line of a draft was not found again
 # the draft's line is gone: R must not send it for line 2
 $ ! grep -q '"line":2,' ~/forgehost.sent 2>/dev/null
 $ touch ~/forgehost.stop
