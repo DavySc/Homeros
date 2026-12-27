@@ -355,6 +355,15 @@ int oneright(void)
 	return 1;
 }
 
+/* mb_adjust_cursor() on byte c: coladd stays (dec_cursor() drops it) but for
+   a wide character's right half */
+static void cursor_head(long c)
+{
+	long l = (long)W->line;
+	W->col = (size_t)head(ml_get(l), c);
+	if (coladd == 1 && cells(l, (long)W->col) > 1) coladd = 0;
+}
+
 int oneleft(void)
 {
 	if (virtual_active()) {
@@ -366,7 +375,7 @@ int oneleft(void)
 	}
 	if (W->col == 0) return 0;
 	set_curswant = 1;
-	W->col = (size_t)head(ml_get((long)W->line), (long)W->col - 1);   /* keeps coladd, unlike dec_cursor() */
+	cursor_head((long)W->col - 1);
 	return 1;
 }
 
@@ -408,12 +417,11 @@ int cursor_up(long n)
 void check_cursor_col(void)
 {
 	long l = (long)W->line, n = ml_len(l), c = (long)W->col;
-	if (c > n) c = n;
+	W->col = (size_t)(c < n ? c : n);
 	/* Neovim's check_cursor_col() moves to a head byte only past the end:
 	   inside a line the cursor may stay in a cluster (stop_insert() then
 	   sees the mark after an autoindent, not its blank) */
-	if (c == n && n > 0 && !one_more() && !virtual_active()) c = head(ml_get(l), n - 1);
-	W->col = (size_t)c;
+	if (c >= n && n > 0 && !one_more() && !virtual_active()) cursor_head(n - 1);
 }
 
 /* past the end into a closed fold: its start */
