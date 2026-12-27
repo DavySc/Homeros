@@ -1,0 +1,14 @@
+--- tests/test_win.c	2026-12-27 00:31:37.562442990 +0000
++++ tests/test_win.c (probe)	2026-12-27 00:42:11.790855737 +0000
+@@ -301,6 +301,11 @@
+ 		CHECK(GetCursor() == LoadCursorW(NULL, (LPCWSTR)IDC_IBEAM));
+ 		put(&g, 3, g.cols - 1, " ", 1, ATTR_NONE);
+ 	}
++	for (int hgt = 80; hgt >= 0; hgt -= 8) { RECT wr2, cr2; GetWindowRect(win, &wr2); GetClientRect(win, &cr2);
++	  SetWindowPos(win, NULL, 0, 0, hgt % 16 ? 30 : wr2.right - wr2.left, wr2.bottom - wr2.top - cr2.bottom + hgt, SWP_NOMOVE | SWP_NOZORDER);
++	  int rr, cc; b->size(0, &rr, &cc); GetClientRect(win, &cr2); printf("PROBE client %ldx%ld: size says %d rows %d cols\n", cr2.right, cr2.bottom, rr, cc); fflush(stdout);
++	  grid_resize(&g, rr, cc); present(&g, &shown); }
++	exit(0);
+ 	POINT pt = { pad() + 4 * cw + 1, pad() + 1 * ch + 1 };
+ 	ClientToScreen(win, &pt);
+ 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, 2 * WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));

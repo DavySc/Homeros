@@ -1,0 +1,17 @@
+R2 pick: the preview box not on NormalFloat~test TESTS=tools_pick~~src/tools/pick.c~for (int i = 0; i < 1 + (P.what != PICK_SQL); i++)~for (int i = 0; i < 1; i++)
+R3 pick: CursorLine over the selected row's border cells~test TESTS=tools_pick~~src/tools/pick.c~ && c > l.x && c < l.x + l.w - 1 ? FACE_CURSOR_LINE~ ? FACE_CURSOR_LINE
+R4 pick: CursorLine stays on the first row when the selection moves~test TESTS=tools_pick~~src/tools/pick.c~r == l.y + 3 + (int)(P.sel - P.top)~r == l.y + 3
+R5 pick: a CursorLine row with nothing listed~test TESTS=tools_pick~~src/tools/pick.c~!i && P.nshown && r ==~!i && r ==
+R18 pick: a box's right side in the text colour~test TESTS=tools_pick~~src/tools/pick.c~grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);~grid_str(g, r, b.x + b.w - 1, "│", FACE_NONE);
+R6 wl: the margin not scaled with the window's scale~test TESTS=wl~~src/wl/wl.c~w->pad = (PAINT_PAD * w->scale + 60) / 120;~w->pad = PAINT_PAD;
+R7 wl: the pointer's column counted from the window's corner~test TESTS=wl~~src/wl/wl.c~mx = wl_fixed_to_int(x) * pwin->scale / 120 - pwin->pad;~mx = wl_fixed_to_int(x) * pwin->scale / 120;
+R8 wl: the margin left out of the window's columns~test TESTS=wl~~src/wl/wl.c~*cols = !u && (w->bw - 2 * w->pad) / cell_w > 0 ? (w->bw - 2 * w->pad) / cell_w : 1;~*cols = !u && w->bw / cell_w > 0 ? w->bw / cell_w : 1;
+R9 wl: a changed row's damage counted from the corner~test TESTS=wl~~src/wl/wl.c~wl_surface_damage_buffer(w->surf, w->pad, w->pad + r * cell_h,~wl_surface_damage_buffer(w->surf, 0, r * cell_h,
+R10 wl: a grid that reaches into the margin is drawn~test TESTS=wl~~src/wl/wl.c~cur->rows * cell_h > w->bh - 2 * w->pad || cur->cols * cell_w > w->bw - 2 * w->pad~cur->rows * cell_h > w->bh || cur->cols * cell_w > w->bw
+R19 wl: the input method's rectangle without the margin~test TESTS=wl~~src/wl/wl.c~PAINT_PAD + ti_c * cw, PAINT_PAD + ti_r * ch~ti_c * cw, ti_r * ch
+N3 wl: a grid too wide for the buffer is painted~test TESTS=wl~~src/wl/wl.c~ || cur->cols * cell_w > w->bw - 2 * w->pad) return;~) return;
+R12 win: a changed row copied from the corner's place~win WIN=win~~src/win/backend.c~w->mem, p, p + r * w->ch, SRCCOPY~w->mem, 0, r * w->ch, SRCCOPY
+R13 win: the wallpaper under the text taken from the corner~win WIN=win~~src/win/backend.c~w->wbits ? w->wbits + at : NULL~w->wbits
+R14 win: the bottom margin left out of the rows~win WIN=win~~src/win/backend.c~*rows = w && (r.bottom - p) / w->ch > 0 ? (r.bottom - p) / w->ch : 1;~*rows = w && r.bottom / w->ch > 0 ? r.bottom / w->ch : 1;
+N1 win: a grid too wide for the client area is painted~win WIN=win~~src/win/backend.c~ || g->cols * w->cw > cr.right - 2 * p) return;~) return;
+N2 win: the pointer above the grid reads a cell (y's lower bound)~win WIN=win~~src/win/backend.c~a = pt.x >= 0 && pt.y >= 0 && r <~a = pt.x >= 0 && r <

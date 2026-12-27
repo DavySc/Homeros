@@ -1,0 +1,20 @@
+--- tests/test_win.c	2026-12-26 23:33:06.146317412 +0000
++++ tests/test_win.c (probe)	2026-12-26 23:56:42.621191412 +0000
+@@ -290,6 +290,17 @@
+ 		SendMessageW(win, WM_SETCURSOR, (WPARAM)win, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
+ 		CHECK(GetCursor() == LoadCursorW(NULL, sh[i].id));
+ 	}
++	{   /* review probe: the pointer in the left margin beside row 4, row 3's last cell a line between windows */
++		put(&g, 3, cols - 1, " ", 1, ATTR_ROW_LINE);
++		present(&g, &shown);
++		POINT at = { 0, pad() + 4 * ch + 1 };
++		ClientToScreen(win, &at);
++		SetCursorPos(at.x, at.y);
++		SendMessageW(win, WM_SETCURSOR, (WPARAM)win, MAKELPARAM(HTCLIENT, WM_MOUSEMOVE));
++		printf("PROBE pointer at client x 0 beside row 4 (pad %d, cw %d): %s\n", pad(), cw, GetCursor() == LoadCursorW(NULL, (LPCWSTR)IDC_SIZENS) ? "the up-down resize arrow of row 3's last cell" : GetCursor() == LoadCursorW(NULL, (LPCWSTR)IDC_IBEAM) ? "the text I-beam" : "another shape");
++		fflush(stdout);
++		exit(0);
++	}
+ 	POINT pt = { pad() + 4 * cw + 1, pad() + 1 * ch + 1 };
+ 	ClientToScreen(win, &pt);
+ 	PostMessageW(win, WM_MOUSEWHEEL, MAKEWPARAM(0, 2 * WHEEL_DELTA), MAKELPARAM(pt.x, pt.y));

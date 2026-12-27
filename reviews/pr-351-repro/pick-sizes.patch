@@ -1,0 +1,30 @@
+--- tests/test_tools_pick.c	2026-12-26 23:33:06.146317412 +0000
++++ tests/test_tools_pick.c (probe)	2026-12-26 23:44:42.259091602 +0000
+@@ -207,6 +207,27 @@
+ 	for (int r = sel; r < sel + 2; r++)
+ 		CHECK(g.c[r * g.cols + x0].bg == (r == sel ? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT) && !(g.c[r * g.cols + x0].attr & ATTR_REV));
+ 	tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
++
++	/* review probe: every screen size, each picker kind, drawn under ASan; and what the colours are */
++	{
++		static const int kinds[] = { PICK_SMART, PICK_FILES, PICK_GREP, PICK_BUFFERS, PICK_SNIPPETS, PICK_SQL, PICK_PROJECTS };
++		for (unsigned k = 0; k < sizeof kinds / sizeof *kinds; k++)
++			for (int rr = 1; rr <= 45; rr += (rr < 12 ? 1 : 11))
++				for (int cc = 1; cc <= 200; cc += (cc < 12 ? 1 : 37)) {
++					CHECK(!grid_resize(&g, rr, cc));
++					e.rows = rr; e.cols = cc;
++					if (tools_pick(&e, kinds[k])) continue;
++					core_draw(&e, NULL, &g);
++					tools_draw(&e, &g);
++					tools_key(&e, 'a');
++					core_draw(&e, NULL, &g);
++					tools_draw(&e, &g);
++					tools_key(&e, KEY_ESC); tools_key(&e, KEY_ESC);
++				}
++		CHECK(!grid_resize(&g, 40, 140));
++		e.rows = 40; e.cols = 140;
++		puts("PROBE sizes done");
++	}
+ 	/* Enter opens the project's a.c, not the cwd's */
+ 	choose(PICK_FILES, "a.c", KEY_ENTER);
+ 	CHECK(!strcmp(e.buf->full, "/tmp/hp/proj/a.c"));
