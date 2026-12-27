@@ -204,7 +204,7 @@ cmake: targets in the reply's order, not by name~test TESTS=tools_cmake~~src/too
 cmake: the target kept across a configure~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].target[0] = 0;   /* the target list may have changed */¶~
 cmake: one target picked from a list of one~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (nx == 1) picked(e, 0);¶~
 cmake: a missing executable run anyway~test TESTS=tools_cmake~~src/tools/cmake.c~	else if (stat(P[cur].exe, &st))~	else if (0 && stat(P[cur].exe, &st))
-cmake: run without building first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);¶	runp = cur;¶	return run(e, &c, P[cur].root, r ? built : NULL);~	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);¶	runp = cur;¶	if (r) { str_free(&c); built(e); return 0; }¶	return run(e, &c, P[cur].root, NULL);
+cmake: run without building first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts) str_addf(&c, " && ctest --test-dir %s -C %s --output-on-failure %s", P[cur].dir, t, rest);¶	runp = cur;¶	return run(e, &c, P[cur].root, r ? built : NULL);~	if (ts) str_addf(&c, " && ctest --test-dir %s -C %s --output-on-failure %s", P[cur].dir, t, rest);¶	runp = cur;¶	if (r) { str_free(&c); built(e); return 0; }¶	return run(e, &c, P[cur].root, NULL);
 cmake: the program run in the editor's directory, not the project's~test TESTS=tools_cmake~~src/tools/cmake.c~	else exec(e, P[cur].root, P[cur].exe);~	else exec(e, ".", P[cur].exe);
 cmake: a file alone run in the editor's directory, not its own~test TESTS=tools_cmake~~src/tools/cmake.c~{ net = 0; exec(e, singledir, single); }~{ net = 0; exec(e, ".", single); }
 cmake: SPC m t runs the target~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].target[0] = 0; running = 0; with_target(e);~P[cur].target[0] = 0; running = 1; with_target(e);
@@ -242,15 +242,15 @@ cmake: SPC m d runs the program instead of debugging it~test TESTS=tools_cmake~~
 cmake: :CMake debug's arguments not passed to the debugger~test TESTS=tools_cmake~~src/tools/cmake.c~		str_addf(&c, " %s", args);¶~
 cmake: F5 on a file alone says there is no project~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (!net && (key == 'm' || key == 'r') && e->buf->path) {
 tools: :CMake test builds only, no CTest~test TESTS=tools_cmake~~src/tools/cmake.c~	if (ts) str_addf(&c, " && ctest~	if (0) str_addf(&c, " && ctest
-tools: :CMake test drops its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~--output-on-failure %s", t, rest);~--output-on-failure %s", t, "");
+tools: :CMake test drops its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~--output-on-failure %s", P[cur].dir, t, rest);~--output-on-failure %s", P[cur].dir, t, "");
 tools: SPC s s keeps every kind of symbol (snacks' filter)~test TESTS=lsp_locs~~src/tools/pick.c~		if (strstr(" Class Constructor~		if (1 || strstr(" Class Constructor
 tools: SPC s s shows the symbols' files, not their names~test TESTS=lsp_locs~~src/tools/pick.c~		if (P.what == PICK_SYMBOLS) {   /* format lsp_symbol~		if (0) {   /* format lsp_symbol
 tools: SPC s s's Enter goes to the line's start~test TESTS=lsp_locs~~src/tools/pick.c~(long)v[i].line + 1, (long)v[i].col, 0, 0);~(long)v[i].line + 1, 0, 0, 0);
 tools: SPC s s asks once, not as typed~test TESTS=lsp_locs~~src/tools/pick.c~	if (P.what == PICK_SYMBOLS) { symbols(); return; }¶	match_init~	if (0) { symbols(); return; }¶	match_init
 tools: the list's buffer may be a file another editor gave its number~test TESTS=lsp_locs~~src/tools/make.c~	return b && !b->full ? b : NULL;~	return b;
 make: any command with the same first letter runs where the last ran~test TESTS=tools_cmake~~src/tools/make.c~!strncmp(cmd, M.cmd, strlen(M.cmd))) dir = M.dir;~!strncmp(cmd, M.cmd, 1)) dir = M.dir;
-cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s %s", t, rest);
-cmake: ctest for another build type than the project's (PR 222's review, M18)~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", t, rest);~ -C %s --output-on-failure %s", "Debug", rest);
+cmake: ctest without --output-on-failure~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", P[cur].dir, t, rest);~ -C %s %s", P[cur].dir, t, rest);
+cmake: ctest for another build type than the project's (PR 222's review, M18)~test TESTS=tools_cmake~~src/tools/cmake.c~ -C %s --output-on-failure %s", P[cur].dir, t, rest);~ -C %s --output-on-failure %s", P[cur].dir, "Debug", rest);
 cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
 oil: a fill runs the watch loop, so a first look renders inside another (stack)~stack~~src/tools/oil.c~	if (e->buf == b) constrain(e);~	if (e->buf == b) tools_moved(e);
 dotnet: a .sln is not a solution, only a .slnx~test TESTS=tools_cmake~~src/tools/cmake.c~!named(d, ".slnx", s) || !named(d, ".sln", s)~!named(d, ".slnx", s)
