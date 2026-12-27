@@ -366,7 +366,7 @@ int oneleft(void)
 	}
 	if (W->col == 0) return 0;
 	set_curswant = 1;
-	dec_cursor();
+	W->col = (size_t)head(ml_get((long)W->line), (long)W->col - 1);   /* keeps coladd, unlike dec_cursor() */
 	return 1;
 }
 

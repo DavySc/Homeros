@@ -125,6 +125,10 @@ after $ keeping curswant MAXCOL):
   stays inside the Tab, so a splits it into spaces; ours is on the Tab.
 
 Neovim's own oddities, not copied:
+- . after a Visual operator on a selection that ends in $ ("ab 7 9",
+  $ v $ C-x .): do_pending_operator() sets curswant to the cursor's column
+  plus MAXCOL - 1, which overflows from column 2 on, so Neovim acts from the
+  cursor back to column 0; ours acts to the line's end again.
 - patterns over a letter with a separate combining accent (e + U+0301):
   Neovim's two engines disagree with each other there, and each with its own
   rules (\(e\|\)\. on it: the NFA engine finds no match, the backtracking
