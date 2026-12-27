@@ -159,8 +159,8 @@ answer; a cancelled run and a failed login leave the note as it was. NULL is
   one session a connection, kept open, so a temp table is there for the next
   block; blocks on different connections run at once. The status line shows
   the running or last one, Ctrl-C cancels it.
-- **Header arguments**: `:eval no` and `never` refuse; `:results silent` (or
-  `none`) shows the answer in the results split instead. What would change
+- **Header arguments**: `:eval no` and `never` refuse (`never-export` and `no-export` are about exports); `:results silent` (or
+  `none`, `discard`) shows the answer in the results split instead. What would change
   what runs, or where, and is not done here is refused, never passed over:
   `:var`, `:noweb`, `:prologue`, `:epilogue`, `:cmdline`, ob-sql's `:engine`
   and `:dbhost` ... `:database`, and `:results append` and `prepend`. Others

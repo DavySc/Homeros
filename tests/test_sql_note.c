@@ -128,8 +128,8 @@ int main(void)
 	CHECK(f5(1) == 1 && strstr(until("done"), "\n#+RESULTS:\n| ?column? |\n"));
 
 	/* refused, never passed over; the last of a key counts */
-	CHECK(gives(B " :eval no :eval yes\nselect 1 as a\n" E_, 1, "done", R "| a |\n|---|\n| 1 |\n"));
-	CHECK(says(B " :eval no\nselect 1\n" E_, 1, ":eval no") && says(B " :eval never-export\nselect 1\n" E_, 1, ":eval never"));
+	CHECK(gives(B " :eval no :eval never-export\nselect 1 as a\n" E_, 1, "done", R "| a |\n|---|\n| 1 |\n"));
+	CHECK(says(B " :eval no\nselect 1\n" E_, 1, ":eval no") && says(B " :eval never\nselect 1\n" E_, 1, ":eval never"));
 	CHECK(says(B " :var x=1\nselect $x\n" E_, 1, ":var") && says(B " :dbhost prod\nselect 1\n" E_, 1, ":dbhost") && says(B " :noweb yes\nselect 1\n" E_, 1, ":noweb"));
 	CHECK(says(B " :results append\nselect 1\n" E_, 1, "append"));
 	CHECK(says("text\n" B "\nselect 1\n" E_, 0, "no sql source block here") && says("#+begin_src c\nint x;\n" E_, 1, "no sql source block here"));

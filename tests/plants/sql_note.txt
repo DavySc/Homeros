@@ -20,7 +20,7 @@ sql note: a block's run shows its Completion time~test TESTS=sql_note~~src/sql/s
 sql note: the note's connection for a block that names one~test TESTS=sql_note~~src/sql/sql.c~blocksess(b, v[CONN] ? v[CONN] : v[BLISS])~blocksess(b, NULL)
 sql note: Davy's :dbbliss passed over~test TESTS=sql_note~~src/sql/sql.c~v[CONN] ? v[CONN] : v[BLISS]~v[CONN]
 sql note: the first of a header argument counts~test TESTS=sql_note~~src/sql/sql.c~v[i] = p;   /* the last counts */~v[i] = v[i] ? v[i] : p;
-sql note: :eval no runs~test TESTS=sql_note~~src/sql/sql.c~v[EVAL] && (!strncmp~0 && (!strncmp
+sql note: :eval no runs~test TESTS=sql_note~~src/sql/sql.c~v[EVAL] && (!strcmp~0 && (!strcmp
 sql note: :var passed over~test TESTS=sql_note~~src/sql/sql.c~else if (x < NKEY)~else if (0)
 sql note: :results append replaces~test TESTS=sql_note~~src/sql/sql.c~strstr(res, "append") ||~0 ||
 sql note: :results silent is written in the note~test TESTS=sql_note~~src/sql/sql.c~strstr(res, "silent") || strstr(res, "none")~0
@@ -33,3 +33,4 @@ sql note: a block's F5 does not go on after its :Declare~test TESTS=sql_note~~sr
 sql note: Ctrl-C and the status line mean the note's first connection~test TESTS=sql_note~~src/sql/sql.c~		if (S[i]->nr == b->nr && (S[i]->q.n && s->q.n~		if (0 && (S[i]->q.n && s->q.n
 sql note: :Disconnect loses a transaction on a block's connection~test TESTS=sql_note~~src/sql/sql.c~if (i < nS && held(x)) return -1;~if (x == s && i < nS && held(x)) return -1;
 sql note: a closed connection's line is not read again~test TESTS=sql_note~~src/sql/sql.c~if (S[i]->fd < 0) S[i]->spec = c;~(void)0;
+sql note: :eval never-export, which is about exports, refused (Org runs it)~test TESTS=sql_note~~src/sql/sql.c~!strcmp(v[EVAL], "never")~!strncmp(v[EVAL], "never", 5)

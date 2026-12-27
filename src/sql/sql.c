@@ -1832,12 +1832,12 @@ static void block(Editor *e)   /* F5 in a note */
 	if (r < 0) core_msg(e, "sql: out of memory");
 	else if (e->ks.visual) core_msg(e, "sql: F5 in a note runs the whole block the cursor is in, not a selection");
 	else if (!r || strcmp(k.lang, "sql")) core_msg(e, "sql: no sql source block here");
-	else if (v[EVAL] && (!strncmp(v[EVAL], "no", 2) || !strncmp(v[EVAL], "never", 5))) core_msg(e, "sql: this block has :eval %s", v[EVAL]);
+	else if (v[EVAL] && (!strcmp(v[EVAL], "no") || !strcmp(v[EVAL], "never"))) core_msg(e, "sql: this block has :eval %s", v[EVAL]);
 	else if (x < NKEY) core_msg(e, "sql: F5 does not do a block's %s", key[x]);
 	else if (strstr(res, "append") || strstr(res, "prepend")) core_msg(e, "sql: F5 replaces a block's results, it does not append or prepend");
 	else if ((s = blocksess(b, v[CONN] ? v[CONN] : v[BLISS])) && !idle(s, b)) {
 		s->src.n = s->text.n = s->nth = 0;
-		s->silent = strstr(res, "silent") || strstr(res, "none");
+		s->silent = strstr(res, "silent") || strstr(res, "none") || strstr(res, "discard");
 		if (str_add(&s->src, t + k.begin, k.end - k.begin) || str_add(&s->text, k.body.s, k.body.n)) core_msg(e, "sql: out of memory");
 		else {
 			s->nth = copies(s, t, k.begin, &x), s->of = copies(s, t, n, &x);
