@@ -227,7 +227,7 @@ int main(int argc, char **argv)
 	tools_dash(&e, (long long)t0.tv_sec * 1000000000 + t0.tv_nsec);
 	if (!tty) core_session_start(&e, !file);
 	core_left(&e, 0);
-	int dirty = 1, syn = 1;   /* dirty: a command ran; syn: a reparse may be pending */
+	int dirty = 1, syn = 0;   /* dirty: a command ran; syn: a reparse may be pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
 		for (int i = 0; i < BATCH && ready() && !e.quit && !lost; i++, dirty = 1) {
