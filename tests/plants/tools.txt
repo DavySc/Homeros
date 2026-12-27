@@ -186,6 +186,8 @@ cmake: one build type for every project~test TESTS=tools_cmake~~src/tools/cmake.
 cmake: -G Ninja given again on an existing build directory~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if ((n || 1) && on_path("ninja"))
 cmake: Ninja chosen without looking for it on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if (n)
 cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (0)
+cmake: .clangd's build directory not used~test TESTS=tools_cmake~~src/tools/cmake.c~" CompilationDatabase: %63~" CompilationDatabasf: %63
+cmake: .clangd's build directory not checked before the shell~test TESTS=tools_cmake~~src/tools/cmake.c~!strchr("\r\n", end)~0
 cmake: the picked build type not kept~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].type = i;~	(void)i;
 cmake: a .c file compiled as C++~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(f + n - 2, ".c")~!strcmp(f + n - 2, ".h")
 cmake: a ' in a file's name not escaped for sh~test TESTS=tools_cmake~~src/tools/cmake.c~*s == '\'' ? str_addz(c, "'\\''") : str_add(c, s, 1);~str_add(c, s, 1);

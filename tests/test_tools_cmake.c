@@ -744,6 +744,26 @@ int main(void)
 	feed(":CMake test\r");
 	until("Compilation finished");
 
+	/* the build directory .clangd names, for each command; build for a
+	   value that is not a plain relative path, a comment or clangd's words */
+	put("g/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(g CXX)\nenable_testing()\nadd_executable(hi m.cpp)\nadd_test(NAME hi COMMAND hi)\n");
+	put("g/m.cpp", "#include <stdio.h>\nint main() { FILE *f = fopen(\"ran\", \"a\"); return !f || fclose(f); }\n");
+	put("g/.clangd", "CompileFlags:\n  CompilationDatabase: out/dbg\n");
+	CHECK(!core_edit_file(&e, "g/m.cpp", 0));
+	feed(":CMake test\r");
+	until("Compilation finished");
+	CHECK(!stat("g/out/dbg/compile_commands.json", &st) && !stat("g/out/dbg/hi", &st) && stat("g/build", &st));
+	CHECK(!remove("g/ran"));
+	feed(" mr");
+	for (int i = 0; i < 1000 && (stat("g/ran", &st) || tools_term()); i++) loop_once(10);
+	CHECK(!stat("g/ran", &st) && !tools_term() && stat("g/build", &st));
+	for (const char *const *k = (const char *const[]){ "a;b", "/abs", "-x", "C:/x", "a b", "None", "Ancestors", "", NULL }; *k; k++) {
+		snprintf(path, sizeof path, "# CompilationDatabase: no\nCompileFlags:\n  CompilationDatabase: %s\n", *k);
+		put("g/.clangd", path);
+		feed(":CMake info\r");
+		if (!strstr(e.msg, "/g/build  type")) { fprintf(stderr, ".clangd %s: %s\n", *k, e.msg); CHECK(0); }
+	}
+
 	/* a file outside a project, its name quoted for the shell, into
 	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
 	   paths differ only in a separator and %, and a path longer than a

@@ -47,7 +47,7 @@ static int net;              /* the buffer is C#: its project is .NET's */
    name and executable ("" none yet; my-nvim's projects, keyed by root,
    and by kind: one root may hold a CMake project and a solution, each with
    its own); P[cur] is the one the pickers and a build's end are for */
-static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX], sln[PATH_MAX]; int type, cs; } *P;
+static struct Proj { char root[PATH_MAX], target[256], exe[PATH_MAX], sln[PATH_MAX], dir[64]; int type, cs; } *P;
 static size_t np, cur;
 /* the executables of the last configure (M.targets), sorted by name */
 static struct Exe { char name[256], path[PATH_MAX]; } *X;
@@ -118,6 +118,22 @@ static int solution(const char *f, char *root, char *sln)
 	return *sln ? 0 : -1;
 }
 
+static char *text_of(const char *f);
+/* P[cur]'s build directory, in its root: where its .clangd points clangd
+   (CompilationDatabase), so both use one; else build, where clangd looks
+   by itself.  A plain relative path only: it goes into shell commands */
+static void builddir(void)
+{
+	char f[PATH_MAX + 16], *d = P[cur].dir, end = '\n';
+	snprintf(f, sizeof f, "%s/.clangd", P[cur].root);
+	char *s = text_of(f);
+	*d = 0;
+	for (char *l = s; l && !*d; l = (l = strchr(l, '\n')) ? l + 1 : NULL)
+		sscanf(l, " CompilationDatabase: %63[A-Za-z0-9._/-]%c", d, &end);
+	free(s);
+	if (!*d || !strchr("\r\n", end) || strchr("-/", *d) || !strcmp(d, "Ancestors") || !strcmp(d, "None")) strcpy(d, "build");
+}
+
 /* The project of the current buffer (its directory; the current one for a
    buffer without a name): the topmost directory of the unbroken chain of
    CMakeLists.txt above it (find_root), into P[cur], made on first use */
@@ -139,33 +155,34 @@ static int project(Editor *e)
 		strcpy(P[np++].root, r);
 	}
 	strcpy(P[cur].sln, sln);   /* another may have been made since */
+	builddir();
 	return 0;
 }
 
 /* No build directory yet: no CMakeCache.txt in it */
 static int fresh(void)
 {
-	char f[PATH_MAX + 32];
+	char f[PATH_MAX + 96];
 	struct stat st;
-	snprintf(f, sizeof f, "%s/build/CMakeCache.txt", P[cur].root);
+	snprintf(f, sizeof f, "%s/%s/CMakeCache.txt", P[cur].root, P[cur].dir);
 	return stat(f, &st) != 0;
 }
 
 /* M.configure: the build directory's compile_commands.json is the one
-   clangd finds (it looks in build/ above each file), so it is not linked
+   clangd finds (builddir()), so it is not linked
    to the root; a generator only for a new build directory (no cache), as
    re-giving one is an error */
 static void configure(Editor *e, Str *c)
 {
 	/* the codemodel reply asked for, which the configure writes */
-	char q[PATH_MAX + 64];
-	snprintf(q, sizeof q, "%s/build/.cmake/api/v1/query/codemodel-v2", P[cur].root);
+	char q[PATH_MAX + 128];
+	snprintf(q, sizeof q, "%s/%s/.cmake/api/v1/query/codemodel-v2", P[cur].root, P[cur].dir);
 	file_mkdirs(q);
 	FILE *f = fopen(q, "w");
 	if (f) fclose(f);
 	P[cur].target[0] = 0;   /* the target list may have changed */
 	int n = fresh();
-	str_addf(c, "cmake -S . -B build -DCMAKE_BUILD_TYPE=%s -DCMAKE_EXPORT_COMPILE_COMMANDS=ON", types[P[cur].type]);
+	str_addf(c, "cmake -S . -B %s -DCMAKE_BUILD_TYPE=%s -DCMAKE_EXPORT_COMPILE_COMMANDS=ON", P[cur].dir, types[P[cur].type]);
 	if (n && on_path("ninja")) str_addz(c, " -G Ninja");
 #ifdef _WIN32
 	/* Visual Studio's generators write no compile_commands.json */
@@ -303,8 +320,8 @@ static int byname(const void *a, const void *b) { return strcmp(((const struct E
 static void targets(void)
 {
 	static Js a, b, c;
-	char reply[PATH_MAX + 64], idx[256] = "", v[PATH_MAX];
-	snprintf(reply, sizeof reply, "%s/build/.cmake/api/v1/reply", P[cur].root);
+	char reply[PATH_MAX + 128], idx[256] = "", v[PATH_MAX];
+	snprintf(reply, sizeof reply, "%s/%s/.cmake/api/v1/reply", P[cur].root, P[cur].dir);
 	nx = 0;
 	DIR *d = opendir(reply);
 	for (struct dirent *de; d && (de = readdir(d)); )
@@ -331,8 +348,8 @@ static void targets(void)
 			if (qn) XN = qn;
 			if (!q || !qn) return;
 			strcpy(X[nx].name, name);
-			if (path_abs(v)) snprintf(X[nx++].path, sizeof X->path, "%s", v);   /* outside build/, e.g. CMAKE_RUNTIME_OUTPUT_DIRECTORY */
-			else snprintf(X[nx++].path, sizeof X->path, "%.2000s/build/%.2000s", P[cur].root, v);
+			if (path_abs(v)) snprintf(X[nx++].path, sizeof X->path, "%s", v);   /* outside the build directory, e.g. CMAKE_RUNTIME_OUTPUT_DIRECTORY */
+			else snprintf(X[nx++].path, sizeof X->path, "%.2000s/%s/%.2000s", P[cur].root, P[cur].dir, v);
 		}
 	}
 }
@@ -690,7 +707,7 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	if (!strcmp(sub, "type")) return net ? tools_select(e, "Configuration", configs, 2, typed) : tools_select(e, "CMake build type", types, 4, typed);
 	if (!strcmp(sub, "info")) {
 		if (net) core_msg(e, "solution: %s  configuration: %s  startup: %s", P[cur].sln, t, *P[cur].target ? P[cur].target : "(unset)");
-		else core_msg(e, "root: %s  build: %s/build  type: %s  target: %s", P[cur].root, P[cur].root, t, *P[cur].target ? P[cur].target : "(unset)");
+		else core_msg(e, "root: %s  build: %s/%s  type: %s  target: %s", P[cur].root, P[cur].root, P[cur].dir, t, *P[cur].target ? P[cur].target : "(unset)");
 		return 0;
 	}
 	if (!strcmp(sub, "nearest")) {
@@ -715,9 +732,9 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	}
 	/* M.build: configure first without a cache */
 	if (*sub != 'c' && fresh()) configure(e, &c), str_addz(&c, " && ");
-	str_addf(&c, "cmake --build build --config %s%s", t, *sub == 'c' ? " --target clean" : "");
+	str_addf(&c, "cmake --build %s --config %s%s", P[cur].dir, t, *sub == 'c' ? " --target clean" : "");
 	/* test: then CTest, the rest of cmd its arguments (Visual Studio's Run All Tests) */
-	if (ts) str_addf(&c, " && ctest --test-dir build -C %s --output-on-failure %s", t, rest);
+	if (ts) str_addf(&c, " && ctest --test-dir %s -C %s --output-on-failure %s", P[cur].dir, t, rest);
 	runp = cur;
 	return run(e, &c, P[cur].root, r ? built : NULL);
 }

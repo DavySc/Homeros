@@ -80,7 +80,9 @@ int  tools_make(struct Editor *e, const char *cmd);
    (build, then ctest --output-on-failure, the rest of cmd its arguments)
    or info,
    for the project: the topmost directory of the unbroken chain of
-   CMakeLists.txt above the buffer.  They run as tools_make does, in that directory; a write or
+   CMakeLists.txt above the buffer.  Its build directory is build, or the
+   one its .clangd names (CompilationDatabase, a plain relative path).
+   They run as tools_make does, in that directory; a write or
    SPC c C builds again without running.  Outside a project SPC m m,
    m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,
    warnings, -g) into stdpath("state")/cpp/<name>-<hash of its path>; m r
