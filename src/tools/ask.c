@@ -46,7 +46,7 @@ static void clean(Str *s, int line)
 	size_t k = 0;
 	for (size_t i = 0; i < s->n; i++) {
 		unsigned char c = (unsigned char)s->s[i];
-		if (c == 0xC2 && (unsigned char)s->s[i + 1] < 0xA0) i++;
+		if (c == 0xC2 && (s->s[i + 1] & 0xE0) == 0x80) i++;
 		else if (line && c < ' ') s->s[k++] = ' ';
 		else if ((c >= ' ' && c != 127) || c == '\n' || c == '\t') s->s[k++] = (char)c;
 	}
