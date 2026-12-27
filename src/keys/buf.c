@@ -7,6 +7,7 @@
 
 
 int set_curswant;
+int beeped;
 
 /* A few lines kept as NUL-terminated copies: Neovim's code holds two or
    three line pointers at once.  gen changes with every edit keys makes and
@@ -160,7 +161,7 @@ long col_of_vcol(long l, long v, int past_end)
 
 /* the cursor may sit on the end of line in Insert and Visual mode
    (coladvance2()'s one_more, 'selection' inclusive) */
-static int one_more(void) { return E->mode == MODE_INSERT || VIsual_active || restart_edit; }
+static int one_more(void) { return E->mode == MODE_INSERT || VIsual_active || restart_edit || mc_anchor; }
 
 /* the cells of the character at col, as oneright() counts them: a Tab
    or a control character is 1 */

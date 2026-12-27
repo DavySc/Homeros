@@ -84,6 +84,7 @@ int  u_save_cursor(void);             /* an undo step even if nothing changes; -
 int  u_save(size_t a, size_t z);      /* one that saves lines [a, z) as they are; -1 E21 */
 int  is_empty_buf(void);
 void beep(void);                      /* beep_flush(): drops stuffed keys */
+extern int beeped;
 
 /* motion.c */
 int  lisp(void);                     /* 'lisp': a Racket buffer */
@@ -261,7 +262,7 @@ void redo_keep(int keep);   /* save (1) and restore (0) the redo buffers around 
 void search_set(const char *pat);   /* setreg('/') */
 
 /* multiple cursors (mc.c) */
-extern int mc_replay, mc_edit, mc_ran_reg;
+extern int mc_replay, mc_edit, mc_ran_reg, mc_anchor;
 long mc_n(void);
 void mc_Q(long count0);
 void mc_clear(void);
@@ -271,6 +272,12 @@ int  mc_next(void);
 void mc_typed(int k, int start);
 void mc_hold(int on);
 void mc_clock_edge(void);
+int  ins_plain(void);
+int  ins_waiting(void);
+extern long change_count;
+void ins_state(int save);
+int mc_join(void);
+int mc_ins_replaying(void);
 void keys_run(const int *k, long n, int typed);   /* keys.c: a replay's keys, to their end, then out of Insert and Visual mode */
 void regs_keep(int how);   /* ops.c: a cascade's registers */
 extern int searchc_inclusive;

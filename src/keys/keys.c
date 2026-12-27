@@ -93,13 +93,19 @@ void typebuf_ins(const int *k, long n)
 int stuff_empty(void) { return !rb1.n && !rb2.n; }
 
 /* flush_buffers(FLUSH_MINIMAL) */
-void beep(void) { rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0; }
+static void flush(void) { rb1.n = rb2.n = tb.n = rb1.at = rb2.at = 0; }
+
+void beep(void)
+{
+	flush();
+	beeped = 1;
+}
 
 static int next(int *k)
 {
 	/* emsg() or got_int, as vgetorpeek() looks for: the rest of a macro is
 	   not run; a Ctrl-C itself comes as the next typed key */
-	if (core_error || loop_breakcheck()) beep();
+	if (core_error || loop_breakcheck()) flush();
 	/* check_end_reg_executing(): a read with none of the register's keys
 	   left in the typeahead ends its execution */
 	if (!tb.n) E->ks.executing = 0;
@@ -108,7 +114,7 @@ static int next(int *k)
 	if (!q) return 0;
 	*k = q->k[q->head++];
 	q->n--;
-	key_stuffed = q != &tb;
+	key_stuffed = q != &tb || mc_replay;   /* a replay's keys are not mapped (feedkeys(…, "n")) */
 	key_typed = 0;   /* an executed register's keys are not typed either */
 	return 1;
 }
@@ -157,14 +163,14 @@ static void run(int k, int pending)
 	while (next(&k));
 }
 
-/* a cascade's replay (mc.c), as feedkeys(…, "x") runs keys: stuffed (a
-   beep drops the rest), or typed, each on its own (a beep drops only what
+/* a cascade's replay (mc.c), as feedkeys(…, "nix") runs keys: in the
+   typeahead, after what its commands stuff (a beep drops the rest), or typed, each on its own (a beep drops only what
    a register stuffed); then Esc while Insert or Visual mode or a command
    is left open */
 void keys_run(const int *k, long n, int typed)
 {
 	if (typed) for (long i = 0; i < n; i++) run(k[i], 0);
-	else if (n) stuff(k + 1, n - 1), run(*k, 0);
+	else if (n) typebuf_ins(k + 1, n - 1), run(*k, 0);
 	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);
 }
 
