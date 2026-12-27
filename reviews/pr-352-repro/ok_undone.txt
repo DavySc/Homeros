@@ -1,0 +1,22 @@
+# J: undone back to the file's text, then a crash
+$ printf 'on disk\n' > a.txt
+start a.txt
+see on disk
+keys Ix<Esc>
+see xon disk
+keys u
+not xon disk
+kill
+start
+see Find File
+see a crash left unsaved text: 1
+keys s
+see a.txt
+not xon disk
+keys :q<CR>
+end
+start
+see Find File
+not a crash left
+keys q
+end

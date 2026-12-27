@@ -216,6 +216,7 @@ void invoke_edit(int cmdchar, long count, int repl);
 void edit_restart(int r);
 void insert_check(int more);
 void insert_key(int k, int pending);
+int  literal(int *k, int *c, int first);
 int  open_cmd(int dir);
 void ins_char_bytes(const char *s, long n);
 int  stuff_inserted(int c, long count, int no_esc);

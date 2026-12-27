@@ -1,0 +1,7 @@
+keys: >> leaves a closed fold shut (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~	fold_open_cursor();   /* op_shift(): the cursor line is not in a closed fold */¶~
+keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1) {~		if (1) {
+keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	beginline(BL_SOL | BL_FIX);¶	b_op_start = oap->start;¶	b_op_end = oap->end;~	beginline(BL_SOL | BL_FIX);
+keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~	B->tick++;            /* its changed_lines()~	(void)0;            /* its changed_lines()
+keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)~test TESTS=~~src/keys/ops.c~	changed(oap->start.lnum, 0);   /*~	/*
+keys: Ctrl-C does not stop > (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~for (long i = oap->line_count - 1; i >= 0 && !loop_breakcheck(); i--) {~for (long i = oap->line_count - 1; i >= 0; i--) {
+keys: = that changes no indent is a change for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if (first >= 0) changed(first, 0);~changed(first >= 0 ? first : start, 0);

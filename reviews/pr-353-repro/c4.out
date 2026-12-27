@@ -1,0 +1,28 @@
+16 cases, 9 differ, 0 of them where Neovim writes a NUL
+{"text": "é 𐐀 é\n", "keys": ["h", "l", "<C-v>", "j", "j", "j", "2", "5", "6", "l", "A", "<Esc>", "p", ".", "\"", "a", "r", "<C-q>", "u", "f", "f", "f", "f", ".", "w", "2", ".", "<C-v>", "j", "j", "j", "2", "5", "5", "l", "A", "<Esc>", "y", "l", "l", "l", "h"]} 
+  nvim ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                   
+  ours ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                   
+{"text": "é 𐐀 é\n", "keys": ["l", "<C-v>", "2", "5", "6", "l", "A", "<Esc>", "p", ".", "\"", "a", "r", "<C-q>", "u", "f", "f", "f", "f", ".", "w", "2", ".", "<C-v>", "2", "5", "5", "l", "A", "<Esc>"]} 
+  nvim ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                     
+  ours ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                     
+{"text": "é 𐐀 é\n", "keys": ["l", "<C-v>", "2", "5", "6", "l", "A", "<Esc>", "p", ".", "r", "<C-q>", "u", "f", "f", "f", "f", "<C-v>", "2", "5", "5", "l", "A", "<Esc>"]} 
+  nvim ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                     
+  ours ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                     
+{"text": "é 𐐀 é\n", "keys": ["l", "<C-v>", "2", "5", "6", "l", "A", "<Esc>", "r", "<C-q>", "u", "f", "f", "f", "f", "<C-v>", "2", "5", "5", "l", "A", "<Esc>"]} 
+  nvim ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                     
+  ours ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                     
+{"text": "é 𐐀 é\n", "keys": ["l", "<C-v>", "2", "0", "l", "A", "<Esc>", "r", "<C-q>", "u", "f", "f", "f", "f", "<C-v>", "2", "5", "l", "A", "<Esc>"]} 
+  nvim ['é 𐐀 é                \uffff                    '] [1, 48] 
+  ours ['é 𐐀 é                \uffff                         '] [1, 53]
+{"text": "é 𐐀 é\n", "keys": ["l", "<C-v>", "2", "0", "l", "A", "<Esc>", "r", "<C-q>", "u", "f", "f", "f", "f", "<C-v>", "2", "5", "l", "A", "x", "<Esc>"]} 
+  nvim ['é 𐐀 é                \uffff                    x'] [1, 26] 
+  ours ['é 𐐀 é                \uffff                         x'] [1, 26]
+{"text": "é 𐐀 é\n", "keys": ["l", "<C-v>", "2", "0", "l", "A", "<Esc>", "r", "<C-q>", "u", "f", "f", "f", "f", "w", "<C-v>", "2", "5", "l", "A", "x", "<Esc>"]} 
+  nvim ['é 𐐀 é                \uffff                    x'] [1, 26] 
+  ours ['é 𐐀 é                \uffff                         x'] [1, 26]
+{"text": "é 𐐀 é\n", "keys": ["$", "r", "<C-q>", "u", "f", "f", "f", "f", "<C-v>", "5", "l", "A", "x", "<Esc>"]} 
+  nvim ['é 𐐀 \uffffx'] [1, 8] 
+  ours ['é 𐐀 \uffff     x'] [1, 8]
+{"text": "é 𐐀 é\n", "keys": ["$", "r", "<C-q>", "u", "f", "f", "f", "e", "<C-v>", "5", "l", "A", "x", "<Esc>"]} 
+  nvim ['é 𐐀 \ufffex'] [1, 8] 
+  ours ['é 𐐀 \ufffe     x'] [1, 8]

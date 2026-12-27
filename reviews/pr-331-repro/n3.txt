@@ -1,0 +1,12 @@
+=== c1 closing bracket there :: t :: [Qty Left]
+create table item ([Qty Left] int)
+select * from item where [Q|]
+=== c2 quote takeover tsql plain name :: "i :: id
+create table item ([Qty Left] int, id int)
+select * from item where |
+=== c3 bracket before table in column ctx :: [it :: item
+create table item ([Qty Left] int, id int)
+select | from item
+=== c4 keyword after bracket :: [ma :: max
+create table item ([Qty Left] int, id int)
+select | from item

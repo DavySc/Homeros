@@ -16,7 +16,8 @@ int debug_start(struct Editor *e, const char *cmdline);
 /* Visual Studio's keys: F9 a breakpoint on the cursor's line (on, or off
    again), Ctrl+Shift+F9 deletes them all (Delete All Breakpoints); while
    a session is open F5 runs on, F10 steps over, F11 into, Shift+F11 out,
-   Shift+F5 ends it; at a stop Ctrl+F10 runs on to the
+   Shift+F5 ends it; while it runs Ctrl-C halts it (Break All), and F9 is
+   in force at once; at a stop Ctrl+F10 runs on to the
    cursor's line, the breakpoints still in force (Run To Cursor), and
    Ctrl+Shift+F10 moves the stopped thread there, within the function it
    is in, without running (Set Next Statement).  keys calls it after sql_key, so F5 in

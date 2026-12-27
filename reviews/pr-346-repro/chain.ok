@@ -13,3 +13,10 @@ ok mcdc
 ok flows FLOWS=
 ok lean
 ok frama
+FAIL fuzz FUZZ_SECONDS=60
+ok org-conform
+ok tsan
+ok debug-dirs
+ok specs
+ok wincc
+CHAIN-END
