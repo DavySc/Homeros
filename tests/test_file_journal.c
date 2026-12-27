@@ -23,6 +23,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <signal.h>
+#include <sys/file.h>
 #include <sys/resource.h>
 #include <stdio.h>
 #include <string.h>
@@ -44,6 +45,18 @@ int ftruncate(int fd, off_t n) { return nocut ? -1 : (int)syscall(SYS_ftruncate,
 int fsync(int fd) { fsyncs++; return (int)syscall(SYS_fsync, fd); }
 
 static char dir[] = "/tmp/homeros-journal-XXXXXX", path[256], jname[700];
+
+static int others;   /* before our next lock: -1 its editor closes, removing the name; else that errno */
+int flock(int fd, int op)
+{
+	int o = others;
+	if (o && op & LOCK_EX) {
+		others = 0;
+		if (o < 0) CHECK(!unlink(jname));
+		else { errno = o; return -1; }
+	}
+	return (int)syscall(SYS_flock, fd, op);
+}
 
 /* the model */
 enum { CAP = 1 << 16 };
@@ -457,7 +470,7 @@ static void list(void *ctx, const char *p, int n)
 	(void)ctx;
 	CHECK(nlisted < 8 && !p == (n > 0));
 	if (p) snprintf(listed[nlisted++], sizeof *listed, "%s", p);
-	else snprintf(listed[nlisted++], sizeof *listed, "%d", n);
+	else snprintf(listed[nlisted++], sizeof *listed, "#%d", n);
 }
 static int lists(const char *p)
 {
@@ -491,14 +504,14 @@ static void crashed(void)
 	strcpy(was, jname);
 	strcpy(strrchr(jname, '/') + 1, "3");
 	CHECK(!access(jname, F_OK));
-	CHECK(journal_left(list, NULL) == 3 && nlisted == 3 && lists("1") && lists("2") && lists(file));
+	CHECK(journal_left(list, NULL) == 3 && nlisted == 3 && lists("#1") && lists("#2") && lists(file));
 	CHECK(access(jname, F_OK) && journal_left(NULL, NULL) == 3);
 	/* a new one takes no crash's number */
 	CHECK(!journal_nameless(0, &j, &t, &st, &id) && !t && !access(jname, F_OK));
 	CHECK(journal_nameless(2, &k, &t, &st, &id) == 1 && text_len(t) == 2);
 	text_free(t);
 	nlisted = 0;
-	CHECK(journal_left(list, NULL) == 2 && !lists("2"));
+	CHECK(journal_left(list, NULL) == 2 && !lists("#2"));
 	journal_close(k);
 	journal_close(j);
 	CHECK(journal_open(file, &j, &t, &st, &id) == 1 && text_len(t) == 3);
@@ -539,6 +552,60 @@ static void crashed(void)
 	strcpy(jname, was);
 	text_free(x);
 	puts("  what a crash left is listed and opened: without a name, in a folder that is gone; what holds no text goes");
+}
+
+/* what another editor does between our open of a journal and our lock */
+static void between(void)
+{
+	Journal *j;
+	Text *t;
+	unsigned st;
+	FileId id;
+	/* it closes: the name is made again, or its journal would be nobody's */
+	others = -1;
+	CHECK(journal_open(path, &j, &t, &st, &id) == 0 && !access(jname, F_OK));
+	journal_close(j);
+	/* no locks here (a network share): said at once, not waited for */
+	others = ENOLCK;
+	CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == ENOLCK);
+	/* a start finds one without a text, which an editor then opens */
+	CHECK(!access(jname, F_OK));
+	others = EWOULDBLOCK;
+	CHECK(!journal_left(NULL, NULL) && !others && !access(jname, F_OK));
+	CHECK(!journal_left(NULL, NULL) && access(jname, F_OK));
+	puts("  a journal removed, locked or not to be locked between our open and our lock");
+}
+
+/* another editor's start looks at what a crash left again and again: who
+   opens the file meanwhile gets its journal every time */
+static void looked_at(void)
+{
+	static char a[1 << 20];
+	enum { N = 200 };
+	Journal *j;
+	Text *t, *x = text_new(a, sizeof a);
+	unsigned st;
+	FileId id = { 0 };
+	int w;
+	fflush(stdout);
+	pid_t p = fork(), look;
+	if (!p) _exit(journal_open(path, &j, &t, &st, &id) || journal_base(j, x, 0, &id));
+	CHECK(waitpid(p, &w, 0) == p && !w);
+	pid_t me = getpid();
+	if (!(look = fork())) {
+		while (getppid() == me) journal_left(NULL, NULL);
+		_exit(0);
+	}
+	for (int i = 0; i < N; i++) {
+		if (!(p = fork())) _exit(journal_open(path, &j, &t, &st, &id) != 1);
+		CHECK(waitpid(p, &w, 0) == p && !w);
+	}
+	kill(look, SIGKILL);
+	CHECK(waitpid(look, NULL, 0) == look && journal_open(path, &j, &t, &st, &id) == 1);
+	text_free(t);
+	text_free(x);
+	journal_close(j);
+	printf("  %d opens of a file while another editor looks at its journal: none refused\n", N);
 }
 
 static void durable(void)
@@ -690,6 +757,8 @@ int main(void)
 	locks();
 	names();
 	crashed();
+	looked_at();
+	between();
 	durable();
 	puts("test_file_journal: recovered after kill -9, torn and corrupt tails dropped, one editor per file");
 	return 0;

@@ -84,12 +84,13 @@ void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void 
 	if (o) closedir(o);
 }
 
-int state_lock(int fd, const char *name, long long *size)
+int state_lock(int fd, const char *name, long long *size, int look)
 {
 	struct stat a, b;
 	/* a lock, not the file's presence, says another editor is live: a
 	   crashed one's lock went with its process */
-	if (flock(fd, LOCK_EX | LOCK_NB)) return -1;
+	if (flock(fd, (look ? LOCK_SH : LOCK_EX) | LOCK_NB)) return -1;
+	if (look) flock(fd, LOCK_UN);
 	/* the holder before us may have removed the name meanwhile */
 	if (fstat(fd, &a) || stat(name, &b) || a.st_ino != b.st_ino || a.st_dev != b.st_dev) return 1;
 	*size = a.st_size;

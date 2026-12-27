@@ -430,12 +430,57 @@ static void before_watch(void)
 	puts("  an outside change between the load and the watch: W11 at the first edit");
 }
 
-/* the lock another editor takes just before the nth one here */
+/* another editor has each journal locked at the next taken tries to have it,
+   not at a look */
 static int taken;
 int flock(int fd, int op)
 {
-	if (taken && !--taken) { errno = EWOULDBLOCK; return -1; }
+	if (taken && op & LOCK_EX && taken--) { errno = EWOULDBLOCK; return -1; }
 	return (int)syscall(SYS_flock, fd, op);
+}
+
+/* a dies of a crash: its lock goes, its journal stays, under number 1 */
+static void dies(Editor *a, const char *st)
+{
+	char one[700], two[700];
+	snprintf(one, sizeof one, "%s/homeros/journal/1", st);
+	snprintf(two, sizeof two, "%s/homeros/journal/2", st);
+	CHECK(a->buf->journal && !link(one, two));
+	core_free(a);
+	CHECK(access(one, F_OK) && !rename(two, one));
+}
+
+/* which buffers get a number's journal, and what is in it */
+static void numbered(const char *st)
+{
+	Editor e;
+	CHECK(!core_open(&e, NULL));
+	e.buf->nofile = 1;   /* a tool's: no text of the person's */
+	keys_feed(&e, 'i', 0);
+	keys_feed(&e, 'x', 0);
+	CHECK(text_len(e.buf->text) == 2 && !e.buf->journal);
+	core_free(&e);
+	/* a file another editor journals: not as a text without a name */
+	put(path, "held\n");
+	taken = 1000;
+	CHECK(!core_open(&e, path) && strstr(e.msg, "another editor"));
+	taken = 0;
+	keys_feed(&e, 'x', 0);
+	CHECK(text_len(e.buf->text) == 4 && !e.buf->journal);
+	core_free(&e);
+	/* a buffer filled anew: what is typed after stands on the new text */
+	CHECK(!core_open(&e, NULL));
+	keys_feed(&e, 'i', 0);
+	keys_feed(&e, 'x', 0);
+	keys_feed(&e, KEY_ESC, 0);
+	core_buf_fill(&e, e.buf, "filled\n", 7, 0);
+	keys_feed(&e, 'x', 0);
+	dies(&e, st);
+	CHECK(!core_open(&e, NULL));
+	core_left(&e, 1);
+	CHECK(text_len(e.buf->text) == 6 && text_has(e.buf->text, 0, "illed\n", 6));
+	core_free(&e);
+	puts("  a tool's buffer and a file whose journal is held get no number; a filled buffer is journalled from its new text");
 }
 
 static void nameless(const char *st)
@@ -452,24 +497,18 @@ static void nameless(const char *st)
 	CHECK(!setenv("XDG_STATE_HOME", st, 1) && !core_open(&a, NULL));
 	keys_feed(&a, 'i', 0);
 	keys_feed(&a, 'x', 0);
-	CHECK(a.buf->journal);
-	/* the crash: a's lock goes, its journal stays */
-	char one[700], two[700];
-	snprintf(one, sizeof one, "%s/homeros/journal/1", st);
-	snprintf(two, sizeof two, "%s/homeros/journal/2", st);
-	CHECK(!link(one, two));
-	core_free(&a);
-	CHECK(access(one, F_OK) && !rename(two, one));
+	dies(&a, st);
 	CHECK(!core_open(&e, NULL));
 	core_left(&e, 0);
 	CHECK(strstr(e.msg, "a crash left unsaved text: 1"));
-	taken = 2;
+	taken = 1000;
 	core_left(&e, 1);
-	CHECK(!taken && !strncmp(e.msg, "E303: ", 6) && !e.buf->journal);
+	CHECK(!strncmp(e.msg, "E303: ", 6) && !e.buf->journal && !e.bufs->next);
+	taken = 3;   /* and only looks at it: gone in a moment */
 	core_left(&e, 1);
-	CHECK(!strncmp(e.msg, "1 recovered", 11) && e.buf->journal && core_modified(e.buf) && text_len(e.buf->text) == 2);
+	CHECK(!strncmp(e.msg, "1 recovered", 11) && e.buf->journal && core_modified(e.buf) && text_len(e.buf->text) == 2 && !e.bufs->next);
 	core_free(&e);
-	CHECK(access(one, F_OK));
+	CHECK(!journal_left(NULL, NULL));
 	puts("  a text without a name comes back; one that cannot be opened is not counted; no journal to be had is said once");
 }
 
@@ -489,6 +528,7 @@ int main(void)
 	firstchar();
 	before_watch();
 	nameless(st);
+	numbered(st);
 	char cmd[300];
 	snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
 	CHECK(!system(cmd));

@@ -1299,6 +1299,13 @@ static int buf_empty(const Buf *b)
 
 static int edit_file(Editor *e, const char *path, int force, int split);
 
+/* curbuf_reusable(): an empty, unchanged buffer without a name that no other
+   window shows */
+static int reusable(Editor *e, const Buf *b)
+{
+	return !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
+}
+
 typedef struct { Editor *e; int opened; } Crashed;
 
 static void left(void *ctx, const char *path, int n)
@@ -1308,11 +1315,22 @@ static void left(void *ctx, const char *path, int n)
 	Text *t;
 	unsigned st;
 	FileId id;
-	if (core_edit_file(e, n ? "" : path, 0)) return;
-	if (n) {
-		if (journal_nameless(n, &e->buf->journal, &t, &st, &id) != 1) { core_msg(e, NOJOURNAL); return; }
-		recover(e->buf, t, st, &id, 0);
-		FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == e->buf) win_invalidate(w);
+	if (path) {
+		if (core_edit_file(e, path, 0)) return;
+	} else {
+		/* a buffer of its own: the empty one here may have a journal and undo
+		   history, and the start screen over it.  That one then goes */
+		int nr = reusable(e, e->buf) ? e->buf->nr : 0;
+		Buf *b = buf_new(e, NULL);
+		if (!b) return;
+		if (journal_nameless(n, &b->journal, &t, &st, &id) != 1) {
+			core_buf_delete(e, b->nr, 1);
+			core_msg(e, NOJOURNAL);
+			return;
+		}
+		recover(b, t, st, &id, 0);
+		if (enter_buffer(e, b, ENTER_E)) return;
+		if (nr) core_buf_delete(e, nr, 0);
 	}
 	c->opened++;
 }
@@ -1324,7 +1342,7 @@ void core_left(Editor *e, int open)
 		char was[sizeof e->msg];
 		int k = journal_left(NULL, NULL);
 		strcpy(was, e->msg);
-		if (k) core_msg(e, "%s%sa crash left unsaved text: %d (SPC D s opens it)", was, *was ? "; " : "", k);
+		if (k) core_msg(e, "a crash left unsaved text: %d (SPC D s opens it)%s%s", k, *was ? "; " : "", was);   /* first, as a long file name fills the line */
 		return;
 	}
 	int n = journal_left(left, &c);
@@ -1394,10 +1412,9 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 	}
 	Buf *to = *path ? core_buf_path(e, path) : NULL, *prev_alt = w->alt;
 	if (to == b) return 0;
-	/* buflist_new() reuses an empty, unchanged buffer without a name that
-	   no other window shows (curbuf_reusable()); the alternate becomes the
-	   buffer itself unless there was one */
-	if (!to && !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b)) {
+	/* buflist_new() reuses such a buffer; the alternate becomes the buffer
+	   itself unless there was one */
+	if (!to && reusable(e, b)) {
 		clrallmarks(b);
 		if (*path) {
 			umarks_drop(b);            /* by address: the copy below would keep them */

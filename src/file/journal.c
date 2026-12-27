@@ -188,21 +188,28 @@ static int replay(const char *b, size_t n, char *file, Text **t, unsigned *state
 	}
 }
 
+/* TRY: the lock is ours or another editor's.  WAIT: a lock that goes within
+   TRIES ms was only another's look.  LOOK: read, not ours to write; no lock is
+   held meanwhile, so that no editor is refused its own journal for it */
+enum how { LOOK, TRY, WAIT };
+enum { TRIES = 20 };
+
 /* the journal kept under name, of file ("": whichever its base names) */
-static int open_as(const char *name, const char *file, Journal **jp, Text **t, unsigned *state, FileId *id)
+static int open_as(const char *name, const char *file, enum how how, Journal **jp, Text **t, unsigned *state, FileId *id)
 {
 	Journal *j = calloc(1, sizeof *j);
 	long long size;
-	int l;
+	int l, tries = how == WAIT ? TRIES : 0;
 	*jp = NULL; *t = NULL;
 	if (!j) goto fail;
 	strcpy(j->file, file);
 	for (;;) {
-		j->fd = state_open("journal", name, j->name, sizeof j->name, O_RDWR | O_CREAT | O_APPEND);
+		j->fd = state_open("journal", name, j->name, sizeof j->name, how == LOOK ? O_RDONLY : O_RDWR | O_CREAT | O_APPEND);
 		if (j->fd < 0) goto fail;
-		if (!(l = state_lock(j->fd, j->name, &size))) break;
-		if (l < 0) goto fail_fd;
+		if (!(l = state_lock(j->fd, j->name, &size, how == LOOK))) break;
+		if (l < 0 && (errno != EWOULDBLOCK || !tries--)) goto fail_fd;
 		close(j->fd);
+		if (l < 0) usleep(1000);
 	}
 	/* just opened, so the read starts at 0 */
 	char *buf = malloc((size_t)size + 1);
@@ -212,13 +219,14 @@ static int open_as(const char *name, const char *file, Journal **jp, Text **t, u
 	/* two paths can share a name ('%' in a path); leave the other's alone */
 	if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
 	free(buf);
+	*jp = j;
+	if (how == LOOK) return *t != NULL;
 	/* a torn tail goes before anything is appended; one that stays makes the
 	   next change write a base, which tries again */
 	j->based = !ftruncate(j->fd, (off_t)j->len) && *t;
 	/* what a crash left is all there is of it: a refused sync later must not
 	   cut it off (Journal.tla "safe") */
 	if (*t && !fdatasync(j->fd)) j->durable = j->len;
-	*jp = j;
 	return *t != NULL;
 fail_fd:
 	{ int e = errno; text_free(*t); *t = NULL; close(j->fd); errno = e; }
@@ -230,7 +238,7 @@ fail:
 int journal_open(const char *path, Journal **j, Text **t, unsigned *state, FileId *id)
 {
 	char file[PATH_MAX];
-	return state_abs(path, file) ? -1 : open_as(file, file, j, t, state, id);
+	return state_abs(path, file) ? -1 : open_as(file, file, WAIT, j, t, state, id);
 }
 
 /* lets go of a journal, which stays for the next open */
@@ -246,7 +254,7 @@ int journal_nameless(int n, Journal **j, Text **t, unsigned *state, FileId *id)
 	char nr[16];
 	for (int i = n ? n : 1;; i++) {
 		snprintf(nr, sizeof nr, "%d", i);
-		int r = open_as(nr, nr, j, t, state, id);
+		int r = open_as(nr, nr, n ? WAIT : TRY, j, t, state, id);
 		if (n || !r || (r < 0 && errno != EWOULDBLOCK && errno != EEXIST)) return r;
 		if (r == 1) leave(*j, *t), *j = NULL, *t = NULL;   /* a crash's: not ours to write over */
 	}
@@ -262,8 +270,11 @@ static void left(void *ctx, const char *name)
 	unsigned st;
 	FileId id;
 	char path[PATH_MAX];
-	int r = open_as(name, "", &j, &t, &st, &id);
-	if (!r) journal_close(j);   /* no text in it: nobody misses it */
+	int r = open_as(name, "", LOOK, &j, &t, &st, &id);
+	if (!r) {   /* no text in it: nobody misses it */
+		leave(j, t);
+		if (!(r = open_as(name, "", TRY, &j, &t, &st, &id))) journal_close(j);
+	}
 	if (r != 1) return;
 	strcpy(path, j->file);
 	leave(j, t);

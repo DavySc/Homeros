@@ -274,7 +274,7 @@ int state_abs(const char *path, char *out)
 	return narrow(full, out);
 }
 
-int state_lock(int fd, const char *name, long long *size)
+int state_lock(int fd, const char *name, long long *size, int look)
 {
 	HANDLE h = (HANDLE)_get_osfhandle(fd);
 	FILE_STANDARD_INFO i;
@@ -282,7 +282,8 @@ int state_lock(int fd, const char *name, long long *size)
 	   and writes; it goes with a crashed process, as flock */
 	OVERLAPPED o = { .Offset = 0, .OffsetHigh = 0x40000000 };
 	(void)name;
-	if (!LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o)) return fail();
+	if (!LockFileEx(h, (look ? 0 : LOCKFILE_EXCLUSIVE_LOCK) | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o)) return fail();
+	if (look) UnlockFileEx(h, 0, 1, 0, &o);
 	if (!GetFileInformationByHandleEx(h, FileStandardInfo, &i, sizeof i)) return fail();
 	/* the holder before us removed it and has not closed it yet */
 	if (i.DeletePending) return 1;

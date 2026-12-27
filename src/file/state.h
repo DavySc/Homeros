@@ -31,8 +31,9 @@ void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void 
 int state_abs(const char *path, char *out);
 /* Takes the exclusive lock on the file just opened as name: 0 held (*size
    its length), -1 another editor holds it (EWOULDBLOCK) or error, 1 the name
-   was removed meanwhile by the holder before us: open it again. */
-int state_lock(int fd, const char *name, long long *size);
+   was removed meanwhile by the holder before us: open it again.  look: a lock others may look under too, let go at
+   once: nobody held it just now. */
+int state_lock(int fd, const char *name, long long *size, int look);
 /* Removes the name, then closes. */
 void state_close(int fd, const char *name);
 /* fsyncs the directory holding name: its entry durable.  0 ok, -1 error. */

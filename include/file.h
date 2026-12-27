@@ -129,8 +129,8 @@ int  journal_nameless(int n, Journal **j, Text **t, unsigned *state, FileId *id)
 /* The texts crashes left that no editor holds: fn (or NULL) gets the full
    path of each and n 0, or path NULL and the number n (above) of one without
    a name, and may open it.  Returns how many.  Journals without a text in
-   them are removed.  Each is locked while it is read, so an editor that opens
-   that very file then cannot have its journal (EWOULDBLOCK), which stays. */
+   them are removed.  None is locked while
+   it is read, so no editor is kept from its own. */
 int  journal_left(void (*fn)(void *ctx, const char *path, int n), void *ctx);
 /* Before each change of the buffer (an edit, an undo or redo step): the first
    after journal_open or journal_saved records t, state and id as the base;

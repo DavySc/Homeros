@@ -116,3 +116,6 @@ flows: a text without a name gets no journal~flows FLOWS=tests/flow_crash.txt~~s
 flows: the start does not say what a crash left (Session silent)~flows FLOWS=tests/flow_crash.txt~~src/main.c~	core_left(&e, 0);¶~
 flows: s on the start screen opens nothing~flows FLOWS=tests/flow_crash.txt~~src/tools/dash.c~	case 's': core_left(e, 1); return 1;~	case 's': return 1;
 flows: kill waits for an editor it has not ended~flows FLOWS=tests/flow_crash.txt~~tests/flow.c~CHECK(!kill(pid, SIGKILL) && waitpid(pid, NULL, 0) == pid);~CHECK(!kill(pid, 0) && waitpid(pid, NULL, WNOHANG) == pid);
+flows: a text without a name comes back over what was typed in the start screen (review of PR 352, 2 and 3)~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~		if (enter_buffer(e, b, ENTER_E)) return;¶~
+flows: the start's notice behind the file's message, which cuts it off~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~"a crash left unsaved text: %d (SPC D s opens it)%s%s", k, *was ? "; " : "", was);~"%s%sa crash left unsaved text: %d (SPC D s opens it)", was, *was ? "; " : "", k);
+flows: the start's notice wipes the file's message~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~k, *was ? "; " : "", was);~k, "", "");

@@ -332,7 +332,7 @@ int  core_edit_file(Editor *e, const char *path, int force);
 int  core_buf_goto(Editor *e, int nr);        /* :b N */
 /* Every text a crash left that no editor holds (journal_left()): with open
    each as a buffer, msg how many or what went wrong with one, else msg says
-   how many there are, after what it says already.  Neovim's swap files, those
+   how many there are, before what it says already.  Neovim's swap files, those
    of buffers without a name too: nvim -r lists them and :recover opens one.
    Here a start lists them unasked and one key opens them all. */
 void core_left(Editor *e, int open);
