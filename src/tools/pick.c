@@ -867,14 +867,14 @@ static void preview(void)
 		Buf *b = e->bufs;
 		while (b && b->nr != it->buf) b = b->next;
 		if (!b) return;
-		for (size_t l = 0; l < text_lines(b->text) && P.pvn < PREVIEW && P.pvn < h; l++) {
+		for (size_t l = 0; b->text && l < text_lines(b->text) && P.pvn < PREVIEW && P.pvn < h; l++) {
 			size_t a = text_line_start(b->text, l), z = text_line_start(b->text, l + 1) - 1;
 			size_t k = text_read(b->text, a, P.pv[P.pvn], z - a < sizeof P.pv[0] - 1 ? z - a : sizeof P.pv[0] - 1);
 			P.pv[P.pvn][k] = 0;
 			if (b->syn) syntax_faces(b->syn, a, a + k, P.pvf[P.pvn]);
 			P.pvn++;
 		}
-		return;
+		if (b->text) return;   /* else its file, not read yet (core_buf_add) */
 	}
 	char f[PATH_MAX], abs[2 * PATH_MAX];
 	snprintf(f, sizeof f, "%.*s", (int)it->flen, P.a + it->file);

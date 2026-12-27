@@ -224,7 +224,7 @@ static void based(Buf *b)
 	Text *t;
 	unsigned st;
 	FileId id;
-	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless(0, &b->journal, &t, &st, &id)) b->jerr = 2;
+	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless(JOURNAL_TEXT, 0, &b->journal, &t, &st, &id)) b->jerr = 2;
 	if (b->journal && journal_base(b->journal, b->text, jstate(b), &b->id)) b->jerr = 1;
 }
 
@@ -779,21 +779,24 @@ oom:
 	return -1;
 }
 
-/* A new buffer on path (NULL: empty, no name), numbered after the last.
-   NULL on error, msg set. */
-static Buf *buf_new(Editor *e, const char *path)
+/* A new buffer on path (NULL: empty, no name), numbered after the last, its
+   file read now or not.  NULL on error, msg set. */
+static Buf *buf_make(Editor *e, const char *path, int load)
 {
 	Buf *b = calloc(1, sizeof *b), **p = &e->bufs;
 	if (!b) { core_msg(e, "out of memory"); return NULL; }
 	/* numbered before the load, which hands b to git by its number */
 	b->nr = top_file_num + 1;
-	if (buf_load(e, b, path)) { free(b); return NULL; }
+	b->watch = -1;
+	if (load ? buf_load(e, b, path) : !(b->path = buf_name(path, &b->full))) { free(b); return NULL; }
 	while (*p) p = &(*p)->next;
 	top_file_num++;
 	*p = b;
 	wininfo_reset(b, e->win);
 	return b;
 }
+
+static Buf *buf_new(Editor *e, const char *path) { return buf_make(e, path, 1); }
 
 /* u_savecommon() keeps a-z, < and > as they were when a group opened, and
    u_undoredo() swaps them back in.  A group's marks by its number (m[26]
@@ -929,6 +932,12 @@ static void buf_list(Editor *e, Buf *b)
 	Buf **p = buf_slot(&e->bufs, b->nr);
 	b->next = *p;
 	*p = b;
+}
+
+Buf *core_buf_add(Editor *e, const char *path)
+{
+	Buf *b = core_buf_path(e, path);
+	return b ? buf_list(e, b), b : buf_make(e, path, 0);
 }
 
 static void buf_free(Buf *b)
@@ -1323,7 +1332,7 @@ static void left(void *ctx, const char *path, int n)
 		int nr = reusable(e, e->buf) ? e->buf->nr : 0;
 		Buf *b = buf_new(e, NULL);
 		if (!b) return;
-		if (journal_nameless(n, &b->journal, &t, &st, &id) != 1) {
+		if (journal_nameless(JOURNAL_TEXT, n, &b->journal, &t, &st, &id) != 1) {
 			core_buf_delete(e, b->nr, 1);
 			core_msg(e, NOJOURNAL);
 			return;
@@ -1335,18 +1344,19 @@ static void left(void *ctx, const char *path, int n)
 	c->opened++;
 }
 
-void core_left(Editor *e, int open)
+int core_left(Editor *e, int open)
 {
 	Crashed c = { e, 0 };
 	if (!open) {
 		char was[sizeof e->msg];
-		int k = journal_left(NULL, NULL);
+		int k = journal_left(JOURNAL_TEXT, NULL, NULL);
 		strcpy(was, e->msg);
 		if (k) core_msg(e, "a crash left unsaved text: %d (SPC D s opens it)%s%s", k, *was ? "; " : "", was);   /* first, as a long file name fills the line */
-		return;
+		return k;
 	}
-	int n = journal_left(left, &c);
+	int n = journal_left(JOURNAL_TEXT, left, &c);
 	if (c.opened == n) core_msg(e, n ? "%d recovered from the crash journal (SPC , lists them)" : "No unsaved text left by a crash", n);
+	return n;
 }
 
 int core_edit_file(Editor *e, const char *path, int force) { return edit_file(e, path, force, 0); }

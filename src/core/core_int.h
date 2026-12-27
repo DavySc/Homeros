@@ -39,10 +39,11 @@ typedef struct {
 enum { BOT_EXACT = 1, BOT_AP = 2 };   /* WinState.bv */
 
 /* Neovim's frame_T.  A leaf holds one window and that window's WinState. */
+typedef struct Frame Frame;
 struct Frame {
 	int layout;
 	int size[2];                  /* with the status line and the separator */
-	int was[2];                   /* the size chosen: a drag and layout_resize() work from it */
+	int was[2];                   /* the size chosen: a drag, layout_resize() and layout_fit() work from it */
 	int set;                      /* the top frame: 'noequalalways', from the first size set by hand to CTRL-W = */
 	int fitted;                   /* the top frame: size is was fitted to the screen, not chosen */
 	int entered;                  /* the top frame: a window was entered since, fitted sizes on screen */
@@ -118,6 +119,8 @@ void win_invalidate(Win *w);          /* changed_line_abv_curs_win(): update_top
 void layout_init(Editor *e, Win *w, int ch);
 int  tabline_height(const Editor *e);
 void layout_resize(Editor *e, int rows, int cols);
+/* every window its share, by Frame.was, of the room there is */
+void layout_fit(Editor *e);
 void layout_free(struct Frame *f);
 /* make w current (win_enter()) */
 void win_enter(Editor *e, Win *w);

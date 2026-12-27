@@ -347,8 +347,12 @@ int  core_buf_goto(Editor *e, int nr);        /* :b N */
    each as a buffer, msg how many or what went wrong with one, else msg says
    how many there are, before what it says already.  Neovim's swap files, those
    of buffers without a name too: nvim -r lists them and :recover opens one.
-   Here a start lists them unasked and one key opens them all. */
-void core_left(Editor *e, int open);
+   Here a start lists them unasked and one key opens them all.  How many. */
+int  core_left(Editor *e, int open);
+/* :badd: the buffer of file path, made and listed if there is none, its file
+   read when a window first shows it (a network folder may be gone).  NULL
+   out of memory. */
+Buf *core_buf_add(Editor *e, const char *path);
 /* b current without a jump (buflist_getfile() without GETF_SETMARK): CTRL-O
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);

@@ -14,6 +14,8 @@
                    ($FLOW_DIR that folder, $FLOW_SRC tests/)
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
+     window ARGS   HOMEROS ARGS there: with no display it falls back to the
+                   terminal, but is itself as in its own window
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
                    <F8> <F9> <F10> <F11> <Up> <Down> <Home> <End>
                    <PageUp> <PageDown>), and the mouse at a
@@ -144,11 +146,11 @@ static void type(const char *s)
 	}
 }
 
-static void start(const char *argv0, char *args)
+static void start(const char *argv0, char *args, int tty)
 {
 	struct winsize ws = { .ws_row = ROWS, .ws_col = COLS };
-	char *argv[16] = { (char *)argv0, "-t" };
-	int n = 2;
+	char *argv[16] = { (char *)argv0, tty ? "-t" : NULL };
+	int n = 1 + tty;
 	for (char *a = strtok(args, " "); a && n < 15; a = strtok(NULL, " ")) argv[n++] = a;
 	argv[n] = NULL;
 	vt_init(&t, ROWS, COLS, width);
@@ -187,7 +189,8 @@ int main(int argc, char **argv)
 			if (sh(a)) fail("command", a);
 		}
 		else if (!strncmp(line, "cd ", 3)) { if (chdir(a)) fail("cd", a); }
-		else if (!strncmp(line, "start", 5)) start(bin, a);
+		else if (!strncmp(line, "start", 5)) start(bin, a, 1);
+		else if (!strncmp(line, "window", 6)) start(bin, a, 0);   /* no -t: as its own window, here in the terminal */
 		else if (!strncmp(line, "keys ", 5)) type(a);
 		else if (!strncmp(line, "see ", 4)) {
 			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), want = a) && !seen && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail("see", a);

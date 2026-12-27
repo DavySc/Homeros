@@ -20,6 +20,7 @@
 #include "loop.h"
 #include "lsp.h"
 #include "remote.h"
+#include "session.h"
 #include "shada.h"
 #include "sql.h"
 #include "syntax.h"
@@ -224,6 +225,7 @@ int main(int argc, char **argv)
 	/* also with a file: the first draw measures "loaded in" for a later
 	   :Dashboard (thread 0's, agreed) */
 	tools_dash(&e, (long long)t0.tv_sec * 1000000000 + t0.tv_nsec);
+	if (!tty) core_session_start(&e, !file);
 	core_left(&e, 0);
 	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
 	while (!e.quit) {
@@ -244,6 +246,7 @@ int main(int argc, char **argv)
 				tools_moved(&e);
 				git_moved(&e);
 				shada_track(&e);
+				core_session_track(&e);
 				bridge_update(&e);
 				lsp_goals(&e);
 			}
@@ -298,6 +301,7 @@ out:
 	bridge_free();
 	b->close();
 	for (int i = 0; i < nfr; i++) grid_free(&fr[i].g), grid_free(&fr[i].shown);
+	core_session_end(&e, !lost);
 	/* core_free would remove the journals as after a clean exit */
 	if (lost) { journals(1); return 1; }
 	shada_write(&e);   /* Neovim writes its ShaDa file at exit (getout()) */

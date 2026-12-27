@@ -29,6 +29,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F1.13](#F1.13) After a crash | built | tests/flow_crash.txt |  |
+| [F1.14](#F1.14) Session | built | tests/test_core_session.c | files, frames, splits and cursors; not undo (F1.6) nor Windows' own restart |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
 | [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
 | [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
@@ -96,6 +97,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
 | <a id="F1.13"></a>After a crash | no unsaved text is lost, with or without a name (Davy 2026-12-24): the next start says how many texts a crash left, and `s` on the start screen (`SPC D`) opens them all, also when a file's folder is gone |
+| <a id="F1.14"></a>Session | Homeros's own window brings back files, frames, splits and cursors (Davy 2026-12-24, 2026-12-26): by itself after a crash or a restart, and with `s` on the start screen after a normal quit; not in `homeros -t`, where Rex does it |
 
 ## 2. Core Vim (both; checked against `nvim --headless`)
 
@@ -169,7 +171,7 @@ Scope decisions:
 
 <a id="F7.1"></a>Catppuccin theme (flavour toggle), which-key style hints after a prefix, floating terminal, file manager (oil-style buffer editing of a directory), fuzzy pickers (files, grep, buffers, registers, symbols), Trouble-style diagnostics list, inlay hints, zen mode, rendered markdown, images and LaTeX inline (window mode).
 
-<a id="F7.2"></a>Start screen (nvim; Davy, 2026-11-18: started without a file, it shows a start screen): my-nvim's snacks dashboard, with the kittymax cat (`config/core/splash.lua`), the keys f find file, n new file, g find text, r recent files, q quit (c config is **out**: configuration is C), and the "loaded in" footer; recent files are Neovim's v:oldfiles (ShaDa), kept across sessions.
+<a id="F7.2"></a>Start screen (nvim; Davy, 2026-11-18: started without a file, it shows a start screen): my-nvim's snacks dashboard, with the kittymax cat (`config/core/splash.lua`), the keys s last session (when there is one), f find file, n new file, g find text, r recent files, q quit (c config is **out**: configuration is C), and the "loaded in" footer; recent files are Neovim's v:oldfiles (ShaDa), kept across sessions.
 
 ## 8. Platforms (Davy, 2026-11-17)
 

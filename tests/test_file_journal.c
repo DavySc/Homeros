@@ -41,7 +41,12 @@ int fdatasync(int fd) { datasyncs++; if (nosync) { errno = EIO; return -1; } ret
 static size_t most = (size_t)-1;   /* what a read gives at most: Linux 2 GiB, large() less */
 ssize_t read(int fd, void *b, size_t n) { return syscall(SYS_read, fd, b, n < most ? n : most); }
 static int nocut;   /* ftruncate fails */
-int ftruncate(int fd, off_t n) { return nocut ? -1 : (int)syscall(SYS_ftruncate, fd, n); }
+static int cutlook;   /* a journal opened only to look at was cut (Linux refuses, Windows would not) */
+int ftruncate(int fd, off_t n)
+{
+	cutlook |= (fcntl(fd, F_GETFL) & O_ACCMODE) == O_RDONLY;
+	return nocut ? -1 : (int)syscall(SYS_ftruncate, fd, n);
+}
 int fsync(int fd) { fsyncs++; return (int)syscall(SYS_fsync, fd); }
 
 static char dir[] = "/tmp/homeros-journal-XXXXXX", path[256], jname[700];
@@ -488,12 +493,12 @@ static void crashed(void)
 	snprintf(sub, sizeof sub, "%s/gone", dir);
 	snprintf(file, sizeof file, "%s/f", sub);
 	CHECK(!mkdir(sub, 0700));
-	CHECK(!journal_left(list, NULL) && !nlisted);
+	CHECK(!journal_left(JOURNAL_TEXT, list, NULL) && !nlisted);
 	fflush(stdout);
 	pid_t p = fork();
 	if (!p) {
 		for (int i = 0; i < 4; i++) {   /* two without a name, a file, one without a base */
-			CHECK((i == 2 ? journal_open(file, &j, &t, &st, &id) : journal_nameless(0, &j, &t, &st, &id)) == 0);
+			CHECK((i == 2 ? journal_open(file, &j, &t, &st, &id) : journal_nameless(JOURNAL_TEXT, 0, &j, &t, &st, &id)) == 0);
 			CHECK(i == 3 || (!journal_base(j, x, 0, &id) && !journal_edit(j, 0, 0, "ab", (size_t)i, 0)));
 		}
 		_exit(0);
@@ -504,25 +509,25 @@ static void crashed(void)
 	strcpy(was, jname);
 	strcpy(strrchr(jname, '/') + 1, "3");
 	CHECK(!access(jname, F_OK));
-	CHECK(journal_left(list, NULL) == 3 && nlisted == 3 && lists("#1") && lists("#2") && lists(file));
-	CHECK(access(jname, F_OK) && journal_left(NULL, NULL) == 3);
+	CHECK(journal_left(JOURNAL_TEXT, list, NULL) == 3 && !cutlook && nlisted == 3 && lists("#1") && lists("#2") && lists(file));
+	CHECK(access(jname, F_OK) && journal_left(JOURNAL_TEXT, NULL, NULL) == 3);
 	/* a new one takes no crash's number */
-	CHECK(!journal_nameless(0, &j, &t, &st, &id) && !t && !access(jname, F_OK));
-	CHECK(journal_nameless(2, &k, &t, &st, &id) == 1 && text_len(t) == 2);
+	CHECK(!journal_nameless(JOURNAL_TEXT, 0, &j, &t, &st, &id) && !t && !access(jname, F_OK));
+	CHECK(journal_nameless(JOURNAL_TEXT, 2, &k, &t, &st, &id) == 1 && text_len(t) == 2);
 	text_free(t);
 	nlisted = 0;
-	CHECK(journal_left(list, NULL) == 2 && !lists("#2"));
+	CHECK(journal_left(JOURNAL_TEXT, list, NULL) == 2 && !lists("#2"));
 	journal_close(k);
 	journal_close(j);
 	CHECK(journal_open(file, &j, &t, &st, &id) == 1 && text_len(t) == 3);
 	text_free(t);
 	journal_close(j);
-	CHECK(journal_nameless(1, &j, &t, &st, &id) == 1 && text_len(t) == 1);
+	CHECK(journal_nameless(JOURNAL_TEXT, 1, &j, &t, &st, &id) == 1 && text_len(t) == 1);
 	text_free(t);
 	journal_close(j);
-	CHECK(!journal_left(NULL, NULL));
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL));
 	/* one an editor holds is passed over */
-	CHECK(!journal_nameless(0, &j, &t, &st, &id) && !journal_nameless(0, &k, &t, &st, &id));
+	CHECK(!journal_nameless(JOURNAL_TEXT, 0, &j, &t, &st, &id) && !journal_nameless(JOURNAL_TEXT, 0, &k, &t, &st, &id));
 	journal_close(j);
 	journal_close(k);
 	/* a path no file can have, its sum right: left alone */
@@ -532,22 +537,22 @@ static void crashed(void)
 	uint32_t s = str_hash(str_hash(STR_HASH0, b, sizeof b - 4), h, sizeof h);
 	memcpy(b + sizeof b - 4, &s, 4);
 	put(b, sizeof b);
-	CHECK(!journal_left(NULL, NULL) && !unlink(jname));
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL) && !unlink(jname));
 	/* a newer build's is not ours to remove, or to write in */
 	strcpy(strrchr(jname, '/') + 1, "1");
 	put("homeros\3 and a text", 20);
 	struct stat sb;
-	CHECK(!journal_left(NULL, NULL) && !stat(jname, &sb) && sb.st_size == 20);
-	CHECK(!journal_nameless(0, &j, &t, &st, &id) && !stat(jname, &sb) && sb.st_size == 20);
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL) && !stat(jname, &sb) && sb.st_size == 20);
+	CHECK(!journal_nameless(JOURNAL_TEXT, 0, &j, &t, &st, &id) && !stat(jname, &sb) && sb.st_size == 20);
 	journal_close(j);
 	CHECK(!unlink(jname));
 	/* no state directory: an error, not a number higher */
 	static char longer[2 * PATH_MAX], home[PATH_MAX];
 	snprintf(home, sizeof home, "%s", getenv("XDG_STATE_HOME"));
-	CHECK(!setenv("XDG_STATE_HOME", "/dev/null", 1) && journal_nameless(0, &j, &t, &st, &id) == -1 && errno == ENOTDIR);
+	CHECK(!setenv("XDG_STATE_HOME", "/dev/null", 1) && journal_nameless(JOURNAL_TEXT, 0, &j, &t, &st, &id) == -1 && errno == ENOTDIR);
 	memset(longer, 'x', sizeof longer - 1);
-	CHECK(!setenv("XDG_STATE_HOME", longer, 1) && journal_nameless(0, &j, &t, &st, &id) == -1 && errno == ENAMETOOLONG);
-	CHECK(!journal_left(NULL, NULL) && !setenv("XDG_STATE_HOME", home, 1));
+	CHECK(!setenv("XDG_STATE_HOME", longer, 1) && journal_nameless(JOURNAL_TEXT, 0, &j, &t, &st, &id) == -1 && errno == ENAMETOOLONG);
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL) && !setenv("XDG_STATE_HOME", home, 1));
 	CHECK(journal_open("no/such/folder", &j, &t, &st, &id) == -1 && errno == ENOENT);
 	strcpy(jname, was);
 	text_free(x);
@@ -571,8 +576,8 @@ static void between(void)
 	/* a start finds one without a text, which an editor then opens */
 	CHECK(!access(jname, F_OK));
 	others = EWOULDBLOCK;
-	CHECK(!journal_left(NULL, NULL) && !others && !access(jname, F_OK));
-	CHECK(!journal_left(NULL, NULL) && access(jname, F_OK));
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL) && !others && !access(jname, F_OK));
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL) && access(jname, F_OK));
 	puts("  a journal removed, locked or not to be locked between our open and our lock");
 }
 
@@ -593,7 +598,7 @@ static void looked_at(void)
 	CHECK(waitpid(p, &w, 0) == p && !w);
 	pid_t me = getpid();
 	if (!(look = fork())) {
-		while (getppid() == me) journal_left(NULL, NULL);
+		while (getppid() == me) journal_left(JOURNAL_TEXT, NULL, NULL);
 		_exit(0);
 	}
 	for (int i = 0; i < N; i++) {

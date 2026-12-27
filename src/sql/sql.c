@@ -1973,14 +1973,33 @@ static Sess *conn(const Buf *b)
 {
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
 	Spec c = { 0 };
-	if (s && !s->spec.name[0] && !s->looked) {
-		if (!folder(b->full, &c)) s->spec = c;
+	if (s && !s->looked) {
+		if (s->spec.name[0]) {}   /* its session's (sql_named) */
+		else if (!folder(b->full, &c)) s->spec = c;
 		else s->spec.ora = c.ora;   /* no password yet: its dialect all the same, or :w formats it as T-SQL */
 		s->looked = 1;
 		if (dialect(&s->spec)) loop_timer(recheck, (void *)(intptr_t)b->nr, 0);
 	}
 	if (s && s->spec.name[0]) look(&s->spec);
 	return s && s->spec.name[0] ? s : NULL;
+}
+
+const char *sql_name(const Buf *b)
+{
+	const Sess *s = is_sql(b) ? sess(b->nr, 0) : NULL;
+	return s ? s->spec.name : "";
+}
+
+void sql_named(Editor *e, const Buf *b, const char *name)
+{
+	char m[sizeof e->msg];
+	Spec c;
+	E = e;
+	Sess *s = sess(b->nr, is_sql(b));
+	memcpy(m, e->msg, sizeof m);
+	if (s && !lookup(name, NULL, &c, NULL) && !c.bare) s->spec = c;   /* a host would be asked of DNS, and hold the start */
+	memcpy(e->msg, m, sizeof m);
+	*asking = 0;
 }
 
 static int up(const Sess *s) { return s->fd >= 0 && db_state(&s->db) >= DB_READY; }
