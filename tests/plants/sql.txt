@@ -154,7 +154,7 @@ sql: an empty set shows no grid (review)~test TESTS=sql_editor~~src/sql/sql.c~if
 sql: Postgres's error without its mark (editor: status) (review)~test TESTS=sql_editor~~src/sql/pg.c~return (k == 'E' && str_add(o, NET_ERR, 1)) || str_addf~return str_addf
 sql: a message inside a set laid out in the grid~test TESTS=sql_editor~~src/sql/sql.c~r = s->in ? str_add(&s->msgs, p, n) || str_add(&s->msgs, "\n", 1) : say(s, p, n);~r = say(s, p, n);
 sql: messages held to the run's end~test TESTS=sql_editor~~src/sql/sql.c~r = s->in ? str_add(&s->msgs~r = s->q.n ? str_add(&s->msgs
-sql: a set's end not taken~test TESTS=sql_editor~~src/sql/sql.c~else if (m == 0xFB) s->ended++, r = endset(s);~else if (m == 0xFB) r = 0;
+sql: a set's end not taken~test TESTS=sql_editor~~src/sql/sql.c~s->db.i.left <= 0, r = endset(s);~s->db.i.left <= 0;
 sql: the client's own error not marked~test TESTS=sql_editor~~src/sql/sql.c~{ putz(s, NET_ERR), putz(s, m), putz(s, NET_ERR "\n"); }~{ putz(s, m), putz(s, "\n"); }
 sql: a waiting set's rows not shown~test TESTS=sql_editor~~src/sql/sql.c~loop_timer(tick, s, WAIT), ~loop_timer(tick, s, -1), 
 sql: SQL Server's statement end without its mark~test TESTS=sql~~src/sql/tds.c~		if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;¶~
@@ -840,3 +840,12 @@ sql: Oracle: a sequence or type looked for in the login's schema first (review 3
 sql: explorer Oracle materialized view hidden from a login that may only read it (review 345) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT owner, object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW'))~SELECT owner, mview_name FROM all_mviews))
 sql: explorer Oracle materialized view among the tables too (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(object_type <> 'TABLE' OR~(1 = 1 OR
 sql: Oracle: a compile error's place past a long (fuzz)~fuzz FUZZERS=sql_ora FUZZ_SECONDS=60~~src/sql/ora.c~(long)(p + (size_t)c - 1)~(long)p + c - 1
+sql: a reread only of the very name's sessions, not of the server's other databases (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || !strchr("/", s->spec.name[n]) ? NULL : cat(s->spec.name, 0);~ || s->spec.name[n] != name[n] ? NULL : cat(s->spec.name, 0);
+sql: the batches finished leave out the times left of GO n (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		long done = -1 - s->left, all = 0;~		long done = -1, all = 0;
+sql: RENAME does not read the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DROP", "RENAME", "SP_RENAME", NULL };~"DROP", "SP_RENAME", NULL };
+sql: a read of the names answered with an error counts as read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"%s", v), uncat(c, -1); return; }~"%s", v), uncat(c, 2); return; }
+sql: K's refusal of a byte counts its line into the query's template (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->base + (s->k || *s->defn ? 0 : i)~s->base + (*s->defn ? 0 : i)
+sql: Db2 for i counts batches, not statements, when the connection goes (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (s->spec.ora || s->spec.db2) snprintf(t, sizeof t, "%ld st~if (s->spec.ora) snprintf(t, sizeof t, "%ld st
+sql: each result set of a Db2 CALL counts as a finished statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->ended += !s->spec.db2 || s->db.i.left <= 0, ~s->ended++, 
+sql: names asked for again leave a read alone whose query is out (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!c || c->st == 1) continue;~if (!c || c->st == 1 || c->st == 3) continue;
+sql: a read that is out, no session left, waits for a login once begun again (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int now = c->st == 3 || (s->fd >= 0~int now = (s->fd >= 0

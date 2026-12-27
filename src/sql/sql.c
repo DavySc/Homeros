@@ -38,7 +38,7 @@ typedef struct {
 	SqlBatches q;           /* the run: its batches (offsets in the buffer at F5), the one running, its runs left */
 	size_t i;
 	long left;
-	long ended;             /* the run's statements ended (NET_END) */
+	long ended;             /* the run's statements ended */
 	int cancel;             /* Alt+Break sent a cancel the server has not answered yet */
 	Str text, sql;          /* the run's text as it was at F5, from offset base; the running batch's */
 	size_t base;
@@ -296,7 +296,7 @@ static void take(void *ctx, char *p, size_t n)
 		if (g) s->g = g;
 		if (!g || !(w = calloc((size_t)k, sizeof *w))) r = 1;
 		else g[s->ng++] = (struct Grid){ .n = k, .w = w }, s->in = 1, s->nheld = 0, s->t1 = loop_now(), loop_timer(tick, s, WAIT), r = str_add(&s->held, p, n) || str_add(&s->held, "\n", 1);
-	} else if (m == 0xFB) s->ended++, r = endset(s);
+	} else if (m == 0xFB) s->ended += !s->spec.db2 || s->db.i.left <= 0, r = endset(s);   /* a CALL ends with its last set */
 	else r = s->in ? str_add(&s->msgs, p, n) || str_add(&s->msgs, "\n", 1) : say(s, p, n);
 	if (r) core_msg(E, "sql: out of memory (the results are cut)");
 }
