@@ -85,6 +85,11 @@ int main(void)
 	at("select t.from, t.x from t^| where t.group = 1|", 0, "");
 	/* each side of a UNION, each WITH, more statements' end */
 	at("with x (a) as (select b from t^|), y as materialized (select a from x^| where a > 1|) select * from y^| union all select 2 from z^|; select 3", 'p', "");
+	char n[256], w[1200];   /* the longest name kept, bare and in brackets */
+	memset(n, 'n', 255), n[255] = 0;
+	snprintf(w, sizeof w, "with %s as (select [%s] from t) select 1 from %s^|", n, n, n);
+	at(w, 0, "");
+	at("select trim('.' from @s) x from t^| where a = 1|", 0, "");
 	/* a WITH that reads its own rows has no steps inside, its reader has; nor
 	   has a query with a WITH of its own; PostgreSQL's reads a table unless
 	   it says RECURSIVE; what is before a WITH, and a table's hints */
@@ -99,7 +104,7 @@ int main(void)
 	/* a table variable's rows are its batch's; a value's nodes() and IS
 	   DISTINCT FROM are none */
 	Str o = {0}, v = {0};
-	static const char *const tv[] = { "select 1 from t join @v v on 1 = 1", "select 1 from t, @v", "select 1 from t where a in (select a from @v)", "with c as (select a from @v) select a from c" };
+	static const char *const tv[] = { "select 1 from t join @v v on 1 = 1", "select 1 from t, @v", "select 1 from t where a in (select a from @v)", "with c as (select a from @v) select a from c", "select trim(a) from @v", "select trim from @v", "select trim((select a from @v)) from t" };
 	for (size_t i = 0; i < sizeof tv / sizeof *tv; i++) {
 		Text *t = text_new(tv[i], strlen(tv[i]));
 		CHECK(t && flow(t, 0, strlen(tv[i]), 0, "", &o, &v) == -2);

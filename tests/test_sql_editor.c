@@ -526,7 +526,12 @@ int main(void)
 	CHECK(SET("create table if not exists hcnt (a int); delete from hcnt; create or replace function hcnt_f() returns setof int language sql as 'insert into hcnt values (1) returning a';\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(CREATE FUNCTION)"));
 	CHECK(SET("select 1;\nselect * from hcnt_f() f\nwhere f = 1\nand f = 2;\n") && (core_goto(&e, 0, 0), sql_count(&e, "") < 0) && strstr(e.msg, "no SELECT from a table") && (core_goto(&e, 3, 0), !sql_count(&e, "")) && sql_count(&e, "") && strstr(e.msg, "a query is running") && told("rows after each step"));
 	CHECK(!strcmp(beside(1), "  1 row") && !strcmp(beside(2), "               1") && !strcmp(beside(3), "                0  drops 1") && !*beside(0) && strstr(results(), "(CREATE FUNCTION)") && !strstr(sql_status(&e, e.buf), "TRAN"));
-	CHECK(!sql_count(&e, "f = 2") && told("sql: f = 2") && strstr(beside(1), "0 rows  there is none") && !sql_count(&e, "") && told("rows after") && *beside(1) && (e.buf->tick++, !*beside(1)) && (e.buf->tick--, *beside(1)) && !sql_count(&e, "") && !*beside(1));   /* off is from every row only */
+	CHECK(!sql_count(&e, "f = 2") && told("sql: f = 2") && strstr(beside(1), "0 rows  there is none") && !sql_count(&e, "") && told("rows after") && !strcmp(beside(1), "  1 row") && (e.buf->tick++, !*beside(1)) && (e.buf->tick--, *beside(1)) && !sql_count(&e, "") && !*beside(1));   /* off is from every row only */
+	/* a condition too long is refused, not cut; a line shows its first 16 pieces */
+	char why[257];
+	memset(why, '1', 256), why[256] = 0;
+	CHECK(sql_count(&e, why) < 0 && strstr(e.msg, "condition is too long"));
+	CHECK(SET("select * from hcnt where 1=1 and 2=2 and 3=3 and 4=4 and 5=5 and 6=6 and 7=7 and 8=8 and 9=9 and 0=0 and 1=1 and 2=2 and 3=3 and 4=4 and 5=5 and 6=6 and 7=7 and 8=8\n") && (core_goto(&e, 0, 0), !sql_count(&e, "")) && told("rows after") && e.buf->eol(e.buf, 0, &(const VirtText *){ 0 }) == 16 && !sql_count(&e, ""));
 	CHECK(SET("select count(*) from hcnt\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 0\n"));
 	CHECK(SET("select * from pg_sleep(0.3)\n") && (core_goto(&e, 0, 0), !sql_count(&e, "")) && !text_insert(e.buf->text, 0, " ", 1) && (e.buf->tick++, told("the text changed while")) && !*beside(0));
 	CHECK(SET("select * from pg_sleep(20)\n") && !sql_count(&e, "") && (loop_once(50), sql_key(&e, KEY_BREAK) == 1) && told("counting cancelled") && !*beside(0));

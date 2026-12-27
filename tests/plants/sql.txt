@@ -416,6 +416,9 @@ sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/p
 sql: a recursive WITH's own steps counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!all && !own(~if (all < 2 && !own(
 sql: SQL Server's WITH that reads itself taken for a table's reader (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~int more = f.kind != 'p'; more~int more = 0; more
 sql: a WITH's name in brackets is another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~size_t q = m[0] == '[' ||~size_t q = m[0] == ']' ||
+sql: a name in brackets read past the longest name's room (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(text_read(f.r.t, f.p + r, o, k - 2 * q), !strncasecmp(m + q, o, k - 2 * q))~(text_read(f.r.t, f.p, o, l), !strncasecmp(m + q, o + r, k - 2 * q))
+sql: TRIM's FROM taken for a table's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!was && f->trim < 2 && in(~!was && in(
+sql: every FROM after TRIM taken for its own (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!punct(f, ')') && !in(f, " select from ")~!in(f, " from ")
 sql: a query with a WITH of its own counted without it (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (k >= sizeof m || (get(&f, z) && is(&f, "with"))) return 1;~if (k >= sizeof m || !get(&f, z)) return 1;
 sql: an INSERT's WITH left out of its counts (test_sql)~test TESTS=sql~~src/sql/flow.c~f.w0 = f.w1 = with ? f.p : a;~f.w0 = f.w1 = a, with = with && f.p == a, f.e = with ? f.e : a;
 sql: a table's hint WITH (..) taken for a query's WITH (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~with = get(&g, z) && !punct(&g, '(');~with = get(&g, z);
@@ -447,6 +450,9 @@ sql: a clause's end past the text (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SEC
 sql: row counts shown after the text changed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && b->tick == s->tick && i <~f && i <
 sql: the counts of a text changed while the server counted shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (b->tick != s->tick) { core_msg~if (0) { core_msg
 sql: a count's writes stay on PostgreSQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan == COUNTS && !s->spec.pg)~(s->plan == COUNTS)
+sql: a second count's notes added to the first's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	s->note.n = 0;¶	if (!b) return;~	if (!b) return;
+sql: a :Why too long cut and counted (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (strlen(why) >= sizeof s->why) return~	if (0) return
+sql: more notes on a line than fit (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~i < s->note.n / sizeof *f && n < 16; i++)~i < s->note.n / sizeof *f; i++)
 sql: a count after a cancelled one says cancelled (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->raw.n = 0, s->bad = 0;~s->raw.n = 0;
 sql: Postgres's rows under a Gather without the leader's part~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (w + 0 * (l > 0 ? l : 0)) /
 sql: Postgres's rows under a Gather not over the processes ANALYZE ran~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, ti[k], "Workers Launched") + 1 : 1)~(act ? 1 : 1)

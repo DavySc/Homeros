@@ -81,7 +81,7 @@ typedef struct Sess {
 	size_t nmk;
 } Sess;
 
-enum { COUNTS = 3 };
+enum { COUNTS = 3 };   /* a Sess.plan of its own: plan % COUNTS is a query plan, or 0 */
 
 static Editor *E;
 /* the session whose F5 waits for the Enter that answers its :Declare

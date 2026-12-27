@@ -20,8 +20,11 @@ typedef struct {
 	int k;
 	char w[16];          /* a word's text ("" for a longer one, or none) */
 	int from, was;       /* the token before is FROM, JOIN or APPLY; DISTINCT */
+	int trim;            /* 1 after TRIM, 2 in its brackets before their FROM */
 	int var, bad;        /* it reads a table variable; no memory */
 } Flow;
+
+static int punct(Flow *f, int c) { return f->k == TQ_PUNCT && tsql_byte(&f->r, f->p) == c; }
 
 static int is(const Flow *f, const char *w) { return !strcasecmp(f->w, w); }
 
@@ -63,12 +66,11 @@ static int get(Flow *f, size_t z)
 		text_read(f->r.t, p, f->w, n), f->w[n] = 0;
 		/* @t's rows are its batch's; @x.nodes() is a value's */
 		f->var |= from && f->k == TQ_VAR && tsql_byte(&f->r, p) == '@' && tsql_byte(&f->r, f->e) != '.';
-		f->was = was, f->from = !was && in(f, " from join apply ");
+		f->was = was, f->from = !was && f->trim < 2 && in(f, " from join apply ");
+		f->trim = is(f, "trim") ? 1 : f->trim && (f->trim < 2 ? punct(f, '(') : !punct(f, ')') && !in(f, " select from ")) ? 2 : 0;
 		return 1;
 	}
 }
-
-static int punct(Flow *f, int c) { return f->k == TQ_PUNCT && tsql_byte(&f->r, f->p) == c; }
 
 /* past the ')' of the '(' just read */
 static void close(Flow *f, size_t z)
@@ -120,7 +122,7 @@ typedef struct { size_t list, from, fz, where, group, hp, having, v0, wv, wq; in
 static void step(Flow *f, const Sel *s, size_t q0, size_t at)
 {
 	size_t n = f->v->n / sizeof(FlowStep), fz = s->fz ? s->fz : at, hz = s->having ? s->hp : at;
-	int all = joined(f, s->from, fz), groups = s->group || s->having, row = *f->why && !groups;
+	int all = *f->why ? joined(f, s->from, fz) : 1, groups = s->group || s->having, row = *f->why && !groups;
 	if (all < 0) f->bad = 1;
 	if (all < 1) return;
 	if (f->q->n > q0) put(f, " union all ");
@@ -230,7 +232,7 @@ static int own(Flow f, size_t n, size_t nz, size_t a, size_t z)
 	size_t q = m[0] == '[' || m[0] == '"';
 	for (int more = f.kind != 'p'; more; more = get(&f, z)) {
 		size_t l = f.e - f.p, r = f.k == TQ_IDENT;
-		if ((f.k == TQ_WORD || r) && l - 2 * r == k - 2 * q && (text_read(f.r.t, f.p, o, l), !strncasecmp(m + q, o + r, k - 2 * q))) return 1;
+		if ((f.k == TQ_WORD || r) && l - 2 * r == k - 2 * q && (text_read(f.r.t, f.p + r, o, k - 2 * q), !strncasecmp(m + q, o, k - 2 * q))) return 1;
 	}
 	return 0;
 }
