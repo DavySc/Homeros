@@ -1,0 +1,3 @@
+caught      keys: Esc ends an insert that should go back to Insert mode for good (recorded traces): 3461 sequences: 4 differ from Neovim
+caught      keys: the view is not looked at before the last repeat of a counted insert (recorded traces): 3461 sequences: 1 differ from Neovim
+PLANTS-END

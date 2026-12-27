@@ -1,0 +1,81 @@
+# requirements (design/FEATURES.md): F1.13
+# What is typed and not saved outlives a crash (DESIGN.md, Sessions): two texts
+# without a name, a file, and a file whose folder goes before the next start.
+# An editor started with a file says that something is left, s on the start
+# screen opens it all, and after a second crash it is all there again.  A text
+# thrown away by :q! stays gone.  Then one text alone, recovered into a start
+# screen that was typed in: it is seen, without that typing or its undo history,
+# and nothing is left after the quit.  Last, the start says it before a file's
+# message that fills the line.
+$ mkdir gone && printf 'on disk\n' > a.txt && printf 'far\n' > gone/b.txt
+start
+see Find File
+keys nfirst nameless<Esc>:new<CR>isecond nameless<Esc>
+keys :new<CR>ithrown away<Esc>:q!<CR>
+not thrown away
+keys :e a.txt<CR>
+see on disk
+keys Inot saved, <Esc>:e gone/b.txt<CR>
+see far
+keys Igone too, <Esc>
+see gone too, far
+kill
+$ rm -r gone
+start a.txt
+see not saved, on disk
+see a crash left unsaved text: 3
+kill
+start
+see a crash left unsaved text: 4
+keys s
+see 4 recovered from the crash journal
+keys <Space>,
+see [Scratch]
+see b.txt
+see a.txt
+kill
+start
+see a crash left unsaved text: 4
+keys s
+see 4 recovered
+keys :q!<CR>:q!<CR>:q!<CR>:q!<CR>
+end
+start
+see Find File
+not a crash left
+keys q
+end
+start
+see Find File
+keys nalone<Esc>
+see alone
+kill
+start
+see a crash left unsaved text: 1
+keys ia much longer line than the one that comes back<Esc>
+see much longer
+keys u
+not much longer
+keys <Space>D
+see Find File
+keys s
+see 1 recovered
+see alone
+keys <C-r>
+see Already at newest change
+not much longer
+kill
+$ printf 'x\n' > a_very_long_file_name_that_goes_on_and_on_for_quite_a_while_to_fill_the_line_up.txt
+start a_very_long_file_name_that_goes_on_and_on_for_quite_a_while_to_fill_the_line_up.txt
+see a crash left unsaved text: 1 (SPC D s opens it); "a_very_long
+keys <Space>D
+see Find File
+keys s
+see alone
+keys :q!<CR>
+end
+start
+see Find File
+not a crash left
+keys q
+end

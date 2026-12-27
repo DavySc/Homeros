@@ -1,0 +1,22 @@
+# The start screen's buffer keeps its undo history under the text s recovers
+# into it: a redo then puts the undone typing into the recovered text.
+start
+see Find File
+keys nfirst text<Esc>
+see first text
+kill
+start
+see a crash left unsaved text: 1
+keys ia much longer line than the one that comes back<Esc>
+see NORMAL
+keys u
+not longer
+keys <Space>D
+see Find File
+keys s
+see 1 recovered
+keys <C-r>
+$ sleep 1
+not much longer
+keys :q!<CR>
+end
