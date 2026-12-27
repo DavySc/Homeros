@@ -1,0 +1,153 @@
+caught        mine2: a bracket deeper than PAIRS writes its kind   (6 s): src/syntax/tsql.c:191:9: runtime error: index 2 out of bounds for type 'uint32_t [2]'
+caught        mine2: a closer deeper than PAIRS clears a kind   (3 s): src/syntax/tsql.c:206:10: runtime error: index 2 out of bounds for type 'uint32_t [2]'
+caught        mine2: a closer deeper than PAIRS reads a kind   (3 s): src/syntax/tsql.c:187:69: runtime error: index 2 out of bounds for type 'uint32_t [2]'
+caught        mine2: BEGIN WORK and BEGIN ISOLATION open a block   (3 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        mine2: END FOR and END REPEAT close a block   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        mine2: a missing bracket counts   (5 s): tests/test_syntax_pairs.c:107: CHECK(f[i] == (l ? l : FACE_PUNCTUATION_BRACKET)) failed
+caught        mine2: the frame's token is painted into the kept state   (4 s): tests/test_tsql.c:47: CHECK(!memcmp(f, g, n)) failed
+caught        mine2: BEGIN; at a statement's start is a block   (3 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        mine2: a BEGIN inside a statement is a first one   (3 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+NOT CAUGHT    mine2: a BEGIN; inside a pair is a transaction   (make test TESTS=tsql passed)
+caught        mine2: the node the count starts in is not read whole   (5 s): tests/test_syntax_pairs.c:126: CHECK(!memcmp(g, f + a + 40, n - a)) failed
+caught        mine2: a node with an error is skipped like a whole one   (5 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        mine2: children of a node with an error are skipped past MANY   (2 s):   542 |         int before = 0, bad = ts_node_has_error(root);
+caught        mine2: the count's start does not move with an edit   (6 s): tests/test_syntax_pairs.c:121: CHECK(!memcmp(f, all + a, n - a)) failed
+caught        mine2: a parse goes on from the last count   (6 s): tests/test_syntax_pairs.c:136: CHECK(!memcmp(g, all + a, n - a)) failed
+caught        mine2: a count past the window's start is used   (5 s): tests/test_syntax_pairs.c:136: CHECK(!memcmp(g, all + a, n - a)) failed
+NOT CAUGHT    mine2: a token of two brackets counts its first   (make test TESTS="syntax_pairs syntax" passed)
+NOT CAUGHT    mine2: going up from a node does not mark the parent read whole   (make test TESTS="syntax_pairs syntax" passed)
+caught        mine2: Zig's brackets in a string or comment get a level   (6 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: Zig's brackets have no level (test_syntax_pairs)   (6 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: Lean's brackets have no level (test_syntax_pairs)   (6 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: a line of Lean forgets the brackets open before it (test_syntax_pairs)   (5 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: a subtree with an error before the window is skipped (test_syntax_pairs, half-typed texts)   (5 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: the children of a node with an error are skipped past MANY (test_syntax_pairs, a long list's end)   (11 s): tests/test_syntax_pairs.c:179: CHECK(f[q] == FACE_BRACKET_2 + !!c && f[q + 2] == f[q] && f[n - 3] == FACE_BRACKET_1) failed
+caught        syntax: a bracket that error recovery added counts (test_syntax_pairs, half-typed texts)   (7 s): tests/test_syntax_pairs.c:107: CHECK(f[i] == (l ? l : FACE_PUNCTUATION_BRACKET)) failed
+caught        syntax: Nix's ${ opens nothing (test_syntax_pairs)   (6 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: the count from the window's start is not kept, so it starts again there (test_syntax_pairs, half-typed texts)   (7 s): tests/test_syntax_pairs.c:136: CHECK(!memcmp(g, all + a, n - a)) failed
+caught        syntax: an edit above the window does not move where the count starts (test_syntax_pairs, half-typed texts)   (7 s): tests/test_syntax_pairs.c:121: CHECK(!memcmp(f, all + a, n - a)) failed
+caught        syntax: the count of the old tree goes on in the new one (test_syntax_pairs, half-typed texts)   (6 s): tests/test_syntax_pairs.c:136: CHECK(!memcmp(g, all + a, n - a)) failed
+caught        syntax: a window past MANY children of a list has no levels (test_syntax_pairs, a long list's end)   (14 s): tests/test_syntax_pairs.c:179: CHECK(f[q] == FACE_BRACKET_2 + !!c && f[q + 2] == f[q] && f[n - 3] == FACE_BRACKET_1) failed
+caught        syntax: the braces of a Lua table have no level (test_syntax_pairs)   (7 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: a bracket that is no bracket by the highlights gets a level (test_syntax_pairs, a Markdown link)   (7 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: the frame after a key loses the levels it recomputes (test_syntax_pairs, a key before the last bracket)   (6 s): tests/test_syntax_pairs.c:83: CHECK(!strcmp(got, want)) failed
+caught        syntax: a node the count starts in is skipped, its opener counted and its closer not (test_syntax_pairs, half-typed texts)   (6 s): tests/test_syntax_pairs.c:126: CHECK(!memcmp(g, f + a + 40, n - a)) failed
+caught        tsql: a closer closes the innermost bracket, whatever its kind (test_tsql, lines)   (7 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: the ninth level has a face of its own (test_tsql, lines)   (3 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: BEGIN TRAN opens a block (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: an IF after END is always PL/SQL's END IF (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: PL/SQL's END IF; closes a block (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a CASE's END closes the block around it (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a CASE's END takes a block's colour (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: END CASE opens another CASE (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a block goes on past GO (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: the TRY of BEGIN TRY stays a keyword (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a word at the window's edge is coloured before the word after it is read (test_tsql, lines)   (3 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: brackets before the window are not counted (test_tsql, random edits)   (4 s): tests/test_tsql.c:456: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: a moved start is known again with other brackets open (test_tsql, random edits)   (4 s): tests/test_tsql.c:456: CHECK(!memcmp(f + wa, g + wa, z - wa)) failed
+caught        tsql: PostgreSQL's BEGIN; opens a block (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a BEGIN; inside a statement is a transaction (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: BEGIN WORK opens a block (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: BEGIN ISOLATION opens a block (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: END FOR and END REPEAT close a block (test_tsql, lines)   (4 s): tests/test_tsql.c:350: CHECK(!strcmp(got, lines[i][1])) failed
+caught        tsql: a bracket past the 32 kept writes its kind past the array (test_tsql, lines)   (3 s): src/syntax/tsql.c:191:9: runtime error: index 2 out of bounds for type 'uint32_t [2]'
+caught        tsql: a closer past the 32 kept reads a kind past the array (test_tsql, lines)   (4 s): src/syntax/tsql.c:187:69: runtime error: index 2 out of bounds for type 'uint32_t [2]'
+caught        tsql: a bracket closed past the 32 kept clears a kind past the array (test_tsql, lines)   (4 s): src/syntax/tsql.c:206:10: runtime error: index 2 out of bounds for type 'uint32_t [2]'
+caught        tsql: a token read twice counts twice (test_tsql, lines in two reads)   (4 s): tests/test_tsql.c:47: CHECK(!memcmp(f, g, n)) failed
+caught        core: a heading's icon on its first '#' (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 801 differ (29 known, not compared)
+caught        core: an overlay keeps the text's colour (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 974 differ (29 known, not compared)
+caught        core: a heading's background not drawn (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 900 differ (29 known, not compared)
+caught        core: an overlay that starts before the view drawn at its column (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 31 differ (29 known, not compared)
+caught        core: an overlay drawn over skipcol's <<< (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: a wrapped line's background on its first row only (test_core_markdown)   (12 s): test_core_markdown: 1348 render-markdown screens: 330 differ (29 known, not compared)
+caught        core: a '>' filler cell takes the background (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 10 differ (29 known, not compared)
+caught        core: a '<' filler cell keeps its colours under a code block (test_core_markdown)   (12 s): test_core_markdown: 1348 render-markdown screens: 3 differ (29 known, not compared)
+caught        core: a background's column from the line's start, not the view's (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 7 differ (29 known, not compared)
+caught        core: an overlay wraps to the next row (test_core_markdown)   (5 s): FAIL test_core_markdown
+caught        core: an overlay past a window's edge without wrap drawn on its row (test_core_markdown)   (5 s): FAIL test_core_markdown
+caught        core: bullets do not cycle with the nesting level (test_core_markdown)   (12 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: an ordered item keeps its number 1 or 0 (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 61 differ (29 known, not compared)
+caught        core: a [-] box gets the checked icon (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 31 differ (29 known, not compared)
+caught        core: a checkbox item gets a bullet, not a box (test_core_markdown)   (12 s): test_core_markdown: 1348 render-markdown screens: 106 differ (29 known, not compared)
+caught        core: a box's right_pad not drawn (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 106 differ (29 known, not compared)
+caught        core: a code block's background not drawn (test_core_markdown)   (12 s): test_core_markdown: 1348 render-markdown screens: 401 differ (29 known, not compared)
+caught        core: the cursor line drops a code block's background (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 105 differ (29 known, not compared)
+caught        core: the cursor line drawn rendered (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 416 differ (29 known, not compared)
+caught        core: a fence's language in the info string's colour (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 406 differ (29 known, not compared)
+caught        core: a fence's indent not drawn as '█' (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 73 differ (29 known, not compared)
+caught        core: a fence's row not filled with '█' (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 381 differ (29 known, not compared)
+caught        core: an empty code row's background from the window's start (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 46 differ (29 known, not compared)
+caught        core: a wrapped line's background below its window (test_core_markdown)   (6 s): FAIL test_core_markdown
+caught        core: a heading drawn in insert mode (test_core_markdown)   (17 s): test_core_markdown: 1348 render-markdown screens: 177 differ (29 known, not compared)
+caught        core: a heading drawn while the window is scrolled sideways (test_core_markdown)   (18 s): test_core_markdown: 1348 render-markdown screens: 33 differ (29 known, not compared)
+caught        core: the cursor line's heading drawn (test_core_markdown)   (17 s): test_core_markdown: 1348 render-markdown screens: 416 differ (29 known, not compared)
+caught        core: another buffer's window keeps its cursor line raw (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 202 differ (29 known, not compared)
+caught        core: another buffer's window drawn while scrolled sideways (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 12 differ (29 known, not compared)
+caught        core: another buffer's window follows the current buffer's mode (test_core_markdown)   (15 s): test_core_markdown: 1348 render-markdown screens: 219 differ (29 known, not compared)
+caught        core: a heading drawn in visual mode (test_core_markdown)   (15 s): test_core_markdown: 1348 render-markdown screens: 176 differ (29 known, not compared)
+caught        core: a bullet ignores the blanks its marker starts with (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 136 differ (29 known, not compared)
+caught        core: a bullet over a heading's background takes it (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 629 differ (29 known, not compared)
+caught        core: the language line puts the file's bytes on the grid as they are, an escape too (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 2 differ (29 known, not compared)
+caught        core: an overlay at a mark past the window's end draws on the row above it (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 3 differ (29 known, not compared)
+caught        core: an ordered number as wide as its marker is left as typed (test_core_markdown)   (15 s): test_core_markdown: 1348 render-markdown screens: 13 differ (29 known, not compared)
+caught        core: a tab in the language line 3 cells wide is drawn 2 (test_core_markdown)   (15 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: a double-width character past the language line's row end is drawn in part (test_core_markdown)   (19 s): test_core_markdown: 1348 render-markdown screens: 2 differ (29 known, not compared)
+caught        core: the info string's text before the language is not drawn (test_core_markdown)   (18 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: the language line's fence blanks counted in columns, not characters (test_core_markdown)   (17 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: an info string past b's bytes is read past them (test_core_markdown)   (14 s): ==28545==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f934dc5d700 at pc 0x55dc3312e18a bp 0x7ffdcec99ac0 sp 0x7ffdcec99ab0
+caught        core: the '>' of a double-width character that does not fit in the text's colours (test_core_markdown)   (16 s): test_core_markdown: 1348 render-markdown screens: 21 differ (29 known, not compared)
+caught        core: the '>' filler on the cursor line's background (test_core_markdown)   (17 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: the '<' filler off the cursor line's background (test_core_markdown)   (18 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: the LSP float without 'breakindent' (test_core_markdown)   (20 s): test_core_markdown: 1348 render-markdown screens: 13 differ (29 known, not compared)
+caught        core: the LSP float without 'linebreak' (test_core_markdown)   (15 s): test_core_markdown: 1348 render-markdown screens: 96 differ (29 known, not compared)
+caught        core: 'linebreak' in a line's leading break characters (test_core_markdown)   (12 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: 'breakindent' without its min:20 (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 2 differ (29 known, not compared)
+caught        core: breakindent's blanks drawn as the character (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 13 differ (29 known, not compared)
+caught        core: the float keeps the rows of a fence with a language (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 43 differ (29 known, not compared)
+caught        core: the float keeps the rows of closing fences (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 44 differ (29 known, not compared)
+caught        core: the float wraps lines that fit (render-markdown's nowrap) (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 3 differ (29 known, not compared)
+caught        core: 'linebreak' without 'wrap' (test_core_markdown)   (15 s): test_core_markdown: 1348 render-markdown screens: 3 differ (29 known, not compared)
+caught        core: render-markdown's view without its 20 lines past the window (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: the LSP float stays when the cursor moves (test_core_markdown)   (15 s): test_core_markdown: 1348 render-markdown screens: 76 differ (29 known, not compared)
+caught        core: the LSP float stays over another buffer (test_core_markdown)   (13 s): test_core_markdown: 1348 render-markdown screens: 1 differ (29 known, not compared)
+caught        core: the LSP float without NormalFloat (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 182 differ (29 known, not compared)
+caught        core: the LSP float not kept on the screen's right edge (test_core_markdown)   (14 s): test_core_markdown: 1348 render-markdown screens: 27 differ (29 known, not compared)
+caught        theme: line numbers back to catppuccin surface1 (1.8:1)   (5 s): tests/test_theme.c:26: CHECK((a + 0.05) / (b + 0.05) >= 3.0) failed
+caught        core: the line memo keys a line without its colours (the memo's full-draw check, test_core_markdown)   (5 s): FAIL test_core_markdown
+caught        grid: a character on a right half leaves its left half   (6 s): tests/test_grid_diff.c:436: CHECK(g.c[1].len == 1 && g.c[1].ch[0] == '>' && g.c[1].attr == ATTR_REV && g.c[1].face == FACE_STRING && g.c[1].bg == FACE_CURSOR_LI
+caught        grid: covering a left half leaves its right half   (4 s): tests/test_grid_diff.c:443: CHECK(g.c[4].len == 1 && g.c[4].ch[0] == ' ' && g.c[4].attr == ATTR_DIM && g.c[4].face == FACE_COMMENT && g.c[4].bg == FACE_HEADING_
+caught        grid: a size that overflows is accepted   (3 s): ==31628==ERROR: AddressSanitizer: out of memory: allocator is trying to allocate 0xa00000000 bytes
+caught        grid: widths other than 1 and 2 accepted   (4 s): tests/test_grid_diff.c:449: CHECK(!grid_put(&g, 0, 0, wide, 3, 0, ATTR_NONE) && !grid_put(&g, 0, 0, wide, 3, 3, ATTR_NONE)) failed
+caught        grid: '>' takes the new attribute   (3 s): tests/test_grid_diff.c:436: CHECK(g.c[1].len == 1 && g.c[1].ch[0] == '>' && g.c[1].attr == ATTR_REV && g.c[1].face == FACE_STRING && g.c[1].bg == FACE_CURSOR_LI
+caught        grid: a blanked right half takes the new attribute   (3 s): tests/test_grid_diff.c:443: CHECK(g.c[4].len == 1 && g.c[4].ch[0] == ' ' && g.c[4].attr == ATTR_DIM && g.c[4].face == FACE_COMMENT && g.c[4].bg == FACE_HEADING_
+caught        grid: resize keeps the cursor   (4 s): tests/test_grid_diff.c:453: CHECK(!grid_resize(&g, 2, 2) && !g.crow && !g.ccol) failed
+caught        grid: a changed face is an equal cell   (4 s): tests/test_grid_diff.c:355: CHECK(0) failed
+caught        grid: the '>' loses the face of the half it replaces   (3 s): tests/test_grid_diff.c:436: CHECK(g.c[1].len == 1 && g.c[1].ch[0] == '>' && g.c[1].attr == ATTR_REV && g.c[1].face == FACE_STRING && g.c[1].bg == FACE_CURSOR_LI
+caught        grid: the blank loses the face of the half it replaces   (4 s): tests/test_grid_diff.c:443: CHECK(g.c[4].len == 1 && g.c[4].ch[0] == ' ' && g.c[4].attr == ATTR_DIM && g.c[4].face == FACE_COMMENT && g.c[4].bg == FACE_HEADING_
+caught        grid: a long cluster cut inside a code point   (3 s): tests/test_grid_diff.c:469: CHECK(g.c[3].len == 28 && !memcmp(grid_text(&g.c[3]), chain, 28) && !g.c[4].len) failed
+caught        grid: equal clusters get new numbers   (3 s): tests/test_grid_diff.c:467: CHECK(g.c[1].len == 11 && !memcmp(grid_text(&g.c[1]), chars[11], 11) && grid_cell_eq(&g.c[1], &g.c[7])) failed
+caught        grid: a long cluster compared by length only   (4 s): tests/test_grid_diff.c:481: CHECK(!grid_cell_eq(&g.c[1], &g.c[8]) && !memcmp(grid_text(&g.c[8]), "a" M5, 11)) failed
+caught        grid: the store never emptied   (3 s): tests/test_grid_diff.c:493: CHECK(grid_frame() && !grid_frame()) failed
+caught        grid: a full store reuses a slot   (4 s): tests/test_grid_diff.c:500: CHECK(g.c[6].len == 3 && !memcmp(g.c[6].ch, "\xef\xbf\xbd", 3)) failed
+caught        grid: a 31-byte cluster cut   (4 s): ==26873==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50300000011f at pc 0x55d34dd82b1b bp 0x7ffeb24a9ec0 sp 0x7ffeb24a9eb0
+caught        grid: a stored cluster found by its prefix   (4 s): tests/test_grid_diff.c:504: CHECK(g.c[6].len == 3 && !memcmp(g.c[6].ch, "\xef\xbf\xbd", 3)) failed
+caught        grid: a changed background layer is an equal cell   (5 s): tests/test_grid_diff.c:355: CHECK(0) failed
+caught        grid: the '>' loses the background layer of the half it replaces   (4 s): tests/test_grid_diff.c:436: CHECK(g.c[1].len == 1 && g.c[1].ch[0] == '>' && g.c[1].attr == ATTR_REV && g.c[1].face == FACE_STRING && g.c[1].bg == FACE_CURSOR_LI
+caught        grid: a put keeps the old background layer   (4 s): tests/test_grid_diff.c:436: CHECK(g.c[1].len == 1 && g.c[1].ch[0] == '>' && g.c[1].attr == ATTR_REV && g.c[1].face == FACE_STRING && g.c[1].bg == FACE_CURSOR_LI
+caught        grid: the blank loses the background layer of the half it replaces   (4 s): tests/test_grid_diff.c:443: CHECK(g.c[4].len == 1 && g.c[4].ch[0] == ' ' && g.c[4].attr == ATTR_DIM && g.c[4].face == FACE_COMMENT && g.c[4].bg == FACE_HEADING_
+caught        grid: grid_face ignores the background layer   (3 s): tests/test_grid_diff.c:420: CHECK(grid_face(&q, &b, &u) == &faces[FACE_STRING] && b == &faces[FACE_CURSOR_LINE] && u == &faces[FACE_DIAG_UNDER_WARN]) failed
+caught        grid: grid_face reads past faces[] for an unknown face   (4 s): tests/test_grid_diff.c:416: CHECK(grid_face(&q, &b, &u) == &faces[FACE_NONE] && b == &faces[FACE_NONE] && u == &faces[FACE_NONE]) failed
+caught        grid: a wide character's right half keeps the old background layer   (4 s): tests/test_grid_diff.c:355: CHECK(0) failed
+caught        grid: grid_clear leaves a background layer   (5 s): tests/test_grid_diff.c:355: CHECK(0) failed
+caught        grid: a changed underline layer is an equal cell   (4 s): tests/test_grid_diff.c:355: CHECK(0) failed
+caught        grid: a put keeps the old underline layer   (4 s): tests/test_grid_diff.c:436: CHECK(g.c[1].len == 1 && g.c[1].ch[0] == '>' && g.c[1].attr == ATTR_REV && g.c[1].face == FACE_STRING && g.c[1].bg == FACE_CURSOR_LI
+caught        grid: the '>' loses the underline layer of the half it replaces   (3 s): tests/test_grid_diff.c:436: CHECK(g.c[1].len == 1 && g.c[1].ch[0] == '>' && g.c[1].attr == ATTR_REV && g.c[1].face == FACE_STRING && g.c[1].bg == FACE_CURSOR_LI
+caught        grid: the blank loses the underline layer of the half it replaces   (4 s): tests/test_grid_diff.c:443: CHECK(g.c[4].len == 1 && g.c[4].ch[0] == ' ' && g.c[4].attr == ATTR_DIM && g.c[4].face == FACE_COMMENT && g.c[4].bg == FACE_HEADING_
+caught        grid: grid_face ignores the underline layer   (4 s): tests/test_grid_diff.c:420: CHECK(grid_face(&q, &b, &u) == &faces[FACE_STRING] && b == &faces[FACE_CURSOR_LINE] && u == &faces[FACE_DIAG_UNDER_WARN]) failed
+caught        grid: grid_clear leaves an underline layer   (4 s): tests/test_grid_diff.c:355: CHECK(0) failed
+caught        grid: a flat undercurl   (4 s): tests/test_grid_diff.c:425: CHECK(d >= 0 && d <= a && (x % (2 * a) ? (d == grid_curl(x - 1, h) + 1 || d == grid_curl(x - 1, h) - 1) : d == 0)) failed
+caught        json: a .json file is T-SQL (test_json)   (6 s): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: the index is filled with T-SQL's tokens (test_json)   (6 s): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a window takes T-SQL's faces (test_json)   (4 s): tests/test_json.c:157: CHECK(!strcmp(got, want)) failed
+caught        json: a string runs past its line's end (test_json, lines)   (5 s): tests/test_json.c:182: CHECK(!strcmp(got, lines[i][1])) failed
+caught        json: an escape takes the line's end (test_json, lines)   (5 s): tests/test_json.c:182: CHECK(!strcmp(got, lines[i][1])) failed

@@ -1,0 +1,19 @@
+mine2: a bracket deeper than PAIRS writes its kind~test TESTS="tsql syntax_pairs"~~src/syntax/tsql.c~	if (s->n < PAIRS) s->kind[s->n / 16] |=~	s->kind[s->n / 16] |=
+mine2: a closer deeper than PAIRS clears a kind~test TESTS="tsql syntax_pairs"~~src/syntax/tsql.c~		if (s->n <= PAIRS) s->kind[(s->n - 1) / 16] &=~		s->kind[(s->n - 1) / 16] &=
+mine2: a closer deeper than PAIRS reads a kind~test TESTS="tsql syntax_pairs"~~src/syntax/tsql.c~		if (l >= PAIRS || set >> kind_of(s, l) & 1) return l;~		if (set >> kind_of(s, l) & 1) return l;
+mine2: BEGIN WORK and BEGIN ISOLATION open a block~test TESTS=tsql~~src/syntax/tsql.c~conversation work isolation "~conversation "
+mine2: END FOR and END REPEAT close a block~test TESTS=tsql~~src/syntax/tsql.c~" if while for repeat "~" if while "
+mine2: a missing bracket counts~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~ts_node_is_named(n) || b == e ? ""~ts_node_is_named(n) ? ""
+mine2: the frame's token is painted into the kept state~test TESTS=tsql~~src/syntax/tsql.c~			else if (e > a) paint(q, p, e, k, &s0.p, a, z, f);~			else if (e > a) paint(q, p, e, k, &s.p, a, z, f);
+mine2: BEGIN; at a statement's start is a block~test TESTS=tsql~~src/syntax/tsql.c~	if (was == W_FIRST && semi) return 1;~
+mine2: a BEGIN inside a statement is a first one~test TESTS=tsql~~src/syntax/tsql.c~	int first = !s->mid && !s->n;~	int first = !s->n;
+mine2: a BEGIN; inside a pair is a transaction~test TESTS=tsql~~src/syntax/tsql.c~	int first = !s->mid && !s->n;~	int first = !s->mid;
+mine2: the node the count starts in is not read whole~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~int all = ts_node_has_error(n) || (b < from && e <= a);~int all = ts_node_has_error(n);
+mine2: a node with an error is skipped like a whole one~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~int all = ts_node_has_error(n) || (b < from && e <= a);~int all = (b < from && e <= a);
+mine2: children of a node with an error are skipped past MANY~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~if (e <= a && !bad && ++before == MANY)~if (e <= a && ++before == MANY)
+mine2: the count's start does not move with an edit~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~		g->from = moved(g->from, e->start_byte, e->old_end_byte - e->start_byte, e->new_end_byte - e->start_byte);~
+mine2: a parse goes on from the last count~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~		g->from = 0;¶		g->open = pairs~		g->open = pairs
+mine2: a count past the window's start is used~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~uint32_t from = g->from <= a ? g->from : 0;~uint32_t from = g->from;
+mine2: a token of two brackets counts its first~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~if (*c && !strpbrk(c + 1, "()[]{}")) {~if (*c) {
+mine2: going up from a node does not mark the parent read whole~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~ts_tree_cursor_goto_parent(&s->tc)) bad = 1;~ts_tree_cursor_goto_parent(&s->tc)) ;
+mine2: Zig's brackets in a string or comment get a level~test TESTS="syntax_pairs syntax_zig"~~src/syntax/syntax.c~s->zf[i] == FACE_PUNCTUATION_BRACKET ? pairs_face~1 ? pairs_face

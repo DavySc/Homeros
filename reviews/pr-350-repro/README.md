@@ -18,5 +18,18 @@ to yours.
 - `pg_tx.sql`, `tsql_misc.sql`, `db2.sql`: SQL blocks (finding 3, note c).
 - `bench.c`, `gen.py`, `alt.py`, `alt1.txt`: the timings (finding 5) and
   their output.
-- `plants-mine.txt`, `plants.sh`, `plants.out`: my plants and the PR's 21,
+- `plants-mine.txt`, `plants.sh`, `plants-pass1.out`: my plants and the PR's 21,
   run in a built copy of the tree.
+
+Second pass (61df98ce):
+
+- `lev2.c`: levels window by window from line starts, as the editor asks;
+  `lev3.c`: the raw faces.  `diff.c`: random edits and scrolls, the levels
+  against a fresh parse of the same text.
+- `costprof.py`: `tools/cost.py`'s run of one step under Callgrind with the
+  functions listed (run it from the checkout).  `alt2.txt`: the timings.
+- `once.py`: every plant applies exactly once.
+- `plants-mine2.txt`: my 19 plants on the new code; `plants2-s1.out` to
+  `-s3.out`: those, the PR's 37 and 397 older ones.
+- `chain2.sh`, `chain3.sh`, `flows2.sh`: the check in parts (they read the
+  servers' passwords from an `env.sh` that is not here).
