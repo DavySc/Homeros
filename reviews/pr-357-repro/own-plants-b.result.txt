@@ -1,0 +1,7 @@
+caught  7b go 1 into a pane already shown splits again: tests/test_forge.c:338: CHECK(strstr(e.msg, "not sent yet") && e.win->h == 7) failed
+caught  10b go -1 from another window always goes to the previous one: tests/test_core_contract.c:562: CHECK(!core_pane(&e, &bn, &tp, -1) && e.win == top && !core_buf_shown(&e, bn)) failed
+NOT CAUGHT  6b a pane closed: the previous window is not the one that got the space
+NOT CAUGHT  21 a pane closed by another window's key remembers nothing
+NOT CAUGHT  22 a pane opened where sizes are set is evened all the same
+NOT CAUGHT  23 a one-line window gets no room for a pane to the side either
+NOT CAUGHT  24 a one-line pane is made taller before a pane opens from it   (run again alone: the first run failed while the disk was full)
