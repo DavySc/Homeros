@@ -66,3 +66,12 @@ tsql: the TRY of BEGIN TRY stays a keyword (test_tsql, lines)~test TESTS=tsql~~s
 tsql: a word at the window's edge is coloured before the word after it is read (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~look && a.word &&~!look && a.word &&
 tsql: brackets before the window are not counted (test_tsql, random edits)~test TESTS=tsql~~src/syntax/tsql.c~	else pair(&q->r, q->lang, p, e, *k, &s->p, 0);~
 tsql: a moved start is known again with other brackets open (test_tsql, random edits)~test TESTS=tsql~~src/syntax/tsql.c~memcmp(&q->st[q->v], s, sizeof *s)~memcmp(q->st[q->v].w, s->w, sizeof s->w)
+tsql: PostgreSQL's BEGIN; opens a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	if (was == W_FIRST && semi) return 1;~	(void)semi;
+tsql: a BEGIN; inside a statement is a transaction (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	int first = !s->mid && !s->n;~	int first = !s->n;
+tsql: BEGIN WORK opens a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~conversation work isolation~conversation isolation
+tsql: BEGIN ISOLATION opens a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~work isolation~work
+tsql: END FOR and END REPEAT close a block (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~ if while for repeat ~ if while 
+tsql: a bracket past the 32 kept writes its kind past the array (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~	if (s->n < PAIRS) s->kind[s->n / 16] |=~	s->kind[s->n / 16] |=
+tsql: a closer past the 32 kept reads a kind past the array (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~if (l >= PAIRS || set >>~if (set >>
+tsql: a bracket closed past the 32 kept clears a kind past the array (test_tsql, lines)~test TESTS=tsql~~src/syntax/tsql.c~		if (s->n <= PAIRS) s->kind~		s->kind
+tsql: a token read twice counts twice (test_tsql, lines in two reads)~test TESTS=tsql~~src/syntax/tsql.c~paint(q, p, e, k, &s0.p, a, z, f);~paint(q, p, e, k, &s.p, a, z, f);

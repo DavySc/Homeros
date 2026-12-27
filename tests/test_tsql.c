@@ -39,6 +39,13 @@ static void faces_of(const char *path, const char *src, char *out)
 	Syntax *s = syntax_open(path, t);
 	CHECK(s);
 	syntax_faces(s, 0, n, f);
+	/* in two reads, the second from inside a token */
+	static unsigned char g[256];
+	for (size_t i = 1; i < n; i++) {
+		syntax_faces(s, 0, i, g);
+		syntax_faces(s, i, n, g + i);
+		CHECK(!memcmp(f, g, n));
+	}
 	for (size_t i = 0; i < n; i++) out[i] = code(f[i]);
 	out[n] = 0;
 	syntax_free(s);
@@ -124,6 +131,18 @@ static const char *const lines[][2] = {
 	{ "begin (\nGO\n(", "11111.2.KK.1" },
 	/* the ninth level is the first again */
 	{ "((((((((()))))))))", "123456781187654321" },
+	/* and past the 32 whose kinds are kept */
+	{ "((((((((((((((((((((((((((((((((((((((((",
+	  "1234567812345678123456781234567812345678" },
+	{ "(((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))",
+	  "12345678123456781234567812345678122187654321876543218765432187654321" },
+	/* PostgreSQL's BEGIN; starts a transaction; T-SQL's in a statement a block */
+	{ "BEGIN; (a); END; BEGIN /* c */; (", "KKKKKo.1.1o.KKKo.KKKKK.CCCCCCCo.1" },
+	{ "AS BEGIN; (a); END;", "KK.11111o.2.2o.111o" },
+	{ "BEGIN (a); END;", "11111.2.2o.111o" },
+	{ "begin work (", "KKKKK.KKKK.1" },
+	{ "begin isolation (", "KKKKK.KKKKKKKKK.1" },
+	{ "begin end for; end repeat; end", "11111.KKK.KKKo.KKK.KKKKKKo.111" },
 	/* CONCAT_WS as CONCAT (Davy, 2026-11-19), and the other newer built-ins */
 	{ "SELECT CONCAT(a), CONCAT_WS(',', a), DATEDIFF_BIG(day, a, b)", "KKKKKK.FFFFFF1.1o.FFFFFFFFF1SSSo..1o.FFFFFFFFFFFF1FFFo..o..1" },
 };

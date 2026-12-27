@@ -173,6 +173,7 @@ int main(void)
 		{ "[1] /* x", "RNR.CCCC" },
 		{ "[1e+5, -2.5E+10]", "RNNNND.NNNNNNNNR" },
 		{ "\"a\n1", "SS.N" },
+		{ "1]", "NR" },            /* a closer that closes nothing has no level's colour */
 		{ "\"\\\n1", "SS.N" },
 	};
 	for (size_t i = 0; i < sizeof lines / sizeof *lines; i++) {

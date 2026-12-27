@@ -11,7 +11,9 @@
    outermost PAIRS, two bits each and 0 past the last, so that equal ones
    compare equal.  A closer deeper than PAIRS closes the innermost. */
 enum { PAIRS = 32 };
-typedef struct { uint32_t kind[PAIRS / 16], n, word; /* tsql.c's settle() */ } Pairs;
+typedef struct { uint32_t kind[PAIRS / 16], n;
+	uint32_t word, mid;        /* tsql.c's settle(); 1 inside a statement */
+} Pairs;
 /* the bracket at c, one of ()[]{} or 0x27e8 and 0x27e9, against s, and the
    state after it into s: its level's face, or 0 for any other c and for a
    closer that closes nothing.  A closer closes the innermost open one of its

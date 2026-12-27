@@ -229,13 +229,16 @@ unsigned char pairs_face(Pairs *s, unsigned c)
    (tsql_edit).  A CASE takes a level of its own, uncoloured, as its END is
    not the block's. */
 enum { CASES = 1, BLOCK = 2 };                    /* kinds; ( is 0 */
-enum { W_NONE, W_BEGIN, W_END, W_END_IF };        /* Pairs.word */
+enum { W_NONE, W_BEGIN, W_END, W_END_IF, W_FIRST };   /* Pairs.word; W_FIRST: a
+	BEGIN that starts a statement outside every pair.  With a ; after it that is
+	PostgreSQL's transaction; T-SQL takes it as a block, but nobody writes it so
+	(hypothesis) */
 
 /* the level of the BEGIN or END in s->word, or -1 for a CASE's END and one
    that ends nothing */
 static int64_t block(const Pairs *s)
 {
-	if (s->word == W_BEGIN) return s->n;
+	if (s->word == W_BEGIN || s->word == W_FIRST) return s->n;
 	uint32_t l = match(s, 1 << CASES | 1 << BLOCK);
 	return l < s->n && (l >= PAIRS || kind_of(s, l) == BLOCK) ? (int64_t)l : -1;
 }
@@ -250,6 +253,8 @@ static int settle(Pairs *s, const char *w, int semi)
 	snprintf(k, sizeof k, " %s ", w);
 	if (was == W_END && *w && strstr(" if while for repeat ", k)) return s->word = W_END_IF, 1;
 	s->word = W_NONE;
+	if (was == W_FIRST && semi) return 1;
+	if (was == W_FIRST) was = W_BEGIN;
 	if (was == W_END_IF ? semi : *w && strstr(not[was], k) != NULL) return 1;
 	if (was == W_BEGIN) push(s, BLOCK);
 	else pop(s, match(s, 1 << CASES | 1 << BLOCK));
@@ -261,18 +266,23 @@ static int settle(Pairs *s, const char *w, int semi)
    word is read only with look */
 static unsigned char pair(TsqlRd *r, int lang, size_t p, size_t e, int k, Pairs *s, int look)
 {
-	char w[40] = "";
+	char w[40];
+	*w = 0;
 	if (k == TQ_SPACE || k == TQ_COMMENT) return 0;
-	if (!lang && k == TQ_WORD && (s->word || e - p <= 5) && !copy(r, p, e - p, w, 1)) *w = 0;
 	int c = k == TQ_PUNCT ? tsql_byte(r, p) : 0;
+	if (lang) return c ? pairs_face(s, (unsigned)c) : 0;
+	int first = !s->mid && !s->n;
+	s->mid = c != ';';
+	/* begin, end, case and go, or what follows one */
+	if (k == TQ_WORD && (s->word || (e - p <= 5 && strchr("bBeEcCgG", tsql_byte(r, p)))) && !copy(r, p, e - p, w, 1)) *w = 0;
 	/* BEGIN TRY and END TRY are one word */
 	int64_t l = s->word && (!strcmp(w, "try") || !strcmp(w, "catch")) ? block(s) : -1;
 	if (s->word && settle(s, w, c == ';')) return 0;
-	if (c) return pairs_face(s, (unsigned)c);
+	if (c || !*w) return c ? pairs_face(s, (unsigned)c) : 0;
 	if (!strcmp(w, "go")) *s = (Pairs){ 0 };          /* a batch ends every block */
 	else if (!strcmp(w, "case")) push(s, CASES);
 	else if (!strcmp(w, "begin") || !strcmp(w, "end")) {
-		s->word = *w == 'b' ? W_BEGIN : W_END;
+		s->word = *w == 'e' ? W_END : first ? W_FIRST : W_BEGIN;
 		Pairs a = *s;
 		l = block(s);
 		/* is it a block's?  Nothing after it leaves it so */

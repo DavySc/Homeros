@@ -7,6 +7,7 @@
 #include "grid.h"
 #include "syntax.h"
 #include "text.h"
+#include "../src/syntax/index.h"
 
 static const char *const cases[][3] = {
 	/* tree-sitter: none in a string or a comment, nor C++'s < > */
@@ -23,6 +24,14 @@ static const char *const cases[][3] = {
 	/* a language in another starts from its own first level; a link's keep
 	   Markdown's */
 	{ "a.md", "[a](b)\n```c\nint a[(1)];\n```\n", "                 12 21" },
+	/* the brackets open at a line's end are open on the next */
+	{ "a.lean", "def f := (1 +\n  [2, (3)]\n  )", "         1      2   3 32   1" },
+	/* Nix's ${ opens what its } closes */
+	{ "a.nix", "{ a = \"${f (b)}\"; c = [ ]; }", "1          3 3        2 2  1" },
+	/* a bracket left open ends with the block around it, where the grammar
+	   parses the rest as one more call or not */
+	{ "a.c", "int f() { int x = g(1, \n}\nint k(int a) { return (a); }",
+	         "     11 1          2    1      1     1 1        2 2  1" },
 	/* a closer too many is plain, and shifts nothing */
 	{ "a.c", "void f() { ) g(1); }\nint a[1];\n", "      11 1    2 2  1      1 1" },
 	{ "a.zig", "const a = f(.{ b[0], \"(\" }); // (\n", "           1 2  3 3      21" },
@@ -31,6 +40,19 @@ static const char *const cases[][3] = {
 	/* Lean's anonymous constructors too, and s!'s braces keep their face */
 	{ "a.lean", "#eval (\xe2\x9f\xa8[1], s!\"({f (x)})\"\xe2\x9f\xa9, {x}) -- (", "      12223 3         3 3   222  2 21" },
 };
+
+/* every line of this is cut short at every column (halves()) */
+static const char half[] =
+	"static int a[2] = { (1), 2 };\n"
+	"int f(int x, char *s) {\n"
+	"\tif (x > (2)) { return g(a[x], (h(1))); }\n"
+	"\tfor (int i = 0; i < n[1]; i++) {\n"
+	"\t\tswitch (s[i]) { case '(': p((1), \")\"); }\n"
+	"\t}\n"
+	"\treturn (int[]){ 1, 2 }[x];\n"
+	"}\n"
+	"struct S { int (*q)(void); } t = { f };\n"
+	"int k(int b) { return (b); }\n";
 
 static unsigned char f[1 << 17];
 static char got[256];
@@ -61,6 +83,55 @@ static void levels(const char *const *c, size_t n, const char *want)
 	CHECK(!strcmp(got, want));
 }
 
+/* While a line is half typed, a bracket's level still counts the brackets
+   before it, so a pair keeps one colour whatever tree error recovery makes;
+   read from the first line on and from a later one. */
+static void halves(void)
+{
+	int cuts = 0;
+	for (size_t c = 0; half[c]; c++) {
+		if (half[c] == '\n') continue;
+		char b[sizeof half];
+		const char *e = strchr(half + c, '\n');
+		size_t n = (size_t)sprintf(b, "%.*s%s", (int)c, half, e);
+		Text *t = text_new(b, n);
+		CHECK(t);
+		Pairs p = { 0 };
+		static unsigned char all[sizeof half];
+		syntax_free(read_from("a.c", t, 0));
+		memcpy(all, f, n);
+		for (size_t i = 0; i < n; i++) {
+			if (NVIM_FACE(f[i]) != FACE_PUNCTUATION_BRACKET) continue;
+			unsigned char l = pairs_face(&p, (unsigned char)b[i]);
+			if (f[i] != (l ? l : FACE_PUNCTUATION_BRACKET)) fprintf(stderr, "%s\nbyte %zu: face %d, want %d\n", b, i, f[i], l);
+			CHECK(f[i] == (l ? l : FACE_PUNCTUATION_BRACKET));
+		}
+		for (size_t l = 1; l < text_lines(t); l++) {
+			size_t a = text_line_start(t, l);
+			Syntax *s = read_from("a.c", t, l);
+			CHECK(!memcmp(f + a, all + a, n - a));
+			/* and moved by a bracket typed above it, before the next
+			   parse; and after it as a count from the first line */
+			static const char sp[] = "                                       (";
+			static unsigned char g[sizeof half];
+			size_t r1, r2;
+			CHECK(!text_insert(t, 0, sp, 40));
+			syntax_edit(s, t, 0, 0, sp, 40);
+			syntax_faces(s, a + 40, n + 40, f);
+			CHECK(!memcmp(f, all + a, n - a));
+			while (syntax_update(s, t, NULL, &r1, &r2) == 2) ;
+			syntax_faces(s, a + 40, n + 40, g);
+			syntax_faces(s, 0, n + 40, f);
+			syntax_free(s);
+			CHECK(!memcmp(g, f + a + 40, n - a));
+			CHECK(!text_delete(t, 0, 40));
+		}
+		text_free(t);
+		cuts++;
+	}
+	printf("test_syntax_pairs: %d half-typed texts, every pair in one colour\n", cuts);
+}
+
 int main(void)
 {
 	for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
@@ -79,16 +150,25 @@ int main(void)
 		syntax_free(s);
 		text_free(t);
 	}
-	/* a window far into a long list, past the children faces_pairs reads */
-	static char b[1 << 16];
-	size_t n = (size_t)sprintf(b, "int a[] = {\n");
-	for (int i = 0; i < 3000; i++) n += (size_t)sprintf(b + n, "%d,\n", i);
-	n += (size_t)sprintf(b + n, "(1) };\n");
-	Text *t = text_new(b, n);
-	CHECK(t);
-	syntax_free(read_from("a.c", t, 2900));
-	CHECK(f[n - 7] == FACE_BRACKET_2 && f[n - 5] == FACE_BRACKET_2 && f[n - 3] == FACE_BRACKET_1);
-	text_free(t);
+	halves();
+	/* a window far into a long list, past the children pairs() reads, and
+	   into one with a bracket left open on the way */
+	for (int open = 0; open < 2; open++) {
+		static char b[1 << 16];
+		size_t n = (size_t)sprintf(b, "int a[] = {\n");
+		for (int i = 0; i < 3000; i++) n += (size_t)sprintf(b + n, open && i == 2000 ? "[,\n" : "%d,\n", i);
+		n += (size_t)sprintf(b + n, "(1) };\n");
+		Text *t = text_new(b, n);
+		CHECK(t);
+		size_t a = text_line_start(t, 2900);
+		for (size_t l = 0; l <= 2900; l += 2900) {   /* scrolled there from the top, and opened there */
+			Syntax *s = read_from("a.c", t, l);
+			syntax_faces(s, a, n, f + a);
+			syntax_free(s);
+			CHECK(f[n - 7] == FACE_BRACKET_2 + open && f[n - 5] == FACE_BRACKET_2 + open && f[n - 3] == FACE_BRACKET_1);
+		}
+		text_free(t);
+	}
 	printf("test_syntax_pairs: %zu texts' brackets by level, and a long list's end\n", sizeof cases / sizeof *cases);
 	return 0;
 }
