@@ -1,0 +1,87 @@
+# requirements (design/FEATURES.md): F4.19
+# A build of GitHub Actions and one of Azure Pipelines (Davy, 2026-12-24):
+# it opens on its cause, the commits since the last one that passed, then
+# the errors with their code; from there to the file, the log, all that
+# changed, and the failed jobs run again.  tests/forgehost.py stands in for
+# both sites; every name and number is made up.
+$ mkdir -p p/src && cd p && git init -q -b main && git config user.email t@t && git config user.name anna && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && git remote add origin https://github.com/acme/ledger.git
+$ cd p && printf 'int n;\nint total;\n\tint close(void) {\n\t\treturn total;\n\t}\n' > src/close.c && git add . && git commit -qm 'Close the books' && sed -i "s/int n/int m/" src/close.c && git commit -qam 'Rename n' && sed -i 4s/total/totl/ src/close.c && git commit -qam 'Close the month faster'
+$ python3 "$FLOW_SRC/forgehost.py"
+cd p
+start src/close.c
+see int total;
+keys <Space>gi
+see ✗ main
+keys /✗ main<CR><CR>
+# the cause
+see ✗ 1 error on main
+see ledger-ci, 18 minutes ago, took 6 minutes
+see last passed 3 days ago
+see Close the month faster
+see Rename n
+not Close the books
+# the error, with the line before it as the built commit has them
+see ✗ error: 'totl' undeclared
+see src/close.c:4
+see 3  int close(void) {
+see 4          return totl;
+not unused
+see ✗ Run make test
+see 6:00
+# a job that passed is folded
+not Build the manual
+# Enter: the file at the error; Ctrl+O goes back to the build
+keys /undeclared<CR><CR>
+see (1 of 1): error: 'totl' undeclared
+see int total;
+keys <C-o>
+see ✗ 1 error on main
+# d: what changed since the last build that passed
+keys d
+see +int m;
+see return total;
+keys q
+see Errors  1
+# a step's log is plain text without its times, on its first error
+keys /✗ Run make<CR><CR>
+see Run make test
+see two tests
+see Process completed with exit code 2.
+not 2026-12-24T
+keys <CR>
+see (1 of 1): error
+keys <C-o>q
+see Errors  1
+# asked first; then the page follows the build by itself
+keys rn
+see Abort
+keys ry
+see ◐ Running on main
+see ✓ Passed on main
+not Broke with
+$ grep -c 'GET logs.example' ~/forgehost.log | grep -qx 2
+$ grep -c 'POST api.github.com/repos/acme/ledger/actions/runs/23456789012/rerun-failed-jobs' ~/forgehost.log | grep -qx 1
+$ touch ~/forgehost.stop && sleep 1 && rm ~/forgehost.stop ~/forgehost.log && python3 "$FLOW_SRC/forgehost.py" && git remote set-url origin https://sam@dev.azure.com/acme/web/_git/ledger
+keys q
+see ✗ main
+keys q<Space>gi
+see ◐ Export per customer
+keys /✗ main<CR><CR>
+see ✗ 1 test failed on main
+see nightly, 18 minutes ago
+see last passed 3 days ago
+see Close the month faster
+see ✗ Totals round up
+see src/close.c:4
+see Expected 3, got 2
+see return totl;
+see ✗ Test the ledger
+see 3:00
+keys ry
+see ◐ Running on main
+$ grep -c 'PATCH dev.azure.com/acme/web/_apis/build/builds/90/stages/Test?' ~/forgehost.log | grep -qx 1
+# nothing from the site is left on disk
+$ ! grep -rIl 'Totals round up' ~ "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" .
+$ touch ~/forgehost.stop
+keys qq:q!<CR>
+end

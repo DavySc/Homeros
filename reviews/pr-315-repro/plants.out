@@ -1,0 +1,12 @@
+NOT CAUGHT    review: a closed pull request keeps its read marks (test)
+caught        review: an outdated comment says open (test): FAIL test_forge
+NOT CAUGHT    review: an outdated comment says open (flow)
+NOT CAUGHT    review: Azure DevOps' pending comment counts as settled (test)
+NOT CAUGHT    review: a deleted Azure DevOps comment is shown (test)
+NOT CAUGHT    review: s unmarks nothing, a second s leaves the file read (test)
+NOT CAUGHT    review: a file past 256 KB is coloured whole (test)
+NOT CAUGHT    review: the diff asked with the user's external diff tool (test)
+NOT CAUGHT    review: a git buffer without backgrounds keeps a stale callback (test)
+done
+NOT CAUGHT    review: a commit's name from the site is not checked, 2 (test)
+NOT CAUGHT    review: a commit's name from the site is not checked, 2 (fuzz)

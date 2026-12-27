@@ -1,0 +1,28 @@
+ÉZ{"definition": {"id": 7, "name": "nightly"}, "sourceBranch": "refs/pull/405/merge", "sourceVersion": "0123456789abcdef0123456789abcdef01234567", "status": "completed", "result": "failed", "queueTime": "2026-12-24T10:20:00Z", "startTime": "2026-12-24T10:20:00Z", "finishTime": "2026-12-24T10:30:00Z"}200
+{"records": [{"id": "t2", "parentId": "j1", "type": "Task", "name": "Test the ledger", "state": "completed", "result": "failed", "startTime": "2026-12-24T10:23:20Z", "finishTime": "2026-12-24T10:28:20Z", "log": {"id": 12}}, {"id": "j1", "parentId": "p1", "type": "Job", "name": "Linux", "state": "completed", "result": "failed", "startTime": "2026-12-24T10:20:10Z", "finishTime": "2026-12-24T10:29:50Z", "log": {"id": 12}}, {"id": "j2", "parentId": "p1", "type": "Job", "name": "Windows", "state": "completed", "result": "skipped", "startTime": null, "finishTime": null, "log": {"id": 12}}, {"id": "s1", "parentId": null, "type": "Stage", "name": "All tests", "state": "completed", "result": "failed", "startTime": "2026-12-24T10:20:00Z", "finishTime": "2026-12-24T10:30:00Z", "log": {"id": 12}, "identifier": "Test"}, {"id": "p1", "parentId": "s1", "type": "Phase", "name": "x", "state": "completed", "result": "failed", "startTime": "2026-12-24T10:20:00Z", "finishTime": "2026-12-24T10:30:00Z", "log": {"id": 12}}, {"id": "t1", "parentId": "j1", "type": "Task", "name": "Compile", "state": "completed", "result": "succeededWithIssues", "startTime": "2026-12-24T10:20:20Z", "finishTime": "2026-12-24T10:23:20Z", "log": {"id": 12}}, {"id": "t3", "parentId": "j2", "type": "Task", "name": "Compile", "state": "completed", "result": "skipped", "startTime": null, "finishTime": null, "log": {"id": 12}}]}200
+{"value": [{"sourceVersion": "0123456789abcdef0123456789abcdef01234567", "finishTime": "2026-12-24T09:00:00Z"}]}200
+Ôªø2026-12-24T10:39:00.1234567Z ##[group]Run make test
+2026-12-24T10:39:01.1234567Z [36;1mmake	test[0m
+2026-12-24T10:39:02.1234567Z ##[endgroup]
+2026-12-24T10:39:03.1234567Z /home/runner/work/ledger/ledger/src/git/forge.h:3:1: warning: error-prone
+2026-12-24T10:39:04.1234567Z /home/runner/work/ledger/ledger/src/git/forge.h:4:9: error: 'totl' undeclared
+2026-12-24T10:39:05.1234567Z /home/runner/work/ledger/ledger/src/git/forge.h:4:9: error: 'totl' undeclared
+2026-12-24T10:39:06.1234567Z FAIL src/gone.c:7: not here
+2026-12-24T10:39:07.1234567Z src/git/build.c:12: CHECK(total == 3) failed
+2026-12-24T10:39:08.1234567Z Look at src/git/sec.h:5 for the lines
+2026-12-24T10:39:09.1234567Z ../../etc/passwd:1: error
+2026-12-24T10:39:10.1234567Z ##[error]Process completed with exit code 2.
+200
+{"value": [{"id": 5}]}200
+{"value": [{"testCaseTitle": "Totals round up", "errorMessage": "Expected 3, got 2\r\nmore", "stackTrace": "   at Check.Equal() in D:\\a\\1\\s\\lib\\check.cs:line 9\r\n   at Totals.Round() in D:\\a\\1\\s\\src\\git\\forge.h:line 4"}, {"testCaseTitle": "No place", "errorMessage": "Timed out"}]}200
+200
+89abcdef0123456789abcdef0123456789abcdef blob 31
+one
+	two
+		three;
+		four;
+
+end
+
+0123456789abcdef0123456789abcdef01234567:src/git/build.c missing
+200
