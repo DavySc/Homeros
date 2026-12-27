@@ -2178,13 +2178,16 @@ static double frame(const char *s, size_t m, size_t l0, size_t w, size_t c, int 
 	return ms;
 }
 /* orgfx_latex and orgfx_latex_header: tools/org_show.el's "!tex" and "!hdr"
-   lines, as Org gave them (org-format-latex's walk, org-export's
-   :latex-header) */
+   lines, as Org gave them (the overlays org-latex-preview leaves,
+   org-export's :latex-header) */
 static const struct { const char *text, *want; } texes[] = {
 	{ "a \\begin{x} b\n", "" },   /* \begin only at a line's start: Org's regexp */
+	{ "a \\begin{x}\\foo\n", "" },   /* nor the fragment it ends at */
+	{ "\\begin{x}\\foo\n", "!tex 9 13 0\n" },
+	{ "\\(a\nb $c\\)\n", "!tex 0 10 0\n" },   /* line 1 starts inside a fragment: the search goes on from its end */
 	{ "\\begin{x}\na\n\\end{x}\n\nb $y$ \n", "!tex 0 19 1\n!tex 23 26 0\n" },   /* the newlines after it dropped */
-	/* "$1" finds the environment, whose overlay hides the captions' fragments after it, on every keyword line */
-	{ "#+caption: $a$ $1\n#+caption: $b$\n\\begin{x}\n\\end{x}\n", "!tex 0 50 1\n!tex 11 14 0\n" },
+	/* the environment's overlay deletes its captions' fragments' (org-place-formula-image) */
+	{ "#+caption: $a$ $1\n#+caption: $b$\n\\begin{x}\n\\end{x}\n", "!tex 0 50 1\n" },
 	{ "#+caption: $1\n#+caption: $a$\n\\begin{x}\n\\end{x}\n", "!tex 0 46 1\n" },
 	{
 	  "#+LATEX_HEADER: \\usepackage{x}  \n"
@@ -2210,13 +2213,10 @@ static const struct { const char *text, *want; } texes[] = {
 	  "\\begin{equation}\n"
 	  "x $z$\n"
 	  "\\end{equation}\n",
-	  "!tex 0 58 1\n"
-	  "!tex 11 16 0\n"
-	  "!tex 17 20 0\n" },
+	  "!tex 0 58 1\n" },
 	{
-	  "$$x^2$$\\begin{x} \\(a\\)\n",
+	  "$$x^2$$\\begin{x} \\(a\\)\n",   /* the search goes on from 7: \\begin{x} is no match of its own */
 	  "!tex 0 7 1\n"
-	  "!tex 7 16 0\n"
 	  "!tex 17 22 0\n" },
 	{
 	  "#+latex_header:<https://x y>\n"
@@ -2250,6 +2250,15 @@ static void check_texes(void)
 		CHECK(!strcmp(w, texes[i].want));
 		free(got);
 	}
+	/* the character after an entity stays, of two bytes too: Org shows
+	   "\\alpha" (0 6) and "\\beta{}" (9 16) as one each */
+	char *got = NULL;
+	size_t len = 0;
+	FILE *o = open_memstream(&got, &len);
+	CHECK(o && show(o, "\\alpha\u00d7 \\beta{}\u00d7\n", 19) == 0);
+	fclose(o);
+	CHECK(!strcmp(got, "\u03b1\u00d7 \u03b2\u00d7\n\n"));
+	free(got);
 }
 
 int main(void)
@@ -2374,9 +2383,32 @@ int main(void)
 	Conceal cc[4];   /* and conceal's scan too: x^{2} is raised once no block holds it */
 	t = text_new("a\n#+begin_example\nx^{2}\nx^{2}\n#+end_example\n", 44);
 	x = t ? orgfx_new(t) : NULL;
-	CHECK(x && orgfx_conceal(x, 2, cc, 4) == 0);   /* keeps the scan at line 2 */
+	CHECK(x && orgfx_update(x, NULL) && orgfx_conceal(x, 2, cc, 4) == 0);   /* keeps the scan at line 2 */
 	orgfx_edit(x, t, 2, 1, 1);
-	CHECK(!text_delete(t, 2, 1) && !text_insert(t, 2, "x", 1) && orgfx_conceal(x, 3, cc, 4) == 3);
+	CHECK(!text_delete(t, 2, 1) && !text_insert(t, 2, "x", 1));
+	/* until the update, the state the faces paint (one parse a frame, package
+	   4): the block still holds line 3, and the edited line 1 shows as typed */
+	CHECK(orgfx_conceal(x, 3, cc, 4) == 0 && orgfx_conceal(x, 1, cc, 4) == 0);
+	CHECK(orgfx_update(x, NULL) && orgfx_conceal(x, 3, cc, 4) == 3);
+	orgfx_free(x);
+	text_free(t);
+	/* the same for LaTeX: lines above the edit keep their spans, the edited
+	   line has none, spans below move with the text (to_new) */
+	OrgTex ot[2];
+	t = text_new("x^{2}\nx^{2}\n$x$\n", 16);
+	x = t ? orgfx_new(t) : NULL;
+	CHECK(x && orgfx_update(x, NULL));
+	orgfx_edit(x, t, 6, 0, 2);
+	CHECK(!text_insert(t, 6, "cc", 2) && orgfx_conceal(x, 0, cc, 4) == 3 && orgfx_conceal(x, 1, cc, 4) == 0);
+	CHECK(orgfx_latex(x, 2, ot, 2) == 1 && ot[0].a == 14 && ot[0].z == 17);
+	orgfx_free(x);
+	text_free(t);
+	t = text_new("\\(a\nb\\)\n", 8);   /* a span the edit touches from a line above: none */
+	x = t ? orgfx_new(t) : NULL;
+	CHECK(x && orgfx_update(x, NULL));
+	orgfx_edit(x, t, 4, 1, 2);
+	CHECK(!text_delete(t, 4, 1) && !text_insert(t, 4, "cc", 2) && orgfx_latex(x, 0, ot, 2) == 0);
+	CHECK(orgfx_update(x, NULL) && orgfx_latex(x, 0, ot, 2) == 1 && ot[0].z == 8);
 	orgfx_free(x);
 	text_free(t);
 	/* valid() forgets the paragraph it read once the text changes: a fragment
@@ -2435,7 +2467,7 @@ int main(void)
 	t = text_new("[fn:1] a\nx^{2}[[a]][fn:2:b]\n", 28);   /* a link ending at a reference holds none */
 	x = t ? orgfx_new(t) : NULL;
 	Conceal c5[5];
-	CHECK(x && orgfx_conceal(x, 1, c5, 5) == 5 && c5[1].a == 3 && !strcmp(c5[1].s, "²"));
+	CHECK(x && orgfx_update(x, NULL) && orgfx_conceal(x, 1, c5, 5) == 5 && c5[1].a == 3 && !strcmp(c5[1].s, "²"));
 	orgfx_free(x);
 	text_free(t);
 	/* a script from the line above holds x^{}; a headline under an
@@ -2444,13 +2476,13 @@ int main(void)
 	for (size_t i = 0; i < 2; i++) {
 		t = text_new(sh[i], strlen(sh[i]));
 		x = t ? orgfx_new(t) : NULL;
-		CHECK(x && orgfx_conceal(x, 1, c5, 5) == 0);
+		CHECK(x && orgfx_update(x, NULL) && orgfx_conceal(x, 1, c5, 5) == 0);
 		orgfx_free(x);
 		text_free(t);
 	}
 	t = text_new("x_{a^{c}\n}\n", 11);   /* a script's braces over one newline hold the ^{c} (Org leaves it as typed) */
 	x = t ? orgfx_new(t) : NULL;
-	CHECK(x && orgfx_conceal(x, 0, c5, 5) == 0);
+	CHECK(x && orgfx_update(x, NULL) && orgfx_conceal(x, 0, c5, 5) == 0);
 	orgfx_free(x);
 	text_free(t);
 	{   /* the walk's checkpoints after an edit above them: x^{2} sits in the block it makes */
@@ -2459,9 +2491,9 @@ int main(void)
 		memcpy(cp + 18000, "x^{2}\n#+end_example\n", 20);
 		t = text_new(cp, 18020);
 		x = t ? orgfx_new(t) : NULL;
-		CHECK(x && orgfx_conceal(x, 9000, cc, 4) == 3);
+		CHECK(x && orgfx_update(x, NULL) && orgfx_conceal(x, 9000, cc, 4) == 3);
 		orgfx_edit(x, t, 0, 0, 16);
-		CHECK(!text_insert(t, 0, "#+begin_example\n", 16) && orgfx_conceal(x, 9001, cc, 4) == 0);
+		CHECK(!text_insert(t, 0, "#+begin_example\n", 16) && orgfx_update(x, NULL) && orgfx_conceal(x, 9001, cc, 4) == 0);
 		orgfx_free(x);
 		text_free(t);
 	}
@@ -2580,7 +2612,7 @@ int main(void)
 		memcpy(e65 + 260, "=x^{2}=", 7);
 		t = text_new(e65, 267);
 		x = t ? orgfx_new(t) : NULL;
-		CHECK(x && orgfx_conceal(x, 0, c, 256) == 132);
+		CHECK(x && orgfx_update(x, NULL) && orgfx_conceal(x, 0, c, 256) == 132);
 		orgfx_free(x);
 		text_free(t);
 	}
@@ -2589,7 +2621,7 @@ int main(void)
 	Conceal two[2];
 	t = text_new("x^{2} \\leq\nb \\leq c", 19);
 	x = t ? orgfx_new(t) : NULL;
-	CHECK(x && orgfx_conceal(x, 0, two, 2) == 1 && two[0].a == 6 && !strcmp(two[0].s, "≤"));
+	CHECK(x && orgfx_update(x, NULL) && orgfx_conceal(x, 0, two, 2) == 1 && two[0].a == 6 && !strcmp(two[0].s, "≤"));
 	/* columns of the line, not offsets in the text (syntax.h) */
 	CHECK(orgfx_conceal(x, 1, two, 2) == 1 && two[0].a == 2 && two[0].z == 6);
 	orgfx_free(x);
