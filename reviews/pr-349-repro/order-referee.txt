@@ -1,0 +1,16 @@
+3313 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3315 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3320   | terminal = new feed: True = old feed: False = ours: False
+3330 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3333 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3344  old_ok | terminal = new feed: True = old feed: False = ours: False
+3350 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3355  old_ok | terminal = new feed: True = old feed: False = ours: False
+3362 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3362 new_ok  | terminal = new feed: False = old feed: False = ours: False
+3375 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3378 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3384 new_ok  | terminal = new feed: True = old feed: False = ours: True
+3385 new_ok  | terminal = new feed: True = old feed: False = ours: True
+102 new_ok  | terminal = new feed: True = old feed: False = ours: True
+102   | terminal = new feed: True = old feed: False = ours: False

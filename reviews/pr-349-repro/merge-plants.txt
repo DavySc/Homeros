@@ -1,0 +1,10 @@
+caught (2 differ from Neovim (2 where Neovim wrote a split character)) | conform CONFORM_N=1000 SEED=7 | conform: :edit keeps the reused empty buffer as the file's own alternate, so CTRL-W ^ splits where `nvim file` gives E23 (seed 7)
+caught (1 differ from Neovim (2 where Neovim wrote a split character)) | conform CONFORM_N=1000 SEED=102 | conform: a mouse key that . replays runs at the next click's cell, where the harness moved Neovim's pointer before . (seed 102)
+caught (11 differ from Neovim (1 where Neovim wrote a split character)) | conform CONFORM_N=1000 SEED=1 | core: the wheel over another window scrolls it a line less, which the live conform must see past its known rules (PR 282 review)
+caught (1 differ from Neovim) | test TESTS= | core: the wheel sideways keeps the cursor's cached column, so a Visual block's Tab start is lost by Esc then j (recorded traces)
+caught (6 differ from Neovim) | test TESTS= | core: the wheel sideways leaves the window's first line as it was, where Neovim's update_topline() looks again (recorded traces)
+caught (2 differ from Neovim) | test TESTS= | keys: ; with no search before it, or f then a special key, clears the operator's inclusive, where Neovim's searchc() and nv_csearch() return before they set it, so d then the wheel sideways deletes a character less (recorded traces)
+caught (2 differ from Neovim) | test TESTS= | keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces)
+caught (1 differ from Neovim) | test TESTS= | keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's searchc() sets it first, so d then a failed t then d and the wheel sideways deletes a character less (recorded traces)
+caught (3 differ from Neovim) | test TESTS= | keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)
+finished
