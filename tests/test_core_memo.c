@@ -190,6 +190,17 @@ int main(void)
 	keys("\x0c");
 	CHECK(!e.buf->mc.n && at(1, 0)->bg != FACE_CUR_SEARCH);
 	close_text();
+	/* and one moved along such a line between two frames (Q off, Q on a
+	   column over) */
+	open_text(".txt", "abcd\nabcd\nabcd\nabcd\n", 10, 30);
+	keys("j");
+	keys_feed(&e, 'Q', 0);
+	keys("jj");
+	CHECK(at(1, 0)->bg == FACE_CUR_SEARCH);
+	for (const char *k = "kkQlQjj"; *k; k++) keys_feed(&e, *k, 0);
+	frame();
+	CHECK(e.win->line == 3 && at(1, 0)->bg != FACE_CUR_SEARCH && at(1, 1)->bg == FACE_CUR_SEARCH);
+	close_text();
 
 	/* 'redrawtime': the frame's time for a window's matches (2 s) runs
 	   out within the memo's draw (the clock jumps 3 s at its third

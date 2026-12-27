@@ -1,0 +1,49 @@
+--- a/tests/test_debug_front.c	2026-12-23 16:51:58.924100398 +0000
++++ b/tests/test_debug_front.c	2026-12-23 17:00:42.556191324 +0000
+@@ -1317,6 +1317,46 @@
+ 	typed(&e, "u");
+ 	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
+ 	}
++	/* F10, and :Break if while the step's places come: asked again, so the run is counted with the text it carries
++	   (second review of PR 310, S3: without the wish the texts go past the run, as in A) */
++	{
++	static uint64_t fill[QUEUE_BYTES / 8 - 64];   /* more than fit */
++	static char lng[VIEW_TEXT + 3];
++	char gp[300];
++	snprintf(gp, sizeof gp, "%s/sub/g.c", dir);
++	memset(lng, 'v', sizeof lng - 1), memcpy(lng, "if ", 3);
++	CHECK(!core_win_goto(&e, 'p', 1) && e.buf->path && !strcmp(e.buf->path, "sub/g.c"));
++	core_goto(&e, 4, 0);
++	CHECK(t_debug_key(&e, KEY_F9) && nbp == 1 && t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++	stop(TARGET_MODULE, 0);
++	places("sub/g.c", 5, 0x1000);
++	ran(ENGINE_RUN, 2, 0x1000);
++	stop(TARGET_TRAP, 0);
++	frame(gp, 5);
++	CHECK(state == STOPPED && t_debug_key(&e, KEY_F10) && command() == SESSION_ASK && asks == 1);
++	core_goto(&e, 4, 0);
++	CHECK(t_debug_break(&e, lng) == 0 && command() == (uint32_t)-1);
++	event((SessionEvent){.asked = true, .tag = 0}, fill, sizeof fill);
++	CHECK(command() == SESSION_ASK && asks == 1);   /* again, no run yet */
++	event((SessionEvent){.asked = true, .tag = 0}, fill, sizeof fill);
++	CHECK(command() == SESSION_RUN && got.c.how == ENGINE_STEP_OVER_LINE && got.c.count == (sizeof run.m.at - (sizeof(SessionBreak) + 2) - (VIEW_TEXT - 1)) / 9 && command() == (uint32_t)-1);
++	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
++	event((SessionEvent){.gone = true}, "", 0);
++	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp);
++	/* an exception before the loader's breakpoint is shown; the loader's breakpoint, still to come, is run past as
++	   after a halt (second review of PR 310, S5) */
++	CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++	stop(TARGET_MODULE, 0);
++	ran(ENGINE_RUN, 0, 0);
++	stop(TARGET_EXCEPTION, 0xC0000135);
++	frame(gp, 5);
++	CHECK(state == STOPPED && t_debug_key(&e, KEY_F5));
++	ran(ENGINE_RUN, 0, 0);
++	stop(TARGET_BREAK, 0);   /* the loader's */
++	ran(ENGINE_RUN, 0, 0);
++	CHECK(state == BUSY && t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
++	event((SessionEvent){.gone = true}, "", 0);
++	}
+ 	/* the fullest run leaves room behind it for Ctrl-C's halt and Shift+F5's quit (DebugPlace.tla, Bounded) */
+ 	CHECK(t_debug_key(&e, KEY_CS_F9) && !nbp && !core_win_goto(&e, 'p', 1) && e.buf->path && !strcmp(e.buf->path, "sub/g.c"));
+ 	core_goto(&e, 4, 0);
