@@ -5,7 +5,7 @@
            i64 mtime_ns, u32 state, u64 n, n bytes, u32 sum
      edit: u64 pos ndel nins, u32 state, nins bytes, u32 sum
    A later base takes the place of all before it (its magic is no edit's pos).
-   A sum is str_hash, but the base's n bytes go into it as sum_text's lanes.
+   A sum is str_hash, but the base's n bytes go into it as str_sum's lanes.
    "homeros\1" is an older build's: its base is summed as an edit is, a byte
    at a time, and it is still recovered and appended to.
    The base is the whole buffer, as Vim's swap file holds the whole buffer, so
@@ -72,24 +72,6 @@ static uint32_t sums(uint32_t h, const Piece *v, int k)
 	return h;
 }
 
-/* The base's text, summed 32 bytes at a time: str_hash takes a multiply a
-   byte, each waiting for the one before, two thirds of the first edit's time
-   in a 100 MB file.  XXH64's round in its four lanes (xxHash, Yann Collet);
-   the lanes themselves go into the sum after it, so any change in one word
-   shows in its lane.  Only the last call's n may not be a multiple of 32: its
-   rest counts as filled up with zeros, the length being in the head. */
-static void sum_text(uint64_t h[4], const char *p, size_t n)
-{
-	for (size_t i = 0; i < n; i += 32) {
-		uint64_t w[4] = { 0 };
-		memcpy(w, p + i, n - i < 32 ? n - i : 32);
-		for (int l = 0; l < 4; l++) {
-			uint64_t x = h[l] + w[l] * 0xC2B2AE3D27D4EB4FULL;
-			h[l] = (x << 31 | x >> 33) * 0x9E3779B185EBCA87ULL;
-		}
-	}
-}
-
 /* Appends one record with one writev.  A failed write may leave part of it:
    nothing follows it, since the next change cuts it off and writes a new base
    (journal_base), and replay drops it should we crash first. */
@@ -143,7 +125,7 @@ static int replay_base(Rd *r, char *file, Text **t, unsigned *state, FileId *id)
 	r->p += len; r->n -= (size_t)len;
 	take(r, &s, 4);
 	if (!r->ok) return 0;
-	if (!old) sum_text(h, base, (size_t)len);
+	if (!old) str_sum(h, base, (size_t)len);
 	uint32_t want = str_hash(STR_HASH0, b, (size_t)((old ? r->p - 4 : base) - b));
 	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;
 	if (!*file && pl < PATH_MAX) memcpy(file, p, pl), file[pl] = 0;
@@ -311,7 +293,7 @@ int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)
 	for (size_t pos = 0; pos < n;) {
 		size_t k = text_read(t, pos, b, n - pos < sizeof b ? n - pos : sizeof b);
 		Piece v = PIECE(b, k);
-		sum_text(h, b, k);
+		str_sum(h, b, k);
 		if (append(j, &v, 1)) goto fail;
 		pos += k;
 	}

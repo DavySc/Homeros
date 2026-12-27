@@ -47,10 +47,8 @@ src/org/org.c org_clock
 src/org/org.c org_open
 src/org/org.c org_prio
 src/org/org.c org_tags
-# the same: undo kept across restarts, :earlier and g- (design/status.txt P2)
-src/undo/undo.c undo_read
+# the same: :earlier Nf (design/status.txt P2)
 src/undo/undo.c undo_saved
-src/undo/undo.c undo_write
 # the same: an open buffer follows its file's rename in the file manager;
 # Lean's progress; wrap's switch (F1.3)
 src/core/core.c core_set_wrap

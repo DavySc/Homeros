@@ -60,16 +60,6 @@ int file_move(const char *from, const char *to)
 	return -1;
 }
 
-int file_write_all(int fd, const char *b, size_t n)
-{
-	for (size_t i = 0; i < n;) {
-		ssize_t w = write(fd, b + i, n - i);
-		if (w < 0 && errno != EINTR) return -1;
-		if (w > 0) i += (size_t)w;
-	}
-	return 0;
-}
-
 /* 0 ok (*w the bytes written), -1 error */
 static int write_text(int fd, const Text *t, size_t n, int dos, off_t *w)
 {

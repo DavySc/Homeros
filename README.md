@@ -16,7 +16,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 |---|---|---|---|
 | 0. Thin editor, headers, harness | `src/str` `src/date` `src/paint` `src/kitten` `src/shada` | built | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files |
 | 1. Text rope | `src/text` | built | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189) |
-| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier |
+| 2. Undo tree and its saved file | `src/undo` | partial | the tree, matched against Neovim's, kept across restarts (F1.6); no :earlier |
 | 3. Unicode kernels | `src/uni` | built | graphemes, widths, UTF-16, with Frama-C result contracts |
 | 4. Editor core | `src/core` | built | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim |
 | 5. Vim keys | `src/keys` | partial | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and section 3 but multiple cursors (F3.7) |
@@ -107,4 +107,4 @@ Tags as CLAUDE.md asks.
 - **hypothesis**: after `u` or `Ctrl-R`, curswant follows Neovim's cached cursor column, which a step leaves stale when the replaced lines ran to the end of the buffer (measured on the cases in the recorded traces; derived from `u_undoredo()` and `changed_lines()`).
 - The crash journal lives in `$XDG_STATE_HOME/homeros/journal/` (Neovim's swap directory), not next to the file as DESIGN.md's "Crash recovery" says: no litter in work trees, and read-only directories work (package 11's choice, copying Neovim; **hypothesis** that it is better, nothing measured).
 - A hard-linked file is refused on save (the exchange would split the link); package 11 decides.
-- Not yet: undo size cap, undo file, crash journal (packages 2 and 11); escape sequences split across reads (package 6); a loop callback that unwatches another fd during the same pass may skip it (package 10).
+- Not yet: escape sequences split across reads (package 6); a loop callback that unwatches another fd during the same pass may skip it (package 10).

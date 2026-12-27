@@ -17,6 +17,6 @@ mkdir -p build/win
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPREFIX=$PWD/build/win/prefix-undo
 zig cc -target x86_64-windows-gnu -std=c17 -D_DEFAULT_SOURCE -Wall -Wextra -Werror -Iinclude -O1 -g \
   -fsanitize=undefined -fsanitize-trap=undefined \
-  -o build/win/test_undo_win.exe tests/test_undo_win.c src/undo/undo.c src/text/*.c
+  -o build/win/test_undo_win.exe tests/test_undo_win.c src/undo/undo.c src/text/*.c src/str/*.c
 cd build/win
 pass 300 test_undo_win.exe wine || { echo "FAIL test_undo_win (Windows, under Wine)"; exit 1; }

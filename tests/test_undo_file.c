@@ -1,9 +1,9 @@
 /* requirements (design/FEATURES.md): F1.6 */
 /* The undo file and the size cap (src/undo).  A tree written and read back
    behaves as the original under any further moves; a file for another text,
-   a truncated file or a damaged one is refused or, if a damaged byte leaves
-   it consistent, every move still works; the hash is SHA-256 (FIPS 180-4
-   vectors); a newhead that is not the newest change of its line is refused;
+   a truncated one and one with a byte changed are refused by the sum; with
+   the sum made right again (stamped()) a damaged tree is refused or, if it
+   is still consistent, every move works; a newhead that is not the newest change of its line is refused;
    'undolevels' 1000 keeps 1,001 changes, as Neovim; counts at the ends of
    long's range do not overflow.  The clock is
    this file's time(), stepped between ops, so both copies of a tree see the
@@ -12,12 +12,20 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
-#include <unistd.h>
 #include "check.h"
 #include "undo.h"
 
 enum { CAP = 1 << 15 };
-static char path[] = "/tmp/homeros-undo-XXXXXX";
+static Str file;
+
+#ifdef __SANITIZE_ADDRESS__
+#define REAL __interceptor_realloc
+#else
+#define REAL __libc_realloc   /* make mcdc's build */
+#endif
+void *REAL(void *p, size_t n);
+static int left = -1;   /* reallocs until the one that fails, -1: none does */
+void *realloc(void *p, size_t n) { return left >= 0 && !left-- ? NULL : REAL(p, n); }
 static time_t now = 1700000000;
 time_t time(time_t *t) { if (t) *t = now; return now; }
 
@@ -64,37 +72,22 @@ static void same(const Text *a, const Undo *ua, const Text *b, const Undo *ub)
 	CHECK(n == all(b, y) && !memcmp(x, y, n) && undo_seq(ua) == undo_seq(ub));
 }
 
-static void sha(const char *s, size_t n, const char *hex)
+static int put(const Undo *u, const Text *t) { return file.n = 0, undo_write(u, t, &file); }
+static Undo *get(const Text *t) { return undo_read(t, file.s, file.n); }
+
+/* file read with its sum made right for t, as only a bug here would write it */
+static Undo *stamped(const Text *t)
 {
-	Text *t = text_new(s, n);
-	Undo *u = undo_new();
-	unsigned char b[40];
-	CHECK(t && u && !undo_write(u, t, path));
-	FILE *f = fopen(path, "rb");
-	CHECK(f && fread(b, 1, 40, f) == 40);
-	fclose(f);
-	for (int i = 0; i < 32; i++) {
-		unsigned v;
-		CHECK(sscanf(hex + 2 * i, "%2x", &v) == 1 && b[8 + i] == v);
-	}
-	undo_free(u);
-	text_free(t);
+	static char b[CAP];
+	uint64_t h[4] = { 0 };
+	str_sum(h, b, all(t, b));
+	str_sum(h, file.s + 40, file.n - 40);
+	memcpy(file.s + 8, h, sizeof h);
+	return get(t);
 }
 
 int main(void)
 {
-	int fd = mkstemp(path);
-	CHECK(fd >= 0);
-	close(fd);
-	static char big[1280];
-	for (int i = 0; i < 1280; i++) big[i] = (char)i;
-	sha("", 0, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
-	sha("abc", 3, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-	sha("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 55, "9f4390f8d30c2dd92ec9f095b65e2b9ae9b0a925a5258e241c9f1e910f734318");
-	sha("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 56, "b35439a4ac6f0948b6d6f9e3c6af0f5f590ce20f1bde7090ef7970686ec6738a");
-	sha("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 64, "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb");
-	sha(big, 1280, "d414b085826eb06778483ba35564dc849e643359f69ed9747878ba6e54985bed");
-
 	/* round trip: same text and state number after every one of 200 more ops */
 	static char buf[CAP];
 	int damaged = 0, kept = 0;
@@ -107,9 +100,9 @@ int main(void)
 			now += rnd(3);
 		}
 		undo_close(u);   /* a write comes from normal mode */
-		CHECK(!undo_write(u, t, path));
+		CHECK(!put(u, t));
 		Text *t2 = text_new(buf, all(t, buf));
-		Undo *u2 = undo_read(t2, path);
+		Undo *u2 = get(t2);
 		CHECK(t2 && u2);
 		for (int i = 0; i < 200; i++) {
 			unsigned k = rnd(9);
@@ -123,26 +116,16 @@ int main(void)
 		undo_free(u2);
 		text_free(t2);
 		/* a file for another text is refused */
-		CHECK(!undo_write(u, t, path));
-		CHECK(!text_insert(t, 0, "x", 1) && !undo_read(t, path));
+		CHECK(!put(u, t));
+		CHECK(!text_insert(t, 0, "x", 1) && !get(t));
 		CHECK(!text_delete(t, 0, 1));
-		/* truncated anywhere: refused; one byte changed: refused, or every
-		   move still applies (op() CHECKs that no move fails) */
-		FILE *f = fopen(path, "rb");
-		static unsigned char file[1 << 20];
-		size_t n = fread(file, 1, sizeof file, f);
-		fclose(f);
 		for (int i = 0; i < 20; i++) {
-			size_t cut = rnd((unsigned)n), at = rnd((unsigned)n);
-			f = fopen(path, "wb");
-			CHECK(fwrite(file, 1, cut, f) == cut);
-			fclose(f);
-			CHECK(!undo_read(t, path));
-			file[at] ^= (unsigned char)(1 + rnd(255));
-			f = fopen(path, "wb");
-			CHECK(fwrite(file, 1, n, f) == n);
-			fclose(f);
-			Undo *d = undo_read(t, path);
+			size_t at = rnd((unsigned)file.n), n = file.n;
+			CHECK(!undo_read(t, file.s, at));   /* cut anywhere */
+			file.s[at] ^= (char)(1 + rnd(255));
+			CHECK(!get(t));
+			Undo *d = at < 8 ? NULL : stamped(t);
+			CHECK(file.n == n);
 			damaged++;
 			if (d) {
 				kept++;
@@ -151,18 +134,24 @@ int main(void)
 				text_free(t3);
 				undo_free(d);
 			}
-			file[at] = 0;   /* restore from a fresh write next time */
-			CHECK(!undo_write(u, t, path));
-			f = fopen(path, "rb");
-			CHECK(fread(file, 1, n, f) == n);
-			fclose(f);
+			CHECK(!put(u, t));
 		}
 		undo_free(u);
 		text_free(t);
 	}
 	{
 		Text *t = text_new("", 0);
-		CHECK(t && !undo_read(t, "/nonexistent/homeros-undo"));
+		CHECK(t && !undo_read(t, NULL, 0));
+		text_free(t);
+	}
+
+	/* another text of the same length, to which every change applies */
+	{
+		Text *t = text_new("a1", 2);
+		Undo *u = undo_new();
+		CHECK(!text_insert(t, 0, "x", 1) && !undo_record(u, 0, "", 0, "x", 1, (UndoCursor){ 0, 0, 0 }, 0) && !put(u, t));
+		CHECK(!text_delete(t, 2, 1) && !text_insert(t, 2, "2", 1) && !get(t));
+		undo_free(u);
 		text_free(t);
 	}
 
@@ -176,30 +165,52 @@ int main(void)
 			CHECK(!text_insert(t, 0, "x", 1) && !undo_record(u, 0, "", 0, "x", 1, (UndoCursor){ 0, 0, 0 }, 0));
 			undo_close(u);
 		}
-		CHECK(!undo_write(u, t, path));
-		FILE *f = fopen(path, "r+b");
-		CHECK(f && !fseek(f, 96, SEEK_SET) && fgetc(f) == 3);   /* newhead: change 3 */
-		CHECK(!fseek(f, 96, SEEK_SET) && fputc(1, f) == 1 && !fclose(f));
-		CHECK(!undo_read(t, path));
+		CHECK(!put(u, t));
+		CHECK(file.s[96] == 3);   /* newhead: change 3 */
+		file.s[96] = 1;
+		CHECK(!stamped(t));
 		undo_free(u);
 		text_free(t);
 	}
 
 	/* numbers in the header past their bounds (review of package 2,
-	   finding 2): a last change number of 2^62, a current one above the
-	   last, a time of 2^62; each refused */
+	   finding 2): the text's length, the count, the last change number and the
+	   last save's, a current one above the last, a time; each refused, and so
+	   is the file cut at each byte */
 	{
 		Text *t = text_new("", 0);
 		Undo *u = undo_new();
 		CHECK(!text_insert(t, 0, "x", 1) && !undo_record(u, 0, "", 0, "x", 1, (UndoCursor){ 0, 0, 0 }, 0));
 		undo_close(u);
-		static const struct { long at; int byte; } bad[] = { { 47, 0x40 }, { 48, 2 }, { 79, 0x40 } };
-		for (int i = 0; i < 3; i++) {
-			CHECK(!undo_write(u, t, path));
-			FILE *f = fopen(path, "r+b");
-			CHECK(f && !fseek(f, bad[i].at, SEEK_SET) && fputc(bad[i].byte, f) == bad[i].byte && !fclose(f));
-			CHECK(!undo_read(t, path));
+		static const struct { long at; int byte; } bad[] = { { 47, 0x40 }, { 48, 2 }, { 55, 0x40 }, { 63, 0x40 }, { 64, 2 }, { 79, 0x40 }, { 80, 1 }, { 95, 0x40 } };
+		for (size_t i = 0; i < sizeof bad / sizeof *bad; i++) {
+			CHECK(!put(u, t));
+			file.s[bad[i].at] = (char)bad[i].byte;
+			CHECK(!stamped(t));
 		}
+		/* a change of two edits, the first long enough that a cut in the
+		   second passes the count's bound */
+		for (int k = 0; k < 2; k++)
+			CHECK(!text_insert(t, 0, "24 bytes and more, inserted", 27) && !undo_record(u, 0, "", 0, "24 bytes and more, inserted", 27, (UndoCursor){ 0, 0, 0 }, 0));
+		CHECK(!put(u, t));
+		while (file.n-- > 41) CHECK(!stamped(t));
+		/* no memory for its bytes: at each step of the room it takes */
+		for (int k = 0; k < 1000; k++) {
+			char x[64] = "";
+			CHECK(!text_insert(t, 0, x, sizeof x) && !undo_record(u, 0, "", 0, x, sizeof x, (UndoCursor){ 0, 0, 0 }, 0));
+		}
+		int fails = 0;
+		for (int k = 0;; k++) {
+			str_free(&file);
+			left = k;
+			int r = put(u, t);
+			left = -1;
+			if (!r) break;
+			fails++;
+		}
+		Undo *d = get(t);
+		CHECK(fails > 5 && d);
+		undo_free(d);
 		undo_free(u);
 		text_free(t);
 	}
@@ -243,8 +254,8 @@ int main(void)
 		undo_free(u);
 		text_free(t);
 	}
-	remove(path);
-	printf("test_undo_file: SHA-256 vectors; 200 trees read back and moved 200 times in step; "
+	str_free(&file);
+	printf("test_undo_file: 200 trees read back and moved 200 times in step; "
 	       "%d damaged files (%d still consistent, every move applied); the 1,000 cap\n", damaged, kept);
 	return 0;
 }

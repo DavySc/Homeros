@@ -294,12 +294,42 @@ static void jdone(Editor *e, Buf *b, unsigned before)
 	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);
 }
 
+/* 'undofile' (F1.6): whether b's undo is kept.  Not for the connections file,
+   under whatever name: its passwords stay in it alone. */
+static int undo_keeps(const Buf *b)
+{
+	char f[PATH_MAX];
+	FileId id;
+	file_stdpath(f, sizeof f, 2, "/sql");
+	return b->full && !(!file_id(f, &id) && id.exists && id.dev == b->id.dev && id.ino == b->id.ino);
+}
+
+/* u_read_undo(): NULL if none is kept that leads to b's text */
+static Undo *undo_kept(const Buf *b)
+{
+	char *p = NULL;
+	size_t n = 0;
+	if (undo_keeps(b)) file_kept("undo", b->path, &p, &n);
+	Undo *u = undo_read(b->text, p, n);
+	free(p);
+	return u;
+}
+
+/* u_write_undo(), after the file (UndoKeep.tla): 0 ok or not kept */
+static int undo_keep(const Buf *b)
+{
+	Str s = { 0 };
+	int r = undo_keeps(b) && (undo_write(b->undo, b->text, &s) || file_keep("undo", b->path, s.s, s.n));
+	str_free(&s);
+	return r;
+}
+
 /* A crashed session's journal: its text replaces the file's, unless it
    would save to exactly the file's bytes (a crash right after a save, also
    a power loss that brings back the journal from before it: review of PR
-   16, 3).  Its FileId is kept, so a file changed since is refused at a
-   plain :w. */
-static void recover(Buf *b, Text *t, unsigned st, const FileId *id, size_t n)
+   16, 3).  One change, so u shows the file's.  Its FileId is kept, so a file
+   changed since is refused at a plain :w.  0 ok, -1 out of memory. */
+static int recover(Buf *b, Text *t, unsigned st, const FileId *id, size_t n)
 {
 	size_t tn = st & CORE_EMPTY ? 0 : text_len(t) - (st & J_NOEOL ? 1 : 0);
 	/* b's text is the file's after file_eol, which is undone exactly when the
@@ -310,15 +340,22 @@ static void recover(Buf *b, Text *t, unsigned st, const FileId *id, size_t n)
 		if (k > n - p) k = n - p;
 		same = text_has(b->text, p, s, k);
 	}
-	if (same) { text_free(t); journal_saved(b->journal); return; }
+	if (same) { text_free(t); journal_saved(b->journal); return 0; }
+	size_t len = text_len(b->text), rn = text_len(t);
+	char *p = malloc(len + rn + 1);
+	int r = !p || undo_record(b->undo, 0, p, text_read(b->text, 0, p, len), p + len, text_read(t, 0, p + len, rn),
+	                          (UndoCursor){ 0, 0, b->flags }, st & CORE_EMPTY);
+	free(p);
+	if (r) { text_free(t); return -1; }
+	undo_close(b->undo);
 	text_free(b->text);
 	b->text = t;
 	b->flags = st & CORE_EMPTY;
 	b->noeol = !!(st & J_NOEOL);
 	b->dos = !!(st & J_DOS);
-	b->saved_seq = (unsigned long)-1;
 	b->changed = !same_id(id, &b->id);
 	b->id = *id;
+	return 0;
 }
 
 /* :bd leaves a buffer unlisted (b_p_bl off) and unloaded, its number and
@@ -712,6 +749,7 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	FileId id = { 0 };
 	Text *t;
 	Undo *u;
+	const Buf was = *b;
 	int dos = DOS_FIRST;
 	if (path) {
 		if (!(name = buf_name(path, &full))) goto oom;
@@ -738,7 +776,8 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	b->noeol = noeol;
 	b->dos = dos;
 	b->flags = n ? 0 : CORE_EMPTY;
-	b->saved_seq = 0;
+	if ((u = undo_kept(b))) undo_free(b->undo), b->undo = u;
+	b->saved_seq = undo_seq(b->undo);
 	b->changed = b->jerr = 0;
 	b->journal = NULL;
 	b->watch = -1;
@@ -749,7 +788,14 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		FileId rid;
 		j = journal_open(path, &b->journal, &rt, &rs, &rid);
 		busy = j < 0 && errno == EWOULDBLOCK;
-		if (j == 1) recover(b, rt, rs, &rid, n);
+		if (j == 1 && recover(b, rt, rs, &rid, n)) {
+			journal_leave(b->journal);
+			text_free(b->text);
+			undo_free(b->undo);
+			*b = was;
+			free(name);
+			goto oom;
+		}
 		/* a change between the load and the watch has no event: look once */
 		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) {
 			b->changed = 1;
@@ -763,7 +809,7 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 	b->concealcursor = "n";
 	b->lsp = path ? lsp_open(path, b->text) : NULL;
 	b->faces = b->lsp ? lsp_faces : NULL;   /* the server's semantic tokens over the grammar's */
-	undo_hook(u, undo_seen, b);
+	undo_hook(b->undo, undo_seen, b);
 	if (!path) return 0;
 	/* gitsigns attaches on BufRead */
 	git_attach(b);
@@ -2041,6 +2087,7 @@ static int save(Editor *e, Buf *b, int force)
 		return -1;
 	}
 	b->saved_seq = undo_seq(b->undo);
+	if (undo_keep(b) && !*said) strcpy(said, "E828: Cannot open undo file for writing");
 	b->changed = 0;
 	if (b->journal) journal_saved(b->journal);
 	if (r == SAVE_OK) core_msg(e, "\"%s\"%s %zuL, %zuB written", b->path, ff(b, 0), n ? buf_lines(b) : 0, (size_t)b->id.size);
