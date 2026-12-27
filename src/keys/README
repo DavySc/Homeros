@@ -121,18 +121,8 @@ Not traced to a fix yet (owner package 5):
 Not yet like Neovim, for the Visual follow-up after PR 67 (with package
 4's cases: block l from a Tab, block O past a short line, G and block o
 after $ keeping curswant MAXCOL):
-- a Visual block p, then C-v X ("    x\u0300\u0301 \"a b\"", I CR ( b Esc
-  C-v gg p y i( C-v X): ours deletes nothing and leaves the cursor past
-  the line's end (not traced further).
-- a block yanked from a Tab, then p ("\t} , -3", C-v Y p): Neovim pads
-  the put out to the Tab's last cell ("\t} , -3  "), ours puts it inside
-  the Tab.
-- $, then C-v on a Tab and Esc ("\t", $ C-v Esc >>): Neovim's curswant is
-  the Tab's first cell (column 0 after >>), ours its last (column 7).
 - C-v on a Tab, then J ("\t[y] 0x1f }", C-v J a BS): Neovim's cursor
   stays inside the Tab, so a splits it into spaces; ours is on the Tab.
-- a block yanked across a Tab, then C-v r ("\t", S 0 BS y Esc C CR Esc
-  C-v - y C-v r ,): Neovim replaces at the Tab's first cell, ours after it.
 
 Neovim's own oddities, not copied:
 - patterns over a letter with a separate combining accent (e + U+0301):
@@ -198,8 +188,9 @@ Neovim's own oddities, not copied:
   NUL; ours inserts nothing, as its lines hold none.  The same after r, for
   a NUL and an NL.
 - . after r CTRL-V ("abcd"): Neovim repeats an Esc in Visual mode as a typed
-  one, which cancels (V r C-v Esc l .), and reads a digit as a code (r C-v
-  o8 l . puts CTRL-H); ours repeats the character.
+  one, which cancels (V r C-v Esc l .), a CTRL-V there as one that takes the
+  next key, and reads a digit, an o, x or u as the start of a code (r C-v o8
+  l . puts CTRL-H); ours repeats the character.
 
 Counts (measured, 2026-11-17): a count folds at 999999999 as Neovim's
 does, and the work grows with it.  Large counts are checked by recorded

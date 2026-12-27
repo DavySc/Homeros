@@ -1381,7 +1381,7 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol)
 			if (f && t == n - 1) break;
 			w->top++;
 		}
-		w->frame->s.bv = 0;
+		w->frame->s.bv = w->vc.ok = 0;   /* w_valid's WROW: the next frame finds the cursor's column again */
 		row = w->h - 1;
 	} else if (row == 0 && e->dragging && (lnr)w->line == n - 1 && w->line == w->top)
 		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */

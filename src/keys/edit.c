@@ -576,6 +576,7 @@ static void change_indent(long n)
 	}
 	W->col = (size_t)(new_cursor_col < 0 ? 0 : new_cursor_col);
 	set_curswant = 1;
+	core_set_top(W, W->top);   /* changed_cline_bef_curs(): update_topline() looks again */
 	if ((long)W->line == Insstart.lnum && Insstart.col != 0)
 		Insstart.col = Insstart.col <= insstart_less ? 0 : Insstart.col - insstart_less;
 	ai_col = ai_col <= insstart_less ? 0 : ai_col - insstart_less;

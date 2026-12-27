@@ -433,10 +433,7 @@ void check_cursor(void)
    character */
 void adjust_cursor_eol(void)
 {
-	long l = (long)W->line, n = ml_len(l);
-	if ((long)W->col > 0 && (long)W->col >= n && !restart_edit && E->mode != MODE_INSERT) {
-		W->col = (size_t)head(ml_get(l), n - 1);
-	}
+	if (W->col > 0 && (long)W->col >= ml_len((long)W->line) && !restart_edit && E->mode != MODE_INSERT) dec_cursor();
 }
 
 void buf_changed(void) { gen++; }

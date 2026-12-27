@@ -1277,7 +1277,8 @@ void do_put(int regname, int dir, long count, int flags)
 			   split at the cursor */
 			long l = (long)W->line, c = (long)W->col, n = ml_len(l);
 			if (dir == FORWARD && c < n) c += clen(ml_get(l), n, c);
-			replace_bytes(l, c, 0, "\n", 1);
+			append_lines(l, ml_get(l) + c, n - c);   /* a mark on the line stays on it */
+			replace_bytes(l, c, n - c, "", 0);
 			dir = FORWARD;
 		}
 		if (flags & PUT_LINE_FORWARD) {
@@ -1302,6 +1303,8 @@ void do_put(int regname, int dir, long count, int flags)
 			W->col += (size_t)clen(ml_get((long)W->line), ml_len((long)W->line), (long)W->col);
 			col++;
 		} else col = vcol_of((long)W->line, (long)W->col);
+		col += cur().coladd;   /* what a Visual block just left */
+		setcur((Pos){ (long)W->line, (long)W->col, 0 });
 		lnum = (long)W->line;
 		long totlen = 0, textcol = 0, yl = 0;
 		for (const char *ys = reg->s, *ye = ys + reg->n, *nl; ys <= ye; ys += yl + 1) {
@@ -1349,8 +1352,7 @@ void do_put(int regname, int dir, long count, int flags)
 		changed(lnum, 0);
 		b_op_start = cur();
 		b_op_start.lnum = lnum;
-		b_op_end.lnum = (long)W->line - 1;
-		b_op_end.col = textcol + totlen - 1 > 0 ? textcol + totlen - 1 : 0;
+		b_op_end = (Pos){ (long)W->line - 1, textcol + totlen - 1 > 0 ? textcol + totlen - 1 : 0, 0 };
 		if (flags & PUT_CURSEND) {
 			setcur(b_op_end);
 			W->col++;

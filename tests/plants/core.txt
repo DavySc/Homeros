@@ -480,3 +480,4 @@ specs: Drag with a line kept through a change of the layout~specs~find design/sp
 core: the wheel sideways keeps the cursor's cached column, so a Visual block's Tab start is lost by Esc then j (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = w->vc.ok = 0;~	w->frame->s.topvalid = 0;
 core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need = did_sub ?~need = 0 && did_sub ?
 core: a line cut back to the window keeps every row it had skipped (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need > 0 ? (size_t)(need * w2) : 0;~need > 0 ? w->skipcol : 0;
+core: a drag below the window counts its columns from the old cursor's row (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.bv = w->vc.ok = 0;~		w->frame->s.bv = 0;
