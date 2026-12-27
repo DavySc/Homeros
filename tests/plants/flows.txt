@@ -24,9 +24,9 @@ flows: gd not SQL's (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~&
 flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/tools/pick.c~			if (!sql_expand(e, t)) relist();~			(void)t;
 flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
-flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	str_lit(&o, "\",\"workspaceFolders\":[{\"uri\":\"");~	str_lit(&o, "\",\"workspaceFolder\":[{\"uri\":\"");
-flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (b == e->buf && fmt_on(1)) buf_format(0, text_len(B->text));~	(void)b;
-flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC.O"[fmt_kind()]~"\0\0\0CC.O"[fmt_kind()]
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
+flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\"~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolder\"
+flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()]~"\0\0\0CC.O\0G"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ net = 0; exec(e, zroot, "zig"); }~{ (void)e; }
 flows: see looks only at the screen after a whole read, so a frame inside it is missed (flow_zig's 42; PR 274)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~			seen |= want && was && !t.sync && strstr(screen(), want);~			(void)was;
 flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,
@@ -37,12 +37,14 @@ flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/
 flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
 flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*p == ',' || *p == ':')~*p == ','
 flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~!strcmp(ft, "odin")) return odin(e, key);~!strcmp(ft, "odix")) return odin(e, key);
-flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶int tools_cmake~NULL);¶}¶¶int tools_cmake
-flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : 0~0
+flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶/* Go's SPC~NULL);¶}¶¶/* Go's SPC
+flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : is_ft(".lua")~is_ft(".lua")
 flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~proc_spawn(argv, k == 6 ? dir : NULL, on_fmt~proc_spawn(argv, NULL, on_fmt
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
-flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || !k~if (k == 1 || k == 3 || k == 6 || !k
+flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn
+flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
+flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7~if (k == 1 || k == 3 || k == 6 || k == 7
 flows: the SQL server's lint reads no file's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/lsp/lsp.c~sqlfmt_check(path, d->t, &v)~sqlfmt_check(NULL, d->t, &v)
 flows: :w formats a .sql file without its folder's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/keys/ops.c~sqlfmt(B->path, B->text,~sqlfmt(NULL, B->text,
 flows: the engine unwinds no ELF program, so the call stack has no main~flows FLOWS=tests/flow_project.txt~~src/debug/engine/engine.c~	return unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);~	return e->module_count && !e->modules[0].image.elf && unwind_step(target_read, e->target, m ? &m->image : NULL, regs, caller);
@@ -81,8 +83,32 @@ flows: a see after a $ misses the frames read while the command ran (flow_zig's 
 flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
+flows: ZZ leaves without writing (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/normal.c~write_close(); break;   /* nv_Zet() */~core_close(E, 1); break;
+flows: a pattern typed at / is not gn's (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/search.c~search_regcomp(NULL, -1, RE_LAST, -1, &msg);~search_regcomp("line", 4, RE_LAST, -1, &msg);
+flows: g; after a visit to another file starts from that file's place (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/core/core.c~	if (i) w->changeidx = i->changeidx;¶~
+flows: LuaLS is not told the editor has settings, so vim is an unknown global~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~if (is_lua(s)) str_lit(~if (0) str_lit(
+flows: LuaLS gets no libraries, so K on Neovim's functions has no documentation~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~nvim_dirs.n ? nvim_dirs.s : "[]"~"[]"
+flows: LuaLS does not know Snacks~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~[\"vim\",\"Snacks\"]~[\"vim\"]
+flows: LuaLS does not know vim.pack's plugins~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~/site/pack/core/opt' }~/site/pack/core/start' }
+flows: a .lua file has no formatter~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~is_ft(".lua") ? 7¶	     :~0 ? 7¶	     :
+flows: gq in a .lua file formats from the top~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"%zu", a);¶		snprintf(end~"%zu", (size_t)0);¶		snprintf(end
+flows: gq in a .lua file formats to the end~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~sizeof end, "%zu", z)~sizeof end, "%zu", len)
+flows: stylua looks for no stylua.toml above the file~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"stylua", "--search-parent-directories",~"stylua", "--syntax=All",
+flows: stylua formats a file its .styluaignore names~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"--respect-ignores", "--stdin-filepath"~"--syntax=All", "--stdin-filepath"
+flows: LuaLS reads the whole folder of a file with no mark above it~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~s->loose = is_lua(s) && none;~s->loose = 0 && none;
+flows: :w in a .lua file does not format~flows FLOWS=tests/flow_lua.txt~~src/keys/keys.c~k == 7 || k == 8~k == 8
 flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
 flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_pin(e, m[1]);~			else if (m[1] != '\\') ;
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~
+flows: a .go file has no goimports~flows FLOWS=tests/flow_go.txt~~src/keys/ops.c~is_ft(".go") ? 8 : 0~0
+flows: goimports only on gq, not on :w~flows FLOWS=tests/flow_go.txt~~src/keys/keys.c~k == 7 || k == 8 ||~k == 7 ||
+flows: gofmt for goimports, so no import comes or goes~flows FLOWS=tests/flow_go.txt~~src/keys/ops.c~argv[0] = "goimports", argv[1] = "-srcdir", argv[2] = B->full, argv[3] = NULL;~argv[0] = "gofmt", argv[1] = NULL;
+flows: gopls is not told to watch the files, so another program's change is missed~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~,\"fileWatcher\":\"fsnotify\"~
+flows: gd into Go's library starts a second gopls~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~(!lib && strcmp(s->root, root))~(lib < 2 && strcmp(s->root, root))
+flows: a failing test in another folder is not in the quickfix list~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~"go test -fullpath"~"go test"
+flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/syntax/go.c~		if (row) name = go_row(s, up, from);~		if (row > 1) name = go_row(s, up, from);
+flows: SPC m r in a .go file builds but runs nothing~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~root : singledir, key == 'r' ? ran : NULL);~root : singledir, NULL);
+flows: a module beside a VERSION file, or with @v in its path, gets no gopls of its own~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~return !strcmp(v, "go1") || (m && strchr(m, '@'));~return *v || strstr(abs, "@v");
+flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);

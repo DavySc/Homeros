@@ -1,0 +1,22 @@
+K1 a change 80 columns left of the last one is no new entry | make conform seed 1: 0 differ | my cases (chg+chg100): 0 of 1560 change
+K2 79 columns off is already a new entry | make conform seed 1: 0 differ | my cases (chg+chg100): 0 of 1560 change
+N1 g; past the newest entry goes to it again without E663 | make conform seed 1: 0 differ | my cases (chg): 0 of 1500 change
+N2 gi keeps a column past the line end | make conform seed 1: 1 differ | my cases (gi): 77 of 1500 change, e.g. jAhello<Esc>2G0dwgix<Esc>
+N4 Home after A CTRL-O keeps the end-of-line flag | make conform seed 1: 0 differ | my cases (keys): 3 of 378 change, e.g. A<C-o><Home>x<Esc>
+N6 ZZ runs after an operator and in Visual mode | make conform seed 1: 0 differ | my cases (zz): 3 of 20 change, e.g. <C-w>sjvZZd
+N7 . after c2gn forgets the count | make conform seed 1: 0 differ | my cases (gn): 41 of 1500 change, e.g. /\(foo\)\+<CR>ggnc2gnX<Esc>.
+N9 Z then another key runs :x | make conform seed 1: 0 differ | my cases (zz): 6 of 20 change, e.g. <C-w>sjdZZx
+S1 gN treats every pattern as non-empty | make conform seed 1: 1 differ | my cases (gn+gn2): 305 of 3000 change, e.g. /\<<CR>ggNgngngnd
+S4 gn before the selection start leaves the cursor at the match end | make conform seed 1: 0 differ | my cases (gn+gn2): 82 of 3000 change, e.g. /\cFOO<CR>6Gvgggnd
+S6 gN that finds nothing before starts over at the top | make conform seed 1: 0 differ | my cases (gn+gn2): 26 of 3000 change, e.g. /foo\n<CR>5G3lvGgNd
+S7 the first search wraps | make conform seed 1: 0 differ | my cases (gn+gn2): 26 of 3000 change, e.g. /foo\n<CR>5G3lvGgNd
+O2 ]p indents empty lines | make conform seed 1: 2 differ | my cases (put): 109 of 1500 change, e.g. 4jyyggGk[P
+O3 ]p forgets the bytes the last line lost | make conform seed 1: 0 differ | my cases (put): 47 of 1500 change, e.g. 2jwvjygggg3[p`[v`]rX
+O5 ]p indents a charwise put from its first line | make conform seed 1: 5 differ | my cases (put): 207 of 1500 change, e.g. jvjygg3j]pu<C-r>
+O6 End recorded as another key | make conform seed 1: 0 differ | my cases (keys): 15 of 378 change, e.g. qa<End><Home><PageDown><PageUp>q"ap
+O8 CTRL-A marks the number, not column 0 | make conform seed 1: 0 differ | my cases (chg): 11 of 1500 change, e.g. jw<C-a>gg3g;g,g,g,g,
+O9 a block delete leaves no change mark | make conform seed 1: 0 differ | my cases (chg): 9 of 1500 change, e.g. j<C-v>jldggg;g;g;g;g;g;g;g,rX
+O11 Visual r marks column 0 | make conform seed 1: 0 differ | my cases (chg): 8 of 1500 change, e.g. jwvjrXg;
+E3 Home and End in Insert mode keep the wanted column | make conform seed 1: 3 differ | my cases (keys): 9 of 378 change, e.g. qai<Home><End><PageDown><PageUp><Esc>q"ap
+E7 End in Insert mode stops on the last character | make conform seed 1: 2 differ | my cases (keys): 9 of 378 change, e.g. <C-v>jc<End>x<Esc>
+done

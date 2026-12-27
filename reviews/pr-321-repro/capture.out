@@ -1,0 +1,310 @@
+▾ ora  127.0.0.1 Oracle 23.26
+  ▾ Schemas (32)
+    ▸ System schemas
+    ▸ HORA11
+    ▸ PDBADMIN
+    ▾ RVU
+      ▸ Tables (1)
+        Views (0)
+        Packages (0)
+      ▸ Procedures and functions (1)
+    ▾ RVX
+      ▾ Tables (7)
+          LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+          MV1
+          Mixed
+          ONLYID
+          T1
+          a.b
+          a/b c
+      ▾ Views (2)
+          MV1
+          v w
+      ▾ Packages (1)
+          K2
+      ▾ Procedures and functions (7)
+          F0
+          FBOOL
+          FOUT
+          FPIPE
+          P0
+          PINV
+          PIO
+
+=== P0
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE OR REPLACE EDITIONABLE PROCEDURE "RVX"."P0" is begin null; end;
+/
+@ora ✓
+
+=== P0
+ key s pick EXECUTE: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+BEGIN
+  "RVX"."P0"();
+END;
+/
+@ora ✓
+── Messages ────────
+ORA-04067: not executed, package body "SYSTEM.RVX" does not exist
+ORA-06508: PL/SQL: could not find program unit being called: "SYSTEM.RVX"
+ORA-06512: at line 2
+
+Completion time: 7 ms
+
+=== P0
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP PROCEDURE "RVX"."P0";
+@ora ✓
+
+=== P0
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."P0"
+@ora ✓
+  │ OWNER │ OBJECT_NAME │ OBJECT_TYPE │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼───────┼─────────────┼─────────────┼────────┼─────────────────────┼────────────────────
+1 │ RVX   │ P0          │ PROCEDURE   │ VALID  │ 2026-12-24 15:00:17 │ 2026-12-24 15:00:18
+(1 row)
+
+  │ COLUMN_NAME │ TYPE │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼──────┼──────────┼─────────────
+(0 rows)
+
+  │ INDEX_NAME │ UNIQUENESS │ INDEX_KEYS
+──┼────────────┼────────────┼───────────
+(0 rows)
+
+        │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+────────┼─────────────────┼──────┼─────────────────┼────────────┼─────────────────
+(0 rows)
+
+        │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+────────┼─────────────┼───────────────┼────────┼───────────┼──────────
+(0 rows)
+
+── Messages ────────
+
+Completion time: 3225 ms
+
+=== F0
+ key s pick EXECUTE: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "RVX"."F0"() FROM dual;
+@ora ✓
+── Messages ────────
+ORA-00904: "RVX"."F0": invalid identifier (at character 53)
+
+Completion time: 3 ms
+
+=== F0
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE OR REPLACE EDITIONABLE FUNCTION "RVX"."F0" return number is begin return 7; end;
+/
+@ora ✓
+
+=== T1
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE TABLE "RVX"."T1" 
+   (	"A" NUMBER, 
+	"B" VARCHAR2(10), 
+	 PRIMARY KEY ("A")
+  USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 
+  TABLESPACE "USERS"  ENABLE
+   ) SEGMENT CREATION DEFERRED 
+  PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 
+ NOCOMPRESS LOGGING
+  TABLESPACE "USERS" ;
+@ora ✓
+
+=== T1
+ key s pick SELECT: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "A", "B"
+  FROM "RVX"."T1";
+@ora ✓
+  │ A │ B
+──┼───┼──
+(0 rows)
+
+── Messages ────────
+
+Completion time: 7 ms
+
+=== T1
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP TABLE "RVX"."T1";
+@ora ✓
+
+=== T1
+ key E pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+SELECT * FROM "RVX"."T1" FETCH FIRST 1000 ROWS ONLY;
+@ora ✓
+  │ A │ B
+──┼───┼──
+(0 rows)
+
+── Messages ────────
+
+Completion time: 61 ms
+
+=== T1
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."T1"
+@ora ✓
+  │ OWNER │ OBJECT_NAME │ OBJECT_TYPE │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼───────┼─────────────┼─────────────┼────────┼─────────────────────┼────────────────────
+1 │ RVX   │ T1          │ TABLE       │ VALID  │ 2026-12-24 15:00:17 │ 2026-12-24 15:00:18
+(1 row)
+
+  │ COLUMN_NAME │ TYPE         │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼──────────────┼──────────┼─────────────
+1 │ A           │ NUMBER       │ N        │ NULL
+2 │ B           │ VARCHAR2(10) │ Y        │ NULL
+(2 rows)
+
+  │ INDEX_NAME  │ UNIQUENESS │ INDEX_KEYS
+──┼─────────────┼────────────┼───────────
+1 │ SYS_C008928 │ UNIQUE     │ A
+2 │ T1          │ NONUNIQUE  │ B
+(2 rows)
+
+        │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+────────┼─────────────────┼──────┼─────────────────┼────────────┼─────────────────
+      1 │ SYS_C008928     │ primary key │ A               │ NULL       │ NULL
+(1 row)
+
+  │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+──┼─────────────┼───────────────┼────────┼───────────┼──────────
+(0 rows)
+
+── Messages ────────
+
+Completion time: 1835 ms
+
+=== T1
+ key s pick INSERT: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+INSERT INTO "RVX"."T1" ("A", "B")
+VALUES (<A, NUMBER,>, <B, VARCHAR2,>);
+@ora ✓
+
+=== F0
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."F0"
+@ora ✓
+  │ OWNER │ OBJECT_NAME │ OBJECT_TYPE │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼───────┼─────────────┼─────────────┼────────┼─────────────────────┼────────────────────
+1 │ RVX   │ F0          │ FUNCTION    │ VALID  │ 2026-12-24 15:00:17 │ 2026-12-24 15:00:17
+(1 row)
+
+  │ COLUMN_NAME │ TYPE │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼──────┼──────────┼─────────────
+(0 rows)
+
+  │ INDEX_NAME │ UNIQUENESS │ INDEX_KEYS
+──┼────────────┼────────────┼───────────
+(0 rows)
+
+  │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+──┼─────────────────┼──────┼─────────────────┼────────────┼─────────────────
+(0 rows)
+
+  │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+──┼─────────────┼───────────────┼────────┼───────────┼──────────
+1 │ F0          │ NULL          │ OUT    │ NUMBER    │ N
+(1 row)
+
+── Messages ────────
+
+Completion time: 331 ms
+
+=== MV1
+ key g pick : n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+
+  CREATE MATERIALIZED VIEW "RVX"."MV1" ("A")
+  SEGMENT CREATION DEFERRED
+  ORGANIZATION HEAP PCTFREE 10 PCTUSED 40 INITRANS 1 MAXTRANS 255 
+ NOCOMPRESS LOGGING
+  TABLESPACE "USERS" 
+  BUILD IMMEDIATE
+  USING INDEX PCTFREE 10 INITRANS 2 MAXTRANS 255 
+  REFRESH FORCE ON DEMAND
+  WITH PRIMARY KEY USING DEFAULT LOCAL ROLLBACK SEGMENT
+  USING ENFORCED CONSTRAINTS DISABLE ON QUERY COMPUTATION DISABLE QUERY REWRITE DISABLE CONCURRENT REFRESH
+  AS select a from rvx.t1;
+@ora ✓
+
+=== MV1
+ key K pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+"RVX"."MV1"
+@ora ✓
+  │ OWNER │ OBJECT_NAME │ OBJECT_TYPE       │ STATUS │ CREATED             │ LAST_DDL_TIME      
+──┼───────┼─────────────┼───────────────────┼────────┼─────────────────────┼────────────────────
+1 │ RVX   │ MV1         │ MATERIALIZED VIEW │ VALID  │ 2026-12-24 15:00:18 │ 2026-12-24 15:00:18
+(1 row)
+
+  │ COLUMN_NAME │ TYPE   │ NULLABLE │ DATA_DEFAULT
+──┼─────────────┼────────┼──────────┼─────────────
+1 │ A           │ NUMBER │ N        │ NULL
+(1 row)
+
+  │ INDEX_NAME  │ UNIQUENESS │ INDEX_KEYS
+──┼─────────────┼────────────┼───────────
+1 │ SYS_C008930 │ UNIQUE     │ A
+(1 row)
+
+        │ CONSTRAINT_NAME │ TYPE │ CONSTRAINT_KEYS │ REFERENCED │ SEARCH_CONDITION
+────────┼─────────────────┼──────┼─────────────────┼────────────┼─────────────────
+      1 │ SYS_C008930     │ primary key │ A               │ NULL       │ NULL
+(1 row)
+
+  │ OBJECT_NAME │ ARGUMENT_NAME │ IN_OUT │ DATA_TYPE │ DEFAULTED
+──┼─────────────┼───────────────┼────────┼───────────┼──────────
+(0 rows)
+
+── Messages ────────
+
+Completion time: 8532 ms
+
+=== MV1
+ key s pick DROP: n 1 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+DROP MATERIALIZED VIEW "RVX"."MV1";
+@ora ✓
+
+=== MV1
+ key s pick SELECT: n 2 msg [sql: disconnected from ora (F5 connects again)]
+ALTER SESSION SET CURRENT_SCHEMA = "SYSTEM";
+SELECT "A"
+  FROM "RVX"."MV1";
+@ora ✓
+  │ A
+──┼──
+(0 rows)
+
+── Messages ────────
+
+Completion time: 98 ms
+
+=== MV1
+ key E pick : n 2 msg [sql: disconnected from ora (F5 connects again)]
+SELECT * FROM "RVX"."MV1" FETCH FIRST 1000 ROWS ONLY;
+@ora ✓
+  │ A
+──┼──
+(0 rows)
+
+── Messages ────────
+
+Completion time: 62 ms
+
+tests/test_sql_rv.c:238: CHECK(to(w) && (!sql_status(&e, e.buf) || !sql_disconnect(&e) || 1) && (j < no ? !core_buf_goto(&e, ob[j]->nr) : !core_close(&e, 0)) && (core_buf_shown(&e, nr) || !core_buf_delete(&e, nr, 1))) failed
