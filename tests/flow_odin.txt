@@ -41,9 +41,10 @@ keys A   ;<Esc>:w<CR>
 see B written
 see QQy   ;
 # odinfmt on :w under an odinfmt.json: the one beside the file, not in
-# the editor's folder
+# the editor's folder (its brace on a line of its own: odinfmt has answered)
 $ printf '{"brace_style": "Allman"}' > hello/odinfmt.json
 keys :w<CR>
+see 3 {
 see main :: proc()
 not main :: proc() {
 not QQy   ;

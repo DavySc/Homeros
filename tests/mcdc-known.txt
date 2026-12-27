@@ -10,17 +10,13 @@ src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) 
 src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
 src/file/file.c file_save: condition 0 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 0 never true alone: else if (errno != ENOENT) return SAVE_ERR;
-src/file/file.c file_save: condition 0 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
 src/file/file.c file_save: condition 0 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 0 never true alone: if (rename(tmp, real)) { int e = errno; file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 0 never true alone: if (target(path, real)) return SAVE_ERR;
 src/file/file.c file_save: condition 0 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
-src/file/file.c file_save: condition 0 never true alone: return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
 src/file/file.c file_save: condition 1 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: condition 1 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
 src/file/file.c file_save: condition 1 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
 src/file/file.c file_save: condition 2 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
-src/file/file.c file_save: condition 2 never true alone: if (!force && !id->exists && now.exists) return SAVE_CHANGED;
 src/file/file.c file_save: condition 2 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
 src/file/file.c file_save: condition 2 never true alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 2 never true alone: if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st)) { int e = errno; close(fd); file_remove(tmp); errno = e; return SAVE_ERR; }
@@ -96,29 +92,22 @@ src/file/journal.c append: condition 1 never true alone: if (w < 0 && errno == E
 src/file/journal.c file_same: condition 2 never false alone: return a->exists == b->exists && (!a->exists || (a->dev == b->dev && a->ino == b->ino
 src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
 src/file/journal.c journal_base: condition 0 never true alone: if (append(j, &v, 1)) goto fail;
-src/file/journal.c journal_base: condition 0 never true alone: if (append(j, head, 7)) goto fail;
-src/file/journal.c journal_base: condition 0 never true alone: if (ftruncate(j->fd, 0)) return -1;
-src/file/journal.c journal_base: not run: fail:
-src/file/journal.c journal_base: not run: if (ftruncate(j->fd, 0)) {}
-src/file/journal.c journal_base: not run: return -1;
 src/file/journal.c journal_due: condition 0 never false alone: return d < 0 ? 0 : (int)d;
 src/file/journal.c journal_open: condition 0 never false alone: if (l < 0) goto fail_fd;
-src/file/journal.c journal_open: condition 0 never false alone: if (r) { errno = r > 0 ? EEXIST : ENOMEM; goto fail_fd; }
-src/file/journal.c journal_open: condition 0 never false alone: ssize_t got = buf ? read(j->fd, buf, (size_t)size) : -1;
 src/file/journal.c journal_open: condition 0 never true alone: if (!j || state_abs(path, j->file)) goto fail;
-src/file/journal.c journal_open: condition 0 never true alone: if (got < 0) { free(buf); goto fail_fd; }
 src/file/journal.c journal_open: condition 0 never true alone: if (j->fd < 0) goto fail;
 src/file/journal.c journal_open: condition 1 never true alone: if (!j || state_abs(path, j->file)) goto fail;
 src/file/journal.c journal_open: not run: close(j->fd);
-src/file/journal.c replay: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
-src/file/journal.c replay: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return 1;
-src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
 src/file/journal.c replay: condition 1 never true alone: if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;
 src/file/journal.c replay: condition 1 never true alone: if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;
-src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) {
-src/file/journal.c replay: not run: *t = NULL;
-src/file/journal.c replay: not run: return -1;
-src/file/journal.c replay: not run: text_free(*t);
+src/file/journal.c journal_open: condition 0 never false alone: while (buf && k && (k = file_read(j->fd, buf + got, (size_t)size - got)) != (size_t)-1) got += k;
+src/file/journal.c journal_open: condition 0 never true alone: if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+src/file/journal.c journal_open: condition 1 never true alone: if (!buf || k || replay(buf, got, j->file, t, state, id, &j->len)) { free(buf); goto fail_fd; }
+src/file/journal.c journal_open: condition 2 never false alone: while (buf && k && (k = file_read(j->fd, buf + got, (size_t)size - got)) != (size_t)-1) got += k;
+src/file/journal.c replay: condition 0 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) return -1;
+src/file/journal.c replay: condition 1 never true alone: if (text_delete(*t, (size_t)e[0], (size_t)e[1]) || text_insert(*t, (size_t)e[0], ins, (size_t)e[2])) return -1;
+src/file/journal.c replay_base: condition 0 never true alone: if (!(*t = text_new(base, (size_t)len))) return -1;
+src/file/journal.c replay_base: condition 0 never true alone: if (pl != strlen(file) || memcmp(p, file, pl)) return -1;
 src/file/load.c blocks: condition 0 never true alone: if (text_insert(t, text_len(t), b, k)) return -1;
 src/file/load.c file_load: condition 0 never false alone: if (b && k) { free(b); b = NULL; }
 src/file/load.c file_load: condition 0 never false alone: while (b && (k = file_read(fd, b + len, cap - len)) && k != (size_t)-1) /* to EOF: the size may have changed */
@@ -887,11 +876,7 @@ src/sql/tds.c value: not run: case TEXT: case NTEXT: case IMAGE: {
 src/sql/tds.c value: not run: if (!p) return 0;
 src/sql/tds.c value: not run: take(c, p + 8); /* text pointer, timestamp */
 src/sql/tds.c value: not run: uint64_t p = num(c, 1);
-src/text/text.c del: condition 0 never true alone: if (x->k[i].p->n < (h > 1 ? K : B) / 2) join(x, i, h - 1);
-src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
-src/text/text.c join: condition 0 never true alone: size_t a = i + 1 < x->n ? i : i - 1, z = h ? sizeof(Kid) : 1, c = h ? K : B;
 src/text/text.c text_free: condition 0 never false alone: if (t->r.p) drop(t->r.p, t->h);
-src/text/text.c text_insert: condition 0 never true alone: if (!x) { text_delete(t, pos, done); return -1; }
 src/text/text.c text_new: condition 0 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
 src/text/text.c text_new: condition 1 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
 src/text/text.c text_new: condition 2 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
@@ -952,16 +937,12 @@ src/undo/undo.c undo_record: condition 0 never true alone: if (!b) return -1;
 src/undo/undo.c undo_record: condition 0 never true alone: if (!e) return -1;
 src/undo/undo.c undo_record: condition 0 never true alone: if (!u->open && open_group(u, cur)) return -1;
 src/undo/undo.c undo_record: condition 1 never true alone: if (!u->open && open_group(u, cur)) return -1;
-src/undo/undo.c undo_redo: condition 0 never true alone: if (undoredo(u, t, 0, w)) return -1;
-src/undo/undo.c undo_step: condition 0 never true alone: if (undoredo(u, t, 0, w)) return -1;
-src/undo/undo.c undo_step: condition 0 never true alone: if (undoredo(u, t, 1, w)) return -1;
 src/undo/undo.c undo_step: condition 1 never false alone: if (h->seq != u->target && h->prev && h->prev->walk == u->mark) u->phase = 2;
 src/undo/undo.c undo_step: condition 2 never false alone: if (h->seq != u->target && h->prev && h->prev->walk == u->mark) u->phase = 2;
 src/undo/undo.c undo_time: condition 0 never false alone: for (int round = 1; round <= 2; round++) {
 src/undo/undo.c undo_time: condition 0 never true alone: if (!h) return 1;
 src/undo/undo.c undo_time: condition 2 never false alone: else if (h->alt_next && h->alt_next->walk != u->nomark && h->alt_next->walk != u->mark)
 src/undo/undo.c undo_time: condition 2 never false alone: else if (h->next && !h->alt_prev && h->next->walk != u->nomark && h->next->walk != u->mark) {
-src/undo/undo.c undo_undo: condition 0 never true alone: return undoredo(u, t, 1, w) ? -1 : 1;
 src/undo/undo.c undo_write: condition 0 never false alone: if (!r && put_branch(f, u->oldhead) != u->numhead) {
 src/undo/undo.c undo_write: condition 0 never false alone: if (!r && rename(tmp, path)) r = -1;
 src/undo/undo.c undo_write: condition 0 never true alone: if (!f) return -1;
@@ -981,6 +962,4 @@ src/undo/undo.c undo_write: not run: errno = e;
 src/undo/undo.c undo_write: not run: int e = errno;
 src/undo/undo.c undo_write: not run: r = -1;
 src/undo/undo.c undo_write: not run: remove(tmp);
-src/undo/undo.c undoredo: condition 0 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
-src/undo/undo.c undoredo: condition 1 never true alone: if (text_delete(t, e->pos, nd) || text_insert(t, e->pos, ins, ni)) return -1;
 src/uni/uni.c uni_cp: condition 1 never true alone: return k == 1 && s[i] >= 0x80 ? 0xFFFD : dec(s, n, i, k);

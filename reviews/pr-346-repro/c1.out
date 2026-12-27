@@ -1,0 +1,86 @@
+DIFF DIFF "\t💻\n" <C-v> A <Esc> 
+   nvim ['\t\udcf0\udc9f\udc92  '] [1, 2]
+   pr346 ['\t💻'] [1, 0] 
+   pr344 ['\t  '] [1, 0] 
+DIFF DIFF "\t好b\n" <C-v> A <Esc> 
+   nvim ['\t\udce5\udca5  b'] [1, 2]
+   pr346 ['\t好b'] [1, 0] 
+   pr344 ['\t  b'] [1, 0] 
+DIFF DIFF "\t💻\n" <C-v> A x <Esc> 
+   nvim ['\t\udcf0\udc9fx\udc92  '] [1, 3]
+   pr346 ['\tx💻'] [1, 1] 
+   pr344 ['\tx  '] [1, 1] 
+DIFF DIFF "\t好b\n" <C-v> A x <Esc> 
+   nvim ['\t\udce5x\udca5  b'] [1, 2]
+   pr346 ['\tx好b'] [1, 1] 
+   pr344 ['\tx  b'] [1, 1] 
+same DIFF "\n\t\n\n" <C-v> G A <Del> 
+   nvim [' \t', ''] [1, 0]
+   pr346 [' \t', ''] [1, 0] 
+   pr344 [' \t', ' \t'] [1, 0] 
+same DIFF "\na\n\n" <C-v> G $ A <Del> 
+   nvim ['a', ''] [1, 0]
+   pr346 ['a', ''] [1, 0] 
+   pr344 ['a', 'a'] [1, 0] 
+same DIFF "\n\n\n" <C-v> } I <Tab> <Del> 
+   nvim ['    ', ''] [1, 0]
+   pr346 ['    ', ''] [1, 0] 
+   pr344 ['    ', '    '] [1, 0] 
+same same "\t好b\nabcdefghijk\n" j 8 l <C-v> k h A x <Esc> 
+same same "\t好b\nabcdefghijk\n" j 8 l <C-v> k h A <Esc> 
+same same "\t好b\nabcdefghijk\n" j 9 l <C-v> k h h A x <Esc> 
+same same "\t好b\n" <C-v> I x <Esc> 
+same same "\t好b\n" <C-v> c x <Esc> 
+same same "\t好b\n" <C-v> r x 
+same same "\t好b\n" <C-v> $ A x <Esc> 
+same same "\t好b\n" <C-v> l A x <Esc> 
+same same "\t\u0001b\n" <C-v> A x <Esc> 
+same same "\t\tb\n" <C-v> A x <Esc> 
+DIFF DIFF "\tb\n" <C-v> A x <Esc> 
+   nvim ['\tx\udcc2    b'] [1, 1]
+   pr346 ['\tx\x85b'] [1, 1] 
+   pr344 ['\tx    b'] [1, 1] 
+same same "\t∀b\n" <C-v> A x <Esc> 
+DIFF DIFF "\t⌚b\n" <C-v> A x <Esc> 
+   nvim ['\t\udce2x\udc8c  b'] [1, 2]
+   pr346 ['\tx⌚b'] [1, 1] 
+   pr344 ['\tx  b'] [1, 1] 
+DIFF DIFF "\t𠀀b\n" <C-v> A x <Esc> 
+   nvim ['\t\udcf0\udca0x\udc80  b'] [1, 3]
+   pr346 ['\tx𠀀b'] [1, 1] 
+   pr344 ['\tx  b'] [1, 1] 
+DIFF DIFF "\t︰b\n" <C-v> A x <Esc> 
+   nvim ['\t\udcefx\udcb8  b'] [1, 2]
+   pr346 ['\tx︰b'] [1, 1] 
+   pr344 ['\tx  b'] [1, 1] 
+DIFF DIFF "\t豈b\n" <C-v> A x <Esc> 
+   nvim ['\t\udce8x\udcb1  b'] [1, 2]
+   pr346 ['\tx豈b'] [1, 1] 
+   pr344 ['\tx  b'] [1, 1] 
+DIFF DIFF "\t好b\n\t好b\n" <C-v> j A x <Esc> 
+   nvim ['\t\udce5x\udca5  b', '\t好b'] [1, 2]
+   pr346 ['\tx好b', '\tx好b'] [1, 1] 
+   pr344 ['\tx  b', '\tx好b'] [1, 1] 
+same same "a\n\t好b\n" j <C-v> k A x <Esc> 
+same DIFF "a\nb\nc\nd\n" <C-v> G A <Del> x <Esc> 
+   nvim ['axb', 'c', 'd'] [1, 0]
+   pr346 ['axb', 'c', 'd'] [1, 0] 
+   pr344 ['axb', 'cxb', 'dxb'] [1, 0] 
+same same "a\nb\nc\nd\n" <C-v> j A <Del> x <Esc> 
+same DIFF "a\nb\nc\nd\n" j <C-v> G A <Del> x <Esc> 
+   nvim ['a', 'bxc', 'd'] [2, 0]
+   pr346 ['a', 'bxc', 'd'] [2, 0] 
+   pr344 ['a', 'bxc', 'dxc'] [2, 0] 
+same DIFF "a\nb\nc\nd\n" <C-v> G I <End> <Del> x <Esc> 
+   nvim ['axb', 'c', 'd'] [1, 1]
+   pr346 ['axb', 'c', 'd'] [1, 1] 
+   pr344 ['axb', 'cxb', 'dxb'] [1, 1] 
+same same "a\nb\nc\nd\n" j <C-v> G A x <Esc> u 
+same same "a\nb\nc\nd\n" <C-v> G A <Del> x <Esc> u 
+same DIFF "a\nb\nc\nd\n" <C-v> G A <Del> x <Esc> j . 
+   nvim ['axb', 'cxd'] [2, 0]
+   pr346 ['axb', 'cxd'] [2, 0] 
+   pr344 ['axb', 'cxb', 'dxb'] [2, 1] 
+same same "a\nb\nc\nd\n" <C-v> G c <Del> x <Esc> 
+same same "a\nb\nc\nd\n" <C-v> G A <Del> <CR> x <Esc> 
+same same "a\nb\nc\nd\n" j <C-v> j A <Down> <Down> <Del> <Up> <Up> x <Esc> 

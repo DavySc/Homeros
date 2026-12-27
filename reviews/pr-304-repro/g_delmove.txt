@@ -1,0 +1,24 @@
+# b deleted and a renamed to b in one save, both open
+$ mkdir d && echo A > d/a.txt && echo B > d/b.txt
+cd d
+start b.txt
+see B
+keys :e a.txt<CR>
+see A
+keys ccAA<Esc>
+keys <Space>e
+see a.txt
+keys /b.txt<CR>dd/a.txt<CR>Cb.txt<Esc>:w<CR>
+see b.txt
+keys y
+$ sleep 0.5; ls; cat b.txt
+keys :e b.txt<CR>
+see A
+keys :e a.txt<CR>
+see AA
+keys :w<CR>
+see written
+$ ls; cat a.txt b.txt
+keys :q!<CR>
+keys :q!<CR>
+end

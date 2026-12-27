@@ -1,0 +1,28 @@
+# an open file with unsaved text moved to another file system (copy and delete)
+$ rm -rf /dev/shm/rvw304 /var/tmp/rvw304dst && mkdir /dev/shm/rvw304 /var/tmp/rvw304dst && echo one > /dev/shm/rvw304/a.txt && touch /var/tmp/rvw304dst/marker.txt
+start /dev/shm/rvw304/a.txt
+see one
+keys ccunsaved<Esc>
+keys <Space>e
+see a.txt
+keys /a.txt<CR>dd
+keys ---
+see var/
+keys /var\/<CR><CR>
+see spool
+keys /tmp\/<CR><CR>
+see rvw304dst
+keys /rvw304dst<CR><CR>
+see marker.txt
+keys p:w<CR>
+see a.txt
+keys y
+$ sleep 0.5; test ! -e /dev/shm/rvw304/a.txt && test "$(cat /var/tmp/rvw304dst/a.txt)" = one
+keys :e /var/tmp/rvw304dst/a.txt<CR>
+see unsaved
+keys :w<CR>
+see written
+$ test "$(cat /var/tmp/rvw304dst/a.txt)" = unsaved; rm -rf /dev/shm/rvw304 /var/tmp/rvw304dst
+keys :q!<CR>
+keys :q!<CR>
+end

@@ -62,9 +62,18 @@ int main(void)
 	core_goto(&e, 1000, 1000);
 	CHECK(e.win->line == 99 && e.win->col == 2 && e.win->want == 2);
 	/* 'nomodifiable': changes, undo and redo refuse with E21; :e! still loads */
+	core_goto(&e, 0, 0);
+	for (const char *s = "Aj\x1bu"; *s; s++) keys_feed(&e, *s, 0);
 	CHECK(!core_edit(&e, 0, 1, "x", 1) && core_undo(&e, 0) > 0);
 	e.buf->nomodifiable = 1;
+	keys_feed(&e, '.', 0);   /* E21 at its A: the j after it is no motion (emsg() flushes the stuffed keys too) */
+	CHECK(e.win->line == 0 && strstr(e.msg, "E21"));
 	CHECK(core_edit(&e, 0, 1, "y", 1) == -1 && strstr(e.msg, "E21") && core_undo(&e, 1) == -1);
+	/* :s too, before it counts the lines its \r would add; its n flag changes nothing */
+	for (const char *s = ":$s/$/\\r/\r"; *s; s++) keys_feed(&e, *s, 0);
+	CHECK(e.win->line == 0 && strstr(e.msg, "E21"));
+	for (const char *s = ":s/1/x/gn\r"; *s; s++) keys_feed(&e, *s, 0);
+	CHECK(strstr(e.msg, "match"));
 	char c0;
 	CHECK(text_read(e.buf->text, 0, &c0, 1) == 1 && c0 == '1' && !core_edit_file(&e, NULL, 1));
 	e.buf->nomodifiable = 0;
@@ -158,6 +167,28 @@ int main(void)
 	e.buf->nofile = e.quit = 0;
 	CHECK(!core_close(&e, 1) && e.quit);
 
+	/* another buffer's changes keep it open: that one is shown (Neovim's
+	   check_changed_any()), and :q! drops only the current one's */
+	e.quit = 0;
+	Buf *zb = e.buf;
+	CHECK(!core_edit_file(&e, "", 1) && e.buf != zb && core_modified(zb));
+	CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb);
+	CHECK(!core_edit_file(&e, "", 1) && !core_edit(&e, 0, 0, "y", 1));
+	CHECK(core_close(&e, 0) == -1 && strstr(e.msg, "E37") && e.buf != zb);
+	CHECK(core_close(&e, 1) == -1 && !e.quit && strstr(e.msg, "E162") && e.buf == zb && core_modified(zb));
+	for (Buf *b = e.bufs; b; b = b->next) CHECK(b == zb || !core_modified(b));
+	CHECK(!core_close(&e, 1) && e.quit);
+
+	/* and in a split it drops them once no window shows the buffer
+	   (measured in nvim: unloaded; with a second window on it, kept) */
+	e.quit = 0;
+	CHECK(!core_edit_file(&e, "", 1) && !core_edit(&e, 0, 0, "y", 1));
+	Buf *yb = e.buf;
+	CHECK(!core_split(&e, 0, 0) && !core_split(&e, 0, 0) && !core_edit_file(&e, "", 1) && !core_win_goto(&e, 'p', 1) && e.buf == yb);
+	CHECK(!core_close(&e, 1) && core_modified(yb));
+	while (e.buf != yb) CHECK(!core_win_goto(&e, 'w', 0));
+	CHECK(!core_close(&e, 1) && !e.quit && !yb->text && core_modified(zb));
+
 	core_free(&e);
 
 	/* buffers: a split keeps the alternate (win_init()); :bd of the last
@@ -181,6 +212,10 @@ int main(void)
 	e.win->conceal = 3;
 	CHECK(alt && !strcmp(alt->path, fn[2]) && !core_split(&e, 0, 0) && e.win->alt == alt && e.win->conceal == 3);
 	CHECK(!core_close(&e, 0));
+	/* :q! in a split keeps a buffer without changes */
+	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, fn[0], 0));
+	Buf *kept = e.buf;
+	CHECK(!core_close(&e, 1) && kept->text);
 	CHECK(!core_buf_delete(&e, 0, 0) && !strcmp(e.buf->path, fn[2]));
 	core_free(&e);
 	/* :bd closes the buffer's language server document once: core_free
@@ -435,7 +470,7 @@ int main(void)
 	char dir[2][32] = { "/tmp/core_wAXXXXXX", "/tmp/core_wBXXXXXX" }, wf[2][48];
 	int wnr = 0;
 	char many[48];
-	CHECK(!core_open(&e, NULL));
+	CHECK(!core_open(&e, NULL) && core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E32"));
 	for (int i = 0; i < 2; i++) {
 		CHECK(mkdtemp(dir[i]));
 		snprintf(wf[i], sizeof wf[i], "%s/w", dir[i]);
@@ -460,7 +495,7 @@ int main(void)
 	snprintf(many, sizeof many, "%s/n", dir[0]);
 	CHECK((f = fopen(many, "w")) && !fclose(f));
 	CHECK((f = fopen(wf[1], "w")) && fputs("c\n", f) >= 0 && !fclose(f));
-	CHECK(!core_edit_file(&e, many, 0));
+	CHECK(!core_edit_file(&e, many, 0) && wb->changed);   /* seen at once: any later event in the shared /tmp would show it too */
 	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(wb->text) != 2; ) loop_once(10);
 	CHECK(text_len(wb->text) == 2);
 	unlink(many);

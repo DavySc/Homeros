@@ -18,6 +18,8 @@ src/lsp/lsp.c:mdlines 513 lsp: over JSON the reader parsed, nested at most DEPTH
 src/lsp/lsp.c:symbols 513 lsp: over JSON the reader parsed, nested at most DEPTH
 src/lsp/lsp.c:tagged 513 lsp: over JSON the reader parsed, nested at most DEPTH
 src/tools/match.c:sort 64 tools/match: recurses on the smaller half, so at most log2 of the count
+core_buf_delete 2 core: from :q! (quit_check) only for a buffer no window shows any more, so it closes none
+core_close 2 core: as core_buf_delete
 layout_free 512 core: frames nest only on a change of direction, each taking 2 rows or columns of a grid under 1024 x 1024
 src/core/win.c:comp_pos 512 core: frame depth, as layout_free
 src/core/win.c:minsize 512 core: frame depth, as layout_free
