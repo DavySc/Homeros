@@ -10,7 +10,6 @@
    rows open and what is watched, sent with each ask for rows (ask.h). */
 #include "debug.h"
 #include "core.h"
-#include "undo.h"
 #include "keys.h"
 #include "loop.h"
 #include "str.h"
@@ -628,7 +627,7 @@ static int changed_since(const Buf *b)
 	if (state == NONE) return 0;
 	for (int k = 0; k < nstarts; k += 1)
 		if (!strcmp(starts[k].path, b->path)) return starts[k].len != text_len(b->text) || starts[k].hash != hash(b->text);
-	return b->saved_seq != undo_seq(b->undo) || (!stat(b->path, &st) && st.st_mtime >= started);
+	return core_modified(b) || (!stat(b->path, &st) && st.st_mtime >= started);
 }
 
 static void toggle(Editor *e)
