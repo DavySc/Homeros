@@ -260,7 +260,7 @@ int state_open(const char *kind, const char *abs, char *out, size_t outsz, int f
 	return fd;
 }
 
-int state_abs(const char *path, char *out)
+int file_real(const char *path, char *out)
 {
 	wchar_t full[PATH_MAX];
 	DWORD n = fullw(path, full);

@@ -720,5 +720,5 @@ keys: a C file new since HEAD is not laid out on :w (test_keys_gq)~test TESTS=ke
 keys: clang-format is told only the first lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~for (int i = 0; i < nc; i++, s +=~for (int i = 0; i < 1; i++, s +=
 keys: an unchanged last line without its newline is laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	len -= B->noeol != 0;¶~
 keys: an unchanged CR LF file's last line without its newline is laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"\r\n", z < len ? 2 : 0)~"\r\n", 2)
-keys: :w through a symlink lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~k == 4 && !state_abs(B->full, real) ? real~k == 4 && !state_abs(B->full, real) && 0 ? real
+keys: :w through a symlink lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~!file_real(B->full, real)~!file_full(B->full, real)
 keys: a blame.ignoreRevsFile the repository lacks lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--no-ignore-revs-file", ~

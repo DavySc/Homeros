@@ -20,9 +20,6 @@ int fdatasync(int fd);
 /* Opens (with flags, mode 0600) the kind file for the absolute path abs,
    creating the directories; its name goes to out.  fd, or -1 (errno set). */
 int state_open(const char *kind, const char *abs, char *out, size_t outsz, int flags);
-/* The absolute path of path (symlinks resolved on Linux), which may not exist
-   yet: its directory must.  0 ok, -1 error. */
-int state_abs(const char *path, char *out);
 /* Takes the exclusive lock on the file just opened as name: 0 held (*size
    its length), -1 another editor holds it (EWOULDBLOCK) or error, 1 the name
    was removed meanwhile by the holder before us: open it again. */

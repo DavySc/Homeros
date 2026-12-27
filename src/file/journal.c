@@ -171,7 +171,7 @@ int journal_open(const char *path, Journal **jp, Text **t, unsigned *state, File
 	long long size;
 	int l;
 	*jp = NULL; *t = NULL;
-	if (!j || state_abs(path, j->file)) goto fail;
+	if (!j || file_real(path, j->file)) goto fail;
 	for (;;) {
 		j->fd = state_open("journal", j->file, j->name, sizeof j->name, O_RDWR | O_CREAT | O_APPEND);
 		if (j->fd < 0) goto fail;

@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include "../file/state.h"
+#include "file.h"
 #include "k.h"
 #include "loop.h"
 #include "match.h"
@@ -1993,7 +1993,7 @@ static int formatprg(int k, int save, const char *in, size_t len, size_t a, size
 	FileId fid = { 0 };
 	char real[PATH_MAX];
 	/* git blame does not follow a symlink, :w writes through it */
-	const char *f = k == 4 && !state_abs(B->full, real) ? real : B->full, *b = f + strlen(f);
+	const char *f = k == 4 && !file_real(B->full, real) ? real : B->full, *b = f + strlen(f);
 	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
 	snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
 	static Str since;        /* since_head()'s, and argv with them */
