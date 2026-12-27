@@ -1,0 +1,4 @@
+#+caption: $a$ $1
+#+caption: $b$
+\begin{x}
+\end{x}

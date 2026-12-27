@@ -1,0 +1,4 @@
+#+caption: \(x\) $y$
+\begin{equation}
+x $z$
+\end{equation}
