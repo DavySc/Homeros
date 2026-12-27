@@ -347,13 +347,13 @@ static void open_paren(Q *q, int i)
 	g.up = place(q, f, i, f->lat);
 	if (f->with == 1 && f->cte >= 0) AT(Cte, q->c, f->cte).cola = i + 1, g.role = R_SKIP;
 	else if (f->with == 2) g.role = R_CTE, g.of = f->cte, g.up = f->up, f->with = 3;
+	else if (tables && f->clause == C_TARGET && !sub && (!f->st || (f->src >= 0 && f->st == 1 && isname(q, i - 1)))) g.clause = C_COLS;   /* INSERT INTO t (, t not there yet too */
 	else if (tables && !f->st) {
 		if (sub) {
 			Src n = { { NONE, NONE, NONE }, NONE, f->own, i, 1 << 30, -1, 0, 0, f->item, 0, 0 };
 			g.role = R_DERIVED, g.of = f->src = push(&q->s, &n, sizeof n), f->st = 2;
 		} else g.role = R_JOIN, g.own = f->own, g.clause = C_FROM, g.item = f->item, g.up = f->up, f->st = 3;
-	} else if (tables && f->src >= 0 && f->st == 1 && f->clause == C_TARGET && isname(q, i - 1) && !sub) g.clause = C_COLS;   /* INSERT INTO t ( */
-	else if (tables && f->src >= 0 && f->st == 1 && isname(q, i - 1)) {
+	} else if (tables && f->src >= 0 && f->st == 1 && isname(q, i - 1)) {
 		src(q, f->src)->fn = 1, src(q, f->src)->end = TK(q, i)->m + 1, f->st = 2;
 		g.up = place(q, f, i, f->lat || dia);   /* Postgres's functions see the tables before them, T-SQL's after APPLY */
 	} else if (tables && f->src >= 0 && kw(q, i - 1) == K_PIVOT) {

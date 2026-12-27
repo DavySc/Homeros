@@ -48,12 +48,15 @@ int main(int argc, char **argv)
 	const char *pg = getenv("SQL_PG_PASSWORD");
 	if (!pg) { fprintf(stderr, "test_snip_sql: SQL_PG_PASSWORD: start the test server as src/sql/README.md says\n"); return 1; }
 	char dir[] = "/tmp/snip_sqlXXXXXX", f[1024];
-	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700) && !mkdir("ms", 0700) && !mkdir("w", 0700));
+	CHECK(mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700) && !mkdir("ms", 0700) && !mkdir("w", 0700) && !mkdir("s", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
-	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\nw pg 127.0.0.1 postgres template1 trust pass=%s\ndir %s pg\ndir %s/w w\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\nm mssql 127.0.0.1:1 me X trust pass=x\ndir %s/ora o\ndir %s/db2 i\ndir %s/ms m\n", pg, pg, pg, pg, dir, dir, dir, dir, dir);
+	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\nw pg 127.0.0.1 postgres template1 trust pass=%s\ns pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\ndir %s/w w\ndir %s/s s\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\nm mssql 127.0.0.1:1 me X trust pass=x\ndir %s/ora o\ndir %s/db2 i\ndir %s/ms m\n", pg, pg, pg, pg, pg, dir, dir, dir, dir, dir, dir);
 	put("homeros/sql", f);
 	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); "
 	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); create schema if not exists \"Sc 3\"; create table if not exists \"Sc 3\".solo (i int); commit; begin\n");
+	CHECK(!mkdir("homeros/snippets", 0700));
+	put("homeros/snippets/sql.md", "```sql\n-- one : o\nselect * from ${1:tab}\n```\n");
+	put("s/q.sql", "\n");
 	put("q.sql", "select * from app a join scat d on d");
 	put("r.sql", "select * from scat where");
 	/* the tables first, on a connection of their own (its last BEGIN shows they are committed): a file shown reads the catalog, once */
@@ -70,6 +73,12 @@ int main(int argc, char **argv)
 	CHECK(!e.pum && !core_edit_file(&e, "q.sql", 1));
 	feed(KEY_ESC);
 	CHECK(!core_edit_file(&e, "r.sql", 0) && sql_key(&e, KEY_F5) == 1);
+	/* a snippet's blank reached before the names are there gets them when
+	   they come, with no key more */
+	CHECK(!core_edit_file(&e, "s/q.sql", 0) && sql_status(&e, e.buf) && !snip_insert(&e, "one") && e.ks.visual && !e.pum);
+	for (int i = 0; i < 3000 && !e.pum; i++) loop_once(10);
+	CHECK(e.pum && !strcmp(e.pum[0].kind, "Table") && e.ks.visual);
+	feed(KEY_ESC), feed('u');
 	int n = 0;
 	for (int i = 0; i < 3000 && !strstr(after("q.sql", "."), "zone"); i++) loop_once(10), n = i;   /* the login and the catalog: 3 s was too short under CI's load (PR 270's run) */
 	CHECK(!strcmp(after("q.sql", "."), "k zone qty_left "));

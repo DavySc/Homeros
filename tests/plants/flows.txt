@@ -46,6 +46,7 @@ flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOW
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn
 flows: a window function picked writes its label~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (c.of != (size_t)-1) return expand(~	if (0) return expand(
+flows: a name taken in a blank does not go on~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && name && k == KEY_ENTER) jump~	if (S.b && name && k == KEY_TAB) jump
 flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7~if (k == 1 || k == 3 || k == 6 || k == 7
 flows: the SQL server's lint reads no file's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/lsp/lsp.c~sqlfmt_check(path, d->t, &v)~sqlfmt_check(NULL, d->t, &v)
