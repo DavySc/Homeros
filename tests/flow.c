@@ -26,6 +26,7 @@
      clip TEXT     the system clipboard holds TEXT (\n for a line break) within
                    60 s
      end           the editor has exited 0 (under ASan: no leak) within 60 s
+     kill          the editor is killed where it stands, as by a crash
    The folder is new, and HOME and the XDG folders are in it, so nothing of
    the person's leaks in and nothing of a run is left for the next; it is
    removed after a pass and kept after a failure. */
@@ -216,6 +217,10 @@ int main(int argc, char **argv)
 			snprintf(w, sizeof w, "%d (wait status)", status);
 			if (status) fail("end", status < 0 ? "still running" : w);
 			pid = 0;
+		}
+		else if (!strcmp(line, "kill")) {
+			CHECK(!kill(pid, SIGKILL) && waitpid(pid, NULL, 0) == pid);
+			close(fd), fd = -1, pid = 0;
 		}
 		else fail("unknown line", line);
 	}

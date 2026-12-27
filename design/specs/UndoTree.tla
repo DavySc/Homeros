@@ -12,11 +12,16 @@
 (* Properties, stated before the mechanism:                                *)
 (*  Exact     every move lands on exactly the text that node had when it  *)
 (*            was made, and never applies an edit at a missing position.  *)
-(*  NoLoss    every text that ever existed is still a node of the tree.   *)
+(*  NoLoss    a text is forgotten only when the tree holds more than       *)
+(*            Levels changes ('undolevels', 1000), and never the one the  *)
+(*            user is at.                                                  *)
 (*  UndoRedo  C-r right after u returns to the node u left.               *)
 (*                                                                         *)
 (* Mechanism (Variant = "ok"): nodes store one edit relative to their     *)
 (* parent; a jump walks up to the common ancestor applying inverses, then *)
+(* Forgetting is Neovim's (u_savecommon()), run by the next edit: the     *)
+(* oldest change becomes part of the text undo ends at, or, where the     *)
+(* tree branches there, a branch the user is not in goes whole.           *)
 (* down applying edits, and records each child it walks into as that      *)
 (* parent's last-visited child.  Broken variants, each must fail TLC:     *)
 (*  "linear"     an edit after u discards the redo branch (plain linear    *)
@@ -24,13 +29,14 @@
 (*  "firstchild" C-r follows the oldest child (violates UndoRedo)         *)
 (*  "direct"     a jump applies only the target's own edit, without the   *)
 (*               walk (violates Exact)                                     *)
+(*  "cutpath"    forgets the branch the user is in (violates NoLoss)       *)
 (***************************************************************************)
 EXTENDS Naturals, Sequences, FiniteSets
 
-CONSTANTS MaxNodes, Variant
+CONSTANTS MaxNodes, Levels, Variant
 
-VARIABLES doc, nodes, parent, edit, snap, last, cur, nextId, seen, undid, bad
-vars == <<doc, nodes, parent, edit, snap, last, cur, nextId, seen, undid, bad>>
+VARIABLES doc, nodes, parent, edit, snap, last, cur, nextId, undid, bad, full
+vars == <<doc, nodes, parent, edit, snap, last, cur, nextId, undid, bad, full>>
 
 Valid(s, e) == IF e.op = "ins" THEN e.pos \in 1..Len(s) + 1 ELSE e.pos \in 1..Len(s)
 Apply(s, e) ==
@@ -59,12 +65,13 @@ Rev(L) == [i \in 1..Len(L) |-> L[Len(L) - i + 1]]
 Init == /\ doc = <<1, 2>> /\ nodes = {0} /\ parent = [n \in {0} |-> 0]
         /\ edit = [n \in {0} |-> [op |-> "ins", pos |-> 1, ch |-> 0]]
         /\ snap = [n \in {0} |-> <<1, 2>>] /\ last = [n \in {0} |-> 0]
-        /\ cur = 0 /\ nextId = 3 /\ seen = {<<1, 2>>} /\ undid = 0 /\ bad = FALSE
+        /\ cur = 0 /\ nextId = 3 /\ undid = 0 /\ bad = FALSE
+        /\ full = FALSE   \* an edit has begun to forget and is not made yet
 
 Descendants(n) == {m \in nodes : m /= n /\ InPath(n, Path(m))}
 
 NewEdit ==
-  /\ nextId - 2 <= MaxNodes
+  /\ nextId - 2 <= MaxNodes /\ Cardinality(nodes) - 1 <= Levels /\ full' = FALSE
   /\ \E e \in {[op |-> "ins", pos |-> p, ch |-> nextId] : p \in 1..Len(doc) + 1}
             \cup {[op |-> "del", pos |-> p, ch |-> doc[p]] : p \in 1..Len(doc)} :
        LET n    == nextId \* node numbers grow with time, like Vim's seq
@@ -75,10 +82,33 @@ NewEdit ==
           /\ edit' = [m \in keep \cup {n} |-> IF m = n THEN e ELSE edit[m]]
           /\ snap' = [m \in keep \cup {n} |-> IF m = n THEN Apply(doc, e) ELSE snap[m]]
           /\ last' = [m \in keep \cup {n} |-> IF m = cur THEN n ELSE IF m = n THEN n ELSE last[m]]
-          /\ seen' = seen \cup {Apply(doc, e)}
           /\ cur' = n
   /\ nextId' = nextId + 1 /\ undid' = 0
   /\ UNCHANGED bad
+
+Children(n) == {m \in nodes \ {0} : parent[m] = n}
+
+Keep(S) == /\ nodes' = S
+           /\ edit' = [m \in S |-> edit[m]]
+
+\* open_group()'s loop, one step of it
+Forget ==
+  /\ nextId - 2 <= MaxNodes /\ Cardinality(nodes) - 1 > Levels /\ full' = TRUE
+  /\ LET mine == IF cur = 0 THEN 0 ELSE Path(cur)[2] IN   \* the branch the user is in
+     IF cur /= 0 /\ Cardinality(Children(0)) = 1
+     THEN LET S == nodes \ {mine} IN   \* undo now ends at the text after mine
+          /\ Keep(S)
+          /\ parent' = [m \in S |-> IF parent[m] = mine THEN 0 ELSE parent[m]]
+          /\ snap' = [m \in S |-> IF m = 0 THEN snap[mine] ELSE snap[m]]
+          /\ last' = [m \in S |-> IF m = 0 THEN (IF last[mine] = mine THEN 0 ELSE last[mine]) ELSE last[m]]
+          /\ cur' = IF cur = mine THEN 0 ELSE cur
+     ELSE \E b \in Children(0) :
+          /\ IF Variant = "cutpath" THEN TRUE ELSE b /= mine
+          /\ LET S == nodes \ ({b} \cup Descendants(b)) IN
+             /\ Keep(S) /\ UNCHANGED cur
+             /\ parent' = [m \in S |-> parent[m]] /\ snap' = [m \in S |-> snap[m]]
+             /\ last' = [m \in S |-> IF last[m] \in S THEN last[m] ELSE 0]
+  /\ undid' = 0 /\ UNCHANGED <<doc, nextId, bad>>
 
 Undo ==
   /\ cur /= 0
@@ -86,9 +116,7 @@ Undo ==
      /\ doc' = r[2] /\ bad' = (bad \/ ~r[1] \/ r[2] /= snap[parent[cur]])
   /\ last' = [last EXCEPT ![parent[cur]] = cur]
   /\ cur' = parent[cur] /\ undid' = cur
-  /\ UNCHANGED <<nodes, parent, edit, snap, nextId, seen>>
-
-Children(n) == {m \in nodes \ {0} : parent[m] = n}
+  /\ UNCHANGED <<nodes, parent, edit, snap, nextId>>
 
 Redo ==
   /\ Children(cur) /= {}
@@ -100,7 +128,7 @@ Redo ==
         /\ bad' = (bad \/ ~r[1] \/ r[2] /= snap[c] \/ (undid /= 0 /\ c /= undid))
         /\ cur' = c
   /\ undid' = 0
-  /\ UNCHANGED <<nodes, parent, edit, snap, last, nextId, seen>>
+  /\ UNCHANGED <<nodes, parent, edit, snap, last, nextId>>
 
 \* :undo N, and g- / g+ (N = cur - 1 / cur + 1 among existing nodes)
 Goto(n) ==
@@ -115,13 +143,16 @@ Goto(n) ==
                                    THEN CHOOSE c \in nodes : \E i \in 1..Len(down) : down[i] = c /\ parent[c] = m /\ c /= 0
                                    ELSE last[m]]
      /\ cur' = n /\ undid' = 0
-     /\ UNCHANGED <<nodes, parent, edit, snap, nextId, seen>>
+     /\ UNCHANGED <<nodes, parent, edit, snap, nextId>>
 
 Jump == \E n \in nodes : n /= cur /\ Goto(n)
 
-Next == NewEdit \/ Undo \/ Redo \/ Jump \/ (bad /\ UNCHANGED vars)
+Next == NewEdit \/ Forget \/ (~full /\ UNCHANGED full /\ (Undo \/ Redo \/ Jump \/ (bad /\ UNCHANGED vars)))
 Spec == Init /\ [][Next]_vars
 
 Exact    == ~bad
-NoLoss   == \A t \in seen : \E n \in nodes : snap[n] = t
+Here     == cur \in nodes
+NoLoss   == [][nodes \ nodes' = {} \/ Cardinality(nodes) - 1 > Levels]_vars
+\* u works until the text undo ends at, C-r wherever there is a change to redo
+Can      == ~full => (cur /= 0 => ENABLED Undo) /\ (Children(cur) /= {} => ENABLED Redo)
 =============================================================================

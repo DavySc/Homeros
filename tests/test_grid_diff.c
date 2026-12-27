@@ -149,6 +149,10 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";48;2;43;49;57",                    /* heading 4 background */
 	";48;2;38;46;64",                    /* heading 5 background */
 	";48;2;44;45;66",                    /* heading 6 background */
+	";48;2;46;54;60",                    /* diff add background */
+	";48;2;56;43;61",                    /* diff delete background */
+	";48;2;71;89;81",                    /* diff add word */
+	";48;2;94;63;83",                    /* diff delete word */
 	";48;2;24;24;37",                    /* md code bg */
 	";38;2;24;24;37",                    /* md code border */
 	";38;2;137;220;235",                 /* md bullet */
@@ -239,6 +243,14 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";48;2;24;24;37",                     /* TabLineFill: mantle */
 	";38;2;180;190;254",                  /* win separator held */
 	";38;2;30;30;46;48;2;180;190;254",    /* status line held */
+	";38;2;243;139;168",                  /* bracket 1: red */
+	";38;2;250;179;135",                  /* bracket 2: peach */
+	";38;2;249;226;175",                  /* bracket 3: yellow */
+	";38;2;166;227;161",                  /* bracket 4: green */
+	";38;2;116;199;236",                  /* bracket 5: sapphire */
+	";38;2;180;190;254",                  /* bracket 6: lavender */
+	";38;2;203;166;247",                  /* bracket 7: mauve */
+	";38;2;235;160;172",                  /* bracket 8: maroon */
 };
 
 /* backend_present's output, through a file: a frame may be larger than a pipe holds */
@@ -384,7 +396,7 @@ int main(void)
 	for (int f = 0; f < FACE_COUNT; f++) vt_face[f] = vt_style_id(face_sgr[f]);
 	/* under a bg layer: the face's SGR without its background, then the
 	   layer's (which is a background only) */
-	for (int b = FACE_HEADING_1_BG; b <= FACE_HEADING_6_BG; b++)
+	for (int b = FACE_HEADING_1_BG; b <= FACE_DIFF_DELETE_WORD; b++)
 		for (int f = 0; f < FACE_COUNT; f++) {
 			char s[96];
 			const char *sp = strstr(face_sgr[f], ";58:"), *bg = strstr(face_sgr[f], ";48;");
@@ -395,7 +407,7 @@ int main(void)
 	for (int u = 0; u < 4; u++)
 		for (int f = 0; f < FACE_COUNT; f++) {
 			vt_ul[u][0][f] = under(face_sgr[f], FACE_DIAG_UNDER_ERROR + u);
-			for (int b = FACE_HEADING_1_BG; b <= FACE_HEADING_6_BG; b++)
+			for (int b = FACE_HEADING_1_BG; b <= FACE_DIFF_DELETE_WORD; b++)
 				vt_ul[u][b][f] = under(vt_style[vt_layer[b][f]], FACE_DIAG_UNDER_ERROR + u);
 		}
 

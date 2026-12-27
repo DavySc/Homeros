@@ -1,0 +1,10 @@
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f' && echo x > f.txt && git add f.txt && git commit -qm init && git remote add origin https://sam@dev.azure.com/acme/web/_git/ledger
+$ python3 "$FLOW_SRC/../reviews/pr-317-repro/host.py"
+cd p
+start f.txt
+see f.txt
+keys <Space>gi
+see ◐ Export per customer
+keys /Export per<CR><CR>
+see Export per customer  #1799
+see s state   a assign

@@ -28,6 +28,7 @@ int str_add(Str *s, const char *p, size_t n)
 }
 
 int str_addz(Str *s, const char *p) { return str_add(s, p, strlen(p)); }
+
 const char str_digits64[65] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 int str_base64(Str *s, const uint8_t *p, size_t n)
@@ -40,6 +41,15 @@ int str_base64(Str *s, const uint8_t *p, size_t n)
 			if (str_add(s, str_digits64 + (v >> (bits - 6) & 63), 1)) return -1;
 	}
 	return 0;
+}
+
+int str_addurl(Str *s, const char *p)
+{
+	int r = str_add(s, "", 0);         /* "" is a text too, not NULL */
+	for (; *p && !r; p++)
+		if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || strchr("/-._~:", *p)) r = str_add(s, p, 1);
+		else r = str_addf(s, "%%%02X", (unsigned char)*p);
+	return r;
 }
 
 void str_free(Str *s) { free(s->s); *s = (Str){ 0 }; }

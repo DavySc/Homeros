@@ -1,0 +1,28 @@
+NOT CAUGHT    rv1 Oracle and Db2: small letters not quoted
+NOT CAUGHT    rv2 a word only Db2 and Oracle reserve quoted in T-SQL
+NOT CAUGHT    rv3 Db2 tables get their schema
+caught        rv4 a name starting with a digit bare   (tests/test_snip.c:383)
+caught        rv5 a name with a space bare   (tests/test_snip.c:337)
+BUILD BROKE   rv6 a ] inside a name not doubled
+caught        rv7 ]] in a file's name stays doubled   (tests/test_snip.c:383)
+NOT CAUGHT    rv8 exact: any bracketed name that starts with the word
+caught        rv9 a column list's columns lose the schema   (tests/test_snip.c:391)
+caught        rv10 an alias loses its table's schema   (tests/test_snip.c:391)
+NOT CAUGHT    rv11 a plain table keeps the schema of the one before
+NOT CAUGHT    rv12 DECLARE @t TABLE keeps the schema of the table before
+NOT CAUGHT    rv13 Q.x pairs lose the schema
+BUILD BROKE   rv14 a bare column of the one table loses the schema
+NOT CAUGHT    rv15 facts differing in schema alone are one
+NOT CAUGHT    rv16 a [ before a picked table stays
+NOT CAUGHT    rv17 a [ before a picked keyword goes
+NOT CAUGHT    rv19 the dialect not asked again at a word
+NOT CAUGHT    rv20 a new dialect does not walk the file again
+NOT CAUGHT    rv21 schema matched by case
+NOT CAUGHT    rv22 the connection's schema not quoted
+caught        rv23 the connection's table not quoted   (tests/test_snip_sql.c:80)
+caught        rv24 the connection's column not quoted   (tests/test_snip_sql.c:82)
+caught        rv25 Postgres quotes by T-SQL's reserved words   (tests/test_snip_sql.c:76)
+caught        rv26 Postgres names in brackets   (tests/test_snip_sql.c:80)
+NOT CAUGHT    rv28 scan does not set the dialect
+NOT CAUGHT    rv29 long names not cut
+NOT CAUGHT    rv30 quoted in file: # @ $ need brackets in T-SQL

@@ -1,0 +1,19 @@
+# requirements (design/FEATURES.md): F5.1
+# Davy's Lean keys SPC m m, m r (his my-nvim keymaps) against real lake:
+# lake build into the build buffer, its error in the quickfix list, ]q to
+# it, then the fixed file's main on a terminal of its own (cmake.c, make.c,
+# term.c). SPC m c needs Mathlib and the network: test_tools_cmake.
+$ printf 'name = "hello"\ndefaultTargets = ["hello"]\n\n[[lean_exe]]\nname = "hello"\nroot = "Main"\n' > lakefile.toml && printf 'def main : IO Unit := do\n  IO.println s!"twice 21 is {2 * 21}"\n  IO.sleep 300\n\ndef bad : Nat := "no"\n' > Main.lean
+start Main.lean
+see NORMAL
+keys <Space>mm
+see Type mismatch
+keys ]q
+see 5:18
+keys ccdef good : Nat := 42<Esc>:w<CR>
+keys <Space>mr
+see twice 21 is 42
+$ sleep 1
+# (three windows to close: the file, the goals window, the build buffer)
+keys :q!<CR>:q!<CR>:q!<CR>
+end

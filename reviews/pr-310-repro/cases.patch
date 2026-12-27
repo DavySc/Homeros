@@ -1,0 +1,131 @@
+diff --git a/tests/test_debug_front.c b/tests/test_debug_front.c
+index 236ed76f..6ee1c595 100644
+--- a/tests/test_debug_front.c
++++ b/tests/test_debug_front.c
+@@ -1194,6 +1194,126 @@ int main(void)
+ 	CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT);
+ 	event((SessionEvent){.gone = true}, "", 0);
+ 	CHECK(state == NONE && t_debug_key(&e, KEY_CTRL_C) == 0);
++	/* ---- review of PR 310: REVIEW_CASE=A|B|C|D (reviews/pr-310-repro) ---- */
++	{
++	const char *rc = getenv("REVIEW_CASE");
++	char gp[300];
++	snprintf(gp, sizeof gp, "%s/sub/g.c", dir);
++	while (nbp) drop(0);
++	CHECK(!core_edit_file(&e, "sub/g.c", 0));
++	if (rc && *rc == 'A') {
++		/* Shift+F5 while the places come, then :Break if and log: the answers still send the run, with texts go() never counted */
++		static uint64_t fill[(sizeof run.m.at - 2 * (sizeof(SessionBreak) + 2)) / 9];
++		static char lng[VIEW_TEXT + 3], lg[VIEW_TEXT + 4];
++		memset(lng, 'v', sizeof lng - 1), memcpy(lng, "if ", 3);
++		memset(lg, 'v', sizeof lg - 1), memcpy(lg, "log ", 4);
++		core_goto(&e, 4, 0); CHECK(t_debug_key(&e, KEY_F9));
++		core_goto(&e, 6, 0); CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
++		CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++		stop(TARGET_MODULE, 0);
++		CHECK(command() == SESSION_ASK && command() == SESSION_ASK && asks == 2);
++		CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT && state == ENDING);
++		CHECK(t_debug_break(&e, lng) == 0);
++		CHECK(t_debug_break(&e, lg) == 0);
++		core_goto(&e, 4, 0);
++		CHECK(t_debug_break(&e, lg) == 0);
++		CHECK(t_debug_break(&e, lng) == 0);
++		for (size_t i = 0; i < sizeof fill / 8; i++) fill[i] = 0x1000 + i;
++		event((SessionEvent){.asked = true, .tag = 0}, fill, sizeof fill);
++		event((SessionEvent){.asked = true, .tag = 1}, fill, 16);
++		printf("A: used %zu of %zu, command %u of %u bytes\n", used, sizeof run.m.at, command(), got_n);
++	}
++	if (rc && *rc == 'B') {
++		/* F10, and F9 while the step runs: at F9's halt the editor steps again, from wherever the halt left the thread */
++		CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++		stop(TARGET_MODULE, 0);
++		ran(ENGINE_RUN, 0, 0);
++		stop(TARGET_TRAP, 0);
++		frame(gp, 5);
++		CHECK(state == STOPPED && t_debug_key(&e, KEY_F10));
++		ran(ENGINE_STEP_OVER_LINE, 0, 0);
++		core_goto(&e, 40, 0);
++		CHECK(t_debug_key(&e, KEY_F9) && command() == SESSION_HALT);
++		stop(TARGET_HALT, 0);
++		places("sub/g.c", 41, 0x2000);
++		uint32_t k = command();
++		printf("B: after F9's halt the editor sends kind %u (run %u) how %u (step over %u, run %u), thread %u\n", k, SESSION_RUN, got.c.how, ENGINE_STEP_OVER_LINE, ENGINE_RUN, got.c.thread);
++	}
++	if (rc && *rc == 'C') {
++		/* Ctrl-C before the loader's breakpoint, F5: the loader's own breakpoint is then shown as a stop */
++		for (int with = 0; with < 2; with++) {
++			CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++			stop(TARGET_MODULE, 0);
++			ran(ENGINE_RUN, 0, 0);
++			if (with) {
++				CHECK(t_debug_key(&e, KEY_CTRL_C) && command() == SESSION_HALT);
++				stop(TARGET_HALT, 0);
++				frame(gp, 5);
++				CHECK(state == STOPPED && t_debug_key(&e, KEY_F5));
++				ran(ENGINE_RUN, 0, 0);
++			}
++			e.msg[0] = 0;
++			stop(TARGET_BREAK, 0);   /* the loader's */
++			uint32_t k = command();
++			printf("C: %s Ctrl-C: at the loader's breakpoint the editor %s (state %s)\n", with ? "after" : "without", k == SESSION_RUN ? "runs on" : k == SESSION_ASK ? "asks for the stack: a stop is shown" : "?", state == STOPPED ? "STOPPED" : "BUSY");
++			CHECK(t_debug_key(&e, KEY_S_F5));
++			while (command() != (uint32_t)-1) {}
++			event((SessionEvent){.gone = true}, "", 0);
++		}
++	}
++	if (rc && *rc == 'D') {
++		/* a line put above a breakpoint during the session, nothing built: the run asks the old program for the new number */
++		core_goto(&e, 4, 0); CHECK(t_debug_key(&e, KEY_F9));
++		CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++		stop(TARGET_MODULE, 0);
++		places("sub/g.c", 5, 0x1000);
++		ran(ENGINE_RUN, 2, 0x1000);
++		stop(TARGET_TRAP, 0);
++		frame(gp, 5);
++		typed(&e, "ggOx\x1b");
++		CHECK(t_debug_key(&e, KEY_F5) && command() == SESSION_ASK);
++		printf("D: breakpoint set on line 5 of the program as built; after O above it the engine is asked for \"%s\"\n", (const char *)((const Ask *)more() + 1));
++	}
++	if (rc && *rc == 'E') {
++		/* the breakpoints changed before the first run, none left: go() has taken them, yet a halt follows the run */
++		core_goto(&e, 4, 0);
++		CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++		CHECK(t_debug_key(&e, KEY_F9) && t_debug_key(&e, KEY_F9) && nbp == 0 && command() == (uint32_t)-1);
++		stop(TARGET_MODULE, 0);
++		uint32_t k1 = command(), k2 = command();
++		printf("E: after the first stop the editor sends kind %u (run %u), then kind %u (halt %u, none %u)\n", k1, SESSION_RUN, k2, SESSION_HALT, (uint32_t)-1);
++	}
++	if (rc && *rc == 'F') {
++		/* F5, F9 while the places come, Shift+F5: the places are asked again behind the quit, never answered, and of two
++		   breakpoints that meet both stay after the session */
++		core_goto(&e, 4, 0); CHECK(t_debug_key(&e, KEY_F9));
++		CHECK(t_debug_start(&e, "prog.exe") == 0 && command() == SESSION_OPEN);
++		stop(TARGET_MODULE, 0);
++		CHECK(command() == SESSION_ASK);
++		core_goto(&e, 5, 0); CHECK(t_debug_key(&e, KEY_F9) && nbp == 2);
++		CHECK(t_debug_key(&e, KEY_S_F5) && command() == SESSION_QUIT && state == ENDING);
++		event((SessionEvent){.asked = true, .tag = 0}, (uint64_t[]){0x1000}, 8);
++		uint32_t k1 = command();
++		event((SessionEvent){.gone = true}, "", 0);
++		core_goto(&e, 4, 0), typed(&e, "dd");   /* the two meet on line 5 */
++		core_goto(&e, 4, 0);
++		int before = nbp;
++		CHECK(t_debug_key(&e, KEY_F9));
++		printf("F: behind the quit the editor sends kind %u (ask %u); no session, asks %d; two on one line: %d breakpoints, after F9 there %d, sign %d\n", k1, SESSION_ASK, asks, before, nbp, t_debug_sign(e.buf, 4));
++	}
++	if (rc && *rc == 'H') {
++		/* the last line deleted with a breakpoint on it: the breakpoint is left past the end of the text */
++		typed(&e, "G");
++		size_t last = e.win->line;
++		CHECK(t_debug_key(&e, KEY_F9) && nbp == 1);
++		typed(&e, "dd");
++		printf("H: breakpoint on the last line (%zu), dd: %zu lines left, the breakpoint is on line %zu; a sign on any line: %d\n", last + 1, text_lines(e.buf->text), bp[0].m.line + 1, t_debug_sign(e.buf, text_lines(e.buf->text) - 1) || t_debug_sign(e.buf, text_lines(e.buf->text) - 2));
++		typed(&e, "G");
++		CHECK(t_debug_key(&e, KEY_F9));
++		printf("H: F9 on the new last line: %d breakpoints\n", nbp);
++	}
++	if (rc) { fflush(stdout); _exit(0); }
++	}
+ 	snprintf(cmd, sizeof cmd, "rm -rf '%s'", outside);
+ 	CHECK(!system(cmd));
+ 

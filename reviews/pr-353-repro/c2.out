@@ -1,0 +1,41 @@
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["r", "<C-v>", "3", "<C-v>"]
+  nvim ['\x03bc def'] [1, 0]
+  ours ['abc def'] [1, 0]
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["r", "<C-v>", "3", "<C-v>", "x"]
+  nvim [' bc def'] [1, 0]
+  ours ['bc def'] [1, 0]
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["r", "<C-v>", "3", "<C-v>", "l", "x"]
+  nvim ['bc def'] [1, 0]
+  ours ['c def'] [1, 0]
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["r", "<C-v>", "3", "<C-v>", "<Esc>", "i", "Q", "<Esc>"]
+  nvim ['Q\x03bc def'] [1, 0]
+  ours ['Qabc def'] [1, 0]
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["r", "<C-v>", "3", "i", "Q", "<Esc>"]
+  nvim ['Q\x03bc def'] [1, 0]
+  ours ['Qabc def'] [1, 0]
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["r", "<C-v>", "3", "d", "w"]
+  nvim ['bc def'] [1, 0]
+  ours ['def'] [1, 0]
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["r", "<C-v>", "3", "3", "l"]
+  nvim ['!bc def'] [1, 0]
+  ours ['!bc def'] [1, 1]
+DIFF /home/claude/w353/build/san/conform_drv
+  text="abc def\n"
+  keys=["2", "r", "<C-v>", "6", "5", "."]
+  nvim ['AAc def'] [1, 1]
+  ours ['AAA def'] [1, 2]
+/home/claude/w353/build/san/conform_drv: 27 cases, 8 differ, 0 known

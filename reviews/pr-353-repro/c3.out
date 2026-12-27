@@ -1,0 +1,25 @@
+33 cases, 8 differ, 0 of them where Neovim writes a NUL
+{"text": "𐐀 𐐀 é ab\tc\n", "keys": ["V", "w", "l", "r", "<C-v>", "6", "5", "r", "l", "u", "l", "h"]} 
+  nvim ['𐐀 𐐀 é ab\tc'] [1, 0] 
+  ours ['AAAAAAAAAA'] [1, 0]
+{"text": "é  ab\tc λx\n", "keys": ["$", "v", "r", "<C-v>", "u", "2", "0", "1", "4", "."]} 
+  nvim ['——————————'] [1, 0] 
+  ours ['é  ab\tc λ—'] [1, 11]
+{"text": "é  ab\tc λx\n", "keys": ["$", "v", "r", "-", "."]} 
+  nvim ['----------'] [1, 0] 
+  ours ['é  ab\tc λ-'] [1, 11]
+{"text": "é  ab\tc λx\n", "keys": ["$", "v", "r", "<C-v>", "0", "4", "5", "."]} 
+  nvim ['----------'] [1, 0] 
+  ours ['é  ab\tc λ-'] [1, 11]
+{"text": "   abc\nabc x é abc\nab\tc bar baz abc\n", "keys": ["G", "$", "v", "r", "<C-v>", "0", "0", "9", "h", "2", "."]} 
+  nvim ['   abc', 'abc x é abc', '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t'] [3, 0] 
+  ours ['   abc', 'abc x é abc', 'ab\tc bar baz a\t\t'] [3, 14]
+{"text": "ab\tc bar baz abc\n", "keys": ["$", "v", "r", "<C-v>", "0", "0", "9", "h", "2", "."]} 
+  nvim ['\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t'] [1, 0] 
+  ours ['ab\tc bar baz a\t\t'] [1, 14]
+{"text": "ab\tc bar baz abc\n", "keys": ["$", "v", "r", "<Tab>", "h", "2", "."]} 
+  nvim ['\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t'] [1, 0] 
+  ours ['ab\tc bar baz a\t\t'] [1, 14]
+{"text": "abcdef\n", "keys": ["$", "v", "r", "<C-v>", "0", "0", "9", "h", "."]} 
+  nvim ['\t\t\t\t\t\t'] [1, 0] 
+  ours ['abcd\t\t'] [1, 4]

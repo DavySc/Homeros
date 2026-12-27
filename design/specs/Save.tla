@@ -1,98 +1,102 @@
 -------------------------------- MODULE Save --------------------------------
 (***************************************************************************)
 (* Saving a buffer while other programs (git checkout, a formatter, a     *)
-(* second editor) may write the same file, and the machine may crash.      *)
+(* second editor) may write or delete the same file, and the power may go. *)
+(* Where a rename would break the file, SaveInPlace.tla applies.           *)
 (*                                                                         *)
 (* Properties, stated before the mechanism:                               *)
-(*  WholeFile    the file on disk is always one complete version, never a *)
-(*               truncated or half-written one, even after a crash;        *)
-(*  NoSilentLoss an external change that landed before the user pressed   *)
-(*               save is never overwritten without the user being asked.   *)
-(*  NoLossAtAll  (stronger, expected to FAIL even for "ok") no external    *)
-(*               change is ever overwritten unasked.  Without a lock that  *)
-(*               other programs honour, the window between check and       *)
-(*               rename cannot be closed; TLC shows the trace.             *)
+(*  Whole        after a crash the name holds one complete version;       *)
+(*  NoLoss       a version another program wrote is never gone without    *)
+(*               :w!, or the user being told where it is kept;            *)
+(*  GoneWritten  a file another program deleted is written again by a      *)
+(*               plain save, without asking (Davy, 2026-12-23, for a       *)
+(*               buffer with unsaved edits; Neovim's :w does the same);     *)
+(*  Ends         a save that has begun ends.                               *)
 (*                                                                         *)
-(* Mechanism (Variant = "ok"): on save, compare the file's identity       *)
-(* (inode, size, mtime_ns; here a generation number) with the one seen at *)
-(* load/last save; if different, ask.  Write a temp file, fsync, rename    *)
-(* over the original.                                                      *)
+(* Mechanism (Variant = "ok"): compare the file's identity (inode, size,  *)
+(* mtime_ns; here a version) with the one seen at load or last save; if    *)
+(* different, refuse.  Write a temp file, fsync, swap it with the file     *)
+(* (RENAME_EXCHANGE); if what comes out is not what the check saw, keep it *)
+(* and say where.  If there was no file, rename only onto a free name      *)
+(* (RENAME_NOREPLACE).                                                     *)
 (* Broken variants, each must fail TLC:                                    *)
 (*  "nocheck"   write without comparing                                    *)
-(*  "inplace"   truncate and write the file in place (crash -> torn file)  *)
+(*  "nofsync"   swap before the temp's data is durable                     *)
+(*  "askgone"   a deleted file counts as changed (E13, main fb8bb699)      *)
+(*  "clobber"   after a delete, rename over whatever is there              *)
+(*  "plain"     rename over the file: what the C falls back to on a file    *)
+(*              system without the swap (NFS), where no check can close the *)
+(*              gap between it and the rename                              *)
 (***************************************************************************)
 EXTENDS Naturals
 
 CONSTANTS MaxExt, Variant
 
-\* disk: [gen, whole] ; gen counts writes; whole = FALSE means torn content.
-VARIABLES disk, seen, pc, ext, extGens, asked, lostEarly, lostAny
-vars == <<disk, seen, pc, ext, extGens, asked, lostEarly, lostAny>>
+\* Versions are 1, 2, ...; 0 is no file.  name: what the file's name holds;
+\* seen: what the editor loaded or wrote; found: what the check saw; cached:
+\* versions not on disk yet; force: this save is :w!; told: how the last one ended.
+VARIABLES name, seen, found, next, cached, pc, ext, force, told, lost, torn
+vars == <<name, seen, found, next, cached, pc, ext, force, told, lost, torn>>
 
-Init == /\ disk = [gen |-> 0, whole |-> TRUE] /\ seen = 0 /\ pc = "idle"
-        /\ ext = 0 /\ extGens = {} /\ asked = FALSE
-        /\ lostEarly = FALSE /\ lostAny = FALSE
+Init == /\ name = 1 /\ seen = 1 /\ found = 1 /\ next = 2 /\ cached = {} /\ pc = "idle"
+        /\ ext = 0 /\ force = FALSE /\ told = "ok" /\ lost = FALSE /\ torn = FALSE
 
-\* Another program replaces the file (atomically, by rename).
-ExtWrite ==
-  /\ ext < MaxExt /\ disk.whole
-  /\ disk' = [gen |-> disk.gen + 1, whole |-> TRUE]
-  /\ ext' = ext + 1
-  \* remember whether this write happened before or during our save
-  /\ extGens' = extGens \cup {[g |-> disk.gen + 1, early |-> pc = "idle"]}
-  /\ UNCHANGED <<seen, pc, asked, lostEarly, lostAny>>
+\* Another program writes the file (or creates it), or deletes it.
+ExtWrite == /\ ext < MaxExt /\ ext' = ext + 1 /\ name' = next /\ next' = next + 1
+            /\ UNCHANGED <<seen, found, cached, pc, force, told, lost, torn>>
+ExtDelete == /\ ext < MaxExt /\ ext' = ext + 1 /\ name /= 0 /\ name' = 0
+             /\ UNCHANGED <<seen, found, next, cached, pc, force, told, lost, torn>>
 
-StartSave == pc = "idle" /\ pc' = "check" /\ asked' = FALSE
-             /\ UNCHANGED <<disk, seen, ext, extGens, lostEarly, lostAny>>
+Start == /\ pc = "idle" /\ pc' = "check" /\ force' \in BOOLEAN
+         /\ UNCHANGED <<name, seen, found, next, cached, ext, told, lost, torn>>
 
-Check ==
-  /\ pc = "check"
-  /\ IF Variant /= "nocheck" /\ disk.gen /= seen
-       THEN asked' = TRUE        \* user is asked; in this model they say "overwrite"
-       ELSE asked' = asked
-  /\ pc' = IF Variant = "inplace" THEN "trunc" ELSE "tmp"
-  /\ UNCHANGED <<disk, seen, ext, extGens, lostEarly, lostAny>>
+Check == /\ pc = "check" /\ found' = name
+         /\ IF ~force /\ name /= seen /\ (name /= 0 \/ Variant = "askgone") /\ Variant /= "nocheck"
+              THEN pc' = "idle" /\ told' = "changed"
+              ELSE pc' = "tmp" /\ UNCHANGED told
+         /\ UNCHANGED <<name, seen, next, cached, ext, force, lost, torn>>
 
-\* Overwriting generation disk.gen: was it an external version nobody saw?
-Overwrite(newDisk) ==
-  /\ disk' = newDisk
-  \* a version the editor already loaded (seen) is not lost by overwriting it
-  /\ LET victim == {e \in extGens : e.g = disk.gen /\ e.g /= seen} IN
-       /\ lostAny'   = (lostAny   \/ (victim /= {} /\ ~asked))
-       /\ lostEarly' = (lostEarly \/ (\E e \in victim : e.early /\ ~asked))
+\* The temp is written, and durable from here on.
+WriteTmp == /\ pc = "tmp" /\ pc' = "swap"
+            /\ cached' = IF Variant = "nofsync" THEN cached \cup {next} ELSE cached
+            /\ UNCHANGED <<name, seen, found, next, ext, force, told, lost, torn>>
 
-WriteTmp == pc = "tmp" /\ pc' = "rename"
-            /\ UNCHANGED <<disk, seen, ext, extGens, asked, lostEarly, lostAny>>
+Swap ==
+  /\ pc = "swap" /\ pc' = "idle"
+  /\ IF found = 0 /\ name /= 0 /\ ~force /\ Variant /= "clobber"   \* the name is taken by now
+       THEN told' = "changed" /\ UNCHANGED <<name, seen, next, lost>>
+     ELSE IF found /= 0 /\ name = 0 /\ Variant /= "plain"          \* nothing to swap with
+       THEN told' = "err" /\ UNCHANGED <<name, seen, next, lost>>
+     ELSE LET kept == found /= 0 /\ name /= found /\ Variant /= "plain" IN
+          /\ name' = next /\ seen' = next /\ next' = next + 1
+          /\ told' = IF kept THEN "kept" ELSE "ok"
+          /\ lost' = (lost \/ (name \notin {0, seen} /\ ~force /\ ~kept))
+  /\ UNCHANGED <<found, cached, ext, force, torn>>
 
-Rename == pc = "rename"
-          /\ Overwrite([gen |-> disk.gen + 1, whole |-> TRUE])
-          /\ seen' = disk.gen + 1 /\ pc' = "idle"
-          /\ UNCHANGED <<ext, extGens, asked>>
+\* The temp cannot be written, or the swap fails (a full disk, no permission).
+Fail == /\ pc \in {"tmp", "swap"} /\ pc' = "idle" /\ told' = "err"
+        /\ UNCHANGED <<name, seen, found, next, cached, ext, force, lost, torn>>
 
-Trunc == pc = "trunc"
-         /\ Overwrite([gen |-> disk.gen + 1, whole |-> FALSE])
-         /\ pc' = "fill" /\ UNCHANGED <<seen, ext, extGens, asked>>
+\* The kernel writes cached data back at some point.
+Flush == /\ cached /= {} /\ cached' = {}
+         /\ UNCHANGED <<name, seen, found, next, pc, ext, force, told, lost, torn>>
 
-Fill == pc = "fill" /\ disk' = [disk EXCEPT !.whole = TRUE] /\ seen' = disk.gen
-        /\ pc' = "idle" /\ UNCHANGED <<ext, extGens, asked, lostEarly, lostAny>>
+\* Power loss: names are journalled, cached data is gone.  The file is opened again.
+Crash == /\ torn' = (torn \/ name \in cached)
+         /\ pc' = "idle" /\ cached' = {} /\ seen' = name /\ (pc /= "idle" \/ cached /= {})
+         /\ UNCHANGED <<name, found, next, ext, force, told, lost>>
 
-\* Power loss: the save in progress is abandoned; disk keeps what it has.
-Crash == pc /= "idle" /\ pc' = "idle"
-         /\ UNCHANGED <<disk, seen, ext, extGens, asked, lostEarly, lostAny>>
+\* The user reads the file again after being told it changed.
+Reload == /\ pc = "idle" /\ seen /= name /\ seen' = name
+          /\ UNCHANGED <<name, found, next, cached, pc, ext, force, told, lost, torn>>
 
-\* The user reloads after being told the file changed.
-Reload == pc = "idle" /\ disk.whole /\ seen /= disk.gen /\ seen' = disk.gen
-          /\ UNCHANGED <<disk, pc, ext, extGens, asked, lostEarly, lostAny>>
+Next == ExtWrite \/ ExtDelete \/ Start \/ Check \/ WriteTmp \/ Swap \/ Fail \/ Flush \/ Crash \/ Reload
+Spec == Init /\ [][Next]_vars /\ WF_vars(Check) /\ WF_vars(WriteTmp) /\ WF_vars(Swap)
 
-Next == ExtWrite \/ StartSave \/ Check \/ WriteTmp \/ Rename \/ Trunc \/ Fill
-        \/ Crash \/ Reload
-Spec == Init /\ [][Next]_vars
+Bound == next <= 2 * MaxExt + 3
 
-\* Bound saves through the generation counter.
-Bound == disk.gen <= 2 * MaxExt + 2
-
-WholeFile    == disk.whole \/ pc = "fill"   \* torn only while we are writing
-WholeAfterCrash == pc = "idle" => disk.whole
-NoSilentLoss == ~lostEarly
-NoLossAtAll  == ~lostAny
+Whole       == ~torn
+NoLoss      == ~lost
+GoneWritten == [][Check /\ name = 0 => pc' = "tmp"]_vars
+Ends        == pc = "check" ~> pc = "idle"
 =============================================================================

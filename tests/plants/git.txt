@@ -9,7 +9,7 @@ git: a write acts on a repository it did not show (Git.tla ActsOnSeen)~test TEST
 git: an outside change does not move the version (Git.tla ActsOnSeen)~test TESTS=git~~src/git/os.c~			r->ver++;¶			r->dirty = 1;~			r->dirty = 1;
 git: a write's end does not refresh (Git.tla Truthful, no-watch pass, Commit line)~test TESTS=git~~src/git/write.c~	r->dirty = 1;¶	git_schedule(r);¶	/* a buried~	git_schedule(r);¶	/* a buried
 git: an outside change does not refresh (magit traces)~test TESTS=git~~src/git/os.c~			r->ver++;¶			r->dirty = 1;~			r->ver++;
-git: discard deletes instead of trashing (trash check)~test TESTS=git~~src/git/os.c~		if (rename(src, dst) && (errno~		if (remove(src) && (errno
+git: discard deletes instead of trashing (trash check)~test TESTS=git~~src/git/os.c~(rename(src, dst) && (errno~(remove(src) && (errno
 git: rename from read without rename to (fuzz_git)~fuzz FUZZERS=git FUZZ_SECONDS=60~~src/git/sec.c~			else if (prefix(h.p, h.n, "rename from ") && prefix(h2.p, h2.n, "rename to ")) {~			else if (prefix(h.p, h.n, "rename from ")) {
 git: a section's subtree ends before its children (fuzz_git)~fuzz FUZZERS=git FUZZ_SECONDS=60~~src/git/sec.c~	v->sec[i].after = v->nsec;~	v->sec[i].after = i + 1;
 git: an answer acts on the view read after the question (prompt check)~test TESTS=git~~src/git/keys.c~	if (seen(e, P.r) != P.ver) {~	if (0) {
@@ -67,7 +67,7 @@ git: Visual mode stays on after a write (region check, magit traces)~test TESTS=
 git: a change outside ends a line selection (visual check)~test TESTS=git~~src/git/status.c~		keys_visual(e, e->ks.visual, git_successor(old, e->ks.vline, v));~		keys_visual(e, 0 * (int)git_successor(old, e->ks.vline, v), 0);
 git: a refresh keeps the selection's other end on its old line (visual check)~test TESTS=git~~src/git/status.c~		git_remark(r->bufnr, !git_ha, &r->old, v);¶~
 git: hunks of two files taken as siblings (diff-region check)~test TESTS=git~~src/git/keys.c~ && v->sec[x].parent == v->sec[y].parent~
-git: a diff buffer read again keeps the cursor's line (diff-region check)~test TESTS=git~~src/git/keys.c~cur = old.nvis ? git_successor(&old, cur, v) : 0;~cur = cur < v->nvis ? cur : 0;
+git: a diff buffer read again keeps the cursor's line (diff-region check)~test TESTS=git~~src/git/keys.c~cur = old->nvis ? git_successor(old, cur, v) : 0;~cur = cur < v->nvis ? cur : 0;
 git: a write ends Visual in keys' copy only, keys turns it back on at the next key (visual check)~test TESTS=git~~src/git/status.c~	if (e && on) keys_visual(e, 0, 0);~	if (e && on) e->ks.visual = 0;
 git: a re-read moves the selection's other end in keys' copy only (visual check)~test TESTS=git~~src/git/status.c~		keys_visual(e, e->ks.visual, git_successor(old, e->ks.vline, v));~		e->ks.vline = git_successor(old, e->ks.vline, v);
 git: git_signs keeps no sign column until git's diff comes, so the text jumps (core_signs)~test TESTS=core_signs~~src/git/keys.c~sfile(b); return scr != NULL;~sfile(b); return scfs >= 0;
@@ -103,6 +103,52 @@ git: a staged change with no staged line (a mode, a rename, an empty file) marke
 git: a staged line's last line without its newline keeps its marker with lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == post) was = 0;~			if (0) was = 0;
 git: a kept last line without its newline joins the selected lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == ' ') {~			if (0 && more && t == ' ') {
 git: u takes only files with no unstaged change, not an intent to add (kinds check)~test TESTS=git~~src/git/keys.c~in = un ? sec_file(src, ts, x) >= 0 :~in = un ? sec_file(src, tu, x) < 0 :
+# GitHub and Azure DevOps (tests/test_forge.c, tests/fuzz_forge.c)
+forge: a host that only starts with github.com is taken for it~test TESTS=forge~~src/git/forge.c~	if (!strcmp(host, "github.com")) {~	if (!strncmp(host, "github.com", 10)) {
+forge: an address with a quote is taken from a remote~test TESTS=forge~~src/git/forge.c~strchr("\"\\\x7f", remote[i])~strchr("\x7f", remote[i])
+forge: a line wrapped inside a word~test TESTS=forge~~src/git/forge.c~			if (b > 1) k = b - 1;~			if (0) k = b - 1;
+forge: a resolved or answered comment still needs you~test TESTS=forge~~src/git/inbox.c~	if (m < 0 || !strcmp(page_str(p, d, doc_at(d, m, "author.login")), p->me)~	if (m < 0
+forge: a review whose build failed needs you~test TESTS=forge~~src/git/inbox.c~build == M_BAD ? G_WAITS : G_NEEDS~build == M_BAD ? G_NEEDS : G_NEEDS
+forge: a task stands beside its story~test TESTS=forge~~src/git/inbox.c~	while (i < in->n && !(x->up > 0 && inside(x, &in->it[i]))) i++;~	while (i < in->n && !(x->up < 0 && inside(x, &in->it[i]))) i++;
+forge: a change is not sent again when the login had ended~test TESTS=forge~~src/git/page.c~	if (!p->renew && page_no_login(d.code) && !ask_login(p, k)) {~	if (0 && !ask_login(p, k)) {
+forge: a change is sent while the page is read or another is out~test TESTS=forge~~src/git/page.c~	if (!a || a->reading || k->pid >= 0) {~	if (!a) {
+forge: a kept login that ended is not asked for again on reading~test TESTS=forge~~src/git/page.c~	if (!p->fresh && denied(p)) {~	if (0 && denied(p)) {
+forge: a page closed while curl runs is written to (ASan)~test TESTS=forge~~src/git/page.c~	*q = NULL;¶	for~	for
+forge: ZQ keeps the text it dropped~test TESTS=forge~~src/git/page.c~	if (!ok || !n) file_remove(T.path);~	if (!ok || !n) ;
+forge: a text is sent to another item than it was written for~test TESTS=forge~~src/git/page.c~	else if (p && p->id == T.id) T.then(e, p, s);~	else if (p) T.then(e, p, s);
+forge: q leaves the second window open~test TESTS=forge~~src/git/page.c~	if (a->type < T_PAGE || git_headless) return 0;¶	shut(e, a);~	if (a->type < T_PAGE || git_headless) return 0;
+forge: a site's answer writes a line of curl's config~test TESTS=forge~~src/git/forge.c~*s == '\n' ? "n" : s~s
+forge: a site's answer writes a line of curl's config (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/forge.c~*s == '\n' ? "n" : s~s
+forge: a pull request's old-side comment stands under the new text's line (test_forge)~test TESTS=forge~~src/git/pr.c~(h->left ? c != '+' && o == (size_t)h->line : c != '-' && n == (size_t)h->line)~(c != '-' && n == (size_t)h->line)
+forge: a pull request's changed words cut a character in two (test_forge)~test TESTS=forge~~src/git/pr.c~	while (i > 1 && ((i < n && (s[i] & 0xc0) == 0x80) || (i < m && (t[i] & 0xc0) == 0x80))) i--;¶~
+forge: words marked where one line became two (test_forge)~test TESTS=forge~~src/git/pr.c~k == m && i < k;~m && i < k;
+forge: a group's vote counts beside its members' (test_forge)~test TESTS=forge~~src/git/pr.c~isContainer"))) continue;~isContainer")) && p->id < 0) continue;
+forge: the author's own approval counts (test_forge)~test TESTS=forge~~src/git/pr.c~got += strcmp(page_str(p, d, doc_at(d, v, "id")), me) != 0;~got++;
+forge: a pull request's comments are lost when the site has no iteration for them (test_forge)~test TESTS=forge~~src/git/pr.c~&& !(d = page_doc(p, Q_PLAIN, 0))~&& (d = NULL, 1)
+forge: what blocks the merge is cut at the window's edge (test_forge)~test TESTS=forge~~src/git/pr.c~	if (o->t.n && grid_width(o->t.s, o->t.n) + 4 + n > w) page_line(p, v);¶	else if (o->t.n)~	(void)v, (void)w, (void)n;¶	if (o->t.n)
+forge: Azure DevOps' login without the rights for work items and builds~test TESTS=forge~~src/git/page.c~git -c credential.azreposUseLegacyClientId=true credential fill~git credential fill
+forge: a file past 256 KB is coloured whole (test_forge)~test TESTS=forge~~src/git/pr.c~any && t.n < 1 << 18 &&~any &&
+forge: a change of many files is coloured whole (test_forge)~test TESTS=forge~~src/git/pr.c~ && r->coloured < 1 << 20~
+forge: a page closed while its curl runs gets into the one after it~test TESTS=forge~~src/git/page.c~.no = ++no,~.no = no + (uintptr_t)p / 16,
+forge: a text that starts with @ sends a file~test TESTS=forge~~src/git/forge.c~data-raw = ~data = 
+forge: a log writes the next question's answer~test TESTS=forge~~src/git/forge.c~!memcmp(e + 1, p->mark, k) && ~
+forge: a login goes to the site origin moved to~test TESTS=forge~~src/git/page.c~ && !strcmp(p->repo->login_web, p->site.web)~
+forge: Enter opens any address~test TESTS=forge~~src/git/page.c~|| strncmp(u.s, "https://", 8) ~
+forge: 203 is not a missing login~test TESTS=forge~~src/git/forge.c~ || code == 203~
+forge: 302 is not a missing login~test TESTS=forge~~src/git/forge.c~ || code == 302~
+forge: Azure DevOps' redirect to its login page is followed~test TESTS=forge~~src/git/page.c~ && !p->site.az && str_addz(&in, "location~ && str_addz(&in, "location
+forge: GitHub's redirect to a log is not followed~test TESTS=forge~~src/git/page.c~location\n~
+forge: Git asks for a login in Homeros' terminal~test TESTS=forge~~src/git/page.c~export GIT_TERMINAL_PROMPT=0; ~
+forge: a blank in a remote's address~test TESTS=forge~~src/git/forge.c~(unsigned char)remote[i] <= ' '~(unsigned char)remote[i] < ' '
+forge: a host after the first slash of a remote's address~test TESTS=forge~~src/git/forge.c~if (at && at < p + strcspn(p, "/"))~if (at)
+forge: a push address is taken for origin's~test TESTS=forge~~src/git/keys.c~const char *u = line + strspn(line, " \t");   /* not pushurl */~const char *u = strstr(line, "url"); if (!u) continue;
+forge: a question too many is left out unsaid~test TESTS=forge~~src/git/forge.c~	if (!p->more) return;~	if (1) return;
+forge: a numbered entity stays as written~test TESTS=forge~~src/git/forge.c~*s == '&' && s[1] == '#' && ~0 && 
+forge: a style sheet is shown as text~test TESTS=forge~~src/git/forge.c~!strncasecmp(s, "<style", 6) || ~
+forge: a right end wider than the window~test TESTS=forge~~src/git/forge.c~	if (grid_width(text, n) > w - w / 3 - 2) n =~	if (0) n =
+forge: an old text is shown as if it were new~test TESTS=forge~~src/git/page.c~old ? "Your text from~0 ? "Your text from
+forge: a key Vim waits after is taken by the page~test TESTS=forge~~src/git/keys.c~ || strchr("wbefFtTz", k))~)
+forge: a new text is called an old one~test TESTS=forge~~src/git/page.c~old ? "Your text from~1 ? "Your text from
 git: keys no longer wait for the git window's own command (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 1;¶~¶
 git: a movement does not wait for our own command (hold_check)~test TESTS=git~~src/git/keys.c~	return !r->w.slow || (~	return (
 git: the keys after a dropped command act on what was not seen (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 0;                    /* the keys after~	/* the keys after
@@ -120,3 +166,29 @@ git: a map's second key waits for a fetch (hold_check)~test TESTS=git~~src/git/k
 git: gs waits for a commit's end (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~e->ks.pending
 git: movements wait for a refresh our command did not start (hold_check)~test TESTS=git~~src/git/git.c~	r->own = r->qn > 0;¶~
 git: Ctrl-C leaves a diff's git that hangs running (hold_check)~test TESTS=git~~src/git/keys.c~		if (f.a && f.a->busy) proc_kill(f.a->pid);¶~
+forge: a page's keys wait for a fetch~test TESTS=forge~~src/git/keys.c~ || (f.a && f.a->type >= T_PREVIEW)) return 0;~) return 0;
+# a build and a log (src/git/build.c)
+build: an error a log says twice is two~test TESTS=forge~~src/git/build.c~		Err *x = i < b->ne ? NULL : err_new(p);~		Err *x = err_new(p);
+build: a warning is an error~test TESTS=forge~~src/git/build.c~		if (!strncasecmp(m, "warning", 7) || ~		if (
+build: a path keeps its ..~test TESTS=forge~~src/git/build.c~		if (!*q || *q == '/' || strstr(q, "..")) continue;~		if (!*q || *q == '/') continue;
+build: the line before an error is left out~test TESTS=forge~~src/git/build.c~			if (n < b->e[i].line - 1) continue;~			if (n < b->e[i].line) continue;
+build: steps in the site's order~test TESTS=forge~~src/git/build.c~		if (b->nst) qsort(~		if (b->nst > 999) qsort(
+build: a log keeps its times~test TESTS=forge~~src/git/build.c~s += k; n -= k; }~(void)k; }
+build: no error named, nothing shown~test TESTS=forge~~src/git/build.c~		if (strncmp(l.s, ERROR, 9)) { was~		if (*l.s != '}') { was
+build: a branch goes into a query as it is~test TESTS=forge~~src/git/build.c~str_addurl(&on, page_str(p, d, doc_at(d, 0, "head_branch")))~str_addz(&on, page_str(p, d, doc_at(d, 0, "head_branch")))
+page: a running build is read again only where the cursor is (Every.tla cursor)~test TESTS=forge~~src/git/page.c~	tick_start(p);                     /* also when the cursor is elsewhere */~
+page: a page in no window is read again (Every.tla hidden)~test TESTS=forge~~src/git/page.c~!a->page->every || !git_aux_shown(a)) continue;~!a->page->every) continue;
+page: a page is read while a change is out (Every.tla, Forge.tla beside)~test TESTS=forge~~src/git/page.c~	if (a->page->send.pid >= 0) { a->page->again = 1; return; }~
+page: the login goes to the host of GitHub's logs~flows FLOWS=tests/flow_build.txt~~src/git/page.c~str_addz(&in, "location\nproto~str_addz(&in, "location-trusted\nproto
+git: owners.txt: percent-encoding of its own outside src/str~dupes~~src/git/os.c~		int bad = str_addurl(&p, src);~		int bad = 0;¶		for (const char *s = src; *s; s++) bad |= str_addf(&p, "%%%02X", (unsigned char)*s);
+page: a reading without an answer is the last (Every.tla lost)~test TESTS=forge~~src/git/page.c~	p->every = a->page->every;         /* until an answer says otherwise */~
+page: Git is asked for a login again and again by itself~test TESTS=forge~~src/git/page.c~	if (denied(p)) p->every = 0;~
+build: no stage to run again, said to run~test TESTS=forge~~src/git/build.c~	} else if (!d) core_msg(e, "No stage~	} else if (0) core_msg(e, "No stage
+build: a directory in the built commit moves the later errors' code~test TESTS=forge~~src/git/build.c~		if (!is) continue; ~		if (!is || strcmp(type, "blob")) continue; 
+build: a step's name of stray bytes is cut forever~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/build.c~k = sec_fit(s, k, (size_t)--c);~k = sec_fit(s, k, sec_cols(s, k) - 1);
+build: a site's text is an option of git~test TESTS=forge~~src/git/build.c~if (strlen(s) < 65 && s[strspn(s, "0123456789abcdef")] == 0) strcpy(o, s);~if (strlen(s) < 65) strcpy(o, s);
+build: errors past the 40th not counted~test TESTS=forge~~src/git/build.c~b->more++; return NULL;~return NULL;
+build: a build that passed is run again~test TESTS=forge~~src/git/build.c~k == 'r' && failed(b)~k == 'r'
+build: a build that ended is read every 10 seconds~test TESTS=forge~~src/git/build.c~b->mark == M_RUN || b->mark == M_WAIT ? 10 : 0~10
+build: every stage is run again, not the failed ones~flows FLOWS=tests/flow_build.txt~~src/git/build.c~ || b->st[b->stage].mark != M_BAD)~)
+build: 40 failed tests and more shown as 40~test TESTS=forge~~src/git/build.c~		b->cut |= k + 1 == MAXERR;~

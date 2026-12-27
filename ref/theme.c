@@ -140,6 +140,13 @@ Face faces[FACES] = {
 	{ {0, 0, 0}, {43, 49, 57}, FACE_BG, {0} },     /* heading 4 background: green 9.5% on base */
 	{ {0, 0, 0}, {38, 46, 64}, FACE_BG, {0} },     /* heading 5 background: sapphire 9.5% on base */
 	{ {0, 0, 0}, {44, 45, 66}, FACE_BG, {0} },     /* heading 6 background: lavender 9.5% on base */
+	/* Davy's drawing of the pull request screen (2026-12-24): green and red
+	   darkened into base, as catppuccin/nvim makes DiffAdd and DiffDelete
+	   (0.18 there), by 0.12 for the line and 0.30 for the changed words */
+	{ {0, 0, 0}, {46, 54, 60}, FACE_BG, {0} },     /* diff add background: green 12% on base */
+	{ {0, 0, 0}, {56, 43, 61}, FACE_BG, {0} },     /* diff delete background: red 12% on base */
+	{ {0, 0, 0}, {71, 89, 81}, FACE_BG, {0} },     /* diff add word: green 30% on base */
+	{ {0, 0, 0}, {94, 63, 83}, FACE_BG, {0} },     /* diff delete word: red 30% on base */
 	{ {0, 0, 0}, {24, 24, 37}, FACE_BG, {0} },     /* md code bg: RenderMarkdownCode, mantle */
 	{ {24, 24, 37}, {0, 0, 0}, FACE_FG, {0} },     /* md code border: its bg as fg */
 	{ {137, 220, 235}, {0, 0, 0}, FACE_FG, {0} },  /* md bullet: RenderMarkdownBullet, sky */
@@ -240,4 +247,13 @@ Face faces[FACES] = {
 	/* the line the mouse holds: lavender, and base on it (Davy's pick of the tiling design) */
 	{ {180, 190, 254}, {0, 0, 0}, FACE_FG, {0} },             /* win separator held */
 	{ {30, 30, 46}, {180, 190, 254}, FACE_FG | FACE_BG, {0} },  /* status line held */
+	/* brackets by level: catppuccin/emacs's rainbow-delimiters */
+	{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 1: red */
+	{ {250, 179, 135}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 2: peach */
+	{ {249, 226, 175}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 3: yellow */
+	{ {166, 227, 161}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 4: green */
+	{ {116, 199, 236}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 5: sapphire */
+	{ {180, 190, 254}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 6: lavender */
+	{ {203, 166, 247}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 7: mauve */
+	{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },  /* bracket 8: maroon */
 };

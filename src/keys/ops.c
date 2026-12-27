@@ -853,8 +853,11 @@ void op_tilde(Oparg *oap)
 
 /* ---- replace (Visual r) ---- */
 
+/* c is negative for a character from CTRL-V: a CR then breaks no line (REPLACE_CR_NCHAR) */
 int op_replace(Oparg *oap, int c)
 {
+	int cr = c < 0;
+	if (cr) c = -c;
 	if (is_empty_buf() || oap->empty) return 1;
 	u_save_cursor();
 	char cb[4];
@@ -881,7 +884,7 @@ int op_replace(Oparg *oap, int c)
 			}
 			Sbuf b = { 0 };
 			bspaces(&b, bd.startspaces);
-			if (c != '\r' && c != '\n') {
+			if (cr || (c != '\r' && c != '\n')) {
 				for (long i = 0; i < numc; i++) bput(&b, cb, cn);
 				if (!bd.is_short) bspaces(&b, bd.endspaces);
 				long del = bd.is_short ? ml_len(l) - bd.textcol : bd.textlen;
@@ -964,11 +967,11 @@ void op_insert(Oparg *oap, long count1)
 			if (bd.is_short && !bd.is_MAX) {
 				/* off the NUL, as Neovim ends up (measured) */
 				if (u_save_cursor()) { virtual_op = -1; check_cursor_col(); return; }
-				char sp[256];
-				memset(sp, ' ', sizeof sp);
-				long k = bd.endspaces < 256 ? bd.endspaces : 256;
-				replace_bytes((long)W->line, (long)W->col, 0, sp, k);
-				W->col += (size_t)k;
+				Sbuf sp = { 0 };
+				bspaces(&sp, bd.endspaces);
+				replace_bytes((long)W->line, (long)W->col, 0, sp.s ? sp.s : "", sp.n);
+				W->col += (size_t)sp.n;
+				free(sp.s);
 				bd.textlen += bd.endspaces;
 			}
 		} else {

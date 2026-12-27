@@ -72,8 +72,30 @@ static const Cell *at(int r, int c)
 	return &g.c[(e.win->y + r) * g.cols + e.win->x + win_numw(e.win) + c];
 }
 
+/* a background (Buf.bgs) on line marked, its line break too */
+static int marked;
+static void plain(const Buf *b, size_t a, size_t z, unsigned char *face) { (void)b; memset(face, FACE_NONE, z - a); }
+static void bgs(const Buf *b, size_t a, size_t z, unsigned char *bg)
+{
+	size_t s = text_line_start(b->text, (size_t)marked), t = text_line_start(b->text, (size_t)marked + 1);
+	for (size_t i = a; i < z; i++) bg[i - a] = i >= s && i < t ? FACE_DIFF_ADD_BG : FACE_NONE;
+}
+
 int main(void)
 {
+	/* a diff's backgrounds, moved from one line to its equal, and from an
+	   empty one: their text and colours are the same */
+	open_text(".txt", "ab\nab\n\n\nzz\n", 10, 30);
+	keys("G");
+	e.buf->faces = plain;
+	e.buf->bgs = bgs;
+	for (int i = 0; i < 4; i++) {
+		marked = i;
+		frame();
+		for (int l = 0; l < 4; l++) CHECK((at(l, 0)->bg == FACE_DIFF_ADD_BG) == (l == i));
+	}
+	close_text();
+
 	/* 'hlsearch': a search set from the last line lights line 3, which
 	   is not the cursor's line in either frame */
 	open_text(".txt", "ab\nxy\nab\nzz\n", 10, 30);
@@ -168,6 +190,17 @@ int main(void)
 	keys("\x0c");
 	CHECK(!e.buf->mc.n && at(1, 0)->bg != FACE_CUR_SEARCH);
 	close_text();
+	/* and one moved along such a line between two frames (Q off, Q on a
+	   column over) */
+	open_text(".txt", "abcd\nabcd\nabcd\nabcd\n", 10, 30);
+	keys("j");
+	keys_feed(&e, 'Q', 0);
+	keys("jj");
+	CHECK(at(1, 0)->bg == FACE_CUR_SEARCH);
+	for (const char *k = "kkQlQjj"; *k; k++) keys_feed(&e, *k, 0);
+	frame();
+	CHECK(e.win->line == 3 && at(1, 0)->bg != FACE_CUR_SEARCH && at(1, 1)->bg == FACE_CUR_SEARCH);
+	close_text();
 
 	/* 'redrawtime': the frame's time for a window's matches (2 s) runs
 	   out within the memo's draw (the clock jumps 3 s at its third
@@ -213,6 +246,25 @@ int main(void)
 	CHECK(keys_hl_late() == 0);
 	close_text();
 
-	printf("test_core_memo: 12 cases, each line drawn anew\n");
+	/* a frame drawn again is the same frame: Insert mode's cursor past the
+	   end of a line that fills the window keeps the row it needs below
+	   (fuzz_core; Neovim's :redraw! moves it back), and gives it up after */
+	char fill[256] = "";
+	open_text(".txt", "", 5, 20);
+	core_set_wrap(&e, 1);
+	int w1 = e.win->w - win_numw(e.win), n = w1 * e.win->h;
+	memset(fill, 'x', (size_t)n);
+	CHECK(n > 0 && n < 200 && !core_edit(&e, 0, 0, fill, (size_t)n));
+	for (const char *k = "AyDDDD"; *k; k++) {   /* D: Backspace, then the same frame thrice */
+		if (*k == 'D' && k[-1] != 'D') keys_feed(&e, KEY_BS, 0);
+		else if (*k != 'D') keys_feed(&e, (unsigned char)*k, 0);
+		frame();
+		CHECK(e.win->skipcol == (size_t)w1 && g.crow == e.win->y + e.win->h - 1);
+	}
+	keys("E");
+	CHECK(!e.win->skipcol && g.crow == e.win->y + e.win->h - 1);
+	close_text();
+
+	printf("test_core_memo: 13 cases, each line drawn anew\n");
 	return 0;
 }

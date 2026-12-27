@@ -143,7 +143,7 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 	}
 	W->line = line;
 	W->want = v;
-	set_curswant = 0;
+	set_curswant = W->set_want = 0;   /* w_set_curswant is the window's: a wheel over it while not current set it */
 	coladvance((long)v);
 	if (inclusive) *inclusive = vcol_of((long)line, (long)W->col) < (long)v;   /* coladvance() failed: past the end */
 	return W != old_curwin || W->line != (size_t)old_cursor.lnum || W->col != (size_t)old_cursor.col ? IN_BUFFER | CURSOR_MOVED : IN_BUFFER;

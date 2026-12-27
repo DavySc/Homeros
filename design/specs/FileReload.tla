@@ -11,6 +11,7 @@
 (*          for W11 once the loop has read the event                      *)
 (*  Whole   the buffer never takes a file its writer is still writing     *)
 (*          (review of PR 239: open(O_TRUNC) has an event of its own)     *)
+(*  Own     our own save never marks the buffer or reads it again         *)
 (* The writer: truncate, then data, each with its event.                   *)
 (* Mechanism ("ok"): the file is watched from its load; a watch event     *)
 (* read by the loop compares the file with the identity the buffer was   *)
@@ -26,17 +27,21 @@
 (*  "warnonly" a marked buffer is never read again (Homeros before)       *)
 (*  "nowarn"   a buffer with changes is not marked                        *)
 (*  "undo"     an undo back to no changes sets no timer                   *)
+(*  "undonow"  that timer is due at once (Homeros before): the undo can   *)
+(*             come between a writer's steps                                *)
 (*  "nowait"   read at the event, no timer (PR 239's first version)       *)
 (*  "slow"     a writer that pauses past the timer                        *)
 (*  "empty"    a deleted file read as an empty one (Homeros before)       *)
+(*  "ownsave"  our save leaves the identity as it was                     *)
 (***************************************************************************)
 EXTENDS Naturals
 CONSTANTS MaxOps, Variant
-VARIABLES file, text, id, modified, changed, pending, ops, partial, armed, gone
-vars == <<file, text, id, modified, changed, pending, ops, partial, armed, gone>>
+VARIABLES file, text, id, modified, changed, pending, ops, partial, armed, gone, ours
+vars == <<file, text, id, modified, changed, pending, ops, partial, armed, gone, ours>>
 
 Init == /\ file = 0 /\ text = 0 /\ id = 0 /\ modified = FALSE /\ changed = FALSE
         /\ pending = FALSE /\ ops = 0 /\ partial = FALSE /\ armed = FALSE /\ gone = FALSE
+        /\ ours = 0   \* the file's version our last save (or load) left
 
 \* settle: a deleted file (its identity a new one, "none") keeps the text.
 Read == /\ text' = (IF gone THEN (IF Variant = "empty" THEN 0 ELSE text) ELSE file)
@@ -75,22 +80,25 @@ Edit == /\ ~modified /\ ops < MaxOps
 
 \* :w! (a plain :w over a changed file is refused): our write, its event.
 Save == /\ modified /\ ~partial
-        /\ file' = file + 1 /\ text' = file + 1 /\ id' = file + 1
+        /\ file' = file + 1 /\ text' = file + 1 /\ id' = (IF Variant = "ownsave" THEN id ELSE file + 1)
+        /\ ours' = file + 1
         /\ modified' = FALSE /\ changed' = FALSE /\ pending' = TRUE /\ gone' = FALSE
         /\ UNCHANGED <<ops, partial, armed>>
 
 \* u back to the text before the edit (jdone sets the timer if marked).
 Undo == /\ modified /\ ops < MaxOps
-        /\ modified' = FALSE /\ text' = text - 100 /\ ops' = ops + 1
+        /\ modified' = FALSE /\ ops' = ops + 1
         /\ armed' = (armed \/ (changed /\ Variant # "undo"))
-        /\ UNCHANGED <<file, id, changed, pending, partial, gone>>
+        /\ IF Variant = "undonow" /\ changed THEN Read ELSE text' = text - 100 /\ UNCHANGED <<id, changed>>
+        /\ UNCHANGED <<file, pending, partial, gone>>
 
-Next == OutsideTrunc \/ OutsideData \/ OutsideDelete \/ Wake \/ Settle \/ Edit \/ Save \/ Undo
-Spec == Init /\ [][Next]_vars /\ WF_vars(Wake) /\ WF_vars(Settle) /\ WF_vars(Save)
-        /\ WF_vars(OutsideData)
+Next == Save \/ (UNCHANGED ours /\ (OutsideTrunc \/ OutsideData \/ OutsideDelete \/ Wake \/ Settle \/ Edit \/ Undo))
+Spec == Init /\ [][Next]_vars /\ WF_vars(UNCHANGED ours /\ Wake) /\ WF_vars(UNCHANGED ours /\ Settle)
+        /\ WF_vars(Save) /\ WF_vars(UNCHANGED ours /\ OutsideData)
 
 Fresh == <>[](~modified /\ ~gone => text = file)
 Kept == [][gone /\ gone' /\ ~modified /\ ~modified' => text' = text]_vars
 Warned == (modified /\ ~pending /\ id # file) => changed
+Own == changed => file # ours
 Whole == [][id' # id => ~partial']_vars
 =============================================================================

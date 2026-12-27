@@ -29,6 +29,10 @@ static long last_ins_n, last_ins_skip;
 void edit_reset(void) { free(last_ins); last_ins = NULL; last_ins_n = last_ins_skip = 0; check_owed = 0; }
 
 static int replacing(void) { return E->ks.replace; }
+/* an insert multiple cursors may run in spans (mc_ins_cascade_start()):
+   no count, also none on c ("3S", "c2w": change_count), not Replace mode */
+long change_count;
+int ins_plain(void) { return count_s <= 1 && change_count <= 1 && !replacing(); }
 
 /* ---- the replace stack: what Replace mode overtyped, for BS ---- */
 
@@ -206,8 +210,9 @@ static void stop_insert(Pos end, int esc, int nomove)
 		last_ins_n = last_ins ? n : 0;
 		last_ins_skip = added < 0 ? 0 : new_insert_skip;
 	}
-	/* after an unused autoindent, its blanks go and the cursor comes back */
-	if (!arrow_used && !nomove && did_ai_flag && (esc || (long)W->line != end.lnum) && end.lnum < nlines()) {
+	/* after an unused autoindent, its blanks go and the cursor comes back
+	   (not at an insert span's Esc, which ends its replay early) */
+	if (!arrow_used && !nomove && did_ai_flag && !mc_ins_replaying() && (esc || (long)W->line != end.lnum) && end.lnum < nlines()) {
 		Pos tpos = cur();
 		long prev_col = end.col;
 		int cc;
@@ -309,6 +314,12 @@ static int open_line(int dir)
 		   core sees a line appended below it, also when it is empty
 		   (appended_lines_mark(): "x" V d o Esc gv stays on line 1) */
 		char *b = malloc((size_t)nl_len + 2);
+		/* the cursors move as extmarks do in Insert mode: the white space
+		   around the cursor goes and the break and indent go in where it
+		   began (open_line()'s extmark_splice()) */
+		int splice = trunc || insert;
+		size_t a = core_line_start(E, (size_t)l) + (size_t)rest;
+		if (splice) mc_hold(1);
 		if (b) {
 			if (rest == len && !(insert && len)) {
 				memcpy(b, nl, (size_t)nl_len);
@@ -334,6 +345,7 @@ static int open_line(int dir)
 			free(b);
 			if (rest != len || insert || trunc) changed(l, insert ? c : rest);   /* the line cut short */
 		}
+		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));
 		l++;
 	}
 	free(line);
@@ -399,7 +411,7 @@ static int ins_tab(void)
 
 static int ins_bs(int c, int mode)
 {
-	if (is_empty_buf() || (W->line == 0 && W->col == 0) || stop_arrow()) return 0;
+	if (is_empty_buf() || (W->line == 0 && W->col == 0) || (W->col == 0 && !mc_join()) || stop_arrow()) return 0;
 	int in_indent = inindent(), did = 0, fix = 0;
 	if (in_indent) can_cindent = 0;
 	/* 'virtualedit': BS eats a virtual space, CTRL-W all of them, CTRL-U
@@ -518,7 +530,7 @@ static void ins_del(void)
 		size_t col = W->col;
 		/* on the last line the join fails; stop_arrow() has made the undo
 		   step already, so redo is lost as in Neovim */
-		if ((long)W->line + 1 < nlines()) { do_join(2, 0, 0); W->col = col; }
+		if ((long)W->line + 1 < nlines() && mc_join()) { do_join(2, 0, 0); W->col = col; }
 	} else del_char(0);
 	did_ai_flag = 0;
 	redo_append(KEY_DEL);
@@ -641,6 +653,7 @@ void edit_start(int cmdchar, long count)
 	Insstart = cur();
 	if (startln) Insstart.col = 0;
 	if (!did_ai_flag) ai_col = 0;
+	if (cmdchar) change_count = 0;
 	if (cmdchar && !restart_edit) {
 		redo_reset();
 		redo_num_append(count);
@@ -749,7 +762,7 @@ static void insert_special(int c)
 	static const struct { int key; const char *s; } name[] = { { KEY_UP, "<Up>" }, { KEY_DOWN, "<Down>" }, { KEY_LEFT, "<Left>" },
 		{ KEY_RIGHT, "<Right>" }, { KEY_DEL, "<Del>" }, { KEY_HOME, "<Home>" }, { KEY_END, "<End>" }, { KEY_PGUP, "<PageUp>" }, { KEY_PGDN, "<PageDown>" },
 		{ KEY_S_TAB, "<S-Tab>" }, { KEY_BS, "<BS>" } };
-	if (c >= KEY_UP || (c == KEY_BS && !lit.i)) {   /* Backspace, not CTRL-V 127 */
+	if (c >= KEY_UP || (c == KEY_BS && !lit.i && !key_stuffed)) {   /* Backspace, not CTRL-V 127 or its repeat */
 		size_t k = 0;
 		while (k < sizeof name / sizeof *name && name[k].key != c) k++;
 		if (k == sizeof name / sizeof *name) return;
@@ -764,13 +777,39 @@ static void insert_special(int c)
 	if (!stop_arrow()) insertchar(c, 0, 1);
 }
 
-/* get_literal(), one key at a time: CTRL-V then a character, or a decimal
-   (3 digits), octal (o, 3), hex (x, 2) or Unicode (u 4, U 8) code; the key
-   that ends a short code is handled after it (vungetc()) */
-
-static int literal_key(int nc, int pending)
+/* mc_ins_save_state(): a replay at another cursor runs an insert of its
+   own inside the primary's: it starts clean, and the primary's comes back
+   after it.  All of it, as Neovim saves its whole Ins and edit() keeps the
+   rest in its locals, which are statics here: not each shown to matter */
+#define INS_STATE X(restart_edit) X(arrow_used) X(did_ai_flag) X(ins_at_eol) X(cmdchar_s) \
+	X(did_restart_edit) X(update_Insstart_orig) X(ins_need_undo) X(inserted_space) X(lastc) \
+	X(wait_for) X(batch_len) X(check_owed) X(count_s) X(ai_col) X(new_insert_skip) X(o_lnum) \
+	X(Insstart) X(Insstart_orig) X(old_indent) X(restart_save) X(restore_restart) X(reg_literally) X(lit)
+void ins_state(int save)
 {
-	int brk = 0;
+#define X(v) __typeof__(v) v;
+	static struct { INS_STATE } s;
+#undef X
+#define X(v) s.v = v;
+	if (save) { INS_STATE return; }
+#undef X
+#define X(v) v = s.v;
+	INS_STATE
+#undef X
+}
+
+/* the CTRL-R, CTRL-G or CTRL-V that waits for the key after it, or 0 */
+int ins_waiting(void) { return lit.on ? 22 : wait_for; }
+
+/* get_literal(), one key at a time, the first one with first: CTRL-V then a
+   character, or a decimal (3 digits), octal (o, 3), hex (x, 2) or Unicode
+   (u 4, U 8) code.  0 while it wants another key, 2 for a key taken as it
+   is, else 1; *c is the character and *k the key that ended a short code,
+   to be handled after it (vungetc()), or 0 */
+int literal(int *k, int *c, int first)
+{
+	if (first) memset(&lit, 0, sizeof lit);
+	int brk = 0, nc = *k;
 	if (nc == 'x' || nc == 'X') lit.hex = 1;
 	else if (nc == 'o' || nc == 'O') lit.octal = 1;
 	else if (nc == 'u' || nc == 'U') lit.unicode = nc;
@@ -784,10 +823,17 @@ static int literal_key(int nc, int pending)
 	if (!brk) {
 		if (lit.cc > 255 && !lit.unicode) lit.cc = 255;
 		nc = 0;
-		if (lit.hex ? lit.i < 2 : lit.unicode ? lit.i < (lit.unicode == 'u' ? 4 : 8) : lit.i < 3) return 1;
+		if (lit.hex ? lit.i < 2 : lit.unicode ? lit.i < (lit.unicode == 'u' ? 4 : 8) : lit.i < 3) return 0;
 	}
-	int cc = lit.cc;
-	if (lit.i == 0) { cc = nc; nc = 0; }
+	*c = lit.i ? lit.cc : nc;
+	*k = lit.i ? nc : 0;
+	return 1 + !lit.i;
+}
+
+static void literal_key(int nc, int pending)
+{
+	int cc;
+	if (!literal(&nc, &cc, 0)) return;
 	lit.on = 0;
 	/* NUL is stored as NL, which this buffer cannot hold in a line */
 	/* a code typed past U+10FFFF: Neovim writes bytes that are not UTF-8
@@ -795,7 +841,6 @@ static int literal_key(int nc, int pending)
 	if (cc != 0 && cc != '\n' && (lit.i == 0 || cc <= 0x10FFFF)) insert_special(cc);
 	if (E->mode == MODE_INSERT) insert_check(pending);
 	if (nc) insert_key(nc, pending);
-	return 1;
 }
 
 /* in_cinkeys() with indent/go.vim's 'indentkeys': the key just typed indents
