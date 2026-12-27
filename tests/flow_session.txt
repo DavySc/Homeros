@@ -9,6 +9,15 @@
 $ mkdir work away $XDG_CONFIG_HOME/homeros && printf '1\n2\n3\n4 four\n5\n' > work/a.txt && printf 'bee\n' > work/b.txt && printf 'SELECT 1\n' > work/q.sql
 $ printf 'lab mssql lab.invalid me shop pass=secret\nlive mssql live.invalid me shop pass=secret\ndir %s live\n' "$FLOW_DIR" > $XDG_CONFIG_HOME/homeros/sql && chmod 600 $XDG_CONFIG_HOME/homeros/sql
 cd work
+start
+see Find File
+keys :e a.txt<CR>
+see 4 four
+$ sleep 1.2
+$ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
+keys :q<CR>
+end
+$ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
 window
 see Find File
 not Last Session

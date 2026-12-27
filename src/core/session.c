@@ -35,7 +35,7 @@ static int quitting;   /* what has no name is saved or dropped by now */
 
 static int kept(const Buf *b)
 {
-	if (b->path) return !b->nofile && !b->nomodifiable && strncmp(b->path, "oil://", 6);
+	if (b->path) return strncmp(b->path, "oil://", 6) != 0;
 	return b->journal && !quitting;
 }
 
@@ -171,8 +171,8 @@ void core_session_end(Editor *e, int quit)
 	if (!role) return;
 	loop_timer(on_due, e, -1);
 	quitting = quit;
-	write_layout(e, quit ? 0 : MARK);
 	if (quit && role == GUEST) journal_close(own.j), own.j = NULL;
+	else write_layout(e, quit ? 0 : MARK);
 }
 
 /* ---- reading ---- */
@@ -219,7 +219,7 @@ static void get_splits(Editor *e, In *in, Win *w, int a, int depth)
 		win_enter(e, w);
 		if (core_buf_enter(e, in->b[b])) return;
 		core_goto(e, line, col);
-		if (top <= w->line) core_set_top(w, top);
+		w->frame->topline = top;
 		return;
 	}
 	a = get(in) ? ROWS : COLS;
@@ -232,6 +232,15 @@ static void get_splits(Editor *e, In *in, Win *w, int a, int depth)
 		get_splits(e, in, w, a, depth - 1);
 		w = next;
 	}
+}
+
+/* the windows' sizes, and only then their top lines, which a size moves; after
+   the current one is entered, as 'winwidth' widens that */
+static void get_sizes(Editor *e)
+{
+	layout_fit(e);
+	for (Win *w = e->wins; w; w = w->next)
+		if (w->frame->topline <= w->line) core_set_top(w, w->frame->topline);
 }
 
 /* a layout opened in tab pages after the current one, a start's first one in
@@ -270,12 +279,12 @@ static void open_layout(Editor *e, const char *s, size_t n, int first, int cd)
 		/* the size it had, for its splits to fit; the next draw gives it its window's */
 		layout_resize(e, rows, cols);
 		get_splits(e, &in, e->win, ROWS, DEPTH);
-		layout_fit(e);
-		e->layout->set = !even;   /* only now: the splits above need all the room */
 		core_win_goto(e, 'w', now + 1);
+		get_sizes(e);
+		e->layout->set = !even;   /* only now: the splits above need all the room */
 		if (i == front) to = e->tab;
 	}
-	if (to) core_tab_enter(e, to);
+	if (to) core_tab_enter(e, to), get_sizes(e);
 	free(in.b);
 }
 
@@ -290,8 +299,8 @@ static void take(void *ctx, const char *path, int n)
 	Text *t;
 	unsigned st;
 	FileId id;
-	if (nold == SLOTS || journal_nameless(JOURNAL_SESSION, n, &j, &t, &st, &id) != 1) return;
-	int empty = !text_len(t);
+	if (nold == SLOTS || journal_nameless(JOURNAL_SESSION, n, &j, &t, &st, &id) < 0) return;
+	int empty = !t || !text_len(t);   /* no text: another editor's quit, just now */
 	if (empty || (st | MARK) != (VERSION | MARK)) {
 		text_free(t);
 		empty ? journal_close(j) : journal_leave(j);

@@ -44,6 +44,7 @@ struct Frame {
 	int layout;
 	int size[2];                  /* with the status line and the separator */
 	int was[2];                   /* the size chosen: a drag, layout_resize() and layout_fit() work from it */
+	size_t topline;               /* a leaf a session brings back: its window's top line, set once it has its size */
 	int set;                      /* the top frame: 'noequalalways', from the first size set by hand to CTRL-W = */
 	int fitted;                   /* the top frame: size is was fitted to the screen, not chosen */
 	int entered;                  /* the top frame: a window was entered since, fitted sizes on screen */

@@ -493,7 +493,7 @@ session: a name longer than the layout~test TESTS=core_session~~src/core/session
 session: a newer Homeros's layout is taken~test TESTS=core_session~~src/core/session.c~if (empty || (st | MARK) != (VERSION | MARK))~if (empty)
 session: the folder changes under a file open by its short name~test TESTS=core_session~~src/core/session.c~b = b->next) cd &= !b->path;~b = b->next) cd &= 1;
 session: a refused write counts as written~test TESTS=core_session~~src/core/session.c~	if (r) return;¶~	(void)r;¶
-session: the windows' shares are not put back~test TESTS=core_session~~src/core/session.c~		layout_fit(e);¶~
+session: the windows' shares are not put back~test TESTS=core_session~~src/core/session.c~	layout_fit(e);¶~
 session: the splits are made in the start's size~test TESTS=core_session~~src/core/session.c~		layout_resize(e, rows, cols);¶~		(void)rows, (void)cols;¶
 session: the start's empty buffer stays in the list~test TESTS=core_session~~src/core/session.c~!core_buf_nwindows(e, start)) core_buf_delete(e, start->nr, 0);~!core_buf_nwindows(e, start)) {}
 session: a layout with nothing in it stays~test TESTS=core_session~~src/core/session.c~		journal_close(own.j);¶		own.j = NULL;¶		own.text.n = 0;~		journal_leave(own.j);¶		own.j = NULL;¶		own.text.n = 0;
@@ -501,3 +501,12 @@ core: a file added to the list is read at once~test TESTS=core_session~~src/core
 session: a row with no window kept is written~test TESTS=core_session~~src/core/session.c~	else s->n = at;¶~
 session: splits written deeper than they are read (test_core_session)~test TESTS=core_session~~src/core/session.c~c && depth; c = c->next~c; c = c->next
 session: sizes set by hand are evened by the next split (test_core_session)~test TESTS=core_session~~src/core/session.c~		e->layout->set = !even;~		(void)even;
+session: the top line is not put back~test TESTS=core_session~~src/core/session.c~		if (w->frame->topline <= w->line) core_set_top(w, w->frame->topline);¶~		;¶
+session: the tab page in front is widened by its entering~test TESTS=core_session~~src/core/session.c~core_tab_enter(e, to), get_sizes(e);~core_tab_enter(e, to);
+session: a tab page's letter is not put back~test TESTS=core_session~~src/core/session.c~		if (!t) e->tab->key = key;¶~		(void)t;¶
+session: a seventeenth layout is taken~test TESTS=core_session~~src/core/session.c~if (nold == SLOTS || journal_nameless~if (journal_nameless
+session: a text without a name is in the layout a quit leaves~test TESTS=core_session~~src/core/session.c~return b->journal && !quitting;~return b->journal != NULL;
+session: the start screen's selection past its last item~test TESTS=core_session~~src/tools/dash.c~	if (D.sel >= nkey()) D.sel = nkey() - 1;   /* its session was written over */¶~
+core: a file added that was deleted from the list stays off it~test TESTS=core_session~~src/core/core.c~	return b ? buf_list(e, b), b : buf_make(e, path, 0);~	return b ? b : buf_make(e, path, 0);
+core: a buffer not read has the terminal's descriptor as its watch~test TESTS=core_session~~src/core/core.c~	b->watch = -1;¶	if (load ?~	if (load ?
+session: of two texts without a name the first is shown for both~test TESTS=core_session~~src/core/session.c~b->journal && nr && journal_nr(b->journal) == nr~b->journal && nr

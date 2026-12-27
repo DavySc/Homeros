@@ -13,6 +13,7 @@
 #include "core.h"
 #include "loop.h"
 #include "session.h"
+#include "tools.h"
 #include "../src/core/core_int.h"
 
 static char dir[] = "/var/tmp/sessionXXXXXX";
@@ -99,6 +100,49 @@ static void arrange(void)
 	keys(" 52:new\niunsaved\x1b");
 	keys(":new\nisecond\x1b:e never\n:e hidden\n");
 }
+/* a random arrangement, whose layout is written before the look at every tab
+   page widens a narrow window; none compared where a size was set on a tab
+   page's only window, which grows the command line, as no layout says */
+static int seed;
+static int R(int n) { return rand() % n; }
+static void any_crash(void)
+{
+	static const char *const files[] = { "a", "b", "long", "hidden" };
+	char k[32];
+	int skip = 0, names = 0;
+	srand((unsigned)seed);
+	start(NULL);
+	keys(":e long\n");
+	for (int i = R(14) + 3; i; i--) {
+		int nw = 0;
+		*k = 0;
+		for (Win *w = e.wins; w; w = w->next) nw++;
+		switch (R(10)) {
+		case 0: case 1: snprintf(k, sizeof k, ":sp %s\n", files[R(4)]); break;
+		case 2: case 3: snprintf(k, sizeof k, ":vs %s\n", files[R(4)]); break;
+		case 4: core_win_goto(&e, 'w', 1 + R(nw)); break;
+		case 5: core_resize(&e, R(2), 3 + R(30), 1); break;
+		case 6: snprintf(k, sizeof k, "%dG%dl%s", 1 + R(100), R(6), R(2) ? "zt" : "zb"); break;
+		case 7: if (e.buf->path && (nw > 1 || e.tabs->next)) keys(":q\n"); break;
+		case 8: R(2) ? keys("gt") : (void)core_tabnew(&e, files[R(4)]); break;
+		case 9: if (R(2)) keys("\x17="); else if (names < 2) snprintf(k, sizeof k, ":new\nitext%d\x1b", names++); break;
+		}
+		keys(k);
+		core_draw(&e, NULL, &g);
+		skip |= e.rows - e.layout->size[ROWS] - e.layout->top != 1;
+	}
+	core_session_end(&e, 0);
+	unlink("shape");
+	if (!skip) save_shape();
+	_exit(0);
+}
+static void any_back(void)
+{
+	start(NULL);
+	if (access("shape", F_OK)) _exit(0);
+	check_shape();
+	dies();
+}
 static void crash_all(void) { start(NULL); arrange(); keys("gt"); save_shape(); dies(); }
 static void back(void)
 {
@@ -107,7 +151,7 @@ static void back(void)
 	check_shape();
 	/* what no window shows is listed, and read when one does */
 	Buf *h = core_buf_path(&e, "hidden");
-	CHECK(h && core_buf_path(&e, "never") && nbufs() == 7 && !core_buf_path(&e, "never")->text);
+	CHECK(h && core_buf_path(&e, "never") && nbufs() == 7 && !core_buf_path(&e, "never")->text && core_buf_path(&e, "never")->watch == -1);
 	core_session_open(&e);
 	check_shape();   /* once */
 	dies();
@@ -130,6 +174,46 @@ static void on_s(void)
 static void only_looks(void) { start(NULL); CHECK(core_session_waits()); quits(); }
 static void both(void) { start(NULL); core_session_open(&e); CHECK(nbufs() == 2 && e.tabs->next && !e.tabs->next->next); quits(); CHECK(!slot(1) && !slot(2) && slot(3)); }
 static void none(void) { start(NULL); CHECK(!core_session_waits() && !e.buf->path && !e.wins->next); quits(); }
+
+/* a text without a name is gone after a quit, so its window is too; a file
+   deleted from the list is on it again */
+static void quit_nameless(void) { start(NULL); keys(":e a\n:new\nix\x1b"); quits(); }
+static void relisted(void)
+{
+	start(NULL);
+	keys(":e a\n:e b\n");
+	CHECK(!core_buf_delete(&e, core_buf_path(&e, "a")->nr, 0) && nbufs() == 1);
+	core_session_open(&e);
+	CHECK(nbufs() == 2 && !e.tabs->next && !e.wins->next && !strcmp(e.buf->path, "a"));
+	quits();
+}
+
+/* the start screen on its last item when the item above all goes */
+static void screen(void)
+{
+	start(NULL);
+	tools_dash(&e, 0);
+	keys("jjjjjjj");
+	core_buf_add(&e, "b");
+	CHECK(core_session_waits());
+	core_session_end(&e, 0);
+	CHECK(!core_session_waits());
+	keys("\n");
+	CHECK(e.quit);
+	_exit(0);
+}
+
+/* the current window made narrower than 'winwidth', in the first of two frames */
+static void narrow(void)
+{
+	start(NULL);
+	keys(":e a\n");
+	core_tabnew(&e, "hidden");
+	keys("gt:vs b\n");
+	core_resize(&e, 1, 10, 1);
+	dies();
+}
+static void narrow_back(void) { start(NULL); CHECK(e.tab == e.tabs && e.win->w == 10 && e.wins->next); dies(); }
 
 static void guest_dies(void) { start("b"); dies(); }
 static void guest_quits(void) { start("b"); core_session_end(&e, 0); CHECK(slot(1)); core_session_end(&e, 1); CHECK(!slot(1)); core_free(&e); }
@@ -239,6 +323,7 @@ static void leaves(void)
 	CHECK(!journal_nameless(JOURNAL_SESSION, 0, &j, &x, &st, &id) && !journal_base(j, t, rawst, &id));
 	_exit(0);
 }
+static void sixteen(void) { start(NULL); keys(":e a\n"); quits(); }
 static void any(void) { start(NULL); core_session_open(&e); core_draw(&e, NULL, &g); quits(); }
 
 int main(void)
@@ -252,6 +337,22 @@ int main(void)
 	child(crash_all);
 	child(back);
 	puts("  after a crash every window, split, frame, cursor and unsaved text is back");
+
+	for (seed = 1; seed <= 200; seed++) {
+		sh("rm -r state");
+		child(any_crash);
+		child(any_back);
+	}
+	puts("  and so are 200 random arrangements");
+
+	sh("rm -r state");
+	child(narrow);
+	child(narrow_back);
+
+	sh("rm -r state");
+	child(quit_nameless);
+	child(relisted);
+	child(screen);
 
 	sh("rm -r state");
 	child(quit_two);
@@ -297,6 +398,13 @@ int main(void)
 	CHECK(slot(1));
 	child(none);
 	CHECK(!slot(1));
+
+	/* of seventeen, sixteen are opened */
+	sh("rm -r state");
+	rawst = 3, raw = "\0\0\0\0\0\0\0", rawn = 8;
+	for (int i = 0; i < 17; i++) child(leaves);
+	child(sixteen);
+	sh("test $(ls state/homeros/session | wc -l) = 2");   /* the one more, and the new one */
 
 	/* a sum finds what a disk does to a layout; still, none may crash a start */
 	sh("rm -r state");

@@ -144,6 +144,8 @@ flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=te
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");
 flows: the layout is written only at the end of the editor~flows FLOWS=tests/flow_session.txt~~src/main.c~				core_session_track(&e);¶~
 flows: homeros -t opens the session too~flows FLOWS=tests/flow_session.txt~~src/main.c~if (!tty) core_session_start(~if (1) core_session_start(
+flows: homeros -t writes a layout as it runs~flows FLOWS=tests/flow_session.txt~~src/core/session.c~	if (role && !due) due~	if (!due) due
+flows: homeros -t writes a layout at its end~flows FLOWS=tests/flow_session.txt~~src/core/session.c~	if (!role) return;¶	loop_timer~	loop_timer
 flows: a quit does not take the mark off~flows FLOWS=tests/flow_session.txt~~src/main.c~core_session_end(&e, !lost);~core_session_end(&e, 0);
 flows: a SQL file comes back on its folder's connection~flows FLOWS=tests/flow_session.txt~~src/sql/sql.c~if (s && !lookup(name, NULL, &c, NULL) && !c.bare) s->spec = c;~(void)lookup(name, NULL, &c, NULL), (void)s;
 flows: a SQL file comes back on a host named as the line that is gone~flows FLOWS=tests/flow_session.txt~~src/sql/sql.c~&c, NULL) && !c.bare) s->spec = c;~&c, NULL)) s->spec = c;
