@@ -1,0 +1,120 @@
+/* Package 22's row counts (src/sql/flow.h) without a server: where the
+   steps of a query are, the queries that count them, and the notes made of
+   an answer.  That the counts are right is tests/test_sql_flow.py's, against
+   the servers. */
+#include <string.h>
+#include "check.h"
+#include "../src/sql/flow.h"
+#include "core.h"
+#include "../src/sql/net.h"
+
+/* q with a | where each step's count shows, after a ^ for a SELECT's first
+   and a # for groups; and the query that counts them in *o */
+static const char *steps(const char *q, int kind, const char *why, Str *o)
+{
+	static char s[4096];
+	size_t n = strlen(q), k = 0, i = 0;
+	Text *t = text_new(q, n);
+	Str v = {0};
+	o->n = 0;
+	long nf = flow(t, 0, n, kind, why, o, &v);
+	CHECK(t && nf == (long)(v.n / sizeof(FlowStep)) && !str_add(o, "", 1));
+	const FlowStep *f = (const FlowStep *)v.s;
+	for (size_t p = 0; p <= n; p++) {
+		for (; i < (size_t)nf && f[i].at == p; i++) k += (size_t)sprintf(s + k, "%s%s|", f[i].first ? "^" : "", f[i].group ? "#" : "");
+		if (p < n) s[k++] = q[p];
+	}
+	CHECK(i == (size_t)nf);
+	text_free(t), str_free(&v);
+	return s[k] = 0, s;
+}
+
+static void at(const char *want, int kind, const char *why)
+{
+	static char q[4096];
+	Str o = {0};
+	size_t n = 0;
+	for (const char *p = want; *p; p++) if (!strchr("^#|", *p)) q[n++] = *p;
+	q[n] = 0;
+	const char *got = steps(q, kind, why, &o);
+	if (strcmp(got, want)) fprintf(stderr, "want %s\ngot  %s\n", want, got);
+	CHECK(!strcmp(got, want));
+	str_free(&o);
+}
+
+static void sql(const char *q, int kind, const char *why, const char *want)
+{
+	Str o = {0};
+	steps(q, kind, why, &o);
+	if (strcmp(o.s, want)) fprintf(stderr, "want %s\ngot  %s\n", want, o.s);
+	CHECK(!strcmp(o.s, want));
+	str_free(&o);
+}
+
+/* q's steps with the counts c (-1: no answer): each note as line:face:text */
+static void notes(const char *q, const char *why, const long long *c, size_t nc, const char *want)
+{
+	char a[1024] = NET_HEAD "n\tc\n", got[2048] = "";
+	for (size_t i = 0; i < nc; i++) if (c[i] >= 0) sprintf(a + strlen(a), NET_ROW "%zu\t%lld\n", i, c[i]);
+	Text *t = text_new(q, strlen(q));
+	Str o = {0}, v = {0}, x = {0};
+	CHECK(t && flow(t, 0, strlen(q), 0, why, &o, &v) == (long)nc && !flow_notes(t, &v, *why, a, strlen(a), &x));
+	const FlowNote *f = (const FlowNote *)x.s;
+	for (size_t i = 0; i < x.n / sizeof *f; i++)
+		sprintf(got + strlen(got), "%zu%c%s\n", f[i].line, f[i].face == FACE_COMMENT ? ':' : f[i].face == FACE_DIAG_WARN ? '!' : f[i].face == FACE_DIAG_ERROR ? 'X' : '?', f[i].s);
+	if (strcmp(got, want)) fprintf(stderr, "want\n%sgot\n%s", want, got);
+	CHECK(!strcmp(got, want));
+	text_free(t), str_free(&o), str_free(&v), str_free(&x);
+}
+#define NOTES(q, why, want, ...) notes(q, why, (const long long[]){ __VA_ARGS__ }, sizeof((const long long[]){ __VA_ARGS__ }) / sizeof(long long), want)
+
+int main(void)
+{
+	/* each table, condition, GROUP BY and HAVING; not what is inside a
+	   bracket, a string, a comment, a BETWEEN or a CASE */
+	at("select a, (select max(b) from u where c = 1) from t^| join u on t.a = u.a and u.b > 1| where t.c between 1 and 2| and case when a = 1 and b = 2 then 1 end = 1| and 'x and' <> 'y'| group by a#| having count(*) > 1 and max(b) = 2#| order by a;", 0, "");
+	/* one condition with an OR */
+	at("select * from t^| where a = 1 and b = 2 or c = 3|", 0, "");
+	/* the rows of a nested join are one table's; the comma, USING, NATURAL, hints and APPLY */
+	at("select * from a^| left join b join c on b.i = c.i on a.i = b.i|, d| natural join e| join f using (i)| inner hash join g on 1 = 1| outer apply h(a.i) h| cross join i|", 'p', "");
+	/* a FROM that is no clause, and one table's FOR SYSTEM_TIME; FOR XML ends the query */
+	at("select 1 where a is distinct from b", 'p', "");
+	at("select extract(year from d), a is not distinct from b x from t^| where b is distinct from c|", 'p', "");
+	at("select * from t for system_time all^| where a = 1| for xml path", 0, "");
+	/* a clause's word after a dot is a column's name */
+	at("select t.from, t.x from t^| where t.group = 1|", 0, "");
+	/* each side of a UNION, each WITH, more statements' end */
+	at("with x (a) as (select b from t^|), y as materialized (select a from x^| where a > 1|) select * from y^| union all select 2 from z^|; select 3", 'p', "");
+	/* Oracle: the hierarchy is FROM's right after it, and no step after a WHERE */
+	at("select level from dual connect by level < 5^| where 1 = 1|", 'o', "");
+	at("select level from t^| where a = 1| start with b = 1 connect by prior a = b", 'o', "");
+	at("select a connect from t^| where start = 1|", 'p', "");
+	/* :Why: from the join that has its table, by its name in the query */
+	at("select * from a x join b on 1 = 1^| join c [o k] on 2 = 2| where 1 = 1| group by q#|", 0, "B.id = 3");
+	at("select * from a x join b on 1 = 1 join c [o k] on 2 = 2^|", 0, "[o k].id = b.x and [o k].id = 1");
+	at("select * from a", 0, "z.id = 1");
+	at("select * from t^|", 0, "id = 1");   /* no table named: each SELECT's */
+
+	/* the counts: the query's own text, a line's comment ended, the WITH before */
+	sql("select a from t -- c\n where b = 1", 0, "", "\nselect 0 n, count(*) c from t union all select 1 n, count(*) c from t\n where ( b = 1\n);\n");
+	sql("with x as (select 1 a) select a from x", 0, "", "with x as (select 1 a)\nselect 0 n, count(*) c from x;\n");
+	sql("select a from t group by a", 0, "t.i = 3", "\nselect 0 n, count(*) c from t\n where (t.i = 3\n) union all select 1 n, count(*) c from (select 1 x from t group by a\n having sum(case when t.i = 3\n then 1 else 0 end) > 0\n) q;\n");
+	sql("select a from t group by 1 having max(a) = 2", 'p', "", "\nselect 0 n, count(*) c from t union all select 1 n, count(*) c from (select a from t group by 1\n) q union all select 2 n, count(*) c from (select a from t group by 1 \n having ( max(a) = 2\n)\n) q;\n");
+
+	/* the notes: numbers right-aligned in one column, two after the longest line */
+	NOTES("select *\nfrom t\njoin long_name u on 1 = 1\nwhere a = 1\nand b = 2\ngroup by c\nhaving d = 1", "",
+		"1:                      1,000 rows\n2!  12,345  12.3 for each\n3:                12,345\n4:                       5  drops 12,340\n5:                      1 group\n6:                     0 groups  drops 1\n", 1000, 12345, 12345, 5, 1, 0);
+	/* two on a line, a wide character, a line too long for the column, no answer for one */
+	NOTES("select * from t where a = 1 and b = 2\nand c = 3", "", "0:  9 rows\n0: \xc2\xb7 8  drops 1\n0: \xc2\xb7 8\n1:                               2  drops 6\n", 9, 8, 8, 2);
+	NOTES("select *\nfrom \xe6\x97\xa5\njoin t on 1 = 1", "", "1:         2 rows\n2:  2\n", 2, 2);
+	NOTES("select * from aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nwhere a = 1", "", "0:  1 row\n1:  0  drops 1\n", 1, 0);
+	NOTES("select *\nfrom t -- "
+	      "\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6\xf6"   /* 4 cells each */
+	      "\nwhere a = 1", "", "1:  1 row\n2:  1\n", 1, 1);
+	NOTES("select *\nfrom t\nwhere a = 1\nand b = 1", "", "1:    5 rows\n3:  1 row\n", 5, -1, 1);
+	/* :Why: where the row is lost, or that there was none; more rows made after it say so */
+	NOTES("select *\nfrom t\njoin u on 1 = 1\nwhere a = 1\nand b = 1", "t.i = 1", "1:           1 row\n2!  2  2 for each\n3X      0  lost here\n4:         0\n", 1, 2, 0, 0);
+	NOTES("select *\nfrom t\nwhere a = 1", "t.i = 1", "1X      0 rows  there is none\n2:  0\n", 0, 0);
+	printf("test_sql_flow: steps, counting queries, notes\n");
+	return 0;
+}

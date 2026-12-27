@@ -58,6 +58,24 @@ static const char *until(const char *s)
 	return res;
 }
 
+/* runs the loop until the message holds s */
+static int told(const char *s)
+{
+	for (int i = 0; i < 1000 && !strstr(e.msg, s); i++) loop_once(10);
+	if (!strstr(e.msg, s)) fprintf(stderr, "message: %s\nwant: %s\n", e.msg, s);
+	return !!strstr(e.msg, s);
+}
+
+/* the pieces after line l's end (Buf.eol), joined */
+static const char *beside(size_t l)
+{
+	static char t[512];
+	const VirtText *v;
+	*t = 0;
+	for (int i = 0, n = e.buf->eol ? e.buf->eol(e.buf, l, &v) : 0; i < n; i++) strcat(t, v[i].s);
+	return t;
+}
+
 /* Enter on the results' first line holding s, down lines below it: what sql_key says */
 static int enter_at(const char *s, size_t down)
 {
@@ -502,6 +520,19 @@ int main(void)
 	CHECK(!sql_plan(&e, 0) && strstr(until("Completion time"), "25P02") && strstr(sql_status(&e, e.buf), " TRAN"));   /* EXPLAIN fails there, the transaction left as it was: failed, still open */
 	CHECK(SET("rollback to homeros\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "savepoint \"homeros\" does not exist"));   /* SPC L's savepoint released */
 	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(res, "no transaction in progress") && !strstr(sql_status(&e, e.buf), "TRAN") && !sql_disconnect(&e));
+	/* SPC m r: a function that writes is counted and rolled back; no results
+	   opened, the ones there kept; the counts of a text since changed,
+	   cancelled or failed are not shown */
+	CHECK(SET("create table if not exists hcnt (a int); delete from hcnt; create or replace function hcnt_f() returns setof int language sql as 'insert into hcnt values (1) returning a';\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(CREATE FUNCTION)"));
+	CHECK(SET("select 1;\nselect * from hcnt_f() f\nwhere f = 1\nand f = 2;\n") && (core_goto(&e, 0, 0), sql_count(&e, "") < 0) && strstr(e.msg, "no SELECT from a table") && (core_goto(&e, 3, 0), !sql_count(&e, "")) && sql_count(&e, "") && strstr(e.msg, "a query is running") && told("rows after each step"));
+	CHECK(!strcmp(beside(1), "  1 row") && !strcmp(beside(2), "               1") && !strcmp(beside(3), "                0  drops 1") && !*beside(0) && strstr(results(), "(CREATE FUNCTION)") && !strstr(sql_status(&e, e.buf), "TRAN"));
+	CHECK(!sql_count(&e, "f = 2") && told("sql: f = 2") && strstr(beside(1), "0 rows  there is none") && !sql_count(&e, "") && told("rows after") && *beside(1) && (e.buf->tick++, !*beside(1)) && (e.buf->tick--, *beside(1)) && !sql_count(&e, "") && !*beside(1));   /* off is from every row only */
+	CHECK(SET("select count(*) from hcnt\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 0\n"));
+	CHECK(SET("select * from pg_sleep(0.3)\n") && (core_goto(&e, 0, 0), !sql_count(&e, "")) && !text_insert(e.buf->text, 0, " ", 1) && (e.buf->tick++, told("the text changed while")) && !*beside(0));
+	CHECK(SET("select * from pg_sleep(20)\n") && !sql_count(&e, "") && (loop_once(50), sql_key(&e, KEY_BREAK) == 1) && told("counting cancelled") && !*beside(0));
+	CHECK(SET("select * from hcnt where a / 0 = 1 and nope = 1\n") && !sql_count(&e, "") && told("\"nope\" does not exist") && !*beside(0));
+	CHECK(SET("select 1\n\n\n") && (core_goto(&e, 2, 0), sql_count(&e, "") < 0) && strstr(e.msg, "no statement under the cursor"));
+	CHECK(SET("drop function hcnt_f; drop table hcnt\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !sql_disconnect(&e));
 	/* K on PostgreSQL: psql's \\d in sp_help's sets */
 	CHECK(SET("drop schema if exists \"S x\" cascade; create schema \"S x\"; create table \"S x\".\"T \"\"q\" (a int not null default 7 constraint ck check (a > 0), d int, b_\xc3\xa9 text); alter table \"S x\".\"T \"\"q\" drop column d; create index ix on \"S x\".\"T \"\"q\" (b_\xc3\xa9);\n"
 		"select a from \"S x\".\"T \"\"q\" t\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));

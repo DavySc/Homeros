@@ -1,0 +1,69 @@
+# requirements (design/FEATURES.md): F5.3
+# Where do the rows go (Davy, 2026-12-27)?  SPC m r counts the rows after
+# each step of the query under the cursor, beside its lines, and :Why
+# follows one row to where it is lost, on PostgreSQL, SQL Server and
+# Oracle.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists hfl, hfo;\ncreate table hfo (id int primary key, st int);\ncreate table hfl (oid int, q int);\ninsert into hfo values (1, 1), (2, 1), (3, 2);\ninsert into hfl values (1, 5), (1, 6), (1, 7), (2, 1), (2, null);\n\nwith big as\n(\n    select l.oid\n      from hfl l\n     where l.q > 1\n)\nselect o.st, count(*) n\n  from hfo o\n  left join hfl l on l.oid = o.id\n where o.st < 3\n   and l.q is not null\n group by o.st\nhaving count(*) > 9;\n' > c.sql
+start c.sql
+see c.sql  pg 
+keys <F5>
+see Query executed
+# the results closed, the cursor in the query: each SELECT's own steps, a
+# join that makes more rows, a condition that drops some, the groups
+keys /from hfo<CR><Space>r<Space>mr
+see from hfl l                    5 rows
+see where l.q > 1                  3  drops 2
+see from hfo o                        3 rows
+see on l.oid = o.id   6  2 for each
+see where o.st < 3                     6
+see and l.q is not null              4  drops 2
+see group by o.st                      1 group
+see having count(*) > 9;                0 groups  drops 1
+# one row followed (SPC m w types :Why): hfo's third has no line
+keys <Space>mwo.id = 3<CR>
+see from hfo o                        1 row
+see on l.oid = o.id   1
+see and l.q is not null              0  lost here
+see sql: o.id = 3
+keys :Why x.id = 3<CR>
+see name the row by its table's name
+# SPC m r: every row again, and once more takes them away; so does an edit
+keys <Space>mr
+see 3 rows
+keys <Space>mr
+not 3 rows
+keys <Space>mr
+see 3 rows
+keys xu
+not 3 rows
+# a count that fails leaves an open transaction as it was (a savepoint)
+keys ggVGcbegin;<CR>insert into hfo values (4, 0);<Esc><F5>
+see (INSERT 0 1)
+keys ggVGcselect *<CR>from hfo o<CR>where 1 / o.st > 0<Esc><Space>mr
+see division by zero
+keys ggVGccommit;<Esc><F5>
+see (COMMIT)
+keys ggVGcselect *<CR>from hfo o<Esc><Space>mr
+see 4 rows
+# SQL Server: a variable asked for as F5 asks, and nothing counted while a
+# transaction is open, which an error in the count would roll back there
+keys :Connect ms<CR>ggVGcselect *<CR>from (values (1), (2), (3)) v (n)<CR>where v.n > @lim<Esc><Space>mr
+see :Declare @lim
+keys int = 1<CR>
+see v (n)   3 rows
+see where v.n > @lim                    2  drops 1
+keys ggVGcbegin tran;<Esc><F5>
+see Query executed
+keys ggVGcselect *<CR>from (values (1)) v (n)<Esc><Space>mr
+see a transaction is open: COMMIT or ROLLBACK it first
+keys ggVGcrollback; print 'un' + 'done';<Esc><F5>
+see undone
+# Oracle, its client one statement at a time
+keys :Connect ora<CR>ggVGcwith t as (select level n from dual connect by level < 5)<CR>select mod(n, 2), count(*)<CR>from t<CR>where n > 1<CR>group by mod(n, 2)<Esc><Space>mr
+see connect by level < 5)   4 rows
+see from t                                                      4 rows
+see where n > 1                                                 3  drops 1
+see group by mod(n, 2)                                          2 groups
+keys :q!<CR>:q!<CR>
+end

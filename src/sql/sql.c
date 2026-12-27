@@ -22,6 +22,7 @@
 #include "db.h"
 #include "run.h"
 #include "plan.h"
+#include "flow.h"
 #include "sqlfmt.h"
 #include "tsql.h"
 
@@ -52,7 +53,7 @@ typedef struct Sess {
 	size_t at, line, lo, nheld, ng, nsp, csp, ncut;   /* at, line: o's first byte and line in the buffer; lo: o's bytes counted in line */
 	long long t1;           /* the open set's start */
 	int in;                 /* a result set is open: 1 its rows held, 2 laid out, 3 a plan's */
-	int plan, on, act;      /* the run's plans (1 estimated, 2 actual), its SET sent (Postgres: 2 a savepoint); SPC L on */
+	int plan, on, act;      /* the run's plans (1 estimated, 2 actual, COUNTS: none, its row counts), its SET sent (Postgres: 2 a savepoint); SPC L on */
 	int quiet;              /* a plan's set ended: its row count or tag is not the query's (SSMS, pgAdmin show none) */
 	int said, err;          /* a message block is open (its rule out); an error's text is */
 	int looked;             /* the folder's connection looked up (conn) */
@@ -65,6 +66,9 @@ typedef struct Sess {
 	void (*keep)(struct Sess *s);   /* the run's answer goes into raw, not the results, and to this at its end (gd's opendef) */
 	char defn[NAME];        /* gd's name */
 	int into;               /* gd's answer replaces its own buffer's text (the explorer's gd); 2: in a window opened for it */
+	Str step, note;         /* the row counts asked for (FlowSteps), shown (FlowNotes) while the text is tick's */
+	unsigned long tick;
+	char why[256];          /* and the row they follow, "" all of them */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
 	size_t di;
 	struct Grid *fix;
@@ -76,6 +80,8 @@ typedef struct Sess {
 	struct Mark { size_t at, a; } *mk;   /* each batch sent: its first byte in the results, in the query at F5 (DECLAREs go on its first line) */
 	size_t nmk;
 } Sess;
+
+enum { COUNTS = 3 };
 
 static Editor *E;
 /* the session whose F5 waits for the Enter that answers its :Declare
@@ -305,7 +311,7 @@ static void take(void *ctx, char *p, size_t n)
 /* n bytes of the clients' text at the end of the results
    (core_buf_append: a window on the last line follows); with no run
    going, what is held goes out */
-static void opendef(Sess *s);
+static void opendef(Sess *s), counted(Sess *s);
 static int xbuf, askx, xsplit;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below); xopen's query in a window it opened */
 static int xact(Editor *e, int key);
 
@@ -1036,10 +1042,11 @@ static void send(Sess *s, const char *q)
    batch of its own before the run's, OFF after them, cancelled or not.
    Postgres's EXPLAIN in a transaction rolled back after them, a savepoint
    in one already open: ANALYZE's changes undone (Davy, 2026-12-06), and a
-   statement misread as two too; in a failed one EXPLAIN fails anyway */
+   statement misread as two too; in a failed one EXPLAIN fails anyway.  The
+   row counts too: one that fails must not fail Davy's transaction */
 static int set(Sess *s, int on)
 {
-	if (!s->plan || (s->on > 0) == on || (on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))) return 0;
+	if (!s->plan || (s->plan == COUNTS && !s->spec.pg) || (s->on > 0) == on || (on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))) return 0;
 	char q[64];
 	int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;
 	if (s->spec.pg) snprintf(q, sizeof q, "%s", on ? (sp ? "SAVEPOINT homeros" : "BEGIN") : sp ? "ROLLBACK TO homeros; RELEASE homeros" : "ROLLBACK");
@@ -1123,7 +1130,7 @@ static void next(Sess *s)
 		return;
 	}
 	SqlBatch b = s->q.b[s->i];   /* from the text at F5: edits since do not change the run (SqlSess.tla's Snapshot) */
-	const char *x = !s->spec.pg || !s->plan ? "" : s->plan == 1 ? "EXPLAIN (FORMAT JSON) " : "EXPLAIN (ANALYZE, FORMAT JSON) ";
+	const char *x = !s->spec.pg || !(s->plan % COUNTS) ? "" : s->plan == 1 ? "EXPLAIN (FORMAT JSON) " : "EXPLAIN (ANALYZE, FORMAT JSON) ";
 	s->sql.n = 0;
 	if (s->spec.pg) s->db.g.skip = (long)strlen(x);   /* the server counts the prefix in an error's place */
 	if (str_add(&s->sql, x, strlen(x)) || str_add(&s->sql, s->decl.s + b.pre, b.npre) || str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a) || str_add(&s->sql, "", 1)) { fail(s, "sql: out of memory"); end(s); return; }
@@ -1287,7 +1294,7 @@ static int go(Sess *s)
 		return -1;
 	}
 	if (!s->k && !s->keep) s->names |= renames(&s->text);
-	if (s->keep) s->raw.n = 0;
+	if (s->keep) s->raw.n = 0, s->bad = 0;
 	else if (show(s, 1)) { s->q.n = 0; return -1; }
 	else clear(s);
 	s->i = 0, s->ended = 0, s->left = s->q.b[0].count, s->t0 = loop_now();
@@ -1296,19 +1303,37 @@ static int go(Sess *s)
 	return 0;
 }
 
+/* the run about to go, a statement's text, becomes the one that counts its
+   rows, sent by go() as gd's: its answer into raw, for counted() */
+static int count(Sess *s, const Buf *b, size_t a, size_t z)
+{
+	Str q = { 0 };
+	long n = flow(b->text, a, z, kind(&s->spec), s->why, &q, &s->step);
+	if (n <= 0) {
+		str_free(&q), s->q.n = 0;
+		core_msg(E, n ? "sql: out of memory" : *s->why ? "sql: name the row by its table's name in this query (:Why o.id = 3)" : "sql: no SELECT from a table here to count");
+		return -1;
+	}
+	str_free(&s->text), s->text = q;
+	s->q.b[0].z = a + q.n;
+	s->keep = counted, s->tick = b->tick;
+	core_msg(E, "sql: counting (Ctrl-C cancels)");
+	return go(s);
+}
+
 static int run(Sess *s, size_t a, size_t z, int plan)
 {
 	Buf *b = core_buf_find(E, s->nr);
 	if (idle(s, b)) return -1;
 	long bad = 0;
 	s->q.n = 0;
-	if (plan && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
-	if (kind(&s->spec)) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
-		size_t (*u)[2], nu = plan ? sqlfmt_units(b->path, b->text, &u) : 0;
+	if (plan % COUNTS && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
+	if (kind(&s->spec) || plan == COUNTS) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
+		size_t (*u)[2], nu = plan % COUNTS ? sqlfmt_units(b->path, b->text, &u) : 0;
 		SqlBatch *q = realloc(s->q.b, (nu + 1) * sizeof *q);
 		if (!q) return -1;
 		s->q.b = q, s->q.cap = nu + 1;   /* sql_split's own, after a :Connect to SQL Server */
-		if (!plan) s->q.b[s->q.n++] = (SqlBatch){ .a = a, .z = z, .count = 1 };
+		if (!(plan % COUNTS)) s->q.b[s->q.n++] = (SqlBatch){ .a = a, .z = z, .count = 1 };
 		for (size_t i = 0; i < nu; i++)
 			if (u[i][1] > a && u[i][0] < z) s->q.b[s->q.n++] = (SqlBatch){ .a = u[i][0] > a ? u[i][0] : a, .z = u[i][1] < z ? u[i][1] : z, .count = 1 };
 	} else bad = sql_split(b->text, a, z, &s->q);
@@ -1328,7 +1353,7 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
 	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
-	return go(s);
+	return plan == COUNTS ? count(s, b, a, z) : go(s);
 }
 
 /* the name at byte at of t, in the lexer's tokens (tsql.h): words, [..],
@@ -1722,6 +1747,58 @@ int sql_plan(Editor *e, int actual)
 	return 0;
 }
 
+/* s holds a transaction Davy opened: not a Postgres plan's own BEGIN,
+   nor a comparison's (its sessions are the comparison's: :Disconnect, :q
+   and the next :Compare end them, as the README says) */
+static int txn(const Sess *s) { return !s->cmp && db_txn(&s->db) && !(s->spec.pg && (s->on == 1 || s->on == -1)); }
+
+/* s's transaction kept: SSMS asks before a query window's goes; Vim's E37 refuses */
+static int held(const Sess *s) { return s && txn(s) ? core_msg(E, "sql: a transaction is open: COMMIT or ROLLBACK it first"), 1 : 0; }
+
+/* Buf.eol of a query: its row counts, until its text changes */
+static int notes(const Buf *b, size_t l, const VirtText **v)
+{
+	static VirtText x[16];
+	const Sess *s = sess(b->nr, 0);
+	const FlowNote *f = s ? (const FlowNote *)s->note.s : NULL;
+	int n = 0;
+	for (size_t i = 0; f && b->tick == s->tick && i < s->note.n / sizeof *f && n < 16; i++) if (f[i].line == l) x[n++] = (VirtText){ f[i].s, f[i].face };
+	*v = x;
+	return n;
+}
+
+/* the row counts' answer, in raw */
+static void counted(Sess *s)
+{
+	Buf *b = core_buf_find(E, s->nr);
+	s->note.n = 0;
+	if (!b) return;
+	if (b->tick != s->tick) { core_msg(E, "sql: the text changed while the server counted: nothing shown"); return; }
+	if (flow_notes(b->text, &s->step, *s->why, s->raw.s, s->raw.n, &s->note)) { core_msg(E, "sql: out of memory"); return; }
+	const char *v = failure(&s->raw);
+	b->eol = notes, core_changed = 1;
+	core_msg(E, s->bad > 1 ? "sql: counting cancelled" : v ? "sql: %s" : *s->why ? "sql: %s (SPC m r: every row)" : "sql: rows after each step (SPC m r takes them away)", v ? v : s->why);
+}
+
+int sql_count(Editor *e, const char *why)
+{
+	E = e;
+	Buf *b = e->buf;
+	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
+	if (!s) return core_msg(e, is_sql(b) ? "sql: out of memory" : "sql: not a SQL buffer"), -1;
+	if (!*why && !*s->why && s->note.n && s->tick == b->tick) return s->note.n = 0;
+	if (strlen(why) >= sizeof s->why) return core_msg(e, "sql: that condition is too long"), -1;
+	if (idle(s, b)) return -1;
+	/* an error while it counts (a value that is no number) would roll the
+	   transaction back there, whatever XACT_ABORT says (measured) */
+	if (!kind(&s->spec) && held(s)) return -1;
+	size_t (*u)[2], n = sqlfmt_units(b->path, b->text, &u), i = 0, l = e->win->line;
+	while (i < n && text_line_of(b->text, u[i][1]) < l) i++;
+	if (i == n || text_line_of(b->text, u[i][0]) > l) return core_msg(e, "sql: no statement under the cursor"), -1;
+	snprintf(s->why, sizeof s->why, "%s", why);
+	return run(s, u[i][0], u[i][1], COUNTS);
+}
+
 int sql_results(Editor *e)
 {
 	E = e;
@@ -1788,14 +1865,6 @@ static int named(const char *name, Spec *c)
 	if (c->bare && net_known(c->host, why, sizeof why)) { core_msg(E, "sql: %s: no line names it, and as a host: %s", c->name, why); return -1; }
 	return 0;
 }
-
-/* s holds a transaction Davy opened: not a Postgres plan's own BEGIN,
-   nor a comparison's (its sessions are the comparison's: :Disconnect, :q
-   and the next :Compare end them, as the README says) */
-static int txn(const Sess *s) { return !s->cmp && db_txn(&s->db) && !(s->spec.pg && (s->on == 1 || s->on == -1)); }
-
-/* s's transaction kept: SSMS asks before a query window's goes; Vim's E37 refuses */
-static int held(const Sess *s) { return s && txn(s) ? core_msg(E, "sql: a transaction is open: COMMIT or ROLLBACK it first"), 1 : 0; }
 
 /* the prompt's answer: kept for asking's line, which is connected again */
 static void answered(Editor *e, const char *pass)

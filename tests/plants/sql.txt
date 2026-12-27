@@ -115,7 +115,7 @@ sql: the catalog's query in lower case (a case-sensitive database) (test_sql_edi
 sql: the catalog's columns by name, not position (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~x ORDER BY 1, 2, o");   /* hcs~x ORDER BY 1, 2, 3");   /* hcs
 sql: Postgres's own schemas in the catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ WHERE s NOT IN ('pg_catalog', 'information_schema') ORDER BY 1, 2, o"~ ORDER BY 1, 2, o"
 sql: a failed catalog not read again at the next login (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!c || c->st > 0) return;~	if (!c || c->st) return;
-sql: the catalog of a buffer that is not .sql (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;~Sess *s = sess(b->nr, 1);
+sql: the catalog of a buffer that is not .sql (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;¶	Spec c~Sess *s = sess(b->nr, 1);¶	Spec c
 sql: the catalog's connection left open once read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		uncat(c, r ? -1 : 2);~		c->st = r ? -1 : 2;
 sql: a catalog's dead connection kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (r || now == DB_DEAD) { uncat(c, -1); return; }~	if (r || now == DB_DEAD) return;
 sql: a name's escaped tab kept escaped in the catalog (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~net_unesc(p, (size_t)(n + 1 - p))~(size_t)(n + 1 - p)
@@ -387,7 +387,7 @@ sql: a plan in a failed Postgres transaction rolls it back (test_sql_editor)~tes
 sql: a plan's BEGIN and ROLLBACK shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (s->spec.pg) s->db.g.quiet = 1;   /* its tags are not the query's */¶~¶
 sql: Postgres's plan shown as a grid of JSON (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->spec.pg && n == 11 && !memcmp(p + 1, "QUERY PLAN", 10)~s->spec.pg && n == 12 && !memcmp(p + 1, "QUERY PLAN", 10)
 sql: Postgres's plan tag shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || (n == 9 && !memcmp(p, "(EXPLAIN)", 9))~
-sql: Postgres's plan sent whole besides its statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!plan) s->q.b[s->q.n++]~if (1) s->q.b[s->q.n++]
+sql: Postgres's plan sent whole besides its statements (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!(plan % COUNTS)) s->q.b[s->q.n++]~if (1) s->q.b[s->q.n++]
 sql: Postgres's plan of statements outside the selection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (u[i][1] > a && u[i][0] < z)~if (u[i][0] < z)
 sql: SPC L's message on Postgres SQL Server's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!s->act ? "sql: F5 brings no plan" : s->spec.pg ?~!s->act ? "sql: F5 brings no plan" : 0 ?
 sql: Postgres's rows per loop~test TESTS=sql_plan~~src/sql/plan.c~.rows = jnum(j, t, i, "Actual Rows") * jnum(j, t, i, "Actual Loops")~.rows = jnum(j, t, i, "Actual Rows")
@@ -413,6 +413,28 @@ sql: Postgres's nested loop's inner grandchildren run once~test TESTS=sql_plan~~
 sql: Postgres's rows below a Materialize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~(is(nd[cur].op, "Materialize") || ~(
 sql: Postgres's rows below a Memoize times the outer rows~test TESTS=sql_plan~~src/sql/plan.c~ || is(nd[cur].op, "Memoize")) && nd[cur].parent~) && nd[cur].parent
 sql: Postgres's rows under a Gather one process's~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (1 + 0 * (l > 0 ? l : 0)) /
+sql: a BETWEEN's AND taken for a condition's end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (is(f, "between")) between++;~if (0) between++;
+sql: a CASE's AND taken for a condition's end (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (key && (cases || is(f, "case")))~if (key && cases)
+sql: the steps before an OR stay (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (st == WHERE && s.or) f->q->n~if (0) f->q->n
+sql: a nested join counted before its ON (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~punct(f, ',')) && !on) step~punct(f, ','))) step
+sql: IS DISTINCT FROM taken for the query's FROM (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~is(f, "from") && !was ? FROM~is(f, "from") && was < 2 ? FROM
+sql: a FOR SYSTEM_TIME ends the query (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~is(&g, "system_time"))) ? NONE~0)) ? NONE
+sql: Oracle's CONNECT BY after FROM counted apart (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->kind == 'o' && st != FROM && in~f->kind == 'o' && in
+sql: a WITH read with its own name in reach (test_sql)~test TESTS=sql~~src/sql/flow.c~selects(&g, f.p), f.bad = g.bad, f.w1 = f.e;~g.w1 = f.e, selects(&g, f.p), f.bad = g.bad, f.w1 = f.e;
+sql: a condition's OR not in brackets beside :Why's row (test_sql)~test TESTS=sql~~src/sql/flow.c~if (s->where) put(f, "("), bytes(f, s->where, s->group ? s->group : hz), put(f, "\n)");~if (s->where) bytes(f, s->where, s->group ? s->group : hz);
+sql: :Why's groups made of its row alone (test_sql)~test TESTS=sql~~src/sql/flow.c~row = *f->why && !groups;~row = !!*f->why;
+sql: a table's steps before :Why's is joined counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	if (all < 1) return;~	if (all < 0) return;
+sql: a line's comment swallows the count query's bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~bytes(f, s->having, at), put(f, "\n)");~bytes(f, s->having, at), put(f, ")");
+sql: a groups' count compared with the rows before it (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(f[i].group && !f[i - 1].group)) {}~0) {}
+sql: :Why says lost at every step after (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!c[i] && (first || was))~!c[i])
+sql: a step with no answer drops all its rows (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (c[i] < 0) continue;~if (0) continue;
+sql: a line of control characters is as wide as it looks past the notes' column (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~, w = w < FAR ? w : 0;~;
+sql: a string left open runs a step past the statement (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=20~~src/sql/flow.c~if (f->e > z) f->e = z;~
+sql: a clause's end past the text (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=20~~src/sql/flow.c~FlowStep v = { at, f->v->n~FlowStep v = { at + 1, f->v->n
+sql: row counts shown after the text changed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && b->tick == s->tick && i <~f && i <
+sql: the counts of a text changed while the server counted shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (b->tick != s->tick) { core_msg~if (0) { core_msg
+sql: a count's writes stay on PostgreSQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(s->plan == COUNTS && !s->spec.pg)~(s->plan == COUNTS)
+sql: a count after a cancelled one says cancelled (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->raw.n = 0, s->bad = 0;~s->raw.n = 0;
 sql: Postgres's rows under a Gather without the leader's part~test TESTS=sql_plan~~src/sql/plan.c~g *= (w + (l > 0 ? l : 0)) /~g *= (w + 0 * (l > 0 ? l : 0)) /
 sql: Postgres's rows under a Gather not over the processes ANALYZE ran~test TESTS=sql_plan~~src/sql/plan.c~(act ? jnum(j, t, ti[k], "Workers Launched") + 1 : 1)~(act ? 1 : 1)
 sql: Postgres's Gather Merge taken as no Gather~test TESTS=sql_plan~~src/sql/plan.c~if (nd[k].op.n >= 6 && !memcmp(nd[k].op.p, "Gather", 6)) {~if (is(nd[k].op, "Gather")) {
@@ -499,8 +521,8 @@ sql: no pass= asks (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~return
 sql: the answer connects (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!askx) sql_connect(e, nm);~if (0) sql_connect(e, nm);
 sql: gd's answer not kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep && str_add(&s->raw, p, n))~if (0 && str_add(&s->raw, p, n))
 sql: gd's answer into the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!b || s->keep) return;~if (!b) return;
-sql: gd's answer read with the last one's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) s->raw.n = 0;~if (s->keep) s->raw.n += 0;
-sql: gd clears the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) s->raw.n = 0;¶	else if (show(s, 1))~if (s->keep) s->raw.n = 0;¶	if (show(s, 1))
+sql: gd's answer read with the last one's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) s->raw.n = 0, s->bad~if (s->keep) s->raw.n += 0, s->bad
+sql: gd clears the results (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) s->raw.n = 0, s->bad = 0;¶	else if (show(s, 1))~if (s->keep) s->raw.n = 0, s->bad = 0;¶	if (show(s, 1))
 sql: gd's error not said (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~char *v = failure(o), *z,~char *v = NULL, *z,
 sql: gd opens a NULL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!v || !strcmp(v, "NULL"))~if (!v)
 sql: gd keeps the server's CRLF (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (v[i] != '\r' || i + 1 == n~if (1 || i + 1 == n
@@ -627,7 +649,7 @@ sql: Oracle: completion reads the server's own schemas too (test_sql_editor)~tes
 sql: Oracle: K leaves no object id (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SET_ACTION(id)~SET_ACTION(NULL)
 sql: Oracle: gd's text not ended by its ; or / (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'SQLTERMINATOR', TRUE~'SQLTERMINATOR', FALSE
 sql: Oracle: gd's buffer without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ALTER SESSION SET CURRENT_SCHEMA = %s;\n"~"-- %s\n"
-sql: Oracle: SPC l sends a run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan && (s->spec.db2 || s->spec.ora))~if (plan && s->spec.db2)
+sql: Oracle: SPC l sends a run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan % COUNTS && (s->spec.db2 || s->spec.ora))~if (plan % COUNTS && s->spec.db2)
 sql: Oracle: a line without pass= read as T-SQL (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~		else s->spec.ora = c.ora;~		else s->spec.ora = 0;
 sql: Oracle: the explorer's packages are procedures (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'PACKAGE'"~"'PROCEDURE'"
 sql: Oracle: the explorer's schema's ' not doubled (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~*p == '\'' ? "''" : p, *p == '\'' ? 2 : 1~p, 1

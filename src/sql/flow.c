@@ -1,0 +1,250 @@
+/* Row counts inside a query (flow.h): the clauses found in the lexer's
+   tokens (tsql.h), and the text up to the end of each one counted. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include "flow.h"
+#include "grid.h"
+#include "net.h"
+#include "tsql.h"
+
+typedef struct {
+	TsqlRd r;
+	int kind;
+	const char *why;
+	Str *q, *v;
+	size_t w0, w1;       /* the WITH before the SELECT being read, none when equal */
+	size_t p, e, end;    /* the token read, the end of the one before it */
+	int k;
+	char w[16];          /* a word's text ("" for a longer one, or none) */
+	int bad;
+} Flow;
+
+static int is(const Flow *f, const char *w) { return !strcasecmp(f->w, w); }
+
+/* the word is one of l's, each between blanks */
+static int in(const Flow *f, const char *l)
+{
+	size_t n = strlen(f->w);
+	for (const char *p = l; n && (p = strchr(p, ' ')) && *++p;) if (!strncasecmp(p, f->w, n) && p[n] == ' ') return 1;
+	return 0;
+}
+
+/* the next token before z that is no blank or comment; 0 none */
+static int get(Flow *f, size_t z)
+{
+	for (f->end = f->e;; ) {
+		size_t p = f->e;
+		if (p >= z || (f->e = tsql_token(&f->r, p, &f->k)) <= p) return f->e = f->end, 0;
+		if (f->e > z) f->e = z;   /* a string left open runs on past it */
+		if (f->k == TQ_SPACE || f->k == TQ_COMMENT) continue;
+		size_t n = f->k == TQ_WORD && f->e - p < sizeof f->w ? f->e - p : 0;
+		f->p = p;
+		text_read(f->r.t, p, f->w, n), f->w[n] = 0;
+		return 1;
+	}
+}
+
+static int punct(Flow *f, int c) { return f->k == TQ_PUNCT && tsql_byte(&f->r, f->p) == c; }
+
+/* past the ')' of the '(' just read */
+static void close(Flow *f, size_t z)
+{
+	for (int d = 1; d && get(f, z);) d += punct(f, '(') - punct(f, ')');
+}
+
+static void put(Flow *f, const char *s) { f->bad |= str_addz(f->q, s); }
+
+static void bytes(Flow *f, size_t a, size_t z)
+{
+	char b[4096];
+	for (size_t n; a < z && !f->bad; a += n) n = text_read(f->r.t, a, b, z - a < sizeof b ? z - a : sizeof b), f->bad |= !n || str_add(f->q, b, n);
+}
+
+/* are the tables the condition why names (a name before a dot) all in the
+   text [a, z) */
+static int joined(const Flow *f, size_t a, size_t z)
+{
+	Text *y = text_new(f->why, strlen(f->why));
+	int all = 1, k, l;
+	if (!y) return -1;
+	TsqlRd r = { .t = y }, s = { .t = f->r.t };
+	for (size_t p = 0, e; all && (e = tsql_token(&r, p, &k)) > p; p = e) {
+		if ((k != TQ_WORD && k != TQ_IDENT && k != TQ_VAR) || tsql_byte(&r, e) != '.' || (p && tsql_byte(&r, p - 1) == '.')) continue;
+		char m[256], o[256];
+		size_t n = e - p, b = a, c;
+		all = 0;
+		if (n > sizeof m) break;
+		text_read(y, p, m, n);
+		for (; !all && b < z && (c = tsql_token(&s, b, &l)) > b; b = c)
+			all = c - b == n && l == k && (text_read(f->r.t, b, o, n), !strncasecmp(m, o, n));
+	}
+	text_free(y);
+	return all;
+}
+
+/* A SELECT being read: where its list, FROM and the clauses after it start
+   (0: not there), where FROM ends, HAVING itself; the steps and q as they
+   were before it and before its WHERE; or: an OR in that WHERE */
+typedef struct { size_t list, from, fz, where, group, hp, having, v0, wv, wq; int or; } Sel;
+
+/* the step that ends at at, in the statement that starts at q0 of q: its
+   number and its rows, from the clauses read so far */
+static void step(Flow *f, const Sel *s, size_t q0, size_t at)
+{
+	size_t n = f->v->n / sizeof(FlowStep), fz = s->fz ? s->fz : at, hz = s->having ? s->hp : at;
+	int all = joined(f, s->from, fz), groups = s->group || s->having, row = *f->why && !groups;
+	if (all < 0) f->bad = 1;
+	if (all < 1) return;
+	if (f->q->n > q0) put(f, " union all ");
+	else bytes(f, f->w0, f->w1), put(f, "\n");
+	f->bad |= str_addf(f->q, "select %zu n, count(*) c ", n);
+	/* SQL Server takes no column without a name here, and its GROUP BY
+	   none by the list's number or name, as the others' may */
+	if (groups) put(f, "from ("), f->kind ? bytes(f, s->list, s->from) : put(f, "select 1 x ");
+	bytes(f, s->from, fz);
+	if (row || s->where) put(f, "\n where ");
+	if (row) put(f, "("), put(f, f->why), put(f, s->where ? "\n) and " : "\n)");
+	if (s->where) put(f, "("), bytes(f, s->where, s->group ? s->group : hz), put(f, "\n)");
+	if (s->group) put(f, " "), bytes(f, s->group, hz);
+	/* the groups the row is in, each still made of all its rows */
+	if (groups && *f->why) put(f, "\n having sum(case when "), put(f, f->why), put(f, "\n then 1 else 0 end) > 0");
+	if (s->having) put(f, groups && *f->why ? " and (" : "\n having ("), bytes(f, s->having, at), put(f, "\n)");
+	if (groups) put(f, "\n) q");
+	FlowStep v = { at, f->v->n == s->v0, groups };
+	f->bad |= str_add(f->v, (const char *)&v, sizeof v);
+}
+
+/* the steps of the SELECT from f->e to z, or of each side of a UNION, in
+   one statement */
+static void selects(Flow *f, size_t z)
+{
+	enum { NONE, LIST, FROM, WHERE, GROUP, HAVING };
+	Sel s = { .v0 = f->v->n };
+	size_t q0 = f->q->n, run = 0;       /* run: where the words before JOIN start */
+	/* on: JOINs without their ON yet; how: a CROSS or NATURAL (1), an
+	   OUTER (2) among run's words */
+	int st = NONE, cases = 0, between = 0, on = 0, how = 0, dot = 0, distinct = 0, more;
+	do {
+		more = get(f, z);
+		int key = more && f->k == TQ_WORD && !dot, was = distinct;
+		size_t at = f->end;
+		dot = more && punct(f, '.'), distinct = key && is(f, "distinct");
+		if (more && punct(f, '(')) { close(f, z), run = 0; continue; }
+		if (key && (cases || is(f, "case"))) { cases += is(f, "case") - is(f, "end"); continue; }
+		int side = key && in(f, " union except intersect minus "), to = st;
+		Flow g = *f;
+		if (!more || side || punct(f, ';')) to = NONE;
+		else if (key && st == LIST) to = is(f, "from") && !was ? FROM : LIST;   /* not IS DISTINCT FROM's */
+		else if (key && st > LIST)
+			to = in(f, " order limit offset fetch window option ") || (f->kind == 'o' && st != FROM && in(f, " start connect "))   /* right after FROM they are part of it */
+				|| (is(f, "for") && !(get(&g, z) && is(&g, "system_time"))) ? NONE   /* a table FOR SYSTEM_TIME AS OF stays */
+				: is(f, "where") ? WHERE : is(f, "group") ? GROUP : is(f, "having") ? HAVING : st;
+		if (to != st) {
+			if (st == WHERE && s.or) f->q->n = s.wq, f->v->n = s.wv;   /* one condition, whole */
+			if (st > LIST) step(f, &s, q0, at);
+			if (st == FROM) s.fz = at;
+			if (to == FROM) s.from = f->p;
+			if (to == WHERE) s.where = f->e, s.wv = f->v->n, s.wq = f->q->n;
+			if (to == GROUP) s.group = f->p;
+			if (to == HAVING) s.hp = f->p, s.having = f->e;
+			if (side) s = (Sel){ .v0 = f->v->n };
+			st = to, run = 0;
+			continue;
+		}
+		if (key && st == NONE && is(f, "select")) st = LIST, s.list = f->p;
+		if (key && st == WHERE) {
+			if (is(f, "between")) between++;
+			else if (is(f, "or")) s.or = 1;
+			else if (is(f, "and") && between) between--;
+			else if (is(f, "and")) step(f, &s, q0, at);
+		}
+		if (st != FROM) continue;
+		if (key && in(f, " inner left right full cross natural outer loop hash merge remote exception ")) {
+			if (!run) run = at, how = 0;
+			how |= is(f, "cross") || is(f, "natural") ? 1 : is(f, "outer") ? 2 : 0;
+			continue;
+		}
+		int join = key && is(f, "join"), apply = key && run && how && is(f, "apply");
+		/* a table ends once each JOIN has its ON (a JOIN b JOIN c ON .. ON ..) */
+		if ((join || apply || punct(f, ',')) && !on) step(f, &s, q0, run ? run : at);
+		on += join && !(run && how & 1);
+		on -= on && key && (is(f, "on") || is(f, "using"));
+		run = 0;
+	} while (more);
+	if (f->q->n > q0) put(f, ";\n");
+}
+
+long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, Str *v)
+{
+	Flow f = { .r = { .t = t }, .kind = kind, .why = why, .q = q, .v = v, .w0 = a, .w1 = a, .e = a };
+	v->n = 0;
+	/* WITH name (columns) AS MATERIALIZED (query), ..: each query with the
+	   ones before it only, since its own name may be a table's in it */
+	for (int with = get(&f, z) && is(&f, "with"); with && !f.bad; with = punct(&f, ',')) {
+		while (get(&f, z) && !is(&f, "as")) if (punct(&f, '(')) close(&f, z);
+		while (get(&f, z) && !punct(&f, '(')) {}
+		Flow g = f;
+		close(&f, z);
+		selects(&g, f.p), f.bad = g.bad, f.w1 = f.e;
+		if (!get(&f, z)) break;
+	}
+	f.e = f.w1;
+	selects(&f, z);
+	return f.bad ? -1 : (long)(v->n / sizeof(FlowStep));
+}
+
+/* n with its thousands apart */
+static const char *number(long long n, char b[32])
+{
+	char d[24];
+	int k = snprintf(d, sizeof d, "%lld", n), j = 0;
+	for (int i = 0; i < k; i++) {
+		if (i && (k - i) % 3 == 0) b[j++] = ',';
+		b[j++] = d[i];
+	}
+	return b[j] = 0, b;
+}
+
+int flow_notes(const Text *t, const Str *steps, int why, const char *o, size_t n, Str *v)
+{
+	enum { FAR = 72 };   /* a wider line's note follows it at once */
+	const FlowStep *f = (const FlowStep *)steps->s;
+	size_t nf = steps->n / sizeof *f, last = (size_t)-1;
+	long long *c = malloc((nf + 1) * sizeof *c), was = 0;
+	int wide = 0, far = 0, bad = !c;
+	char b[32];
+	for (size_t i = 0; !bad && i < nf; i++) c[i] = -1;
+	for (const char *p = o, *z = o + n, *e; !bad && p < z && (e = memchr(p, '\n', (size_t)(z - p))); p = e + 1) {
+		size_t i;
+		long long k;
+		if ((unsigned char)*p == 0xFF && sscanf(p + 1, "%zu\t%lld", &i, &k) == 2 && i < nf) c[i] = k;   /* a row */
+	}
+	for (int draw = 0; draw < 2; draw++)   /* first the widths */
+		for (size_t i = 0; !bad && i < nf; i++) {
+			if (c[i] < 0) continue;
+			size_t l = text_line_of(t, f[i].at - 1), a = text_line_start(t, l), m = text_line_start(t, l + 1) - 1 - a;
+			char s[FAR];
+			int w = m < FAR ? (int)text_read(t, a, s, m) : 0, k = (int)strlen(number(c[i], b));
+			w = w ? grid_width(s, (size_t)w) : 0, w = w < FAR ? w : 0;
+			if (!draw) {
+				far = w > far ? w : far, wide = k > wide ? k : wide;
+				continue;
+			}
+			FlowNote x = { .line = l, .face = FACE_COMMENT };
+			int j = l == last ? snprintf(x.s, sizeof x.s, " \xc2\xb7 %s", b) : snprintf(x.s, sizeof x.s, "%*s%*s", w ? far - w + 2 : 2, "", wide, b);
+			char *q = x.s + j;
+			size_t r = sizeof x.s - (size_t)j;
+			int first = f[i].first || (i && c[i - 1] < 0);
+			if (first || f[i].group) j = snprintf(q, r, f[i].group ? " group%s" : " row%s", c[i] == 1 ? "" : "s"), q += j, r -= (size_t)j;
+			if (why && !c[i] && (first || was)) snprintf(q, r, first ? "  there is none" : "  lost here"), x.face = FACE_DIAG_ERROR;
+			else if (first || (f[i].group && !f[i - 1].group)) {}   /* groups of rows: no rows lost */
+			else if (c[i] < was) snprintf(q, r, "  drops %s", number(was - c[i], b));
+			else if (c[i] > was && was) snprintf(q, r, "  %.3g for each", (double)c[i] / (double)was), x.face = FACE_DIAG_WARN;
+			was = c[i], last = l;
+			bad = str_add(v, (const char *)&x, sizeof x);
+		}
+	free(c);
+	return bad ? -1 : 0;
+}
