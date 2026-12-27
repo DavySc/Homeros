@@ -15,11 +15,12 @@
 \* kept for the session: the debug information knows the built text's lines
 \* only.  One set while the text is not the one built gets no address before
 \* the next start, and must be shown so.
-\* Variants that must fail: "fixed", the line number stays (debug.c today);
+\* Variants that must fail: "fixed", the line number stays (debug.c before PR 310);
 \* "askagain" asks for the address by the line now at every run (go() does,
 \* which is right only while lines do not move); "blind" asks for a new
 \* one's address in a text that is not the one built; "stays" keeps one
-\* whose line is deleted, on the next line.
+\* whose line is deleted, on the next line.  debug.c since PR 310 moves the
+\* line, but is still "askagain" and "stays".
 \* Residual: undoing a deletion does not bring its breakpoint back; the line
 \* shown at a stop is the built text's number, off when the file was edited
 \* since; what Visual Studio does in both is not measured here.

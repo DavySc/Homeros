@@ -61,7 +61,7 @@
    program does; "tipnoplace" shows it wherever the cursor is; "tipkept" leaves it shown through a
    run; "starve" (PRs 243 and 244 as first submitted) looks at the
    commands only between the waits, so in such a loop it takes none; "nopause" sends no halt (debug.c
-   today); "earlypause" sends it at once, also before the run; "latepause" keeps a Ctrl-C that came as
+   before PR 310); "earlypause" sends it at once, also before the run; "latepause" keeps a Ctrl-C that came as
    the program stopped, for the next run; "runafterquit" sends the run after Shift+F5. *)
 EXTENDS Integers, Sequences
 CONSTANTS MaxKeys, MaxRuns, MaxLogs, Variant
