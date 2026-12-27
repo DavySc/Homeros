@@ -1,0 +1,36 @@
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty::double precision, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, sold_on::timestamp with time zone, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, note::character varying, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, sum(qty) over () t, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, count(*) filter (where qty > 1) over () c, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, count(*) filter (where qty > 1) c, | from sales
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select percentile_cont(0.5) within group (order by qty) p, | from sales
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, percentile_cont(0.5) within group (order by amount) over (partition by region) p, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales having count(*) > 1
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales where qty > (select max(qty) from sales) order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales s where exists (select 1 from sales t group by t.region having count(*) > 1) order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select coalesce(max(qty), 0) m, | from sales
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales union all select 'x', count(*) from sales
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select 'x', count(*) from sales union all select region, qty, | from sales
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); with c as (select region, qty, | from sales) select count(*) from c
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); with c as (select count(*) n from sales) select region, qty, | from sales, c order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, case when region like 'N%' then qty else 0 end c, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, region || '-' || city as rc, qty, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, upper(city) uc, qty, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, (qty > 1) big, flag, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, not flag nf, qty, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty is null qn, qty, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, greatest(qty, 1) g, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales order by region, sold_on at time zone 'UTC'
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales order by region collate "C", sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, @x = qty, | from sales order by sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select @x += qty, | from sales order by sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty * (case when region = 'N' then 1 else 0 end) n, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, ~qty nq, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, count_big(*) over () n, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, string_agg(region, ',') within group (order by region) s, | from sales
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); Select region, qty, | From sales Order By region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, left(region, 1) l, len(region) n, | from sales order by region, sold_on
+ora	create table sales (region varchar2(20), sold_on date, amount number(10,2), qty integer); select region, sold_on at local, | from sales order by region, sold_on
+ora	create table sales (region varchar2(20), sold_on date, amount number(10,2), qty integer); select region, max(qty) keep (dense_rank first order by sold_on) over (partition by region) m, | from sales order by region, sold_on
+ora	create table sales (region varchar2(20), sold_on date, amount number(10,2), qty integer); select region, listagg(region, ',') within group (order by region) over (partition by region) l, | from sales order by region, sold_on

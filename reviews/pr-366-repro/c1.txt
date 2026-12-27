@@ -1,0 +1,32 @@
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, coalesce(amount, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, coalesce(amount, |) from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, sum(qty) over (partition by region, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, case when qty in (1, | from sales
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); update sales set qty = 1 returning region, |
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); insert into sales (region, qty) values ('a', 1) returning region, |
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); update sales set qty = 1 output inserted.qty, | where qty = 2
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select @x = qty, | from sales order by sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, | into #t from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, (select max(qty), | from sales s2) from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); with c as (select region, qty, | from sales) select * from c order by region
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales where qty > 1 group by region, qty having count(*) > 1 order by region, qty
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales order by region, sold_on limit 5
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales order by region, sold_on offset 2 rows fetch first 3 rows only
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales order by region collate "C", sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales order by lower(region), sold_on nulls first
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales order by sold_on, region
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales order by qty
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty, | from sales order by 1, 2
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty q, | from sales order by q using <
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region r, sold_on, amount, | from sales order by r, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select s.region, s.amount, | from sales s join sales t on s.region = t.region order by s.region, t.sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, amount, | from sales order by region, sold_on for update
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, amount, |
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, amount, | from sales order by region, sold_on; select 1 from sales order by city
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty, | from sales order by region, sold_on offset 0 rows fetch next 5 rows only
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty, | from sales order by region, sold_on for json auto
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, [Unit Price], | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); SELECT region, qty, | FROM sales ORDER BY region, sold_on DESC
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); Select region, qty, | From sales Order By region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select top 5 region, qty, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select distinct region, qty, | from sales order by region, qty

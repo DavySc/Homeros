@@ -1,0 +1,2 @@
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, |, region || '-' || city as rc from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, |, qty::double precision as dp, sold_on::timestamp with time zone tz from sales order by region, sold_on

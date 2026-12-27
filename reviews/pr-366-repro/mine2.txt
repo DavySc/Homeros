@@ -1,0 +1,6 @@
+mine: the list's values in the list's order, not the nearest first~test TESTS=snip_scope~~src/snip/scope.c~int i = k <= last ? last - k : k, no = 0;~int i = k <= last ? k : k, no = 0;
+mine: every window function first in the popup~test TESTS=snip_scope~~src/snip/scope.c~got++ ? i < listed ? 1 : 2 : 0~got++ ? i < listed ? 0 : 0 : 0
+mine: Oracle's own columns in capitals~test TESTS=snip_scope~~src/snip/scope.c~		const char *t = lowered(s, w);~		const char *t = lowered(s, w) ? w : w;
+mine: the list's values in the list's order (snip)~test TESTS=snip~~src/snip/scope.c~int i = k <= last ? last - k : k, no = 0;~int i = k <= last ? k : k, no = 0;
+mine: every window function first in the popup (snip)~test TESTS=snip~~src/snip/scope.c~got++ ? i < listed ? 1 : 2 : 0~got++ ? i < listed ? 0 : 0 : 0
+mine: a window function's body is lost in the popup~test TESTS=snip~~src/snip/snip.c~body ? intern(body, strlen(body)) : (size_t)-1~(void)body, (size_t)-1

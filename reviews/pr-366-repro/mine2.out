@@ -1,0 +1,7 @@
+NOT CAUGHT	mine: the list's values in the list's order, not the nearest first
+NOT CAUGHT	mine: every window function first in the popup
+caught	mine: Oracle's own columns in capitals
+NOT CAUGHT	mine: the list's values in the list's order (snip)
+NOT CAUGHT	mine: every window function first in the popup (snip)
+caught(build)	mine: a window function's body is lost in the popup
+END

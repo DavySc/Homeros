@@ -1,0 +1,215 @@
+flows: a window function picked writes its label~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (c.of != (size_t)-1) return expand(~	if (0) return expand(
+snip: mirrors never set~test TESTS=snip~~src/snip/snip.c~	if (*seen != S.tick) sync(e);~	if (*seen != S.tick && 0) sync(e);
+snip: windows: the days of an ORDER BY do not start the order~test TESTS=snip_scope~~src/snip/scope.c~days |= v.day;~days |= 0;
+snip: windows: days run as the query sorts them~test TESTS=snip_scope~~src/snip/scope.c~(own || !v->day)~(own || 1)
+snip: windows: rows counted from the oldest day on~test TESTS=snip_scope~~src/snip/scope.c~over.ord[*f == 'W'].s~over.ord[0].s
+snip: windows: an ORDER BY's name is not its value~test TESTS=snip_scope~~src/snip/scope.c~&& w->as && isname(q, a)~&& 0 && isname(q, a)
+snip: windows: ORDER BY 2 counted after a *~test TESTS=snip_scope~~src/snip/scope.c~nr ? !star && nr == i + 1~nr ? nr == i + 1
+snip: windows: sums of text~test TESTS=snip_scope~~src/snip/scope.c~(wins[w].num && !number(v))~(wins[w].num && !number(v) && 0)
+snip: windows: sums of Postgres's money~test TESTS=snip_scope~~src/snip/scope.c~(dia != 'p' && strstr(" money~(strstr(" money
+snip: windows: a GROUP BY's query offers every column~test TESTS=snip_scope~~src/snip/scope.c~!b->grp && i < COUNT(Col, cols)~i < COUNT(Col, cols)
+snip: windows: a $ in a name starts a tab stop~test TESTS=snip_scope~~src/snip/scope.c~s[n = strcspn(s, "$}\\")]~s[n = strcspn(s, "}\\")]
+snip: windows: small letters in a query in capitals~test TESTS=snip_scope~~src/snip/scope.c~over.caps = c0 == 'S';~over.caps = 0;
+snip: windows: a window function in a window function~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "over")~
+snip: windows: a - (b + c) without its parentheses~test TESTS=snip_scope~~src/snip/scope.c~v.par |= !depth && t->k == TQ_OP;~v.par |= 0;
+snip: windows: SQL Server's average of ints is an int~test TESTS=snip_scope~~src/snip/scope.c~str_addz(o, "1.0 * ");~;
+snip: windows: Oracle ranks NULL first~test TESTS=snip_scope~~src/snip/scope.c~case 'N': if (dia)~case 'N': if (0)
+snip: windows: a UNION's ORDER BY is its last query's~test TESTS=snip_scope~~src/snip/scope.c~	int o = b->first == own && b->ord ? b->ord : q->n;~	int o = b->ord ? b->ord : q->n;¶	own = b->first;
+snip: windows: a group's own column as a value~test TESTS=snip_scope~~src/snip/scope.c~no |= (j < at || (~no |= (0 || (
+snip: windows: the month that orders the rows is summed~test TESTS=snip_scope~~src/snip/scope.c~(wins[w].num && v->ty == NONE)) &&~0) &&
+snip: windows: offered after an item~test TESTS=snip_scope~~src/snip/scope.c~f->own >= 0 && (is(q, h - 1, ',') ||~f->own >= 0 && (1 ||
+snip: windows: a column of a list twice, by its name and its alias~test TESTS=snip_scope~~src/snip/scope.c~AT(Val, vals, j).col == c.w || ~
+snip: windows: Oracle's name in small letters in quotes~test TESTS=snip_scope~~src/snip/scope.c~scope_quote(o, nm, dia) == nm ? 2 : 3~scope_quote(o, nm, dia) == nm ? 3 : 3
+snip: windows: the order is not asked without an ORDER BY~test TESTS=snip_scope~~src/snip/scope.c~	over.ask = nv == n;~	over.ask = 0;
+snip: windows: a name not closed yet is a value~fuzz FUZZERS=snip_scope FUZZ_SECONDS=120~~src/snip/scope.c~if ((t->k == TQ_IDENT || t->k == TQ_STRING) && (n < 2~if (0 && (n < 2
+snip: windows: a ( not closed yet is a value~fuzz FUZZERS=snip_scope FUZZ_SECONDS=120~~src/snip/scope.c~if (by < 0 || depth || str~if (by < 0 || str
+snip: a name picked in a blank does not reach its mirrors~test TESTS=snip~~src/snip/snip.c~	if (S.b && e->mode == MODE_INSERT) after(e, 1);   /* as a key: the~	if (0) after(e, 1);   /* as a key: the
+snip: a column of every table in the statement's words~test TESTS=snip_scope~~src/snip/scope.c~return x->b == l.b && !x->drop~return !x->drop
+scope: a subquery in FROM sees the tables beside it~test TESTS=snip_scope~~src/snip/scope.c~!lat ? -2 :~!lat && 0 ? -2 :
+scope: LATERAL sees no table before it~test TESTS=snip_scope~~src/snip/scope.c~!lat ? -2 :~!lat || 1 ? -2 :
+scope: T-SQL's APPLY sees the tables before a comma~test TESTS=snip_scope~~src/snip/scope.c~!lat ? -2 : dia ? -1 : f->item }~!lat ? -2 : -1 }
+scope: a join's ON sees the tables of the item before~test TESTS=snip_scope~~src/snip/scope.c~return (Lvl){ f->own, i, f->item };~return (Lvl){ f->own, i, -1 };
+scope: a join's ON sees the tables after it~test TESTS=snip_scope~~src/snip/scope.c~return (Lvl){ f->own, i, f->item };~return (Lvl){ f->own, 1 << 30, f->item };
+scope: an INSERT's SELECT sees the table~test TESTS=snip_scope~~src/snip/scope.c~return (Lvl){ f->own, 0, -2 };~return (Lvl){ f->own, 1 << 30, -1 };
+scope: a common table expression seen before it is made~test TESTS=snip_scope~~src/snip/scope.c~if (y->end < x->at && x->at~if (x->at
+scope: a common table expression's list of columns not read~test TESTS=snip_scope~~src/snip/scope.c~		if (y.cola) listed(~		if (0) listed(
+scope: ORDER BY after a UNION sees the tables~test TESTS=snip_scope~~src/snip/scope.c~blk(q, f->own)->first != f->own) l.b = -1;~blk(q, f->own)->first != f->own && 0) l.b = -1;
+scope: ORDER BY without the list's names~test TESTS=snip_scope~~src/snip/scope.c~	if (clause == C_ORDER && own >= 0) cs = -1, outputs(~	if (0) cs = -1, outputs(
+scope: a name two tables have offered bare~test TESTS=snip_scope~~src/snip/scope.c~two |= c[j].lv == c[i].lv && c[j].s != c[i].s;~two |= 0;
+scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scope.c~find(q, from, NULL, NM(q, n0)) != c->s)~find(q, from, NULL, NM(q, n0)) < -1)
+scope: a UNION's second list names the columns~test TESTS=snip_scope~~src/snip/scope.c~b.first = cont ? blk(q, f->own)->first : k;~b.first = k;
+scope: the outer blocks not seen~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	if (clause~	} while (0);¶	if (clause
+scope: Q of an outer block unknown~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	return -1;~	} while (0);¶	return -1;
+scope: Oracle's unquoted names as the file writes them~test TESTS=snip_scope~~src/snip/scope.c~dia ? toupper((unsigned char)*c) : *c);~*c);
+scope: Oracle's names in capitals among small ones~test TESTS=snip_scope~~src/snip/scope.c~	low = small && (dia == 'o' || dia == 'd');¶~
+scope: a common table expression of Postgres's reads itself without RECURSIVE~test TESTS=snip_scope~~src/snip/scope.c~f->rec = dia != 'p' || kw~f->rec = 1 || kw
+scope: the tokens before the first read (fuzz)~fuzz FUZZERS=snip_scope FUZZ_SECONDS=30~~src/snip/scope.c~(op(q, h - 1, '=') && kw(q, h - 3) == K_EXEC && TK(q, h - 2)->k == TQ_VAR)~(TK(q, h - 2)->k == TQ_VAR && op(q, h - 1, '=') && kw(q, h - 3) == K_EXEC)
+scope: Oracle's words Bombus has not without quotes~test TESTS=snip_scope~~src/snip/scope.c~d == 'o' && bsearch(w, ora_too~0 && bsearch(w, ora_too
+scope: Postgres's words Bombus has not without quotes~test TESTS=snip_scope~~src/snip/scope.c~return d == 'p' ? !!bsearch~return d == 'p' ? 0 && !!bsearch
+scope: a quoted name one byte too long~test TESTS=snip_scope~~src/snip/scope.c~*w && k < SCOPE_NAME - 3; w++~*w && k < SCOPE_NAME - 2; w++
+scope: a name written past its buffer~test TESTS=snip_scope~~src/snip/scope.c~k < SCOPE_NAME - 3;~k < SCOPE_NAME - 1;
+scope: an empty name as []~test TESTS=snip_scope~~src/snip/scope.c~if (ok || !*w) return w;~if (ok) return w;
+flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
+snip: the core never tells the stops of an edit~test TESTS=snip~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~
+snip: the stops jumped to do not grow at their start~test TESTS=snip~~src/snip/snip.c~{ t->a.right = 0; t->z.right = 1; continue; }~{ t->a.right = 1; t->z.right = 1; continue; }
+snip: a stop next to the stops jumped to is pushed on (no lock)~test TESTS=snip~~src/snip/snip.c~		t->a.right = t->z.right = !lock;~		t->a.right = t->z.right = 1;
+snip: text inside a placeholder counted as a placement~test TESTS=snip~~src/snip/snip.c~		if (!text) o->place += !braced, text = 1;~		if (!text) o->place++, text = 1;
+snip: TextChanged forgotten when a typed key leaves Insert mode~test TESTS=snip~~src/snip/snip.c~	if (ins && !now && S.ti == S.tick) S.tn = S.tick;~	(void)ins;
+snip: the cursor may leave the stops~test TESTS=snip~~src/snip/snip.c~		for (int j = 0; j < S.n; j++) on |= S.s[j].idx > 0 && S.s[j].a.at <= at && at <= S.s[j].z.at;~		on = 1;
+snip: a join spliced as its whole lines~test TESTS=snip~~src/snip/snip.c~	if (!S.syncing && !n) pos += k, ndel = d, nins = 0;~
+snip: a mirror spliced as only what changed~test TESTS=snip~~src/snip/snip.c~		S.syncing = 1;~
+snip: Enter at the end of a line spliced after the break~test TESTS=snip~~src/snip/snip.c~ && c == '\n') pos--;~ && c == '\n') pos -= 0;
+snip: Enter in a line moves the rest of it whole~test TESTS=snip~~src/keys/edit.c~				memcpy(b + 1, nl, (size_t)(ind + lead));¶				replace_bytes(l, rest, extra - rest, b, ind + lead + 1);~				memcpy(b + 1, nl, (size_t)nl_len);¶				replace_bytes(l, rest, len - rest, b, nl_len + 1);
+snip: CTRL-W in select mode a window command~test TESTS=snip~~src/snip/snip.c~		if (k == KEY_S_TAB || k == 23) return 1;~		if (k == KEY_S_TAB) return 1;
+snip: Enter with nothing picked takes the first item~test TESTS=snip~~src/snip/snip.c~	case KEY_ENTER: if (s >= 0) break; close_pum(e); return 0;~	case KEY_ENTER: if (s < 0) s = 0; break;
+snip: the popup's Tab does not pick~test TESTS=snip~~src/snip/snip.c~	case 14: case KEY_DOWN: case KEY_TAB:~	case 14: case KEY_DOWN:
+snip: the popup opens in any buffer~test TESTS=snip~~src/snip/snip.c~ && ext(e->buf, ".sql") && (word(k)~ && (word(k)
+snip: a block with no name line taken as a snippet~test TESTS=snip~~src/snip/snip.c~(q = strstr(p, "```sql\n-- "))~(q = strstr(p, "```sql\n"))
+snip: a bare stop left empty~test TESTS=snip~~src/snip/snip.c~			if (ph->idx != t->idx) continue;~			if (ph->idx != t->idx || 1) continue;
+snip: unmapped S-Tab does nothing in Insert mode~test TESTS=snip~~src/keys/edit.c~	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */¶~
+snip: an unnamed buffer asks for its .sql ending~test TESTS=snip~~src/snip/snip.c~	size_t n = b->path ? strlen(b->path) : 0, k = strlen(x);~	size_t n = strlen(b->path), k = strlen(x);
+snip: a cursor inside a rewritten mirror stays past its text~test TESTS=snip~~src/snip/snip.c~		else if (at > a + n) set_cursor(e, a + n);~
+snip: a jump's mirror write comes after its keys (its own undo step)~test TESTS=snip~~src/snip/snip.c~	if (*seen != S.tick) sync(e), *seen = S.tick;~	(void)seen;
+snip: a change on the cursor's line does not rerun CursorMoved~test TESTS=snip~~src/snip/snip.c~> cl) S.line = (size_t)-1;~> cl) (void)0;
+snip: a stop ending at a line start selects up to its last byte~test TESTS=snip~~src/snip/snip.c~b[k - 1] == '\n' ? t->z.at : ~
+snip: the file's group not ranked first~test TESTS=snip~~src/snip/snip.c~pri - (g && heading_has(sn[i].head, g))~pri
+snip: task snippets outside task files~test TESTS=snip~~src/snip/snip.c~		if (!heading_has(sn[i].head, "task") || (g && !strcmp(g, "task")))~		if (1)
+snip: proc files ranked by the word proc, not the helpers~test TESTS=snip~~src/snip/snip.c~return i == 8 ? "helpers" : g[i];~return g[i];
+snip: a later word of the file name wins~test TESTS=snip~~src/snip/snip.c~			if (n == strlen(g[i]) && !strncmp(w, g[i], n)) return i == 8 ? "helpers" : g[i];~			if (n == strlen(g[i]) && !strncmp(w, g[i], n) && strchr(w, '.') - w > 12) return i == 8 ? "helpers" : g[i];
+snip: a surrounded line keeps the first line's indent~test TESTS=snip~~src/snip/snip.c~		for (size_t b = 0; j && b < o->base && j < o->nsel && memchr(" \t", o->sel[j], 2); b++) j++;¶~¶
+snip: no $0, the area is lost~test TESTS=snip~~src/snip/snip.c~		r = k < 0 || (sel && put_sel(&o, k));~		r = k < 0;
+snip: a line area includes its indent~test TESTS=snip~~src/snip/snip.c~		if (e->ks.visual != 'v') a += indent(e, e->ks.vline < e->win->line ? e->ks.vline : e->win->line), z--;~		if (e->ks.visual != 'v') z--;
+snip: a character area misses its last character~test TESTS=snip~~src/core/core.c~c2 + uni_glen(l, len, c2) : len + 1~c2 + uni_glen(l, len, c2) - 1 : len + 1
+snip: the picker lists no snippets~test TESTS=snip~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();¶~	if (what == PICK_SQL) snippets();¶
+snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, end, d, strlen(d), a ? a : ATTR_DIM~c + 1, end, d, 0, a ? a : ATTR_DIM
+snip: the picker previews no body~test TESTS=snip~~src/tools/pick.c~			snprintf(P.pv[P.pvn++], sizeof P.pv[0], "%.*s", k, b);~			P.pvn++;
+snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		close_picker();¶		snip_insert~	if (0) {¶		close_picker();¶		snip_insert
+snip: a surround takes the text's last line break~test TESTS=snip~~src/snip/snip.c~		if (z >= text_len(e->buf->text)) z = text_len(e->buf->text) - 1;¶~¶
+snip: a block surrounded corner to corner~test TESTS=snip~~src/core/core.c~	int chars = e->ks.visual == 'v';~	int chars = e->ks.visual != 'V';
+snip: a blank first line's indent counted one short~test TESTS=snip~~src/snip/snip.c~a += indent(e, ~a += core_first_nonblank(e, 
+snip: the list is not ranked again for a new buffer or prompt~test TESTS=snip~~src/snip/snip.c~	static int n;¶	if (!i) {~	static int n;¶	if (!n) {
+snip: a heading's words after its '(' count~test TESTS=snip~~src/snip/snip.c~*p && *p != '(' && *p != '\n'; p++)~*p && *p != '\n'; p++)
+snip: later lines of the area are not indented as the $0 line~test TESTS=snip~~src/snip/snip.c~(put(o, "\n", 1) || put(o, ind, w))~put(o, "\n", 1)
+snip: the picker's prompt filters the first list, not the popup's order~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) snippets();¶	else rematch();~	rematch();
+snip: the preview shows the description~test TESTS=snip~~src/tools/pick.c~		b += strlen(b) + 1;¶~¶
+snip: group() takes the last word, not the first~test TESTS=snip~~src/snip/snip.c~if (n == strlen(g[i]) && !strncmp(w, g[i], n)) return i == 8 ? "helpers" : g[i];~if (n == strlen(g[i]) && !strncmp(w, g[i], n) && !strchr(w + n, '_')) return i == 8 ? "helpers" : g[i];
+snip: a task file ranks no group first~test TESTS=snip~~src/snip/snip.c~"badge", "task", "trigger"~"badge", "tsk", "trigger"
+snip: a new prompt keeps the old preview~test TESTS=snip~~src/tools/pick.c~	P.pvfor = -1;¶	while ((n = sql ? sql_pick~	while ((n = sql ? sql_pick
+snip: Enter inserts the first snippet, not the selected one~test TESTS=snip~~src/tools/pick.c~		snip_insert(e, P.a + it.text);~		snip_insert(e, P.a + P.it[0].text);
+snip: the picker sorts by score again~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) snippets();¶	else rematch();~	if (P.what == PICK_SNIPPETS) snippets(), rematch();¶	else rematch();
+snip: the area takes the text's last byte on a V area too~test TESTS=snip~~src/snip/snip.c~ : e->win->line), z--;~ : e->win->line);
+snip: a new prompt keeps the old selection~test TESTS=snip~~src/tools/pick.c~	P.sel = P.top = 0;¶	P.pvfor = -1;¶	while ((n = sql~	P.pvfor = -1;¶	while ((n = sql
+snip: the popup matches inside word parts (snacks' fuzzy)~test TESTS=snip~~src/snip/snip.c~	return j == n;~	return 1;
+snip: snippets ranked with the words~test TESTS=snip~~src/snip/snip.c~snippets(e, 3);~snippets(e, 0);
+snip: no shorter word first~test TESTS=snip~~src/snip/snip.c~	return la != lb ? la < lb ? -1 : 1 : i - j;~	return la != lb && 0 ? la < lb ? -1 : 1 : i - j;
+snip: the popup matches case as snacks' smartcase~test TESTS=snip~~src/snip/snip.c~	if (cmp && nq < sizeof low) {~	if (0) {
+snip: an alias not taken to its table~test TESTS=snip~~src/snip/scope.c~size_t n = x->as != NONE ? x->as : x->part[0];¶			if (sees(~size_t n = x->part[0];¶			if (sees(
+snip: a column list not read~test TESTS=snip~~src/snip/scope.c~isname(q, i - 1) && !sub) g.clause = C_COLS;~isname(q, i - 1) && !sub) g.clause = C_EXPR;
+snip: an alias after AS not read~test TESTS=snip~~src/snip/scope.c~	if (f->st == 3 || TK(q, i)->k == TQ_VAR) return 0;~	if (f->st != 1 || TK(q, i)->k == TQ_VAR) return 0;
+snip: a CTE not a table~test TESTS=snip~~src/snip/scope.c~if (y->end < h && h <= y->z) quoted(~if (y->end < 0) quoted(
+snip: after FROM the words too~test TESTS=snip~~src/snip/scope.c~if (!np && (k == K_DELETE ||~if (!np && (f->clause == C_FROM || k == K_DELETE ||
+snip: the word typed is a name of the file~test TESTS=snip~~src/snip/scope.c~|| (end > a && p < e)) continue;~|| (end > a && p < e && 0)) continue;
+snip: the popup in a comment~test TESTS=snip~~src/snip/scope.c~		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < end) return 0;¶~
+snip: a keyword typed in capitals comes in small letters~test TESTS=snip~~src/snip/snip.c~	if (big && !small && (*c.kind == 'K' || *c.kind == 'F'))~	if (0)
+snip: Tab in a snippet picks in the popup~test TESTS=snip~~src/snip/snip.c~	if (tab) close_pum(e);¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;¶	if (e->pum && e->pum == items && pum_key(e, k)) return 1;~	if (e->pum && e->pum == items && pum_key(e, k)) return 1;¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;
+snip: a word's first key reads the file to its end~test TESTS=snip~~src/snip/scope.c~seg(j, t), a, z)) return 0;~text_len(t), a, z)) return 0;
+snip: an exact match not first~test TESTS=snip~~src/snip/snip.c~	if (ea != eb) return eb - ea;~	if (0 && ea != eb) return eb - ea;
+snip: the list kept for an empty word~test TESTS=snip~~src/snip/snip.c~	} else W.b = NULL;~	}
+snip: the file walked at every word start~test TESTS=snip~~src/snip/scope.c~	if (!fits(e->buf) || I.dia != scope_dialect(t)) index_all(~	index_all(
+snip: no popup yet taken for an open one: the timer wakes every second~test TESTS=snip~~src/snip/snip.c~	if (e->pum && e->pum == items) loop_timer(idle, NULL, HOLD);~	if (e->pum == items) loop_timer(idle, NULL, HOLD);
+snip: the index's statements stay where an edit moved the text~test TESTS=snip~~src/snip/scope.c~if (*k > pos + ndel) *k = *k - ndel + nins;~if (*k > pos + ndel) *k = *k - ndel + ndel;
+snip: the file read again at a key that edits nothing~test TESTS=snip~~src/snip/snip.c~&& !scope_indexed(e->buf)) loop_timer~&& scope_indexed(e->buf) < 2) loop_timer
+snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~if (E && ext(b, ".sql")) loop_timer(idle~if (0) loop_timer(idle
+snip: schema.table: the schema a table~test TESTS=snip~~src/snip/scope.c~	if (f->st == 1 && is(q, i - 1, '.')) {~	if (0) {
+snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/scope.c~	if (ok || !*w) return w;~	if (1) return w;
+snip: DECLARE @t TABLE (...) gives no columns~test TESTS=snip~~src/snip/scope.c~			if (is(q, i + 1, '(')) ddl_cols(q, i + 2, TK(q, i - 1)->w, NONE);¶~
+snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/scope.c~if (!m || strcasecmp(~if (1 || strcasecmp(
+snip: after @ the @@ words with the variables~test TESTS=snip~~src/snip/scope.c~NULL, at || !((c & (TQ_RECASE~NULL, !((c & (TQ_RECASE
+snip: DELETE offers no words~test TESTS=snip~~src/snip/scope.c~(k == K_DELETE || k == K_MERGE~(k == K_MERGE
+snip: @@rowcount is a variable of the file~test TESTS=snip~~src/snip/scope.c~if (t->k == TQ_VAR && NM(q, t->w)[1] != '@') {~if (t->k == TQ_VAR) {
+snip: FROM a, b: b no table~test TESTS=snip~~src/snip/scope.c~			if (is(q, i, ',')) f->clause = C_FROM, f->st = f->lat = 0, f->item++;¶			else table~			if (is(q, i, ',')) ;¶			else table
+snip: columns of a #temp matched by case~test TESTS=snip~~src/snip/scope.c~of == NONE || strcasecmp(p + of, name) ||~of == NONE || strcmp(p + of, name) ||
+snip: a word after a pause outside its statement~test TESTS=snip~~src/snip/scope.c~while (j < NSEG && seg(j, t) <= a) j++;~while (j < NSEG && seg(j, t) + 1 < a) j++;
+snip: the list kept after the popup closes~test TESTS=snip~~src/snip/snip.c~	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);¶	W.b = NULL;~	if (e->pum == items) core_pum(e, NULL, 0, -1, 0);
+snip: T-SQL's words after @ too~test TESTS=snip~~src/snip/scope.c~		if (c && (*w == '@') == at) name(~		if (c) name(
+snip: no bare name a column~test TESTS=snip~~src/snip/scope.c~		if (n != 1) continue;~		if (n != 1 || u.of == NONE) continue;
+snip: a bare name a column of any statement's first table~test TESTS=snip~~src/snip/scope.c~		if (n != 1) continue;~		if (!n) continue;
+snip: f( a bare name~test TESTS=snip~~src/snip/scope.c~if (is(q, i + 1, '.') || is(q, i + 1, '(') ||~if (is(q, i + 1, '.') ||
+snip: an alias without AS a bare name~test TESTS=snip~~src/snip/scope.c~if (p == K_AS || isname(q, i - 1) || is(q, i - 1, ')')) return;~if (p == K_AS) return;
+snip: a variable a bare name~test TESTS=snip~~src/snip/scope.c~ || TK(q, i)->k == TQ_VAR || cast(q, i - 1)) return;¶	if (is(q, i - 1, '.')) {~ || cast(q, i - 1)) return;¶	if (is(q, i - 1, '.')) {
+snip: Q of Q.x a bare name~test TESTS=snip~~src/snip/scope.c~if (is(q, i + 1, '.') || is(q, i + 1, '(') ||~if (is(q, i + 1, '(') ||
+snip: every T-SQL word at one rank (sel: self before select)~test TESTS=snip~~src/snip/scope.c~at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));~at);
+snip: the file's group's snippets among T-SQL's other words~test TESTS=snip~~src/snip/snip.c~snippets(e, 3);~snippets(e, 2);
+snip: a buffer without an index waits a second for it~test TESTS=snip~~src/snip/snip.c~had ? HOLD : 0);~had ? HOLD : HOLD);
+snip: the file's own T-SQL words ranked with the rest~test TESTS=snip~~src/snip/scope.c~ || (i < sizeof I.seen && I.seen[i])));~));
+snip: a T-SQL word a bare name anywhere (NOLOCK, int, NEXT)~test TESTS=snip~~src/snip/scope.c~		if (id && !is(q, i - 1, ',')~		if (0 && !is(q, i - 1, ',')
+snip: SELECT y = x: y a bare name~test TESTS=snip~~src/snip/scope.c~		if (f->clause == C_LIST && op(q, i + 1, '=')) return;   /* SELECT y = x */¶~
+snip: SET a = 1, b = 2: b taken for an alias~test TESTS=snip~~src/snip/scope.c~if (f->clause == C_LIST && op(q, i + 1, '=')) return;~if ((f->clause == C_LIST || is(q, i - 1, ',')) && op(q, i + 1, '=')) return;
+snip: a T-SQL word after an operator no column~test TESTS=snip~~src/snip/scope.c~ && TK(q, i - 1 < 0 ? 0 : i - 1)->k != TQ_OP && p != K_SELECT~ && p != K_SELECT
+snip: a T-SQL word after a comma no column~test TESTS=snip~~src/snip/scope.c~		if (id && !is(q, i - 1, ',')~		if (id
+snip: the popup opens while a macro is recorded~test TESTS=snip~~src/snip/snip.c~ || e->ks.recording || ~ || 
+snip: a mark at an edge of the change ignores its gravity~test TESTS=snip~~include/text.h~right ? pos + nins : pos;~right ? pos : pos;
+snip: a reserved word loses its brackets~test TESTS=snip~~src/snip/scope.c~ && !reserved(w, d);~;
+snip: a table after FROM without its schema~test TESTS=snip~~src/snip/scope.c~			else snprintf(full, sizeof full, "%s.%s", scope_quote(s, sc, dia), scope_quote(o, w, dia))~			else snprintf(full, sizeof full, "%s", ((void)s, scope_quote(o, w, dia)))
+snip: dbo's tables with their schema~test TESTS=snip~~src/snip/scope.c~strcpy(home[nhome++], "dbo")~strcpy(home[nhome++], "none")
+snip: a name in brackets ranks by its bracket~test TESTS=snip~~src/snip/snip.c~{ return w + (*w == '[' || *w == '"'); }~{ return w; }
+snip: a [ typed before a picked name doubled~test TESTS=snip~~src/snip/snip.c~		a--, z += text_read(~		z += text_read(
+snip: a ] after a picked name kept~test TESTS=snip~~src/snip/snip.c~z += text_read(e->buf->text, z, &y, 1) && y ==~z += text_read(e->buf->text, z, &y, 1) && y == 1 && y ==
+snip: a name that starts with a digit without brackets~test TESTS=snip~~src/snip/scope.c~(*w == '_' ? !d || d == 'p' : alpha(*w))~(1 || alpha(*w))
+snip: a ] in a name not doubled~test TESTS=snip~~src/snip/scope.c~if ((o[k++] = *w) == z) o[k++] = z;~if ((o[k++] = *w) == z && 0) o[k++] = z;
+snip: the name being typed between [ and ] offered~test TESTS=snip~~src/snip/scope.c~|| (end > a && p < e)) continue;~|| (p >= a && p < e)) continue;
+scope: GROUP BY of Postgres's without the list's names~test TESTS=sql_names~~src/snip/scope.c~	if (clause == C_GROUP && dia == 'p' && own >= 0)~	if (0)
+snip: Ctrl-Space in SQL only where a word is typed~test TESTS=snip~~src/snip/snip.c~	if (a < col || all || (a~	if (a < col || (all && 0) || (a
+scope: PL/SQL's procedures offered in a query~test TESTS=sql_names~~src/snip/scope.c~dia == 'o' && f->own < 0 ? "SPQ" :~dia == 'o' ? "SPQ" :
+scope: Oracle's packages not offered~test TESTS=sql_names~~src/snip/scope.c~f->own < 0 ? "SBQGP" : "SBQG"~f->own < 0 ? "SBQP" : "SBQ"
+scope: a sequence of Oracle's without NEXTVAL~test TESTS=sql_names~~src/snip/scope.c~else if (np == 1 && dia == 'o' && look(~else if (np == 1 && dia == 'x' && look(
+snip: a table with its schema not found by its own name~test TESTS=snip~~src/snip/snip.c~ || (d && parts(q, nq, d + 1)) ?~ || (d && 0) ?
+scope: a star of stars read without end~test TESTS=snip~~src/snip/scope.c~if (depth > 40 || !left) return;~if (depth > 40) return;
+scope: a word Oracle and Db2 alone reserve quoted in T-SQL~test TESTS=snip~~src/snip/scope.c~d ? r->any : r->any == 1)) return 1;~d ? r->any : r->any)) return 1;
+snip: a table's [ left before its own~test TESTS=snip~~src/snip/snip.c~*c.kind != 'K' && *c.kind != 'F' && a &&~*c.kind == 'C' && a &&
+snip: a [ before a word goes~test TESTS=snip~~src/snip/snip.c~*c.kind != 'K' && *c.kind != 'F' && a &&~a &&
+scope: a plain table is every schema's~test TESTS=snip~~src/snip/scope.c~how || (sc || schema ? at_home(sc ? sc : schema) : 1)~how || 1
+scope: a schema's table by its case~test TESTS=snip~~src/snip/scope.c~? !strcasecmp(sc, schema) : how~? !strcmp(sc, schema) : how
+scope: another server's quotes after :Connect~test TESTS=sql_names~~src/snip/scope.c~if (!fits(e->buf) || I.dia != scope_dialect(t))~if (!fits(e->buf))
+snip: two tables of one name share the columns after Q.~test TESTS=snip~~src/snip/scope.c~schema && sc ? !strcasecmp(sc, schema)~schema && sc ? 1
+scope: a PIVOT begun gives its nothing a name~test TESTS=snip~~src/snip/scope.c~if (in >= z) return;~if (0) return;
+scope: a table in parentheses before .* read as none~test TESTS=sql_names~~src/snip/scope.c~chain(q, l - 2 - is(q, l - 2, ')'), part);~chain(q, l - 2, part);
+scope: USE with schemas~test TESTS=sql_names~~src/snip/scope.c~.schemas = !schema && *kinds != 'D'~.schemas = !schema
+scope: a keyword after Q. a column of Q~test TESTS=sql_names~~src/snip/scope.c~ || TK(q, i)->res) return;   /* res~) return;   /* res
+scope: a cast's column by its type~test TESTS=sql_names~~src/snip/scope.c~t - 1 > a && cast(q, t - 1); )~0; )
+scope: a cast's type a column~test TESTS=sql_names~~src/snip/scope.c~ || cast(q, i - 1)) return;~) return;
+scope: no types after ::~test TESTS=sql_names~~src/snip/scope.c~ || cast(q, h - 1)¶~¶
+scope: a common table expression seen past its parenthesis~test TESTS=sql_names~~src/snip/scope.c~if (y->end < x->at && x->at < y->z && ~if (y->end < x->at && 
+scope: schema.table finds the table by an alias~test TESTS=sql_names~~src/snip/scope.c~(!schema || (x->as == NONE && x->part[1] != NONE~(!schema || (x->part[1] != NONE
+scope: a bare name's own schema not first~test TESTS=sql_names~~src/snip/scope.c~at_home(o->schema) ? 1 : system_schema(o->schema) ? 3 : 2;~at_home(o->schema) ? 2 : system_schema(o->schema) ? 3 : 1;
+scope: a synonym of a synonym not followed~test TESTS=sql_names~~src/snip/scope.c~if (*l.to && depth < 4) {~if (*l.to && depth < 1) {
+scope: TOP's number a column~test TESTS=sql_names~~src/snip/scope.c~	if (kw(q, i) == K_TOP) {~	if (0) {
+scope: GROUP BY offers the list's names on every server~test TESTS=sql_names~~src/snip/scope.c~if (clause == C_GROUP && dia == 'p' && own >= 0)~if (clause == C_GROUP && own >= 0)
+scope: USING takes a table after its parenthesis~test TESTS=sql_names~~src/snip/scope.c~if (src(q, i)->b == l.b && src(q, i)->at < h) first = i;~if (src(q, i)->b == l.b) first = i;
+scope: deleted is no table of a trigger~test TESTS=sql_names~~src/snip/scope.c~(strcasecmp(name, "inserted") && strcasecmp(name, "deleted"))~strcasecmp(name, "inserted")
+scope: another database's table looked up in the buffer's own~test TESTS=sql_names~~src/snip/scope.c~		const char *db = part(q, &x, 2);~		const char *db = NULL;
+sql: a later query of the names that fails loses them all~test TESTS=sql_names~~src/sql/sql.c~		if (v && !c->q) {~		if (v) {
+sql: the catalog's columns by name, not position (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~) x ORDER BY s, t, k, n",¶	"SELECT~) x ORDER BY s, t, k, c",¶	"SELECT
+sql: a Postgres function's row type with the system's columns (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~a.attnum > 0 AND NOT a.attisdropped) x ON true~NOT a.attisdropped) x ON true
+sql: a table's columns asked for in its own case only (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~if (name && strcasecmp(o.name, name)) continue;~if (name && strcmp(o.name, name)) continue;
+sql: the catalog's tables indexed by schema only (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~if (strcmp(f[0], was[0]) || strcmp(f[1], was[1]) || strcmp(f[2], was[2])) {~if (strcmp(f[0], was[0]) || strcmp(f[2], was[2])) {
+sql: the list of names gives their parts too (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~		if (name) for (; p < z;~		for (; p < z;
+sql: a table's lookup runs on into the tables after it (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~i + 1 < n->at.n / sizeof(size_t) ? n->s.s + ((const size_t *)(const void *)n->at.s)[i + 1] : n->s.s + n->s.n~n->s.s + n->s.n
+sql: a lookup matches a table its name begins (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~if (name && strcasecmp(o.name, name)) continue;~if (name && strncasecmp(o.name, name, strlen(name))) continue;
+sql: Postgres's templates in the picker (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~ WHERE datallowconn AND NOT datistemplate) x~ WHERE datallowconn) x
+sql: Oracle: completion reads the server's own schemas too~test TESTS=sql_names~~src/sql/names.c~" UNION ALL SELECT ' ', SYS_CONTEXT~" OR 1 = 1 UNION ALL SELECT ' ', SYS_CONTEXT
+sql: nchar's length in bytes (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~CAST(q.l / 2 AS varchar)~CAST(q.l AS varchar)
+sql: a function's result taken for a parameter (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~CASE a.parameter_id WHEN 0 THEN 'r' ELSE 'p' END p~'p' p
+sql: a function's type lost (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~*f[3] == 'r' ? f[5] : "", *f[3] == 'r' ? strlen(f[5]) + 1 : 1)~"", 1)
+sql: another database asked for in its own case only (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~(d = dbat(k, j)) && strcasecmp(d, db);~(d = dbat(k, j)) && strcmp(d, db);
+sql: a database the server lacks logged in to (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~		if (!d || (size_t)snprintf(~		if (!d) d = db;¶		if ((size_t)snprintf(
+sql: the names of another database never read (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~strcpy(c.db, d), look(&c);~strcpy(c.db, d);
+sql: names still on their way told as none (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~!k->n.at.n ? -1 : names_each(~!k->n.at.n ? 0 : names_each(
+sql: the server's own names not read (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~c->to, o), c->q++;~c->to, o), c->q += 9;
+sql: Postgres's OUT arguments taken for parameters (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~f.proargmodes[i] = 't' OR (~(
+sql: Postgres's internal functions offered (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~ OR 'internal'::regtype = ANY (p.proargtypes) OR 'cstring'::regtype = ANY (p.proargtypes)~
+sql: Oracle's package routines without their package (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~NVL2(p.procedure_name, p.object_name, p.owner) s~p.owner s
+sql: Oracle's functions taken for procedures (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~WHEN MIN(a.position) OVER (PARTITION BY p.object_id, p.subprogram_id) = 0 THEN 'S'~WHEN 1 = 0 THEN 'S'
+sql: Oracle's blank for empty kept (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~if (!strcmp(f[i], " ")) *f[i] = 0;~if (0) *f[i] = 0;
+sql: half a read's names kept under the next read's (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~	names_free(&c->in);   /* half~	/* half
+sql: a connection's own database by its name logged in to again (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~if (*db && strcasecmp(db, c.db)) {~if (*db) {

@@ -1,0 +1,8 @@
+start q.sql
+see q.sql
+keys iselect region, sold_on, amount,<CR><CR>from sales<CR>order by region, sold_on;<Esc>kkArunn
+see running total of amount
+see adds up by sold_on in each region
+not sum(amount)
+keys <Esc>:q!<CR>
+end

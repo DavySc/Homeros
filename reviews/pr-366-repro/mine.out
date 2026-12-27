@@ -1,0 +1,32 @@
+caught	mine: NULLS FIRST of an ORDER BY item kept in its value
+caught	mine: ASC and DESC kept in the value
+caught	mine: Db2's average of whole numbers is whole
+caught	mine: Postgres rounds without its cast
+caught	mine: y = x is no alias
+caught	mine: AS name is no alias
+caught	mine: a bare alias is no alias
+caught	mine: no ORDER BY: the first value, a date or not
+caught(build)	mine: the list's values in the list's order, not the nearest first
+caught(build)	mine: every window function first in the popup
+caught	mine: an ORDER BY runs past the ;
+NOT CAUGHT	mine: an ORDER BY runs past a )
+caught	mine: an ORDER BY runs into OPTION and LIMIT
+caught	mine: a CASE's END ends the ORDER BY
+NOT CAUGHT	mine: t.* is a value
+NOT CAUGHT	mine: a time is no day
+NOT CAUGHT	mine: an outer query's columns are values
+caught	mine: DESC in small letters in a query in capitals
+NOT CAUGHT	mine: a value in parentheses twice in an average
+caught	mine: a note names no groups
+caught(build)	mine: Oracle's own columns in capitals
+NOT CAUGHT	mine: a constant orders the rows
+NOT CAUGHT	mine: a query in a value
+NOT CAUGHT	mine: a text over lines is a value
+caught	mine: nothing when no order can be guessed is skipped
+caught	mine: the name's blank is 1 when the order is asked
+caught	mine: a number counted from 0
+caught	mine: with a GROUP BY flag set by ORDER BY
+caught	mine: rank's value before its direction without a blank after the groups
+caught	mine: SQL Server gets NULLS LAST
+caught	mine: money of SQL Server is no number
+END

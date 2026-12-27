@@ -1,0 +1,31 @@
+mine: NULLS FIRST of an ORDER BY item kept in its value~test TESTS=snip_scope~~src/snip/scope.c~		if (is_word(q, y - 2, "nulls")) y -= 2;¶~
+mine: ASC and DESC kept in the value~test TESTS=snip_scope~~src/snip/scope.c~y -= is_word(q, y - 1, "asc") || is_word(q, y - 1, "desc");~;
+mine: Db2's average of whole numbers is whole~test TESTS=snip_scope~~src/snip/scope.c~if ((!dia || dia == 'd') && whole(v))~if (!dia && whole(v))
+mine: Postgres rounds without its cast~test TESTS=snip_scope~~src/snip/scope.c~case 's': if (dia == 'p')~case 's': if (0)
+mine: y = x is no alias~test TESTS=snip_scope~~src/snip/scope.c~if (!dia && op(q, a + 1, '=') && isname(q, a)) as = a, a += 2;~if (0) as = a, a += 2;
+mine: AS name is no alias~test TESTS=snip_scope~~src/snip/scope.c~else if (x > a && kw(q, x - 1) == K_AS) as = isname(q, x) ? x : -1, y = x - 1;~else if (0) y = x - 1;
+mine: a bare alias is no alias~test TESTS=snip_scope~~src/snip/scope.c~else if (x > a && isname(q, x) && !is(q, x - 1, '.') && TK(q, x - 1)->k != TQ_OP) as = x, y = x;~
+mine: no ORDER BY: the first value, a date or not~test TESTS=snip_scope~~src/snip/scope.c~if (first < 0 || (v->day && !AT(Val, vals, first).day)) first = i;~if (first < 0) first = i;
+mine: the list's values in the list's order, not the nearest first~test TESTS=snip_scope~~src/snip/scope.c~int i = k <= last ? last - k : k, no = 0;~int i = k, no = 0;
+mine: every window function first in the popup~test TESTS=snip_scope~~src/snip/scope.c~got++ ? i < listed ? 1 : 2 : 0~0
+mine: an ORDER BY runs past the ;~test TESTS=snip_scope~~src/snip/scope.c~o < q->n && !is(q, o, ')') && !is(q, o, ';'); o =~o < q->n && !is(q, o, ')'); o =
+mine: an ORDER BY runs past a )~test TESTS=snip_scope~~src/snip/scope.c~o < q->n && !is(q, o, ')') && !is(q, o, ';'); o =~o < q->n && !is(q, o, ';'); o =
+mine: an ORDER BY runs into OPTION and LIMIT~test TESTS=snip_scope~~src/snip/scope.c~else if (!cs && k && k < K_SOFT && k != K_LEFT && k != K_LOGIC) break;~
+mine: a CASE's END ends the ORDER BY~test TESTS=snip_scope~~src/snip/scope.c~if (k == K_CASE) cs++;~if (0) cs++;
+mine: t.* is a value~test TESTS=snip_scope~~src/snip/scope.c~ || (op(q, i, '*') && i == z - 1)) return v;~) return v;
+mine: a time is no day~test TESTS=snip_scope~~src/snip/scope.c~return strstr(type_of(w, ty, 0), "date") || strstr(w, "time");~return !!strstr(type_of(w, ty, 0), "date");
+mine: an outer query's columns are values~test TESTS=snip_scope~~src/snip/scope.c~int had = c.s < 0 || src(q, c.s)->b != own || !written(q, l, &c, w);~int had = c.s < 0 || !written(q, l, &c, w);
+mine: DESC in small letters in a query in capitals~test TESTS=snip_scope~~src/snip/scope.c~(char)(over.caps ? toupper : tolower)((unsigned char)*c)~(char)tolower((unsigned char)*c)
+mine: a value in parentheses twice in an average~test TESTS=snip_scope~~src/snip/scope.c~str_addz(o, "1.0 * "); else par = 0;~str_addz(o, "1.0 * ");
+mine: a note names no groups~test TESTS=snip_scope~~src/snip/scope.c~case 'e': if (*part) str_addz(o, " in each "), str_addz(o, over.in.s); break;~case 'e': break;
+mine: Oracle's own columns in capitals~test TESTS=snip_scope~~src/snip/scope.c~		const char *t = lowered(s, w);~		const char *t = (void)s, w;
+mine: a constant orders the rows~test TESTS=snip_scope~~src/snip/scope.c~	if (by < 0 || depth || str_add(&nn, "", 1)) return v;~	if (depth || str_add(&nn, "", 1)) return v;
+mine: a query in a value~test TESTS=snip_scope~~src/snip/scope.c~t->kw == K_SELECT || is_word(q, i, "over")~is_word(q, i, "over")
+mine: a text over lines is a value~test TESTS=snip_scope~~src/snip/scope.c~if (memchr(b, '\n', n) || (i > a~if ((i > a
+mine: nothing when no order can be guessed is skipped~test TESTS=snip_scope~~src/snip/scope.c~	if (over.ask && first < 0) return;~	if (over.ask && first < 0) first = 0;
+mine: the name's blank is 1 when the order is asked~test TESTS=snip_scope~~src/snip/scope.c~over.ask && strpbrk(wins[w].sql, "wW") ? " as ${2:" : " as ${1:"~" as ${1:"
+mine: a number counted from 0~test TESTS=snip_scope~~src/snip/scope.c~nr ? !star && nr == i + 1~nr ? !star && nr == i
+mine: with a GROUP BY flag set by ORDER BY~test TESTS=snip_scope~~src/snip/scope.c~*(k == K_GROUP ? &blk(q, f->own)->grp : &blk(q, f->own)->ord) = i + 2;~blk(q, f->own)->ord = i + 2;
+mine: rank's value before its direction without a blank after the groups~test TESTS=snip_scope~~src/snip/scope.c~case '_': if (*part) word(o, " ", 1, body); break;~case '_': break;
+mine: SQL Server gets NULLS LAST~test TESTS=snip_scope~~src/snip/scope.c~case 'N': if (dia)~case 'N': if (1)
+mine: money of SQL Server is no number~test TESTS=snip_scope~~src/snip/scope.c~    || (dia != 'p' && strstr(" money smallmoney ", w));~;

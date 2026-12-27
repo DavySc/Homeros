@@ -1,0 +1,19 @@
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select count(*), | from sales
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, count(*) n, | from sales group by region
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty, | from sales where qty > (select avg(qty) from sales) order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty, | from sales s order by s.region, s.sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select s.region, s.qty, | from sales as s order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select [region], [qty], | from [sales] order by [region], [sold_on]
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty as [my qty], | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty as 'q', | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, sold_on, qty, | from sales order by region, convert(date, sold_on)
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, sold_on, qty, | from sales order by region, sold_on, qty
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, city, sold_on, qty, | from sales order by region, city, sold_on, qty
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty, | from sales order by newid()
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty, | from sales order by case region when 'a' then 1 else 2 end, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select région = region, qty, | from sales order by région, sold_on
+ora	create table sales (region varchar2(20), sold_on date, amount number(10,2), "My Qty" integer); select region, "My Qty" q, | from sales order by region, sold_on desc
+ora	create table sales (region varchar2(20), sold_on date, amount number(10,2), "My Qty" integer); SELECT REGION, AMOUNT, | FROM SALES ORDER BY REGION, SOLD_ON
+ora	create table sales (region varchar2(20), sold_on date, amount number(10,2), "My Qty" integer); select region, amount, | from sales order by region, sold_on fetch first 5 rows only
+db2	create table sales (region varchar(20), sold_on timestamp, amount decimal(10,2), qty integer); select region, amount, | from sales order by region, sold_on fetch first 5 rows only with ur

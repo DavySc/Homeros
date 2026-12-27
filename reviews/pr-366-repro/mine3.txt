@@ -1,0 +1,18 @@
+mine2: WITHIN GROUP before OVER unread~test TESTS=snip_scope~~src/snip/scope.c~is_word(q, j, "within") || ~
+mine2: GROUP of WITHIN GROUP before OVER unread~test TESTS=snip_scope~~src/snip/scope.c~ || kw(q, j) == K_GROUP; ) j =~; ) j =
+mine2: a UNION's other half's aggregate leaves one row~test TESTS=snip_scope~~src/snip/scope.c~ && kw(q, i) != K_UNION && !(is(q, i, ')')~ && !(is(q, i, ')')
+mine2: an aggregate after the subquery's ) leaves one row~test TESTS=snip_scope~~src/snip/scope.c~ && !(is(q, i, ')') && TK(q, i)->m < b->sel); i++) {~; i++) {
+mine2: the next statement's aggregate leaves one row~test TESTS=snip_scope~~src/snip/scope.c~i < q->n && !is(q, i, ';') && kw(q, i) != K_UNION~i < q->n && kw(q, i) != K_UNION
+mine2: a WITH in parentheses is searched for aggregates~test TESTS=snip_scope~~src/snip/scope.c~if (kw(q, i + 1) == K_SELECT || kw(q, i + 1) == K_WITH) {~if (kw(q, i + 1) == K_SELECT) {
+mine2: a name after IS is an alias~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "is") || is_word(q, i, "ilike")~ || is_word(q, i, "ilike")
+mine2: a name after ILIKE is an alias~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "ilike") || is_word(q, i, "escape")~ || is_word(q, i, "escape")
+mine2: a name after ESCAPE is an alias~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "escape") || (is_word~ || (is_word
+mine2: a name after SIMILAR TO is an alias~test TESTS=snip_scope~~src/snip/scope.c~ || (is_word(q, i, "to") && is_word(q, i - 1, "similar"));~;
+mine2: a value with LIKE in it is one~test TESTS=snip_scope~~src/snip/scope.c~ : joins(q, i) && !names_one(q, i)) return v;~ : 0) return v;
+mine2: a value with a collation is a number~test TESTS=snip_scope~~src/snip/scope.c~v.str |= t->k == TQ_STRING || names_one(q, i) || (t->k~v.str |= t->k == TQ_STRING || (t->k
+mine2: texts joined by || are a number~test TESTS=snip_scope~~src/snip/scope.c~ || (t->k == TQ_OP && !strcmp(NM(q, t->w), "||"));~;
+mine2: after a call everything is in a call~test TESTS=snip_scope~~src/snip/scope.c~, call = i == call ? -1 : call;~;
+mine2: @x, y = z gives rows~test TESTS=snip_scope~~src/snip/scope.c~(op(q, a + 1, '=') || op(q, a + 2, '='))) return;~(op(q, a + 1, '='))) return;
+mine2: COUNT in capitals is no aggregate~test TESTS=snip_scope~~src/snip/scope.c~	for (char *c = b; *c; c++) *c = (char)tolower((unsigned char)*c);¶	return !!strstr(list, b);~	return !!strstr(list, b);
+mine2: a HAVING's aggregate does not count~test TESTS=snip_scope~~src/snip/scope.c~	for (int i = b->sel, j; i < q->n && !is(q, i, ';')~	for (int i = b->sel, j; i < (b->selz < 0 ? q->n : b->selz) && !is(q, i, ';')
+mine2: the place of an offer is not compared~test TESTS=snip_scope~~tests/test_snip_scope.c~ || (at && at[-1] != *t[3])) nbad++~) nbad++

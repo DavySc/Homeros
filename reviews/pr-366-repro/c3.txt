@@ -1,0 +1,16 @@
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty between 1 and amount, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty = 1 and amount > qty, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, note like city, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, note collate "C", | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty is not distinct from amount, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, not qty > amount, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, sold_on at time zone note, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, qty in (1, 2) or amount > qty, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty % city, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, case when qty > 1 then 1 else city end, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, iif(qty > 1, 1, city), | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, cast(qty as bigint) big, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, sales.qty, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, dbo.sales.qty, | from dbo.sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text); select region, public.sales.qty, | from public.sales order by region, sold_on

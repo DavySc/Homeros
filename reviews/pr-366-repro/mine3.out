@@ -1,0 +1,19 @@
+caught	mine2: WITHIN GROUP before OVER unread
+caught	mine2: GROUP of WITHIN GROUP before OVER unread
+NOT CAUGHT	mine2: a UNION's other half's aggregate leaves one row
+NOT CAUGHT	mine2: an aggregate after the subquery's ) leaves one row
+NOT CAUGHT	mine2: the next statement's aggregate leaves one row
+NOT CAUGHT	mine2: a WITH in parentheses is searched for aggregates
+NOT CAUGHT	mine2: a name after IS is an alias
+NOT CAUGHT	mine2: a name after ILIKE is an alias
+NOT CAUGHT	mine2: a name after ESCAPE is an alias
+caught	mine2: a name after SIMILAR TO is an alias
+caught	mine2: a value with LIKE in it is one
+NOT CAUGHT	mine2: a value with a collation is a number
+NOT CAUGHT	mine2: texts joined by || are a number
+NOT CAUGHT	mine2: after a call everything is in a call
+NOT CAUGHT	mine2: @x, y = z gives rows
+NOT CAUGHT	mine2: COUNT in capitals is no aggregate
+caught	mine2: a HAVING's aggregate does not count
+NOT CAUGHT	mine2: the place of an offer is not compared
+END

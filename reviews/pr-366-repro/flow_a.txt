@@ -1,0 +1,29 @@
+start q.sql
+see q.sql
+keys icreate table sales (region varchar(9), sold_on date, amount int);<CR>select region, amount,<CR><CR>from sales;<Esc>kArunn
+see running total of amount
+see adds up by sold_on
+keys <C-y>
+see sum(amount) over (order by sold_on rows between unbounded preceding and current row)
+keys region
+see over (order by region rows
+keys <Tab>so_far
+see so_far
+keys <Esc>uuuu
+not sum(
+keys :%d<CR>iSELECT region, sold_on, amount,<CR><CR>FROM sales<CR>ORDER BY region, sold_on;<Esc>kkAPREV
+see previous amount
+keys <C-y>
+see LAG(amount) OVER (PARTITION BY region ORDER BY sold_on) AS previous_amount
+keys <Esc>u
+not LAG
+keys kkA<CR>shar
+see share of amount
+keys <Tab><CR>
+see ROUND(100.0 * amount / NULLIF(SUM(amount) OVER (PARTITION BY region), 0), 2) AS
+keys pct,<CR>chan
+see change in amount
+keys <C-y>
+see amount - LAG(amount) OVER (PARTITION BY region ORDER BY sold_on) AS amount_change
+keys <Esc>:w<CR>:q!<CR>
+end
