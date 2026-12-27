@@ -103,6 +103,33 @@ see Task, you
 see In "review" now
 keys gg/Export per<CR><CR>
 see Tasks  2 of 3 done
+# a choice while another change is on its way, or while the page is read:
+# nothing is sent, and that stays on screen
+$ echo PATCH > ~/forgehost.slow
+keys /Test with<CR>a
+see Assignee of #1813
+keys you<CR>s
+see State of #1813
+keys Closed<CR>
+see Not sent, as another change is on its way
+see you  #1813
+not Reading
+see Not sent, as another change is on its way
+$ echo GET > ~/forgehost.slow
+keys grs
+see State of #1813
+keys Closed<CR>
+see Not sent, as the page is being read
+$ while [ -e ~/forgehost.slow ]; do sleep 0.1; done; sleep 3
+not Reading
+see Not sent, as the page is being read
+see Tasks  2 of 3 done
+# and it goes when a next change is taken, the cursor on the same line
+keys a
+see Assignee of #1813
+keys Piet<CR>
+see Piet  #1813
+not Not sent
 # Z Z while the page is read: nothing is sent, and that stays on screen
 keys ggc
 see Your text: Z Z

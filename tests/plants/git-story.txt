@@ -45,3 +45,6 @@ flows: "you" is offered without a name and takes the person off (flow_story)~flo
 flows: a choice keeps the name of the text sent before it, and its answer takes that draft away (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~} else if (!s) *out->draft = 0;~} else if (!s) { }
 flows: that a text was not sent is gone once the page is read (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~p->told = 1; return -1;~return -1;
 git: the keys in a preview wait for the Git window's command (test_forge)~test TESTS=forge~~src/git/keys.c~!focus(e, &f) || (f.a && f.a->type >= T_PREVIEW)) return 0;~!focus(e, &f) || (f.a && f.a->type > T_PREVIEW)) return 0;
+flows: that a change was refused is gone once the one before it is answered (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~	if (!p->told) *e->msg = 0; ~	*e->msg = 0; 
+flows: a change refused is said to wait for a reading when it waits for another change (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~core_msg(e, a && a->reading ?~core_msg(e, !(a && a->reading) ?
+flows: a refusal that was told stays for the next change's answer (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~p->renew = p->told = 0;~p->renew = 0;

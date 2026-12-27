@@ -300,7 +300,7 @@ static void sent(Aux *a)
 		str_free(&d.s); free(d.t);
 		return;
 	}
-	*e->msg = 0;
+	if (!p->told) *e->msg = 0;         /* told: a change refused meanwhile */
 	p->then(e, p, &d);
 	p->told = !!*e->msg;
 	str_free(&d.s); free(d.t);
@@ -387,7 +387,7 @@ int page_send(Editor *e, Page *p, void (*then)(Editor *, Page *, const Doc *), c
 	va_end(ap);
 	k->n = 1;
 	p->then = then;
-	p->renew = 0;
+	p->renew = p->told = 0;
 	if (r) core_msg(e, "git: out of memory");
 	else r = curl(p, k);
 	git_moved(e);
