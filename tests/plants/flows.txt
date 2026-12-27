@@ -35,7 +35,7 @@ flows: the keys no longer run a typed edit at the other cursors~flows FLOWS=test
 flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~0 && sql_dialect(t)
 flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~ || sql_key(e, key == 'K' ? 'K' : KEY_F5);~ || 1;
 flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
-flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*p == ',' || *p == ':')~*p == ','
+flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*q == ',' || *q == ':')~*q == ','
 flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~!strcmp(ft, "odin")) return odin(e, key);~!strcmp(ft, "odix")) return odin(e, key);
 flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶/* Go's SPC~NULL);¶}¶¶/* Go's SPC
 flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : is_ft(".lua")~is_ft(".lua")
@@ -113,3 +113,5 @@ flows: SPC m n in a table runs every row~flows FLOWS=tests/flow_go.txt~~src/synt
 flows: SPC m r in a .go file builds but runs nothing~flows FLOWS=tests/flow_go.txt~~src/tools/cmake.c~root : singledir, key == 'r' ? ran : NULL);~root : singledir, NULL);
 flows: a module beside a VERSION file, or with @v in its path, gets no gopls of its own~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~return !strcmp(v, "go1") || (m && strchr(m, '@'));~return *v || strstr(abs, "@v");
 flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);
+flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~&story_screen, &build_screen, &log_screen~&story_screen, NULL, &log_screen
+flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");

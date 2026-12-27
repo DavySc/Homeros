@@ -174,6 +174,80 @@ def azure():
                                      build(88, "refs/pull/409/merge", "failed"), build(87, "refs/pull/405/merge", None)]}),
     ]
 
+# --- builds (tests/flow_build.txt) -----------------------------------------
+# The flow's repository p has the commits: the last one's build failed, the
+# one two before it passed.  Asked to run its failed jobs again it runs, and
+# has passed the second time it is asked for after that.
+
+LOGS = "logs.example"      # where GitHub keeps a job's log: no login may come there
+reads = None               # how often the build was asked for since it runs again
+
+def sha(rev):
+    return subprocess.run(["git", "-C", os.environ["FLOW_DIR"] + "/p", "rev-parse", rev], check=True, capture_output=True, text=True).stdout.strip()
+
+def log(where, *lines):
+    return "\ufeff" + "".join(f"2026-12-24T10:39:{i:02}.1234567Z {line}\r\n" for i, line in enumerate((
+        "##[group]Run make test", "make test", "##[endgroup]", f"{where}src/close.c:2:5: warning: unused 'n'",
+        "\x1b[31mtwo tests\x1b[0m", *lines, "##[error]Process completed with exit code 2.")))
+
+def gh_job(number, name, how, *steps):
+    at = {"started_at": ago(18), "completed_at": ago(12)}
+    return dict(at, id=number, name=name, status="completed", conclusion=how,
+                steps=[dict(at, name=n, status="completed", conclusion=c) for n, c in steps])
+
+def gh_builds(method, host, path):
+    global reads
+    if host == LOGS:
+        return log("/home/runner/work/ledger/ledger/", "/home/runner/work/ledger/ledger/src/close.c:4:9: error: 'totl' undeclared")
+    if path.endswith("/runs/23456789012/rerun-failed-jobs") and method == "POST":
+        reads = 0
+        return {}
+    if path.endswith("/runs/23456789012"):
+        how = "failure"
+        if reads is not None:
+            reads += 1
+            how = None if reads < 2 else "success"
+        return {"name": "ledger-ci", "head_branch": "main", "head_sha": sha("HEAD"), "status": "completed" if how else "in_progress",
+                "conclusion": how, "workflow_id": 7, "created_at": ago(18), "run_started_at": ago(18), "updated_at": ago(12)}
+    if "/runs/23456789012/jobs" in path:
+        bad = "failure" if reads is None else "success"
+        return {"jobs": [gh_job(71, "docs", "success", ("Build the manual", "success")),
+                         gh_job(72, "tests", bad, ("Check out", "success"), ("Run make test", bad), ("Upload", "skipped"))]}
+    if "/workflows/7/runs?branch=main&status=success" in path:
+        return {"workflow_runs": [{"head_sha": sha("HEAD~2"), "updated_at": ago(3 * DAY)}]}
+    if path.endswith("/jobs/72/logs"):
+        return f"https://{LOGS}/72?sig=x"
+
+def az_builds(method, path):
+    global reads
+    if "builds/90/stages/Test?" in path and method == "PATCH":
+        reads = 0
+        return {}
+    if "builds/90?" in path:
+        how = "failed"
+        if reads is not None:
+            reads += 1
+            how = None if reads < 2 else "succeeded"
+        return {"definition": {"id": 7, "name": "nightly"}, "sourceBranch": "refs/heads/main", "sourceVersion": sha("HEAD"),
+                "status": "completed" if how else "inProgress", "result": how, "queueTime": ago(18), "startTime": ago(18), "finishTime": ago(12)}
+    if "builds/90/timeline" in path:
+        def record(i, up, kind, name, result, start, **more):
+            return dict({"id": i, "parentId": up, "type": kind, "name": name, "state": "completed", "result": result,
+                         "startTime": ago(start), "finishTime": ago(12), "log": {"id": 12}}, **more)
+        return {"records": [record("t2", "j1", "Task", "Test the ledger", "failed", 15), record("j1", "p1", "Job", "Linux", "failed", 18),
+                            record("s1", None, "Stage", "All tests", "failed", 18, identifier="Test"), record("p1", "s1", "Phase", "x", "failed", 18),
+                            record("s2", None, "Stage", "Lint", "succeeded", 19, identifier="Lint"),
+                            record("t1", "j1", "Task", "Compile", "succeeded", 17), record("c1", "s1", "Checkpoint", "x", "succeeded", 18)]}
+    if "definitions=7&branchName=refs/heads/main&resultFilter=succeeded" in path:
+        return {"value": [{"sourceVersion": sha("HEAD~2"), "finishTime": ago(3 * DAY)}]}
+    if "builds/90/logs/12?" in path:
+        return log("/__w/1/s/", "Failed Totals.Round")
+    if "test/runs?buildUri=vstfs:///Build/Build/90&" in path:
+        return {"value": [{"id": 5}]}
+    if "test/Runs/5/results?outcomes=Failed" in path:
+        return {"value": [{"testCaseTitle": "Totals round up", "errorMessage": "Expected 3, got 2\r\nat x", "stackTrace":
+                           "   at Check.Equal() in D:\\a\\1\\s\\lib\\check.cs:line 9\r\n   at Totals.Round() in D:\\a\\1\\s\\src\\close.c:line 4"}]}
+
 def link(rel, url):
     return {"rel": rel, "url": url, "attributes": {}}
 
@@ -244,11 +318,15 @@ class Site(http.server.BaseHTTPRequestHandler):
             os.remove(home + "forgehost.slow")
             time.sleep(2)
         code, body = 404, {"message": "Not here"}
+        if self.headers["Host"] == LOGS:
+            hub, known = True, "Authorization" not in self.headers
         if ended or not known:
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)
         elif hub and self.command == "GET" and os.path.exists(home + "forgehost.fail"):
             os.remove(home + "forgehost.fail")
             code, body = 500, {"message": "Server is busy"}
+        elif (a := gh_builds(self.command, self.headers["Host"], self.path) if hub else az_builds(self.command, self.path)) is not None:
+            code, body = 302 if isinstance(a, str) and a.startswith("https:") else 200, a
         elif hub and (self.path != "/graphql" or b"mutation" in asked):
             code, body = 200, hub_change(self.command, self.path, json.loads(asked or "{}"))
         elif not hub and (self.command == "PATCH" or "/$Task?" in self.path or "/comments?format" in self.path):
@@ -262,8 +340,10 @@ class Site(http.server.BaseHTTPRequestHandler):
                 if part in self.path:
                     code, body = 200, a
                     break
-        text = json.dumps(body).encode() if code != 302 else b"<html>Object moved</html>"
+        text = (body if isinstance(body, str) else json.dumps(body)).encode() if code != 302 else b"<html>Object moved</html>"
         self.send_response(code)
+        if code == 302 and body:
+            self.send_header("Location", body)
         self.send_header("Content-Length", str(len(text)))
         self.end_headers()
         self.wfile.write(text)

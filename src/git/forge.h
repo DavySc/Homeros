@@ -61,15 +61,15 @@ typedef struct Screen {
 	const char *(*hint)(struct Page *p, const View *v, int i);   /* the keys that work on section i */
 	void (*free)(struct Page *p);                                /* data; NULL: it has none */
 } Screen;
-enum { S_INBOX, S_PR, S_STORY, S_BUILD, NSCREEN };
+enum { S_INBOX, S_PR, S_STORY, S_BUILD, S_LOG, NSCREEN };
 extern const Screen *const forge_screens[NSCREEN];   /* NULL: not built yet, Enter opens the browser */
-extern const Screen inbox_screen, story_screen;
+extern const Screen inbox_screen, story_screen, build_screen, log_screen;
 
 typedef struct Page {
 	const Screen *s;
 	Site site;
 	long long id, sub;         /* the pull request, story or build; the inbox 0.  sub: a part of it, a build's log */
-	int every;                 /* the view sets it: read again after so many seconds while in a window; 0 never */
+	int every;                 /* the view sets it when the answers say: read again after so many seconds while in a window; 0 never */
 	long now;                  /* the time ages count from */
 	char branch[256];          /* the local branch, "" when detached */
 	char me[128];              /* the site's name for you: GitHub's login, Azure DevOps' id; the screen reads it */
@@ -146,12 +146,15 @@ int  az_field(const Doc *d, int item, const char *name);   /* a field ("System.T
    M_NONE removed */
 int  az_state(Page *p, const Doc *types, const Doc *d, int item);
 
+extern int page_second;            /* of Page.every, in ms */
 /* page.c: the screen s of item id (and its part sub, or 0) in the current window */
 struct Repo;
 struct Page *page_here(struct Editor *e, const Screen *s);   /* screen s's page in the current window, NULL when it is another */
 int  page_open(struct Editor *e, struct Repo *r, int s, long long id, long long sub);
 /* git diff a b in the diff buffer (keys.c); names the site gave are never options */
 void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
+/* q, then yes once it is answered with y */
+void page_confirm(struct Editor *e, struct Repo *r, void (*yes)(struct Editor *e, struct Repo *r, const char *a), const char *q);
 /* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
    "DELETE") with body (JSON, NULL none) of content type type (NULL: JSON).
    then gets the answer whatever its status; code 0: none came, and the

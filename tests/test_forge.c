@@ -166,10 +166,12 @@ static void shows(const Screen *screen, const char *seed, long long id, int az, 
 	Page *p = page(screen, id, az);
 	Str s = slurp(seed);
 	CHECK(s.n > 2);
+	p->sub = 7;                        /* a log's */
 	const char *at = s.s + 2;
 	for (int round = 0, asked = 1; asked; round++) {
-		for (int i = 0; i < NRUN; i++) p->run[i].n = 0, p->run[i].cfg.n = 0, p->run[i].out.n = 0;
+		for (int i = 0; i < NRUN; i++) p->run[i].n = p->run[i].git = 0, p->run[i].cfg.n = 0, p->run[i].out.n = 0;
 		p->s->ask(p, round);
+		CHECK(!p->run[0].cfg.n || !strstr(p->run[0].cfg.s, "a&b"));   /* a branch in a query */
 		asked = 0;
 		for (int i = 0; i < NRUN; i++) {
 			for (int k = 0; k < p->run[i].n; k++) {
@@ -230,11 +232,12 @@ static void then(Editor *ed, Page *p, const Doc *d)
 /* answer n of our curl; its status */
 static void answer(int n, const char *text, int status) { sh("printf '%s\\036%d\\n' > a%d", text, status, n); }
 
-/* the inbox's buffer */
+/* the screen's buffer */
+static int on = S_INBOX;
 static Aux *scr(void)
 {
 	Aux *a = git_repos ? git_repos->aux : NULL;
-	while (a && a->type != T_PAGE + S_INBOX) a = a->next;
+	while (a && a->type != T_PAGE + on) a = a->next;
 	return a;
 }
 
@@ -358,6 +361,79 @@ static void moved(void)
 	sh("! grep Bearer d* && grep -q '^user = \"sam:made-up-' d* && ! grep location d*");
 }
 
+static int curls(void) { Str s = kept("n"); int n = atoi(s.s); str_free(&s); return n; }
+static void run(int ms) { for (long long z = loop_now() + ms * 1000000ll; loop_now() < z; ) CHECK(loop_once(10) == 0); }
+/* what the screen says in a while, by itself */
+static void says(const char *what)
+{
+	for (int i = 0; i < 500 && !strstr(scr()->v.text.s, what); i++) run(20);
+	CHECK(strstr(scr()->v.text.s, what));
+}
+
+/* a running build is read again by itself (Every.tla): while a window shows
+   it, the cursor there or not, and not beside a change being sent */
+static void every(const char *seed)
+{
+	sh("tail -c +3 '%s/tests/fuzz_forge/build-running' > again; git -C repo remote set-url origin https://github.com/acme/ledger.git", seed);
+	page_second = 10;
+	CHECK(!page_open(&e, git_repos, S_BUILD, 405, 0));
+	on = S_BUILD;
+	/* the first reading ends with the cursor in another window */
+	CHECK(!core_split(&e, 0, 0) && !core_edit_file(&e, "repo/f.txt", 0));
+	int n = curls();
+	says("Running on fix/a&b");
+	for (int i = 0; i < 500 && curls() < n + 5; i++) run(20);
+	CHECK(curls() >= n + 5);
+	CHECK(!core_close(&e, 0));
+	/* the site gone for a while: the page says so and comes back by itself */
+	sh("mv again was; printf '{\"message\":\"Gone\"}\\036404\\n%%.0s' 1 2 > again");
+	says("not read: Gone");
+	sh("mv was again");
+	says("Running on");
+	/* a login turned down: Git, which may ask you, is asked no more */
+	sh("mv again was; printf '{}\\036401\\n%%.0s' 1 2 > again");
+	says("not read:");
+	Str l = kept("logins");
+	run(500);
+	Str l2 = kept("logins");
+	CHECK(strstr(scr()->v.text.s, "not read:") && !strcmp(l.s, l2.s));
+	str_free(&l); str_free(&l2);
+	sh("mv was again");
+	page_again(&e, scr()->page);
+	idle();
+	while (scr()->reading) run(10);
+	sh("touch slow");
+	CHECK(!page_send(&e, scr()->page, then, "POST", NULL, "{}", "https://api.github.com/x/9"));
+	run(500);
+	CHECK(!scr()->reading && scr()->page->send.pid >= 0);
+	sh("rm slow");
+	idle();
+	type("q");
+	run(300);
+	n = curls();
+	run(500);
+	CHECK(curls() == n);
+
+	/* Azure DevOps runs the stages that failed again; none known, nothing is
+	   said to run.  A build that ended is not read again by itself */
+	sh("git -C repo remote set-url origin https://dev.azure.com/acme/web/_git/ledger");
+	answer(n + 1, "{\"status\":\"completed\",\"result\":\"failed\"}\\0362" "00\\n{\"records\":[]}", 200);
+	answer(n + 2, "{\"value\":[]}\\0362" "00\\n{\"value\":[]}", 200);
+	CHECK(!page_open(&e, git_repos, S_BUILD, 90, 0));
+	idle();
+	run(300);
+	CHECK(strstr(scr()->v.text.s, "Failed on") && curls() == n + 2);
+	type("ry");
+	CHECK(strstr(e.msg, "No stage of this build") && scr()->page->send.pid < 0 && !scr()->reading);
+	/* one that passed has nothing to run again */
+	answer(n + 3, "{\"status\":\"completed\",\"result\":\"succeeded\"}\\0362" "00\\n{\"records\":[]}", 200);
+	page_again(&e, scr()->page);
+	idle();
+	*e.msg = 0;
+	type("r");
+	CHECK(strstr(scr()->v.text.s, "Passed on") && !*e.msg);
+}
+
 static void on_loop(void)
 {
 	setenv("GIT_CONFIG_GLOBAL", "/dev/null", 1); setenv("GIT_CONFIG_NOSYSTEM", "1", 1);
@@ -368,9 +444,10 @@ static void on_loop(void)
 	CHECK(getcwd(seed, sizeof seed));
 	/* our curl: run k keeps its config as c<k> and answers with a<k>;
 	   d<its process> is the same, as some run beside each other */
-	sh("mkdir bin repo && echo 0 > n && echo 0 > logins && printf '%%s\\n' '#!/bin/sh' 'cd \"%s\"' 'k=$(($(cat n) + 1)); echo $k > n'"
+	sh("mkdir bin repo && echo 0 > n && echo 0 > logins && printf '%%s\\n' '#!/bin/sh' 'cd \"%s\"' 'k=$(($(cat n) + 1)); echo $k > n.$$; mv n.$$ n'"
 	   " 'echo \"$@\" >> args; tee d$$ > c$k; m=$(sed -n \"s/^write-out = .\\x1e\\([0-9a-f]*\\)%%.*/\\1/p\" c$k)'"
-	   " '[ -f b$k ] && sleep $(cat b$k); sed \"s/\\x1e/&$m/\" a$k; [ -f w$k ] && exec sleep $(cat w$k)' > bin/curl && chmod +x bin/curl", tmp);
+	   " 'while [ -f slow ]; do sleep 0.01; done; f=a$k; [ -f $f ] || f=again'"
+	   " '[ -f b$k ] && sleep $(cat b$k); sed \"s/\\x1e/&$m/\" $f; [ -f w$k ] && exec sleep $(cat w$k)' > bin/curl && chmod +x bin/curl", tmp);
 	snprintf(path, sizeof path, "%s/bin:%s", tmp, getenv("PATH"));
 	setenv("PATH", path, 1);
 	sh("tail -c +3 '%s/tests/fuzz_forge/inbox-github' > read", seed);
@@ -448,6 +525,7 @@ static void on_loop(void)
 	CHECK(atoi(c.s) <= 18);
 	str_free(&c);
 	moved();
+	every(seed);
 	/* the login is nowhere but in what our curl kept */
 	sh("! grep -rq made-up- args repo/f.txt $(ls -d repo/.git/* | grep -v config)");
 	git_free();
@@ -485,6 +563,21 @@ int main(void)
 	/* nobody asks you about what is not yours; a feature's parts are no tasks */
 	shows(&story_screen, "tests/fuzz_forge/story-azure-feature", 1702, 1, (const char *const[]){ "Customer reporting  #1702", "Feature, nobody yet\n", "~asks you",
 		"Parts  0 of 1 done\n  \xe2\x97\x90 Export per customer", "Comments  1\nAnna  1 day ago\nWho takes this?\n", NULL });
+	/* a build: the commits, each error once with its code, the steps when they ran */
+	shows(&build_screen, "tests/fuzz_forge/build-github", 405, 0, (const char *const[]){ "~Build the manual", "\xe2\x9c\x97 3 errors on fix/a&b ", "took 10 minutes",
+		"Broke with  2 ", "last passed 4 weeks ago", "  0123456 Close the month faster ", "Anna, ", "  89abcde  ", "Piet, ", "Errors  3\n",
+		"  \xe2\x9c\x97 error: 'totl' undeclared ", " src/git/forge.h:4\n", "        3  three;\n        4  four;\n", "  \xe2\x9c\x97 CHECK(total == 3) failed ", " src/git/build.c:12\n  \xe2\x9c\x97 error ", " Makefile:1\n        1  all: here\n",
+		"Steps\n", "  \xe2\x9c\x93 docs ", "5:30", "  \xe2\x9c\x97 tests ", "    \xe2\x9c\x93 Check out ", " \xe2\x94\x81 ", "0:05\n",
+		"    \xe2\x9c\x97 Run make test ", " \xe2\x94\x81\xe2\x94\x81", "5:15\n", "      Upload\n", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-github-plain", 405, 0, (const char *const[]){ "~    one", "\xe2\x9c\x97 Failed on ", "No earlier build of this branch passed",
+		"  \xe2\x9c\x97 Process completed with exit code 2.\n    two\n    three\n    four\n", "Steps\n  \xe2\x9c\x97 Run make test", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-github-many", 405, 0, (const char *const[]){ "~no 41", "\xe2\x9c\x97 42 errors on ", "no 40", "The others are in the browser", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-azure", 405, 1, (const char *const[]){ "~totl", "\xe2\x9c\x97 2 tests failed on !405 ", "nightly, ", "the same commit passed before", "Failed tests  2\n",
+		"  \xe2\x9c\x97 Totals round up ", " src/git/forge.h:4\n", "        4  four;  ", "Expected 3, got 2\n", "  \xe2\x9c\x97 No place\n    Timed out\n",
+		"  \xe2\x9c\x97 Test: Linux ", "9:40\n", "    \xe2\x9c\x93 Compile ", "3:00\n", "    \xe2\x9c\x97 Test the ledger ", "5:00\n", "    Test: Windows", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-azure-many", 405, 1, (const char *const[]){ "\xe2\x9c\x97 40+ tests failed on !405 ", "T39", "The others are in the browser", NULL });
+	shows(&build_screen, "tests/fuzz_forge/build-running", 405, 0, (const char *const[]){ "~took", "\xe2\x97\x90 Running on fix/a&b ", "Steps\n", "  \xe2\x97\x90 Run make test ", "  \xe2\x97\x8b Upload\n", NULL });
+	shows(&log_screen, "tests/fuzz_forge/log-github", 405, 0, (const char *const[]){ "~2026-12-24T", "Run make test\nmake    test\n/home/runner/", "\nProcess completed with exit code 2.\n", NULL });
 	on_loop();
 	puts("test_forge: ok");
 	return 0;
