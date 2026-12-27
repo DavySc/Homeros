@@ -795,6 +795,8 @@ static void filetypes(void)
 	CHECK(!pclose(p));
 	/* an unnamed buffer */
 	CHECK(!syntax_filetype(NULL, NULL));
+	CHECK(syntax_conns("/h/.config/homeros/sql") && syntax_conns("C:\\h\\homeros\\sql") && syntax_conns("C:\\h/homeros/sql"));
+	CHECK(!syntax_conns("/h/homeros/sqlx") && !syntax_conns("/h/xhomeros/sql") && !syntax_conns(NULL));
 	/* Neovim knows no .dl */
 	CHECK(!strcmp(syntax_filetype("x/a.dl", NULL), "souffle"));
 	printf("test_syntax: %zu file names' filetypes as Neovim's\n", sizeof names / sizeof *names);

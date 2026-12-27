@@ -107,6 +107,18 @@ int  tools_make(struct Editor *e, const char *cmd);
    --test-filter the test the cursor is in (none: a message).
    0 ok, -1 msg set. */
 int  tools_cmake(struct Editor *e, int key, const char *cmd);
+/* :Ask (SPC a): asks the Claude Code running in the pane "agent" of the
+   Rex terminal (F4.16; Davy on the design's card, 2026-12-27: "Build it,
+   focus stays in Homeros"; no editor to copy).  Rex's action ask_agent
+   (assets/rex-ask.lua, `rex do ask_agent --args -`, never through a
+   shell) gets a JSON object on its stdin: question, q on one line, and
+   context, "path:first-last" (relative to the current directory, " (unsaved
+   changes)" after it), a line per diagnostic that starts on lines l1 to l2
+   (from 0), then those lines; no control character but newline and tab.
+   With q "" the action puts the context in Claude's box and the focus
+   there.  Its answer, an error in Rex's words or none within 5 s, comes
+   as a message; the editor runs on. */
+void tools_ask(struct Editor *e, size_t l1, size_t l2, const char *q);
 /* The next place a compiler or a test names in s[0, n), from *at on: the
    path [a, z), line and column from 1, and msg, where the rest of the line
    starts.  path:line[:col] (gcc, clang, rustc's " --> ", Lean, grep -n),

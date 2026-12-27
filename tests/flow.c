@@ -12,6 +12,8 @@
                    must exit 0; a see right after it counts the frames shown
                    while it ran too
                    ($FLOW_DIR that folder, $FLOW_SRC tests/)
+     env NAME=TEXT the next commands and the editor get it (a program in
+                   $FLOW_DIR/bin stands in for the one on PATH)
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
@@ -171,7 +173,9 @@ int main(int argc, char **argv)
 		CHECK(!mkdir(p, 0700) && !setenv(env[i], p, 1));
 	}
 	setenv("FLOW_DIR", dir, 1);
-	unsetenv("WAYLAND_DISPLAY");
+	snprintf(line, sizeof line, "%s/bin:%s", dir, getenv("PATH"));
+	setenv("PATH", line, 1);
+	unsetenv("WAYLAND_DISPLAY"), unsetenv("REX_BLOCK");
 	while (fgets(line, sizeof line, f)) {
 		lineno++;
 		line[strcspn(line, "\n")] = 0;
@@ -187,6 +191,7 @@ int main(int argc, char **argv)
 			if (sh(a)) fail("command", a);
 		}
 		else if (!strncmp(line, "cd ", 3)) { if (chdir(a)) fail("cd", a); }
+		else if (!strncmp(line, "env ", 4)) { if (putenv(strdup(a))) fail("env", a); }
 		else if (!strncmp(line, "start", 5)) start(bin, a);
 		else if (!strncmp(line, "keys ", 5)) type(a);
 		else if (!strncmp(line, "see ", 4)) {

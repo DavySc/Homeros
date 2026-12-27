@@ -720,6 +720,16 @@ void lsp_restart(LspDoc *d)
 }
 
 const LspDiag *lsp_diags(const LspDoc *d, int *n) { *n = d ? d->diag.n : 0; return d ? d->diag.v : NULL; }
+
+void lsp_diag_line(Str *o, const LspDiag *d)
+{
+	static const char *const type[] = { "error", "warning", "info", "note" };
+	str_addf(o, "%s: ", type[d->sev - 1]);
+	for (const char *m = d->msg + strspn(d->msg, " \t"); *m; m++)
+		if (*m != '\n') str_add(o, m, 1);
+		else for (str_add(o, " ", 1); m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}
+}
+
 const LspDiag *lsp_progress(const LspDoc *d, int *n) { *n = d ? d->prog.n : 0; return d ? d->prog.v : NULL; }
 
 static int current(const LspDoc *d, long ver) { return ver == d->ver && !d->chg.n; }   /* no edit since ver */

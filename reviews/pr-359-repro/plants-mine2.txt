@@ -1,0 +1,3 @@
+mine2: an earlier Claude record blocked, the last idle: sent anyway~flows FLOWS=tests/flow_ask.txt~~assets/rex-ask.lua~claude = true¶        if s.state == "blocked" then error("Claude is waiting for your answer in its pane.", 0) end~claude = s
+mine2: rex's words lost when it is late~test TESTS=tools_ask~~src/tools/ask.c~	proc_kill(A.proc);~
+mine2: the message goes nowhere~test TESTS=tools_ask~~src/tools/ask.c~on_rex, e)) < 0~on_rex, NULL)) < 0

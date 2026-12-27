@@ -10,6 +10,11 @@ typedef struct Syntax Syntax;
 
 /* The grammar for path's file type, or NULL if there is none. */
 Syntax *syntax_open(const char *path, const Text *t);
+/* Is path the SQL connections file as sql.c reads it (file_stdpath's
+   homeros/sql, either separator on Windows)?  The screen hides its
+   passwords (syntax_conceal) and :Ask does not send them (thread 0's,
+   agreed) */
+int syntax_conns(const char *path);
 /* Neovim's 'filetype' for path ("sql", "cpp" for a .h), NULL when unknown
    or path is NULL (an unnamed buffer), as vim.filetype.match() with the
    buffer's lines: a .v is "verilog" only when t's content is Verilog (its

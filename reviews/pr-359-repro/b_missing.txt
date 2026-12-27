@@ -1,0 +1,10 @@
+# no rex on PATH
+$ printf 'a\n' > a.txt
+env REX_BLOCK=b1
+start a.txt
+see NORMAL
+keys :Ask why<CR>
+see Ask: 
+$ sleep 1
+keys :q!<CR>
+end
