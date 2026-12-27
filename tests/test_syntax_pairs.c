@@ -124,7 +124,16 @@ static void halves(void)
 			syntax_faces(s, 0, n + 40, f);
 			syntax_free(s);
 			CHECK(!memcmp(g, f + a + 40, n - a));
+			/* and the bracket deleted: the parse then starts at or past
+			   where the last one's count did, and must not go on from it */
+			s = read_from("a.c", t, l);
 			CHECK(!text_delete(t, 0, 40));
+			syntax_edit(s, t, 0, 40, "", 0);
+			while (syntax_update(s, t, NULL, &r1, &r2) == 2) ;
+			a = text_line_start(t, text_line_of(t, a + 40 < n ? a + 40 : n - 1));
+			syntax_faces(s, a, n, g);
+			syntax_free(s);
+			CHECK(!memcmp(g, all + a, n - a));
 		}
 		text_free(t);
 		cuts++;

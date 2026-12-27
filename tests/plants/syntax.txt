@@ -187,7 +187,7 @@ syntax: a bracket that error recovery added counts (test_syntax_pairs, half-type
 syntax: Nix's ${ opens nothing (test_syntax_pairs)~test TESTS=syntax_pairs~~src/syntax/syntax.c~strpbrk(c + 1, "()[]{}")) {~strpbrk(c + 1, "()[]{}") && c == type) {
 syntax: the count from the window's start is not kept, so it starts again there (test_syntax_pairs, half-typed texts)~test TESTS=syntax_pairs~~src/syntax/syntax.c~from ? g->open : (Pairs){ 0 };~(Pairs){ 0 };
 syntax: an edit above the window does not move where the count starts (test_syntax_pairs, half-typed texts)~test TESTS=syntax_pairs~~src/syntax/syntax.c~		g->from = moved(g->from, e->start_byte, e->old_end_byte - e->start_byte, e->new_end_byte - e->start_byte);~		;
-syntax: the count of the old tree goes on in the new one (test_syntax_pairs, a key before the last bracket)~test TESTS=syntax_pairs~~src/syntax/syntax.c~		g->from = 0;¶		g->open = pairs(~		g->open = pairs(
+syntax: the count of the old tree goes on in the new one (test_syntax_pairs, half-typed texts)~test TESTS=syntax_pairs~~src/syntax/syntax.c~		g->from = 0;¶		g->open = pairs(~		g->open = pairs(
 syntax: a window past MANY children of a list has no levels (test_syntax_pairs, a long list's end)~test TESTS=syntax_pairs~~src/syntax/syntax.c~			more = ts_tree_cursor_goto_first_child_for_byte(&s->tc, a) >= 0;~			more = 0;
 syntax: the braces of a Lua table have no level (test_syntax_pairs)~test TESTS=syntax_pairs~~src/syntax/syntax.c~ || *was == FACE_CONSTRUCTOR~
 syntax: a bracket that is no bracket by the highlights gets a level (test_syntax_pairs, a Markdown link)~test TESTS=syntax_pairs~~src/syntax/syntax.c~if (was && (*was == FACE_PUNCTUATION_BRACKET || *was == FACE_CONSTRUCTOR)) *was = f;~if (was) *was = f;
