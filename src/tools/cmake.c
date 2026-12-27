@@ -121,17 +121,19 @@ static int solution(const char *f, char *root, char *sln)
 static char *text_of(const char *f);
 /* P[cur]'s build directory, in its root: where its .clangd points clangd
    (CompilationDatabase), so both use one; else build, where clangd looks
-   by itself.  A plain relative path only: it goes into shell commands */
+   by itself.  A plain relative path only, as it goes into shell
+   commands, and not ".", which would build among the sources.  Another one
+   than before has its own executables: the target kept is asked again */
 static void builddir(void)
 {
-	char f[PATH_MAX + 16], *d = P[cur].dir, end = '\n';
+	char f[PATH_MAX + 16], d[sizeof P->dir] = "", end = '\n';
 	snprintf(f, sizeof f, "%s/.clangd", P[cur].root);
 	char *s = text_of(f);
-	*d = 0;
 	for (char *l = s; l && !*d; l = (l = strchr(l, '\n')) ? l + 1 : NULL)
 		sscanf(l, " CompilationDatabase: %63[A-Za-z0-9._/-]%c", d, &end);
 	free(s);
-	if (!*d || !strchr("\r\n", end) || strchr("-/", *d) || !strcmp(d, "Ancestors") || !strcmp(d, "None")) strcpy(d, "build");
+	if (!d[strspn(d, "./")] || !strchr("\r\n", end) || strchr("-/", *d) || !strcmp(d, "Ancestors") || !strcmp(d, "None")) strcpy(d, "build");
+	if (strcmp(P[cur].dir, d)) strcpy(P[cur].dir, d), P[cur].target[0] = 0;
 }
 
 /* The project of the current buffer (its directory; the current one for a

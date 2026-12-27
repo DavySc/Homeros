@@ -753,11 +753,22 @@ int main(void)
 	feed(":CMake test\r");
 	until("Compilation finished");
 	CHECK(!stat("g/out/dbg/compile_commands.json", &st) && !stat("g/out/dbg/hi", &st) && stat("g/build", &st));
-	CHECK(!remove("g/ran"));
+	CHECK(!remove("g/out/dbg/ran"));   /* CTest runs it in the build directory */
 	feed(" mr");
 	for (int i = 0; i < 1000 && (stat("g/ran", &st) || tools_term()); i++) loop_once(10);
 	CHECK(!stat("g/ran", &st) && !tools_term() && stat("g/build", &st));
-	for (const char *const *k = (const char *const[]){ "a;b", "/abs", "-x", "C:/x", "a b", "None", "Ancestors", "", NULL }; *k; k++) {
+	/* F5's command after .clangd names another directory, then the first again,
+	   configured already: that one's executable, not the one kept */
+	for (int k = 0; k < 2; k++) {
+		put("g/.clangd", k ? "CompileFlags:\n  CompilationDatabase: out/dbg\n" : "CompileFlags:\n  CompilationDatabase: ../g2\r\n");
+		feed(":CMake debug\r");
+		for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
+		snprintf(path, sizeof path, "debug: starting \"%s/g/%s/hi\" ", T, k ? "out/dbg" : "../g2");
+		if (strcmp(e.msg, path)) { fprintf(stderr, "F5 in %s: %s\n", k ? "out/dbg" : "../g2", e.msg); CHECK(0); }
+		for (int i = 0; i < 500 && !strstr(e.msg, "ended"); i++) loop_once(10);
+		CHECK(!strcmp(e.msg, "debug: the program ended with code 0"));
+	}
+	for (const char *const *k = (const char *const[]){ "a;b", "/abs", "-x", "C:/x", "a b", ".", "./", "None", "Ancestors", "", NULL }; *k; k++) {
 		snprintf(path, sizeof path, "# CompilationDatabase: no\nCompileFlags:\n  CompilationDatabase: %s\n", *k);
 		put("g/.clangd", path);
 		feed(":CMake info\r");

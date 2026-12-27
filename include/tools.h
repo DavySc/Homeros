@@ -73,7 +73,8 @@ int  tools_make(struct Editor *e, const char *cmd);
    Ninja for a new build directory when ninja is on $PATH), clean, type (a
    picker of the four build types, then configure; Debug at first, per
    project), target (the executables of CMake's File API reply: the only
-   one, or a picker; kept until the next configure), run (build, then the
+   one, or a picker; kept until the next configure or another build
+   directory), run (build, then the
    target, the rest of cmd its arguments, on a pseudo-terminal of its own
    below the windows, in the project's root), debug (as run, but the target
    and its arguments go to debug_start, in the editor's directory), test
@@ -81,7 +82,9 @@ int  tools_make(struct Editor *e, const char *cmd);
    or info,
    for the project: the topmost directory of the unbroken chain of
    CMakeLists.txt above the buffer.  Its build directory is build, or the
-   one its .clangd names (CompilationDatabase, a plain relative path).
+   one its .clangd names (CompilationDatabase, a relative path of letters,
+   digits and . _ / -, as build-clang or ../out); any other value (absolute,
+   quoted, ".") gives build without a message, and :CMake info shows it.
    They run as tools_make does, in that directory; a write or
    SPC c C builds again without running.  Outside a project SPC m m,
    m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,
