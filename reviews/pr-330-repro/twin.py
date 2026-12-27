@@ -1,6 +1,6 @@
 # twin.py SEED N DRIVER: Insert-mode pastes with cursors (no line break in the text) against the same text typed, both on our driver
 import os, json, random, sys
-src = open('tools/conform.py').read(); src = src[:src.rindex('main()')]
+src = open('tools/conform.py').read(); src = src.replace("if __name__ == '__main__': main()", '').rstrip().removesuffix('main()')
 g = {'__file__': os.path.abspath('tools/conform.py'), '__name__': 'conform'}
 exec(compile(src, 'conform.py', 'exec'), g)
 from concurrent.futures import ThreadPoolExecutor

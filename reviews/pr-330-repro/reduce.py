@@ -1,5 +1,5 @@
 import os, json, re, sys
-src = open('tools/conform.py').read(); src = src[:src.rindex('main()')].replace('timeout=600', 'timeout=30')
+src = open('tools/conform.py').read(); src = src.replace("if __name__ == '__main__': main()", '').rstrip().removesuffix('main()').replace('timeout=600', 'timeout=30')
 g = {'__file__': os.path.abspath('tools/conform.py'), '__name__': 'conform'}
 exec(compile(src, 'conform.py', 'exec'), g)
 def differs(c):
