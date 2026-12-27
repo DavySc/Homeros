@@ -1179,11 +1179,11 @@ static Val value(Q *q, Lvl l, int a, int z, int as)
 		if (memchr(b, '\n', n) || (i > a && t[-1].z < t->s && str_add(&nn, " ", 1)) || str_add(&nn, b, n)) return v;
 		if (call < 0 && !cs) {
 			if (t->k == TQ_OP ? among(" = < > <= >= <> != !< !> ^= ~ ~* !~ !~* @> <@ && ", NM(q, t->w)) : joins(q, i) && !names_one(q, i)) return v;
-			if (t->k == TQ_OP && !cast(q, i)) v.str |= str || !strcmp(NM(q, t->w), "||"), str = 0;
+			if (t->k == TQ_OP && !cast(q, i)) v.str |= str || !strcmp(NM(q, t->w), "||");
 			str |= t->k == TQ_STRING || names_one(q, i);
 			if (is(q, i, '(') && i > a && (t[-1].k == TQ_WORD || t[-1].k == TQ_IDENT)) call = t->m, str |= among(text_fn, NM(q, t[-1].w));
 		}
-		if (call < 0 ? cast(q, i - 1) : kw(q, i - 1) == K_AS) str = !among(num_types, NM(q, t->w)) || (dia == 'p' && is_word(q, i, "money"));
+		if (call < 0 ? cast(q, i - 1) : kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) str = !among(num_types, NM(q, t->w)) || (dia == 'p' && is_word(q, i, "money"));
 		cs += (t->kw == K_CASE) - (t->kw == K_END), call = i == call ? -1 : call;
 		depth += is(q, i, '(') - is(q, i, ')'), v.par |= !depth && t->k == TQ_OP;
 	}
