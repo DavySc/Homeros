@@ -1,0 +1,32 @@
+# H: a new nameless text beside a crash's, both come back apart
+start
+see Find File
+keys nfirst<Esc>
+see first
+kill
+start
+see a crash left unsaved text: 1
+keys nsecond<Esc>
+see second
+kill
+start
+see a crash left unsaved text: 2
+keys s
+see 2 recovered
+keys <Space>D
+see Find File
+keys s
+see No unsaved text left
+kill
+start
+see a crash left unsaved text: 2
+keys s
+see 2 recovered
+keys :q!<CR>
+keys :q!<CR>
+end
+start
+see Find File
+not a crash left
+keys q
+end

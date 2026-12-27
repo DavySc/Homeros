@@ -19,10 +19,13 @@
 \* (DebugHalt.tla, Untouched).  Running, the engine takes a set over and
 \* keeps its own hits; stopped, it drops it: the target stopped by itself a
 \* moment before, and the next run brings the whole set.
-\* Variants that must fail: "nextrun" sends no set (debug.c today);
+\* Variants that must fail: "nextrun" sends no set (debug.c before PR 310);
 \* "snapshot" loses a change made while the run's answers are out (go()'s
 \* took[]); "haltrun" halts and runs on, which the editor shows as a stop;
 \* "recount" takes the hits the editor last heard of with the set.
+\* debug.c since PR 310 has another mechanism (DebugPlace.tla): it halts the
+\* program, unseen, and runs on with the set, so Now does not hold there: a
+\* breakpoint passed between the key and that halt is missed.
 EXTENDS Naturals, Sequences
 CONSTANTS Changes, Runs, Hits, Variant
 

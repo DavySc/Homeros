@@ -635,7 +635,10 @@ static void curs_columns(Editor *e, Win *w, int may_scroll)
 			w->skipcol += (size_t)(ex * w2);
 			wrow -= ex;
 		}
-	} else if (!p_sms) w->skipcol = 0;
+	} else if (!p_sms && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;
+	/* (kept for a cursor past the end of a line as tall as the window, which
+	   needs a row below: Neovim drops it there each second time it looks,
+	   measured after :redraw!, and here every frame looks) */
 	w->frame->s.wrow = (int)wrow;
 	w->frame->s.wcol = (int)wcol;
 	w->frame->s.crow = b.crow;
@@ -1088,7 +1091,9 @@ static int scroll_horiz(Editor *e, Win *w, long left)
 		moved = 1;
 		if (!advance(e, w, (long)x + 1)) w->left = s;
 	}
-	w->frame->s.topvalid = 0;   /* changed_cline_bef_curs(): update_topline() looks again */
+	/* changed_cline_bef_curs(): update_topline() looks again, and the
+	   cursor's column is found again in the mode the next key finds */
+	w->frame->s.topvalid = w->vc.ok = 0;
 	return moved;
 }
 

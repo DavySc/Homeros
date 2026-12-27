@@ -21,6 +21,7 @@
 #include "lsp.h"
 #include "remote.h"
 #include "shada.h"
+#include "sql.h"
 #include "syntax.h"
 #include "tools.h"
 
@@ -185,6 +186,8 @@ int main(int argc, char **argv)
 {
 	struct timespec t0;
 	timespec_get(&t0, TIME_UTC);   /* for the dashboard's "loaded in" */
+	int host = sql_host(argc, argv);   /* the editor's own child */
+	if (host >= 0) return host;
 	int fds[2], tty = argc > 1 && !strcmp(argv[1], "-t");
 	if (argc > 2 + tty) { fprintf(stderr, "usage: homeros [-t] [FILE]\n"); return 2; }
 #if defined _WIN32
@@ -221,6 +224,7 @@ int main(int argc, char **argv)
 	/* also with a file: the first draw measures "loaded in" for a later
 	   :Dashboard (thread 0's, agreed) */
 	tools_dash(&e, (long long)t0.tv_sec * 1000000000 + t0.tv_nsec);
+	core_left(&e, 0);
 	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
@@ -238,6 +242,7 @@ int main(int argc, char **argv)
 				running = 0;
 				lsp_flush(e.buf->lsp);   /* one didChange per command (Helix) */
 				tools_moved(&e);
+				git_moved(&e);
 				shada_track(&e);
 				bridge_update(&e);
 				lsp_goals(&e);

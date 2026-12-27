@@ -1,0 +1,34 @@
+{"text": "        \n        { éa ́\n", "keys": ["a", "<ScrollWheelDown:15,38>", ".", "<ScrollWheelDown:11,0>", "<Esc>", "u"]}
+{"text": "\t🇳🇱 {\n        ( foo 👩‍💻 🇳🇱\n", "keys": ["A", "<ScrollWheelDown:3,7>", ".", "<ScrollWheelDown:3,49>", "<Esc>", "u"]}
+{"text": "\t'c' foo 0x1f \t Foo. Foo. ́\n\t\tẞß\n\t\téa x𝓝\n        bar_1 ́ bar_1 ∀ 0x1f λx [y] foo\n    ა , x\n        bar_1 <z> 𐐀x éa\nx { Foo. { 'c' ). ∀\n\t { 𐐀x { , x𝓝 <z>\n        Foo.\n\t\t🇳🇱 x\n ∀ bar_1 \t\n        é éa x\n7 𐐀x\n    \n        [y] 7 ∀ bar_1 ẞß \"a b\"\n    bar_1 λx\n    µ×÷ λx x̀́ ∀\n\t\tა\n        \"a b\" }\n\t<z> 🇳🇱 ́ 7 🇳🇱\n\t{ ა ́ ∀ 🇳🇱 -- ́ x [y] <z> x̀́ éa foo { foo λx ẞß {  -- Foo. -3 \"a b\" x -- é éa µ×÷ [y] x \"a b\" [y] 'c' ́ éa λx 👩‍💻 \"a b\"  <z> ). x̀́ 0x1f (\n, 7 foo\n\t} 🇳🇱 \"a b\"\n", "keys": ["<C-w>v", "S", "<ScrollWheelRight:0,38>", "<Esc>", "<LeftMouse:0,38>", "<LeftRelease:0,38>"]}
+{"text": ", x éa ẞß 🇳🇱 7 ́ bar_1 👩‍💻  ẞß  ( µ×÷ 7 -3 foo -- ა ́ x é -3 foo Foo. [y] ́ µ×÷ 'c' -- } 7 👩‍💻 x̀́  éa\n    Foo.\n", "keys": ["<ScrollWheelDown:15,40>", "I", "(", "<ScrollWheelDown:15,79>", "<Esc>", "u"]}
+{"text": "\t-- ( 'c' éa } -3 éa x𝓝 7 👩‍💻 x𝓝 ∀ éa Foo. ). ∀ <z> , é ). ). x𝓝 foo x̀́ -- 🇳🇱 ́ é x𝓝 -- 7 ́ ẞß 👩‍💻 0x1f -3 } \t é foo x̀́ -3 ).\n", "keys": ["$", "T", "x"]}
+{"text": "    λx foo é λx\n\t 7\n", "keys": ["cc", "<ScrollWheelRight:3,5>", "<BS>", "<Esc>", "u", "<C-r>"]}
+{"text": "x̀́ 🇳🇱\n\t\tx̀́ -3 <z> µ×÷ éa\n", "keys": ["<C-w>s", "<ScrollWheelRight:0,79>", "A", "<CR>", "<ScrollWheelRight:9,5>", "<Esc>", "u"]}
+{"text": "\t<z> 👩‍💻 0x1f -- bar_1 { x𝓝 0x1f  éa 0x1f ( ). ). ). 🇳🇱  x𝓝 0x1f ́ -3 ( 🇳🇱 [y] <z> λx x̀́ Foo. 🇳🇱 <z> \"a b\" ẞß Foo. x ẞß ẞß   λx 𐐀x é ). } 'c' x̀́ é 👩‍💻 ∀ foo { ა \"a b\" 𐐀x\n", "keys": ["$", "v", "g~", "."]}
+{"text": "    λx x ( x foo  -3\n", "keys": ["<ScrollWheelRight:21,13>", "`", "["]}
+{"text": "        Foo. <z> [y] 0x1f x̀́ x𝓝 👩‍💻\n", "keys": ["<C-w>v", "cc", "<CR>", "<Esc>", "u", "<C-r>", "<ScrollWheelRight:15,38>"]}
+{"text": "    0x1f foo ẞß 👩‍💻 -3 λx ა\n\t\n", "keys": ["<C-w>s", "<ScrollWheelRight:3,0>", "<ScrollWheelRight:9,79>", "j", "S", "<ScrollWheelDown:3,38>", "<Esc>", "u"]}
+{"text": "\t\t( 𐐀x ∀ 🇳🇱\n", "keys": ["<C-w>s", "O", "<ScrollWheelDown:0,5>", "<Esc>", "u"]}
+{"text": "    ẞß \"a b\" -3 x { 7\n", "keys": ["<C-w>v", "O", "<ScrollWheelRight:21,5>", "<Esc>", "u"]}
+{"text": "\"a b\" x𝓝 0x1f 🇳🇱  \t é λx bar_1 'c' foo x̀́ <z> bar_1 7 ა \"a b\" ẞß -- 👩‍💻 λx 0x1f bar_1 ∀\n", "keys": ["$", "v", "c", "<Esc>", "."]}
+{"text": "    -- ( éa ა 7 0x1f\n", "keys": ["<ScrollWheelRight:9,38>", "v", "$", "c", "<Esc>", "."]}
+{"text": "        ა\n\t\t} λx ). {\n", "keys": ["<CR>", "`", "["]}
+{"text": "        éa 👩‍💻 bar_1 [y] ა\n\t\tµ×÷ } ẞß } ,\n", "keys": ["`", "]"]}
+{"text": "    ∀\n\n", "keys": ["<C-w>v", "v", "$", "x", "u", "<ScrollWheelRight:3,79>"]}
+{"text": "    \"a b\" bar_1 👩‍💻\n\t Foo. ( ́ [y] -3 { 'c' 7  \"a b\" ა ). 𐐀x ). 0x1f ( { x̀́ <z> x̀́ \t Foo. éa 7 [y] { ẞß ). 👩‍💻 ). x𝓝 x µ×÷ 0x1f \t ( ẞß x̀́ -- foo ∀ ა ́ ẞß ( foo ა Foo. λx , 𐐀x ẞß x 'c' 0x1f 🇳🇱 foo } 7\n", "keys": ["<C-w>s", "v", "$", "c", "<Esc>", "u", "<ScrollWheelLeft:3,77>"]}
+{"text": "        é { ́ --\né -3\n", "keys": ["<C-w>s", "<C-w>s", "<C-w>p", "G", "x", "<ScrollWheelDown:11,5>", "u"]}
+{"text": "        ́ 🇳🇱 é µ×÷  𐐀x\n", "keys": ["I", "<Del>"]}
+{"text": "λx ́\n", "keys": ["<C-w>s", "<C-w>s", "<LeftMouse:14,40>", "<LeftRelease:14,40>", "<ScrollWheelRight:9,40>"]}
+{"text": "\t\t\n    µ×÷\n", "keys": ["G", "v", "$", "x", "."]}
+{"text": "\t7 -- -- ა , ). ( µ×÷ x <z> 𐐀x { éa bar_1 é \"a b\" x𝓝 } ́ -- ). <z> ( λx ́ éa 7 , ( } bar_1 'c' 'c' 👩‍💻 ). 7 é λx -3 , 0x1f 'c' ა 7 x̀́ }\n", "keys": ["<C-w>s", "O", "<Del>", "<Esc>", "u", "<ScrollWheelRight:21,40>"]}
+{"text": "\té 'c' 👩‍💻 bar_1 𐐀x ́ 𐐀x \"a b\" 7 [y] 0x1f 0x1f ́ 0x1f 0x1f λx ẞß [y] ( foo 𐐀x x̀́ éa -3 -3 x { ∀ 'c' Foo.  Foo. ). \"a b\" 7 x éa -3 bar_1 x𝓝 foo  ∀ ა 👩‍💻 { 0x1f -3 µ×÷ , 'c' 𐐀x <z> -3\n    Foo. } é 7 ა bar_1 ). (\n", "keys": ["<C-w>s", "v", "$", "c", "<ScrollWheelRight:9,63>", "<Esc>", "u"]}
+{"text": "\t\t7 } -3 ́\n", "keys": ["<C-w>v", "R", "∀", "<ScrollWheelDown:9,0>", "<CR>", "<Esc>", "u", "<C-r>"]}
+{"text": "        x𝓝 Foo. ა ́ ẞß \n\t\t\n", "keys": ["v", "$", "x", "."]}
+{"text": "\t\tა 🇳🇱\n", "keys": ["<C-w>v", "O", "<ScrollWheelUp:9,0>", "<Esc>", "u"]}
+{"text": "        \n\t7 <z> bar_1 𐐀x x̀́\n", "keys": ["<C-w>s", "cc", "<ScrollWheelDown:3,38>", "<CR>", "<ScrollWheelLeft:9,0>", "<Esc>", "u"]}
+{"text": "        𐐀x\n\t\téa  7 ). Foo. ẞß\n    λx 'c' foo x𝓝 ∀\n\n        }  µ×÷\n        bar_1 bar_1 -- <z> ∀ x\n        ẞß µ×÷ \"a b\" ́ { [y]\n\t👩‍💻\n    \n        Foo.\n\t\t{ x 👩‍💻 👩‍💻 { \t éa x𝓝\n\n", "keys": ["<C-w>s", "<C-w>p", "<ScrollWheelRight:15,74>", "<ScrollWheelRight:11,0>", "<LeftMouse:11,79>", "<LeftRelease:11,79>"]}
+{"text": "\t x̀́ 𐐀x ა\n[y] ∀\n\t 0x1f\n", "keys": ["<C-w>v", "<ScrollWheelDown:11,38>", "v", "$", "c", "<CR>", "<Esc>", "u"]}
+{"text": "\"a b\" ẞß x\n        bar_1 \t 0x1f 0x1f éa ́ éa\n", "keys": ["<CR>", "v", "$", "c", "<Esc>", "."]}
+{"text": "        ( ∀ x éa { ა {\n\tλx ( ( ẞß --  0x1f\n", "keys": ["v", "$", "c", "<Esc>", "."]}
+{"text": "\tẞß x̀́ <z> foo µ×÷ ). ა  🇳🇱 } { \t \t <z> ́ ). ). 'c' ). x 🇳🇱 x𝓝 [y] ∀ 👩‍💻 0x1f ́ é ). 'c' { ́ \"a b\" \"a b\" µ×÷ λx λx 𐐀x λx\n", "keys": ["o", "<Esc>", "x", "<ScrollWheelDown:15,5>", "u"]}

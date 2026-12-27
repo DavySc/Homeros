@@ -1,0 +1,10 @@
+review: a commit's name that is no hex goes into git~test TESTS=forge~~src/git/build.c~if (strlen(s) < 65 && s[strspn(s, "0123456789abcdef")] == 0) strcpy(o, s);~if (strlen(s) < 65) strcpy(o, s);
+review: errors past the 40th are not counted~test TESTS=forge~~src/git/build.c~	if (b->ne == MAXERR) { b->more++; return NULL; }~	if (b->ne == MAXERR) return NULL;
+review: a skipped step counts as failed~test TESTS=forge~~src/git/build.c~!strcmp(r, "skipped") ? M_NONE : M_BAD~M_BAD
+review: every stage is run again, not the failed ones~flows FLOWS=tests/flow_build.txt~~src/git/build.c~(b->st[b->stage].type != 'S' || b->st[b->stage].mark != M_BAD)~b->st[b->stage].type != 'S'
+review: r runs again without asking~flows FLOWS=tests/flow_build.txt~~src/git/build.c~{ page_confirm(e, p->repo, rerun_yes, "Run the failed jobs again?"); return 1; }~{ rerun_yes(e, p->repo, ""); return 1; }
+review: r works on a build that passed~test TESTS=forge~~src/git/build.c~	if (k == 'r' && failed(b)) {~	if (k == 'r') {
+review: a blob's size past the answer is believed~fuzz FUZZERS=forge FUZZ_SECONDS=60~~src/git/build.c~&& size >= 0 && size < z - l;~&& size >= 0;
+review: the code of a second error in one file is the first's~test TESTS=forge~~src/git/build.c~		s = e + (e < z);~		s = e + (e < z); break;
+review: a finished build is still read every 10 s~flows FLOWS=tests/flow_build.txt~~src/git/build.c~p->every = b->mark == M_RUN || b->mark == M_WAIT ? 10 : 0;~p->every = 10;
+review: a log keeps its colours~test TESTS=forge~~src/git/build.c~		if (s[i] == 0x1b && i + 1 < n && s[i + 1] == '[')~		if (0 && i + 1 < n && s[i + 1] == '[')

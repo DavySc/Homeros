@@ -2,6 +2,7 @@
 warning (gcc and clang -Werror)~compilers~~src/main.c~int main(int argc, char **argv)¶{~int main(int argc, char **argv)¶{ int unused;
 undo tree oracle: Ctrl-R to the first child~undo-diff UNDO_N=2000~~Makefile~python3 design~MUT=firstchild python3 design
 lean: inv_inv states something false~lean~~design/proofs/Undo.lean~theorem Edit.inv_inv (e : Edit α) : e.inv.inv = e~theorem Edit.inv_inv (e : Edit α) : e.inv = e
+lean: a closing mark in a quoted name written once~lean~~design/proofs/Quote.lean~then z :: z :: double z s else~then z :: double z s else
 lean: a proof left as sorry~lean~~design/proofs/Undo.lean~theorem Edit.inv_inv (e : Edit α) : e.inv.inv = e := by cases e <;> rfl~theorem Edit.inv_inv (e : Edit α) : e.inv.inv = e := by sorry
 specs: save swaps without fsync~specs~find design/specs -name '*.cfg' ! -name Save_ok.cfg -delete~design/specs/Save_ok.cfg~Variant = "ok"~Variant = "nofsync"
 specs: a model that loses states, every property still holding~specs~find design/specs -name '*.cfg' ! -name SaveAll_ok.cfg -delete~design/specs/SaveAll.tla~(UNCHANGED <<kept, told>> \/ (kept' = kept \cup {at} /\ Say(FALSE)))~UNCHANGED <<kept, told>>
@@ -12,7 +13,7 @@ main loop: input read past a full queue between commands~test TESTS=~~src/main.c
 conform: a known difference that Neovim now matches~conform CONFORM_N=50 SEED=1~printf '%s' '[{"why": "stale", "keys": "^x$", "example": {"text": "ab\n", "keys": ["x"]}}]' > tests/conform-known.json~tools/conform.py~so a fixed¶difference fails the run~so a fixed¶difference fails the run 
 conform: a driver that fails on a live case under a known rule~conform CONFORM_N=200 SEED=1~printf '%s' '[{"why": "Delete", "keys": "<Del>", "example": {"text": "ab\n", "keys": ["<Del>"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, keys[i], i + 1 < n);~		if (keys[i] == KEY_DEL) { if (i + 1 < n) return 3; continue; }¶		keys_feed(&e, keys[i], i + 1 < n);
 conform: a known entry whose example makes the driver fail~conform CONFORM_N=50 SEED=1~printf '%s' '[{"why": "Q", "keys": "Q", "example": {"text": "ab\n", "keys": ["Q"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, keys[i], i + 1 < n);~		if (keys[i] == 'Q') return 3;¶		keys_feed(&e, keys[i], i + 1 < n);
-main loop: a hang-up loses the unsaved text (journal not on disk)~test TESTS=~~src/file/journal.c~		if (!(l = state_lock(j->fd, j->name, &size))) break;~		if (!(l = state_lock(j->fd, j->name, &size))) { unlink(j->name); break; }
+main loop: a hang-up loses the unsaved text (journal not on disk)~test TESTS=~~src/file/journal.c~		if (!(l = state_lock(j->fd, j->name, &size, how == LOOK))) break;~		if (!(l = state_lock(j->fd, j->name, &size, how == LOOK))) { unlink(j->name); break; }
 wincc: a warning only the Windows branch of main.c has~wincc~~src/main.c~	if (!tty) b = &backend_win;~	if (!tty) b = &backend_win;¶	int unused;
 wincc: the icon resource names a missing file~wincc~~assets/homeros.rc~1 ICON "homeros.ico"~1 ICON "missing.ico"
 dupes: a function copied into a second file~dupes~~src/loop/timer.c~long long timer_run(void)~static int twin(long long first, int timeout_ms)¶{¶	for (int i = 0; i < MAXT; i++) if (t[i].fn && (first < 0 || t[i].at < first)) first = t[i].at;¶	if (first < 0) return timeout_ms;¶	long long d = first - loop_now();¶	int ms = d <= 0 ? 0 : (int)((d + 999999) / 1000000);¶	return timeout_ms < 0 || ms < timeout_ms ? ms : timeout_ms;¶}¶¶long long timer_run(void)
@@ -100,6 +101,7 @@ debug-dirs: the engine's thread calls an editor function through a prototype of 
 dupes: the debugger's engine reads the clock itself, not loop_now~dupes~~src/debug/engine/pdb.c~#include "pdb.h"~#include "pdb.h"¶struct timespec; int clock_gettime(int, struct timespec *); int planted(void); int planted(void) { return clock_gettime(1, 0); }
 unused: main.c no longer tells the tools the cursor moved, so nothing calls them~unused~~src/main.c~				tools_moved(&e);¶~
 debug-dirs: the engine's thread sets an editor variable through a declaration of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶extern int core_changed;¶void planted(void);¶void planted(void) { core_changed = 1; }
+conform: a mouse key that . replays runs at the next click's cell, where the harness moved Neovim's pointer before . (seed 102)~conform CONFORM_N=1000 SEED=102~~tools/conform.py~if k == '.': at = len(out)~pass
 debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed, core_changing;~int core_changed, core_changing;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
 main: a key the git window holds spins the loop (tests/watch.py)~test TESTS=core_nomem~~src/main.c~loop_once(ready() || ~loop_once(qn || 
 main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn && !git_hold(&e, q[qh])

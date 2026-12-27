@@ -1,0 +1,37 @@
+=== p1 array subscript :: [i :: idx
+select tags| from arr
+=== p2 ARRAY constructor :: [n :: n
+select array| from arr
+=== p3 table after from :: ord :: sc2."Order"
+select * from |
+=== p4 cols quoted :: . :: "MiXed"
+select o| from sc2."Order" o
+=== p5 twin :: twi :: -
+select * from |
+=== p6 mixed schema :: tab :: "Mixed Schema"."Tab""q"
+select * from |
+=== p7 cols of Tab"q :: . :: -
+select t| from "Mixed Schema"."Tab""q" t
+=== p8 pick "a b" :: .a :: "a b"
+select t| from "Mixed Schema"."Tab""q" t
+=== p9 window table :: win :: "window"
+select * from |
+=== p10 window cols :: . :: -
+select w| from "window" w
+=== p11 user table :: use :: "user"
+select * from |
+=== p12 sc2.public :: pub :: sc2.public
+select * from |
+=== p13 typed quote col :: "mi :: "MiXed"
+select * from sc2."Order" o where |
+=== p14 file dup :: twi :: -
+select * from sc2.twin;
+select * from |
+=== p15 unquoted upper in file :: . :: -
+select o| from SC2.TWIN o
+=== p16 brackets in pg file? :: . :: -
+select t| from public.twin t
+=== p17 schema dot :: . :: -
+select * from "Mixed Schema"|
+=== p18 subscript col in where :: [id :: idx
+select * from arr where tags|
