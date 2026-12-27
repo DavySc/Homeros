@@ -1,0 +1,19 @@
+caught keys: CTRL-V o takes an 8 as an octal digit (recorded traces): DIFF text="ab\n" keys=["i", "<C-v>", "o8", "<Esc>"]
+caught keys: CTRL-V x takes three digits (recorded traces): DIFF text="ab\n" keys=["i", "<C-v>", "x418", "<Esc>"]
+caught keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces): DIFF text="abc\n" keys=["i", "<C-v>", "<BS>", "<Esc>"]
+caught keys: Ctrl-V then the code 127 inserts <BS> (recorded traces): DIFF text="abc\n" keys=["i", "<C-v>", "1", "2", "7", "<Esc>"]
+caught keys: r Ctrl-C writes a control character (test_keys_ex): Insert mode case 5 differs
+caught keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces): DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+caught keys: r CTRL-V CR on a block breaks its lines (recorded traces): DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught keys: . after r CTRL-V CR breaks the line (recorded traces): DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+caught keys: . after Visual r CTRL-V CR breaks no line (recorded traces): DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught keys: . after Visual r CTRL-V 003 is a CTRL-C (recorded traces): DIFF text="abc\nabc" keys=["v", "l", "r", "<C-v>", "003", "j", "."]
+caught keys: r CTRL-V 127 is a Backspace, which aborts (recorded traces): DIFF text="abc" keys=["r", "<C-v>", "127", "l", "."]
+caught keys: r CTRL-V Backspace writes a DEL (recorded traces): DIFF text="abc" keys=["r", "<C-v>", "<BS>", "l", "x"]
+caught keys: r CTRL-Q is not r CTRL-V (recorded traces): DIFF text="abc" keys=["r", "<C-q>", "065", "l", "."]
+caught keys: r CTRL-V 000 writes a NUL (test_keys_long): tests/test_keys_long.c:166: CHECK(text_len(e.buf->text) == 4 && text_has(e.buf->text, 0, "abc\n", 4)) failed
+caught keys: r CTRL-V 010 writes an NL (test_keys_long): tests/test_keys_long.c:166: CHECK(text_len(e.buf->text) == 4 && text_has(e.buf->text, 0, "abc\n", 4)) failed
+caught keys: a repeated CTRL-V 127 in Insert mode writes <BS> (recorded traces): DIFF text="abc" keys=["2i", "<C-v>", "127", "<Esc>", "."]
+caught keys: the key that ends r CTRL-V's code is lost (recorded traces): DIFF text="abc" keys=["r", "<C-v>", "6", "5", "l", "."]
+caught keys: a block's A pads a short line with 256 blanks at most (recorded traces): DIFF text="é\nabc" keys=["l", "<C-v>", "j", "3", "0", "0", "l", "A", "x", "<Esc>", ".", "u"]
+finished
