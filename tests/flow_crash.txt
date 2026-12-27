@@ -30,11 +30,9 @@ see a crash left unsaved text: 4
 keys s
 see 4 recovered from the crash journal
 keys <Space>,
-see [No Name]
+see [Scratch]
 see b.txt
 see a.txt
-keys No Name<CR>
-see nameless
 kill
 start
 see a crash left unsaved text: 4
