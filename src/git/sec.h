@@ -11,6 +11,7 @@ enum {
 	T_STATUS, T_HEADERS, T_UNTRACKED, T_UNSTAGED, T_STAGED, T_STASHES,
 	T_UNPUSHED, T_UNPULLED, T_RECENT, T_FILE, T_HUNK, T_COMMIT, T_STASH,
 	T_INFO, T_LOG, T_DIFF, T_MERGING, T_CHANGES,
+	T_THREAD,                  /* pr.c's: comments on a line, a file or the whole pull request */
 	T_PREVIEW, T_ITEM, T_GROUP, T_PAGE   /* forge.h's: the preview, a line's item, a heading; T_PAGE + S_* a screen */
 };
 
@@ -27,8 +28,9 @@ typedef struct {
    the status's one list, a diff line's src is the line it shows (its line
    in the view build_changes read, + 1; 0 none) and wl the work tree's line
    (from 1) it is on or just before, for visiting it.  face: where in pool
-   its faces are, a byte each, if sec_linef gave them (else 0) */
-typedef struct { size_t off, len; int sec; size_t src, wl, face; } Line;
+   its faces are, a byte each, if sec_linef gave them (else 0); bg: its
+   backgrounds, if sec_bg did, a byte each and one for the line break */
+typedef struct { size_t off, len; int sec; size_t src, wl, face, bg; } Line;
 
 /* Remembered visibility (magit-section-visibility-cache): idents, each
    ending in "\x1e" plus '0' shown or '1' hidden. */
@@ -44,6 +46,7 @@ typedef struct {
 	   (magit's faces), rebuilt by sec_render */
 	size_t *vis; size_t nvis, cvis;
 	Str text, face;
+	Str bg;                    /* a background per byte of text; empty when no line has one */
 } View;
 
 
@@ -54,11 +57,14 @@ void view_free(View *v);
 int  sec_open(View *v, int type, const char *value, size_t vlen, int hide);
 int  sec_line(View *v, const char *s, size_t n);
 int  sec_linef(View *v, const char *s, const char *face, size_t n);   /* its faces with it */
+int  sec_bg(View *v, const char *bg);   /* the last line's backgrounds, one a byte and one for the line break */
 void sec_close(View *v);
 const char *sec_value(const View *v, int i);
 /* a hunk heading "@@ -a,b +c,d @@" (b, d 1 when left out) */
 void sec_counts(const char *s, long *a, long *b, long *c, long *d);
 /* magit-section-ident as a string: "type value" pairs up to the root */
+int  sec_up(const View *v, int i, int type);   /* the section of type that holds i, or i itself; -1 none */
+int  sec_grow(void **p, size_t *cap, size_t need, size_t size);   /* room for need of size bytes; -1 out of memory */
 int  sec_ident(const View *v, int i, Str *out);
 int  sec_cache_set(View *v, int i);
 /* Shown lines: text holds them joined by '\n' (each ends in '\n'), a hidden

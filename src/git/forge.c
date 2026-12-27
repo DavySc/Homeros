@@ -11,7 +11,7 @@
 #include "uni.h"
 #include "forge.h"
 
-const Screen *const forge_screens[NSCREEN] = { &inbox_screen, NULL, &story_screen, &build_screen, &log_screen };
+const Screen *const forge_screens[NSCREEN] = { &inbox_screen, &pr_screen, &story_screen, &build_screen, &log_screen };
 
 /* --- the site --------------------------------------------------------------- */
 
@@ -24,6 +24,8 @@ static const char *part(const char *s, char *out, size_t n)
 	out[k] = 0;
 	return s + k + (s[k] == '/');
 }
+
+const char *forge_branch(const char *ref) { return strncmp(ref, "refs/heads/", 11) ? ref : ref + 11; }
 
 /* The remotes Git's clones have: https://github.com/OWNER/REPO.git and
    git@github.com:OWNER/REPO.git; https://dev.azure.com/ORG/PROJECT/_git/REPO,
@@ -114,6 +116,14 @@ void page_line(Page *p, View *v)
 	p->r.t.n = p->r.f.n = 0;
 }
 
+void put_mixed(Rich *o, const char *s, const char *face, size_t n)
+{
+	for (size_t i = 0, z; i < n; i = z) {
+		for (z = i; z < n && face[z] == face[i]; z++) {}
+		put(o, (unsigned char)face[i], s + i, z - i);
+	}
+}
+
 void page_right(Page *p, const char *text, const char *face, size_t n, int w)
 {
 	Rich *o = &p->r;
@@ -126,10 +136,7 @@ void page_right(Page *p, const char *text, const char *face, size_t n, int w)
 		c = grid_width(o->t.s, o->t.n);
 	}
 	do putz(o, FACE_NONE, " "); while (++c < w - rw);
-	for (size_t i = 0, z; i < n; i = z) {
-		for (z = i; z < n && face[z] == face[i]; z++) {}
-		put(o, (unsigned char)face[i], text + i, z - i);
-	}
+	put_mixed(o, text, face, n);
 }
 
 void page_text(Page *p, View *v, int face, const char *s, int w)

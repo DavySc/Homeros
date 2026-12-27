@@ -20,11 +20,15 @@ typedef struct {
 	char web[800];             /* the repository's page, also the address of its login */
 } Site;
 int  forge_site(const char *remote, Site *s);   /* 0; -1: neither site's */
+#define GH_API "https://api.github.com/graphql"
+#define AZ_API "https://dev.azure.com/%s/%s/_apis/"   /* of org and proj */
+const char *forge_branch(const char *ref);      /* its name without "refs/heads/" */
 
 /* Text with a face per byte.  bad: out of memory, the text is not whole. */
 typedef struct { Str t, f; int bad; } Rich;
 void put(Rich *o, int face, const char *s, size_t n);
 void putz(Rich *o, int face, const char *s);
+void put_mixed(Rich *o, const char *s, const char *face, size_t n);   /* a face for each byte */
 void rich_free(Rich *o);
 
 /* An answer: which question it was (the screen's own kind and id), the
@@ -63,7 +67,7 @@ typedef struct Screen {
 } Screen;
 enum { S_INBOX, S_PR, S_STORY, S_BUILD, S_LOG, NSCREEN };
 extern const Screen *const forge_screens[NSCREEN];   /* NULL: not built yet, Enter opens the browser */
-extern const Screen inbox_screen, story_screen, build_screen, log_screen;
+extern const Screen inbox_screen, pr_screen, story_screen, build_screen, log_screen;
 
 typedef struct Page {
 	const Screen *s;
@@ -153,6 +157,8 @@ struct Page *page_here(struct Editor *e, const Screen *s);   /* screen s's page 
 int  page_open(struct Editor *e, struct Repo *r, int s, long long id, long long sub);
 /* git diff a b in the diff buffer (keys.c); names the site gave are never options */
 void page_diff(struct Editor *e, struct Repo *r, const char *a, const char *b);
+/* Enter on a diff line or file: its place in your own file (keys.c) */
+void git_visit(struct Editor *e);
 /* q, then yes once it is answered with y */
 void page_confirm(struct Editor *e, struct Repo *r, void (*yes)(struct Editor *e, struct Repo *r, const char *a), const char *q);
 /* Sends a change of the page on screen: method ("POST", "PATCH", "PUT",
