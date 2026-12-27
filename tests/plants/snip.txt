@@ -138,7 +138,7 @@ snip: windows: a WITH in parentheses is searched for aggregates~test TESTS=snip_
 snip: windows: IS makes no truth value~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "is")~
 snip: windows: ILIKE makes no truth value~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "ilike")~
 snip: windows: a value with a collation is a number~test TESTS=snip_scope~~src/snip/scope.c~str |= t->k == TQ_STRING || names_one(q, i);~str |= t->k == TQ_STRING;
-snip: windows: texts joined by || are a number~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||"), str = 0;~v.str |= str, str = 0;
+snip: windows: texts joined by || are a number~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||");~v.str |= str;
 snip: windows: after a call everything is in a call~test TESTS=snip_scope~~src/snip/scope.c~, call = i == call ? -1 : call;~;
 snip: windows: SELECT @x += y gives rows~test TESTS=snip_scope~~src/snip/scope.c~strchr(NM(q, TK(q, a + 1)->w), '=')) return;~op(q, a + 1, '=')) return;
 snip: windows: COUNT in capitals is no aggregate~test TESTS=snip_scope~~src/snip/scope.c~	for (char *c = b; *c; c++) *c = (char)tolower((unsigned char)*c);¶	return !!strstr(list, b);~	return !!strstr(list, b);
@@ -148,10 +148,11 @@ snip: windows: WITH TIME ZONE's zone is AT TIME ZONE's~test TESTS=snip_scope~~sr
 snip: windows: double precision is two names~test TESTS=snip_scope~~src/snip/scope.c~(is_word(q, i, "precision") && is_word(q, i - 1, "double"))~0
 snip: windows: character varying is two names~test TESTS=snip_scope~~src/snip/scope.c~is_word(q, i, "varying")~0
 snip: windows: a cast's type unread, after ::~test TESTS=snip_scope~~src/snip/scope.c~call < 0 ? cast(q, i - 1) :~call < 0 ? 0 :
-snip: windows: a cast's type unread, after AS~test TESTS=snip_scope~~src/snip/scope.c~kw(q, i - 1) == K_AS) str~0) str
-snip: windows: a cast speaks for the operand before its own~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||"), str = 0;~v.str |= !strcmp(NM(q, t->w), "||");
+snip: windows: a cast's type unread, after AS~test TESTS=snip_scope~~src/snip/scope.c~kw(q, TK(q, call)->m - 1) == K_CAST) str~0) str
+snip: windows: a cast speaks for the operand before its own~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||");~v.str |= !strcmp(NM(q, t->w), "||");
 snip: windows: WITHOUT TIME ZONE is three names~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, w, "without"))~)
 snip: windows: a cast leaves its operand a text~test TESTS=snip_scope~~src/snip/scope.c~str = !among(num_types~str |= !among(num_types
+snip: windows: a cast inside a function says what the function gives~test TESTS=snip_scope~~src/snip/scope.c~: kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) str~: kw(q, i - 1) == K_AS) str
 snip: windows: the last operand is no text~test TESTS=snip_scope~~src/snip/scope.c~, v.str |= str;~;
 scope: a type's second word is what an item gives~test TESTS=snip_scope~~src/snip/scope.c~		while (l > a && type_on(q, l)) l--;~
 scope: a name after LIKE is what an item gives~test TESTS=snip_scope~~src/snip/scope.c~TQ_OP && !joins(q, l - 1)))) fn(~TQ_OP))) fn(
