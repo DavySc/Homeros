@@ -88,6 +88,7 @@ typedef struct Page {
 	int renew;                 /* of send: 1 Git is asked for a new login, 2 sent again with it */
 	int round, left, w;        /* round -1: git is asked for the login */
 	size_t at;                 /* the line the preview and the hints are for, + 1 */
+	int told;                  /* what became of a change is on the message line: it stays until the cursor moves */
 	int fresh;                 /* the login was asked for this reading */
 } Page;
 
@@ -126,6 +127,8 @@ void page_right(Page *p, const char *text, const char *face, size_t n, int w);  
 void page_text(Page *p, View *v, int face, const char *s, int w);
 /* a section's heading, with its count after it when n >= 0 */
 void page_heading(Page *p, View *v, const char *name, int n);
+/* why d is no answer to use, as one line, the site's own words when it gave any; NULL: it is one.  Valid until the next call */
+const char *page_why(Page *p, const Doc *d);
 /* what could not be read and why, a line each: the last lines of a page */
 void page_failed(Page *p, View *v, const char *(*what)(int kind));
 void page_free(Page *p);

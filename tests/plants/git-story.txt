@@ -2,7 +2,7 @@
 story: a comment you answered still asks you (test_forge)~test TESTS=forge~~src/git/story.c~is(p, d, doc_at(d, n, "author.login"), p->me) ? -1 : read;~read;
 story: a program's comment counts as the last word (test_forge)~test TESTS=forge~~src/git/story.c~if (mine && is(p, d, doc_at(d, n, "author.__typename"), "User"))~if (mine)
 story: a pull request of another repository opens as this one's (test_forge)~test TESTS=forge~~src/git/story.c~	return strcasecmp(page_str(p, d, doc_at(d, n, "url")), u) ? -1 : id;~	return id;
-story: Markdown is read as HTML, so its <b> is lost (test_forge)~test TESTS=forge~~src/git/story.c~	text(p, v, name, md ? page_str(p, d, i) : page_html(p, d, i), w);~	(void)md; text(p, v, name, page_html(p, d, i), w);
+story: Markdown is read as HTML, so its <b> is lost (test_forge)~test TESTS=forge~~src/git/story.c~md = az_md(p, d, k);~md = d == NULL;
 story: a linked commit counts as a pull request, so the site is asked for one that is not there (test_forge)~test TESTS=forge~~src/git/story.c~"vstfs:///Git/PullRequestId/", 27)~"vstfs:///Git/", 13)
 story: the feature it is part of counts as one of its tasks (test_forge)~test TESTS=forge~~src/git/story.c~		if (id == up) parent = az_field(kin, n, "System.Title");¶		else if (id >= 0) {~		if (id == up) parent = az_field(kin, n, "System.Title");¶		if (id >= 0) {
 story: the comments are shown newest first (test_forge)~test TESTS=forge~~src/git/story.c~	for (k = read; k-- > asks; ) az_comment~	for (k = asks; k < read; k++) az_comment
@@ -10,16 +10,33 @@ story: a page's address from the site goes to the browser as it came (fuzz)~fuzz
 flows: Enter on a task opens the browser, not the task (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	return scr >= 0 && forge_screens[scr] ? scr : -1;~	return scr == S_PR && forge_screens[scr] ? scr : -1;
 flows: g r on a story takes the cursor to its top (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~	if (!had && (now = first(&a->v)))~	if (had + 1 && (now = first(&a->v)))
 forge: bytes that are no UTF-8 hang the page (fuzz)~fuzz FUZZERS=forge FUZZ_SECONDS=30~~src/git/forge.c~		for (size_t c = (size_t)w; k > 1 && grid_width(s, k) > w; ) k = sec_fit(s, n, --c);~		while (k > 1 && grid_width(s, k) > w) k = sec_fit(s, n, sec_cols(s, k) - 1);
+flows: a change does not name the version it was made on, so it overwrites another's (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~"[{\"op\":\"test\",\"path\":\"/rev\",\"value\":%ld}", rev)~"[{\"op\":\"test\",\"path\":\"/id\",\"value\":%ld}", rev)
+flows: an issue's text is sent without reading it again (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~again = W.k == 'i' && !az;~again = 0;
+flows: the second line changes the feature, not the story (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~if (i < 0 || !v->sec[i].parent) return p->id;~if (i < 0) return p->id;
+flows: a text in HTML is edited as if it were Markdown (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~text && *W.s.was.s && !az_md(p, d, text)~text && *W.s.was.s && !d
+flows: a text that was refused is dropped (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~else if (*draft) page_draft_done(p, draft);~if (*draft) page_draft_done(p, draft);
+flows: a text the site has stays as a draft (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~else if (*draft) page_draft_done(p, draft);~else if (!*draft) page_draft_done(p, draft);
+flows: a tab in a text becomes a blank when it is edited (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~if (o->s[j] != '\r') o->s[k++] = o->s[j];~o->s[k++] = o->s[j] < ' ' && o->s[j] != '\n' ? ' ' : o->s[j];
+flows: a new task is planned in no sprint (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~op(b, "fields", "System.IterationPath", page_str(p, d, az_field(d, n, "System.IterationPath")))~op(b, "fields", "System.IterationPath", "")
+flows: what the site said of a change is gone once the page is read again (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~	p->told = old->told;~	p->told = 0;
+flows: the save kitten hides what the site said (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~	kitten_key();                      /* its~	(void)kitten_key;                      /* its
+flows: someone who has the issue is put on it again, not taken off (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~on ? "-" : "+", 1)~"+", 1)
 story: your own last word asks you on Azure DevOps (test_forge)~test TESTS=forge~~src/git/story.c~ && !az_me(p, talk, doc_at(talk, n, "createdBy"));~;
 story: a comment asks you on an item that is not yours (test_forge)~test TESTS=forge~~src/git/story.c~	int asks = talk && mine && (n~	int asks = talk && (n
 story: a reviewer's no is not seen (test_forge)~test TESTS=forge~~src/git/story.c~		no |= *vote == '-';~		no |= 0;
-story: a GitHub draft is shown as to be reviewed (test_forge)~test TESTS=forge~~src/git/story.c~	else if (json_true(d->s.s, d->t, doc_at(d, n, "isDraft"))) review(p, build, M_NONE, "draft");~
+story: a GitHub draft is shown as to be reviewed (test_forge)~test TESTS=forge~~src/git/story.c~	else if (json_true(d->s.s, d->t, doc_at(d, n, "isDraft"))) review(build, M_NONE, "draft");~
 story: the history has no end (test_forge)~test TESTS=forge~~src/git/story.c~n-- && k < 8; )~n--; )
 story: the browser gets the story for a task's line (test_forge)~test TESTS=forge~~src/git/story.c~	long long id = s ? last_number(s) : p->id;~	long long id = p->id;
 story: parts that are not all tasks are called Tasks (test_forge)~test TESTS=forge~~src/git/story.c~all ? "Tasks" : "Parts"~"Tasks"
-story: any key on a task's line opens it (test_forge)~test TESTS=forge~~src/git/story.c~	int scr = k == KEY_ENTER ? opens(p, s) : -1;~	int scr = opens(p, s); (void)k;
+story: any key on a task's line opens it (test_forge)~test TESTS=forge~~src/git/story.c~	int scr = k == KEY_ENTER ? opens(p, s) : -1, text~	int scr = opens(p, s), text
 story: the project's own iteration is shown as a sprint (test_forge)~test TESTS=forge~~src/git/story.c~return s ? s + 1 : ""; }~return s ? s + 1 : path; }
-story: a closed pull request is shown as merged (test_forge)~test TESTS=forge~~src/git/story.c~	if (!open) review(p, M_NONE, M_NONE, merged ? "merged" : "closed");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))~	if (!open) review(p, M_NONE, M_NONE, "merged");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))
+story: a closed pull request is shown as merged (test_forge)~test TESTS=forge~~src/git/story.c~	if (!open) review(M_NONE, M_NONE, merged ? "merged" : "closed");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))~	if (!open) review(M_NONE, M_NONE, "merged");¶	else if (json_true(d->s.s, d->t, doc_at(d, 0, "isDraft")))
 story: a pull request of another repository of the project opens nothing (test_forge)~test TESTS=forge~~src/git/story.c~	if (other) snprintf(u, sizeof u,~	if (0) snprintf(u, sizeof u,
 story: a line of another repository opens the issue itself (test_forge)~test TESTS=forge~~src/git/story.c~	if (s && !*s) return;¶~
 flows: the site's answers are left on disk (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/forge.c~int page_answers(Page *p, const Ask *a)¶{~int page_answers(Page *p, const Ask *a)¶{¶	FILE *f = fopen("answers", "a"); if (f) { fwrite("", 1, 1, f); fwrite(a->out.s, 1, a->out.n, f); fclose(f); }
+flows: a comment on a task goes to the item after it (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~place(p, W.id, az ?~place(p, W.id + 1, az ?
+flows: an issue that could not be read again is said to be somebody else's change (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~if (page_why(p, d)) done(e, p, d);~if (0) done(e, p, d);
+flows: a text can be opened again while it is being sent (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	if (p->send.pid >= 0) { core_msg(e, "Still sending"); return; }~
+flows: two pages share what they are sending (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	if (!p->data && !(p->data = calloc(1, sizeof(Sent))))~	static Sent one;¶	if (!(p->data = &one))
+flows: a text is sent with the page's version, not the one it was begun on (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~r = at_rev(b, W.rev)~r = at_rev(b, json_int(page_doc(p, Q_ITEM, p->id)->s.s, page_doc(p, Q_ITEM, p->id)->t, doc_at(page_doc(p, Q_ITEM, p->id), 0, "rev")))
+flows: a draft opens in place of the site's text with no word that it is one (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~to drop", old ?~to drop", 0 && old ?
