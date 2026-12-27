@@ -4533,6 +4533,7 @@ int org_src(const char *s, size_t n, size_t pos, OrgSrc *b)
 	if (r <= 0) return el_free(), r;
 	const OrgNode *x = &PE[j];
 	e = fwd(blanks(x->aff) + 11, eol(x->aff)), l = run(e);   /* past #+begin_src */
+	if (l - e >= sizeof b->lang) return el_free(), 0;   /* no language of ours */
 	snprintf(b->lang, sizeof b->lang, "%.*s", (int)(l - e), s + e);
 	b->begin = x->begin, b->end = nextl(bol(back(x->end) - 1));
 	/* the inherited arguments, outer ones first and a language's after those
