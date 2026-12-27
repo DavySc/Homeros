@@ -1,0 +1,9 @@
+NOT CAUGHT    mine 1: a text without a name is listed as a file [again]   (make test TESTS=file_journal passed)
+NOT CAUGHT    mine 4: a buffer that is no file gets a journal [racket]   (make test TESTS=racket passed)
+NOT CAUGHT    mine 6: a filled buffer keeps its journal's text [oil]   (make test TESTS="tools_oilbuf tools_oil" passed)
+NOT CAUGHT    mine 4: a buffer that is no file gets a journal [flow]   (make flows FLOWS=tests/flow_crash.txt passed)
+NOT CAUGHT    mine 5: a file whose journal another editor holds is journalled under a number [flow]   (make flows FLOWS=tests/flow_crash.txt passed)
+NOT CAUGHT    mine 6: a filled buffer keeps its journal's text [flow]   (make flows FLOWS=tests/flow_crash.txt passed)
+NOT CAUGHT    mine 9: the recovered text is not drawn [flow]   (make flows FLOWS=tests/flow_crash.txt passed)
+NOT CAUGHT    mine 10: the start's count wipes the message before it [flow]   (make flows FLOWS=tests/flow_crash.txt passed)
+plants done
