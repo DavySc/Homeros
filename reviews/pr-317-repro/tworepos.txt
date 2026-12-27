@@ -1,0 +1,26 @@
+# az
+# Two repositories, a story page each.  A comment of the first is under way (3 s
+# here) when a state is picked on the second: the comment's draft is not taken
+# away though the site has it, so c opens it again and Z Z sends it twice.
+$ cd .. && cp -r p p2
+keys c
+see Type Z Z
+$ echo 3 > ~/forgehost.slow
+keys iOnly once<Esc>ZZ
+keys :e ../p2/f.txt<CR>
+$ sleep 1
+keys <Space>gi
+see Needs you
+keys /Export per<CR><CR>
+see Tasks  1 of 3 done
+$ rm ~/forgehost.slow
+keys /Write the<CR>s
+see State of #1801
+keys Closed<CR>
+see Tasks  2 of 3 done
+$ sleep 3; ls ../p/.git/homeros-comment-1799.md; cp ~/forgehost.log /tmp/tworepos.log
+$ touch ~/forgehost.stop
+keys q
+see Needs you
+keys q:q!<CR>
+end

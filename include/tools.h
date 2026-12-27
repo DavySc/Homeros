@@ -51,6 +51,9 @@ int  tools_write(struct Editor *e, struct Buf *b);
    "loaded in" line; 0 (:Dashboard, SPC D) keeps the time measured at
    startup (thread 0's, agreed). */
 void tools_dash(struct Editor *e, long long start_ns);
+/* row of its cat and frog asleep, for Git's empty inbox: 0 past the last,
+   else the bytes put in text with their faces (at most 256) */
+size_t tools_asleep(int row, char *text, unsigned char *face);
 /* :make cmd (Neovim's :make and quickfix list; Emacs's compile buffer):
    the shell ('shell' -c, cmd.exe /s /c on Windows) runs cmd in the current
    directory, its output shown as it comes in a buffer of its own in a
@@ -104,6 +107,15 @@ int  tools_make(struct Editor *e, const char *cmd);
    --test-filter the test the cursor is in (none: a message).
    0 ok, -1 msg set. */
 int  tools_cmake(struct Editor *e, int key, const char *cmd);
+/* The next place a compiler or a test names in s[0, n), from *at on: the
+   path [a, z), line and column from 1, and msg, where the rest of the line
+   starts.  path:line[:col] (gcc, clang, rustc's " --> ", Lean, grep -n),
+   path(line[,col]) (MSVC, dotnet), path(line:col) (odin) and path:line N
+   (a .NET stack trace); a drive letter (C:\x) is part of the path.  1, *at
+   moved past it; 0 none left.  Whether the file exists is the caller's to
+   ask: many are no place at all ("12:30:05"). */
+typedef struct { size_t a, z, msg; long line, col; } Place;
+int  tools_place(const char *s, size_t n, size_t *at, Place *p);
 /* the command :make last ran, NULL if none: SPC cc offers it for editing,
    as Emacs's compile offers compile-command */
 const char *tools_make_last(void);
@@ -118,7 +130,9 @@ int  tools_qf(struct Editor *e, long n);
    place opens in the current window, the '' mark left behind
    (vim.lsp.buf's get_locations); else they become the quickfix list,
    shown in :make's window, which becomes current (setqflist() and
-   botright copen), the names relative to the current directory. */
+   botright copen), the names relative to the current directory; list 2:
+   the quickfix list alone, no window and nothing opened, for tools_qf(e, i
+   + 1) to go to entry i. */
 void tools_locs(struct Editor *e, const LspLoc *v, int n, int list);
 /* BufWritePost: core_write calls it after each write. */
 void tools_written(struct Editor *e, struct Buf *b);
