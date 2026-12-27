@@ -63,6 +63,7 @@ F1.9 | built | Visual block | |
 F1.10 | built | Splits | |
 F1.11 | built | Y | |
 F1.12 | built | Ligatures | |
+F1.13 | built | After a crash | |
 F2.1 | partial | Core Vim | | see P5's missing commands; no digraphs (C-k), spell or :norm
 F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD
 F2.3 | built | go is gg | |
@@ -85,7 +86,7 @@ F4.5 | partial | SPC c code | | ca, cc, cC; no cs cl cf cR co
 F4.6 | partial | SPC r refactor | | grn renames; SPC r is the SQL results toggle
 F4.7 | partial | SPC g git | | gg gs gl gL gd gb gB gi; no gh gH
 F4.8 | built | SPC h hunks | |
-F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys
+F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ctrl+Shift+F9 Delete All Breakpoints; Ctrl-C while it runs pauses it (Break All); F9 while it runs is in force at once (during a step, from its end); breakpoints follow their statement; Ctrl+F10 Run To Cursor, Ctrl+Shift+F10 Set Next Statement); :Break if, hits, log for dB (log to an Output buffer), :Break alone lists them (quickfix); K at a stop for de (a DataTip float); :Memory (Memory 1); :Disassembly (Zydis); no SPC d keys
 F4.10 | planned | SPC a Claude | |
 F4.11 | paused | SPC o org | | cit and ciT only
 F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig, m/r/t in Odin, a/m/r/t/T/n in Go

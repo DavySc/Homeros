@@ -347,10 +347,16 @@ static void holder(void)
 	unsigned st;
 	FileId id = { 1, 2, 3, 4, 5 };
 	CHECK(journal_open(path, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
+	/* and a text without a name, and a journal with none in it */
+	CHECK(journal_nameless(0, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
+	CHECK(journal_nameless(0, &j, &x, &st, &id) == 0);
 	printf("ready\n");
 	fflush(stdout);
 	Sleep(INFINITE);
 }
+
+/* each text a crash left: the file by its full path, the other by its number */
+static void list(void *seen, const char *p, int n) { *(int *)seen += !p && n == 1 ? 1 : p && !n && p[1] == ':' ? 10 : 100; }
 
 static void locks(void)
 {
@@ -364,8 +370,14 @@ static void locks(void)
 	FileId id;
 	errno = 0;
 	CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == EWOULDBLOCK);
+	CHECK(!journal_left(NULL, NULL));
 	kill_child(p);
 	CloseHandle(out);
+	int seen = 0;
+	CHECK(journal_left(list, &seen) == 2 && seen == 11);
+	CHECK(journal_nameless(1, &j, &t, &st, &id) == 1 && text_len(t) == 5);
+	text_free(t);
+	journal_close(j);
 	/* a reader of the leftover journal (a scanner, a backup) is not an
 	   editor: recovery goes on (review of PR 25, 2) */
 	HANDLE rd = CreateFileA(jname, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);

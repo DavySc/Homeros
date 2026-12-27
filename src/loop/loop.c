@@ -195,7 +195,7 @@ void proc_resize(int id, int rows, int cols)
 
 void proc_beside(char *exe, size_t n, const char *name)
 {
-	ssize_t k = readlink("/proc/self/exe", exe, n);
+	ssize_t k = readlink(proc_self(), exe, n);
 	size_t l = strlen(name), d = k > 0 && (size_t)k < n ? (size_t)k : 0;
 	while (d > 0 && exe[d - 1] != '/') d--;
 	if (d > 0 && d + l < n) {
@@ -211,6 +211,8 @@ const char *proc_shell_path(void)
 	const char *sh = getenv("SHELL");
 	return sh && *sh ? sh : "sh";
 }
+
+const char *proc_self(void) { return "/proc/self/exe"; }
 
 /* and 'shellcmdflag' */
 int proc_shell(const char *cmd, const char *dir, ProcFn fn, void *ctx)
