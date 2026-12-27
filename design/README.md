@@ -17,7 +17,7 @@ This folder is everything a new project needs to build Davy's native editor. It 
 | Folder | What |
 |---|---|
 | `specs/` | 8 TLA+ models, 35 configurations; each .cfg's first line says whether TLC must pass or fail it |
-| `proofs/` | `Undo.lean`: undo inversion law and undo-tree jump, Lean 4.37 |
+| `proofs/` | `Undo.lean`: undo inversion law and undo-tree jump; `Tiling.lean`: window sizes fill the screen and come back, Lean 4.37 |
 | `proto/` | the C and Rust piece tables, benchmark, CBMC and Kani harnesses, UTF-8 kernel with ACSL contract |
 | `gui/` | SDL3 and raw Wayland prototypes, their measurements and how to run them |
 | `org/` | the org parser comparison: scripts, outputs, measurements, corpus recipe |
@@ -39,6 +39,7 @@ Tools: `nix build -f env.nix tools -o tools` (nixpkgs pinned in ../nixpkgs.nix),
 | --- | --- |
 | All TLA+ models (35 configs, including the review's Present.tla; each .cfg's first line says pass or fail) | `bash specs/check.sh` from a local disk (6 min 38 s on 4 cores; last result in `specs/check-result-2026-11-17.txt`) |
 | Undo inversion law and undo-tree `jump` | `lean proofs/Undo.lean` (Lean 4.37) |
+| Window sizes: no gap or overlap, and back at the old size every window has what it had | `lean proofs/Tiling.lean` (Lean 4.37) |
 | Neovim's undo tree, recorded | `nvim --clean --headless -c 'luafile ref/undo/tree.lua'` (output: `ref/undo/nvim-undo-tree.txt`); differential test against Neovim: `python3 ref/undo/undo_diff.py 5000 30 2` (`MUT=firstchild|newest|nogotolast` shows it can fail); `undolevels.lua` shows Neovim's cap |
 | Org parsers vs Org's own | `emacs -Q --batch -l org/el-sum.el corpus/*.org > el.json`; tree-sitter-org via `python3 org/ts-sum.py $PWD/org.so corpus/*.org`; orgize via `org/orgize09.rs` and `org/orgize010.rs` as `src/main.rs` of a cargo project. Corpus (rebuild with `org/corpus.sh`): Org's manual, guide and testing/examples, nvim-orgmode fixtures, `org/synthetic-agenda.org`. Results: `org/measured-2026-11-17.md` |
 | GUI prototypes | `nix-build gui/env.nix -o guitools`; `gui/run.sh` builds and runs both prototypes (results in `gui/measured-2026-11-17.md`) |

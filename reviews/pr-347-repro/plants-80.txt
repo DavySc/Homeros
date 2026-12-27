@@ -1,0 +1,80 @@
+caught        core: a deleted line keeps its mark (recorded traces)   (make test TESTS=core_screens): test_core_screens: 13 of 4092 screens differ from Neovim (3 of 427 cases)
+caught        core: the popup leaves no space before kind and menu (recorded traces)   (make test TESTS=core_screens): test_core_screens: 41 of 4092 screens differ from Neovim (41 of 427 cases)
+caught        core: a split forgets the alternate buffer (test_core_contract)   (make test TESTS=core_contract): tests/test_core_contract.c:182: CHECK(alt && !strcmp(alt->path, fn[2]) && !core_split(&e, 0, 0) && e.win->alt == alt && e.win->conceal == 3) failed
+caught        core: entering a window does not look at its view again (finding 6) (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 1 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: a new buffer does not get the window's :set wrap (finding 4) (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 7 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: no '<' where the view starts inside a double-width character (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 34 of 4092 screens differ from Neovim (16 of 427 cases)
+caught        core: CTRL-^ onto column 0 wants column 0 even without a position (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 2 of 4092 screens differ from Neovim (2 of 427 cases)
+caught        core: the cursor line's height less skipcol (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 1 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: an insertion drops w_botline (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 3 of 4092 screens differ from Neovim (3 of 427 cases)
+caught        core: entering a buffer keeps the sideways scroll valid (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 3 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: a file opens with the cursor in column 0 (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 838 of 4092 screens differ from Neovim (180 of 427 cases)
+caught        core: the modified flag wrong after a save (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 5 of 4092 screens differ from Neovim (2 of 427 cases)
+caught        core: a new tab page ignores the command line's height (recorded traces)   (make test TESTS=core_screens): test_core_screens: 19 of 4092 screens differ from Neovim (2 of 427 cases)
+caught        core: a new tab page skips the status line's win_new_height() (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:544: CHECK(d.win->top == 43 && d.win->line == 49) failed
+caught        core: a window moved by SPC 5 m does not take its view   (make test TESTS=keys_map): tests/test_keys_map.c:549: CHECK(d.tab == d.tabs && d.win->line == 59 && d.wins->next) failed
+caught        core: a cursor inside a character takes the next one's screen column   (make test TESTS=core_screens): test_core_screens: 2 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: a split starts without folds (test_core_fold)   (make test TESTS=core_fold): tests/test_core_fold.c:106: CHECK(!core_split(&e, 0, 0) && e.win != w1 && e.win->fold && e.win->fold != w1->fold) failed
+caught        core: a dropped buffer entry keeps its folds (test_core_contract)   (make test TESTS=core_contract): ==507==ERROR: LeakSanitizer: detected memory leaks
+caught        core: a closed frame leaks its windows' folds (test_core_fold)   (make test TESTS=core_fold): ==621==ERROR: LeakSanitizer: detected memory leaks
+caught        core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:496: CHECK(!strcmp(ks, "abcdeghijklpqrstuvwxyz0")) failed
+caught        core: the line memo keys a line without its text (the memo's full-draw check, test_core_screens)   (make test TESTS=core_screens): FAIL test_core_screens
+caught        core: a line stays held when the layout changes, its window freed (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:245: CHECK(!e.drag) failed
+caught        core: another frame drawn lets go of the line (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:242: CHECK(e.drag) failed
+caught        core: a second resize starts from the sizes on screen (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:181: CHECK(WIDTHS(40, 49, 89) && e.rows - e.layout->size[ROWS] == 1) failed
+caught        core: a drag on the smaller frame starts from the larger one's sizes (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:196: CHECK(WIDTHS(30, 14, 44)) failed
+caught        core: CTRL-W > leaves the splits even (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:174: CHECK(WIDTHS(40, 49, 44, 44) && !core_close(&e, 0) && WIDTHS(40, 49, 89)) failed
+caught        core: a drag leaves the splits even (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:206: CHECK(!core_win_goto(&e, 'b', 1) && !core_split(&e, 1, 0) && WIDTHS(50, 39, 44, 21, 22)) failed
+caught        core: CTRL-W = leaves the sizes set (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:201: CHECK(WIDTHS(60, 59, 59) && !core_split(&e, 1, 0) && WIDTHS(44, 45, 44, 44)) failed
+caught        core: a split evens sizes set by hand (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:174: CHECK(WIDTHS(40, 49, 44, 44) && !core_close(&e, 0) && WIDTHS(40, 49, 89)) failed
+caught        core: the command line keeps nothing after a frame too small (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:279: CHECK(cmd > 1 || same(was, now)) failed
+caught        core: CTRL-W K evens sizes set by hand (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:214: CHECK(HEIGHTS(37, 10) && !core_win_move(&e, 'K', 0) && HEIGHTS(10, 37)) failed
+caught        core: a drag starts from the last drag's sizes, as Neovim's (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:73: CHECK(WIDTHS(129, 1, 48)) failed
+caught        core: a drag shrinks only the nearest window (conform)   (make conform CONFORM_N=300 SEED=1): 390 sequences (seed 1): 3 differ from Neovim, 2 more are known differences (tests/conform-known.json)
+caught        core: a double click that evens nothing keeps hold of the line (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:125: CHECK(WIDTHS(40, 40) && !e.drag) failed
+caught        core: a share's edge is cut, not rounded (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:138: CHECK(e.drag && WIDTHS(104, 75, 37, 37)) failed
+caught        core: the last status line looks movable (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:86: CHECK(at(5, 79)->attr == ATTR_COL_LINE && at(5, 78)->attr != ATTR_COL_LINE && at(48, 20)->attr == ATTR_NONE) failed
+caught        keys: CTRL-F and CTRL-B do nothing (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 150 of 4092 screens differ from Neovim (36 of 427 cases)
+caught        keys: Esc leaves a dragged line where it is (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:94: CHECK(WIDTHS(79, 39, 60) && !e.drag) failed
+caught        keys: a double click's release selects the text the line left (test_core_drag)   (make test TESTS=core_drag): 2656 sequences: 2 differ from Neovim
+caught        keys: the window losing the focus lets go of the line (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:138: CHECK(e.drag && WIDTHS(104, 75, 37, 37)) failed
+caught        core: set_topline() keeps w_botline valid (recorded traces)   (make test TESTS=core_screens): test_core_screens: 19 of 4092 screens differ from Neovim (6 of 427 cases)
+caught        core: CTRL-F overlaps one line too many (recorded traces)   (make test TESTS=core_screens): test_core_screens: 23 of 4092 screens differ from Neovim (11 of 427 cases)
+caught        core: closing the last window quits with unsaved changes (test_core_contract)   (make test TESTS=core_contract): tests/test_core_contract.c:153: CHECK(core_close(&e, 0) == -1 && !e.quit && strstr(e.msg, "E37")) failed
+caught        core: a taller command line keeps the wanted column (finding 2) (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 1 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: a double-width character never takes the border cell (finding 1) (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 71 of 4092 screens differ from Neovim (17 of 427 cases)
+NOT CAUGHT    core: plines_col counts bytes again (finding 5) (test_core_screens)   (make test TESTS=core_screens passed)
+caught        core: scroll_cursor_halfway() drops skipcol without smoothscroll (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 2 of 4092 screens differ from Neovim (2 of 427 cases)
+caught        core: the sideways scroll redone for an unmoved cursor (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 2 of 4092 screens differ from Neovim (2 of 427 cases)
+caught        core: the popup placed before update_screen() (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 1 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: a composing character at a cluster start is drawn without its space (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 2 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: CTRL-W > in a shrunk terminal grows past its row of windows (test_core_contract)   (make test TESTS=core_contract): tests/test_core_contract.c:232: CHECK(k < 5 && w->w == wd[k]) failed
+caught        core: a split forgets 'conceallevel' (test_core_contract)   (make test TESTS=core_contract): tests/test_core_contract.c:182: CHECK(alt && !strcmp(alt->path, fn[2]) && !core_split(&e, 0, 0) && e.win->alt == alt && e.win->conceal == 3) failed
+caught        core: closing a tab page enters the first one, not alt_tabpage() (test_keys_map)   (make test TESTS=keys_map): tests/test_keys_map.c:482: CHECK(d.tab == d.tabs->next && !d.tab->next) failed
+caught        core: entering a tab page forgets its previous window (CTRL-W p after gt)   (make test TESTS=keys_map): tests/test_keys_map.c:553: CHECK(d.tab == d.tabs && d.win == was) failed
+caught        core: :tabnew {file} after :bd keeps column 0 on a line of blanks   (make test TESTS=core_screens): test_core_screens: 4 of 4092 screens differ from Neovim (1 of 427 cases)
+caught        core: tab ids reused, so a third frame takes a closed one's window id (test_frames_main)   (make test TESTS=frames_main): tests/test_frames_main.c:47: CHECK(id < NW && !t_open[id]) failed
+caught        core: a closed window's folds are not freed (test_core_fold)   (make test TESTS=core_fold): ==2266==ERROR: LeakSanitizer: detected memory leaks
+caught        core: a split's folds ask the window split from (test_core_fold)   (make test TESTS=core_fold): ==2646==ERROR: AddressSanitizer: heap-use-after-free on address 0x51f000000080 at pc 0x55afa713989f bp 0x7ffcc42ed900 sp 0x7ffcc42ed8f0
+caught        core: SPC 5 m leaks the moved window's own folds (test_core_fold)   (make test TESTS=core_fold): ==2833==ERROR: LeakSanitizer: detected memory leaks
+caught        core: a click below a split goes to the first window (recorded traces)   (make test TESTS=): 2656 sequences: 136 differ from Neovim
+caught        core: the line memo keeps the number column it copied (the memo's full-draw check, test_core_screens)   (make test TESTS=core_screens): FAIL test_core_screens
+caught        core: a line stays held when another tab page is entered (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:238: CHECK(!core_tabnew(&e, NULL) && !e.drag) failed
+caught        core: a size chosen on the smaller frame is lost with its old size (test_core_drag)   (make test TESTS=core_drag): src/core/win.c:342:43: runtime error: division by zero
+caught        core: a click on a line of the smaller frame counts as a size (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:191: CHECK(WIDTHS(40, 49, 89)) failed
+caught        core: room made on entering a narrow window counts as a size (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:191: CHECK(WIDTHS(40, 49, 89)) failed
+caught        core: a size of the only window counts (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:209: CHECK(!core_split(&e, 1, 0) && !core_split(&e, 1, 0) && WIDTHS(59, 59, 60)) failed
+caught        core: one window left still has its sizes set (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:134: CHECK(WIDTHS(59, 120, 59, 60)) failed
+caught        core: a close evens sizes set by hand (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:174: CHECK(WIDTHS(40, 49, 44, 44) && !core_close(&e, 0) && WIDTHS(40, 49, 89)) failed
+caught        core: a split with no room evens sizes set by hand (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:219: CHECK(core_split(&e, 1, 0) && !strncmp(e.msg, "E36:", 4) && WIDTHS(59, 117, 2)) failed
+caught        core: a frame below the windows' minimum (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:272: CHECK(snap(now) == e.layout->size[ROWS] * e.layout->size[COLS]) failed
+caught        lean: Tiling with a frame's far edge not kept off the next ones   (make lean): design/proofs/Tiling.lean:182:19: error: omega could not prove the goal:
+caught        core: windows inside a dragged one share it by their size now, not at the press (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:141: CHECK(WIDTHS(100, 79, 39, 39)) failed
+caught        core: the line held is not lit (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:82: CHECK(at(5, 79)->face == FACE_WIN_SEPARATOR_HELD && at(47, 79)->face == FACE_WIN_SEPARATOR_HELD && at(5, 119)->face == FACE_WIN_SEPARATOR) failed
+caught        core: a line stays held when its windows change places (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:245: CHECK(!e.drag) failed
+caught        core: the status line held is not lit (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:150: CHECK(HEIGHTS(20, 20, 27) && at(20, 5)->face == FACE_STATUS_LINE_HELD && at(20, 150)->face != FACE_STATUS_LINE && at(48, 90)->face != FACE_STATUS_LINE_HELD) failed
+caught        core: the pointer over a separator is the text's (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:86: CHECK(at(5, 79)->attr == ATTR_COL_LINE && at(5, 78)->attr != ATTR_COL_LINE && at(48, 20)->attr == ATTR_NONE) failed
+caught        keys: gj and gk move by text lines with 'wrap' on (test_core_screens)   (make test TESTS=core_screens): test_core_screens: 6 of 4092 screens differ from Neovim (2 of 427 cases)
+caught        keys: a press where a quick drag ended is a double click (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:242: CHECK(e.drag) failed
+caught        keys: letting go of the button keeps the line held (test_core_drag)   (make test TESTS=core_drag): tests/test_core_drag.c:84: CHECK(WIDTHS(79, 39, 60) && e.win == cw && !e.drag && at(5, 79)->face == FACE_WIN_SEPARATOR) failed
+caught        sql: quitting drops an open transaction (test_sql_editor)   (make test TESTS=sql_editor): FAIL test_sql_editor
