@@ -928,16 +928,19 @@ int main(void)
 	CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && strstr(f5("ms/xc.sql", "select 1 as recreate insert into hcat (K) values (1)\n"), "Completion"));
 	for (int i = 0; i < 100; i++) loop_once(10);
 	CHECK(catalog("dbo.hcat.K hz.hcat.Q ") && strstr(f5("ms/xc.sql", "create table #t (i int)\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
+	/* Windows's loop watches 31 handles, and a read of the names needs one:
+	   every other session so far gone (a train's run met the limit at the
+	   :Declare case once) */
+	Buf *here = e.buf;
+	for (Buf *b = e.bufs; b; b = b->next) if (b != here && !core_buf_goto(&e, b->nr)) sql_disconnect(&e);
+	CHECK(!core_buf_goto(&e, here->nr));
 	/* a RENAME too (Oracle's statement; the word is enough), and another
 	   buffer's on the same server's other database */
-	CHECK(strstr(f5("ms/x4.sql", "alter table hcs.dbo.hcat add X int\n"), "Completion"));
+	CHECK(strstr(f5("ms/x4.sql", "alter table hcs.dbo.hcat add X int\n"), "Completion") && !sql_disconnect(&e));
 	CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && strstr(f5("ms/xc.sql", "select 1 as rename\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.W dbo.hcat.X hz.hcat.Q ") && !sql_disconnect(&e));
 	CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && catalog("dbo.hcat.K dbo.hcat.W dbo.hcat.X hz.hcat.Q "));
-	CHECK(strstr(f5("ms/x5.sql", "alter table hcs.dbo.hcat drop column X\n"), "Completion") && !core_edit_file(&e, "ms/xc.sql", 0) && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
-	CHECK(!sql_disconnect(&e));   /* Windows's loop watches 31 handles: a session fewer leaves the catalog one */
-	Buf *here = e.buf;   /* and every session so far gone: the cases below open more (a train's run met the limit at the :Declare case once) */
-	for (Buf *b = e.bufs; b; b = b->next) if (!core_buf_goto(&e, b->nr)) sql_disconnect(&e);
-	CHECK(!core_buf_goto(&e, here->nr));
+	CHECK(strstr(f5("ms/x5.sql", "alter table hcs.dbo.hcat drop column X\n"), "Completion") && !sql_disconnect(&e) && !core_edit_file(&e, "ms/xc.sql", 0) && catalog("dbo.hcat.K dbo.hcat.W hz.hcat.Q "));
+	CHECK(!sql_disconnect(&e));
 	/* :Compare (Davy, 2026-12-06: the same view across databases): the
 	   query on each connection named, each into results of its own, side
 	   by side below it in the order named, the cursor staying; once all are
