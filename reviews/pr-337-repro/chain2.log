@@ -1,0 +1,25 @@
+ok compilers
+  compilers 113 s
+ok test
+  test 1719 s
+ok dupes
+  dupes 3 s
+ok unused
+  unused 2 s
+ok stack
+  stack 5 s
+ok trace
+  trace 0 s
+ok lean
+  lean 20 s
+ok specs
+  specs 667 s
+ok mcdc
+  mcdc 134 s
+ok flows
+FAIL fuzz
+FAIL win loop
+FAIL win sql
+ok fuzz
+ok win loop
+ok win sql

@@ -1,0 +1,39 @@
+38 plants
+caught | sql: the catalog's header line taken as a row (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog takes the login's own batch for its rows (test_sql_editor) | FAIL test_sql_editor
+caught | sql: completion does not read the names again after a run that changed them (test_sql_editor) | FAIL test_sql_editor
+caught | sql: one catalog for every connection (test_sql_editor) | FAIL test_sql_editor
+caught | sql: :Connect keeps the connection's catalog (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog's lookup leaves its message (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog's query in lower case (a case-sensitive database) (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a failed catalog not read again at the next login (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog of a buffer that is not .sql (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog's connection left open once read (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a catalog's dead connection kept (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a name's escaped tab kept escaped in the catalog (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the catalog not read at a login (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the names read again are added to the old ones (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the names' bar shorter than the rule | FAIL test_sql_editor
+caught | sql: Enter on the names opens a cell | FAIL test_sql_editor
+caught | sql: the catalog read again at every login (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a lookup matches a table that begins its name (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the index splits tables by name only, not schema (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a lookup stops at the first schema's table (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the empty name matches every table (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the databases' names in the server's collation (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a host a line names listed twice (test_sql_editor) | FAIL test_sql_editor
+caught | sql: no Save item for a host no line names (test_sql_editor) | FAIL test_sql_editor
+caught | sql: Save offered for a host a line names (test_sql_editor) | FAIL test_sql_editor
+caught | sql: Use's dir line names the folder wrong (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the Connections heading (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the fix a login error names (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a dial error names its fix (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the Use item names the folder (review 262 finding 6) (test_sql_editor) | FAIL test_sql_editor
+caught | sql: gd takes the names' line (test_sql_editor) | FAIL test_sql_editor
+caught | sql: gd's view without its schema (review 258 finding 1) (test_sql_editor) | FAIL test_sql_editor
+caught | sql: no names while they are read again (test_sql_editor) | FAIL test_sql_editor
+caught | sql: the names read again inside a transaction, unseen by others, not at its end (test_sql_editor) | FAIL test_sql_editor
+caught | sql: INSERT INTO reads the names again (test_sql_editor) | FAIL test_sql_editor
+caught | sql: SELECT INTO does not read the names again (test_sql_editor) | FAIL test_sql_editor
+caught | sql: a second read of the names that fails empties completion (test_sql_editor) | FAIL test_sql_editor
+caught | sql: an error for an answer counts as names read again (test_sql_editor) | FAIL test_sql_editor

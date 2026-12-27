@@ -35,7 +35,7 @@ static void run(const char *path, const char *sql, const char *mark)
 }
 int main(int argc, char **argv)
 {
-	if (argc == 4 && !strcmp(argv[1], "--sql-host")) return sql_host(argv[2], argv[3]);
+	{ int h = sql_host(argc, argv); if (h >= 0) return h; }
 	char dir[] = "/tmp/rvrrXXXXXX", f[1024];
 	int T = atoi(argv[1]);
 	if (!mkdtemp(dir) || chdir(dir) || mkdir("homeros", 0700)) return 2;
