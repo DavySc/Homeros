@@ -1,0 +1,12 @@
+c1 C-w keys in a pane are not a size given by hand~core_drag forge debug_front lsp~src/core/win.c~	pane_keep(w->frame, a);¶}~}
+c2 a click on a pane's line without a move records its size~core_drag~src/core/win.c~	if (f->size[a] != f->was[a]) pane_keep(f, a), pane_keep(f->next, a);~	pane_keep(f, a), pane_keep(f->next, a);
+c3 a line let go of in a fitted frame records the squeezed size~core_drag~src/core/win.c~	if (!f || e->layout->fitted) return;   /* fitted: it did not move */~	if (!f) return;
+c4 a pane after the dragged line is not recorded~core_drag~src/core/win.c~pane_keep(f, a), pane_keep(f->next, a);~pane_keep(f, a);
+c5 a pane before the dragged line is not recorded~core_drag~src/core/win.c~pane_keep(f, a), pane_keep(f->next, a);~pane_keep(f->next, a);
+c6 panes side by side below a dragged line are not recorded~core_drag sql_run sql_explore~src/core/win.c~	else if (f->layout != along(a)) for (f = f->child; f; f = f->next) pane_keep(f, a);~
+c7 a double click keeps the size given by hand~core_drag~src/core/win.c~c->win->pane->size = 0, win_setsize~win_setsize
+c8 a drag ended by a key records nothing~core_drag keys_map~src/keys/keys.c~		core_drag_end(e);¶		if (k == KEY_ESC) return;~		e->drag = NULL;¶		if (k == KEY_ESC) return;
+c9 a drag let go of records nothing~core_drag~src/keys/mouse.c~		core_drag_end(E);~		E->drag = NULL;
+c10 room made in a one-line pane counts as its size by hand~core_drag core_contract sql_run sql_explore~src/core/win.c~e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);~e->win->h < 3) core_resize(e, 0, e->rows / 3, 1);
+c11 a one-line pane gets no room before a pane opens from it (first pass 24, now said to be tested)~core_drag core_contract sql_run sql_explore~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3) win_setsize~	if (a == ROWS && e->layout->set && e->win->h < 3 && !fixed(e->win->frame, a)) win_setsize
+c12 Esc during a drag does not put the sizes back before the end~core_drag~src/keys/keys.c~		if (k == KEY_ESC) core_drag(e, 0);¶		core_drag_end(e);~		core_drag_end(e);

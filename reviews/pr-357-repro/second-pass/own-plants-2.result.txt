@@ -1,0 +1,12 @@
+caught  c1 C-w keys in a pane are not a size given by hand: tests/test_core_drag.c:378: CHECK(HEIGHTS(35, 12) && !core_pane(&e, &bn, &below, -1) && !core_pane(&e, &bn, &below, 0) && HEIGHTS(35, 12)) failed
+caught  c2 a click on a pane's line without a move records its size: tests/test_core_drag.c:314: CHECK(!core_pane(&e, &ln, &left, 0) && e.wins->w == 40 && !left.size) failed
+caught  c3 a line let go of in a fitted frame records the squeezed size: tests/test_core_drag.c:314: CHECK(!core_pane(&e, &ln, &left, 0) && e.wins->w == 40 && !left.size) failed
+caught  c4 a pane after the dragged line is not recorded: tests/test_core_drag.c:388: CHECK(HEIGHTS(30, 17, 17) && below.size == 17) failed
+caught  c5 a pane before the dragged line is not recorded: tests/test_core_drag.c:330: CHECK(left.size == 60 && !core_pane(&e, &ln, &left, -1)) failed
+caught  c6 panes side by side below a dragged line are not recorded: tests/test_core_drag.c:388: CHECK(HEIGHTS(30, 17, 17) && below.size == 17) failed
+caught  c7 a double click keeps the size given by hand: tests/test_core_drag.c:358: CHECK(WIDTHS(40, 139) && !left.size) failed
+caught  c8 a drag ended by a key records nothing: tests/test_core_drag.c:330: CHECK(left.size == 60 && !core_pane(&e, &ln, &left, -1)) failed
+caught  c9 a drag let go of records nothing: tests/test_core_drag.c:346: CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127)) failed
+caught  c10 room made in a one-line pane counts as its size by hand: tests/test_core_drag.c:413: CHECK(!core_win_goto(&e, 'b', 1) && e.win->h == 1 && !core_pane(&e, &mn, &other, 1) && e.win->h > 2 && e.prev->h > 2 && !b
+caught  c11 a one-line pane gets no room before a pane opens from it (first pass 24, now said to be tested): tests/test_core_drag.c:413: CHECK(!core_win_goto(&e, 'b', 1) && e.win->h == 1 && !core_pane(&e, &mn, &other, 1) && e.win->h > 2 && e.prev->h > 2 && !b
+caught  c12 Esc during a drag does not put the sizes back before the end: tests/test_core_drag.c:95: CHECK(WIDTHS(79, 39, 60) && !e.drag) failed
