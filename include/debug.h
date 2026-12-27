@@ -62,7 +62,8 @@ int debug_break(struct Editor *e, const char *args);
    none, 1 a breakpoint, 2 the line the program stopped at (with or
    without one), 3 a breakpoint with a condition or a hit count, 4 one with
    a message, 5 one that waits for the next start (set in a file edited
-   since the program started).  No I/O, no allocation. */
+   since the program started; hollow, in the breakpoint's face, as Visual
+   Studio's unbound one).  No I/O, no allocation. */
 int debug_sign(const struct Buf *b, size_t l);
 /* Nonzero when b has any debug sign, in O(1): 'signcolumn' auto asks it
    at every width query. */

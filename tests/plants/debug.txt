@@ -1558,3 +1558,5 @@ debug front: an edit undone again counts as a change (part 15)~test TESTS=debug_
 debug front: a waiting breakpoint asked for all the same (part 15)~test TESTS=debug_front~~src/debug/debug.c~if (bp[i].line != SIZE_MAX) asks += 1, ask_line~asks += 1, ask_line
 debug front: a waiting breakpoint drawn as any (part 15)~test TESTS=debug_front~~src/debug/debug.c~bp[i].line == SIZE_MAX ? 5 :~bp[i].line == SIZE_MAX ? 1 :
 debug front: a waiting breakpoint not said (part 15)~test TESTS=debug_front~~src/debug/debug.c~	if (i == nbp - 1 && bp[i].line == SIZE_MAX) core_msg(~	if (0) core_msg(
+debug editor: Ctrl-C while it runs asks no halt (check/editor.c part 7, review of PR 310 W1)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (key == KEY_CTRL_C && state == BUSY) return wish(2), 1;~	if (key == KEY_CTRL_C && state == BUSY) return 1;
+debug editor: F9 while it runs asks no halt (check/editor.c part 7, review of PR 310 W2)~win WIN=debug STEP=editor~~src/debug/debug.c~	if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);~	if (state == BUSY && asks) wish(1);
