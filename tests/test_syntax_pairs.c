@@ -151,13 +151,15 @@ int main(void)
 		text_free(t);
 	}
 	halves();
-	/* a window far into a long list, past the children pairs() reads, and
-	   into one with a bracket left open on the way */
-	for (int open = 0; open < 2; open++) {
+	/* a window far into a long list, past the children pairs() reads,
+	   into one with a bracket left open on the way, and into a list in it */
+	static const char *const way[][2] = { { "2000,\n", "(1) };\n" }, { "[,\n", "(1) };\n" }, { "{\n", "(1) }};\n" } };
+	for (int c = 0; c < 3; c++) {
 		static char b[1 << 16];
 		size_t n = (size_t)sprintf(b, "int a[] = {\n");
-		for (int i = 0; i < 3000; i++) n += (size_t)sprintf(b + n, open && i == 2000 ? "[,\n" : "%d,\n", i);
-		n += (size_t)sprintf(b + n, "(1) };\n");
+		for (int i = 0; i < 3000; i++) n += (size_t)(i == 2000 ? sprintf(b + n, "%s", way[c][0]) : sprintf(b + n, "%d,\n", i));
+		size_t q = n;
+		n += (size_t)sprintf(b + n, "%s", way[c][1]);
 		Text *t = text_new(b, n);
 		CHECK(t);
 		size_t a = text_line_start(t, 2900);
@@ -165,7 +167,7 @@ int main(void)
 			Syntax *s = read_from("a.c", t, l);
 			syntax_faces(s, a, n, f + a);
 			syntax_free(s);
-			CHECK(f[n - 7] == FACE_BRACKET_2 + open && f[n - 5] == FACE_BRACKET_2 + open && f[n - 3] == FACE_BRACKET_1);
+			CHECK(f[q] == FACE_BRACKET_2 + !!c && f[q + 2] == f[q] && f[n - 3] == FACE_BRACKET_1);
 		}
 		text_free(t);
 	}
