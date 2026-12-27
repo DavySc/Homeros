@@ -97,6 +97,22 @@ static int face_of(char r, int y)
 	return shimmer(y);
 }
 
+size_t tools_asleep(int row, char *text, unsigned char *face)
+{
+	if (row >= ART_ROWS) return 0;
+	const char *s = art[row].text;
+	size_t n = strlen(s);
+	for (size_t i = 0, x = 0; i < n; i++) {
+		char r = art[row].role[x];
+		/* eyes closed, no sparkle, the terminal dark, a z over each head */
+		text[i] = s[i] == '^' ? '-' : r == 's' ? ' ' : s[i];
+		face[i] = (unsigned char)(r == 't' || r == 'b' || r == 's' || r == ' ' ? FACE_COMMENT : face_of(r, row));
+		x += i + 1 < n && ((unsigned char)s[i + 1] & 0xc0) != 0x80;
+	}
+	if (row < 2) text[row ? 23 : 20] = 'z';
+	return n;
+}
+
 /* ---- the layout (D:render, D:format) ---- */
 
 static void cell(Grid *g, int r, int c, const char *s, size_t n, int w, int face)
