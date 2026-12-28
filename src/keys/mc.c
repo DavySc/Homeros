@@ -217,6 +217,16 @@ void mc_hold(int on)
 		else if (m[k]->n && h[k].n == m[k]->n) memcpy(m[k]->s, h[k].s, m[k]->n);
 }
 
+static void typed(int k)
+{
+	if (nck == cck) {
+		int *t = realloc(ck, (size_t)(cck * 2 + 16) * sizeof *ck);
+		if (!t) return;
+		ck = t, cck = cck * 2 + 16;
+	}
+	ck[nck++] = k;
+}
+
 /* keys_feed() tells every typed key; at a command's first, where the
    command begins */
 void mc_typed(int k, int start)
@@ -227,6 +237,10 @@ void mc_typed(int k, int start)
 	}
 	ins |= E->mode == MODE_INSERT;
 	vis |= VIsual_active;
+	if (k >= KEY_PASTE) {   /* its text, which only a replay needs */
+		if (mc_n()) paste_each(typed);
+		return;
+	}
 	/* CTRL-A and CTRL-@ as the keys they insert, as the redo buffer holds
 	   them: a replay after the insert's end would take its own text */
 	const int *q = &k;
@@ -238,14 +252,7 @@ void mc_typed(int k, int start)
 		if (n < 0) n = 0;
 		esc = !k;   /* CTRL-@ ends the insert */
 	}
-	for (long i = 0; i < n + esc; i++) {
-		if (nck == cck) {
-			int *t = realloc(ck, (size_t)(cck * 2 + 16) * sizeof *ck);
-			if (!t) return;
-			ck = t, cck = cck * 2 + 16;
-		}
-		ck[nck++] = i < n ? q[i] : KEY_ESC;
-	}
+	for (long i = 0; i < n + esc; i++) typed(i < n ? q[i] : KEY_ESC);
 }
 
 /* mc_sandbox_enter() and _leave(): what the primary cursor keeps.  Its
@@ -455,7 +462,7 @@ static void ins_step(void)
 	/* a click takes the insert where no replay follows it (stop_arrow(),
 	   mc_ins_cascade_restart()): what was typed before it runs at the
 	   cursors, which stay, and the next span starts there */
-	if (nck > sp.from && ck[nck - 1] >= KEY_MOUSE) {
+	if (nck > sp.from && ck[nck - 1] >= KEY_MOUSE && ck[nck - 1] < KEY_PASTE) {
 		if (--nck > sp.from) flush(1);
 		rebase();
 		return;
@@ -512,6 +519,10 @@ static int commit(void)
    runs again at every cursor; in Insert mode, mc_ins_cascade() */
 void mc_clock_edge(void)
 {
+	/* the Ctrl-C that ended the command (an insert) has done its work
+	   there, as mc_cascade() takes got_int; one typed before it or while
+	   the replays run still stops them */
+	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;
 	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }
 	if (E->mode != MODE_NORMAL || VIsual_active || normal_pending()) return;   /* not the command's end yet */
 	/* atom_cmd_end()'s effect: a redoable command that edited (Neovim's

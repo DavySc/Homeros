@@ -22,8 +22,8 @@ static long long ms(void)
 	return t.tv_sec * 1000LL + t.tv_nsec / 1000000;
 }
 
-/* As main.c draws: the core (an empty buffer: "~" rows under the
-   float, as in Neovim), then the kitten. */
+/* As main.c draws: the core (an empty buffer: blank rows under the
+   float, F1.16), then the kitten. */
 static void draw(void)
 {
 	core_draw(&e, NULL, &g);
@@ -108,6 +108,7 @@ static void frames(void)
 			draw();
 			continue;
 		}
+		if (line[0] == '~') line[0] = ' ';   /* recorded with Neovim's eob, which F1.16 blanks */
 		const char *have = row(rows - 5 + k++);
 		if (strcmp(have, line)) { fprintf(stderr, "%dx%d %s frame %d row %d:\n got  %s\n want %s\n", rows, cols, name, fr, k, have, line); exit(1); }
 	}
@@ -153,7 +154,7 @@ static void colours(void)
 static int gone(void)
 {
 	draw();
-	return !strcmp(row(g.rows - 4), "~                                       |");
+	return !strcmp(row(g.rows - 4), "                                        |");   /* F1.16: no ~ */
 }
 
 /* A timer that waits a while sees nothing from the kitten. */

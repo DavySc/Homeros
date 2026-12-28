@@ -84,7 +84,7 @@ image: the wallpaper's cover cut from its top~test TESTS=image~~src/image/image.
 image: the wallpaper's cover as wide as the picture~test TESTS=image~~src/image/image.c~	src[2] = wide ? ww : (int)((long long)wh * w / h);~	src[2] = ww;
 image: the wallpaper kept for another bg~test TESTS=image~~src/image/image.c~ || bg != wbg) {~) {
 image: the wallpaper kept after its file changed~test TESTS=image~~src/image/image.c~id.exists != was.exists || id.mtime_ns != was.mtime_ns || id.size != was.size~!was.exists
-win: text cells drawn opaque over the wallpaper~win WIN=win~~src/win/backend.c~paint(w->bits, w->dw, w->wbits, w->dw, g,~paint(w->bits, w->dw, NULL, w->dw, g,
+win: text cells drawn opaque over the wallpaper~win WIN=win~~src/win/backend.c~paint(w->bits + at, w->dw, w->wbits ? w->wbits + at : NULL, w->dw, g,~paint(w->bits + at, w->dw, NULL, w->dw, g,
 win: rows copied on a scroll over the wallpaper~win WIN=win~~src/paint/paint.c~int k = all || (back && bs) || changed < 2 ? 0 : shift(g, b);~int k = all || changed < 2 ? 0 : shift(g, b);
 win: the wallpaper not laid at a new size~win WIN=win~~src/win/backend.c~	if (wp && (w->wdib = ~	if (0 && wp && (w->wdib =
 win: the whole picture squeezed into the window~win WIN=win~~src/win/backend.c~src[0], ih - src[1] - src[3], src[2], src[3], wp,~0, 0, iw, ih, wp,

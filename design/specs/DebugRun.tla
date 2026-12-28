@@ -14,6 +14,7 @@
      Frozen     while the target is stopped no thread executes anything
      Patched    the target's memory is written only while no thread can execute (Davy, 2026-12-23: F9
                 while the program runs works at once, as in Visual Studio)
+     Asked      a halt and a change suspend every thread, one that is still starting too
      Planted    while the target runs, the trap is in exactly when X is a breakpoint: one set during
                 the run is there, one cleared is gone
      Ends       a halt ends in a stop, and a change of the breakpoints lets the threads go again (attached too)
@@ -49,7 +50,8 @@
    just before it was taken out has its event still on the way: it is an event of a trap that is
    no longer one, and is answered as those are, by putting the thread back on X.
    Variants "livewrite" (written while the threads run), "leftin" (a cleared breakpoint's trap byte
-   stays in) and "changenowait" (written before every thread stands still) must fail.
+   stays in), "changenowait" (written before every thread stands still) and "changeold" (a thread
+   that is starting is not suspended) must fail.
 
    Attached (Attach), the target runs when the debugger comes, and a thread that one of its own
    threads had just made ("new") can be announced before it has started. Under Wine, GetThreadContext
@@ -141,7 +143,7 @@ Take(t) == t \in going /\ (t # "new" \/ started) /\ going' = going \ {t} /\ UNCH
 Change == run = "running" /\ held = "none" /\ ~early /\
           IF Variant = "livewrite"
           THEN wanted' = ~wanted /\ mem' = (IF wanted THEN "own" ELSE "trap") /\ UNCHANGED <<pc, fault, ev, queue, run, held, suspended, told, going, silent, early, started>>
-          ELSE /\ suspended' = TRUE /\ going' = All /\ run' = "halting" /\ silent' = TRUE
+          ELSE /\ suspended' = TRUE /\ going' = (IF Variant = "changeold" THEN Threads ELSE All) /\ run' = "halting" /\ silent' = TRUE
                /\ UNCHANGED <<pc, fault, ev, mem, queue, held, wanted, told, early, started>>
 Changed == /\ run = "halting" /\ silent /\ (going = {} \/ Variant = "changenowait")
            /\ wanted' = ~wanted /\ mem' = (IF wanted /\ Variant # "leftin" THEN "own" ELSE "trap")
@@ -165,6 +167,7 @@ Once == \A t \in Threads : pc[t] # "twice"
 Frozen == [][run = "stopped" /\ run' = "stopped" => pc' = pc /\ fault' = fault]_vars
 \* a debug event stops every thread before the debugger sees it, so the write at a stop is safe too
 Patched == [][mem' # mem => going = {} /\ (run # "running" \/ run' = "stopped")]_vars
+Asked == [][run = "running" /\ run' = "halting" => going' = All]_vars
 Planted == run = "running" => (mem = "trap") = wanted
 Ends == (run = "halting" /\ ~silent ~> run = "stopped") /\ (silent ~> ~silent)
 Settled == run = "stopped" => \A t \in Threads : pc[t] # "behind"
