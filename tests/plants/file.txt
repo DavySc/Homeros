@@ -3,7 +3,7 @@ file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.
 file: a file deleted since is refused~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
 file: a deleted file made again over one that appeared meanwhile~test TESTS=file_save~~src/file/file.c~(force ? rename(tmp, real) : file_move(tmp, real))~(rename(tmp, real))
 file: in place, the backup a crash left overwritten (SaveInPlace reuse)~test TESTS=file_save~~src/file/file.c~O_WRONLY | O_CREAT | O_EXCL)~O_WRONLY | O_CREAT | O_TRUNC)
-file: rename without fsync (Save2_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
+file: rename without fsync (Save_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
 file: identity by path after the swap (review 0, finding 3)~test TESTS=file_save~~src/file/file.c~	*id = mine;~	if (stat(real, &st) == 0) ident(&st, id); else *id = mine;
 file: load identity taken after reading (review 0, finding 3)~test TESTS=file_save~~src/file/load.c~	close(fd);¶	if (!b) { memset~	close(fd);¶	file_id(path, id);¶	if (!b) { memset
 load: a text's identity taken after reading~test TESTS=file_save~~src/file/load.c~		close(fd);¶	}¶	if (!t)~		close(fd);¶		file_id(path, id);¶	}¶	if (!t)
@@ -164,3 +164,4 @@ core: a tool's buffer gets a journal~test TESTS=file_core~~src/core/core.c~!b->p
 core: a file whose journal another editor holds is journalled under a number~test TESTS=file_core~~src/core/core.c~!b->path && !b->nofile && b->jerr >= 0~!b->nofile && b->jerr >= 0
 core: a filled buffer's journal goes on from its old text~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	b->flags &=~	b->flags &=
 core: the start screen's empty buffer stays in the list beside the text~test TESTS=file_core~~src/core/core.c~		if (nr) core_buf_delete(e, nr, 0);~		if (nr && 0) core_buf_delete(e, nr, 0);
+journal: the base's sum taken after a write that stopped short moved its pieces on~test TESTS=file_journal~~src/file/journal.c~	s = str_hash(s, h, sizeof h);~	s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);

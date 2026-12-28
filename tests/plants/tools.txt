@@ -329,6 +329,10 @@ dotnet: the props' IsTestProject ignored~test TESTS=tools_cmake~~src/tools/cmake
 dotnet: an Sdk element's web SDK not seen~test TESTS=tools_cmake~~src/tools/cmake.c~	return strstr(p, "microsoft.net.sdk.web\"") ||~	return strstr(p, "sdk=\"microsoft.net.sdk.web\"") ||
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~str_addz(&c, " \"");¶		for (const char *p = exe; *p; p++) *p == '"' ? str_addz(&c, "\\\"") : str_add(&c, p, 1);¶		str_addz(&c, "\"");~quote(&c, exe);
+picker: a paste in the prompt goes nowhere~test TESTS=tools_pick~~src/tools/pick.c~(k >= 0x110000 && k < KEY_PASTE)~k >= 0x110000
+terminal: a paste is not marked for a program that asked~test TESTS=tools_term~~src/tools/term.c~n = m.value ? snprintf~n = 0 ? snprintf
+terminal: a paste is marked for a program that did not ask~test TESTS=tools_term~~src/tools/term.c~n = m.value ? snprintf~n = 1 ? snprintf
+terminal: a paste's line break is sent as LF~test TESTS=tools_term~~src/tools/term.c~k == KEY_PASTE + '\n' ? '\r' : ~
 picker: typing into an empty list sorts no array~test TESTS=tools_pick~~src/tools/pick.c~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (P.nshown && sorting())~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (sorting())
 terminal: End sends Home~test TESTS=tools_term~~src/tools/term.c~k == KEY_HOME ? 'H' : 'F'~'H'
 terminal: Page Up sends Page Down~test TESTS=tools_term~~src/tools/term.c~: k == KEY_PGUP ? ~: k == KEY_PGDN ? 

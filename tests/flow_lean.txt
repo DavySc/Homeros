@@ -55,6 +55,25 @@ see (paused)
 keys \p\c
 not (pinned)
 not a.lean:1:
+# \S below constructor's line, typed once the goals show: a sorry per
+# open goal, at the line's indent (lean.nvim's sorry.fill, Lean's
+# $/lean/plainGoal), drawn, sent to Lean and its goals shown at once (the
+# exact below has no goal left, the first sorry only the left one), which
+# u takes back in one; \Tab goes to the goals window (:q there closes it)
+# and opens it again, C-w p back
+keys 2G$
+see case right
+keys \S
+see   · sorry
+see E   2   exact hp
+not case right
+keys u
+not · sorry
+keys \<Tab>:q<CR>
+not ⊢
+see constructor
+keys \<Tab><C-w>p
+see ⊢
 # (the goals window stays once the Lean window closes, so :q! twice)
 keys :q!<CR>:q!<CR>
 end

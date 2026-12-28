@@ -1,0 +1,9 @@
+NOT CAUGHT    review: \S: the buffer no longer compared   (make test TESTS=lsp passed)
+NOT CAUGHT    review: \S: goals that are no list count   (make test TESTS=lsp passed)
+caught        review: \S: the cursor stays on the asked line   (make test TESTS=lsp): tests/test_lsp.c:1441: CHECK(e.win->line == sorry[k].wl && e.win->col == sorry[k].wc) failed
+NOT CAUGHT    review: \Tab is no key in a Lean file (flow)   (make flows FLOWS=tests/flow_lean.txt passed)
+NOT CAUGHT    review: \Tab is no key in a Lean file (keys_map)   (make test TESTS=keys_map passed)
+NOT CAUGHT    review: \S is no key in a Lean file (keys_map)   (make test TESTS=keys_map passed)
+NOT CAUGHT    review: \S asks about the line's start   (make test TESTS=lsp passed)
+caught        review: \S: the sorry at the line's start, not its end   (make test TESTS=lsp): tests/test_lsp.c:1440: CHECK(want ? memmem(got, n, want, strlen(want)) != NULL : n == n0 + nt) failed
+exit 1

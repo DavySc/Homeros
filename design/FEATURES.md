@@ -29,18 +29,20 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.11](#F1.11) Y | built | tools/conform.py |  |
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F1.13](#F1.13) After a crash | built | tests/flow_crash.txt |  |
+| [F1.14](#F1.14) Bracket pairs | built | tests/test_syntax_pairs.c | every language with brackets; a CASE's END keeps the keyword's colour |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
 | [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
 | [F2.3](#F2.3) go is gg | built | tools/conform.py |  |
 | [F2.4](#F2.4) % | built | tools/conform.py |  |
 | [F2.5](#F2.5) Mouse | partial | tests/test_core_drag.c | click, drag, double, triple and fourth click select in text windows, copied on release; a separator or status line drags; not yet in the terminal, floats, command line or messages |
+| [F2.6](#F2.6) Bracketed paste | built | tests/test_keys_paste.c | measured under a pseudo-terminal, not yet in Rex or a Windows console |
 | [F3.1](#F3.1) Surround | planned |  |  |
 | [F3.2](#F3.2) Align | planned |  |  |
 | [F3.3](#F3.3) Comment | planned |  |  |
 | [F3.4](#F3.4) mini.ai text objects | planned |  |  |
 | [F3.5](#F3.5) Syntax-node selection | planned |  |  |
 | [F3.6](#F3.6) Jump anywhere | planned |  |  |
-| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), one undo step; no SPC M, Visual Q or registers of their own at the cursors, and an insert runs again at Esc, not as it is typed |
+| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), and Insert mode at the cursors as it is typed, one undo step; no SPC M, zq, Visual Q or registers of their own at the cursors |
 | [F3.8](#F3.8) Markdown keys | planned |  |  |
 | [F3.9](#F3.9) SQL motions and K | partial | tests/test_sql_editor.c | K object info; no statement motions or objects |
 | [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
@@ -96,6 +98,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
 | <a id="F1.13"></a>After a crash | no unsaved text is lost, with or without a name (Davy 2026-12-24): the next start says how many texts a crash left, and `s` on the start screen (`SPC D`) opens them all, also when a file's folder is gone |
+| <a id="F1.14"></a>Bracket pairs | both halves of a pair in one colour by nesting level, eight colours, then the first again (Davy 2026-12-26: "I want color matching on matching pairs of brackets"), as kittymax's rainbow-delimiters with catppuccin's colours; not in Org or Markdown text. SQL's `BEGIN`/`END`, `BEGIN TRY`/`END TRY` and `BEGIN CATCH`/`END CATCH` too, counted with the parentheses (Davy 2026-12-26: "a similar thing on begin/end blocks in SQL"; no reference editor has it) |
 
 ## 2. Core Vim (both; checked against `nvim --headless`)
 
@@ -108,6 +111,8 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 <a id="F2.5"></a>The mouse (Davy, 2026-12-01: "I also want to be able to select and copy any text in homeros using the mouse"): Neovim 0.12's defaults (`mouse=nvi`): a left click moves the cursor and enters the window under it, a drag selects in Visual mode (past a window's top or bottom it scrolls), a double click selects a word or a bracketed block, a triple click a line, a fourth a block. Letting go of the button copies the selection to the clipboard and Visual mode stays (Davy, 2026-12-01: "As soon as I let go of the button"), as Vim's autoselect does; with one clipboard (`unnamedplus`) it replaces what `y` copied before, so `p` over a mouse selection puts the selection itself. The wheel scrolls the window under the pointer without entering it, 3 lines a notch and 6 columns sideways with `nowrap` (Neovim's `mousescroll` default, `ver:3,hor:6`), in every mode, in the window and in the terminal (`-t`) on Linux and Windows (Davy, 2026-12-06: the mouse for browsing matters). The line between two windows, a separator or a status line, is dragged (Davy, 2026-12-24: "Design mouse dragging of splitters"; he chose to build the design): the windows on both sides follow by whole cells, the next ones once the nearest is at its minimum, always from the sizes at the press, so going back gives every window back what it had; Esc does too; a double click on a separator makes the windows along it equal. The line held is lavender, and over a line the pointer is the system's resize arrows. The current window alone shows its cursor line. The text windows first (files, SQL results, quickfix, git); then the terminal, hover floats, the command line and messages.
 
 <a id="F2.4"></a>`%` is Neovim's built-in one (brackets, C comments, `#if`), not the matchit plugin Neovim 0.12 loads by default, which also pairs words such as Lua's `function`/`end` and differs on some lines (`%` on `a /* x */ (b)`: matchit byte 7, built-in 12; PR 26 review, measured). `tools/conform.py` starts Neovim without matchit. A choice for Davy to overturn (2026-11-17, package 5).
+
+<a id="F2.6"></a>A paste in the terminal (Davy, 2026-12-24: pasting into Homeros inside Rex "can destroy text"): the terminal's bracketed paste (`CSI ? 2004 h`), as Neovim's `vim.paste()`. The text goes in as it is, in one undo step, no key of it run and no indent added, after the cursor in Normal mode, over a Visual selection, where the cursor is in Insert and Replace mode; `.` and a macro repeat it. On the command line, in a picker's prompt, a Git question and a password only its first line goes in. The terminal pane passes it on to its program. Differs from Neovim: a key typed after a paste never overtakes it, and a paste that lost bytes on the way is refused with a message.
 
 ## 3. Editing extras (both; mini.nvim in my-nvim, evil packages in kittymax)
 

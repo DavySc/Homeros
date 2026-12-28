@@ -161,7 +161,7 @@ long col_of_vcol(long l, long v, int past_end)
 
 /* the cursor may sit on the end of line in Insert and Visual mode
    (coladvance2()'s one_more, 'selection' inclusive) */
-static int one_more(void) { return E->mode == MODE_INSERT || VIsual_active || restart_edit; }
+static int one_more(void) { return E->mode == MODE_INSERT || VIsual_active || restart_edit || mc_anchor; }
 
 /* the cells of the character at col, as oneright() counts them: a Tab
    or a control character is 1 */
@@ -456,6 +456,11 @@ int replace_bytes(long l, long col, long ndel, const char *ins, long nins)
 {
 	size_t p = core_line_start(E, (size_t)l) + (size_t)col;
 	return edited(core_edit(E, p, (size_t)ndel, ins, (size_t)nins));
+}
+
+void replace_text(long l, long col, long ndel, const char *s, long n)
+{
+	edited(core_put(E, core_line_start(E, (size_t)l) + (size_t)col, (size_t)ndel, s, (size_t)n));
 }
 
 int append_lines(long after, const char *s, long n)

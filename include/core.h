@@ -127,7 +127,8 @@ typedef struct Buf {
 	/* multiple cursors (Neovim 0.13's multicursor, keys' mc.c): the extra
 	   cursors (MCursor) in the order they were placed, and the ones CTRL-L
 	   last cleared with the cursor's first, for gQ.  Every edit moves them
-	   as extmarks (text_follow, right gravity), and an undo or redo puts
+	   as extmarks (text_follow, right gravity; left past SIZE_MAX / 2,
+	   the ids of an insert's regions), and an undo or redo puts
 	   those it finds back where they were before it (MCursor); a reload or
 	   a buffer's unload drops them; the core draws them in CurSearch
 	   (hl-MCursor) */
@@ -260,6 +261,10 @@ const unsigned char *core_line(Editor *e, size_t l, size_t *len);
    on the buffer keep their cursor and top line on the same text (Neovim's
    mark_adjust()).  0 ok, -1 out of memory. */
 int  core_edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins);
+/* core_edit() of text put characterwise, as do_put() puts it, which runs no
+   mark_adjust() for the line it puts into: that line's marks stay on it, also
+   where whole lines go in at its start. */
+int  core_put(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins);
 /* Delete lines [a, z); deleting all leaves the empty buffer.  0 ok, -1 out of memory. */
 int  core_delete_lines(Editor *e, size_t a, size_t z);
 /* Neovim's u_save(line - 1, line): an undo step starts at line (0-based)
