@@ -482,6 +482,9 @@ static void fallbacks(void)
 	int w;
 	CHECK(waitpid(p, &w, 0) == p && WIFEXITED(w) && WEXITSTATUS(w) == 0);
 	CHECK(!root || !chown(dir, 0, 0));
+	quiet++;
+	CHECK(!unlink(path));   /* root's file: the tests after this want ours */
+	quiet--;
 	text_free(t);
 	puts("  fallbacks: hard link kept (and written by :w! where no backup can be made), dangling symlink's target created, read-only directory, foreign owner kept, no backup left");
 }
