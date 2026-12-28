@@ -41,11 +41,12 @@ typedef struct { size_t at; int right; } Mark_;
    number g + i in that.  A copy of a repeat ${g*join:text} is one too, idx
    -KEY(g, c, 0), rep its place in S.rep (the line's indent and a NUL, then
    "g*join:text"); GONE: taken out. */
-#define KEY(g, c, i) ((g) << 20 | (c) << 8 | (i))
-#define GRP(k) ((k) >> 20)
-#define COPY(k) ((k) >> 8 & 0xfff)
-enum { GONE = -1, LASTG = 1000 };   /* LASTG: the greatest number, so KEY fits an int */
-typedef struct { int idx, place, up, table; size_t rep; Mark_ a, z; } Stop;
+#define KEY(g, c, i) ((Key)(g) << 32 | (c) << 8 | (i))
+#define GRP(k) ((int)((k) >> 32))
+#define COPY(k) ((k) >> 8 & 0xffffff)
+enum { GONE = -1 };
+typedef long long Key;
+typedef struct { Key idx; int place, up, table; size_t rep; Mark_ a, z; } Stop;
 static struct {
 	Editor *e;
 	Buf *b;                    /* NULL: no snippet active */
@@ -173,7 +174,7 @@ void snip_edit(const Buf *b, const Text *t, size_t pos, size_t ndel, const char 
    is typed at either edge; one that a run of other stops leads up to with
    no text between stays put (lock), the rest move on (shift).  What such a
    stop is in grows with it. */
-static void set_gravity(int idx)
+static void set_gravity(Key idx)
 {
 	for (int j = 0; j < S.n; j++) {
 		Stop *t = &S.s[j];
@@ -264,11 +265,11 @@ static void show(Editor *e);
 
 /* M.jump() from stop number cur: 1 when it moved, 0 when there is nowhere
    to go that way. */
-static int jump(Editor *e, int dir, int cur)
+static int jump(Editor *e, int dir, Key cur)
 {
-	int dest = -1;
+	Key dest = -1;
 	for (int j = 0; j < S.n; j++) {
-		int i = S.s[j].idx;
+		Key i = S.s[j].idx;
 		if (i > 0 && (dir > 0 ? i > cur && (dest < 0 || i < dest) : i < cur && i > dest)) dest = i;
 	}
 	if (dest < 0 && dir < 0) return 0;
@@ -319,7 +320,7 @@ static void after(Editor *e, int ins)
 /* sel: the Visual selection a surround puts at $0, its first line's
    indent base blanks wide.  up: the slot of what is being read; key: the
    copy (KEY(g, c, 0)) being read, name: what its g is, NULL its placeholder. */
-typedef struct { char *s; size_t n, cap; Stop *st; int nst, cap_st, max, place, up, key; const char *sel, *name; size_t nsel, base; } Out;
+typedef struct { char *s; size_t n, cap; Stop *st; int nst, cap_st, place, up; Key max, key; const char *sel, *name; size_t nsel, base; } Out;
 
 /* n bytes of s at byte at of o's text */
 static int put_at(Out *o, size_t at, const char *s, size_t n)
@@ -339,7 +340,7 @@ static int put_at(Out *o, size_t at, const char *s, size_t n)
 
 static int put(Out *o, const char *s, size_t n) { return put_at(o, o->n, s, n); }
 
-static int add(Out *o, int idx, size_t a, int top)
+static int add(Out *o, Key idx, size_t a, int top)
 {
 	if (o->nst == o->cap_st) {
 		int c = o->cap_st * 2 + 8;
@@ -396,10 +397,10 @@ static int parse(Out *o, const char **p, const char *ind, size_t nind, int brace
 			   once for each name given to 1, a number under it in there the
 			   one outside */
 			const char *d = *q == '{' ? q + 1 : q, *x;
-			int idx = 0, g = GRP(o->key), up = o->up;
-			while (digit(*d) && idx < 10000) idx = idx * 10 + (*d++ - '0');
-			int i = idx > LASTG ? LASTG : idx, own = g && i >= g && i - g < 256;
-			if (*q == '{' && *d == '*' && !g && idx && (x = strchr(d, ':'))) {
+			int i = 0, g = GRP(o->key), up = o->up;
+			while (digit(*d) && i < 10000) i = i * 10 + (*d++ - '0');
+			int own = g && i >= g && i - g < 256;
+			if (*q == '{' && *d == '*' && !g && i && (x = strchr(d, ':'))) {
 				int k = add(o, -KEY(i, 1, 0), o->n, braced != 1);
 				if (k < 0) return -1;
 				o->st[k].rep = S.rep.n, o->up = k, o->key = KEY(i, 1, 0), d = x + 1;
@@ -411,13 +412,13 @@ static int parse(Out *o, const char **p, const char *ind, size_t nind, int brace
 				continue;
 			}
 			if (*q != '{' || *d == ':' || *d == '}') {
-				int k = add(o, !idx ? 0 : own ? o->key | (i - g) : KEY(i, 0, 0), o->n, braced != 1);
+				int k = add(o, !i ? 0 : own ? o->key | (i - g) : KEY(i, 0, 0), o->n, braced != 1);
 				if (k < 0) return -1;
 				if (*q == '{' && *d++ == ':') {
 					o->up = k;
 					if (parse(o, &d, ind, nind, 1)) return -1;
 					o->up = up, o->st[k].z.at = o->n;
-				} else if (!idx && o->sel && put_sel(o, k)) return -1;
+				} else if (!i && o->sel && put_sel(o, k)) return -1;
 				if (o->name && own && i == g) {
 					o->n = o->st[k].a.at;
 					for (int j = k + 1; j < o->nst; j++) o->st[j].a.at = o->st[j].z.at = o->n;
@@ -435,7 +436,7 @@ static int parse(Out *o, const char **p, const char *ind, size_t nind, int brace
 			while (alpha(*d) || digit(*d)) d++;
 			size_t nn = (size_t)(d - nm);
 			for (int depth = *q == '{'; *d && depth; d++) depth += (*d == '{') - (*d == '}');
-			int k = add(o, KEY(GRP(o->max) + (GRP(o->max) < LASTG), 0, 0), o->n, braced != 1);
+			int k = add(o, KEY(GRP(o->max) + 1, 0, 0), o->n, braced != 1);
 			if (k < 0 || put(o, nm, nn)) return -1;
 			o->st[k].z.at = o->n;
 			s = d;
@@ -485,7 +486,7 @@ static int fill(Out *o)
 			if (r) return -1;
 			for (int k = 0; k < o->nst; k++) {
 				Stop *u = &o->st[k];
-				int on = u->place > t->place;   /* after it in the body */
+				int on = k > j;   /* after it in the body, or in it */
 				u->z.at += u->z.at > at || (u->z.at == at && on) || in(o->st, j, k) ? n : 0;
 				u->a.at += u->a.at > at || (u->a.at == at && on) ? n : 0;
 			}
@@ -516,11 +517,10 @@ static int take(Out *o, size_t at, int up)
 static int expand(Editor *e, const char *body, size_t a, size_t z, const char *sel, size_t nsel)
 {
 	Stop c = { 0 };
-	int last = 0, cur = -1;
+	int cur = -1;
 	if (S.b == e->buf) c = S.s[S.cur];
-	for (int j = 0; j < S.n; j++) if (GRP(S.s[j].idx) > last) last = GRP(S.s[j].idx);
 	Out o = { .sel = sel, .nsel = nsel, .base = indent(e, e->win->line), .up = -1 };
-	if (c.idx && c.a.at <= a && z <= c.z.at && last < LASTG) cur = S.cur;
+	if (c.idx && c.a.at <= a && z <= c.z.at) cur = S.cur;
 	else stop();
 	const unsigned char *l = core_line(e, e->win->line, &(size_t){ 0 });
 	size_t nind = o.base;
@@ -534,14 +534,14 @@ static int expand(Editor *e, const char *body, size_t a, size_t z, const char *s
 		int k = add(&o, 0, o.n, 1);
 		r = k < 0 || (sel && put_sel(&o, k));
 	}
-	if (r || last + m > LASTG || core_edit(e, a, z - a, o.s, o.n)) { free(o.s); free(o.st); return -1; }
+	if (r || core_edit(e, a, z - a, o.s, o.n)) { free(o.s); free(o.st); return -1; }
 	if (cur >= 0) {
 		for (int j = 0; j < S.n; j++) {
-			int *x = &S.s[j].idx;
-			if (GRP(abs(*x)) > g) *x += *x > 0 ? KEY(m, 0, 0) : -KEY(m, 0, 0);
+			Key *x = &S.s[j].idx;
+			if (GRP(llabs(*x)) > g) *x += *x > 0 ? KEY(m, 0, 0) : -KEY(m, 0, 0);
 		}
 		for (int j = 0; j < o.nst; j++) {
-			int *x = &o.st[j].idx;
+			Key *x = &o.st[j].idx;
 			*x = !*x ? KEY(g + m, 0, 1) : *x + (*x > 0 ? KEY(g, 0, 0) : -KEY(g, 0, 0));
 		}
 	} else {
@@ -560,11 +560,12 @@ static int expand(Editor *e, const char *body, size_t a, size_t z, const char *s
 
 /* One more copy of the repeat key is a copy of, after its last, with name in
    it.  Its key, 0 none. */
-static int grow(Editor *e, int key, const char *name)
+static Key grow(Editor *e, Key key, const char *name)
 {
-	int last = 0, n = S.n;
+	Key last = 0;
+	int n = S.n;
 	for (int i = 0; i < n; i++) if (S.s[i].idx < GONE && GRP(-S.s[i].idx) == GRP(key) && -S.s[i].idx > last) last = -S.s[i].idx;
-	if (!last || COPY(last) == 0xfff) return 0;
+	if (!last) return 0;
 	for (int i = 0; i < n; i++) {
 		if (S.s[i].idx != -last) continue;
 		const char *ind = S.rep.s + S.s[i].rep, *p = ind + strlen(ind) + 1;
@@ -578,7 +579,7 @@ static int grow(Editor *e, int key, const char *name)
 		if (k >= 0) o.up = k, o.st[k].rep = S.s[i].rep, p++, r = parse(&o, &p, ind, ni, 2) || fill(&o), o.st[k].z.at = o.n;
 		/* the last copy's stops, in their order, but one copy on */
 		for (int j = 0; j < o.nst; j++) {
-			int x = S.s[i + j].idx;
+			Key x = S.s[i + j].idx;
 			o.st[j].idx = x + (x < 0 ? -KEY(0, 1, 0) : COPY(x) ? KEY(0, 1, 0) : 0);
 		}
 		/* what is in the last copy or before it stays, what it is in grows */
@@ -593,7 +594,7 @@ static int grow(Editor *e, int key, const char *name)
 }
 
 /* The copy key goes, with the join before it, or after the first one */
-static void less(Editor *e, int key)
+static void less(Editor *e, Key key)
 {
 	for (int i = 0; i < S.n; i++) {
 		Stop *t = &S.s[i], *b = NULL, *n = NULL;
@@ -606,7 +607,6 @@ static void less(Editor *e, int key)
 		}
 		size_t a = b ? b->z.at : t->a.at, z = !b && n ? n->a.at : t->z.at;
 		core_edit(e, a, z - a, "", 0);
-		set_cursor(e, a);
 		for (int j = 0; j < S.n; j++) if (in(S.s, j, i)) S.s[j].idx = GONE;
 	}
 }
@@ -616,7 +616,7 @@ static void less(Editor *e, int key)
 static int go(Editor *e, int dir)
 {
 	Stop t = S.s[S.cur];
-	if (dir > 0 && COPY(t.idx) && !(t.idx & 0xff) && t.a.at == t.z.at) less(e, t.idx);
+	if (dir > 0 && t.a.at == t.z.at) less(e, t.idx);
 	return jump(e, dir, t.idx);
 }
 
@@ -855,7 +855,7 @@ static void show(Editor *e)
 {
 	int n = 0;
 	size_t ls = core_line_start(e, e->win->line), a = S.s[S.cur].a.at, z = cursor(e);
-	if (!ext(e->buf, ".sql") || e->ks.recording || a < ls || a > z || (S.s[S.cur].idx & 0xfffff) == 1) return;   /* 1: the end of a snippet in a blank */
+	if (!ext(e->buf, ".sql") || e->ks.recording || a < ls || a > z || (unsigned)S.s[S.cur].idx == 1) return;   /* 1: the end of a snippet in a blank */
 	E = e;
 	W.ok = 2, W.b = e->buf;
 	for (int i = 0; i < S.n && !n; i++) {
@@ -1045,7 +1045,8 @@ static int more(Editor *e, int k)
 {
 	if (k == ',' && e->pum == items && e->pumsel >= 0) pum_key(e, 25);
 	Stop t = S.s[S.cur];
-	int vis = sel && e->ks.visual, empty = t.a.at == t.z.at, d = 0, to = 0;
+	int vis = sel && e->ks.visual, empty = t.a.at == t.z.at, d = 0;
+	Key to = 0;
 	if (!vis && (e->mode != MODE_INSERT || cursor(e) != t.z.at || (k == '*' && !empty))) return 0;
 	size_t a = k == ',' ? t.a.at : S.ra.at, n = (k == ',' ? t.z.at : S.rz.at) - a;
 	char *x = malloc(n + 1);
@@ -1055,6 +1056,7 @@ static int more(Editor *e, int k)
 		for (size_t i = 0; i < n; i++) d += (x[i] == '(') - (x[i] == ')');
 		if (!d && !empty) to = grow(e, t.idx, "");
 	} else {
+		cands.n = 0;   /* show() makes none while a macro is recorded */
 		show(e);
 		for (int i = 0; i < NCAND(cands); i++) {
 			const Cand *c = &CAND(cands, i);
@@ -1064,7 +1066,7 @@ static int more(Editor *e, int k)
 	}
 	free(x);
 	if (!to) return k == ',' && empty;   /* a second comma */
-	close_pum(e);
+	close_pum(e);   /* no new list while a macro is recorded */
 	jump(e, 1, to - 1);
 	return 1;
 }
@@ -1081,7 +1083,7 @@ static int key(Editor *e, int k, int pending)
 	if (tab) close_pum(e);
 	/* letters typed ahead of this key, and so not mirrored yet (Neovim
 	   loses them: TextChangedI waits for the last key) */
-	if (S.b && e->mode == MODE_INSERT && (tab || k == ',') && S.ti != S.tick) sync(e), S.ti = S.tick;
+	if (S.b && e->mode == MODE_INSERT && (tab || k == ',') && S.ti != S.tick) sync(e);
 	if (tab && S.b && go(e, k == KEY_TAB ? 1 : -1)) return 1;
 	if (S.b && COPY(S.s[S.cur].idx) && (k == ',' || k == '*') && more(e, k)) return 1;
 	if (e->pum && e->pum == items && pum_key(e, k)) return 1;

@@ -407,6 +407,63 @@ static void repeats(int cases)
 	e = at("create table w (a int, b)\n |", "updt");
 	type(e, "<C-y>w<Tab>a<Tab>*<Tab>");
 	wrote(e, 1, " update t\n set t.b = @b,\n     t.u = 1\n from w t\n where t.a = @a\n   and (t.b <> @b)\n", " \n");
+	/* snippet at the cursor, keys, a second snippet there, keys: the text */
+	static const struct { const char *s, *k, *s2, *k2, *want; } more[] = {
+		/* back from an empty name: it stays, to come back to */
+		{ "insm", "orders<Tab>id,<S-Tab>", 0, 0, "insert into orders (id, ) values (@id, @, @qty)" },
+		/* *: LINE is Line, idx is not id, @qty is not a blank's; a * after text is one */
+		{ "insm", "orders<Tab>LINE,idx,*<Tab>", 0, 0, "insert into orders (LINE, idx, id, order_id) values (@LINE, @idx, @id, @order_id, @qty)" },
+		{ "insm", "orders<Tab>q*<Tab>", 0, 0, "insert into orders (q*) values (@q*, @qty)" },
+		/* tables are no columns */
+		{ "drpt", "<BS>*<Tab>", 0, 0, "select * from *" },
+		/* the blanks of a name that went are gone */
+		{ "star", "w<Tab>k,<Tab><S-Tab>c<Tab>d<Tab>", 0, 0, "w: w.c@d" },
+		/* more blanks than the name in a repeat; one in the name's placeholder */
+		{ "trio", "w<Tab>c<Tab><Tab>1,d<Tab>int<Tab>2", 0, 0, "w(c int = 1; d int = 2)" },
+		{ "deep", "q,r<Tab>1<Tab>2", 0, 0, "(q, r1) end2" },
+		/* a repeat in a repeat is text */
+		{ "nstr", "1<Tab>2<Tab>3<Tab>4", 0, 0, "1 2 ${3*; :3}4" },
+		/* bare numbers in a placeholder: each its own text, in the placeholder */
+		{ "inbl", "", 0, 0, "q bc b c" },
+		{ "inbl", "z", 0, 0, "z b c" },
+		/* a number from outside changes after a comma */
+		{ "star", "w<Tab>c,d<S-Tab><S-Tab>v<Tab><Tab><Tab>f<Tab>", 0, 0, "v: v.c, v.d@f" },
+		/* a snippet in the last blank, then the end */
+		{ "iff", "c<Tab><BS>", "lone", "mm<Tab><Tab>k", "if c\n     print 'c' + mmk" },
+		/* its repeat ends the blank, which grows with it */
+		{ "iff", "<BS>", "star", "w<Tab>c<Tab>d,f<Tab><Tab>g", "if w: w.c@d, @f\n     print 'w: w.c@d, @f' + g" },
+		/* the blank after a snippet's end is not in it */
+		{ "lst", "1<Tab>2<Tab><BS>", "bigg", "4<Tab>5<Tab>6<Tab>q<S-Tab><S-Tab><S-Tab><S-Tab><S-Tab>k", "select 1, 6 5 4qk" },
+		/* a snippet in another blank than the one being filled, before it or
+		   after it, or from a word that starts before it, ends the outer */
+		{ "lst", "1<Tab>22<Tab>3<Right>", "lone", "k<Tab><Tab>z", "select 1, 32k  z2" },
+		{ "lst", "1<Tab>2<Tab>33<S-Tab>4<Left><Left>", "lone", "k<Tab><Tab>z", "select 1, 3k   z34" },
+		{ "pref", "o<C-y>1<Tab>2<Tab><Tab>k", 0, 0, "1 = 2  k b" },
+	};
+	static const char *const two = "create table orders (id int, qty int, Line int, order_id int)\ncreate table w (c int, d int)\n |";
+	for (size_t i = 0; i < sizeof more / sizeof *more; i++) {
+		char want[256];
+		e = at(two, "");
+		CHECK(!snip_insert(e, more[i].s));
+		type(e, more[i].k);
+		if (more[i].s2) { CHECK(!snip_insert(e, more[i].s2)); type(e, more[i].k2); }
+		snprintf(want, sizeof want, " %s\n", more[i].want);
+		wrote(e, 2, want, " \n");
+	}
+	/* while a macro is recorded no list opens: * is typed, not the columns
+	   of the last one, and a comma closes the one of the letters before it */
+	e = at("create table orders (id int)\ncreate table w (c int)\nselect 1 from w where |", "");
+	type(e, "c<C-e><Esc>qao");
+	CHECK(!snip_insert(e, "insm"));
+	type(e, "orders<Tab>*<Tab>");
+	CHECK(from(e, 3, "insert into orders (*) values (@*, @qty)\n"));
+	type(e, "<Esc>o");
+	CHECK(!snip_insert(e, "insm"));
+	type(e, "orders<Tab>i");
+	CHECK(e->pum);
+	feed(e, ',');
+	CHECK(!e->pum);
+	feed(e, KEY_ESC), feed(e, 'q'), core_free(e);
 	puts("test_snip: a blank with several names or none, a snippet in a blank");
 }
 
@@ -1000,6 +1057,7 @@ int main(int argc, char **argv)
 		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- insr : i\ndeclare @${2:c} int; insert into ${1:t} (${2:c}) $0\n```\n```sql\n-- vari : v\nset ${1:@var} = 1\n```\n```sql\n-- updt : u\nupdate t\nset ${3*,\\n    :t.${3:col} = @${3:col}},\n    t.u = 1\nfrom ${1:tab} t\nwhere ${2*\\n  and :t.${2:key} = @$2}\n  and (${3*\\n   or :t.${3:col} <> @${3:col}})\n```\n"
 		               "```sql\n-- star : r\n${1:tab}: ${2*, :$1.${2:col}}${3*, :@${3:col}}\n```\n"
 		               "```sql\n-- iff : f\nif ${1:cond}\n    print '$1' + ${2:it}\n```\n```sql\n-- lst : l\nselect ${1:a}, ${3:c}${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
+		               "```sql\n-- insm : i\ninsert into ${1:tab} (${2*, :${2:col}}) values (${2*, :@${2:col}}, @qty)\n```\n```sql\n-- trio : t\n${1:tab}(${2*; :${2:p} ${3:int} = ${4:v}})\n```\n```sql\n-- bigg : b\n${1001:b} ${1000:c} ${1:d}\n```\n```sql\n-- lone : l\n${1:p}\n```\n```sql\n-- drpt : d\nselect * from ${1*, :${1:t}}\n```\n```sql\n-- inbl : i\n${1:q $2$3} ${2:b} ${3:c}\n```\n```sql\n-- deep : d\n(${1*, :${1:n${2:c}}}) end\n```\n```sql\n-- pref : p\ntw${1:n} ${2:b}\n```\n```sql\n-- nstr : n\n${1:p} ${2*, :${2:q} ${3*; :${3:z}}}\n```\n"
 		               "## 6. Task (default)\n```sql\n-- gtsk : t\nT\n```\n## 2. Default\n```sql\n-- gdef : d\nD\n```\n"
 		               "## 3. Context (`@<task>_type`)\n```sql\n-- dtz : c\nC\n```\n"
 		               "## 11. Shared helpers\n```sql\n-- ghlp : h\nH\n```\n");
@@ -1021,7 +1079,7 @@ int main(int argc, char **argv)
 		quiet();
 		popup();
 		groups();
-		insert(n + 13);
+		insert(n + 22);
 		repeats(200);
 		complete();
 	}

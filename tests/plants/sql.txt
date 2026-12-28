@@ -889,6 +889,7 @@ sql: Postgres's OUT arguments taken for parameters (test_sql_names)~test TESTS=s
 sql: Postgres's internal functions offered (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~ OR 'internal'::regtype = ANY (p.proargtypes) OR 'cstring'::regtype = ANY (p.proargtypes)~
 sql: Oracle's package routines without their package (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~NVL2(p.procedure_name, p.object_name, p.owner) s~p.owner s
 sql: Oracle's functions taken for procedures (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~WHEN MIN(a.position) OVER (PARTITION BY p.object_id, p.subprogram_id) = 0 THEN 'S'~WHEN 1 = 0 THEN 'S'
+sql: Oracle's hidden column of an index among a table's (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~FROM all_tab_cols WHERE user_generated = 'YES' AND ~FROM all_tab_cols WHERE 
 sql: Oracle's blank for empty kept (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~if (!strcmp(f[i], " ")) *f[i] = 0;~if (0) *f[i] = 0;
 sql: a program without the child's answer starts itself (test_sql_open)~test TESTS=sql_open~~src/sql/sql.c~struct Look *l = childs && c && !c->st ?~struct Look *l = c && !c->st ?
 sql: half a read's names kept under the next read's (test_sql_names)~test TESTS=sql_names~~src/sql/sql.c~	names_free(&c->in);   /* half~	/* half

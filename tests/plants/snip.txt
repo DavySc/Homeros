@@ -59,7 +59,7 @@ snip: the area takes the text's last byte on a V area too~test TESTS=snip~~src/s
 snip: a new prompt keeps the old selection~test TESTS=snip~~src/tools/pick.c~	P.sel = P.top = 0;¶	P.pvfor = -1;¶	while ((n = sql~	P.pvfor = -1;¶	while ((n = sql
 # names that repeat, a snippet in a blank
 snip: a comma in parentheses starts a name~test TESTS=snip~~src/snip/snip.c~if (!d && !empty) to~if (!empty) to
-snip: letters typed ahead of a comma or Tab not in the copies~test TESTS=snip~~src/snip/snip.c~(tab || k == ',') && S.ti != S.tick) sync(e), S.ti~0 && S.ti != S.tick) sync(e), S.ti
+snip: letters typed ahead of a comma or Tab not in the copies~test TESTS=snip~~src/snip/snip.c~(tab || k == ',') && S.ti != S.tick) sync(e);~0 && S.ti != S.tick) sync(e);
 snip: a name more without the text of a number from outside~test TESTS=snip~~src/snip/snip.c~for (int j = i; j < i + o.nst; j++) if (S.s[j].idx > 0~for (int j = i; j < i + o.nst; j++) if (0 && S.s[j].idx > 0
 snip: a second comma is typed~test TESTS=snip~~src/snip/snip.c~return k == ',' && empty;~return 0;
 snip: a comma leaves the name chosen~test TESTS=snip~~src/snip/snip.c~if (k == ',' && e->pum == items~if (0 && e->pum == items
@@ -69,7 +69,7 @@ snip: * takes a table's name for its column~test TESTS=snip~~src/snip/snip.c~!(S
 snip: * takes a column only the server fills~test TESTS=snip_sql~~src/snip/snip.c~ && !(c->menu && strstr(c->menu, " generated"))~
 snip: * reads the type of a column of none~test TESTS=snip~~src/snip/snip.c~!(c->menu && strstr~!(strstr
 snip: * keeps the blank it was typed in~test TESTS=snip~~src/snip/snip.c~if (to) less(~if (0) less(
-snip: an empty name's lines stay~test TESTS=snip~~src/snip/snip.c~if (dir > 0 && COPY(t.idx)~if (0 && COPY(t.idx)
+snip: an empty name's lines stay~test TESTS=snip~~src/snip/snip.c~if (dir > 0 && t.a.at~if (0 && t.a.at
 snip: an empty name goes, its join stays~test TESTS=snip~~src/snip/snip.c~a = b ? b->z.at : t->a.at~a = t->a.at
 snip: a first name goes, the join after it stays~test TESTS=snip~~src/snip/snip.c~!b && n ? n->a.at : t->z.at~t->z.at
 snip: a name more in one repeat only~test TESTS=snip~~src/snip/snip.c~if (take(&o, at, S.s[i].up)) return 0;~return take(&o, at, S.s[i].up) ? 0 : last + KEY(0, 1, 0);
@@ -78,9 +78,9 @@ snip: a name more grows the one before it~test TESTS=snip~~src/snip/snip.c~!in(S
 snip: what a blank is in does not grow~test TESTS=snip~~src/snip/snip.c~for (int i = S.s[j].idx == idx ? j : -1; i >= 0; i = S.s[i].up)~for (int i = S.s[j].idx == idx ? j : -1; i >= 0; i = -1)
 snip: the copy of a blank misses the snippet in it~test TESTS=snip~~src/snip/snip.c~for (int i = S.s[S.cur].up; i >= 0; i = S.s[i].up)~for (int i = -1; i >= 0; i = S.s[i].up)
 snip: a snippet in a blank ends the outer~test TESTS=snip~~src/snip/snip.c~if (c.idx && c.a.at <= a~if (0 && c.a.at <= a
-snip: a snippet's blanks after the outer's next~test TESTS=snip~~src/snip/snip.c~if (GRP(abs(*x)) > g) *x~if (0) *x
+snip: a snippet's blanks after the outer's next~test TESTS=snip~~src/snip/snip.c~if (GRP(llabs(*x)) > g) *x~if (0) *x
 snip: a repeat's name by its number in the inner snippet~test TESTS=snip~~src/snip/snip.c~own ? o->key | (i - g)~own ? o->key | i
-snip: names at the end of a snippet in a blank~test TESTS=snip~~src/snip/snip.c~ || (S.s[S.cur].idx & 0xfffff) == 1) return;~) return;
+snip: names at the end of a snippet in a blank~test TESTS=snip~~src/snip/snip.c~ || (unsigned)S.s[S.cur].idx == 1) return;~) return;
 snip: an outer number in a repeat is one of its own~test TESTS=snip~~src/snip/snip.c~own = g && i >= g && i - g < 256;~own = g && i - g < 256;
 # a blank's names
 snip: no names at a blank~test TESTS=snip~~src/snip/snip.c~S.col = e->win->col, show(e);~S.col = e->win->col;
@@ -99,7 +99,28 @@ snip: a view is no name for a blank~test TESTS=snip_sql~~src/snip/snip.c~"Table 
 snip: a blank's names in a file that is not SQL~test TESTS=snip~~src/snip/snip.c~if (!ext(e->buf, ".sql") || e->ks.recording || a < ls~if (e->ks.recording || a < ls
 scope: a subquery after UPDATE read as a column list~test TESTS=snip~~src/snip/scope.c~f->clause == C_TARGET && !sub && (!f->st~f->clause == C_TARGET && (!f->st
 scope: a join's parenthesis read as a column list~test TESTS=snip~~src/snip/scope.c~else if (tables && f->clause == C_TARGET && !sub~else if (tables && !sub
-snip: a blank's names from another blank's cursor~test TESTS=snip~~src/snip/snip.c~ || a < ls || a > z || (S.s~ || (S.s
+snip: a blank's names from another blank's cursor~test TESTS=snip~~src/snip/snip.c~ || a < ls || a > z || (unsigned)~ || (unsigned)
+snip: a taken snippet keeps its own places~test TESTS=snip~~src/snip/snip.c~		if (t->place > 0) t->place += S.place;¶~
+snip: a taken snippet is next to the outer's last blank~test TESTS=snip~~src/snip/snip.c~S.place += o->place + 1;~S.place += o->place;
+snip: an outer number in a new copy without its gravity~test TESTS=snip~~src/snip/snip.c~if (S.s[j].idx > 0 && !COPY(S.s[j].idx)) set_gravity(S.s[j].idx), mirror(e, j);~if (S.s[j].idx > 0 && !COPY(S.s[j].idx)) mirror(e, j);
+snip: a repeat at a blank's end does not grow the blank~test TESTS=snip~~src/snip/snip.c~		for (int j = S.s[i].up; j >= 0; j = S.s[j].up) S.s[j].z.right = 1;¶~
+snip: a bare number's text not in the placeholder it is in~test TESTS=snip~~src/snip/snip.c~ || in(o->st, j, k) ? n : 0;~ || k == j ? n : 0;
+snip: the blanks in a placeholder a name replaced stay~test TESTS=snip~~src/snip/snip.c~					for (int j = k + 1; j < o->nst; j++) o->st[j].a.at = o->st[j].z.at = o->n;¶~
+snip: a snippet in a blank before the one being filled goes in it~test TESTS=snip~~src/snip/snip.c~if (c.idx && c.a.at <= a && z <= c.z.at~if (c.idx && z <= c.z.at
+snip: a snippet in a blank after the one being filled goes in it~test TESTS=snip~~src/snip/snip.c~if (c.idx && c.a.at <= a && z <= c.z.at~if (c.idx && c.a.at <= a
+snip: * takes tables~test TESTS=snip~~src/snip/snip.c~if (!strcmp(c->kind, "Column") && !(c->menu~if (!(c->menu
+snip: a repeat in a repeat~test TESTS=snip~~src/snip/snip.c~*d == '*' && !g && i && (x~*d == '*' && i && (x
+snip: S-Tab takes an empty name out~test TESTS=snip~~src/snip/snip.c~if (dir > 0 && t.a.at == t.z.at) less~if (t.a.at == t.z.at) less
+snip: a name that went keeps its blanks~test TESTS=snip~~src/snip/snip.c~if (in(S.s, j, i)) S.s[j].idx = GONE;~if (j == i) S.s[j].idx = GONE;
+snip: a repeat has the blank of its name only~test TESTS=snip~~src/snip/snip.c~own = g && i >= g && i - g < 256;~own = g && i == g;
+snip: * misses a column in other letters' case~test TESTS=snip~~src/snip/snip.c~if (strncasecmp(x + i, nm, l) ||~if (strncmp(x + i, nm, l) ||
+snip: * takes the start of a longer word for a column~test TESTS=snip~~src/snip/snip.c~ || (i + l < n && word(x[i + l]))) continue;~) continue;
+snip: * takes a variable for no column~test TESTS=snip~~src/snip/snip.c~(i && word(x[i - 1]) && x[i - 1] != '@')~(i && word(x[i - 1]))
+snip: * after text gives the columns~test TESTS=snip~~src/snip/snip.c~ || (k == '*' && !empty))) return 0;~)) return 0;
+snip: * in a macro takes the last list's columns~test TESTS=snip~~src/snip/snip.c~		cands.n = 0;   /* show() makes none while a macro is recorded */¶~
+snip: a blank's number is two digits at most~test TESTS=snip~~src/snip/snip.c~digit(*d) && i < 10000)~digit(*d) && i < 100)
+snip: a macro's comma leaves the list open~test TESTS=snip~~src/snip/snip.c~	close_pum(e);   /* no new list~	/* no new list
+snip: a bare number's text before the one after it in a placeholder~test TESTS=snip~~src/snip/snip.c~int on = k > j;~int on = u->place > t->place;
 snip: a blank's names not kept when nothing else fits~test TESTS=snip~~src/snip/snip.c~	if (!n && S.b) show(e);¶~
 snip: a blank's names taken for its word's list~test TESTS=snip~~src/snip/snip.c~return W.ok == 2 || W.b~return W.b
 snip: a blank's names never come from a slow server~test TESTS=snip_sql~~src/snip/snip.c~else if (blank) show(e), core_changed = 1;~else if (blank) return;

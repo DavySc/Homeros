@@ -183,7 +183,7 @@ int main(int argc, char **argv)
 		"create or replace package nmpk is procedure nmone; procedure nmtwo(z in number, b out varchar2); function nmfun(q date) return varchar2; end;\n/\n"
 		"create or replace type nmtype as object (a number);\n/\n"
 		"begin for r in (select object_name n, object_type t from user_objects where object_name in ('NMT', 'NMSEQ', 'NMLAST') and object_type in ('TABLE', 'SEQUENCE')) loop execute immediate 'drop ' || r.t || ' ' || r.n; end loop; end;\n/\n"
-		"create table nmt (z number(9, 2) not null, a varchar2(7), b number(5));\ncreate sequence nmseq;\ncreate or replace synonym nmsyn for nmt;\ncreate table nmlast (i number generated always as identity, v as (1));\n", "nmlast");
+		"create table nmt (z number(9, 2) not null, a varchar2(7), b number(5));\ncreate sequence nmseq;\ncreate or replace synonym nmsyn for nmt;\ncreate index nmtx on nmt (upper(a));\ncreate table nmlast (i number generated always as identity, v as (1));\n", "nmlast");
 	is("nmlast", "|T SYSTEM.NMLAST: c I:NUMBER not null generated c V:NUMBER generated");
 	is("nmt", "|T SYSTEM.NMT: c Z:NUMBER(9,2) not null c A:VARCHAR2(7) c B:NUMBER(5)");
 	for (int i = 0; i < 1000 && !*names("", "nmseq"); i++) loop_once(10);
