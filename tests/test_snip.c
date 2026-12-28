@@ -297,6 +297,118 @@ static void blanks(void)
 	feed(e, KEY_ESC), core_free(e);
 }
 
+static void type(Editor *e, const char *k) { while (*k) feed(e, test_key(&k)); }
+
+static char b[1 << 14];
+/* line l and those after it are x */
+static int from(Editor *e, size_t l, const char *x)
+{
+	size_t a = core_line_start(e, l < core_lines(e) ? l : 0), n = text_read(e->buf->text, a, b, sizeof b - 1);
+	b[n] = 0;
+	return !strcmp(b, x);
+}
+
+/* they are want, undo gives was back, redo want */
+static void wrote(Editor *e, size_t l, const char *want, const char *was)
+{
+	int n = 0;
+	if (!from(e, l, want)) fprintf(stderr, "%s\n   not %s\n", b, want);
+	CHECK(from(e, l, want));
+	while (e->mode != MODE_NORMAL || e->ks.visual) feed(e, KEY_ESC);
+	for (; n < 400 && !from(e, l, was); n++) feed(e, 'u');
+	CHECK(n < 400);
+	while (n--) feed(e, 18);
+	CHECK(from(e, l, want));
+	core_free(e);
+}
+
+/* a repeat filled in at random (names typed or picked, a comma each, a
+   typing error, one comma too many, a step back, none at all) says what a
+   plain writer of the statement does */
+static void repeats(int cases)
+{
+	static const char *const file = "create table orders (id int, line int, status int, done int, note int, u int)\n ";
+	static const char *const col[] = { "id", "line", "status", "done", "note", "x9" };
+	unsigned r = 7;
+#define R(n) ((r = r * 1103515245 + 12345) >> 16) % (n)
+	for (int c = 0; c < cases; c++) {
+		char t[256], w[3][1024] = { "", "", "" }, want[4096];
+		snprintf(t, sizeof t, "%s|", file);
+		Editor *e = at(t, "updt");
+		type(e, "<C-y>orders<Tab>");
+		for (int g = 0; g < 2; g++) {
+			int n = (int)R(6);
+			if (!n) type(e, "<BS>");
+			for (int i = 0; i < n; i++) {
+				const char *k = col[R(6)];
+				if (i) feed(e, ',');
+				if (!(R(4))) type(e, "zq<BS><BS>");
+				type(e, k);
+				if (e->pum && !strcmp(e->pum[0].word, k) && R(2)) feed(e, 25);
+				if (g) {
+					sprintf(w[1] + strlen(w[1]), "%st.%s = @%s", i ? ",\n     " : "", k, k);
+					sprintf(w[2] + strlen(w[2]), "%st.%s <> @%s", i ? "\n    or " : "", k, k);
+				} else sprintf(w[0] + strlen(w[0]), "%st.%s = @%s", i ? "\n   and " : "", k, k);
+			}
+			if (n && R(3) == 0) type(e, ",,");   /* a comma twice is one */
+			else if (n > 1 && R(3) == 0) type(e, "<S-Tab><Tab>");
+			feed(e, KEY_TAB);
+		}
+		CHECK(e->mode == MODE_INSERT);
+		snprintf(want, sizeof want, " update t\n set %s,\n     t.u = 1\n from orders t\n where %s\n   and (%s)\n", w[1], w[0], w[2]);
+		wrote(e, 1, want, " \n");
+	}
+	/* *: each column the snippet does not write, but the table's own name
+	   is none; decimal(1, 2) keeps its comma */
+	Editor *e = at("create table status (id int, status int, u int, done int)\n |", "updt");
+	type(e, "<C-y><C-n><CR>i<C-y><Tab>*<Tab>");
+	wrote(e, 1, " update t\n set t.status = @status,\n     t.done = @done,\n     t.u = 1\n from status t\n where t.id = @id\n   and (t.status <> @status\n    or t.done <> @done)\n", " \n");
+	e = at("create table orders (id int)\n |", "updt");
+	type(e, "<C-y>orders<Tab>f(1,2),g<Tab><BS>*,h<Tab>");
+	wrote(e, 1, " update t\n set t.id = @id,\n     t.h = @h,\n     t.u = 1\n from orders t\n where t.f(1,2) = @f(1,2)\n   and t.g = @g\n   and (t.id <> @id\n    or t.h <> @h)\n", " \n");
+	/* a snippet in a blank: its blanks, its end, then the outer's next, the
+	   blank's copy with it all */
+	e = at("create table orders (id int)\n |", "iff");
+	type(e, "<C-y>two<C-y>p<Tab>q<Tab>");
+	CHECK(e->mode == MODE_INSERT);
+	type(e, " or 1<Tab>updt<C-y>orders<Tab>a,b<Tab>c<Tab><Tab>");
+	wrote(e, 1, " if p = q or 1\n     print 'p = q or 1' + update t\n     set t.c = @c,\n         t.u = 1\n     from orders t\n     where t.a = @a\n       and t.b = @b\n       and (t.c <> @c)\n", " \n");
+	/* no names at an inner end: it is not a blank */
+	e = at("create table w (a int, b)\n |", "updt");
+	type(e, "<C-y>w<Tab><BS>");
+	CHECK(!snip_insert(e, "two") && e->pum);
+	type(e, "p<Tab>q<Tab>");
+	CHECK(e->mode == MODE_INSERT && !e->pum);
+	feed(e, KEY_ESC), core_free(e);
+	/* a comma takes the name chosen in the popup */
+	e = at("create table w (a int, b)\n |", "updt");
+	type(e, "<C-y>w<Tab><C-n>,<C-n><C-n><CR>c<Tab>");
+	wrote(e, 1, " update t\n set t.c = @c,\n     t.u = 1\n from w t\n where t.a = @a\n   and t.b = @b\n   and (t.c <> @c)\n", " \n");
+	/* a number from outside in a repeat, another next to it; a comma amid a word is typed */
+	e = at("create table w (a int, b)\n |", "star");
+	type(e, "<C-y>w<Tab>ab<Left>,<Right>,c<Tab>d,f<Tab>");
+	wrote(e, 1, " w: w.a,b, w.c@d, @f\n", " \n");
+	e = at("create table w (a int, b)\n |", "star");
+	type(e, "<C-y><C-n><C-y>");
+	CHECK(from(e, 1, " a: a.col@col\n"));   /* a name taken, at once */
+	type(e, "<Tab>a,c<Tab><BS><Tab>");
+	wrote(e, 1, " a: a.a, a.c\n", " \n");
+	/* keys that come faster than they are read: each blank's copies too */
+	e = at("create table w (a int, b)\n |", "updt");
+	type(e, "<C-y>w<Tab>");
+	for (const char *k = "ab,cd\t"; *k; k++) snip_key(e, *k == '\t' ? KEY_TAB : *k, 1);
+	type(e, "f<Tab>");
+	wrote(e, 1, " update t\n set t.f = @f,\n     t.u = 1\n from w t\n where t.ab = @ab\n   and t.cd = @cd\n   and (t.f <> @f)\n", " \n");
+	/* an inner repeat left empty goes too; a column of no type */
+	e = at("create table w (a int, b)\n |", "iff");
+	type(e, "<C-y>1<Tab>updt<C-y>w<Tab><BS><Tab>c<Tab><Tab>");
+	wrote(e, 1, " if 1\n     print '1' + update t\n     set t.c = @c,\n         t.u = 1\n     from w t\n     where \n       and (t.c <> @c)\n", " \n");
+	e = at("create table w (a int, b)\n |", "updt");
+	type(e, "<C-y>w<Tab>a<Tab>*<Tab>");
+	wrote(e, 1, " update t\n set t.b = @b,\n     t.u = 1\n from w t\n where t.a = @a\n   and (t.b <> @b)\n", " \n");
+	puts("test_snip: a blank with several names or none, a snippet in a blank");
+}
+
 /* What the popup offers by where the cursor is in its statement (the
    formatter's statement tree), as SSMS's IntelliSense does, matched by
    word parts as nvim-cmp does */
@@ -471,6 +583,16 @@ static void complete(void)
 	for (const char *k = "distin"; *k; k++) feed(e, *k);
 	feed(e, 25), feed(e, KEY_TAB);
 	is(e, "distinct = @distinct, b\n");
+	/* a mirror typed in is written again: the cursor stays in the text,
+	   its line gone or its line shorter */
+	static const int in[2][3] = { { KEY_DOWN, KEY_ENTER }, { KEY_END, '@', '@' } };
+	for (int i = 0; i < 2; i++) {
+		e = at(" |", "mirr");
+		feed(e, 25), feed(e, 'x'), feed(e, KEY_ENTER);
+		for (int j = 0; j < 3 && in[i][j]; j++) feed(e, in[i][j]);
+		CHECK(e->win->line == 2u - (unsigned)i && e->win->col == (i ? 5 : 1));
+		is(e, " x\n = @x\n , b\n");
+	}
 	blanks();
 	/* none in a comment or a string */
 	e = typed("p.sql", "-- sel");
@@ -853,7 +975,9 @@ int main(int argc, char **argv)
 		static char b[1 << 17];
 		if (i < n) snprintf(b, sizeof b, "```sql\n-- s%04d : case %d\n%s\n```\n", i, i, body[i]);
 		else strcpy(b, "```sql\n-- pure\nSELECT 1\n```\n```sql\nno name\n```\n```text\n-- notsql : x\nY\n```\n"
-		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- insr : i\ndeclare @${2:c} int; insert into ${1:t} (${2:c}) $0\n```\n```sql\n-- vari : v\nset ${1:@var} = 1\n```\n```sql\n-- lst : l\nselect ${1:a}, ${3:c}${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
+		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- insr : i\ndeclare @${2:c} int; insert into ${1:t} (${2:c}) $0\n```\n```sql\n-- vari : v\nset ${1:@var} = 1\n```\n```sql\n-- updt : u\nupdate t\nset ${3*,\\n    :t.${3:col} = @${3:col}},\n    t.u = 1\nfrom ${1:tab} t\nwhere ${2*\\n  and :t.${2:key} = @$2}\n  and (${3*\\n   or :t.${3:col} <> @${3:col}})\n```\n"
+		               "```sql\n-- star : r\n${1:tab}: ${2*, :$1.${2:col}}${3*, :@${3:col}}\n```\n"
+		               "```sql\n-- iff : f\nif ${1:cond}\n    print '$1' + ${2:it}\n```\n```sql\n-- lst : l\nselect ${1:a}, ${3:c}${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
 		               "## 6. Task (default)\n```sql\n-- gtsk : t\nT\n```\n## 2. Default\n```sql\n-- gdef : d\nD\n```\n"
 		               "## 3. Context (`@<task>_type`)\n```sql\n-- dtz : c\nC\n```\n"
 		               "## 11. Shared helpers\n```sql\n-- ghlp : h\nH\n```\n");
@@ -875,7 +999,8 @@ int main(int argc, char **argv)
 		quiet();
 		popup();
 		groups();
-		insert(n + 10);
+		insert(n + 13);
+		repeats(200);
 		complete();
 	}
 	return 0;

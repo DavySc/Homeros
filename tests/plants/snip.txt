@@ -3,9 +3,9 @@
 # vim.snippet, then checks the popup's keys, the catalogue's odd blocks, the
 # groups from the file name and SPC i s (the picker, surround with).
 snip: the core never tells the stops of an edit~test TESTS=snip~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~
-snip: the stops jumped to do not grow at their start~test TESTS=snip~~src/snip/snip.c~{ t->a.right = 0; t->z.right = 1; continue; }~{ t->a.right = 1; t->z.right = 1; continue; }
+snip: the stops jumped to do not grow at their start~test TESTS=snip~~src/snip/snip.c~S.s[i].a.right = 0, S.s[i].z.right = 1;~S.s[i].a.right = 1, S.s[i].z.right = 1;
 snip: a stop next to the stops jumped to is pushed on (no lock)~test TESTS=snip~~src/snip/snip.c~		t->a.right = t->z.right = !lock;~		t->a.right = t->z.right = 1;
-snip: text inside a placeholder counted as a placement~test TESTS=snip~~src/snip/snip.c~		if (!text) o->place += !braced, text = 1;~		if (!text) o->place++, text = 1;
+snip: text inside a placeholder counted as a placement~test TESTS=snip~~src/snip/snip.c~if (!text) o->place += braced != 1, text = 1;~if (!text) o->place++, text = 1;
 snip: mirrors never set~test TESTS=snip~~src/snip/snip.c~	if (*seen != S.tick) sync(e);~	if (*seen != S.tick && 0) sync(e);
 snip: TextChanged forgotten when a typed key leaves Insert mode~test TESTS=snip~~src/snip/snip.c~	if (ins && !now && S.ti == S.tick) S.tn = S.tick;~	(void)ins;
 snip: the cursor may leave the stops~test TESTS=snip~~src/snip/snip.c~		for (int j = 0; j < S.n; j++) on |= S.s[j].idx > 0 && S.s[j].a.at <= at && at <= S.s[j].z.at;~		on = 1;
@@ -21,7 +21,9 @@ snip: a block with no name line taken as a snippet~test TESTS=snip~~src/snip/sni
 snip: a bare stop left empty~test TESTS=snip~~src/snip/snip.c~			if (ph->idx != t->idx) continue;~			if (ph->idx != t->idx || 1) continue;
 snip: unmapped S-Tab does nothing in Insert mode~test TESTS=snip~~src/keys/edit.c~	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */¶~
 snip: an unnamed buffer asks for its .sql ending~test TESTS=snip~~src/snip/snip.c~	size_t n = b->path ? strlen(b->path) : 0, k = strlen(x);~	size_t n = strlen(b->path), k = strlen(x);
-snip: a cursor inside a rewritten mirror stays past its text~test TESTS=snip~~src/snip/snip.c~		else if (at > a + n) set_cursor(e, a + n);~
+snip: a cursor inside a rewritten mirror stays past its text~test TESTS=snip~~src/snip/snip.c~			if (cursor(e) > a + n) set_cursor(e, a + n);¶~
+snip: a cursor on a line a rewritten mirror lost stays there~test TESTS=snip~~src/snip/snip.c~			core_clamp(e);¶			if (cursor(e) > a~			if (cursor(e) > a
+snip: a blank that Esc emptied is read before its start~test TESTS=snip~~src/snip/snip.c~set_cursor(e, !k || b[k~set_cursor(e, b[k
 snip: a jump's mirror write comes after its keys (its own undo step)~test TESTS=snip~~src/snip/snip.c~	if (*seen != S.tick) sync(e), *seen = S.tick;~	(void)seen;
 snip: a change on the cursor's line does not rerun CursorMoved~test TESTS=snip~~src/snip/snip.c~> cl) S.line = (size_t)-1;~> cl) (void)0;
 snip: a stop ending at a line start selects up to its last byte~test TESTS=snip~~src/snip/snip.c~b[k - 1] == '\n' ? t->z.at : ~
@@ -55,16 +57,41 @@ snip: Enter inserts the first snippet, not the selected one~test TESTS=snip~~src
 snip: the picker sorts by score again~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) snippets();¶	else rematch();~	if (P.what == PICK_SNIPPETS) snippets(), rematch();¶	else rematch();
 snip: the area takes the text's last byte on a V area too~test TESTS=snip~~src/snip/snip.c~ : e->win->line), z--;~ : e->win->line);
 snip: a new prompt keeps the old selection~test TESTS=snip~~src/tools/pick.c~	P.sel = P.top = 0;¶	P.pvfor = -1;¶	while ((n = sql~	P.pvfor = -1;¶	while ((n = sql
+# names that repeat, a snippet in a blank
+snip: a comma in parentheses starts a name~test TESTS=snip~~src/snip/snip.c~if (!d && !empty) to~if (!empty) to
+snip: letters typed ahead of a comma or Tab not in the copies~test TESTS=snip~~src/snip/snip.c~(tab || k == ',') && S.ti != S.tick) sync(e), S.ti~0 && S.ti != S.tick) sync(e), S.ti
+snip: a name more without the text of a number from outside~test TESTS=snip~~src/snip/snip.c~for (int j = i; j < i + o.nst; j++) if (S.s[j].idx > 0~for (int j = i; j < i + o.nst; j++) if (0 && S.s[j].idx > 0
+snip: a second comma is typed~test TESTS=snip~~src/snip/snip.c~return k == ',' && empty;~return 0;
+snip: a comma leaves the name chosen~test TESTS=snip~~src/snip/snip.c~if (k == ',' && e->pum == items~if (0 && e->pum == items
+snip: a comma after the word, not the text, of a blank~test TESTS=snip~~src/snip/snip.c~cursor(e) != t.z.at || (k == '*'~(k == '*'
+snip: * takes a column the snippet writes~test TESTS=snip~~src/snip/snip.c~ && !written(x, n, pool.s + c->w)) to~ && !(0 && written(x, n, pool.s + c->w))) to
+snip: * takes a table's name for its column~test TESTS=snip~~src/snip/snip.c~!(S.s[j].table && S.s[j].a.at~!(0 && S.s[j].a.at
+snip: * takes a column only the server fills~test TESTS=snip_sql~~src/snip/snip.c~ && !(c->menu && strstr(c->menu, " generated"))~
+snip: * reads the type of a column of none~test TESTS=snip~~src/snip/snip.c~!(c->menu && strstr~!(strstr
+snip: * keeps the blank it was typed in~test TESTS=snip~~src/snip/snip.c~if (to) less(~if (0) less(
+snip: an empty name's lines stay~test TESTS=snip~~src/snip/snip.c~if (dir > 0 && COPY(t.idx)~if (0 && COPY(t.idx)
+snip: an empty name goes, its join stays~test TESTS=snip~~src/snip/snip.c~a = b ? b->z.at : t->a.at~a = t->a.at
+snip: a first name goes, the join after it stays~test TESTS=snip~~src/snip/snip.c~!b && n ? n->a.at : t->z.at~t->z.at
+snip: a name more in one repeat only~test TESTS=snip~~src/snip/snip.c~if (take(&o, at, S.s[i].up)) return 0;~return take(&o, at, S.s[i].up) ? 0 : last + KEY(0, 1, 0);
+snip: a name more is not indented~test TESTS=snip~~src/snip/snip.c~r = put(&o, "\n", 1) || put(&o, ind, ni), p++;~r = put(&o, "\n", 1), p++;
+snip: a name more grows the one before it~test TESTS=snip~~src/snip/snip.c~!in(S.s, j, i) && S.s[j].a.at >= at;~S.s[j].a.at > at;
+snip: what a blank is in does not grow~test TESTS=snip~~src/snip/snip.c~for (int i = S.s[j].idx == idx ? j : -1; i >= 0; i = S.s[i].up)~for (int i = S.s[j].idx == idx ? j : -1; i >= 0; i = -1)
+snip: the copy of a blank misses the snippet in it~test TESTS=snip~~src/snip/snip.c~for (int i = S.s[S.cur].up; i >= 0; i = S.s[i].up)~for (int i = -1; i >= 0; i = S.s[i].up)
+snip: a snippet in a blank ends the outer~test TESTS=snip~~src/snip/snip.c~if (c.idx && c.a.at <= a~if (0 && c.a.at <= a
+snip: a snippet's blanks after the outer's next~test TESTS=snip~~src/snip/snip.c~if (GRP(abs(*x)) > g) *x~if (0) *x
+snip: a repeat's name by its number in the inner snippet~test TESTS=snip~~src/snip/snip.c~own ? o->key | (i - g)~own ? o->key | i
+snip: names at the end of a snippet in a blank~test TESTS=snip~~src/snip/snip.c~ || (S.s[S.cur].idx & 0xfffff) == 1) return;~) return;
+snip: an outer number in a repeat is one of its own~test TESTS=snip~~src/snip/snip.c~own = g && i >= g && i - g < 256;~own = g && i - g < 256;
 # a blank's names
 snip: no names at a blank~test TESTS=snip~~src/snip/snip.c~S.col = e->win->col, show(e);~S.col = e->win->col;
 snip: a mirror's place not asked~test TESTS=snip~~src/snip/snip.c~i < S.n && !n; i++~i < 1 && !n; i++
 snip: words and functions among a blank's names~test TESTS=snip~~src/snip/snip.c~if (whole(CAND(cands, j).kind)) CAND~if (1) CAND
-snip: Enter on a name stays in its blank~test TESTS=snip~~src/snip/snip.c~if (S.b && name && k == KEY_ENTER) jump~if (S.b && name && k == KEY_TAB) jump
+snip: Enter on a name stays in its blank~test TESTS=snip~~src/snip/snip.c~if (S.b && name && k == KEY_ENTER) go~if (S.b && name && k == KEY_TAB) go
 snip: Enter on a function leaves its blank~test TESTS=snip~~src/snip/snip.c~	return whole(c.kind);~	return 1;
 snip: a name picked goes before the placeholder~test TESTS=snip~~src/snip/snip.c~	if (sel && e->ks.visual) sel = 0, keys_feed(e, 'c', 0);   /* the name~	/* the name
 snip: Backspace in a blank ends the snippet~test TESTS=snip~~src/snip/snip.c~k == KEY_ESC ? k : 'c', 0);~k == KEY_ESC ? k : del ? 'd' : 'c', 0);
 snip: Esc leaves a blank's list open~test TESTS=snip~~src/snip/snip.c~			if (k == KEY_ESC) close_pum(e);¶~
-snip: names at a blank while a macro is recorded~test TESTS=snip~~src/snip/snip.c~ || e->ks.recording || a < ls || a > z) return;~ || a < ls || a > z) return;
+snip: names at a blank while a macro is recorded~test TESTS=snip~~src/snip/snip.c~ || e->ks.recording || a < ls~ || a < ls
 snip: a waiting list opens after its blank's snippet ended~test TESTS=snip_sql~~src/snip/snip.c~(blank ? !S.b : e->mode~(blank ? 0 : e->mode
 snip: a variable is no name for a blank~test TESTS=snip~~src/snip/snip.c~Type Column Variable Procedure~Type Column Procedure
 snip: a procedure is no name for a blank~test TESTS=snip_sql~~src/snip/snip.c~Type Column Variable Procedure~Type Column Variable
@@ -72,7 +99,7 @@ snip: a view is no name for a blank~test TESTS=snip_sql~~src/snip/snip.c~"Table 
 snip: a blank's names in a file that is not SQL~test TESTS=snip~~src/snip/snip.c~if (!ext(e->buf, ".sql") || e->ks.recording || a < ls~if (e->ks.recording || a < ls
 scope: a subquery after UPDATE read as a column list~test TESTS=snip~~src/snip/scope.c~f->clause == C_TARGET && !sub && (!f->st~f->clause == C_TARGET && (!f->st
 scope: a join's parenthesis read as a column list~test TESTS=snip~~src/snip/scope.c~else if (tables && f->clause == C_TARGET && !sub~else if (tables && !sub
-snip: a blank's names from another blank's cursor~test TESTS=snip~~src/snip/snip.c~ || a < ls || a > z) return;~) return;
+snip: a blank's names from another blank's cursor~test TESTS=snip~~src/snip/snip.c~ || a < ls || a > z || (S.s~ || (S.s
 snip: a blank's names not kept when nothing else fits~test TESTS=snip~~src/snip/snip.c~	if (!n && S.b) show(e);¶~
 snip: a blank's names taken for its word's list~test TESTS=snip~~src/snip/snip.c~return W.ok == 2 || W.b~return W.b
 snip: a blank's names never come from a slow server~test TESTS=snip_sql~~src/snip/snip.c~else if (blank) show(e), core_changed = 1;~else if (blank) return;
@@ -92,7 +119,7 @@ snip: a column of every table in the statement's words~test TESTS=snip_scope~~sr
 snip: the word typed is a name of the file~test TESTS=snip~~src/snip/scope.c~|| (end > a && p < e)) continue;~|| (end > a && p < e && 0)) continue;
 snip: the popup in a comment~test TESTS=snip~~src/snip/scope.c~		if ((k == TQ_COMMENT || k == TQ_STRING) && p < a && a < end) return 0;¶~
 snip: a keyword typed in capitals comes in small letters~test TESTS=snip~~src/snip/snip.c~	if (big && !small && (*c.kind == 'K' || *c.kind == 'F'))~	if (0)
-snip: Tab in a snippet picks in the popup~test TESTS=snip~~src/snip/snip.c~	if (tab) close_pum(e);¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;¶	if (e->pum && e->pum == items && pum_key(e, k)) return 1;~	if (e->pum && e->pum == items && pum_key(e, k)) return 1;¶	if (tab && jump(e, k == KEY_TAB ? 1 : -1, S.s[S.cur].idx)) return 1;
+snip: Tab in a snippet picks in the popup~test TESTS=snip~~src/snip/snip.c~	if (tab) close_pum(e);~	if (tab && e->pum && e->pum == items && pum_key(e, k)) return 1;
 snip: a word's first key reads the file to its end~test TESTS=snip~~src/snip/scope.c~seg(j, t), a, z)) return 0;~text_len(t), a, z)) return 0;
 snip: an exact match not first~test TESTS=snip~~src/snip/snip.c~	if (ea != eb) return eb - ea;~	if (0 && ea != eb) return eb - ea;
 snip: the list kept for an empty word~test TESTS=snip~~src/snip/snip.c~	} else W.b = NULL;~	}
