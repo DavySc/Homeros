@@ -30,7 +30,7 @@ P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format
 P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations
 P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
 P21 | built | Inline images | src/image | stb_image and nanosvg, Org LaTeX previews
-P22 | partial | SQL client | src/sql | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i the same without plans
+P22 | partial | SQL client | src/sql | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition, SPC m r and :Why count the rows after each step of a query; Db2 for i the same without plans
 P23 | partial | Debugger | src/debug | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet); variables and their types from DWARF (C by gcc and clang, Zig by both backends; Zig's slices, optionals and error unions as Zig's own debugger scripts show them)
 P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with interactions
 
@@ -65,11 +65,13 @@ F1.11 | built | Y | |
 F1.12 | built | Ligatures | |
 F1.13 | built | After a crash | |
 F1.14 | built | Bracket pairs | | every language with brackets; a CASE's END keeps the keyword's colour
+F1.16 | built | End of buffer | |
 F2.1 | partial | Core Vim | | see P5's missing commands; no digraphs (C-k), spell or :norm
 F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD
 F2.3 | built | go is gg | |
 F2.4 | built | % | |
 F2.5 | partial | Mouse | | click, drag, double, triple and fourth click select in text windows, copied on release; a separator or status line drags; not yet in the terminal, floats, command line or messages
+F2.6 | built | Bracketed paste | | measured under a pseudo-terminal, not yet in Rex or a Windows console
 F3.1 | planned | Surround | |
 F3.2 | planned | Align | |
 F3.3 | planned | Comment | |
@@ -100,7 +102,7 @@ F4.18 | out | eshell, M-x, eval | |
 F4.19 | partial | GitHub and Azure DevOps | | P17; the inbox (SPC g i), a pull request to read, a story or issue to read and change, a build and its logs; reviewing a pull request happens in the browser until it is built
 F5.1 | partial | Lean | | see the Lean row of the languages
 F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t/T, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
-F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer; no statement objects
+F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer, the rows after each step of a query (SPC m r, :Why); no statement objects
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.8 | partial | Zig | | see the Zig row of the languages

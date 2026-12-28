@@ -81,6 +81,10 @@ static void bgs(const Buf *b, size_t a, size_t z, unsigned char *bg)
 	for (size_t i = a; i < z; i++) bg[i - a] = i >= s && i < t ? FACE_DIFF_ADD_BG : FACE_NONE;
 }
 
+/* the text after line marked's end (Buf.eol) */
+static VirtText note;
+static int eol(const Buf *b, size_t l, const VirtText **v) { (void)b; return *v = &note, l == (size_t)marked; }
+
 int main(void)
 {
 	/* a diff's backgrounds, moved from one line to its equal, and from an
@@ -93,6 +97,13 @@ int main(void)
 		marked = i;
 		frame();
 		for (int l = 0; l < 4; l++) CHECK((at(l, 0)->bg == FACE_DIFF_ADD_BG) == (l == i));
+	}
+	/* the text after a line's end: moved, another text, another colour */
+	e.buf->bgs = NULL, e.buf->eol = eol;
+	for (int i = 0; i < 8; i++) {
+		marked = i / 4, note = (VirtText){ i & 1 ? "x" : "y", i & 2 ? FACE_COMMENT : FACE_DIAG_WARN };
+		frame();
+		for (int l = 0; l < 2; l++) CHECK(*grid_text(at(l, 3)) == (l == marked ? *note.s : ' ') && (l != marked || at(l, 3)->face == note.face));
 	}
 	close_text();
 
