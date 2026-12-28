@@ -238,8 +238,10 @@ void core_mc_follow(Buf *b, size_t pos, size_t ndel, size_t nins)
 {
 	Str *m[2] = { &b->mc, &b->mclast };
 	for (int k = 0; k < 2; k++)
-		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++)   /* s is NULL with none */
-			((MCursor *)m[k]->s)[i].at = text_follow(((MCursor *)m[k]->s)[i].at, 1, pos, ndel, nins);
+		for (size_t i = 0; i < m[k]->n / sizeof(MCursor); i++) {   /* s is NULL with none */
+			MCursor *c = (MCursor *)m[k]->s + i;
+			c->at = text_follow(c->at, c->id <= SIZE_MAX / 2, pos, ndel, nins);
+		}
 }
 
 /* the cursors now, for an undo group (one buffer that only grows) */
@@ -1768,6 +1770,8 @@ int core_modifiable(Editor *e)
 	return 0;
 }
 
+static int putting;   /* core_put(): what it puts is no whole lines */
+
 static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins, unsigned after)
 {
 	Buf *b = e->buf;
@@ -1816,7 +1820,7 @@ static int edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins
 	   del_lines() between and do_join() all the same */
 	int whole = !r && at_start && ndel && del[ndel - 1] == '\n' && join_next != b;
 	if (!r && newlines(del, ndel) && !whole) core_folds(e, b, L, L + 1);
-	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, nins && ins[nins - 1] == '\n',
+	if (!r) adjust_edit(e, L, pos - text_line_start(b->text, L), at_start, whole, !putting && nins && ins[nins - 1] == '\n',
 	                    newlines(del, ndel), newlines(ins, nins));
 	if (!r && !reloading && !core_changing) {
 		size_t c = pos - text_line_start(b->text, L);
@@ -1853,6 +1857,14 @@ int core_u_save(Editor *e, size_t line)
 int core_edit(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
 	return edit(e, pos, ndel, ins, nins, 0);
+}
+
+int core_put(Editor *e, size_t pos, size_t ndel, const char *ins, size_t nins)
+{
+	putting = 1;
+	int r = edit(e, pos, ndel, ins, nins, 0);
+	putting = 0;
+	return r;
 }
 
 int core_delete_lines(Editor *e, size_t a, size_t z)

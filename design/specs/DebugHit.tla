@@ -83,8 +83,11 @@ Goto(t) == /\ mode = "stopped" /\ ~pending[t]
            /\ owed' = [owed EXCEPT ![t] = FALSE] /\ UNCHANGED <<pending, mode, missed>>
 
 Next == Resume \/ \E t \in Threads : Arrive(t) \/ Trap(t) \/ Event(t) \/ Step(t) \/ Goto(t)
-Spec == Init /\ [][Next]_vars
+\* Windows hands over every event in the end, the user goes on, a step runs
+Spec == Init /\ [][Next]_vars /\ WF_vars(Resume) /\ \A t \in Threads : SF_vars(Event(t)) /\ WF_vars(Step(t))
 
+\* no thread waits for good with its event unread, and no lone step goes on for good
+Heard == \A t \in Threads : (pending[t] ~> ~pending[t]) /\ (mode = t ~> mode # t)
 Told == ~missed
 Again == \A t \in Threads : put[t] => ~pending[t]
 \* while stopped every thread shows the program's own registers
