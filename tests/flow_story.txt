@@ -153,8 +153,8 @@ see This text is HTML
 keys /rows in 5<CR>i
 see Your text: Z Z
 keys GA, each<Esc>ZZ
-not homeros-
 see `<b>` and all, each
+not homeros-
 $ grep -q "$(printf '\t')and all, each" ~/forgehost.said
 # somebody else changes the title while you write, and the page is read again:
 # theirs is shown, yours kept
@@ -193,8 +193,8 @@ keys i
 see Your text from before
 see Export per customer and month
 keys ZZ
-not homeros-
 see Export per customer and month  #1799
+not homeros-
 $ ! ls .git/homeros-*
 # a comment is under way when a task of another repository's page is changed
 $ cp -r ../p ../p2 && echo POST > ~/forgehost.slow
@@ -263,6 +263,7 @@ see Up to date
 keys i
 see Your text from before
 keys ZZ
+see Up to date
 not homeros-
 see before anyone starts. Really.
 keys ggi
