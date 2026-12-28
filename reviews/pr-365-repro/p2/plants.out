@@ -1,0 +1,8 @@
+caught: DIFF text="  é é\n\t   " keys=["G", "<C-v>", "y", "p", "gP"]	keys: a block put keeps the cursor's offset, so the next one counts it again (recorded traces)
+caught: DIFF text="\t\t" keys=["l", "<C-v>", "y", "h", "P"]	keys: h drops the offset a Visual block left, so P puts a block on the Tab's first cell (recorded traces)
+caught: DIFF text="𐐀x (\n    bar_1 bar_1\n7 λx \t\n    x\n\téa x\n\tbar_1\néa éa \t 𐐀x\n\t( \t 𐐀x λx \t\	keys: a window entered keeps the wanted column the wheel left stale (recorded traces)
+caught: DIFF text="\té( (λ\n" keys=["4", "|", "V", "3", "}", "<"]	keys: curs_columns() looks for a column that coladvance() left unknown, so 4| inside a Tab then V goes to the Tab's last cell (recorded traces)
+caught: DIFF text="   \n  abcx" keys=["j", "$", "h", "<C-v>", "gg", "gP", "<C-v>", "d"]	keys: an empty put steps the cursor back and keeps its offset (recorded traces)
+caught: DIFF text="   \n  abcx" keys=["j", "$", "h", "<C-v>", "gg", "d", "P"]	keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)
+caught: DIFF text="x\n\tq" keys=["j", "$", "h", "<C-v>", "Y", "gP", "<C-v>", "d"]	keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)
+END

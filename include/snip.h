@@ -2,13 +2,18 @@
    catalogue, snippets/sql.md in Homeros' config folder (file_stdpath 2),
    expanded as Neovim 0.12's vim.snippet does: Tab and S-Tab jump between
    the tab stops, a placeholder is selected and typing replaces it, stops
-   with the same number mirror each other live.  The catalogue is
+   with the same number mirror each other live.  In a .sql buffer the popup
+   opens at each blank with the names that fit; Enter on one takes it and
+   goes on to the next blank; Backspace empties a blank and stays in it
+   (Davy's choice; Neovim ends the snippet).  The catalogue is
    Markdown: each ```sql block whose first line is "-- name : description"
    is a snippet in VS Code's syntax.  Completion: one popup while typing in
    a .sql buffer, offering what fits where the cursor is in its statement
    (sqlfmt_units): after Q. the columns of Q's table, after FROM, JOIN and
    the other words scope_names (src/snip/scope.h) lists the tables, elsewhere the server's words, the columns and
-   aliases the cursor's query sees (scope.h), then the snippets; matched by
+   aliases the cursor's query sees (scope.h) and, where an item of a select
+   list starts, window functions by what they compute ("running total of
+   amount"), which expand as a snippet does, then the snippets; matched by
    word parts and ranked as nvim-cmp does; Ctrl-Space opens it with no word
    typed.  In a buffer with a language server the popup offers its
    completion items as cmp-nvim-lsp does (lsp_complete).  In a .lean buffer

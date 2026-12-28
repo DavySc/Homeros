@@ -751,7 +751,10 @@ static int buf_load(Editor *e, Buf *b, const char *path)
 		busy = j < 0 && errno == EWOULDBLOCK;
 		if (j == 1) recover(b, rt, rs, &rid, n);
 		/* a change between the load and the watch has no event: look once */
-		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;
+		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) {
+			b->changed = 1;
+			loop_timer(settle, e, 100);
+		}
 	}
 	b->syn = path ? syntax_open(path, b->text) : NULL;
 	/* 'concealcursor' "n": Davy's choice for Org, whose entities stay drawn
@@ -1241,13 +1244,15 @@ int core_buf_rename(Editor *e, Buf *b, const char *path)
 	free(b->path);
 	b->path = name;
 	b->full = full;
-	if (!b->changed) file_id(path, &b->id);   /* a copy to another file system is another file */
+	/* a copy, as a move to another file system makes, is another file; one that
+	   changed keeps the old identity, so that the watch sees it */
+	FileId id;
+	if (!b->changed && !file_id(path, &id) && id.size == b->id.size && (id.dev != b->id.dev || id.ino != b->id.ino)) b->id = id;
 	/* the unsaved text is in the new journal before the old one goes; what
 	   an earlier file of this name left in its journal is not this text */
 	Journal *old = b->journal;
 	Text *t = NULL;
 	unsigned st;
-	FileId id;
 	b->journal = NULL;
 	if (journal_open(path, &b->journal, &t, &st, &id) == 1) journal_saved(b->journal);
 	text_free(t);

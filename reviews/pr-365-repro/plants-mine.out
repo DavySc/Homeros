@@ -1,0 +1,6 @@
+caught: tests/test_core_memo.c:251: CHECK(e.win->skipcol == (size_t)w1 && g.crow == e.win->y + e.win->h - 1) failed	mine: a row more than needed stays skipped
+caught: 	mine: a row fewer than needed stays skipped
+caught: 	mine: one needed row is dropped, two or more kept
+NOT CAUGHT	mine: a block put keeps the cursor's offset past the line's end
+caught: DIFF text="   \n  abcx" keys=["j", "$", "h", "<C-v>", "gg", "d", "P"]	mine: a block put counts the offset only past the line's end, not inside a Tab
+END

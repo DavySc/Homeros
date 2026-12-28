@@ -1,14 +1,14 @@
 # az
 # The site takes a comment but its answer is lost: what is said, and what the same key does next
 keys c
-see Type Z Z
+see Z Z to send
 $ touch ~/forgehost.lost
 keys iOnce only<Esc>ZZ
 see No answer
 $ cp ~/forgehost.log /tmp/lost-1.log; ls .git/homeros-* > /tmp/lost-drafts.txt
 see Comments  4
 keys c
-see Type Z Z
+see Z Z to send
 see Once only
 keys ZZ
 see Comments  5
