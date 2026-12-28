@@ -702,8 +702,8 @@ keys: a delete over lines forgets the change on its last line for g; (recorded t
 keys: ZZ becomes the last command line (recorded traces)~test TESTS=~~src/keys/normal.c~write_close(); break;   /* nv_Zet() */~stuff_str(":x\n", 3); break;
 keys: ZZ runs after an operator and in Visual mode (recorded traces)~test TESTS=~~src/keys/normal.c~else if (!checkclearopq(cap->oap)) write_close();~else if (clearop(cap->oap), 1) write_close();
 keys: Z then another key runs :x (recorded traces)~test TESTS=~~src/keys/normal.c~case 'Z': if (cap->nchar != 'Z') clearopbeep~case 'Z': if (0) clearopbeep
-keys: gi keeps a column past the line's end (recorded traces)~test TESTS=~~src/keys/normal.c~(long)m.col < n ? (long)m.col : n, 0 });~(long)m.col + 0 * n, 0 });
-keys: gi in a block keeps the cursor's virtual column (recorded traces)~test TESTS=~~src/keys/normal.c~(long)m.col < n ? (long)m.col : n, 0 });~(long)m.col < n ? (long)m.col : n, cur().coladd });
+keys: gi keeps a column past the line's end (recorded traces)~test TESTS=~~src/keys/normal.c~c = (long)m.col < n ? (long)m.col : n;~c = (long)m.col;
+keys: gi in a block keeps the cursor's virtual column (recorded traces)~test TESTS=~~src/keys/normal.c~			setcur((Pos){ l, c, 0 });~			setcur((Pos){ l, c, cur().coladd });
 keys: g, at the newest change jumps to it again (recorded traces)~test TESTS=~~src/keys/normal.c~if (!B->nchange || to == w->changeidx) {~if (!B->nchange || (to == w->changeidx && n < 0)) {
 keys: Home after A CTRL-O keeps the end-of-line flag (recorded traces)~test TESTS=~~src/keys/normal.c~case KEY_HOME: cap->count0 = 1, ins_at_eol = 0;~case KEY_HOME: cap->count0 = 1;
 keys: . after c2gn forgets the count (recorded traces)~test TESTS=~~src/keys/normal.c~prep_redo(oap->regname, cap->count0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type), 0, 'g', cap->nchar);~prep_redo(oap->regname, 0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type), 0, 'g', cap->nchar);

@@ -684,7 +684,7 @@ def main():
     got, kgot = got[:len(cases)], got[len(cases):]
     for k, w, g in zip(known, kwant, kgot):
         crash = bool(k.get('crash'))
-        if known_rule([k], k['example'], crash, w) is not k or crash != ('crashed' in w) or (not crash and (same(g, w) or 'error' in g)):
+        if known_rule([k], k['example'], crash, w) is not k or (k.get('split') and known_rule([k], k['example'])) or crash != ('crashed' in w) or (not crash and (same(g, w) or 'error' in g)):
             bad += 1
             print('KNOWN ENTRY STALE (its example now matches Neovim, not its rule, or the driver failed): %s' % k['why'])
     keep, crashed, noans = [], 0, 0
