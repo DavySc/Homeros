@@ -119,6 +119,37 @@ static int next(int *k)
 	return 1;
 }
 
+/* ---- a paste (keys.h KEY_PASTE; Neovim's nvim_paste()) ---- */
+
+Sbuf pasted;
+
+/* 1 once k ends a paste whose text is all there; asking again changes
+   nothing, so each way in (typed, stuffed, a prompt) may */
+static int pasting(int k)
+{
+	static int ended;
+	char c = (char)(k - KEY_PASTE);
+	if (k == KEY_PASTE_START || (ended && k < KEY_PASTE_START)) free(pasted.s), pasted = (Sbuf){ 0 }, bput(&pasted, "", 0);
+	if (k < KEY_PASTE_START) bput(&pasted, &c, 1);
+	ended = k >= KEY_PASTE_END;
+	return k >= KEY_PASTE_END && pasted.s && k - KEY_PASTE_END == pasted.n;
+}
+
+void paste_each(void (*add)(int))
+{
+	add(KEY_PASTE_START);
+	for (long i = 0; i < pasted.n; i++) add(KEY_PASTE + (unsigned char)pasted.s[i]);
+	add(KEY_PASTE_END + (int)pasted.n);
+}
+
+size_t keys_pasted(char *b, size_t n, size_t max)
+{
+	size_t l = strcspn(pasted.s, "\n");
+	if (l > max - n) for (l = max - n; l && ((unsigned char)pasted.s[l] & 0xC0) == 0x80; l--) {}
+	memcpy(b + n, pasted.s, l);
+	return n + l;
+}
+
 static void cmdline_key(int k);
 static void key(int k, int pending);
 
@@ -145,6 +176,7 @@ void keys_run(const int *k, long n, int typed)
 
 static void key(int k, int pending)
 {
+	if (k >= KEY_PASTE && !pasting(k)) return;
 	if (sub_asking) { sub_key(k); return; }
 	switch (E->mode) {
 	case MODE_INSERT: insert_key(k, pending); break;
@@ -188,6 +220,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " mr", "Lean: run this file's main" },   /* Davy's my-nvim keymaps */
 	{ " m", "+Go" }, { " ma", "Go: file/its test" }, { " mm", "Go: build module" }, { " mn", "Go: test under cursor" }, { " mr", "Go: run" },
 	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
+	/* F5 runs SQL, as in SSMS, so SPC m r is free for the rows (Davy's pick, 2026-12-27) */
+	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -212,13 +246,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig, .NET, Odin, Go, Lean: the first letter of the description after a +); in
+   (C or C++, Zig, .NET, Odin, Go, SQL, Lean: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0\0\0ZC.O\0G"[fmt_kind()]))
+	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -698,7 +732,11 @@ static int map(Editor *e, int k)
 			}
 			break;
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
-		case 'm': tools_cmake(e, m[2], NULL); break;
+		case 'm':
+			if (fmt_kind() != 1) tools_cmake(e, m[2], NULL);
+			else if (m[2] == 'w') cmdline(':', "Why ");
+			else sql_count(e, "");
+			break;
 		case 'x': diag_list(e); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
@@ -762,7 +800,8 @@ static int secret(Editor *e, int k)
 		memset(sec.t, 0, sizeof sec.t);   /* the password gone from memory */
 		return 1;
 	}
-	if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
+	if (k >= KEY_PASTE) sec.n = keys_pasted(sec.t, sec.n, sizeof sec.t - 1), memset(pasted.s, 0, (size_t)pasted.n);
+	else if (k == KEY_BS && sec.n) sec.n = uni_prev((const unsigned char *)sec.t, sec.n, sec.n);
 	else if (k >= ' ' && k != 127 && k < 0x110000 && sec.n + 4 < sizeof sec.t) sec.n += (size_t)uni_put((unsigned char *)sec.t + sec.n, (unsigned)k);
 	secret_show(e);
 	return 1;
@@ -770,6 +809,11 @@ static int secret(Editor *e, int k)
 
 void keys_input(Editor *e, int k, int pending)
 {
+	/* a terminal's program gets the bytes as they come (term.c) */
+	if (k >= KEY_PASTE && (!tools_term() || sec.fn) && !pasting(k)) {
+		if (k >= KEY_PASTE_END) core_msg(e, "E: the paste lost text on the way: not put in");
+		return;
+	}
 	if (secret(e, k)) return;
 	/* a key while the mouse holds a line lets go of it, Esc putting the
 	   line back first; KEY_FOCUS is no key: the pointer leaving the OS
@@ -810,6 +854,7 @@ void keys_visual(Editor *e, int mode, size_t line)
 
 void keys_feed(Editor *e, int k, int pending)
 {
+	if (k >= KEY_PASTE && !pasting(k)) return;
 	/* the window's close button: :qa, as Neovim's GUIs do (E37 if
 	   modified) */
 	if (k == KEY_CLOSE) {
@@ -822,7 +867,7 @@ void keys_feed(Editor *e, int k, int pending)
 	if (B != op_buf) opmarks(1);
 	/* :s with the c flag is one undo step, however many keys answer it */
 	if (!sub_asking && ((E->mode != MODE_INSERT && E->mode != MODE_CMDLINE) || arrow_used)) undo_close(B->undo);
-	if (e->ks.recording) record_key(k);
+	if (e->ks.recording) { if (k >= KEY_PASTE) paste_each(record_key); else record_key(k); }
 	mc_typed(k, E->mode == MODE_NORMAL && !E->ks.pending && !VIsual_active && !sub_asking);
 	key_stuffed = 0, key_typed = 1;
 	E->ks.executing = 0;   /* typed: the typeahead holds no register keys */
@@ -940,7 +985,7 @@ static void ex(void)
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
 	/* :noh[lsearch], :sp, :vs, :new, :vne, and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
-	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
+	   :Compare {name ...}, :Why [condition] and :Declare [@name type = value] (sql.h),
 	   :Debug {command line}, :Watch [expression], :Memory [expression] and :Break if [expression]
 	   (debug.h), :CMake [sub]
 	   (tools.h) with the rest of the line their argument */
@@ -948,12 +993,13 @@ static void ex(void)
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7), use = k == 3 && !strncmp(p, "Use", 3),
 	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), memo = k == 6 && !strncmp(p, "Memory", 6), brk = k == 5 && !strncmp(p, "Break", 5),
+	    why = k == 3 && !strncmp(p, "Why", 3),
 	    cmk = k == 5 && !strncmp(p, "CMake", 5), dsm = k == 11 && !strncmp(p, "Disassembly", 11),
 	    sp = k >= 2 && k <= 5 && !strncmp(p, "split", k), vs = k >= 2 && k <= 6 && !strncmp(p, "vsplit", k),
 	    nw = k == 3 && !strncmp(p, "new", 3), vnw = k >= 3 && k <= 4 && !strncmp(p, "vnew", k),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || sp || vs || nw || vnw || edit) &&
+	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || why || sp || vs || nw || vnw || edit) &&
 	             (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
@@ -971,6 +1017,7 @@ static void ex(void)
 		else if (conn) sql_connect(E, a);
 		else if (use) sql_use(E, a);
 		else if (cmp) sql_compare(E, a);
+		else if (why) sql_count(E, a);
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);
 		else if (watch) debug_watch(E, a);
@@ -1044,6 +1091,8 @@ static void cmdline_key(int k)
 	   text goes in as it is (CTRL-R CTRL-P, the path under the cursor, is
 	   not built: nothing goes in); Esc cancels and stays */
 	static int reg;
+	/* vim.paste(): the first line only, so no command runs */
+	if (k >= KEY_PASTE) { reg = 0, E->cmdlen = E->cmdpos = keys_pasted(E->cmd, E->cmdlen, sizeof E->cmd - 1); return; }
 	if (reg) {
 		const char *s;
 		long n;

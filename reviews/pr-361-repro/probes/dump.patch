@@ -1,0 +1,10 @@
+--- tests/flow.c	2026-12-27 13:05:14.972855962 +0000
++++ tests/flow.c	2026-12-27 13:10:51.509245998 +0000
+@@ -193,6 +193,7 @@
+ 			if (t.bad) fail("see", a);
+ 			want = NULL, seen = 0;
+ 		}
++		else if (!strncmp(line, "dump", 4)) { while (pump(atoi(a) ? atoi(a) : 800) > 0 && !t.bad) continue; printf("---- %d\n%s", lineno, screen()); fflush(stdout); }
+ 		else if (!strncmp(line, "not ", 4)) {
+ 			while (pump(200) > 0 && !t.bad) continue;
+ 			if (t.bad || strstr(screen(), a)) fail("not", a);

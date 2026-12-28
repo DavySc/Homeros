@@ -77,6 +77,10 @@ static void close_diag(Editor *e, Grid *g, const char *file)
 	unlink(file);
 }
 
+/* two pieces after line 0's end (Buf.eol) */
+static const VirtText *pieces;
+static int eol(const Buf *b, size_t l, const VirtText **v) { (void)b; return *v = pieces, l ? 0 : 2; }
+
 int main(int argc, char **argv)
 {
 	static Editor e;
@@ -218,7 +222,8 @@ int main(int argc, char **argv)
 		/* case 3: a hundred double-width characters (the "<<<" case) */
 		CHECK((o = fopen(big, "a")));
 		for (int i = 0; i < 100; i++) fputs("e6bca2", o);
-		CHECK(fputs("0a790a\nE\n", o) >= 0 && !fclose(o));
+		/* case 4: a message beside the pieces of Buf.eol */
+		CHECK(fputs("0a790a\nE\nD 0 6 1 44494147\nF 73656c65637420310a620a\nE\n", o) >= 0 && !fclose(o));
 		snprintf(file, sizeof file, "%s/0.txt", dir);
 		lsp_servers = btab;
 		static char text[3 * NL + 1];
@@ -342,6 +347,46 @@ int main(int argc, char **argv)
 		core_draw(&e, NULL, &g);
 		const Cell *x = &g.c[e.win->y * g.cols + e.win->x];
 		CHECK(e.win->skipcol > 0 && *grid_text(&x[2]) == '<' && *grid_text(&x[3]) == ' ' && x[3].ul && !x[2].ul);
+		close_diag(&e, &g, file);
+	}
+	/* Buf.eol's pieces and the diagnostic's message on one line, cut at the
+	   window's edge: the first row of nvim 0.12.7, an extmark's virt_text
+	   (eol, hl_mode combine) and vim.diagnostic's (virtual_text, no
+	   signs) on "select 1", 'columns' as given (measured) */
+	{
+		static const VirtText rows[] = { { "  5 rows", FACE_COMMENT }, { " x", FACE_DIAG_ERROR } },
+		                      wide[] = { { "  \xe6\x97\xa5\xe6\x9c\xac", FACE_COMMENT }, { " x", FACE_DIAG_ERROR } };
+		static const struct { const VirtText *v; int cols; const char *row; } c4[] = {
+			{ rows, 40, "select 1   5 rows x     \xe2\x96\xa0 DIAG" }, { rows, 26, "select 1   5 rows x     \xe2\x96\xa0" },
+			{ rows, 21, "select 1   5 rows x" }, { rows, 18, "select 1   5 rows" }, { rows, 16, "select 1   5 row" },
+			{ wide, 26, "select 1   \xe6\x97\xa5\xe6\x9c\xac x     \xe2\x96\xa0 DI" }, { wide, 16, "select 1   \xe6\x97\xa5\xe6\x9c\xac" },
+			{ wide, 14, "select 1   \xe6\x97\xa5" }, { wide, 12, "select 1" },
+		};
+		snprintf(file, sizeof file, "%s/4.txt", dir);
+		Grid g = { 0 };
+		open_diag(&e, &g, file, "select 1\nb\n", 6, 42, 1);
+		e.buf->nonumber = 1, e.buf->eol = eol;
+		for (size_t i = 0; i < sizeof c4 / sizeof *c4; i++)
+			for (int on = 1; on >= 0; on--) {   /* the cursor off the line: the pieces alone */
+				pieces = c4[i].v, e.win->line = !on;
+				int nw = win_numw(e.win);
+				CHECK(!grid_resize(&g, 6, nw + c4[i].cols));
+				layout_resize(&e, 6, nw + c4[i].cols);
+				core_update(&e);
+				core_draw(&e, NULL, &g);
+				char row[256], want4[64];
+				size_t k = 0;
+				const Cell *x = &g.c[e.win->y * g.cols + e.win->x + nw];
+				for (int c = 0; c < c4[i].cols; c++) memcpy(row + k, grid_text(&x[c]), x[c].len), k += x[c].len;
+				while (k && row[k - 1] == ' ') k--;
+				row[k] = 0;
+				snprintf(want4, sizeof want4, "%s", c4[i].row);
+				if (!on && strstr(want4, "x  ")) strstr(want4, "x  ")[1] = 0;
+				if (strcmp(row, want4)) fprintf(stderr, "eol %zu, cursor %d:\n  nvim [%s]\n  core [%s]\n", i, on, want4, row);
+				CHECK(!strcmp(row, want4));
+				/* each in its face, on the cursor line's background */
+				CHECK(c4[i].cols < 20 || (x[11].face == FACE_COMMENT && x[i < 5 ? 18 : 16].face == FACE_DIAG_ERROR && x[11].bg == (on ? FACE_CURSOR_LINE : FACE_NONE)));
+			}
 		close_diag(&e, &g, file);
 		unlink(big);
 		lsp_servers = table;
