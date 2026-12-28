@@ -144,7 +144,8 @@ OneContinue == /\ conts <= Len(done) + halts
 \* the debuggee runs: not stopped, nothing held back, no callback running
 Runs        == stop = 0 /\ pending = <<>> /\ rcet = "idle" /\ ~exited
 RunsDrained == Runs => q = <<>> /\ eng = "wait" /\ Len(done) = Len(disp)
-\* one event at a time: the runtime dispatches none while a stop is owed its Continue, so the
+\* one event at a time: the runtime dispatches none while a stop is owed its Continue (a hypothesis
+\* from its documentation: after Terminate its ExitProcess came without that Continue too, 3 runs), so the
 \* queue (clr.c's noted) holds at most one, and the engine takes them in order with nothing to sort
 OneQueued   == Len(q) <= 1
 Handled     == <>[](rcet = "idle" /\ q = <<>> /\ Len(done) = Len(disp)) \/ <>(eng = "done")

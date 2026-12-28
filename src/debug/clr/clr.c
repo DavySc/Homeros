@@ -806,7 +806,10 @@ int main(void)
 		else if (cmd.c.kind == SESSION_QUIT) {
 			/* Terminate, which the runtime takes only from a stopped process (0x80131302 from a running one, measured): one that runs
 			   is stopped first, which owes a Continue as a stop does; its ExitProcess comes (DONE), the events before it continued
-			   (ClrStop.tla, Quit; netcoredbg's Stop, then Terminate) */
+			   (ClrStop.tla, Quit; netcoredbg's Stop, then Terminate).  The Continue after it is the documentation's (Terminate:
+			   "the process should be continued ... so that the debugger receives confirmation of the termination through
+			   ExitProcess"); a hypothesis about the runtime, since without it the program also ended (measured, PR 348, 3 runs
+			   here and the reviewer's), so no run can tell the two apart */
 			quit = 1;
 			if (state == RUNNING && !CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) state = HELD, owed = 1;   /* Stop */
 			HR hr = state == HELD ? CALL(process, 10, HR (*)(Obj *, uint32_t), 0) : 0;   /* Terminate */

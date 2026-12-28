@@ -5,18 +5,19 @@
 # goes to Output, Locals shows the variables in scope with their values and
 # types, F5 runs on to the program's end and its exit code. The solution's folder is not ASCII.
 $ mkdir -p sü/app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > sü/app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > sü/S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
-$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo";\nSystem.Console.WriteLine($"sum {n} {s}");\nModes.Run(args); System.IO.File.WriteAllText("ran", "y");\nreturn new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * K + System.Linq.Enumerable.Sum(v, Zero);\n    }\n    int K => k;\n    static int Zero(int e) { return e * 0; }\n}\nclass B { protected int b0 = 9; }\nstatic class Modes {\n    public static void Run(string[] a) {\n        string longs = new string(\047x\047, 100), s64 = new string(\047y\047, 64);\n        if (a.Length == 0) return;\n        if (a[0] == "x") throw new System.InvalidOperationException("boom");\n        if (a[0] == "nomsg") throw new MyEx();\n        if (a[0] == "caught") try { throw new MyEx(); } catch (MyEx) { System.Console.WriteLine("caught " + 1); }\n        if (a[0] == "spin") System.Console.WriteLine("spin" + "ning");\n        while (a[0] == "spin") System.Threading.Thread.Sleep(50);\n    }\n}\nclass MyEx : System.Exception {}\n' > sü/app/Program.cs
+$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo w\303\266rld";\nSystem.Console.WriteLine($"sum {n} {s}");\nModes.Run(args); System.IO.File.WriteAllText("ran", "y");\nreturn new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * K + System.Linq.Enumerable.Sum(v, Zero);\n    }\n    int K => k;\n    static int Zero(int e) { return e * 0; }\n}\nclass B { protected int b0 = 9; }\nstatic class Modes {\n    public static void Run(string[] a) {\n        string longs = new string(\047x\047, 100), s64 = new string(\047y\047, 64);\n        if (a.Length == 0) return;\n        if (a[0] == "x") throw new System.InvalidOperationException("boom");\n        if (a[0] == "nomsg") throw new MyEx();\n        if (a[0] == "caught") try { throw new MyEx(); } catch (MyEx) { System.Console.WriteLine("caught " + 1); }\n        if (a[0] == "spin") System.Console.WriteLine("spin" + "ning");\n        while (a[0] == "spin") System.Threading.Thread.Sleep(50);\n    }\n}\nclass MyEx : System.Exception {}\n' > sü/app/Program.cs
 start sü/app/Program.cs
 see int n = 1 + 2;
 keys 2j<F9>
 keys <F5>
 see App.dll!Program.<Main>$() Line 3
-see args  {string[0]}  string[]
-see n     3            int
-see s     "héllo"      string
+see args  {string[0]}    string[]
+see n     3              int
+# the widest value is not ASCII: the columns go by its cells
+see s     "héllo wörld"  string
 # F11 into the framework's code goes on to the next line of the program's (Visual Studio's Just My Code)
 keys <F11>
-see sum 3 héllo
+see sum 3 héllo wörld
 see Program.<Main>$() Line 4
 # F10 over a call that stops at a breakpoint inside it; F5 then runs on to the next breakpoint, not to
 # the end of the step it cut short (Visual Studio); a string of 64 characters whole, a longer one cut
@@ -66,7 +67,8 @@ keys <C-w>k<F5>
 see App.dll!Program.<Main>$() Line 3
 keys <S-F5>
 see debug: ended
-$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
+# (only this run's engine and program: one another run left behind is not this one's)
+$ d=$(pwd -P); for i in $(seq 100); do { pgrep -f "$d/.*[A]pp[.]dll" || pgrep -x homeros-clr | xargs -rI{} readlink /proc/{}/cwd | grep -qxF "$d"; } || exit 0; sleep 0.1; done; exit 1
 $ ! test -e ran
 # an exception no handler takes stops where it is thrown, said in Output as Visual Studio's dialog says it
 keys <C-S-F9>:CMake debug x<CR>
@@ -90,7 +92,7 @@ keys :CMake debug spin<CR>
 see spinning
 keys <S-F5>
 see debug: ended
-$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
+$ d=$(pwd -P); for i in $(seq 100); do { pgrep -f "$d/.*[A]pp[.]dll" || pgrep -x homeros-clr | xargs -rI{} readlink /proc/{}/cwd | grep -qxF "$d"; } || exit 0; sleep 0.1; done; exit 1
 keys <F5>
 see the program ended with code 7
 # a program whose runtime does not start (net8.0 with roll-forward off, where only .NET 10 is: dotnet's 150)
@@ -99,6 +101,6 @@ $ mkdir ns && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputTyp
 keys <C-w>o:e ns/P.cs<CR><F5>
 see debug: the program does not start (Output says why)
 see You must install or update .NET to run this application.
-$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[n]s.dll' || exit 0; sleep 0.1; done; exit 1
+$ d=$(pwd -P); for i in $(seq 100); do { pgrep -f "$d/.*[n]s[.]dll" || pgrep -x homeros-clr | xargs -rI{} readlink /proc/{}/cwd | grep -qxF "$d"; } || exit 0; sleep 0.1; done; exit 1
 keys <C-w>o:q!<CR>
 end
