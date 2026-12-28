@@ -346,6 +346,39 @@ int main(void)
 	int h20 = o[0].g->h;
 	CHECK(font_open(FAMILY, 40) == 0 && shape("\xe4\xb8\x80") == 1 && ink(o[0].g) && o[0].g->h > h20);
 	font_close();
+
+	/* a style the family lacks is the regular font, from the cache: not
+	   the regular file opened again as bold (Noto Color Emoji has only a
+	   regular), nor another family's bold (a config that sends DejaVu
+	   Sans's bold to DejaVu Serif, as an alias rule can) */
+	CHECK(font_open("Noto Color Emoji", 20) == 0);
+	font_style(FONT_REGULAR);
+	shape("\xf0\x9f\x98\x80");
+	font_stats(&h0, &m0);
+	font_style(FONT_BOLD);
+	shape("\xf0\x9f\x98\x80");
+	font_stats(&h1, &m1);
+	CHECK(m1 == m0 && h1 == h0 + 1);
+	font_close();
+	static char steer[PATH_MAX + 64];
+	snprintf(steer, sizeof steer, "%s.steer", getenv("FONTCONFIG_FILE"));
+	FILE *f = fopen(steer, "w");
+	CHECK(f != NULL);
+	fprintf(f, "<?xml version=\"1.0\"?><fontconfig><include>%s</include><match><test name=\"family\"><string>DejaVu Sans</string></test>"
+	           "<test name=\"weight\" compare=\"more_eq\"><const>bold</const></test><edit name=\"family\" mode=\"prepend\" binding=\"strong\">"
+	           "<string>DejaVu Serif</string></edit></match></fontconfig>\n", getenv("FONTCONFIG_FILE"));
+	fclose(f);
+	setenv("FONTCONFIG_FILE", steer, 1);
+	CHECK(font_open("DejaVu Sans", 20) == 0);
+	font_style(FONT_REGULAR);
+	reg = hash(shape("af"));
+	font_stats(&h0, &m0);
+	font_style(FONT_BOLD);
+	CHECK(hash(shape("af")) == reg);
+	font_stats(&h1, &m1);
+	CHECK(m1 == m0 && h1 == h0 + 2);
+	font_style(FONT_REGULAR);
+	font_close();
 	printf("test_font: %d of %d Mathlib notation symbols draw; marks, ZWJ emoji, ligature, cache and refill\n", nsym, nsym);
 	return 0;
 }

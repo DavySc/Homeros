@@ -145,7 +145,6 @@ core: the cursor line's number in LineNr (test_core_status)~test TESTS=core_stat
 core: the cursor line drawn in Visual mode (test_core_status)~test TESTS=core_status~~src/core/draw.c~!e->ks.visual ? FACE_CURSOR_LINE : 0;~1 ? FACE_CURSOR_LINE : 0;
 core: every window draws its cursor line (test_core_status)~test TESTS=core_status~~src/core/draw.c~in->cl = in->cur && ~in->cl = l == w->line && 
 core: the cursor line only under its text (test_core_status)~test TESTS=core_status~~src/core/draw.c~for (int k = 0; cl && k < line_rows(w, l)~for (int k = 0; cl && k < 0
-core: the end-of-buffer filler in NonText (test_core_status)~test TESTS=core_status~~src/core/draw.c~FACE_END_OF_BUFFER);~FACE_NON_TEXT);
 core: '@' in EndOfBuffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, w->h - 1, c, "@", FACE_NON_TEXT);~wputs(g, w, w->h - 1, c, "@", FACE_END_OF_BUFFER);
 core: "<<<" in the number's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, r, sg + d, "<<<", FACE_NON_TEXT);~wputs(g, w, r, sg + d, "<<<", face);
 core: the separator without its face (test_core_status)~test TESTS=core_status~~src/core/draw.c~					paint(g, w->y + r, w->x + w->w, 1, f);~					(void)f;
@@ -199,8 +198,8 @@ core: an underline at the line's end is not moved onto its last character (test_
 core: an underline whose end comes first is not swapped (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	if (*z < *a) { size_t x = *a; *a = *z; *z = x; }~	if (*z < *a) {}
 core: an empty diagnostic underlines nothing (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	else if (*z == *a) (*z)++;~	else if (0) (*z)++;
 core: a diagnostic at the end of the text is not on the last line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~le = l + 1 < text_lines(t) ? text_line_start(t, l + 1) : (size_t)-1;~le = text_line_start(t, l + 1);
-core: no message on the cursor line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~if (drawn == 1 && hi > lo && in->vt~if (0 && drawn == 1 && hi > lo && in->vt
-core: the message on every line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~ && in->vt) {~) {
+core: no message on the cursor line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~if (drawn == 1 && (in->ne || hi > lo))~if (drawn == 1 && in->ne)
+core: the message on every line (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	if (!in->vt) hi = lo;~	if (0) hi = lo;
 core: the first diagnostic's message (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~v[hi - 1].msg~v[lo].msg
 core: a message's Tab counts from the window's edge (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~(size_t)(8 - (x - w->x - nw) % 8)~(size_t)(8 - (x - w->x) % 8)
 core: a message's line break is one blank (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~x = vt_puts(g, y, x, end, "  ", 2, f);~x = vt_puts(g, y, x, end, " ", 1, f);
@@ -236,6 +235,10 @@ core: a closed watch stays in the loop~win WIN=git~~src/core/core.c~if (b->watch
 specs: Frames with one dirty flag~specs~find design/specs -name '*.cfg' ! -name Frames_ok.cfg -delete~design/specs/Frames_ok.cfg~ Variant = "ok"~ Variant = "shared"
 core: Buf.faces drawn only where there is a grammar (Lean files, the goals window)~test TESTS=lsp~~src/core/draw.c~	int faced = syn || w->buf->faces;~	int faced = syn != NULL;
 core: core_buf_append leaves a window on the last line behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (w->buf == b && w->line > last) w->line
+core: Buf.eol's text gives way to a diagnostic's message (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~for (int k = 0; k < ne; k++) x = vt_over~for (int k = 0; k < ne && hi <= lo; k++) x = vt_over
+core: a diagnostic's message gives way to Buf.eol's text (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	if (hi <= lo) return;~	if (hi <= lo || ne) return;
+core: four blanks before the message after Buf.eol's text (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~ne ? "     " : "    "~"    "
+core: the line memo keys a line without its Buf.eol text (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~memo_put(m, in->ev[i].s, strlen(in->ev[i].s) + 1)~0
 core: core_buf_shown counts windows from 0 (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	long k = 1;~	long k = 0;
 core: core_visual's v ends inside the last character (test_core_contract)~test TESTS=core_contract~~src/core/core.c~c2 + uni_glen(l, len, c2) :~c2 + 1 + 0 * uni_glen(l, len, c2) :
 core: core_visual's V reaches past the text's end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (*z > text_len(e->buf->text)) *z = text_len(e->buf->text);¶~¶
@@ -263,7 +266,7 @@ core: curs_columns leaves w_virtcol of a closed fold unset (test_core_fold)~test
 core: a split starts without folds (test_core_fold)~test TESTS=core_fold~~src/core/win.c~	n->fold = o->fold ? fold_dup(o->fold, n) : NULL;~	n->fold = NULL;
 core: an edit leaves the folds where they were (test_core_fold)~test TESTS=core_fold~~src/core/core.c~			fold_adjust(w->fold, l1, l2, amount, after, e->mode == MODE_INSERT);~			(void)0;
 core: new fold levels apply in Insert mode (test_core_fold)~test TESTS=core_fold~~src/core/core.c~		if (e->mode == MODE_INSERT) continue;~		if (0) continue;
-core: the message's four blanks lose the cursor line's CursorLine (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	for (int z = grid_puts(g, y, x, end, "    ", 4, ATTR_NONE, FACE_NONE); x < z; x++) g->c[y * g->cols + x].bg = cl;~	(void)cl;¶	x = grid_puts(g, y, x, end, "    ", 4, ATTR_NONE, FACE_NONE);
+core: the message's four blanks lose the cursor line's CursorLine (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~	for (; x < z; x++) g->c[y * g->cols + x].bg = cl;~	for (; x < z; x++) g->c[y * g->cols + x].bg = cl & 0;
 core: a concealed character takes the diagnostic's underline (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~strlen(cc->s), 0, 1, face, vis ? vis : sb, 0);~strlen(cc->s), 0, 1, face, vis ? vis : sb, ul);
 core: the blank "<<<" leaves of a double-width character loses its underline (test_core_diag)~test TESTS=core_diag~~src/core/draw.c~(const unsigned char *)" ", 1, 0, 1, face, vis ? vis : sb, ul);~(const unsigned char *)" ", 1, 0, 1, face, vis ? vis : sb, 0);
 core: a closed fold counts as its lines when stepping down (test_core_fold)~test TESTS=core_fold~~src/core/move.c~				folded(w, l, NULL, &l);¶				if (++l >= last) break;~				if (++l >= last) break;
@@ -480,6 +483,7 @@ core: the status line held is not lit (test_core_drag)~test TESTS=core_drag~~src
 core: the last status line looks movable (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (line && r < g->rows)~	if (r < g->rows)
 core: the pointer over a separator is the text's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~3, 1, ATTR_COL_LINE)~3, 1, ATTR_NONE)
 specs: Drag with a line kept through a change of the layout~specs~find design/specs -name '*.cfg' ! -name Drag_ok.cfg -delete~design/specs/Drag_ok.cfg~ Variant = "ok"~ Variant = "keep"
+core: the end of the buffer drawn as a tilde again (F1.16, test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (m) memo_keep(m, g, w);¶}~	for (; r < w->h; r++) wputs(g, w, r, 0, "\x7e", FACE_END_OF_BUFFER);¶	if (m) memo_keep(m, g, w);¶}
 core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo)~test TESTS=core_memo~~src/core/move.c~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;~) w->skipcol = 0;
 core: the wheel sideways keeps the cursor's cached column, so a Visual block's Tab start is lost by Esc then j (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = w->vc.ok = 0;~	w->frame->s.topvalid = 0;
 core: a moved buffer takes a change it has not read for its own~test TESTS=core_rename~~src/core/core.c~	if (!b->changed && !file_id(path, &id) && id.size == b->id.size && (id.dev != b->id.dev || id.ino != b->id.ino)) b->id = id;~	if (!b->changed && !file_id(path, &id)) b->id = id;

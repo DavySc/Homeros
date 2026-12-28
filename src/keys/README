@@ -121,6 +121,8 @@ Not traced to a fix yet (owner package 5):
 Not yet like Neovim, for the Visual follow-up after PR 67 (with package
 4's cases: block l from a Tab, block O past a short line, G and block o
 after $ keeping curswant MAXCOL):
+- a Visual block from a control character (two cells) up to an empty line,
+  deleted: Neovim takes both cells, ours stops before the character.
 - a Visual block p, then C-v X ("    x\u0300\u0301 \"a b\"", I CR ( b Esc
   C-v gg p y i( C-v X): ours deletes nothing and leaves the cursor past
   the line's end (not traced further).
@@ -152,6 +154,13 @@ Neovim's own oddities, not copied:
   the default engine, whose program does not say it can match a line
   break; ours and the other join the lines).  Measured by the review of
   PR 90 against 'regexpengine' 1.
+- a paste (tools/conform.py's gen_paste()) while CTRL-W waits for its key:
+  Neovim's typeahead gives the paste to CTRL-W; ours drops the CTRL-W, as it
+  drops any half-typed command, and puts the text in.  So too after an operator
+  ("abc", l d paste XYZ): Neovim takes the paste as d's motion and deletes
+  what it put in ("aZc"), ours keeps it ("abXYZc").
+- `[ and `] before any change: Neovim's reading of the file set them to its
+  first and last line, ours are not set (not built; found by gen_paste()).
 - r, then R and CTRL-U, CTRL-W or BS back past where R began ("  0", r 3 l R
   C-u; "abcdef", r x l l R BS): Neovim's replace stack still holds what r
   replaced and puts it over another character.
@@ -334,7 +343,9 @@ Choices:
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
   tests/conform-mc-recorded.json, replayed by make test, holds 1,732
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
-  177 of the review's reduced Insert cases (part 2, measured 2026-12-21).
+  177 of the review's reduced Insert cases (part 2, measured 2026-12-21),
+  and 27 of a paste or a put at cursors and marks.  A paste goes in at
+  each cursor in Insert mode, else at the primary only (measured).
   Seeds 1 to 5, 300 cases each: 15 differ (part 1: 31, 33, 25 of seeds 1
   to 3 alone).  Reduced, 13 have no cursor left: Neovim 0.13's own
   changes to plain keys (the cursor after u: S é Esc X u, w d( u, a BS

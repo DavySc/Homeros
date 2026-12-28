@@ -1,0 +1,24 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, rvu;\ncreate table rvt (a int);\ncreate table rvu (b int);\ninsert into rvt values (1), (2), (3);\ninsert into rvu values (1), (2), (3), (4), (5);\n' > c.sql
+$ printf 'create or replace function rvf() returns int language sql\nbegin atomic\nselect a\nfrom rvt;\nselect b\nfrom rvu;\nend;\n' > q1.sql
+$ printf 'begin try\nselect a\nfrom rvt;\nselect b\nfrom rvu;\nend try\nbegin catch\nend catch\n' > q2.sql
+$ printf 'select a\nfrom rvt @@ garbage;\nselect b\nfrom rvu;\n' > q3.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q1.sql<CR>3G<Space>mr
+dump
+keys <Space>mr6G<Space>mr
+dump
+keys :Connect ms<CR>
+keys :e! c.sql<CR><F5>
+see Query executed
+keys <Space>r:e q2.sql<CR>:Connect ms<CR>3G<Space>mr
+dump
+keys <Space>mr5G<Space>mr
+dump
+keys :e q3.sql<CR>:Connect ms<CR>4G<Space>mr
+dump
+keys :q!<CR>:q!<CR>
+end
