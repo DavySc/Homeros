@@ -1,0 +1,59 @@
+5 rules changed
+108000 cases
+
+RULE 0: s on a Tab that ends its line, then Tab: Neovim's w_virtcol stays the Tab's last cell (src
+  old s<Tab>
+  new s(<Right>)*<Tab>
+  old covers 49, new covers 50 (1 more)
+  of 1 run: 0 differ, 0 of them known by no other rule
+
+RULE 1: "gU is register g, then U (undo line), qgU a recording into g, then U, and "23U register 2
+  old "gU
+  new ["q]gU|"[0-9]+U
+  old covers 259, new covers 768 (509 more)
+  of 400 run: 4 differ, 2 of them known by no other rule
+   {"text": "    }) type T } else {\n\t}\né( \"a b\" typed\ncaseé: f(\n  } else { //\n", "keys": ["<PageDown>", "g~", "1", ";", "V", "\"", "b", "p", "\"", "a", "J", "O", "\"", "_", "4", "y", "gg", "q", "W", "O", "\t", "<Esc>", "q", "gU", "{", "r", "[", "C", "<C-r>", "\"", "]", "^", "^", "//x {", "<Esc>", "s", "<C-u>", "<Esc>"], "ext": ".go"}
+     nvim ['', '\t}', 'é( "a b" typed', '', 'caseé: f('] [1, 0] None
+     ours ['', '\t}', 'é( "a b" typed', '"_4yggqWO\t', 'caseé: f('] [1, 0] None
+   {"text": "(日本 (λ |# #\\; foo-bar\n    ; \"a;b\" ';' \u0001 ;;;;;\n  \" '(1\n    é( ;;; d 日本 )) \"a;b\"\n", "keys": ["@", "q", "g~", "b", "y", "b", "q", "W", "<Home>", "v", "h", "gv", "<Esc>", "q", "gU", "h", "1", "%", "q", "w", "2", "F", "}", "o", "a", "b", "<Esc>", "v", "$", "<C-x>", "q", "3", ".", "<BS>", "<C-v>", "])", "\"", "0", "="], "ext": ".rkt"}
+     nvim ['(日本 (λ |# #\\; foo-bar', '            ab', '    ; "a;b" \';\' \x01 ;;;;;', '  " \'(1', '    é( ;;; d 日本 )) "a;b"'] [1, 25] None
+     ours ['(日本 (λ |# #\\; foo-bar', '            ab', '    ; "a;b" \';\' \x01 ;;;;;', '  " \'(1', '    é( ;;; d 日本 )) "a;b"'] [2, 12] None
+
+RULE 2: Insert mode CTRL-X then a CTRL key or s (CTRL-X s is CTRL-X CTRL-S, spelling): Neovim's co
+  old [iaoIAOsSCR][^<]{0,8}<C-x>(<C-|s)
+  new [iaoIAOsSCR](?:(?!<Esc>).){0,60}<C-x>(<C-|s)
+  old covers 121, new covers 150 (29 more)
+  of 29 run: 0 differ, 0 of them known by no other rule
+
+RULE 3: a Visual block (CTRL-V, or a fourth click), then the wheel: Neovim's 'virtualedit' block p
+  old <C-v>(?:(?!<Esc>).){0,80}<ScrollWheel
+  new (<C-v>|(<LeftMouse:[0-9,]+>(<LeftRelease:[0-9,]+>)?){4})(?:(?!<Esc>).){0,80}<ScrollWheel
+  old covers 399, new covers 581 (182 more)
+  of 182 run: 8 differ, 7 of them known by no other rule
+   {"text": "    0x1f ა ).\n    ∀ 7 bar_1 x̀́\nა ). ́ 👩‍💻 7 ,\n\t-3 ა \"a b\" 𐐀x x𝓝 -- ,\n-- 'c' bar_1 }\n\t👩‍💻 x̀́ --\nfoo 👩‍💻 λx ,\n    , foo -3\n\t\n\tλx\n\t, x -- x𝓝 Foo. 'c'\n\"a b\" x Foo. (\n    (\n\n\t\n\t\n} ). 0x1f (\n    bar_1 x bar_1 éa ). éa\n    é µ×÷ 'c' x̀́ ). \"a b\" }\n    éa \"a b\" } bar_1 µ×÷\n\t∀ Foo. ∀ ). { 7 <z>\n\tFoo.\n    éa x ́ foo\n𐐀x <z> 0x1f { \"a b\" Foo. x x̀́ µ×÷ é \"a b\" λx ∀ ა x ́  x𝓝 \"a b\" x µ×÷ é\n, \"a b\" <z> λx bar_1 ẞß [y] ́ é 7 ა [y] x ẞß foo λx 0x1
+     nvim ['0x1f ა ).', '    ∀ 7 bar_1 x̀́', 'ა ). ́ 👩\u200d💻 7 ,', '            -3 ა "a b" 𐐀x x𝓝 -- ა', '            ა', "-- 'c' bar_1 }", '\t👩\u200d💻 x̀́ --', 'foo 👩\u200d💻 λx ,', '    , foo -3', '\t', '\tλx' [24, 17] [[3, 6, 24, 17], [4, 6, 10, 1]]
+     ours ['    0x1f ა ).', '    ∀ 7 bar_1 x̀́', 'ა ). ́ 👩\u200d💻 7 ,', '            -3 ა "a b" 𐐀x x𝓝 -- ა', '            ა', "-- 'c' bar_1 }", '\t👩\u200d💻 x̀́ --', 'foo 👩\u200d💻 λx ,', '    , foo -3', '\t', '\ [24, 17] [[3, 6, 24, 17], [4, 6, 10, 1]]
+   {"text": "\t́ x  ́ é ). -3\n    éa 🇳🇱 \"a b\"\n    ẞß\n    x𝓝 x̀́ { 0x1f <z> bar_1 -3\nbar_1 µ×÷\n'c' 👩‍💻 [y] -- <z> ẞß ). bar_1 [y] ́ éa bar_1 , x̀́ ). foo Foo. [y] \"a b\" ẞß }  ). ა λx µ×÷ Foo. µ×÷ Foo. 'c' éa , Foo. é -- éa -- 🇳🇱 Foo. -3 λx [y] é λx  λx µ×÷ 𐐀x } λx foo foo bar_1 éa { ∀ x x\nλx Foo. éa\n\t∀ -- ). -- 'c'\n0x1f ∀ 'c' , λx\n    \nx ა\n\t0x1f\n\t 🇳🇱 éa\n\n\tFoo. ).\n\té 'c' ∀ ẞß\n} bar_1 ). 'c'  7 é 0x1f ( ა { ẞß 🇳🇱 x bar_1 éa [y] ). Foo. 7 , 👩‍💻  x̀́ ( 'c' { ა } <z> -- {
+     nvim ['        ́ x  ́ é ). -3', '    éa 🇳🇱 "a b"', '    ẞß', '    x𝓝 x̀́ { 0x1f <z> bar_1 -3', 'bar_1 µ×÷', '\'c\' 👩\u200d💻 [y] -- <z> ẞß ). bar_1 [y] ́ éa bar_1 , x̀́ ). foo Foo. [y] "a b" ẞß }  ). ა λx [10, 4] [[4, 6, 10, 4]]
+     ours ['        ́ x  ́ é ). -3', '    éa 🇳🇱 "a b"', '    ẞß', '    x𝓝 x̀́ { 0x1f <z> bar_1 -3', 'bar_1 µ×÷', '\'c\' 👩\u200d💻 [y] -- <z> ẞß ). bar_1 [y] ́ éa bar_1 , x̀́ ). foo Foo. [y] "a b" ẞß }  ). ა λx [10, 4] [[4, 4, 10, 4]]
+   {"text": "    é λx\n\tx̀́ [y] µ×÷ 🇳🇱\n<z> é 🇳🇱 𐐀x x̀́\n \"a b\" foo (\n    ა ́ 👩‍💻 ( ́ \nµ×÷\n    x ∀\n\tFoo. -3\n\tλx { } ). é\n[y] x𝓝 x̀́\n<z> 🇳🇱\n\n\té <z> <z> [y] ∀ \"a b\"\n    ( {\n[y] µ×÷ 7 bar_1 ∀ x (\n<z> ́ }\n\t🇳🇱  , x̀́ 7\n\tx̀́ é x𝓝 x̀́ 👩‍💻\n    \n    ( éa 🇳🇱\n\tx̀́ <z>\n    } 𐐀x foo ́ } Foo. ,\n    [y] 🇳🇱\n\n7 ẞß é ,  𐐀x é ẞß x 𐐀x ა \"a b\" -- 🇳🇱 é ა -- bar_1 ).  , 7 ∀ ∀ x̀́ 7 ́\n{  ∀ x [y] [y]\n\t\n    ა <z> 'c' -3 \n\t} 𐐀x ẞß 7 \"a b\" ẞß }\n\t🇳🇱 µ×÷ 👩‍💻 λx [y] ).\n    , x𝓝 ́ ́\n
+     nvim ['', 'a', 'x̀́ [y] µ×÷ 🇳🇱', ' 𐐀x x̀́', 'oo (', '  ( ́ ', '', '', 'Foo. -3', 'λx { } ). é', '', '', '', 'é <z> <z> [y] ∀ "a b"', '', '7 bar_1 ∀ x (', '', '🇳🇱  , x̀́ 7', 'x̀́ é x𝓝 x̀́ 👩\u200d💻', '', ' 🇳 [31, 38] [[30, 6, 36, 0], [16, 0, 31, 38]]
+     ours ['', 'a', 'x̀́ [y] µ×÷ 🇳🇱', ' 𐐀x x̀́', 'oo (', '  ( ́ ', '', '', 'Foo. -3', 'λx { } ). é', '', '', '', 'é <z> <z> [y] ∀ "a b"', '', '7 bar_1 ∀ x (', '', '🇳🇱  , x̀́ 7', 'x̀́ é x𝓝 x̀́ 👩\u200d💻', '', ' 🇳 [31, 38] [[30, 6, 36, 1], [16, 0, 31, 38]]
+   {"text": "    \"a b\" ( x̀́ x𝓝 λx x̀́\n    7 x𝓝 🇳🇱\n\t} 0x1f x̀́ µ×÷ [y] x̀́\nẞß  -3 🇳🇱 bar_1 µ×÷ 0x1f  éa ∀ 🇳🇱 Foo. bar_1 , ́ <z> ( x̀́ 𐐀x -3 -- x éa x𝓝 éa ẞß é foo <z> 🇳🇱 ა 'c' 🇳🇱 x 7 foo 'c' 👩‍💻 \"a b\" é 0x1f ́ foo ́ ( x ∀ ∀\nλx 'c' -3 ∀ é ( λx ( ́  <z> 0x1f [y] λx ẞß Foo. } } ∀ 'c' 0x1f 👩‍💻 ). bar_1 'c' ́ é\n7\n", "keys": ["<C-w>s", "<LeftMouse:21,9>", "<LeftRelease:21,9>", "<LeftMouse:21,9>", "<LeftRelease:21,9>", "<LeftMouse:21,9>", "<LeftRelease:21,9>", "<LeftMouse:21,9>", "<LeftRelea
+     nvim ['    "a b" ( x̀́ x𝓝 λx x̀́', '    c', '    7 𝓝 🇳🇱', '\t} 0x1f x̀́ µ×÷ [y] x̀́', 'ẞß  -3 🇳🇱 bar_1 µ×÷ 0x1f  éa ∀ 🇳🇱 Foo. bar_1 , ́ <z> ( x̀́ 𐐀x -3 -- x éa x𝓝 éa ẞß é foo <z> 🇳🇱 ა \'c\' 🇳🇱 x 7 foo \ [1, 28] [[1, 1, 1, 28], [1, 18, 7, 0]]
+     ours ['    "a b" ( x̀́ x𝓝 λx x̀́', '    c', '    7 𝓝 🇳🇱', '\t} 0x1f x̀́ µ×÷ [y] x̀́', 'ẞß  -3 🇳🇱 bar_1 µ×÷ 0x1f  éa ∀ 🇳🇱 Foo. bar_1 , ́ <z> ( x̀́ 𐐀x -3 -- x éa x𝓝 éa ẞß é foo <z> 🇳🇱 ა \'c\' 🇳🇱 x 7 foo \ [1, 28] [[1, 1, 1, 28], [1, 1, 7, 0]]
+   {"text": "\t). -3 µ×÷ ( ა\n∀ 𐐀x Foo. λx 𐐀x\n). (\n0x1f\n\t́ éa 🇳🇱 👩‍💻 x̀́ 'c'\n     🇳🇱 Foo. ́ ẞß 'c' {\n\t}\n\t\nfoo ა µ×÷ 'c' 𐐀x bar_1 <z> x𝓝\n\tა <z> foo bar_1 [y]\n-- {\n\t\n\t0x1f\n\tẞß x𝓝 0x1f ∀ λx  ∀\n\t\"a b\" λx foo Foo. foo bar_1\n\t👩‍💻 ́ é ́ [y] ა\n    7 Foo. -- foo ẞß  foo ẞß\n    ẞß bar_1 0x1f { é \"a b\" ა foo\n\t<z> 🇳🇱 ẞß x𝓝\n-- }\n    ẞß 👩‍💻 λx x̀́ \"a b\"\n\t'c' ). ẞß x\n    <z> ́ --\n[y] foo 𐐀x éa 7\nx𝓝 ). x\n\n\t{ ∀ Foo. x𝓝\n\t́ Foo. Foo. éa éa ). éa ).\n\t∀ ,\n<z> 🇳🇱\n   
+     nvim ['∀ 𐐀x Foo. aλx 𐐀x', '). (', '0x1f', "\t́ éa 🇳🇱 👩\u200d💻 x̀́ 'c'", "     🇳🇱 Foo. ́ ẞß 'c' {", '\t', '\t', "foo ა µ×÷ 'c' 𐐀x bar_1 <z> x𝓝", '\tა <z> foo bar_1 [y]', '-- {', '\t', '\t0x1f', '\tẞß x𝓝 0x [11, 0] [[28, 12, 35, 16], [6, 0, 11, 0]]
+     ours ['∀ 𐐀x Foo. aλx 𐐀x', '). (', '0x1f', "\t́ éa 🇳🇱 👩\u200d💻 x̀́ 'c'", "     🇳🇱 Foo. ́ ẞß 'c' {", '\t', '\t', "foo ა µ×÷ 'c' 𐐀x bar_1 <z> x𝓝", '\tა <z> foo bar_1 [y]', '-- {', '\t', '\t0x1f', '\tẞß x𝓝 0x [11, 0] [[31, 6, 35, 7], [6, 0, 11, 0]]
+   {"text": "\t\n\tfoo ∀ x 🇳🇱 { 0x1f ∀\n\tµ×÷ é {\n'c' 👩‍💻 🇳🇱 \"a b\" {\n\t-3 x𝓝 } 'c'\n∀ [y] ). éa <z> 7 x̀́ x̀́ 👩‍💻 7  -3 ẞß λx ẞß 7 <z>  , Foo. µ×÷ ა ẞß 𐐀x \"a b\" 0x1f é { ა , 'c' ა é { } 0x1f } x̀́ Foo. ∀ 0x1f ა é 'c' 🇳🇱 { bar_1 ́ 𐐀x ). } -- -- <z> 0x1f x𝓝 ́ ა 'c'\n\t{ {\n\t́ 0x1f\n\tx bar_1\n\t} λx foo ).\n\tbar_1 }\nFoo. -- foo ẞß 𐐀x  [y] µ×÷\n} é x ́ -- é \"a b\" 👩‍💻 0x1f \"a b\" 7 x̀́ ∀ x̀́ x𝓝 { -- <z> , { 0x1f  [y]  x𝓝 bar_1 [y] ∀ x̀́ Foo. 🇳🇱 ∀ x𝓝 x𝓝\n\t, 'c' } ẞß { ). x̀́ µ×÷\n    -- \"
+     nvim ['\t', '\tfoo ∀ x 🇳🇱 { 0x1f ∀', '\tµ×÷ é {', '\'c\' 👩\u200d💻 🇳🇱 "a b" {', "\t-3 x𝓝 } 'c'", '∀ [y] ). éa <z> 7 x̀́ x̀́ 👩\u200d💻 7  -3 ẞß λx ẞß 7 <z>  , Foo. µ×÷ ა ẞß 𐐀x "a b" 0x1f é { ა , \'c\' ა é {  [10, 12] [[1, 12, 10, 12]]
+     ours ['\t', '\tfoo ∀ x 🇳🇱 { 0x1f ∀', '\tµ×÷ é {', '\'c\' 👩\u200d💻 🇳🇱 "a b" {', "\t-3 x𝓝 } 'c'", '∀ [y] ). éa <z> 7 x̀́ x̀́ 👩\u200d💻 7  -3 ẞß λx ẞß 7 <z>  , Foo. µ×÷ ა ẞß 𐐀x "a b" 0x1f é { ა , \'c\' ა é {  [10, 9] [[1, 9, 10, 9]]
+   {"text": "    ).\ń ∀\n\t( ა\n-- ( foo x̀́ µ×÷ 🇳🇱\n\tx 'c' 0x1f bar_1 λx ).\n\t). 👩‍💻 { ( Foo. ა\nλx\n    👩‍💻 éa -- 'c' { [y] 🇳🇱 x̀́\n    , 0x1f  ́\nbar_1\néa\n\tµ×÷\n    [y] Foo. 👩‍💻 [y]  👩‍💻\nfoo\n[y] bar_1 { Foo. ა }\n    \n🇳🇱 ).\n    foo 𐐀x bar_1 \"a b\" 'c'\nλx 👩‍💻 x éa\n\t👩‍💻 𐐀x <z>\n\t\n    \"a b\"\n    \n    λx 👩‍💻 éa\n<z> -3 λx\n    , -3 é x ( é ∀ 🇳🇱\n    👩‍💻 ა bar_1 é -- ა 7\n\tẞß\n, -- bar_1 ∀ Foo.\nა -- \n    -3\n\t} ). µ×÷ µ×÷ , 7\n\tλx\n", "keys": ["<LeftMouse:21,16>", "<LeftRe
+     nvim ['    ).', '́ ∀', '\t( ა', '-- ( foo x̀́ µ×÷ 🇳🇱', "\tx 'c' 0x1f bar_1 λx ).", '\t). 👩\u200d💻 { ( Foo. ა', 'λx', "    👩\u200d💻 éa -- 'c' { [y] 🇳🇱 x̀́", '    , 0x1f  ́', 'bar_1', 'éa', '\tµ×÷', '    [ [22, 9] [[7, 12, 22, 9]]
+     ours ['    ).', '́ ∀', '\t( ა', '-- ( foo x̀́ µ×÷ 🇳🇱', "\tx 'c' 0x1f bar_1 λx ).", '\t). 👩\u200d💻 { ( Foo. ა', 'λx', "    👩\u200d💻 éa -- 'c' { [y] 🇳🇱 x̀́", '    , 0x1f  ́', 'bar_1', 'éa', '\tµ×÷', '    [ [22, 9] [[7, 9, 22, 9]]
+
+RULE 4: Visual r CTRL-V Esc, then .: Neovim repeats the Esc as a typed one, which cancels; and a C
+  old ([vV]|<C-v>)[^<]{0,20}r<C-[vq]><Esc>.*\.
+  new ([vV]|<C-v>)[^<]{0,20}r<C-[vq]>(<Esc>|<C-v>).*\.
+  old covers 36, new covers 36 (0 more)
+  of 0 run: 0 differ, 0 of them known by no other rule

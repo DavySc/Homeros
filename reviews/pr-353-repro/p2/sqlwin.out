@@ -1,0 +1,3 @@
+ok linux test_sql_editor at 8a233998
+ok make win WIN=sql at 8a233998 (982 s)
+old test (f03dde15's) under Wine: fails: hcat: "dbo.hcat.K dbo.hcat.W dbo.hcat.X hz.hcat.Q ", not "dbo.hcat.K dbo.hcat.W hz.hcat.Q " tests/test_sql_editor.c:936: CHECK(strstr(f5("ms/x5.sql", "alter table hcs.dbo.hcat drop column X\n"), "Completion") && !core_edit_file(&e, "ms/xc.sql", 0) && c 

@@ -1,0 +1,18 @@
+# A choice made while another change is on its way (2 s here) is refused.
+# Does "Not sent" stay when the first change's answer comes, the cursor where it was?
+$ echo PATCH > ~/forgehost.slow
+keys gg/Write the<CR>s
+see State of #1801
+keys Closed<CR>
+keys a
+see Assignee of #1801
+keys nobody<CR>
+see Not sent, as another change is on its way
+$ sleep 5
+see Tasks  2 of 3 done
+see Up to date
+see Not sent, as another change is on its way
+$ touch ~/forgehost.stop
+keys q
+keys q:q!<CR>
+end

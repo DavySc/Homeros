@@ -4,7 +4,7 @@
 import sys, json, random, os
 src = open(sys.argv[1]).read().rsplit('\nmain()', 1)[0]
 g = {'__name__': 'conform', '__file__': os.path.abspath(sys.argv[1])}
-src = src.replace("'<C-p>': 16,", "'<C-p>': 16, '<C-c>': 3, '<C-q>': 17, '<C-j>': 10, '<C-m>': 13, '<C-n>': 14,")
+src = src.replace("'<C-p>': 16,", "'<C-p>': 16, '<C-c>': 3, '<C-j>': 10, '<C-m>': 13, '<C-n>': 14,")
 exec(compile(src, sys.argv[1], 'exec'), g)
 spec = sys.argv[3]
 if spec.startswith('gen:'):

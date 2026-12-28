@@ -1,0 +1,16 @@
+63 cases, 8 differ, 3 of them where Neovim writes a NUL
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["v", "r", "<C-v>", "<Esc>", "l", "."]} 
+  nvim ['\x1bbc def', '\tghi jkl', 'xyz'] [1, 1] 
+  ours ['\x1b\x1bc def', '\tghi jkl', 'xyz'] [1, 1]
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["r", "<C-v>", "1", "2", "0", "l", "."]} 
+  nvim ['x\x1bc def', '\tghi jkl', 'xyz'] [1, 1] 
+  ours ['xxc def', '\tghi jkl', 'xyz'] [1, 1]
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["r", "<C-v>", "x", "7", "5", "l", "."]} 
+  nvim ['u\x1bc def', '\tghi jkl', 'xyz'] [1, 1] 
+  ours ['uuc def', '\tghi jkl', 'xyz'] [1, 1]
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["v", "l", "r", "<C-v>", "0", "2", "2", "j", "."]} 
+  nvim ['\x16\x16c def', '\x1b\x1bhi jkl', 'xyz'] [2, 0] 
+  ours ['\x16\x16c def', '\x16\x16hi jkl', 'xyz'] [2, 0]
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["g", "r", "<C-v>", "0", "6", "5", "x"]} 
+  nvim ['bc def', '\tghi jkl', 'xyz'] [1, 0] 
+  ours ['', '\tghi jkl', 'xyz'] [1, 0]

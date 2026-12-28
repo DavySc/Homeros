@@ -1051,6 +1051,7 @@ static void nv_edit(Cmdarg *cap)
 	case 'I': beginline(BL_WHITE); break;
 	case 'a': if (gchar_cursor()) inc_cursor(); break;
 	}
+	if (cap->cmdchar != 'A') coladd_reset();   /* its coladvance(getviscol()) */
 	invoke_edit(cap->cmdchar, cap->count1, 0);
 }
 
@@ -1110,6 +1111,7 @@ static void nv_undo(Cmdarg *cap)
 	for (Mark p = W->pcmark; (n || redo > 1) && core_undo(E, redo) >= 0; p = W->pcmark) n--, prev_pcmark = p;
 	if (n && redo < 2) beep();
 	opmarks(1);
+	if (n < cap->count1) coladd_reset();   /* u_undoredo() */
 	/* u_undo_end(), after a step undone only: 'foldopen' "undo" */
 	if (n < cap->count1 && key_typed) fold_open_cursor();
 	buf_changed();
@@ -1766,8 +1768,10 @@ static void nv_pcmark(Cmdarg *cap) { size_t l = W->line; nv_pcmark1(cap); if (W-
 static void nv_gomark(Cmdarg *cap)
 {
 	Pos p;
-	if (!getmark(cap->cmdchar == 'g' ? cap->extra_char : cap->nchar, &p)) clearop(cap->oap);
-	else {
+	if (!getmark(cap->cmdchar == 'g' ? cap->extra_char : cap->nchar, &p)) {
+		clearop(cap->oap);
+		if (!virtual_active()) coladd_reset();
+	} else {
 		/* mark_move_to()'s kMarkChangedCursor: the mark is not the cursor */
 		int moved = !eq(p, cur());
 		if (cap->cmdchar != 'g') setpcmark();
@@ -2218,7 +2222,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		b_visual.curswant = curswant();
 		/* unadjust_for_sel() does nothing for 'selection' inclusive */
 		oap->start = VIsual;
-		if (VIsual_mode == 'V') oap->start.col = 0;
+		if (VIsual_mode == 'V') oap->start.col = oap->start.coladd = 0;
 	}
 	/* closed folds whole, as do_pending_operator() includes them */
 	if (lt(oap->start, cur())) {
