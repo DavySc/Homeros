@@ -439,7 +439,7 @@ sql: a preview keeps UPDATE's table locks (test_sql_flow)~test TESTS=sql_flow~~s
 sql: a preview's += shows only what is added (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~			if (op < eq) bytes(&f, m.a~			if (0) bytes(&f, m.a
 sql: a preview's line comment swallows its bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~bytes(&f, e, s.end), put(&f, "\n)");~bytes(&f, e, s.end), put(&f, ")");
 sql: a statement behind an UPDATE runs with its preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts~if (f.acts
-sql: a quote left open closes at its copy and lets the rest run (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->two |= f->r.open || f->e > z;~
+sql: a quote left open closes at its copy and lets the rest run (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->two |= f->r.open || f->e > z;   /*~/*
 sql: a bracket left open previewed (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	f->two |= d;~
 sql: a statement behind a ; runs unseen by the preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ || get(&f, z)) return ODD;~) return ODD;
 sql: a preview not alone in its brackets, so a statement behind it runs (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~put(&f, kind ? "select " : "(select ");~put(&f, "select ");
@@ -451,7 +451,7 @@ sql: a text with a quote open is counted (test_sql_flow)~test TESTS=sql_flow~~sr
 sql: :Why's own ')' ends the count's bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~, all = d >= 0;~;
 sql: :Why with a quote left open (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		d += r.open;¶~
 sql: an OPTION read behind another word (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (get(&g, z) && punct(&g, '(')) close(&g, z), opt~if (get(&g, z) && (punct(&g, '(') || get(&g, z))) close(&g, z), opt
-sql: a WITH's words before AS copied whatever they are (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=90~~src/sql/flow.c~		f.two |= !is(&f, "as");~		while (!is(&f, "as") && get(&f, z)) {}
+sql: a WITH's words before AS copied whatever they are (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		f.two |= !is(&f, "as");~		while (!is(&f, "as") && get(&f, z)) {}
 sql: a preview takes a sequence's next number (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(next && is~(0 && next && is
 sql: a preview sends a query to another server, or takes nextval (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts || (more~if (f.two || (more
 sql: a second statement's FROM behind OUTPUT taken for the UPDATE's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ select insert update delete merge create alter ~ insert update delete merge create alter 
@@ -485,7 +485,6 @@ sql: a groups' count compared with the rows before it (test_sql_flow)~test TESTS
 sql: :Why says lost at every step after (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!c[i] && (first || was))~!c[i])
 sql: a step with no answer drops all its rows (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (c[i] < 0) continue;~if (0) continue;
 sql: a line of control characters is as wide as it looks past the notes' column (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~, w = w < FAR ? w : 0;~;
-sql: a string left open runs a step past the statement (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=20~~src/sql/flow.c~if (f->e > z) f->e = z;~
 sql: a clause's end past the text (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=20~~src/sql/flow.c~FlowStep v = { at, f->v->n~FlowStep v = { at + 1, f->v->n
 sql: row counts shown after the text changed (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && b->tick == s->tick && i <~f && i <
 sql: the counts of a text changed while the server counted shown (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (b->tick != s->tick) { core_msg~if (0) { core_msg

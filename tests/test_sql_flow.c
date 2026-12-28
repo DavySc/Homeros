@@ -157,6 +157,7 @@ int main(void)
 	sql("select a from t delete u", 0, "", "\n(select 0 n, count(*) c from t delete u\n);\n");   /* which SQL Server refuses */
 	sql("select a from t) delete u where (1 = 1", 0, "", "");
 	sql("select a from t where a = 'x", 0, "", "");
+	sql("with x revert select 1 as (select 1 a) select a from x", 0, "", "");
 	sql("select a from t", 0, "1 = 1) delete t where (1 = 1", "");
 	sql("select a from t", 0, "(1 = 1", "");
 	sql("select a from t", 0, "a = 'x", "");

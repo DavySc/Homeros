@@ -59,8 +59,7 @@ static int get(Flow *f, size_t z)
 	for (f->end = f->e;; ) {
 		size_t p = f->e;
 		if (p >= z || (f->e = tsql_token(&f->r, p, &f->k)) <= p) return f->e = f->end, 0;
-		f->two |= f->r.open || f->e > z;
-		if (f->e > z) f->e = z;   /* a string left open runs on past it */
+		f->two |= f->r.open || f->e > z;   /* a string left open runs on past it */
 		if (f->k == TQ_SPACE || f->k == TQ_COMMENT) continue;
 		size_t s = dollar(f, p, z);
 		if (s) f->e = s, f->k = TQ_STRING;
