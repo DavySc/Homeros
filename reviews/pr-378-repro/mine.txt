@@ -1,0 +1,14 @@
+R1 a directory that cannot be opened for any reason counts as synced~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return 0;
+R2 any failed directory sync counts as synced but EIO~test TESTS=file_save~~src/file/state.c~	int r = fsync(fd) && errno != EINVAL ? -1 : 0;~	int r = fsync(fd) && errno == EIO ? -1 : 0;
+R3 unsynced: the identity does not follow the text~test TESTS=file_save~~src/file/file.c~	*id = mine;¶	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	if (state_sync_dir(real)) return SAVE_UNSYNCED;¶	*id = mine;¶	return r;
+R4 core: E667 cuts the journal~test TESTS=file_core~~src/core/core.c~	if (r == SAVE_UNSYNCED) {~	if (r == SAVE_UNSYNCED) {¶		if (b->journal) journal_saved(b->journal);
+R5 core: E667 does not say where the other program's version is~test TESTS=file_core~~src/core/core.c~*kept ? "; another program's version is in " : "", kept);~"", "");
+R6 core: E667 but the buffer counts as saved~test TESTS=file_core~~src/core/core.c~	if (r == SAVE_UNSYNCED) {~	if (r == SAVE_UNSYNCED) {¶		b->saved_seq = undo_seq(b->undo);
+R7 in place: the backup stays when its directory would not sync~test TESTS=file_save~~src/file/file.c~state_sync_dir(bak)) { int e = errno; close(b); file_remove(bak);~state_sync_dir(bak)) { int e = errno; close(b);
+R8 unsynced: kept is emptied~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real) ? (void)(*kept = 0), SAVE_UNSYNCED : r;
+R9 file_open: a failed fstat leaks the descriptor~test TESTS=file_save~~src/file/file.c~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	close(fd);~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	if (e == EINVAL) close(fd);
+R10 file_move: errno of the failed look lost~test TESTS=file_save~~src/file/file.c~	else if (errno == ENOENT) return rename(from, to);¶	return -1;~	else if (errno == ENOENT) return rename(from, to);¶	errno = EEXIST;¶	return -1;
+R11 in place: errno of the failed directory sync lost~test TESTS=file_save~~src/file/file.c~state_sync_dir(bak)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }~state_sync_dir(bak)) { close(b); file_remove(bak); close(fd); errno = 0; return SAVE_ERR; }
+R12 unsynced: errno lost~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real) ? (void)(errno = 0), SAVE_UNSYNCED : r;
+R13 core: E667 runs on as a failed open (E212)~test TESTS=file_core~~src/core/core.c~%s%s%s", b->path, strerror(errno), *kept ? "; another program's version is in " : "", kept);¶		return -1;~%s%s%s", b->path, strerror(errno), *kept ? "; another program's version is in " : "", kept);
+R14 in place: the directory sync of the backup after the file is written over~test TESTS=file_save~~src/file/file.c~if (copy_fd(fd, b) || fsync(b) || state_sync_dir(bak)) {~if (copy_fd(fd, b) || fsync(b)) {

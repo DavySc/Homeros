@@ -1,0 +1,8 @@
+# a save onto a file system whose directories answer ENOTSUP to fsync
+$ rm -rf /mnt/project-files/reviews/pr-378-repro/scratch && mkdir -p /mnt/project-files/reviews/pr-378-repro/scratch && echo one > /mnt/project-files/reviews/pr-378-repro/scratch/a.txt
+start /mnt/project-files/reviews/pr-378-repro/scratch/a.txt
+see one
+keys ccsaved<Esc>:w<CR>
+see written
+keys :q<CR>
+end
