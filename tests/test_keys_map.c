@@ -616,6 +616,9 @@ int main(void)
 		feed(&d, "0lDa"), keys_input(&d, i ? 0x1F4BB : 0x597D, 0), feed(&d, "\0330\x16" "Ax\033");
 		CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1));
 	}
+	/* and gi where one has come to lie over the last insert's end */
+	feed(&d, "$ib\033xgix\033");
+	CHECK(at(&d, "\txx\xf0\x9f\x92\xbb\n", 2));
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

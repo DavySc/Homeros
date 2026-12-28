@@ -1436,8 +1436,11 @@ static void nv_g_cmd(Cmdarg *cap)
 	case 'i': {   /* nv_gi_cmd(): insert where the last insert ended */
 		Mark m = B->mark[MARK_CARET];
 		if (m.set) {
-			long l = (long)m.line < nlines() ? (long)m.line : nlines() - 1, n = ml_len(l);
-			setcur((Pos){ l, (long)m.col < n ? (long)m.col : n, 0 });
+			long l = (long)m.line < nlines() ? (long)m.line : nlines() - 1, n = ml_len(l), c = (long)m.col < n ? (long)m.col : n;
+			/* not inside a character that has come there since, as Neovim's may
+			   be: the text would not be UTF-8 any more */
+			while (c && c < n && (ml_get(l)[c] & 0xC0) == 0x80) c--;
+			setcur((Pos){ l, c, 0 });
 		}
 		cap->cmdchar = 'i';
 		nv_edit(cap);
