@@ -1,0 +1,46 @@
+caught sql: a set's end not taken: tests/test_sql_editor.c:417: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col == 0) failed
+caught sql: a reread only of the very name's sessions, not of the server's other databases (test_sql_editor): tests/test_sql_editor.c:942: CHECK(strstr(f5("ms/x5.sql", "alter table hcs.dbo.hcat drop column X\n"), "Completion") && !sql_disconnect(&e) && !core_edit_file(&e, "ms/xc.
+caught sql: the batches finished leave out the times left of GO n (test_sql_editor): tests/test_sql_editor.c:629: CHECK(strstr(until("undone"), "\n2 of 5 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n")
+caught sql: RENAME does not read the names again (test_sql_editor): tests/test_sql_editor.c:940: CHECK(!core_edit_file(&e, "ms/xc.sql", 0) && strstr(f5("ms/xc.sql", "select 1 as rename\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.W 
+caught sql: a read of the names answered with an error counts as read (test_sql_editor): tests/test_sql_editor.c:916: CHECK(!core_edit_file(&e, "pg/t.sql", 0) && catalog(PCAT) && !sql_disconnect(&e) && strstr(f5("pg/t.sql", "select 1 as one\n"), "Completion")
+caught sql: K's refusal of a byte counts its line into the query's template (test_sql_editor): tests/test_sql_editor.c:803: CHECK(sql_key(&e, 'K') == 1 && strstr(e.msg, "line 2 has the byte C0")) failed
+caught sql: the catalog's header line taken as a row (test_sql_editor): tests/test_sql_editor.c:925: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat ")) failed
+caught sql: the catalog takes the login's own batch for its rows (test_sql_editor): tests/test_sql_editor.c:860: CHECK(catalog(HCAT)) failed
+caught sql: completion does not read the names again after a run that changed them (test_sql_editor): tests/test_sql_editor.c:879: CHECK(catalog(HCAT) && strstr(f5("ms/r.sql", "commit\n"), "Completion") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) >= 5 && cata
+caught sql: one catalog for every connection (test_sql_editor): tests/test_sql_editor.c:898: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, HCAT "dbo.hcat.z ")) fa
+caught sql: :Connect keeps the connection's catalog (test_sql_editor): tests/test_sql_editor.c:885: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "ms") && sql_catalog(&e, e.buf, "hcat", hcat, (*cat = 0, cat)) == 0 && !*cat) fa
+caught sql: the catalog's lookup leaves its message (test_sql_editor): tests/test_sql_editor.c:1007: CHECK(!core_edit_file(&e, "msx/o.sql", 0) && strcpy(e.msg, "kept") && !sql_catalog(&e, e.buf, "hcat", hcat, cat) && !strcmp(e.msg, "kept")) 
+caught sql: the catalog's query in lower case (a case-sensitive database) (test_sql_editor): tests/test_sql_editor.c:924: CHECK(catalog("dbo.hcat.K hz.hcat.Q ")) failed
+caught sql: the catalog's columns by name, not position (test_sql_editor): tests/test_sql_editor.c:860: CHECK(catalog(HCAT)) failed
+caught sql: Postgres's own schemas in the catalog (test_sql_editor): tests/test_sql_editor.c:892: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) > 0 && !strcmp(cat, "public.hcat ")) failed
+caught sql: a failed catalog not read again at the next login (test_sql_editor): tests/test_sql_editor.c:905: CHECK(catalog(PCAT)) failed
+caught sql: the catalog of a buffer that is not .sql (test_sql_editor): tests/test_sql_editor.c:1005: CHECK(!core_edit_file(&e, "ms/y.txt", 0) && !sql_catalog(&e, e.buf, "hcat", hcat, cat)) failed
+caught sql: the catalog's connection left open once read (test_sql_editor): tests/test_sql_editor.c:866: CHECK(same) failed
+caught sql: a catalog's dead connection kept (test_sql_editor): tests/test_sql_editor.c:905: CHECK(catalog(PCAT)) failed
+caught sql: a name's escaped tab kept escaped in the catalog (test_sql_editor): tests/test_sql_editor.c:860: CHECK(catalog(HCAT)) failed
+caught sql: the catalog not read at a login (test_sql_editor): tests/test_sql_editor.c:860: CHECK(catalog(HCAT)) failed
+caught sql: the names read again are added to the old ones (test_sql_editor): tests/test_sql_editor.c:860: CHECK(catalog(HCAT)) failed
+caught sql: the names' bar shorter than the rule: tests/test_sql_editor.c:403: CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 1)\nERROR 22012: division by zero\n")) failed
+caught sql: Enter on the names opens a cell: tests/test_sql_editor.c:1270: CHECK(sql_key(&e, KEY_ENTER) == 0 && !core_win_goto(&e, 'k', 1)) failed
+caught sql: the catalog's tables indexed by schema only (test_sql_editor): tests/test_sql_editor.c:860: CHECK(catalog(HCAT)) failed
+caught sql: the catalog read again at every login (test_sql_editor): tests/test_sql_editor.c:871: CHECK(!core_edit_file(&e, "ms/q.sql", 0) && catalog(HCAT) && strstr(f5("ms/r1.sql", "exec('al' + 'ter table hcat drop column z')\n"), "Comple
+caught sql: the catalog lists databases as tables (test_sql_editor): tests/test_sql_editor.c:925: CHECK(sql_catalog(&e, e.buf, NULL, hcat, (*cat = 0, cat)) == 2 && !strcmp(cat, "dbo.hcat hz.hcat ")) failed
+caught sql: the databases' names in the server's collation (test_sql_editor): tests/test_sql_editor.c:924: CHECK(catalog("dbo.hcat.K hz.hcat.Q ")) failed
+caught sql: a host a line names listed twice (test_sql_editor): tests/test_sql_editor.c:1376: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 
+caught sql: no Save item for a host no line names (test_sql_editor): tests/test_sql_editor.c:1376: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 
+caught sql: Save offered for a host a line names (test_sql_editor): tests/test_sql_editor.c:1376: CHECK(!strncmp(picked(), "ms ", 3) && !strstr(picked(), " srv ") && strstr(picked(), " 127.0.0.1 ") && !strstr(strstr(picked(), " 127.0.0.1 
+caught sql: Use's dir line names the folder wrong (test_sql_editor): tests/test_sql_editor.c:1408: CHECK(!sql_connect(&e, use) && e.buf != cn && e.win->line == 4 && (lt = core_line(&e, 4, &ln)) && ln == strlen(use + 300) && !memcmp(lt, use
+caught sql: the Connections heading (test_sql_editor): tests/test_sql_editor.c:1086: CHECK(dot == -1 && !strcmp(rc[5], "Connections")) failed
+caught sql: the fix a login error names (test_sql_editor): tests/test_sql_editor.c:740: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "notrust") && sql_key(&e, KEY_F5) == 1 && strstr(until("add trust"), "certifica
+caught sql: a dial error names its fix (test_sql_editor): tests/test_sql_editor.c:846: CHECK(!core_edit_file(&e, "ms/a.sql", 0) && !sql_connect(&e, "nohost") && sql_key(&e, KEY_F5) == 1 && strstr(until("Check the host"), "nohost
+caught sql: the Use item names the folder (review 262 finding 6) (test_sql_editor): tests/test_sql_editor.c:1385: CHECK(!strcmp(use, "Use 127.0.0.1\\NOPE,1433 for this folder")) failed
+caught sql: gd takes the names' line (test_sql_editor): tests/test_sql_editor.c:518: CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "SELECT set_config('search_path', '\"$user\", public', false);\nCREATE OR R
+caught sql: gd's view without its schema (review 258 finding 1) (test_sql_editor): tests/test_sql_editor.c:521: CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SELECT set_config('search_path', '\"$user\", public', false);\nCREATE OR 
+caught sql: no names while they are read again (test_sql_editor): tests/test_sql_editor.c:615: CHECK(f5_once_idle() && strstr(until("Completion time"), one("seven", "7"))) failed
+caught sql: the names read again inside a transaction, unseen by others, not at its end (test_sql_editor): tests/test_sql_editor.c:896: CHECK(catalog(PCAT) && strstr(f5("pg/s.sql", "commit\n"), "Completion") && catalog(PCAT "public.hcat.z ")) failed
+caught sql: INSERT INTO reads the names again (test_sql_editor): tests/test_sql_editor.c:930: CHECK(catalog("dbo.hcat.K hz.hcat.Q ") && strstr(f5("ms/xc.sql", "create table #t (i int)\n"), "Completion") && catalog("dbo.hcat.K dbo.hcat.
+caught sql: SELECT INTO does not read the names again (test_sql_editor): tests/test_sql_editor.c:883: CHECK(strstr(f5("ms/r.sql", "select k, b into hcat from hold\n"), "Completion") && catalog("dbo.hcat.k dbo.hcat.b ")) failed
+caught sql: a second read of the names that fails empties completion (test_sql_editor): tests/test_sql_editor.c:912: CHECK(catalog(PCAT)) failed
+caught sql: an error for an answer counts as names read again (test_sql_editor): tests/test_sql_editor.c:912: CHECK(catalog(PCAT)) failed
+caught S3 SQL Server's statements do not count: tests/test_sql_editor.c:288: CHECK(strstr(until("undone"), "\n2 statements finished. The next one may or may not have been carried out. Anything not committed is undone.\
+finished

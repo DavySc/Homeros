@@ -308,7 +308,6 @@ static void github(Page *p, const Doc *d)
 
 /* --- Azure DevOps: who you are, then your items, then what was said on them ------------ */
 
-
 /* you as a reviewer who has yet to answer */
 static int az_asked(Page *p, const Doc *d, int pr)
 {

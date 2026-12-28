@@ -28,7 +28,7 @@ static void say(const char *fmt, const char *a)
 static int stale(Repo *r, Write *w)
 {
 	git_drain(r);
-	if (w->ver == r->ver) return 0;
+	if (w->any || w->ver == r->ver) return 0;
 	say("git: %s", "the repository changed since it was shown; nothing done");
 	git_write_free(w);
 	r->own = 0;                    /* the keys after it saw that repository too: they do not wait, and are dropped */

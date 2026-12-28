@@ -11,7 +11,7 @@ keys <Space>gi
 see ○ Batch the ledger import
 keys /Batch the<CR><CR>
 see Batch the ledger import  #412
-see REVIEW STILL REQUIRED
+see ○ a review is still required
 $ touch ~/forgehost.stop
 keys :q!<CR>
 end

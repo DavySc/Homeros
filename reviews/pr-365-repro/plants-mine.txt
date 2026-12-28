@@ -1,0 +1,5 @@
+mine: a row more than needed stays skipped~test TESTS=core_memo~~src/core/move.c~(long)w->skipcol / w2 - w->h + 1 : 0;~(long)w->skipcol / w2 - w->h + 2 : 0;
+mine: a row fewer than needed stays skipped~test TESTS=core_memo~~src/core/move.c~(long)w->skipcol / w2 - w->h + 1 : 0;~(long)w->skipcol / w2 - w->h : 0;
+mine: one needed row is dropped, two or more kept~test TESTS=core_memo~~src/core/move.c~need > 0 ? (size_t)(need * w2) : 0;~need > 1 ? (size_t)(need * w2) : 0;
+mine: a block put keeps the cursor's offset past the line's end~test TESTS=~~src/keys/ops.c~		setcur((Pos){ (long)W->line, (long)W->col, 0 });~		
+mine: a block put counts the offset only past the line's end, not inside a Tab~test TESTS=~~src/keys/ops.c~		col += cur().coladd;~		if ((long)W->col >= ml_len((long)W->line)) col += cur().coladd;

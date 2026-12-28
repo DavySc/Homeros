@@ -57,9 +57,9 @@ static void is(const char *name, const char *want)
 }
 
 /* the names a query offers at its | or its end (scope.h), without the words */
-static void offer(void *ctx, const char *w, const char *kind, const char *menu, int pri)
+static void offer(void *ctx, const char *w, const char *kind, const char *menu, int pri, const char *body)
 {
-	(void)ctx, (void)menu, (void)pri;
+	(void)ctx, (void)menu, (void)pri, (void)body;
 	if (strcmp(kind, "Function") && (*kind != 'K' || strstr(w, "val") == w + 4) && strlen(got) + strlen(w) + 2 < sizeof got) strcat(strcat(got, w), " ");
 }
 static int offers(const char *q, const char *want)
