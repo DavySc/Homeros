@@ -153,7 +153,7 @@ $ test "$(grep -c '^T discussion_r3$\|^R 10 ' .git/homeros-drafts-412)" = 2
 keys gg/never ended<CR>c
 see : Z Z to send, Z Q to drop
 keys iLate.<Esc><C-w>k
-$ echo 8 > ~/forgehost.slow
+$ echo POST 8 > ~/forgehost.slow
 keys ggR
 see Comments only
 keys Approve<CR>

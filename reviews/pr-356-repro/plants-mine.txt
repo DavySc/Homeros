@@ -1,0 +1,13 @@
+mine 1a: the two "Not sent" reasons swapped (test_forge)~test TESTS=forge~~src/git/page.c~core_msg(e, a && a->reading ? "Not sent, as the page is being read"~core_msg(e, !(a && a->reading) ? "Not sent, as the page is being read"
+mine 1b: the two "Not sent" reasons swapped (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~core_msg(e, a && a->reading ? "Not sent, as the page is being read"~core_msg(e, !(a && a->reading) ? "Not sent, as the page is being read"
+mine 2: the page read again forgets that a change was not sent (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/page.c~	p->told = old->told;~	p->told = 0;
+mine 3: a page is read with whatever login is kept (flow_login)~flows FLOWS=tests/flow_login.txt~~src/git/page.c~	if (known(p)) { ask(p); git_moved(e); return; }~	if (p->repo->login.n) { ask(p); git_moved(e); return; }
+mine 4a: a build's branch keeps refs/heads/ (test_forge)~test TESTS=forge~~src/git/build.c~"%s", forge_branch(on));~"%s", on);
+mine 4b: a build's branch keeps refs/heads/ (flow_build)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~"%s", forge_branch(on));~"%s", on);
+mine 5a: a build's line is not traced to its item (test_forge)~test TESTS=forge~~src/git/build.c~	i = sec_up(v, i, T_ITEM);¶	if (i < 0 || !b) return 0;~	if (i < 0 || !b) return 0;
+mine 5b: a build's line is not traced to its item (flow_build)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~	i = sec_up(v, i, T_ITEM);¶	if (i < 0 || !b) return 0;~	if (i < 0 || !b) return 0;
+mine 6: a change's target is not traced to its item (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	i = sec_up(v, i, T_ITEM);¶	if (i < 0 || !v->sec[i].parent) return p->id;~	if (i < 0 || !v->sec[i].parent) return p->id;
+mine 7a: what a line opens is not traced to its item (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~	i = sec_up(v, i, T_ITEM);¶	return i < 0 ? NULL : sec_value(v, i);~	return i < 0 ? NULL : sec_value(v, i);
+mine 7b: what a line opens is not traced to its item (test_forge)~test TESTS=forge~~src/git/story.c~	i = sec_up(v, i, T_ITEM);¶	return i < 0 ? NULL : sec_value(v, i);~	return i < 0 ? NULL : sec_value(v, i);
+mine 8: a GitHub task goes to another address (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~snprintf(u, z, "%s", GH_API);~snprintf(u, z, "%s", HUB "graphq");
+mine 9: a refused change is not marked as told, only the text's own message is (flow_story)~flows FLOWS=tests/flow_story.txt~~src/git/story.c~		if (s) core_msg(e, "Not sent, as the page is busy: %c opens your text again", W.k);~		if (s) core_msg(e, "Not sent, as the page is busy: %c opens your text again", W.k), p->told = 0;

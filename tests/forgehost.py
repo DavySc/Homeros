@@ -6,7 +6,7 @@ logs each question to ~/forgehost.log.  It answers in the two sites' own
 formats, only to the login the flow's credential helper gives (one site's sent to the
 other is noted in ~/other-login.log); "denied"
 turns the first login down, as when a token has ended."""
-import http.server, json, os, ssl, subprocess, sys, threading, time
+import http.server, json, os, pathlib, ssl, subprocess, sys, threading, time
 
 home = os.path.expanduser("~") + "/"
 ended = "denied" in sys.argv
@@ -51,14 +51,21 @@ def said(who, text):
 
 made = {"threads": [], "answers": {}, "settled": {}, "vote": 0}
 
-def once(name):
+def knob(name):
+    """What the flow wrote to ~/forgehost.NAME, None without it"""
     try:
         with open(home + "forgehost." + name) as f:
-            text = f.read()
-        os.remove(home + "forgehost." + name)
-        return text or "yes"
+            return f.read().strip()
     except FileNotFoundError:
+        return None
+
+def once(name):
+    """The same, taken away: "yes" for an empty file, "" without it"""
+    text = knob(name)
+    if text is None:
         return ""
+    pathlib.Path(home + "forgehost." + name).unlink(missing_ok=True)   # curl asks several at once
+    return text or "yes"
 
 def change_github(asked):
     q, v = asked["query"], asked["variables"]
@@ -177,10 +184,7 @@ revs = {1799: 60}
 
 def someone(hub):
     """The flow has somebody else give story 1799 or issue 399 the title in ~/forgehost.other"""
-    if os.path.exists(home + "forgehost.other"):
-        with open(home + "forgehost.other") as f:
-            title = f.read().strip()
-        os.remove(home + "forgehost.other")
+    if title := once("other"):
         set_(*((399, "title") if hub else (1799, "System.Title")), title)
 
 def set_(number, field, value):
@@ -274,7 +278,7 @@ AGILE = states(("New", "Proposed"), ("Active", "InProgress"), ("Closed", "Comple
 
 def azure():
     return pull_azure() + [
-        ("connectionData", {"authenticatedUser": {"id": "11", "properties": {"Account": {"$type": "System.String", "$value": ME["uniqueName"]}}}}),
+        ("connectionData", {"authenticatedUser": {"id": "11", "properties": {"Account": {"$type": "System.String", "$value": ME["uniqueName"]}} if knob("noaccount") is None else {}}}),
         ("pullRequests/405/threads", {"value": [
             {"id": 1, "status": "active", "threadContext": {"filePath": "/src/close.c"}, "comments": [
                 {"author": PIET, "commentType": "text", "content": "Why twice?"}]},
@@ -439,12 +443,14 @@ class Site(http.server.BaseHTTPRequestHandler):
         if other:
             open(home + "other-login.log", "a").write(self.headers["Host"] + "\n")
         someone(hub)
-        if self.command == "POST" and (slow := once("slow")):
-            time.sleep(2 if slow == "yes" else float(slow))
+        slow = (knob("slow") or "").split()   # a method, and seconds unless 2
+        if slow[:1] == [self.command]:
+            once("slow")
+            time.sleep(float((slow + [2])[1]))
         code, body = 404, {"message": "Not here"}
         if self.headers["Host"] == LOGS:
             hub, known = True, "Authorization" not in self.headers
-        if ended or not known:
+        if ended or not known or self.command == knob("ended"):
             code, body, ended = (401, {"message": "Bad credentials"}, False) if hub else (302, {}, False)
         elif hub and self.command == "GET" and os.path.exists(home + "forgehost.fail"):
             os.remove(home + "forgehost.fail")
