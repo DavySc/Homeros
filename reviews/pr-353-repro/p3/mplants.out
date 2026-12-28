@@ -1,0 +1,18 @@
+caught keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces): DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+caught keys: r CTRL-V CR on a block breaks its lines (recorded traces): DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught keys: . after r CTRL-V CR breaks the line (recorded traces): DIFF text="a\tbc" keys=["r", "<C-v>", "<Tab>", "l", "l", "."]
+caught keys: . after Visual r CTRL-V CR breaks no line (recorded traces): DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught keys: . after Visual r CTRL-V 003 is a CTRL-C (recorded traces): DIFF text="abc\nabc" keys=["v", "l", "r", "<C-v>", "003", "j", "."]
+caught keys: r CTRL-V 127 is a Backspace, which aborts (recorded traces): DIFF text="abc" keys=["r", "<C-v>", "127", "l", "."]
+caught keys: r CTRL-V Backspace writes a DEL (recorded traces): DIFF text="abc" keys=["r", "<C-v>", "<BS>", "l", "x"]
+caught keys: r CTRL-Q is not r CTRL-V (recorded traces): DIFF text="abc" keys=["r", "<C-q>", "065", "l", "."]
+caught keys: r CTRL-V 000 writes a NUL (test_keys_long): tests/test_keys_long.c:166: CHECK(text_len(e.buf->text) == 4 && text_has(e.buf->text, 0, "abc\n", 4)) failed
+caught keys: r CTRL-V 010 writes an NL (test_keys_long): tests/test_keys_long.c:166: CHECK(text_len(e.buf->text) == 4 && text_has(e.buf->text, 0, "abc\n", 4)) failed
+caught keys: a repeated CTRL-V 127 in Insert mode writes <BS> (recorded traces): DIFF text="abc" keys=["2i", "<C-v>", "127", "<Esc>", "."]
+caught keys: the key that ends r CTRL-V's code is lost (recorded traces): DIFF text="abc" keys=["r", "<C-v>", "6", "5", "l", "."]
+caught keys: a block's A pads a short line with 256 blanks at most (recorded traces): DIFF text="é\nabc" keys=["l", "<C-v>", "j", "3", "0", "0", "l", "A", "x", "<Esc>", ".", "u"]
+caught keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's searchc() sets it first, so d then a failed t then d and the wheel sideways deletes a character less (recorded traces): DIFF text="abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwxyz\nx\n
+caught keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces): DIFF text="ab c0\nab c1\nab c2\nab c3\nab c4\nab c5\nab c6\nab c7\nab c8\nab c9\nab c10\nab c11\nab c12\nab c13\nab c14\nab c15\nab c16\nab c17\nab c1
+caught keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces): DIFF text="\t\n<z> ∀ bar_1 \"a b\" x𝓝 ∀ x̀́\n\t-3 ). bar_1 } éa ა µ×÷ λx\n\n-3 [y] x [y] -3 [y]  µ×÷ 👩‍💻 } foo , x𝓝 -- 
+caught keys: ; with no search before it, or f then a special key, clears the operator's inclusive, where Neovim's searchc() and nv_csearch() return before they set it, so d then the wheel sideways deletes a character less (recorded traces): DIFF text="one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty one two
+finished

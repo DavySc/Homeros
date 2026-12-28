@@ -1,0 +1,23 @@
+rv: your own pull request offers Approve~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~p->site.az ? 5 : r->own ? 1 : 3~p->site.az ? 5 : 3
+rv: R on a closed pull request sends~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~	if (r->closed) { core_msg(e, "This pull request is closed"); return; }~
+rv: a draft whose line is gone is sent on line 0~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (h->draft && !h->line && !(r->s.s[h->key] && thread_of(p->data, r->s.s + h->key))) {~if (0) {
+rv: another person's same words count as your draft arrived~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (r->said[i].mine && !*b~if (!*b
+rv: c answers a comment GitHub takes no answers to~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (h && h->talk) { core_msg(e, "GitHub has no answers to this one: comment on a line, or say it with R"); return; }~
+rv: a request for changes goes out with no text~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (!p->site.az && i != 1 && (i == 2 || !lines))~if (0)
+rv: a comment on the old side is sent for the new side (GitHub)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~h->line, h->left ? "LEFT" : "RIGHT");~h->line, "RIGHT");
+rv: a comment on the old side is sent for the new side (Azure DevOps)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~const char *side = h->left ? "left" : "right";~const char *side = "right";
+rv: GitHub's refusal in a 200 answer counts as sent~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~(!d->nt || doc_at(d, 0, "errors") < 0); }~1; }
+rv: a vote whose answer is lost is not checked~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (d->code && !took(d)) not_sent(e, p, d);~if (!took(d)) not_sent(e, p, d);
+rv: the vote on unread commits is not said after a restart~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (r->vote && strcmp(r->sent, r->head)) {~if (0) {
+rv: a draft is found on the other side's line~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~line_of(r, &v->sec[f], l, h->left ? '-' : '+')~line_of(r, &v->sec[f], l, '+')
+rv: Azure DevOps' answer names no thread to track~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (c >= 0 && it) bad |=~if (0) bad |=
+rv: your own comment is not known as yours (Azure DevOps)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~p->site.az ? az_me(p, d, doc_at(d, c, "author")) : !strcmp(r->s.s + w, p->me) };~p->site.az ? 0 : !strcmp(r->s.s + w, p->me) };
+rv: b merges without fast-forward only~flows FLOWS=tests/flow_review.txt~~src/git/keys.c~wgit("merge", "--ff-only", to, NULL);¶	W.slow = 1;~wgit("merge", to, NULL);¶	W.slow = 1;
+rv: a text or path with a line break is taken as a draft's place~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~ || strchr(path, '\n')) {~) {
+rv: the drafts' file keeps "sent" after all arrived~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~	*r->sent = 0;¶	drafts_save(NULL, p);~	drafts_save(NULL, p);
+rv: a changed draft stays beside its new text~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~	if (h) drop_draft(r, h);¶	draft(p, C.key~	if (h && 0) drop_draft(r, h);¶	draft(p, C.key
+rv: a fork's pull request is fetched from the branch name~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (fork || !*s) snprintf~if ((fork && 0) || !*s) snprintf
+rv: your words at another line count as the draft arrived~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~ || t->left != h->left || t->born != h->born)) continue;~ || t->left != h->left)) continue;
+rv: b holds the keys while it fetches~flows FLOWS=tests/flow_review.txt~~src/git/keys.c~wgit("merge", "--ff-only", to, NULL);¶	W.slow = 1;~wgit("merge", "--ff-only", to, NULL);
+rv: R goes on though the commit or your name could not be read~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~	if (!*r->head || !*p->me) { core_msg(e, "Not all of it could be read: g r reads it again"); return; }~
+rv: x on a draft leaves it in the file~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~		drop_draft(r, h);¶		drafts_save(e, p);¶		page_redraw(e, p);~		drop_draft(r, h);¶		page_redraw(e, p);

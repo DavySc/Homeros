@@ -149,6 +149,12 @@ int main(void)
 	win_check_cursor(e.win);
 	CHECK(e.win->col == n - 1);
 	core_free(&e);
+	memcpy(text, "ab\xc3\xa9\n", 5);
+	load(5);
+	e.win->col = 9;   /* past the end: the last character's first byte, at once (a second look would mend it) */
+	win_check_cursor(e.win);
+	CHECK(e.win->col == 2);
+	core_free(&e);
 
 	drawn();
 

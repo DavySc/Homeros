@@ -1,0 +1,36 @@
+ok compilers
+   (compilers: 423 s)
+FAIL test
+ok dupes
+   (dupes: 4 s)
+ok unused
+   (unused: 6 s)
+ok trace
+   (trace: 0 s)
+ok stack
+   (stack: 12 s)
+FAIL flows
+ok conform
+   (conform: 490 s)
+ok commands
+   (commands: 83 s)
+ok undo-diff
+   (undo-diff: 63 s)
+ok cost
+   (cost: 49 s)
+ok mcdc
+   (mcdc: 206 s)
+ok lean
+   (lean: 5 s)
+FAIL frama
+ok fuzz FUZZ_SECONDS=60
+   (fuzz FUZZ_SECONDS=60: 2432 s)
+ok specs
+   (specs: 972 s)
+ok org-conform
+   (org-conform: 32 s)
+ok tsan
+   (tsan: 131 s)
+ok debug-dirs
+   (debug-dirs: 1 s)
+end

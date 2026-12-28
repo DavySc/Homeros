@@ -1,0 +1,8 @@
+N1 a typed character after r travels as its negative too~test TESTS=~~src/keys/normal.c~			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;¶~			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;¶		} else if (c == 'r' && ca.nchar < KEY_UP && ca.nchar != 127 && ca.nchar != 3) { ca.nchar = -ca.nchar;¶
+N2 r writes the negative character's bytes~test TESTS=~~src/keys/normal.c~	int nchar = abs(cap->nchar);~	int nchar = cap->nchar;
+N3 a Visual r CTRL-V is a typed character~test TESTS=~~src/keys/ops.c~	int cr = c < 0;~	int cr = 0;
+N4 . after r CTRL-V 127 in Insert state: the stuffed test alone~test TESTS=~~src/keys/edit.c~(c == KEY_BS && !lit.i && !key_stuffed)~(c == KEY_BS && !key_stuffed)
+N5 a key taken as it is counts as a code~test TESTS=~~src/keys/edit.c~	return 1 + !lit.i;~	return 1;
+N6 a special key after r CTRL-V is negated~test TESTS=~~src/keys/normal.c~			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;~			ca.nchar = -ca.nchar;
+N7 an aborted r CTRL-V marks with CTRL-C~test TESTS=~~src/keys/normal.c~(got == 2 && ca.nchar == KEY_BS)) ca.nchar = KEY_UP;~(got == 2 && ca.nchar == KEY_BS)) ca.nchar = KEY_CTRL_C;
+N8 the last insert after r CTRL-V is the negative~test TESTS=~~src/keys/normal.c~	set_last_insert(nchar);~	set_last_insert(cap->nchar);

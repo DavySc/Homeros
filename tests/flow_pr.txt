@@ -27,7 +27,7 @@ see 2  - WHILE 1 = 1
 see It never ended.
 see 4  +         DELETE TOP (500)
 keys /never<CR>
-see Enter open in the browser
+see c answer   x resolve
 # a settled one is folded; Tab opens it
 not Renamed.
 keys gg/resolved<CR><Tab>
@@ -64,10 +64,20 @@ see Files  0 of 4 read
 $ ! grep -q zz .git/homeros-read
 keys s
 see Files  1 of 4 read
+# and only that file's
+keys gg/○ evil<CR>s
+see Files  2 of 4 read
+keys s
+not Files  2 of 4 read
+see Files  1 of 4 read
 # an approval while GitHub still wants a review; a list it sent in part
 $ echo '{"baseRef": null, "latestOpinionatedReviews": {"nodes": [{"author": {"login": "piet"}, "state": "APPROVED"}]}, "comments": {"totalCount": 101, "nodes": []}}' > ~/forgehost.pr
 keys gggr
 see ✓ build passed    ○ a review is still required    ○ more comments on the site    ○ 3 comments open
+# and a thread it sent in part
+$ echo '{"reviewThreads": {"nodes": [{"path": "import.sql", "line": 2, "comments": {"totalCount": 101, "nodes": []}}]}}' > ~/forgehost.pr
+keys gr
+see ○ 2 approvals to go    ○ more comments on the site    ○ 1 comment open
 # names a site must not give: a refspec, which would write a branch here, and an option of git diff
 $ git clone -q ../hub.git ../x && cd ../x && git checkout -q import-batches && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m new && git push -q origin import-batches import-batches:refs/pull/412/head && echo '{"baseRefName": "main:refs/heads/planted"}' > ~/forgehost.pr
 keys gr
