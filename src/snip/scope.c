@@ -163,11 +163,18 @@ static int cast(const Q *q, int i) { return dia == 'p' && i >= 0 && i < q->n && 
 static int kw(const Q *q, int i) { return i >= 0 && i < q->n ? TK(q, i)->kw : K_NO; }
 static int is_word(const Q *q, int i, const char *w) { return i >= 0 && i < q->n && TK(q, i)->k == TQ_WORD && !strcasecmp(NM(q, TK(q, i)->w), w); }
 /* a word whose next is no value of the query's: a collation, a time zone */
-static int names_one(const Q *q, int i) { return is_word(q, i, "collate") || (is_word(q, i, "zone") && is_word(q, i - 1, "time")); }
+static int names_one(const Q *q, int i) { return is_word(q, i, "collate") || (is_word(q, i, "zone") && is_word(q, i - 2, "at")); }
+/* a later word of a type's name: double precision, timestamp with time zone */
+static int type_on(const Q *q, int i)
+{
+	int w = i - is_word(q, i, "time") - 2 * is_word(q, i, "zone");
+	return ((is_word(q, w, "with") || is_word(q, w, "without")) && is_word(q, w + 1, "time")) || (is_word(q, i, "precision") && is_word(q, i - 1, "double"))
+	    || is_word(q, i, "varying");
+}
 /* a word that takes another part of a value: a name after it is no alias */
 static int joins(const Q *q, int i)
 {
-	return kw(q, i) == K_LOGIC || names_one(q, i) || is_word(q, i, "is") || is_word(q, i, "ilike") || is_word(q, i, "escape") || (is_word(q, i, "to") && is_word(q, i - 1, "similar"));
+	return kw(q, i) == K_LOGIC || names_one(q, i) || is_word(q, i, "is") || is_word(q, i, "ilike") || (is_word(q, i, "to") && is_word(q, i - 1, "similar"));
 }
 static int isname(const Q *q, int i)
 {
@@ -797,6 +804,7 @@ static void outputs(Q *q, int b, ColFn fn, void *ctx, int depth)
 		e = item_end(q, a, z);
 		int l = e - 1;
 		if (l < a) continue;
+		while (l > a && type_on(q, l)) l--;
 		for (int t; t = is(q, l, ')') ? TK(q, l)->m - 1 : l, t - 1 > a && cast(q, t - 1); ) l = t - 2;   /* x::varchar(9): x */
 		if (op(q, l, '*') && (l == a || is(q, l - 1, '.'))) {
 			size_t part[3] = { NONE, NONE, NONE };
@@ -1113,10 +1121,12 @@ static void bare_columns(Q *q, Lvl l, int clause, int own, int pri)
 /* A value a query has: its text (in nn; NONE: no window function takes
    it), the name it gives, its type and the column it is (in cn, or NONE);
    par: an operator outside parentheses; day: made of a date; str: a text or a
-   time, by its literal or an operator */
+   time, by its literal, an operator or a cast */
 typedef struct { size_t x, name, ty, col; int tok, par, as, day, str; } Val;
 static Str vals;
 
+/* the types of numbers */
+static const char num_types[] = " tinyint smallint int integer bigint int2 int4 int8 decimal dec numeric number float float4 float8 real double decfloat binary_float binary_double serial smallserial bigserial money smallmoney ";
 /* whether w, in any case, is one of list's words, each between blanks */
 static int among(const char *list, const char *w)
 {
@@ -1144,7 +1154,7 @@ static int dated(size_t ty)
 static int last_name(const Q *q, int a, int z)
 {
 	while (z-- > a) if (is_word(q, z, "zone") && names_one(q, z)) z -= 2;   /* AT TIME ZONE */
-		else if (isname(q, z) && TK(q, z)->k != TQ_VAR && !cast(q, z - 1) && kw(q, z - 1) != K_AS && !names_one(q, z - 1)) return z;
+		else if (isname(q, z) && TK(q, z)->k != TQ_VAR && !cast(q, z - 1) && kw(q, z - 1) != K_AS && !names_one(q, z - 1) && !type_on(q, z)) return z;
 	return -1;
 }
 
@@ -1155,7 +1165,7 @@ static int last_name(const Q *q, int a, int z)
 static Val value(Q *q, Lvl l, int a, int z, int as)
 {
 	static const char text_fn[] = " concat concat_ws upper lower initcap trim ltrim rtrim substr substring left right replace format to_char string_agg listagg ";
-	int by = last_name(q, a, z), depth = 0, cs = 0, call = -1;   /* call: the end of a call's parentheses */
+	int by = last_name(q, a, z), depth = 0, cs = 0, call = -1, str = 0;   /* call: the end of a call's parentheses; str: the operand is a text or a time */
 	const char *w = as < 0 && by < 0 ? "" : NM(q, TK(q, as < 0 ? by : as)->w);
 	Val v = { NONE, intern(&nn, w, strlen(w)), NONE, NONE, a, 0, as >= 0, 0, 0 };
 	size_t at = nn.n, part[3];
@@ -1169,14 +1179,16 @@ static Val value(Q *q, Lvl l, int a, int z, int as)
 		if (memchr(b, '\n', n) || (i > a && t[-1].z < t->s && str_add(&nn, " ", 1)) || str_add(&nn, b, n)) return v;
 		if (call < 0 && !cs) {
 			if (t->k == TQ_OP ? among(" = < > <= >= <> != !< !> ^= ~ ~* !~ !~* @> <@ && ", NM(q, t->w)) : joins(q, i) && !names_one(q, i)) return v;
-			v.str |= t->k == TQ_STRING || names_one(q, i) || (t->k == TQ_OP && !strcmp(NM(q, t->w), "||"));
-			if (is(q, i, '(') && i > a && (t[-1].k == TQ_WORD || t[-1].k == TQ_IDENT)) call = t->m, v.str |= among(text_fn, NM(q, t[-1].w));
+			if (t->k == TQ_OP && !cast(q, i)) v.str |= str || !strcmp(NM(q, t->w), "||");
+			str |= t->k == TQ_STRING || names_one(q, i);
+			if (is(q, i, '(') && i > a && (t[-1].k == TQ_WORD || t[-1].k == TQ_IDENT)) call = t->m, str |= among(text_fn, NM(q, t[-1].w));
 		}
+		if (call < 0 ? cast(q, i - 1) : kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) str = !among(num_types, NM(q, t->w)) || (dia == 'p' && is_word(q, i, "money"));
 		cs += (t->kw == K_CASE) - (t->kw == K_END), call = i == call ? -1 : call;
 		depth += is(q, i, '(') - is(q, i, ')'), v.par |= !depth && t->k == TQ_OP;
 	}
 	if (by < 0 || depth || str_add(&nn, "", 1)) return v;
-	v.x = at;
+	v.x = at, v.str |= str;
 	for (int i = a; i < z; i++) {   /* its columns */
 		if (!isname(q, i) || is(q, i + 1, '.') || is(q, i + 1, '(')) continue;
 		int from = chain(q, i, part), s = part[1] == NONE ? -1 : find(q, l, NULL, NM(q, part[1]));
@@ -1202,8 +1214,7 @@ static int whole(const Val *v)
 static int number(const Val *v)
 {
 	char w[SCOPE_NAME];
-	return !v->str && (whole(v) || strstr(" int2 int4 int8 decimal dec numeric number float float4 float8 real double decfloat binary_float binary_double serial smallserial bigserial ", type_of(w, v->ty, 1))
-	    || (dia != 'p' && strstr(" money smallmoney ", w)));
+	return !v->str && (whole(v) || (strstr(num_types, type_of(w, v->ty, 1)) && (dia != 'p' || !strstr(w, "money"))));
 }
 
 /* What each computes, its note, its SQL and its name.  %x the value (%y in
@@ -1282,7 +1293,7 @@ static void fill(Str *o, const char *f, const Val *v, int body)
 static int one_row(const Q *q, const Blk *b)
 {
 	static const char agg[] = " sum avg count count_big min max string_agg listagg array_agg json_agg jsonb_agg json_object_agg jsonb_object_agg xmlagg bool_and bool_or every bit_and bit_or stdev stdevp var varp stddev stddev_pop stddev_samp variance var_pop var_samp median mode percentile_cont percentile_disc corr covar_pop covar_samp approx_count_distinct any_value ";
-	for (int i = b->sel, j; i < q->n && !is(q, i, ';') && kw(q, i) != K_UNION && !(is(q, i, ')') && TK(q, i)->m < b->sel); i++) {
+	for (int i = b->sel, j; i < q->n && kw(q, i) != K_UNION && !(is(q, i, ')') && TK(q, i)->m < b->sel); i++) {
 		if (!is(q, i, '(')) continue;
 		if (kw(q, i + 1) == K_SELECT || kw(q, i + 1) == K_WITH) { if (TK(q, i)->m > i) i = TK(q, i)->m; continue; }
 		if (TK(q, i - 1)->k != TQ_WORD || TK(q, i)->m < 0) continue;
@@ -1312,10 +1323,10 @@ static void windows(Q *q, Lvl l, int own, int h)
 		e = item_end(q, a, z);
 		int x = e - 1, y = e, as = -1;
 		if (e == a) continue;   /* where the word is */
-		if (!dia && TK(q, a)->k == TQ_VAR && (op(q, a + 1, '=') || op(q, a + 2, '='))) return;   /* SELECT @x = y gives no rows */
+		if (!dia && TK(q, a)->k == TQ_VAR && a + 1 < e && TK(q, a + 1)->k == TQ_OP && strchr(NM(q, TK(q, a + 1)->w), '=')) return;   /* SELECT @x += y gives no rows */
 		if (!dia && op(q, a + 1, '=') && isname(q, a)) as = a, a += 2;   /* y = x */
 		else if (x > a && kw(q, x - 1) == K_AS) as = isname(q, x) ? x : -1, y = x - 1;
-		else if (x > a && isname(q, x) && !is(q, x - 1, '.') && TK(q, x - 1)->k != TQ_OP && !joins(q, x - 1)) as = x, y = x;
+		else if (x > a && isname(q, x) && !is(q, x - 1, '.') && TK(q, x - 1)->k != TQ_OP && !joins(q, x - 1) && !type_on(q, x)) as = x, y = x;
 		star |= op(q, x, '*');
 		Val v = value(q, l, a, y, as);
 		push(&vals, &v, sizeof v);
