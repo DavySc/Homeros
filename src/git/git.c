@@ -25,7 +25,7 @@
 #include "gitint.h"
 
 /* magit-git-global-arguments */
-static const char *const GLOBAL[] = { "git", "--no-pager", "--literal-pathspecs", "-c", "core.preloadIndex=true",
+static const char *const GLOBAL[] = { "--no-pager", "--literal-pathspecs", "-c", "core.preloadIndex=true",
 	"-c", "log.showSignature=false", "-c", "color.ui=false", "-c", "color.diff=false",
 	"-c", "diff.noPrefix=false", NULL };
 #define LOGFMT "--format=%m%x1f%h%x1f%D%x1f%s%x1f%p"
@@ -52,10 +52,9 @@ void cmd_add(Cmd *c, const char *a)
 void cmd_git(Cmd *c, int read)
 {
 	*c = (Cmd){ 0 };
-	for (int i = 0; GLOBAL[i]; i++) {
-		cmd_add(c, GLOBAL[i]);
-		if (i == 0 && read) cmd_add(c, "--no-optional-locks");
-	}
+	cmd_add(c, git_exe());
+	if (read) cmd_add(c, "--no-optional-locks");
+	for (int i = 0; GLOBAL[i]; i++) cmd_add(c, GLOBAL[i]);
 }
 
 /* git commit's command: its stdin stays open for the sleeping editor's
@@ -150,7 +149,13 @@ int git_counts(Repo *r, const char *path)
 {
 	size_t tl = strlen(r->top), cl = strlen(r->common);
 	if (!strncmp(path, r->top, tl) && !strcmp(path + tl, "/.git")) return 0;
-	if (!strncmp(path, r->common, cl) && (!path[cl] || path[cl] == '/')) return 1;
+	if (!strncmp(path, r->common, cl) && (!path[cl] || path[cl] == '/')) {
+		/* all but the index and the objects may change what log and describe say */
+		size_t gl = strlen(r->gitdir);
+		if (strncmp(path + cl, "/objects", 8)
+		    && (strncmp(path, r->gitdir, gl) || (strcmp(path + gl, "/index") && strcmp(path + gl, "/index.lock")))) r->refs = 1;
+		return 1;
+	}
 	const char *rel = path + tl + 1;
 	char d[PATH_MAX];
 	size_t n = strlen(rel), s = 0;
@@ -191,6 +196,21 @@ static int has_tags(Repo *r)
 	return any;
 }
 
+/* magit-insert-unstaged-changes, magit-insert-staged-changes; the unstaged
+   as diff-files, which never writes the index (git_diff) */
+static void start_diffs(Repo *r)
+{
+	Cmd c;
+	for (int k = 0; k < 2; k++) {
+		cmd_git(&c, 1);
+		git_diff(&c, k ? T_STAGED : T_UNSTAGED);
+		cmd_add(&c, "--ita-visible-in-index"); cmd_add(&c, "--no-ext-diff");
+		cmd_add(&c, "--ignore-submodules=none"); cmd_add(&c, "--no-prefix"); cmd_add(&c, "--");
+		git_spawn(r, k ? SLOT_CACHED : SLOT_DIFF, &c);
+		cmd_free(&c);
+	}
+}
+
 static void start_refresh(Repo *r)
 {
 	Cmd c;
@@ -198,7 +218,6 @@ static void start_refresh(Repo *r)
 	r->dirty = 0;
 	r->pend = r->ver;
 	r->busy = BUSY_REFRESH;
-	r->phase = 1;
 	r->left = 0;
 	r->nproc = 0;
 	r->failed = 0;
@@ -208,20 +227,24 @@ static void start_refresh(Repo *r)
 	cmd_add(&c, "-z");
 	cmd_add(&c, "--branch");
 	cmd_add(&c, "--untracked-files=normal");
-	cmd_add(&c, "--ignored=traditional");
+	cmd_add(&c, "--ignored=matching");   /* traditional also reads every directory in an ignored one */
 	if (git_spawn(r, SLOT_STATUS, &c)) { r->busy = 0; msg("git: cannot run git", NULL); }
+	else if (r->watched) start_diffs(r);   /* else a change before the watch would be missed: done() */
 	cmd_free(&c);
 }
 
 /* The log's range from status's ahead/behind (magit-insert-unpushed-to-
    upstream-or-recent, magit-insert-unpulled-from-upstream): one log covers
-   the recent, unmerged and unpulled commits and the two headers' subjects. */
+   the recent, unmerged and unpulled commits and the two headers' subjects.
+   Read again only when something but the index moved in .git (git_counts):
+   after s and u it would only make the screen wait (GitLog.tla). */
 static void start_reads(Repo *r)
 {
 	Branch *b = &r->br;
 	Cmd c;
-	r->phase = 2;
-	for (int s = SLOT_LOG; s < SLOT_WRITE; s++) r->out[s].n = 0;
+	if (!r->refs && !r->blind) return;
+	r->refs = 0;
+	r->out[SLOT_LOG].n = r->out[SLOT_DESCRIBE].n = 0;
 	r->logmode = LOG_NONE;
 	if (b->oid && strcmp(b->oid, "(initial)")) {
 		cmd_git(&c, 1);
@@ -243,16 +266,6 @@ static void start_reads(Repo *r)
 		}
 		cmd_add(&c, "--");
 		git_spawn(r, SLOT_LOG, &c);
-		cmd_free(&c);
-	}
-	for (int k = 0; k < 2; k++) {
-		/* magit-insert-unstaged-changes, magit-insert-staged-changes; the
-		   unstaged as diff-files, which never writes the index (git_diff) */
-		cmd_git(&c, 1);
-		git_diff(&c, k ? T_STAGED : T_UNSTAGED);
-		cmd_add(&c, "--ita-visible-in-index"); cmd_add(&c, "--no-ext-diff");
-		cmd_add(&c, "--ignore-submodules=none"); cmd_add(&c, "--no-prefix"); cmd_add(&c, "--");
-		git_spawn(r, k ? SLOT_CACHED : SLOT_DIFF, &c);
 		cmd_free(&c);
 	}
 	r->rc[SLOT_DESCRIBE] = 1;
@@ -284,13 +297,8 @@ static void done(Repo *r, int slot)
 {
 	r->left--;
 	if (slot == SLOT_WRITE) { git_write_step_done(r); return; }
-	if (r->left) return;
-	if (r->phase == 1) {
-		if (r->rc[SLOT_STATUS] || parse_status(r->out[SLOT_STATUS].s, r->out[SLOT_STATUS].n, &r->br)) {
-			r->busy = 0;
-			msg("git: status failed", NULL);
-			return;
-		}
+	if (slot == SLOT_STATUS && (r->rc[slot] || parse_status(r->out[slot].s, r->out[slot].n, &r->br))) r->failed = 2;
+	else if (slot == SLOT_STATUS) {
 		/* the ignored entries, for the watches */
 		r->ignp.n = 0; r->nign = 0;
 		const char *s = r->out[SLOT_STATUS].s;
@@ -307,14 +315,15 @@ static void done(Repo *r, int slot)
 			}
 		}
 		if (!r->watched) { r->watched = 1; git_watch(r); }
+		if (r->nproc == 1) start_diffs(r);
 		start_reads(r);
-		if (!r->left) { r->left = 1; done(r, -1); }
-		return;
 	}
+	if (r->left) return;
 	if (r->failed) {
 		/* a missing read would show a clean tree */
+		r->refs = 1;
 		r->busy = 0;
-		msg("git: cannot run git", NULL);
+		msg(r->failed == 2 ? "git: status failed" : "git: cannot run git", NULL);
 		return;
 	}
 	git_build_status(r);
@@ -404,7 +413,7 @@ Repo *git_repo(const char *dir)
 	   command of its own (env) that Windows lacks.  git runs it with its
 	   shell; a git with no message file to edit never calls it. */
 	putenv((char *)"GIT_EDITOR=" EDITOR);
-	r->dirty = 1;
+	r->dirty = r->refs = r->blind = 1;
 	for (int s = 0; s < NSLOT; s++) r->pid[s] = -1;
 	r->next = git_repos;
 	git_repos = r;

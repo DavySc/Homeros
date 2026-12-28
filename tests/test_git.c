@@ -655,8 +655,8 @@ static void again_check(void)
 	git_free();
 }
 
-/* a buried log is not read again after a write: the write's refresh runs
-   the status's reads only */
+/* a buried log is not read again after a write, nor the status's own when
+   only the index moved: git add, status and the two diffs */
 static void bury_check(void)
 {
 	fresh();
@@ -667,9 +667,14 @@ static void bury_check(void)
 	free(run(": > '%s'", gitlog));
 	git_key(&e, 's');
 	settle();
+#ifndef _WIN32
 	char *o = run("grep -c . '%s'", gitlog);
-	if (atoi(o) > 5) fail("buried-log", "s", "%d git processes for git add and its refresh", atoi(o));
+	if (atoi(o) != 4) fail("buried-log", "s", "%d git processes for git add and its refresh, not 4", atoi(o));
 	free(o);
+#endif
+	git_key(&e, 'g'); git_key(&e, 'r');
+	CHECK(R()->nproc == 3);                    /* the diffs do not wait for status */
+	settle();
 	git_free();
 }
 /* discarding a staged file while another is unmerged (a merge stopped on
@@ -1052,6 +1057,90 @@ static void hold_check(void)
 }
 
 #ifndef _WIN32
+static void shows(const char *name, const char *keys, const char *t)
+{
+	const View *v = &R()->st;
+	const Line *l = &v->ln[v->vis[vis_line(v, t)]];
+	if (l->len != strlen(t) || memcmp(v->pool.s + l->off, t, l->len)) fail(name, keys, "no line \"%s\"", t);
+}
+
+/* what s leaves unread is read again when it moved: a commit, a tag (one
+   named as the index is), and all of it where nothing is watched (GitLog.tla) */
+static void refs_check(void)
+{
+	static const char *const cmd[] = { "git commit -qm Outside", "git tag index",
+		/* more changes than inotify holds, then a commit among those lost */
+		"seq -f n/%g 8000 | xargs touch && git commit -q --allow-empty -m Late" };
+	static const char *const line[] = { "Head:     main Outside", "Tag:      index", "Head:     main Late" };
+	for (int blind = 0; blind < 2; blind++) {
+		free(run("sh src/git/mkrepo.sh '%s' 2>&1 && mkdir '%s/n' && touch '%s/n/0'", repo, repo, repo));
+		git_free();
+		CHECK(git_status(&e, repo) == 0);
+		if (blind) R()->watched = 1;   /* never starts watching */
+		settle();
+		for (int i = 0; i < 3; i++) {
+			free(run("cd '%s' && %s", repo, cmd[i]));
+			if (blind) { R()->dirty = 1; git_schedule(R()); }
+			settle();
+			shows(blind ? "refs-blind" : "refs", cmd[i], line[i]);
+		}
+	}
+	git_free();
+}
+
+/* a file made beside ignored ones, in a directory that holds no others */
+static void ignored_check(void)
+{
+	free(run("sh src/git/mkrepo.sh '%s' 2>&1 && cd '%s' && echo '*.o' > .gitignore && mkdir o && touch o/x.o", repo, repo));
+	git_free();
+	CHECK(git_status(&e, repo) == 0);
+	settle();
+	free(run("touch '%s/o/new.c'", repo));
+	settle();
+	shows("ignored", "", "\xe2\x97\x8b untracked  o/");
+	git_free();
+}
+
+/* c c with nothing staged asks, as magit-commit-assert (Davy, 2026-12-28:
+   "Why do I get git failed when I try to commit my changes?"); and git's
+   reason is said where it gave it on stdout */
+static void commit_check(void)
+{
+	static const char *const setup[] = { "git reset -q", "git reset -q --hard", "git reset -q --hard && rm c.txt",
+		/* a conflict: nothing is asked, git says what it lacks */
+		"git reset -q --hard && git checkout -qb x HEAD~1 && echo x >> b.txt && git commit -qam x && git checkout -q main && { git cherry-pick x >/dev/null 2>&1 || true; }",
+		/* unstaged since, unseen */
+		"true" };
+	static const char *const want[] = { "Nothing staged.  Commit all uncommitted changes? (y or n) ", "Nothing staged: s stages a new file",
+		"Nothing staged", "fatal: Exiting because of an unresolved conflict.", "no changes added to commit (use \"git add\" and/or \"git commit -a\")" };
+	for (size_t i = 0; i < sizeof setup / sizeof *setup; i++) {
+		free(run("sh src/git/mkrepo.sh '%s' 2>&1 && cd '%s' && %s", repo, repo, setup[i]));
+		git_free();
+		CHECK(git_status(&e, repo) == 0);
+		if (i == 4) R()->watched = 1;      /* never starts watching */
+		settle();
+		if (i == 4) free(run("cd '%s' && git reset -q", repo));
+		git_key(&e, 'c'); git_key(&e, 'c');
+		settle();
+		if (strcmp(e.msg, want[i])) fail("commit", setup[i], "echo \"%s\"", e.msg);
+		if (i) continue;
+		git_key(&e, 'y');
+		for (int k = 0; k < 400 && R()->editing != 2; k++) CHECK(loop_once(20) == 0);
+		FILE *f = fopen(R()->editmsg, "w");
+		CHECK(f);
+		fputs("All\n", f);
+		fclose(f);
+		git_editor_done(R(), 1);
+		settle();
+		shows("commit", "c c y", "Head:     main All");
+		staged_is("commit", "c c y", "");
+		char *o = run("cd '%s' && '%s' --no-optional-locks diff --name-only", repo, realgit);
+		if (*o) fail("commit", "c c y", "not committed: %s", o);
+		free(o);
+	}
+	git_free();
+}
+
 /* The one list (Davy, 2026-12-11) against git itself, on random files: a
    file's base (HEAD), index and work tree each edited from the one before;
    now and then a second file, staged whole or untracked.  After the
@@ -1536,6 +1625,9 @@ int main(void)
 		visual_check();
 		kinds_check();
 		conflict_check();
+		refs_check();
+		ignored_check();
+		commit_check();
 #endif
 		unmerged_check();
 	}

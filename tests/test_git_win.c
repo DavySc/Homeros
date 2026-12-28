@@ -90,7 +90,7 @@ int main(void)
 	r->top = top;
 	char common[2 * MAX_PATH];
 	snprintf(common, sizeof common, "%s/.git", top);
-	r->common = common;
+	r->common = r->gitdir = common;
 	str_add(&r->ignp, "build/", 7);
 	size_t at = 0;
 	r->ign = &at; r->nign = 1;
@@ -127,6 +127,29 @@ int main(void)
 		CHECK(git_batch(r, top, b, 0));        /* empty: too large for the buffer */
 		memcpy(b, &z, 4);
 		CHECK(!git_batch(r, top, b, o1));      /* the ignored entry alone */
+	}
+	/* a batch whose first change is the index, its second a ref: the log is read again */
+	{
+		static const WCHAR n1[] = L".git\\index", n2[] = L".git\\HEAD";
+		char b[64] = { 0 };
+		DWORD o1 = 12 + sizeof n1 - sizeof(WCHAR), l1 = sizeof n1 - sizeof(WCHAR), l2 = sizeof n2 - sizeof(WCHAR);
+		memcpy(b, &o1, 4); memcpy(b + 8, &l1, 4); memcpy(b + 12, n1, l1);
+		memcpy(b + o1 + 8, &l2, 4); memcpy(b + o1 + 12, n2, l2);
+		r->refs = 0;
+		CHECK(git_batch(r, top, b, o1 + 12 + l2) && r->refs);
+		r->refs = 0;
+		memset(b, 0, 4);
+		CHECK(git_batch(r, top, b, o1) && !r->refs);
+	}
+	/* Git for Windows' own git, not the program on PATH that starts it */
+	{
+		char path[4 * MAX_PATH], want[2 * MAX_PATH];
+		dir("Git x"); dir("Git x/cmd"); dir("Git x/mingw64"); dir("Git x/mingw64/bin");
+		put("Git x/cmd/git.exe", ""); put("Git x/mingw64/bin/git.exe", "");
+		snprintf(path, sizeof path, "PATH=%s/Git x/cmd;%s", top, getenv("PATH"));
+		snprintf(want, sizeof want, "%s/Git x/mingw64/bin/git.exe", top);
+		_putenv(path);
+		CHECK(!strcmp(git_exe(), want));
 	}
 	put("build/y.o", "y");
 	Sleep(200);

@@ -108,7 +108,7 @@ Outside == /\ ops < MaxOps /\ ops' = ops + 1 /\ repo' = repo + 1
            /\ (IF Variant = "nowatch" THEN UNCHANGED <<ver, dirty>> ELSE ver' = ver + 1 /\ dirty' = TRUE)
            /\ UNCHANGED <<view, pend, busy, own, keys, wq, moved, row, echo, flags>>
 
-\* git status --porcelain=v2 -z --branch, log, diff, diff --cached, describe or the merge log; redraw.
+\* git status --porcelain=v2 -z --branch, diff, diff --cached; log, describe or the merge log if they moved (GitLog.tla); redraw.
 Refresh == /\ dirty /\ Drained /\ busy = "no" /\ wq = <<>> /\ busy' = "refresh" /\ dirty' = FALSE
            /\ pendRepo' = repo /\ pendVer' = ver /\ pendOuts' = outs
            /\ UNCHANGED <<repo, ver, view, own, ops, keys, wq, outs, moved, row, echo, flags>>
