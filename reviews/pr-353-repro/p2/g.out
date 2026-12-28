@@ -1,0 +1,37 @@
+1294 cases, 24 differ, 12 of them where Neovim writes a NUL
+{"text": "abc 𐐀 abc\né é\nbar baz ab\tc λx λx\n", "keys": ["j", "l", "<C-v>", "$", "r", "<C-v>", "<C-v>", "0", "2", ".", "l", "h"]} 
+  nvim ['abc 𐐀 abc', 'lllll', 'bar baz ab\tc λx λx'] [2, 0] 
+  ours ['abc 𐐀 abc', '\x16\x16\x16\x16\x16', 'bar baz ab\tc λx λx'] [2, 0]
+{"text": "bar baz ab\tc\n", "keys": ["$", "r", "<C-v>", "x", "4", "$", "h", "j", "<C-v>", "k", "l", "r", "<C-v>", "<Del>", "y", "l", "2", ".", "k", "v", "h", "$", "r", "<C-v>", "3", "h", "<C-r>", ".", "x", "l", "h"]} 
+  nvim ['\x03\x03\x03\x03\x03\x03\x03\x03\x03\x03\x04'] [1, 0] 
+  ours ['bar baz ab\x03'] [1, 9]
+{"text": "\n   λx   \n      x é\n  \n𐐀 λx \tq abc\n", "keys": ["h", "$", "V", "l", "k", "j", "r", "<C-v>", "<C-v>", ".", "p", "l", "h"]} 
+  nvim ['', 'pppppppp', '      x é', '  ', '𐐀 λx \tq abc'] [1, 0] 
+  ours ['', '\x16\x16\x16\x16\x16\x16\x16\x16', '      x é', '  ', '𐐀 λx \tq abc'] [1, 0]
+{"text": "é 𐐀 é\n", "keys": ["h", "l", "<C-v>", "j", "j", "j", "2", "5", "6", "l", "A", "<Esc>", "p", ".", "\"", "a", "r", "<C-q>", "u", "f", "f", "f", "f", ".", "w", "2", ".", "<C-v>", "j", "j", "j", "2", "5", "5", "l", "A", "<Esc>", "y", "l", "l", "l", "h"]} 
+  nvim ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                                                                                                                                                                                                                          '] [1, 515] 
+  ours ['é 𐐀 é                                                                                                                                                                                                                                                            \uffff                                                                                                                                                                                                                                                               '] [1, 520]
+{"text": "   abc\nabc x é abc\nab\tc bar baz abc\n", "keys": ["$", "w", "<C-v>", "h", "$", "r", "<C-v>", "U", "0", "0", "0", "1", "F", "6", "0", "0", "3", "r", "<C-v>", "9", "j", "y", "l", "$", "v", "r", "<C-v>", "9", "J", "h", "2", ".", "l", "h"]} 
+  nvim ['   abc', '\t\t\t😀😀', '\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t'] [3, 0] 
+  ours ['   abc', '\t\t\t😀😀', 'ab\tc bar baz a\t\t'] [3, 14]
+{"text": "   abc   \n\nabc ab\tc x\nbar baz\n", "keys": ["l", "V", "r", "<C-v>", "<C-v>", "2", ".", "2", ".", "r", "<C-q>", "x", "7", "r", "h", "<C-r>", "l", "h"]} 
+  nvim ['h\x02\x02\x02\x02\x02\x02\x02\x02', '', 'abc ab\tc x', 'bar baz'] [1, 0] 
+  ours ['h\x16\x16\x16\x16\x16\x16\x16\x16', '', 'abc ab\tc x', 'bar baz'] [1, 0]
+{"text": "é λx x\n", "keys": ["h", "v", "r", "<C-v>", "<C-v>", ".", "k", "l", "h"]} 
+  nvim ['k λx x'] [1, 0] 
+  ours ['\x16 λx x'] [1, 0]
+{"text": "é  ab\tc λx\n\né é \n", "keys": ["w", "l", "9", "r", "<C-v>", "u", "2", "0", "1", "4", "l", "9", "r", "<C-q>", "0", "3", "2", "$", "v", "r", "<C-v>", "u", "2", "0", "1", "4", ".", "l", "h"]} 
+  nvim ['——————————', '', 'é é '] [1, 0] 
+  ours ['é  ab\tc λ—', '', 'é é '] [1, 10]
+{"text": "𐐀 𐐀 é ab\tc\n", "keys": ["h", "V", "w", "l", "r", "<C-v>", "6", "5", "r", "l", "u", "k", "v", "h", "j", "w", "r", "<C-v>", "0", "1", "3", "3", "r", "<C-v>", "6", "5", "l", "x", "w", "h", "l", "h"]} 
+  nvim ['AAAé ab\tc'] [1, 5] 
+  ours ['AAA\r\r\r\r\r\r'] [1, 7]
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["r", "<C-v>", "U", "0", "0", "1", "1", "0", "0", "0", "0", "l", "x"]} 
+  nvim ['\udcf4\udc90\udc80\udc80c def', '\tghi jkl', 'xyz'] [1, 4] 
+  ours ['ac def', '\tghi jkl', 'xyz'] [1, 1]
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["g", "r", "<C-v>", "6", "5"]} 
+  nvim ['Abc def', '\tghi jkl', 'xyz'] [1, 0] 
+  ours ['abc def', '\tghi jkl', 'xyz'] [1, 0]
+{"text": "abc def\n\tghi jkl\nxyz\n", "keys": ["g", "r", "<C-v>", "0", "6", "5", "x"]} 
+  nvim ['bc def', '\tghi jkl', 'xyz'] [1, 0] 
+  ours ['', '\tghi jkl', 'xyz'] [1, 0]

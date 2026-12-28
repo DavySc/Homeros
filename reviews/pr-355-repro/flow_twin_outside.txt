@@ -1,0 +1,32 @@
+# 2nd pass: the line's text stands once in the diff, twice in the file: after a push the draft goes to the other one
+$ git init -q --bare -b main hub.git && git init -q -b main p && cd p && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f'
+$ cd p && printf 'DECLARE @n int = 0;\nSET @x = 1;\n' > import.sql && for i in $(seq 3 24); do echo "-- line $i" >> import.sql; done && git add . && git commit -qm init && git push -q ../hub.git main
+$ cd p && git checkout -qb import-batches && sed -i '20s/.*/SET @x = 1;/' import.sql && git commit -qam batches && git push -q ../hub.git import-batches import-batches:refs/pull/412/head && git checkout -q main && git branch -qD import-batches
+$ cd p && git remote add origin https://github.com/acme/ledger.git && git config url."$FLOW_DIR/hub.git".insteadOf https://github.com/acme/ledger.git
+$ python3 "$FLOW_SRC/forgehost.py"
+$ git clone -q hub.git w && cd w && git config user.email t@t && git config user.name t && git checkout -q import-batches
+cd p
+start import.sql
+see import.sql
+keys <Space>gi
+see ○ Batch the ledger import
+keys /Batch the<CR><CR>
+see Batch the ledger import  #412
+keys /^ *20  +<CR>c
+see : Z Z to send, Z Q to drop
+keys iWhy 1 here, in the loop?<Esc>ZZ
+see          you   
+# the author changes that line, and one beside the other "SET @x = 1;", which now is in the diff
+$ cd ../w && sed -i '20s/.*/SET @x = 2;/; 3s/.*/-- line three/' import.sql && git commit -qam answer && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+see line three
+$ sleep 1
+keys ggR
+see Comments only
+keys Comments<CR>
+$ sleep 2
+# the draft's line is gone: R must not send it for line 2
+$ ! grep -q '"line":2,' ~/forgehost.sent 2>/dev/null
+$ touch ~/forgehost.stop
+keys :q!<CR>
+end

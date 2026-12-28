@@ -170,7 +170,7 @@ static void gh_ask(Page *p)
 	const Site *s = &p->site;
 	Str b = { 0 };
 	if (str_addf(&b, "{\"query\":\"%s\",\"variables\":{\"o\":\"%s\",\"r\":\"%s\",\"n\":%lld}}", QUERY, s->org, s->repo, p->id)) p->r.bad = 1;
-	else page_ask(p, Q_ISSUE, p->id, b.s, "https://api.github.com/graphql");
+	else page_ask(p, Q_ISSUE, p->id, b.s, GH_API);
 	str_free(&b);
 }
 
@@ -260,7 +260,6 @@ static void github(Page *p, View *v, const Doc *d, int w)
 /* --- Azure DevOps ------------------------------------------------------------------------- */
 
 #define ORG "https://dev.azure.com/%s/"
-#define API ORG "%s/_apis/"
 
 /* the number a link's address ends with; -1 none */
 static long long last_number(const char *s)
@@ -293,10 +292,10 @@ static void az_ask(Page *p, int round)
 	const Doc *d;
 	if (!round) {
 		page_ask(p, Q_ME, 0, NULL, ORG "_apis/connectionData", s->org);
-		page_ask(p, Q_ITEM, p->id, NULL, API "wit/workitems/%lld?$expand=relations&api-version=7.1", s->org, s->proj, p->id);
+		page_ask(p, Q_ITEM, p->id, NULL, AZ_API "wit/workitems/%lld?$expand=relations&api-version=7.1", s->org, s->proj, p->id);
 		page_ask(p, Q_PROJ, 0, NULL, ORG "_apis/projects/%s?api-version=7.1", s->org, s->proj);
-		page_ask(p, Q_TYPES, 0, NULL, API "wit/workitemtypes?api-version=7.1", s->org, s->proj);
-		page_ask(p, Q_TALK, p->id, NULL, API "wit/workItems/%lld/comments?$top=100&order=desc&api-version=7.1-preview.4", s->org, s->proj, p->id);
+		page_ask(p, Q_TYPES, 0, NULL, AZ_API "wit/workitemtypes?api-version=7.1", s->org, s->proj);
+		page_ask(p, Q_TALK, p->id, NULL, AZ_API "wit/workItems/%lld/comments?$top=100&order=desc&api-version=7.1-preview.4", s->org, s->proj, p->id);
 	} else if (round == 1 && (d = page_doc(p, Q_ITEM, p->id))) {
 		const Doc *t = page_doc(p, Q_PROJ, 0);
 		if (t) page_ask(p, Q_TEAM, 0, NULL, ORG "_apis/projects/%s/teams/%s/members?$top=500&api-version=7.1", s->org, s->proj,
@@ -305,15 +304,15 @@ static void az_ask(Page *p, int round)
 		long long id;
 		long rev = json_int(d->s.s, d->t, doc_at(d, 0, "rev"));
 		/* oldest first, so the last ones are asked for by their place */
-		page_ask(p, Q_LOG, p->id, NULL, API "wit/workItems/%lld/updates?$skip=%ld&api-version=7.1", s->org, s->proj, p->id, rev > 50 ? rev - 50 : 0);
+		page_ask(p, Q_LOG, p->id, NULL, AZ_API "wit/workItems/%lld/updates?$skip=%ld&api-version=7.1", s->org, s->proj, p->id, rev > 50 ? rev - 50 : 0);
 		for (int k = 0, l; (l = link_at(p, d, k, &id)) >= 0; k++) {
 			if ((l == L_CHILD || l == L_PARENT) && str_addf(&b, "%s%lld", b.n ? "," : "{\"errorPolicy\":\"omit\",\"ids\":[", id)) p->r.bad = 1;
 			if (l != L_PR) continue;
 			page_ask(p, Q_PR, id, NULL, ORG "_apis/git/pullrequests/%lld?api-version=7.1", s->org, id);
-			page_ask(p, Q_BUILD, id, NULL, API "build/builds?branchName=refs/pull/%lld/merge&maxBuildsPerDefinition=1&api-version=7.1", s->org, s->proj, id);
+			page_ask(p, Q_BUILD, id, NULL, AZ_API "build/builds?branchName=refs/pull/%lld/merge&maxBuildsPerDefinition=1&api-version=7.1", s->org, s->proj, id);
 		}
 		if (b.n && str_addz(&b, "],\"fields\":[\"System.Title\",\"System.WorkItemType\",\"System.State\",\"System.AssignedTo\"]}")) p->r.bad = 1;
-		if (b.n) page_ask(p, Q_KIN, 0, b.s, API "wit/workitemsbatch?api-version=7.1", s->org, s->proj);
+		if (b.n) page_ask(p, Q_KIN, 0, b.s, AZ_API "wit/workitemsbatch?api-version=7.1", s->org, s->proj);
 		str_free(&b);
 	}
 }
@@ -489,7 +488,7 @@ static void view(Page *p, View *v, int w)
 /* what the item of section i is named by, "" one of another repository; NULL: i is in none */
 static const char *of(const View *v, int i)
 {
-	while (i >= 0 && v->sec[i].type != T_ITEM) i = v->sec[i].parent;
+	i = sec_up(v, i, T_ITEM);
 	return i < 0 ? NULL : sec_value(v, i);
 }
 
@@ -546,7 +545,7 @@ static void change(Editor *e, Page *p, Sent *s, void (*then)(Editor *, Page *, c
 static void place(const Page *p, long long id, const char *sub, char *u, size_t n)
 {
 	const Site *s = &p->site;
-	if (s->az) snprintf(u, n, API "wit/workitems/%lld%s", s->org, s->proj, id, *sub ? sub : "?api-version=7.1");
+	if (s->az) snprintf(u, n, AZ_API "wit/workitems/%lld%s", s->org, s->proj, id, *sub ? sub : "?api-version=7.1");
 	else snprintf(u, n, HUB "repos/%s/%s/issues/%lld%s", s->org, s->repo, id, sub);
 }
 
@@ -726,7 +725,7 @@ static int task(Page *p, const char *s, char *u, size_t z)
 	size_t line = strcspn(s, "\n");
 	const char *rest = s + line + strspn(s + line, "\n");
 	if (d && t->az) {
-		snprintf(u, z, API "wit/workitems/$Task?api-version=7.1", t->org, t->proj);
+		snprintf(u, z, AZ_API "wit/workitems/$Task?api-version=7.1", t->org, t->proj);
 		r = str_addz(b, "[") || op(b, "fields", "System.Title", s)
 			|| op(b, "fields", "System.AreaPath", page_str(p, d, az_field(d, n, "System.AreaPath")))
 			|| op(b, "fields", "System.IterationPath", page_str(p, d, az_field(d, n, "System.IterationPath")))
@@ -734,7 +733,7 @@ static int task(Page *p, const char *s, char *u, size_t z)
 			|| str_addf(b, ",{\"op\":\"add\",\"path\":\"/relations/-\",\"value\":{\"rel\":\"System.LinkTypes.Hierarchy-Reverse\",\"url\":\"" ORG
 			            "_apis/wit/workItems/%lld\"}}]", t->org, p->id);
 	} else if (d) {
-		snprintf(u, z, "%s", HUB "graphql");
+		snprintf(u, z, "%s", GH_API);
 		char repo[128], up[128];
 		snprintf(repo, sizeof repo, "%s", page_str(p, d, doc_at(d, 0, "data.repository.id")));
 		snprintf(up, sizeof up, "%s", page_str(p, d, doc_at(d, n, "id")));
@@ -791,7 +790,7 @@ static void compose(Editor *e, Page *p, int k, long long id, int text)
    the line is; -1: something else's line */
 static long long target(const Page *p, const View *v, int i)
 {
-	while (i >= 0 && v->sec[i].type != T_ITEM) i = v->sec[i].parent;
+	i = sec_up(v, i, T_ITEM);
 	if (i < 0 || !v->sec[i].parent) return p->id;
 	const char *s = sec_value(v, i);
 	return *s == 'w' ? last_number(s) : -1;

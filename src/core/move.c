@@ -635,10 +635,13 @@ static void curs_columns(Editor *e, Win *w, int may_scroll)
 			w->skipcol += (size_t)(ex * w2);
 			wrow -= ex;
 		}
-	} else if (!p_sms && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;
-	/* (kept for a cursor past the end of a line as tall as the window, which
-	   needs a row below: Neovim drops it there each second time it looks,
-	   measured after :redraw!, and here every frame looks) */
+	} else if (!p_sms) {
+		/* the rows a cursor past the end of a line as tall as the window
+		   needs below stay skipped: Neovim drops them, seen after a
+		   Backspace, each second time it looks, and here every frame looks */
+		long need = did_sub ? wrow + (long)w->skipcol / w2 - w->h + 1 : 0;
+		w->skipcol = need > 0 ? (size_t)(need * w2) : 0;
+	}
 	w->frame->s.wrow = (int)wrow;
 	w->frame->s.wcol = (int)wcol;
 	w->frame->s.crow = b.crow;
@@ -1378,7 +1381,7 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol)
 			if (f && t == n - 1) break;
 			w->top++;
 		}
-		w->frame->s.bv = 0;
+		w->frame->s.bv = w->vc.ok = 0;   /* w_valid's WROW: the next frame finds the cursor's column again */
 		row = w->h - 1;
 	} else if (row == 0 && e->dragging && (lnr)w->line == n - 1 && w->line == w->top)
 		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */
