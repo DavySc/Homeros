@@ -227,6 +227,77 @@ static void offers(Editor *e, const char *want)
 	CHECK(!strcmp(shown(e), want));
 }
 
+/* a snippet's blanks: the names that fit are there on arrival, by the
+   blank's place or its mirror's; Enter on one goes on, C-y stays, Backspace
+   empties the blank */
+static Editor *inserted(const char *name, const char *t, const char *k, const char *s);
+
+static void blanks(void)
+{
+	static const char *const file = "create table orders (id int, total int)\ncreate table lines (id int, qty int)\n |";
+	Editor *e = at(file, "insr");
+	feed(e, 25);
+	offers(e, "orders lines");                      /* names alone: no word, function or snippet */
+	CHECK(e->ks.visual && e->pumsel == -1);
+	feed(e, 14), feed(e, 14), feed(e, KEY_ENTER);   /* taken, and on to the column */
+	offers(e, "id qty");                            /* @c says nothing: c in the list does */
+	CHECK(e->ks.visual);
+	feed(e, KEY_BS);
+	offers(e, "id qty");
+	CHECK(e->mode == MODE_INSERT);
+	feed(e, 'q'), feed(e, 25);                      /* taken, still there */
+	CHECK(!e->pum && e->mode == MODE_INSERT);
+	feed(e, 'x'), feed(e, KEY_S_TAB);
+	offers(e, "orders lines");
+	feed(e, 'z');                                   /* a key's list is of everything that fits: none */
+	CHECK(!e->pum);
+	feed(e, KEY_TAB), feed(e, KEY_ESC);
+	CHECK(!e->pum && !e->ks.visual);
+	size_t n;
+	const unsigned char *l = core_line(e, 2, &n);
+	CHECK(n == 41 && !memcmp(l, " declare @qtyx int; insert into z (qtyx) ", n));
+	core_free(e);
+	/* a function picked wants its arguments: Enter stays */
+	e = at(file, "insr");
+	feed(e, 25), feed(e, KEY_TAB), feed(e, KEY_TAB);
+	CHECK(e->mode == MODE_INSERT && !e->pum);       /* the end is no blank */
+	feed(e, KEY_ESC);
+	CHECK(!snip_insert(e, "insr") && e->pum);
+	feed(e, KEY_ESC);
+	CHECK(!e->pum);
+	feed(e, 'q'), feed(e, 'q');   /* a macro would not find the list again */
+	CHECK(!snip_insert(e, "insr") && e->ks.visual && !e->pum);
+	feed(e, KEY_ESC), feed(e, 'q'), core_free(e);
+	e = at("create table orders (id int)\n |", "lst");
+	feed(e, 25);
+	for (const char *k = "isnul"; *k; k++) feed(e, *k);
+	feed(e, 14), feed(e, KEY_ENTER), feed(e, '(');
+	l = core_line(e, 1, &n);
+	CHECK(n == 19 && !memcmp(l, " select isnull(, cb", n));
+	feed(e, KEY_ESC), core_free(e);
+	/* a variable; in a file that is not SQL no names (a language server's
+	   snippets) */
+	e = at("declare @n int; create table orders (id int)\n |", "vari");
+	feed(e, 25);
+	offers(e, "@n");
+	feed(e, KEY_ESC), core_free(e);
+	e = inserted("b.cs", "create table orders (id int)\n", "", "insr");
+	CHECK(e->ks.visual && !e->pum);
+	feed(e, KEY_ESC), core_free(e);
+	/* a blank come back to: a key's list is of all that fits, not its names;
+	   the cursor in another blank asks nothing of this one */
+	e = at("create table orders (id int)\n | from orders", "lst");
+	feed(e, 25);
+	offers(e, "id");
+	feed(e, 'i');
+	CHECK(strstr(shown(e), "isnull"));
+	feed(e, KEY_TAB), feed(e, KEY_S_TAB), feed(e, 'i');
+	CHECK(strstr(shown(e), "isnull"));
+	feed(e, KEY_TAB), feed(e, KEY_BS), feed(e, KEY_LEFT), feed(e, 'q'), feed(e, 'q');
+	offers(e, "");
+	feed(e, KEY_ESC), core_free(e);
+}
+
 /* What the popup offers by where the cursor is in its statement (the
    formatter's statement tree), as SSMS's IntelliSense does, matched by
    word parts as nvim-cmp does */
@@ -256,6 +327,14 @@ static void complete(void)
 	e = at(t, ".");
 	offers(e, "at msg");
 	feed(e, KEY_ESC), core_free(e);
+	/* a parenthesis at a table's place is no column list */
+	static const char *const paren[] = { "update (select id from |", "delete from (select id from |", "select * from (|", "select * from (orders o join |" };
+	for (int i = 0; i < 4; i++) {
+		snprintf(t, sizeof t, "%s%s", file, paren[i]);
+		e = at(t, "o");
+		CHECK(e->pum && !strcmp(e->pum[0].word, "orders") && !strcmp(e->pum[0].kind, "Table"));
+		feed(e, KEY_ESC), core_free(e);
+	}
 	/* an alias of no table: nothing */
 	snprintf(t, sizeof t, "%sselect x|", file);
 	e = at(t, ".");
@@ -414,6 +493,7 @@ static void complete(void)
 	paste(e, w + 1);   /* 96 bytes: KEY_PASTE_END + 96 ends in 'a' */
 	CHECK(!e->pum);
 	feed(e, KEY_ESC), core_free(e);
+	blanks();
 	/* none in a comment or a string */
 	e = typed("p.sql", "-- sel");
 	CHECK(!e->pum);
@@ -750,7 +830,7 @@ static void insert(int total)
 	CHECK(!tools_pick(&pe, PICK_SNIPPETS) && tools_key(&pe, 'g') && tools_key(&pe, KEY_DOWN) && tools_key(&pe, KEY_ENTER));
 	is(&pe, "H\n");
 	CHECK(!core_open(&pe, path) && !tools_pick(&pe, PICK_SNIPPETS));
-	for (int k = 0; k < 4; k++) CHECK(tools_key(&pe, KEY_DOWN));
+	for (int k = 0; k < 3; k++) CHECK(tools_key(&pe, KEY_DOWN));
 	for (const char *k = "pure"; *k; k++) CHECK(tools_key(&pe, *k));
 	CHECK(tools_key(&pe, KEY_ENTER));
 	is(&pe, "SELECT 1\n");
@@ -795,7 +875,7 @@ int main(int argc, char **argv)
 		static char b[1 << 17];
 		if (i < n) snprintf(b, sizeof b, "```sql\n-- s%04d : case %d\n%s\n```\n", i, i, body[i]);
 		else strcpy(b, "```sql\n-- pure\nSELECT 1\n```\n```sql\nno name\n```\n```text\n-- notsql : x\nY\n```\n"
-		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
+		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- insr : i\ndeclare @${2:c} int; insert into ${1:t} (${2:c}) $0\n```\n```sql\n-- vari : v\nset ${1:@var} = 1\n```\n```sql\n-- lst : l\nselect ${1:a}, ${3:c}${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
 		               "## 6. Task (default)\n```sql\n-- gtsk : t\nT\n```\n## 2. Default\n```sql\n-- gdef : d\nD\n```\n"
 		               "## 3. Context (`@<task>_type`)\n```sql\n-- dtz : c\nC\n```\n"
 		               "## 11. Shared helpers\n```sql\n-- ghlp : h\nH\n```\n");
@@ -817,7 +897,7 @@ int main(int argc, char **argv)
 		quiet();
 		popup();
 		groups();
-		insert(n + 7);
+		insert(n + 10);
 		complete();
 	}
 	return 0;

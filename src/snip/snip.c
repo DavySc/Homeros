@@ -234,6 +234,8 @@ static void select_stop(Editor *e, Stop *t)
 	sel = 1;
 }
 
+static void show(Editor *e);
+
 /* M.jump() from stop number cur: 1 when it moved, 0 when there is nowhere
    to go that way. */
 static int jump(Editor *e, int dir, int cur)
@@ -260,7 +262,7 @@ static int jump(Editor *e, int dir, int cur)
 	if (!S.b) return 1;
 	select_stop(e, &S.s[best]);
 	if (dest == 0) stop();
-	else S.line = e->win->line, S.col = e->win->col;
+	else S.line = e->win->line, S.col = e->win->col, show(e);
 	return 1;
 }
 
@@ -500,7 +502,7 @@ static int heading_has(const char *h, const char *w)
 typedef struct { size_t w, of; const char *kind, *menu; int pri; } Cand;
 static Str pool, cands;
 static int *pick, *score, npick, pickcap;
-static struct { Buf *b; int nr, ok; size_t line, col; } W;   /* the word cands are for, ok: a popup */
+static struct { Buf *b; int nr, ok; size_t line, col; } W;   /* the word cands are for, ok: a popup, 2 show()'s */
 #define CAND(v, i) (((Cand *)(v).s)[i])
 #define NCAND(v) ((int)((v).n / sizeof(Cand)))
 
@@ -520,7 +522,7 @@ static size_t word_start(Editor *e, const unsigned char **l, int sql)
 /* whether the cands are not for the word from a (W) */
 static int fresh(const Editor *e, size_t a)
 {
-	return W.b != e->buf || W.nr != e->buf->nr || W.line != e->win->line || W.col != a;
+	return W.ok == 2 || W.b != e->buf || W.nr != e->buf->nr || W.line != e->win->line || W.col != a;
 }
 
 /* n bytes of w into the pool, NUL-terminated: their offset, or -1 */
@@ -685,6 +687,32 @@ static void popup(Editor *e, int all)
 		if (W.ok) n = rank((const char *)l + a, col - a, 1);
 	} else W.b = NULL;
 	core_pum(e, items, n, -1, a);
+	if (!n && S.b) show(e);
+}
+
+/* A name that is all of a blank; text goes on after the others (a word, a
+   function, an alias, a schema) */
+static int whole(const char *kind) { return !!strstr("Table View Type Column Variable Procedure", kind); }
+
+/* The popup at the blank jumped to (JetBrains' complete()): the names that
+   fit in its place, or in a mirror's when they are none (@column in VALUES:
+   the column's in INSERT's list) and match what is typed.  A key there
+   lists all that fits, as anywhere, and these again when nothing does. */
+static void show(Editor *e)
+{
+	int n = 0;
+	size_t ls = core_line_start(e, e->win->line), a = S.s[S.cur].a.at, z = cursor(e);
+	if (!ext(e->buf, ".sql") || e->ks.recording || a < ls || a > z) return;
+	E = e;
+	W.ok = 2, W.b = e->buf;
+	for (int i = 0; i < S.n && !n; i++) {
+		Stop *t = &S.s[(S.cur + i) % S.n];
+		if (t->idx != S.s[S.cur].idx) continue;
+		collect(e, t->a.at, t->z.at);
+		for (int j = 0; j < NCAND(cands); j++) if (whole(CAND(cands, j).kind)) CAND(cands, n) = CAND(cands, j), n++;
+		cands.n = (size_t)n * sizeof(Cand);
+	}
+	core_pum(e, items, rank((const char *)core_line(e, e->win->line, &(size_t){ 0 }) + a - ls, z - a, 1), -1, a - ls);
 }
 
 /* The server's names were on their way: the word's list again */
@@ -692,8 +720,10 @@ static void again(void *ctx)
 {
 	Editor *e = E;
 	(void)ctx;
-	if (W.b != e->buf || e->mode != MODE_INSERT) return;
+	int blank = W.ok == 2;
+	if (W.b != e->buf || (blank ? !S.b : e->mode != MODE_INSERT)) return;   /* a blank's, and the snippet has ended */
 	if (e->pum == items && e->pumsel >= 0) loop_timer(again, NULL, 50);   /* one is picked */
+	else if (blank) show(e), core_changed = 1;
 	else W.b = NULL, popup(e, 1), core_changed = 1;
 }
 
@@ -796,7 +826,7 @@ int snip_insert(Editor *e, const char *name)
 }
 
 /* A picked item replaces the word: a snippet expands, a T-SQL word comes
-   in capitals when the word typed has capitals only */
+   in capitals when the word typed has capitals only.  1: a whole() name. */
 static int accept(Editor *e, int s)
 {
 	Cand c = CAND(cands, pick[s]);
@@ -817,7 +847,7 @@ static int accept(Editor *e, int s)
 		for (char *p = w; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32;
 	if (core_edit(e, a, z - a, w, n)) return -1;
 	set_cursor(e, a + n);
-	return 0;
+	return whole(c.kind);
 }
 
 /* The popup's keys (cmp's preset.insert and Davy's Tab, S-Tab and Enter):
@@ -833,8 +863,10 @@ static int pum_key(Editor *e, int k)
 	case KEY_ENTER: if (s >= 0) break; close_pum(e); return 0;   /* only a picked item */
 	default: return 0;
 	}
-	accept(e, s);
+	if (sel && e->ks.visual) sel = 0, keys_feed(e, 'c', 0);   /* the name replaces the placeholder */
+	int name = accept(e, s) == 1;
 	if (S.b && e->mode == MODE_INSERT) after(e, 1);   /* as a key: the blank's mirrors take the name */
+	if (S.b && name && k == KEY_ENTER) jump(e, 1, S.s[S.cur].idx);
 	return 1;
 }
 
@@ -853,14 +885,17 @@ static int key(Editor *e, int k, int pending)
 	int ins = e->mode == MODE_INSERT;
 	if (sel && e->ks.visual) {
 		/* select mode: a character or Enter replaces the selection,
-		   Backspace deletes it, Esc leaves it; other keys act as in Visual
-		   mode (Vim's visual.txt, Select mode); <S-Tab> and CTRL-W do nothing
-		   there in Neovim (measured: CTRL-W then x, v, a, CTRL-W, Del, Tab) */
+		   Backspace empties it and stays in Insert mode (Davy's choice,
+		   2026-12-27: Neovim's Normal mode ends the snippet), Esc leaves it;
+		   other keys act as in Visual mode (Vim's visual.txt, Select mode);
+		   <S-Tab> and CTRL-W do nothing there in Neovim (measured: CTRL-W
+		   then x, v, a, CTRL-W, Del, Tab) */
 		if (k == KEY_S_TAB || k == 23) return 1;
 		int del = k == KEY_BS || k == KEY_DEL, typed = k == KEY_ENTER || k >= KEY_PASTE || (k >= ' ' && k != 127 && k < 0x110000);
 		if (k == KEY_ESC || del || typed) {
 			sel = 0;
-			keys_feed(e, k == KEY_ESC ? k : del ? 'd' : 'c', 0);
+			keys_feed(e, k == KEY_ESC ? k : 'c', 0);
+			if (k == KEY_ESC) close_pum(e);
 			if (!typed) { if (S.b) after(e, 0); return 1; }
 		}
 	}

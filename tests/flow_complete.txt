@@ -2,8 +2,10 @@
 # Completion as Davy types it: the popup opens by itself in a .sql file
 # (keys, main.c's word on whether more keys wait, snippets), C-y takes a
 # snippet of the catalogue.  A window function by what it computes, over the
-# query's own columns, its name selected to type another.
-$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '```sql\n-- hkping : one row\nselect 1 as pong;\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+# query's own columns, its name selected to type another.  A snippet with
+# blanks: the file's tables are there at the first, Enter takes one and goes
+# on to its columns.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '```sql\n-- hkping : one row\nselect 1 as pong;\n```\n```sql\n-- hkrow : put a row in\ninsert into ${1:tab} (${2:col}) values (@${2:col});\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
 start q.sql
 see q.sql
 keys ihkp
@@ -17,5 +19,15 @@ keys <C-y>
 see ver (partition by region order by sold_on rows between unbounded preceding and current row) as
 keys so_far
 see current row) as so_far
+keys <Esc>cc
+keys create table parcel (weight int, height int);<CR>hkrow
+see put a row in
+keys <C-y>
+see Table
+keys <C-n><CR>
+see insert into parcel (col) values (@col);
+see Column
+keys <C-n><C-n><CR>
+see insert into parcel (height) values (@height);
 keys <Esc>:q!<CR>
 end

@@ -8,7 +8,8 @@ expands the body with vim.snippet.expand() at the end of that text in
 Insert mode (nvim --headless, keys sent one at a time through nvim_input
 so its autocmds run as when typing), the driver reaches it through the
 popup.  The lines, the cursor and the mode must match ('s' and 'v' are
-both 'v'; Neovim's select mode is ours Visual).  --record writes the
+both 'v'; Neovim's select mode is ours Visual).  Backspace and Delete in
+Select mode are mapped in Neovim to what Davy chose (2026-12-27).  --record writes the
 cases that match to FILE (test_snip replays it).  Exit 1 on a difference.
 
 Known differences, where Neovim's result is a quirk of its extmarks rather
@@ -103,7 +104,9 @@ vim.defer_fn(_G.nextcase, 10)
 vim.defer_fn(function() io.open(OUT, 'w'):write(vim.json.encode(out)) vim.cmd('qa!') end, 1000 * #cases)
 '''
 SETUP = ('set noswapfile nomore expandtab shiftwidth=4 softtabstop=4 autoindent smarttab '
-         'nostartofline backspace=indent,eol,start tabstop=8 nowrap shortmess+=I scrolloff=6')
+         'nostartofline backspace=indent,eol,start tabstop=8 nowrap shortmess+=I scrolloff=6'
+         # Davy's choice: in a selected placeholder they empty it and stay in Insert mode
+         ' | snoremap <BS> <C-g>c| snoremap <Del> <C-g>c')
 
 def nvim1(cases):
     with tempfile.TemporaryDirectory() as d:
