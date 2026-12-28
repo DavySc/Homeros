@@ -1,0 +1,36 @@
+file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same(id, &now)) return SAVE_CHANGED;~
+file: a file deleted since is refused~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
+file: a deleted file made again over one that appeared meanwhile~test TESTS=file_save~~src/file/file.c~(force ? rename(tmp, real) : file_move(tmp, real))~(rename(tmp, real))
+file: in place, the backup a crash left overwritten (SaveInPlace reuse)~test TESTS=file_save~~src/file/state.c~O_WRONLY | O_CREAT | O_EXCL)~O_WRONLY | O_CREAT | O_TRUNC)
+file: rename without fsync (Save_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
+file: identity by path after the swap (review 0, finding 3)~test TESTS=file_save~~src/file/file.c~	*id = mine;~	if (stat(real, &st) == 0) ident(&st, id); else *id = mine;
+file: load identity taken after reading (review 0, finding 3)~test TESTS=file_save~~src/file/load.c~	close(fd);¶	if (!b) { memset~	close(fd);¶	file_id(path, id);¶	if (!b) { memset
+load: a text's identity taken after reading~test TESTS=file_save~~src/file/load.c~		close(fd);¶	}¶	if (!t)~		close(fd);¶		file_id(path, id);¶	}¶	if (!t)
+file: in place without a durable backup~test TESTS=file_save~~src/file/file.c~if (copy_fd(fd, b) || fsync(b) || state_sync_dir(bak)) {~if (copy_fd(fd, b) || state_sync_dir(bak)) {
+file: in place without the recheck after the copy~test TESTS=file_save~~src/file/file.c~	if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }~
+file: in place, torn file not put back~test TESTS=file_save~~src/file/file.c~	if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0~	if (b >= 0 && 0 && lseek(fd, 0, SEEK_SET) == 0
+file: foreign owner lost (temp kept though fchown failed)~test TESTS=file_save~~src/file/file.c~		    && fchown(fd, st.st_uid, st.st_gid))) {~		    && fchown(fd, st.st_uid, st.st_gid) && 0)) {
+file: hard link split by the swap~test TESTS=file_save~~src/file/file.c~	if (now.exists && st.st_nlink > 1) return~	if (now.exists && st.st_nlink > 1 && 0) return
+file: read-only directory refused~test TESTS=file_save~~src/file/file.c~(errno == EACCES || errno == EPERM) && !access(real, W_OK))~(errno == EACCES || errno == EPERM) && !access(real, W_OK) && 0)
+file: watch on the file, not its directory~test TESTS=file_save~~src/file/file.c~? dir : dirname(dir),~? dir : real,
+file: watch never reports~test TESTS=file_save~~src/file/file.c~	return file_id(path, &now) ? -1 : !file_same(id, &now);~	return file_id(path, &now) ? -1 : 0 && !file_same(id, &now);
+file: dangling symlink saved over the link (review of PR 16, 4)~test TESTS=file_save~~src/file/file.c~		ssize_t k = readlink(real, l, sizeof l);~		ssize_t k = (errno = EINVAL, -1);
+file: no :w! without a backup (review of PR 16, 5)~test TESTS=file_save~~src/file/file.c~	if (!backed && !force) goto err;~	if (!backed) goto err;
+file: backup's directory not fsynced (review of PR 16, 6)~test TESTS=file_save~~src/file/file.c~ || fsync(b) || state_sync_dir(bak)) {~ || fsync(b)) {
+save: a new file cannot be saved where rename knows no flags, as on NFS~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶~	return -1;¶
+save: a move refused by the kernel is tried again without the check~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶~
+save: where rename knows no flags, a new file replaces one made meanwhile~test TESTS=file_save~~src/file/file.c~	if (!lstat(to, &st)) errno = EEXIST;~	if (0 && !lstat(to, &st)) errno = EEXIST;
+save: a file cannot be saved where rename knows no exchange~test TESTS=file_save~~src/file/file.c~			if (errno != EINVAL && errno != ENOSYS) {~			if (errno) {
+load: a read cut short by a signal fails the load~test TESTS=file_save~~src/file/load.c~while (r < 0 && errno == EINTR);~while (0);
+load: a failed read taken as a text's end~test TESTS=file_save~~src/file/load.c~== (size_t)-1) return -1;~== (size_t)-1) return 0;
+load: a failed read taken as the file's end~test TESTS=file_save~~src/file/load.c~	if (b && k) { free(b); b = NULL; }~
+save: a directory that would not sync goes unsaid (Save_quietdir)~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real), r;
+save: a file system that syncs no directory cannot be saved on~test TESTS=file_save~~src/file/state.c~	int r = fsync(fd) && errno != EINVAL && errno != ENOTSUP && errno != ENOSYS ? -1 : 0;~	int r = fsync(fd);
+save: a mount that answers ENOTSUP to a directory's sync cannot be saved on (review of PR 378, B1)~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOSYS
+save: a mount that answers ENOSYS to a directory's sync cannot be saved on~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOTSUP
+save: a directory that cannot be opened counts as synced~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return 0;
+save: unsynced, the other program's version goes unsaid~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real) ? (void)(*kept = 0), SAVE_UNSYNCED : r;
+file: a failed look at an open file leaves it open~test TESTS=file_save~~src/file/file.c~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	close(fd);~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	if (e == EINVAL) close(fd);
+save: a file in a directory we may not read cannot be saved~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return -1;
+save: where rename knows no flags, a name that cannot be looked at is written over~test TESTS=file_save~~src/file/file.c~	else if (errno == ENOENT) return rename(from, to);~	else return rename(from, to);
+file: a failed look at an open file reads what stood in memory~test TESTS=file_save~~src/file/file.c~	if (fstat(fd, &st)) e = errno;~	if (fstat(fd, &st)) {}

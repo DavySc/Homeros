@@ -1,0 +1,17 @@
+# second pass: after E667 and undo, :q is refused; the good save after it ends it
+$ echo one > a.txt
+start a.txt
+see one
+keys ccnew text<Esc>
+$ touch /tmp/rv-nosync
+keys :w<CR>
+see E667
+keys u
+keys :q<CR>
+see E37
+$ rm /tmp/rv-nosync
+keys :w<CR>
+see written
+$ test "$(cat a.txt)" = one
+keys :q<CR>
+end
