@@ -720,8 +720,8 @@ static void again(void *ctx)
 {
 	Editor *e = E;
 	(void)ctx;
-	int blank = W.ok == 2 && S.b;
-	if (W.b != e->buf || (e->mode != MODE_INSERT && !blank)) return;
+	int blank = W.ok == 2;
+	if (W.b != e->buf || (blank ? !S.b : e->mode != MODE_INSERT)) return;   /* a blank's, and the snippet has ended */
 	if (e->pum == items && e->pumsel >= 0) loop_timer(again, NULL, 50);   /* one is picked */
 	else if (blank) show(e), core_changed = 1;
 	else W.b = NULL, popup(e, 1), core_changed = 1;

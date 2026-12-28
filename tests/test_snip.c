@@ -229,6 +229,8 @@ static void offers(Editor *e, const char *want)
 /* a snippet's blanks: the names that fit are there on arrival, by the
    blank's place or its mirror's; Enter on one goes on, C-y stays, Backspace
    empties the blank */
+static Editor *inserted(const char *name, const char *t, const char *k, const char *s);
+
 static void blanks(void)
 {
 	static const char *const file = "create table orders (id int, total int)\ncreate table lines (id int, qty int)\n |";
@@ -271,6 +273,15 @@ static void blanks(void)
 	feed(e, 14), feed(e, KEY_ENTER), feed(e, '(');
 	l = core_line(e, 1, &n);
 	CHECK(n == 19 && !memcmp(l, " select isnull(, cb", n));
+	feed(e, KEY_ESC), core_free(e);
+	/* a variable; in a file that is not SQL no names (a language server's
+	   snippets) */
+	e = at("declare @n int; create table orders (id int)\n |", "vari");
+	feed(e, 25);
+	offers(e, "@n");
+	feed(e, KEY_ESC), core_free(e);
+	e = inserted("b.cs", "create table orders (id int)\n", "", "insr");
+	CHECK(e->ks.visual && !e->pum);
 	feed(e, KEY_ESC), core_free(e);
 	/* a blank come back to: a key's list is of all that fits, not its names;
 	   the cursor in another blank asks nothing of this one */
@@ -315,6 +326,14 @@ static void complete(void)
 	e = at(t, ".");
 	offers(e, "at msg");
 	feed(e, KEY_ESC), core_free(e);
+	/* a parenthesis at a table's place is no column list */
+	static const char *const paren[] = { "update (select id from |", "delete from (select id from |", "select * from (|", "select * from (orders o join |" };
+	for (int i = 0; i < 4; i++) {
+		snprintf(t, sizeof t, "%s%s", file, paren[i]);
+		e = at(t, "o");
+		CHECK(e->pum && !strcmp(e->pum[0].word, "orders") && !strcmp(e->pum[0].kind, "Table"));
+		feed(e, KEY_ESC), core_free(e);
+	}
 	/* an alias of no table: nothing */
 	snprintf(t, sizeof t, "%sselect x|", file);
 	e = at(t, ".");
@@ -834,7 +853,7 @@ int main(int argc, char **argv)
 		static char b[1 << 17];
 		if (i < n) snprintf(b, sizeof b, "```sql\n-- s%04d : case %d\n%s\n```\n", i, i, body[i]);
 		else strcpy(b, "```sql\n-- pure\nSELECT 1\n```\n```sql\nno name\n```\n```text\n-- notsql : x\nY\n```\n"
-		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- insr : i\ndeclare @${2:c} int; insert into ${1:t} (${2:c}) $0\n```\n```sql\n-- lst : l\nselect ${1:a}, ${3:c}${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
+		               "```sql\n-- mirr : m\n${1:a} = @${1:a}, ${2:b}\n```\n```sql\n-- two : t\n${1:a} = ${2:b}\n```\n```sql\n-- insr : i\ndeclare @${2:c} int; insert into ${1:t} (${2:c}) $0\n```\n```sql\n-- vari : v\nset ${1:@var} = 1\n```\n```sql\n-- lst : l\nselect ${1:a}, ${3:c}${2:b}\n```\n```sql\n-- wrp : w\nbegin\n\t$0\nend\n```\n"
 		               "## 6. Task (default)\n```sql\n-- gtsk : t\nT\n```\n## 2. Default\n```sql\n-- gdef : d\nD\n```\n"
 		               "## 3. Context (`@<task>_type`)\n```sql\n-- dtz : c\nC\n```\n"
 		               "## 11. Shared helpers\n```sql\n-- ghlp : h\nH\n```\n");
@@ -856,7 +875,7 @@ int main(int argc, char **argv)
 		quiet();
 		popup();
 		groups();
-		insert(n + 9);
+		insert(n + 10);
 		complete();
 	}
 	return 0;

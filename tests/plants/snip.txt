@@ -65,6 +65,13 @@ snip: a name picked goes before the placeholder~test TESTS=snip~~src/snip/snip.c
 snip: Backspace in a blank ends the snippet~test TESTS=snip~~src/snip/snip.c~k == KEY_ESC ? k : 'c', 0);~k == KEY_ESC ? k : del ? 'd' : 'c', 0);
 snip: Esc leaves a blank's list open~test TESTS=snip~~src/snip/snip.c~			if (k == KEY_ESC) close_pum(e);¶~
 snip: names at a blank while a macro is recorded~test TESTS=snip~~src/snip/snip.c~ || e->ks.recording || a < ls || a > z) return;~ || a < ls || a > z) return;
+snip: a waiting list opens after its blank's snippet ended~test TESTS=snip_sql~~src/snip/snip.c~(blank ? !S.b : e->mode~(blank ? 0 : e->mode
+snip: a variable is no name for a blank~test TESTS=snip~~src/snip/snip.c~Type Column Variable Procedure~Type Column Procedure
+snip: a procedure is no name for a blank~test TESTS=snip_sql~~src/snip/snip.c~Type Column Variable Procedure~Type Column Variable
+snip: a view is no name for a blank~test TESTS=snip_sql~~src/snip/snip.c~"Table View Type~"Table Type
+snip: a blank's names in a file that is not SQL~test TESTS=snip~~src/snip/snip.c~if (!ext(e->buf, ".sql") || e->ks.recording || a < ls~if (e->ks.recording || a < ls
+scope: a subquery after UPDATE read as a column list~test TESTS=snip~~src/snip/scope.c~f->clause == C_TARGET && !sub && (!f->st~f->clause == C_TARGET && (!f->st
+scope: a join's parenthesis read as a column list~test TESTS=snip~~src/snip/scope.c~else if (tables && f->clause == C_TARGET && !sub~else if (tables && !sub
 snip: a blank's names from another blank's cursor~test TESTS=snip~~src/snip/snip.c~ || a < ls || a > z) return;~) return;
 snip: a blank's names not kept when nothing else fits~test TESTS=snip~~src/snip/snip.c~	if (!n && S.b) show(e);¶~
 snip: a blank's names taken for its word's list~test TESTS=snip~~src/snip/snip.c~return W.ok == 2 || W.b~return W.b
@@ -330,7 +337,7 @@ scope: GROUP BY offers the list's names on every server~test TESTS=sql_names~~sr
 scope: USING takes a table after its parenthesis~test TESTS=sql_names~~src/snip/scope.c~if (src(q, i)->b == l.b && src(q, i)->at < h) first = i;~if (src(q, i)->b == l.b) first = i;
 scope: deleted is no table of a trigger~test TESTS=sql_names~~src/snip/scope.c~(strcasecmp(name, "inserted") && strcasecmp(name, "deleted"))~strcasecmp(name, "inserted")
 scope: another database's table looked up in the buffer's own~test TESTS=sql_names~~src/snip/scope.c~		const char *db = part(q, &x, 2);~		const char *db = NULL;
-snip: a list that waited opens in another buffer~test TESTS=snip_sql~~src/snip/snip.c~	if (W.b != e->buf || (e->mode != MODE_INSERT && !blank)) return;~	if (e->mode != MODE_INSERT && !blank) return;
+snip: a list that waited opens in another buffer~test TESTS=snip_sql~~src/snip/snip.c~if (W.b != e->buf || (blank ?~if ((blank ?
 sql: a later query of the names that fails loses them all~test TESTS=sql_names~~src/sql/sql.c~		if (v && !c->q) {~		if (v) {
 snip: a SQL Server connection's names quoted as another server's (test_snip_sql)~test TESTS=snip_sql~~src/snip/scope.c~return d == 't' ? 0 : d; }~return d; }
 snip: a [ before a name stays on a SQL Server connection (test_snip_sql)~test TESTS=snip_sql~~src/snip/snip.c~!scope_dialect(e->buf->text)~!sql_dialect(e->buf->text)
