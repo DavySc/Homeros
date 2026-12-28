@@ -652,7 +652,10 @@ static void idle(void *ctx)
 }
 
 static void again(void *ctx);
-static void fits(void *ctx, const char *w, const char *kind, const char *menu, int pri) { (void)ctx, cand(&cands, w, strlen(w), (size_t)-1, kind, menu, pri); }
+static void fits(void *ctx, const char *w, const char *kind, const char *menu, int pri, const char *body)
+{
+	(void)ctx, cand(&cands, w, strlen(w), body ? intern(body, strlen(body)) : (size_t)-1, kind, menu, pri);
+}
 
 /* The cands for the word at [a, z) of e's buffer: the names and words that
    fit there (scope.h), and with words the snippets after them.  0: no
@@ -802,6 +805,7 @@ static int accept(Editor *e, int s)
 	int big = 0, small = 0;
 	close_pum(e);
 	if (lsp_on(e->buf)) return lsp_accept(e, &lv[c.of], a, z);
+	if (c.of != (size_t)-1) return expand(e, pool.s + c.of, a, z, NULL, 0);
 	if (!strcmp(c.kind, "Snippet")) return expand(e, body_of(w), a, z, NULL, 0);
 	for (size_t i = 0, m = text_read(e->buf->text, a, t, z - a < sizeof t ? z - a : sizeof t); i < m; i++)
 		big |= t[i] >= 'A' && t[i] <= 'Z', small |= t[i] >= 'a' && t[i] <= 'z';
@@ -830,6 +834,7 @@ static int pum_key(Editor *e, int k)
 	default: return 0;
 	}
 	accept(e, s);
+	if (S.b && e->mode == MODE_INSERT) after(e, 1);   /* as a key: the blank's mirrors take the name */
 	return 1;
 }
 

@@ -82,6 +82,81 @@ snip: no timer after an edit~test TESTS=snip~~src/snip/snip.c~if (E && ext(b, ".
 snip: schema.table: the schema a table~test TESTS=snip~~src/snip/scope.c~	if (f->st == 1 && is(q, i - 1, '.')) {~	if (0) {
 snip: [x] loses brackets it needs~test TESTS=snip~~src/snip/scope.c~	if (ok || !*w) return w;~	if (1) return w;
 snip: DECLARE @t TABLE (...) gives no columns~test TESTS=snip~~src/snip/scope.c~			if (is(q, i + 1, '(')) ddl_cols(q, i + 2, TK(q, i - 1)->w, NONE);¶~
+snip: windows: the days of an ORDER BY do not start the order~test TESTS=snip_scope~~src/snip/scope.c~days |= v.day;~days |= 0;
+snip: windows: days run as the query sorts them~test TESTS=snip_scope~~src/snip/scope.c~(own || !v->day)~(own || 1)
+snip: windows: rows counted from the oldest day on~test TESTS=snip_scope~~src/snip/scope.c~over.ord[*f == 'W'].s~over.ord[0].s
+snip: windows: an ORDER BY's name is not its value~test TESTS=snip_scope~~src/snip/scope.c~&& w->as && isname(q, a)~&& 0 && isname(q, a)
+snip: windows: ORDER BY 2 counted after a *~test TESTS=snip_scope~~src/snip/scope.c~nr ? !star && nr == i + 1~nr ? nr == i + 1
+snip: windows: sums of text~test TESTS=snip_scope~~src/snip/scope.c~(wins[w].num && !number(v))~(wins[w].num && !number(v) && 0)
+snip: windows: sums of Postgres's money~test TESTS=snip_scope~~src/snip/scope.c~(dia != 'p' || !strstr(w, "money"))~1
+snip: windows: a cast to Postgres's money is a number~test TESTS=snip_scope~~src/snip/scope.c~ || (dia == 'p' && is_word(q, i, "money"));~;
+snip: windows: a GROUP BY's query offers every column~test TESTS=snip_scope~~src/snip/scope.c~!b->grp && i < COUNT(Col, cols)~i < COUNT(Col, cols)
+snip: windows: a $ in a name starts a tab stop~test TESTS=snip_scope~~src/snip/scope.c~s[n = strcspn(s, "$}\\")]~s[n = strcspn(s, "}\\")]
+snip: windows: small letters in a query in capitals~test TESTS=snip_scope~~src/snip/scope.c~over.caps = c[0] == 'S' && c[1] == 'E';~over.caps = 0;
+snip: windows: a window function in a window function~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "over")~
+snip: windows: a - (b + c) without its parentheses~test TESTS=snip_scope~~src/snip/scope.c~v.par |= !depth && t->k == TQ_OP;~v.par |= 0;
+snip: windows: SQL Server's average of ints is an int~test TESTS=snip_scope~~src/snip/scope.c~str_addz(o, "1.0 * ");~;
+snip: windows: Oracle ranks NULL first~test TESTS=snip_scope~~src/snip/scope.c~case 'N': if (dia)~case 'N': if (0)
+snip: windows: a UNION's ORDER BY is its last query's~test TESTS=snip_scope~~src/snip/scope.c~	int o = b->first == own && b->ord ? b->ord : q->n;~	int o = b->ord ? b->ord : q->n;¶	own = b->first;
+snip: windows: a group's own column as a value~test TESTS=snip_scope~~src/snip/scope.c~no |= (j < at || (~no |= (0 || (
+snip: windows: the month that orders the rows is summed~test TESTS=snip_scope~~src/snip/scope.c~(wins[w].num && v->ty == NONE)) &&~0) &&
+snip: windows: offered after an item~test TESTS=snip_scope~~src/snip/scope.c~f->own >= 0 && (is(q, h - 1, ',') ||~f->own >= 0 && (1 ||
+snip: windows: a column of a list twice, by its name and its alias~test TESTS=snip_scope~~src/snip/scope.c~AT(Val, vals, j).col == c.w || ~
+snip: windows: Oracle's name in small letters in quotes~test TESTS=snip_scope~~src/snip/scope.c~scope_quote(o, nm, dia) == nm ? 2 : 3~scope_quote(o, nm, dia) == nm ? 3 : 3
+snip: windows: the order is not asked without an ORDER BY~test TESTS=snip_scope~~src/snip/scope.c~	over.ask = nv == n;~	over.ask = 0;
+snip: windows: a name not closed yet is a value~fuzz FUZZERS=snip_scope FUZZ_SECONDS=120~~src/snip/scope.c~if ((t->k == TQ_IDENT || t->k == TQ_STRING) && (n < 2~if (0 && (n < 2
+snip: windows: a ( not closed yet is a value~fuzz FUZZERS=snip_scope FUZZ_SECONDS=120~~src/snip/scope.c~if (by < 0 || depth || str~if (by < 0 || str
+snip: windows: the list's values in the list's order, not the nearest first~test TESTS=snip_scope~~src/snip/scope.c~int i = k <= last ? last - k : k, no = 0;~int i = k <= last ? k : k, no = 0;
+snip: windows: every window function first in the popup~test TESTS=snip_scope~~src/snip/scope.c~got++ ? i < listed ? 1 : 2 : 0~got++ ? i < listed ? 0 : 0 : 0
+snip: windows: an ORDER BY runs past a )~test TESTS=snip_scope~~src/snip/scope.c~o < q->n && !is(q, o, ')') && !is(q, o, ';'); o =~o < q->n && !is(q, o, ';'); o =
+snip: windows: t.* is a value~test TESTS=snip_scope~~src/snip/scope.c~ || (op(q, i, '*') && i == z - 1)) return v;~) return v;
+snip: windows: a time is no day~test TESTS=snip_scope~~src/snip/scope.c~return strstr(type_of(w, ty, 0), "date") || strstr(w, "time");~return !!strstr(type_of(w, ty, 0), "date");
+snip: windows: an outer query's columns are values~test TESTS=snip_scope~~src/snip/scope.c~int had = c.s < 0 || src(q, c.s)->b != own || !written(q, l, &c, w);~int had = c.s < 0 || !written(q, l, &c, w);
+snip: windows: a value in parentheses twice in an average~test TESTS=snip_scope~~src/snip/scope.c~str_addz(o, "1.0 * "); else par = 0;~str_addz(o, "1.0 * ");
+snip: windows: a constant orders the rows~test TESTS=snip_scope~~src/snip/scope.c~	if (by < 0 || depth || str_add(&nn, "", 1)) return v;~	if (depth || str_add(&nn, "", 1)) return v;
+snip: windows: a query in a value~test TESTS=snip_scope~~src/snip/scope.c~t->kw == K_SELECT || is_word(q, i, "over")~is_word(q, i, "over")
+snip: windows: a text over lines is a value~test TESTS=snip_scope~~src/snip/scope.c~if (memchr(b, '\n', n) || (i > a~if ((i > a
+snip: windows: over an aggregate's one row~test TESTS=snip_scope~~src/snip/scope.c~if (!b->grp && one_row(q, b)) return;~if (0 && one_row(q, b)) return;
+snip: windows: an aggregate with its own OVER leaves one row~test TESTS=snip_scope~~src/snip/scope.c~ && !is_word(q, j, "over")) return 1;~) return 1;
+snip: windows: a subquery's aggregate leaves one row~test TESTS=snip_scope~~src/snip/scope.c~if (kw(q, i + 1) == K_SELECT || kw(q, i + 1) == K_WITH) {~if (0) {
+snip: windows: FILTER before OVER unread~test TESTS=snip_scope~~src/snip/scope.c~is_word(q, j, "filter") || ~
+snip: windows: a SELECT into a variable gives rows~test TESTS=snip_scope~~src/snip/scope.c~if (!dia && TK(q, a)->k == TQ_VAR && a + 1 < e && TK(q, a + 1)->k == TQ_OP && strchr(NM(q, TK(q, a + 1)->w), '=')) return;~
+snip: windows: a name after LIKE is an alias~test TESTS=snip_scope~~src/snip/scope.c~TK(q, x - 1)->k != TQ_OP && !joins(q, x - 1) && !type_on(q, x)) as = x~TK(q, x - 1)->k != TQ_OP && !type_on(q, x)) as = x
+snip: windows: a truth value is one~test TESTS=snip_scope~~src/snip/scope.c~ && ", NM(q, t->w)) : ~ && ", "x") : 
+snip: windows: a refused value hides the column it names~test TESTS=snip_scope~~src/snip/scope.c~AT(Val, vals, j).x != NONE && (~(
+snip: windows: a comparison in a CASE makes it a truth value~test TESTS=snip_scope~~src/snip/scope.c~if (call < 0 && !cs) {~if (call < 0) {
+snip: windows: a comparison in a call makes it a truth value~test TESTS=snip_scope~~src/snip/scope.c~if (call < 0 && !cs) {~if (!cs) {
+snip: windows: a collation names a value~test TESTS=snip_scope~~src/snip/scope.c~ && !names_one(q, z - 1) && !type_on(q, z)) return z;~ && !type_on(q, z)) return z;
+snip: windows: a time zone names a value~test TESTS=snip_scope~~src/snip/scope.c~if (is_word(q, z, "zone") && names_one(q, z)) z -= 2;~if (0) z -= 2;
+snip: windows: sums of a text function's~test TESTS=snip_scope~~src/snip/scope.c~str |= among(text_fn, NM(q, t[-1].w));~(void)text_fn;
+snip: windows: sums of a time~test TESTS=snip_scope~~src/snip/scope.c~str |= t->k == TQ_STRING || names~str |= names
+snip: windows: Select in capitals~test TESTS=snip_scope~~src/snip/scope.c~over.caps = c[0] == 'S' && c[1] == 'E';~over.caps = c[0] == 'S';
+snip: windows: WITHIN GROUP is a GROUP BY~test TESTS=snip_scope~~src/snip/scope.c~			if (is(q, i + 1, '(')) continue;   /* WITHIN GROUP ( */¶~
+snip: windows: a UNION's other half's aggregate leaves one row~test TESTS=snip_scope~~src/snip/scope.c~ && kw(q, i) != K_UNION && !(is(q, i, ')')~ && !(is(q, i, ')')
+snip: windows: an aggregate after the subquery's ) leaves one row~test TESTS=snip_scope~~src/snip/scope.c~ && !(is(q, i, ')') && TK(q, i)->m < b->sel); i++) {~; i++) {
+snip: windows: a WITH in parentheses is searched for aggregates~test TESTS=snip_scope~~src/snip/scope.c~if (kw(q, i + 1) == K_SELECT || kw(q, i + 1) == K_WITH) {~if (kw(q, i + 1) == K_SELECT) {
+snip: windows: IS makes no truth value~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "is")~
+snip: windows: ILIKE makes no truth value~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "ilike")~
+snip: windows: a value with a collation is a number~test TESTS=snip_scope~~src/snip/scope.c~str |= t->k == TQ_STRING || names_one(q, i);~str |= t->k == TQ_STRING;
+snip: windows: texts joined by || are a number~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||");~v.str |= str;
+snip: windows: after a call everything is in a call~test TESTS=snip_scope~~src/snip/scope.c~, call = i == call ? -1 : call;~;
+snip: windows: SELECT @x += y gives rows~test TESTS=snip_scope~~src/snip/scope.c~strchr(NM(q, TK(q, a + 1)->w), '=')) return;~op(q, a + 1, '=')) return;
+snip: windows: COUNT in capitals is no aggregate~test TESTS=snip_scope~~src/snip/scope.c~	for (char *c = b; *c; c++) *c = (char)tolower((unsigned char)*c);¶	return !!strstr(list, b);~	return !!strstr(list, b);
+snip: windows: a type's second word is an alias~test TESTS=snip_scope~~src/snip/scope.c~!joins(q, x - 1) && !type_on(q, x)) as = x~!joins(q, x - 1)) as = x
+snip: windows: a type's second word names a value~test TESTS=snip_scope~~src/snip/scope.c~&& !type_on(q, z)) return z;~) return z;
+snip: windows: WITH TIME ZONE's zone is AT TIME ZONE's~test TESTS=snip_scope~~src/snip/scope.c~is_word(q, i - 2, "at")~is_word(q, i - 1, "time")
+snip: windows: double precision is two names~test TESTS=snip_scope~~src/snip/scope.c~(is_word(q, i, "precision") && is_word(q, i - 1, "double"))~0
+snip: windows: character varying is two names~test TESTS=snip_scope~~src/snip/scope.c~is_word(q, i, "varying")~0
+snip: windows: a cast's type unread, after ::~test TESTS=snip_scope~~src/snip/scope.c~call < 0 ? cast(q, i - 1) :~call < 0 ? 0 :
+snip: windows: a cast's type unread, after AS~test TESTS=snip_scope~~src/snip/scope.c~kw(q, TK(q, call)->m - 1) == K_CAST) str~0) str
+snip: windows: a cast speaks for the operand before its own~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||");~v.str |= !strcmp(NM(q, t->w), "||");
+snip: windows: WITHOUT TIME ZONE is three names~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, w, "without"))~)
+snip: windows: a cast leaves its operand a text~test TESTS=snip_scope~~src/snip/scope.c~str = !among(num_types~str |= !among(num_types
+snip: windows: a cast inside a function says what the function gives~test TESTS=snip_scope~~src/snip/scope.c~: kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) str~: kw(q, i - 1) == K_AS) str
+snip: windows: the last operand is no text~test TESTS=snip_scope~~src/snip/scope.c~, v.str |= str;~;
+scope: a type's second word is what an item gives~test TESTS=snip_scope~~src/snip/scope.c~		while (l > a && type_on(q, l)) l--;~
+scope: a name after LIKE is what an item gives~test TESTS=snip_scope~~src/snip/scope.c~TQ_OP && !joins(q, l - 1)))) fn(~TQ_OP))) fn(
+snip: a name picked in a blank does not reach its mirrors~test TESTS=snip~~src/snip/snip.c~	if (S.b && e->mode == MODE_INSERT) after(e, 1);   /* as a key: the~	if (0) after(e, 1);   /* as a key: the
 snip: a word of a kind listed once per table~test TESTS=snip~~src/snip/scope.c~if (!m || strcasecmp(~if (1 || strcasecmp(
 snip: after @ the @@ words with the variables~test TESTS=snip~~src/snip/scope.c~NULL, at || !((c & (TQ_RECASE~NULL, !((c & (TQ_RECASE
 snip: DELETE offers no words~test TESTS=snip~~src/snip/scope.c~(k == K_DELETE || k == K_MERGE~(k == K_MERGE
@@ -193,7 +268,7 @@ scope: ORDER BY after a UNION sees the tables~test TESTS=snip_scope~~src/snip/sc
 scope: ORDER BY without the list's names~test TESTS=snip_scope~~src/snip/scope.c~	if (clause == C_ORDER && own >= 0) cs = -1, outputs(~	if (0) cs = -1, outputs(
 scope: GROUP BY of Postgres's without the list's names~test TESTS=sql_names~~src/snip/scope.c~	if (clause == C_GROUP && dia == 'p' && own >= 0)~	if (0)
 scope: a name two tables have offered bare~test TESTS=snip_scope~~src/snip/scope.c~two |= c[j].lv == c[i].lv && c[j].s != c[i].s;~two |= 0;
-scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scope.c~find(q, from, NULL, NM(q, n0)) == c[i].s)~find(q, from, NULL, NM(q, n0)) >= -1)
+scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scope.c~find(q, from, NULL, NM(q, n0)) != c->s)~find(q, from, NULL, NM(q, n0)) < -1)
 scope: a UNION's second list names the columns~test TESTS=snip_scope~~src/snip/scope.c~b.first = cont ? blk(q, f->own)->first : k;~b.first = k;
 scope: the outer blocks not seen~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	if (clause~	} while (0);¶	if (clause
 scope: Q of an outer block unknown~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	return -1;~	} while (0);¶	return -1;

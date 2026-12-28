@@ -120,12 +120,12 @@ const char *scope_quote(char o[SCOPE_NAME], const char *w, int d)
 
 /* ---- a statement read ---- */
 
-typedef struct { int k, kw, m, res; size_t s, w; } Tk;   /* kind (tsql.h), word, reserved, a parenthesis's other one (-1 none), start, text without its quotes (in nm) */
+typedef struct { int k, kw, m, res; size_t s, w, z; } Tk;   /* kind (tsql.h), word, reserved, a parenthesis's other one (-1 none), start, text without its quotes (in nm), end */
 /* A query block: a SELECT (S), or an INSERT, UPDATE, DELETE or MERGE (its
    first letter).  up, pos, item: the block around it, where in it, and
    which of its tables it sees from there (Lvl). */
 typedef struct { int b, pos, item; } Lvl;
-typedef struct { Lvl up; int first, sel, selz, tgt; char kind; } Blk;   /* first: the block whose names a UNION has; its select list's tokens; the table it changes */
+typedef struct { Lvl up; int first, sel, selz, tgt; char kind; int ord, grp; } Blk;   /* first: the block whose names a UNION has; its select list's tokens; the table it changes; its ORDER BY's first token (0 none); whether it has a GROUP BY */
 /* A table of a FROM: name, schema, database (offsets, NONE); at and end:
    its tokens; q: a subquery's block; cola: the names in parentheses after
    its alias; fn: called; item: the commas before it;
@@ -161,6 +161,21 @@ static int is(const Q *q, int i, char c) { return i >= 0 && i < q->n && TK(q, i)
 static int op(const Q *q, int i, char c) { return i >= 0 && i < q->n && TK(q, i)->k == TQ_OP && !strcmp(NM(q, TK(q, i)->w), (char[]){ c, 0 }); }
 static int cast(const Q *q, int i) { return dia == 'p' && i >= 0 && i < q->n && !strcmp(NM(q, TK(q, i)->w), "::"); }   /* x::type */
 static int kw(const Q *q, int i) { return i >= 0 && i < q->n ? TK(q, i)->kw : K_NO; }
+static int is_word(const Q *q, int i, const char *w) { return i >= 0 && i < q->n && TK(q, i)->k == TQ_WORD && !strcasecmp(NM(q, TK(q, i)->w), w); }
+/* a word whose next is no value of the query's: a collation, a time zone */
+static int names_one(const Q *q, int i) { return is_word(q, i, "collate") || (is_word(q, i, "zone") && is_word(q, i - 2, "at")); }
+/* a later word of a type's name: double precision, timestamp with time zone */
+static int type_on(const Q *q, int i)
+{
+	int w = i - is_word(q, i, "time") - 2 * is_word(q, i, "zone");
+	return ((is_word(q, w, "with") || is_word(q, w, "without")) && is_word(q, w + 1, "time")) || (is_word(q, i, "precision") && is_word(q, i - 1, "double"))
+	    || is_word(q, i, "varying");
+}
+/* a word that takes another part of a value: a name after it is no alias */
+static int joins(const Q *q, int i)
+{
+	return kw(q, i) == K_LOGIC || names_one(q, i) || is_word(q, i, "is") || is_word(q, i, "ilike") || (is_word(q, i, "to") && is_word(q, i - 1, "similar"));
+}
 static int isname(const Q *q, int i)
 {
 	if (i < 0 || i >= q->n) return 0;
@@ -185,7 +200,7 @@ static int lex(Q *q, const Text *t, size_t p, size_t z, size_t a, size_t e)
 		/* a name as its server keeps it: Postgres in small letters, Oracle and Db2 in capitals, but in "" */
 		for (char *c = b; k == TQ_WORD && *c; c++) small |= *c >= 'a' && *c <= 'z', *c = (char)(dia == 'p' ? tolower((unsigned char)*c) : dia ? toupper((unsigned char)*c) : *c);
 		const char *w = k == TQ_IDENT ? bare(x, b) : b;
-		Tk y = { k, kw && (!kw->in || (kw->in == 't') == !dia) ? kw->k : K_NO, -1, k == TQ_WORD && reserved(b, dia), p, intern(&q->nm, w, strlen(w)) };
+		Tk y = { k, kw && (!kw->in || (kw->in == 't') == !dia) ? kw->k : K_NO, -1, k == TQ_WORD && reserved(b, dia), p, intern(&q->nm, w, strlen(w)), end };
 		int i = COUNT(Tk, q->t);
 		if (y.w == NONE || push(&q->t, &y, sizeof y) < 0) break;
 		q->n = i + 1;
@@ -274,7 +289,7 @@ static void ctes_end(Q *q, int c, int i)
 
 static void start(Q *q, Fr *f, char kind, int i)
 {
-	Blk b = { f->up, -1, i + 1, -1, -1, kind };
+	Blk b = { f->up, -1, i + 1, -1, -1, kind, 0, 0 };
 	int k = COUNT(Blk, q->b), cont = f->own >= 0 && kw(q, i - 1 - (kw(q, i - 1) == K_ALL || kw(q, i - 1) == K_DISTINCT)) == K_UNION;
 	b.first = cont ? blk(q, f->own)->first : k;
 	if (push(&q->b, &b, sizeof b) < 0) return;
@@ -490,8 +505,11 @@ static void parse(Q *q, int cur)
 			if (f->clause == C_BACK) continue;
 			if (k != K_LOGIC || !strcasecmp(NM(q, t->w), "when")) select_end(q, f, i), f->clause = f->own >= 0 || k == K_VALUES ? C_EXPR : f->clause;
 			continue;
-		case K_GROUP: select_end(q, f, i), f->clause = C_GROUP; continue;
-		case K_ORDER: select_end(q, f, i), f->clause = C_ORDER; continue;
+		case K_GROUP: case K_ORDER:
+			if (is(q, i + 1, '(')) continue;   /* WITHIN GROUP ( */
+			select_end(q, f, i), f->clause = k == K_GROUP ? C_GROUP : C_ORDER;
+			if (f->own >= 0) *(k == K_GROUP ? &blk(q, f->own)->grp : &blk(q, f->own)->ord) = i + 2;
+			continue;
 		case K_OUTPUT: case K_RETURNING:
 			if (f->ins >= 0) f->own = f->ins;
 			if (f->own < 0) continue;
@@ -755,24 +773,38 @@ static void listed(Q *q, int j, ColFn fn, void *ctx)   /* (a, b int) */
 	}
 }
 
+/* block b's select list from its first item, up to *z */
+static int list_start(const Q *q, const Blk *b, int *z)
+{
+	int i = b->sel;
+	*z = b->selz < 0 ? q->n : b->selz;
+	if (kw(q, i) == K_ALL) i++;
+	else if (kw(q, i) == K_DISTINCT) i++, i = kw(q, i) == K_ON && is(q, i + 1, '(') ? TK(q, i + 1)->m + 1 : i;
+	if (kw(q, i) == K_TOP) {
+		i = is(q, i + 1, '(') ? TK(q, i + 1)->m + 1 : i + 2;
+		if (i < *z && !strcasecmp(NM(q, TK(q, i)->w), "percent")) i++;
+		if (kw(q, i) == K_WITH) i += 2;
+	}
+	return i;
+}
+/* the comma after the item at a of a list up to z, or z */
+static int item_end(const Q *q, int a, int z)
+{
+	for (; a < z && !is(q, a, ','); a++) if (is(q, a, '(')) a = TK(q, a)->m;
+	return a < z ? a : z;
+}
+
 /* the names the query of block b gives, its * and t.* too */
 static void outputs(Q *q, int b, ColFn fn, void *ctx, int depth)
 {
 	if (b < 0 || b >= COUNT(Blk, q->b) || depth > 40) return;
 	b = blk(q, b)->first >= 0 ? blk(q, b)->first : b;
-	int i = blk(q, b)->sel, z = blk(q, b)->selz < 0 ? q->n : blk(q, b)->selz;
-	if (kw(q, i) == K_ALL) i++;
-	else if (kw(q, i) == K_DISTINCT) i++, i = kw(q, i) == K_ON && is(q, i + 1, '(') ? TK(q, i + 1)->m + 1 : i;
-	if (kw(q, i) == K_TOP) {
-		i = is(q, i + 1, '(') ? TK(q, i + 1)->m + 1 : i + 2;
-		if (i < z && !strcasecmp(NM(q, TK(q, i)->w), "percent")) i++;
-		if (kw(q, i) == K_WITH) i += 2;
-	}
+	int z, i = list_start(q, blk(q, b), &z);
 	for (int a = i, e; a < z; a = e + 1) {
-		for (e = a; e < z && !is(q, e, ','); e++) if (is(q, e, '(')) e = TK(q, e)->m;
-		if (e > z) e = z;
+		e = item_end(q, a, z);
 		int l = e - 1;
 		if (l < a) continue;
+		while (l > a && type_on(q, l)) l--;
 		for (int t; t = is(q, l, ')') ? TK(q, l)->m - 1 : l, t - 1 > a && cast(q, t - 1); ) l = t - 2;   /* x::varchar(9): x */
 		if (op(q, l, '*') && (l == a || is(q, l - 1, '.'))) {
 			size_t part[3] = { NONE, NONE, NONE };
@@ -787,7 +819,7 @@ static void outputs(Q *q, int b, ColFn fn, void *ctx, int depth)
 			}
 		} else if (!dia && op(q, a + 1, '=') && isname(q, a)) {   /* y = x */
 			if (TK(q, a)->k != TQ_VAR) fn(ctx, NM(q, TK(q, a)->w), NULL);
-		} else if (isname(q, l) && TK(q, l)->k != TQ_VAR && (l == a || TK(q, l - 1)->k != TQ_OP)) fn(ctx, NM(q, TK(q, l)->w), NULL);
+		} else if (isname(q, l) && TK(q, l)->k != TQ_VAR && (l == a || (TK(q, l - 1)->k != TQ_OP && !joins(q, l - 1)))) fn(ctx, NM(q, TK(q, l)->w), NULL);
 		else if (!dia && TK(q, l)->k == TQ_STRING && kw(q, l - 1) == K_AS) {   /* AS 'x' */
 			char o[SCOPE_NAME];
 			size_t n = strcspn(NM(q, TK(q, l)->w) + 1, "'");
@@ -912,18 +944,23 @@ static void columns(Q *q, int s, ColFn fn, void *ctx, int depth)
 
 /* ---- the names a place takes ---- */
 
-typedef struct { int i, pri; size_t w, menu; const char *kind; } Name;
+typedef struct { int i, pri; size_t w, menu, body; const char *kind; } Name;
 static Str names, nn;   /* what is given, as Names; their texts */
 
+/* an unquoted name of Oracle's or Db2's, as the statement writes its own */
+static const char *lowered(char s[2 * SCOPE_NAME], const char *w)
+{
+	int q = 0;
+	if (!low) return w;
+	snprintf(s, 2 * SCOPE_NAME, "%s", w);
+	for (char *c = s; *c; c++) q ^= *c == '"', *c = (char)(q ? *c : tolower((unsigned char)*c));
+	return s;
+}
 static void name(const char *w, const char *kind, const char *menu, int pri)
 {
 	char s[2 * SCOPE_NAME];
-	if (low && *kind != 'K') {   /* an unquoted name of Oracle's or Db2's, as the statement writes its own */
-		int q = 0;
-		snprintf(s, sizeof s, "%s", w), w = s;
-		for (char *c = s; *c; c++) q ^= *c == '"', *c = (char)(q ? *c : tolower((unsigned char)*c));
-	}
-	Name n = { COUNT(Name, names), pri, intern(&nn, w, strlen(w)), menu && *menu ? intern(&nn, menu, strlen(menu)) : NONE, kind };
+	if (*kind != 'K') w = lowered(s, w);
+	Name n = { COUNT(Name, names), pri, intern(&nn, w, strlen(w)), menu && *menu ? intern(&nn, menu, strlen(menu)) : NONE, NONE, kind };
 	if (n.w != NONE && *w && *w != '.' && w[strlen(w) - 1] != '.') push(&names, &n, sizeof n);
 }
 static void quoted(const char *w, const char *kind, const char *menu, int pri)
@@ -1030,6 +1067,20 @@ static int by_col(const void *x, const void *y)
 }
 static int by_i(const void *x, const void *y) { return *(const int *)x - *(const int *)y; }   /* Cols or Names as given */
 
+/* column c as a query at from writes it: Q.name when two tables have it;
+   0: no name of its table's is seen */
+static int written(Q *q, Lvl from, const Col *c, char w[2 * SCOPE_NAME])
+{
+	char a[SCOPE_NAME], b[SCOPE_NAME];
+	const char *n = scope_quote(b, cn.s + c->w, dia);
+	if (!c->lv) { snprintf(w, 2 * SCOPE_NAME, "%s", n); return 1; }
+	const Src *x = src(q, c->s);
+	size_t n0 = x->as != NONE ? x->as : x->part[0];
+	if (n0 == NONE || find(q, from, NULL, NM(q, n0)) != c->s) return 0;
+	snprintf(w, 2 * SCOPE_NAME, "%s.%s", scope_quote(a, NM(q, n0), dia), n);
+	return 1;
+}
+
 static void bare_columns(Q *q, Lvl l, int clause, int own, int pri)
 {
 	const Lvl from = l;
@@ -1058,13 +1109,306 @@ static void bare_columns(Q *q, Lvl l, int clause, int own, int pri)
 		}
 	}
 	if (k) qsort(c, (size_t)k, sizeof *c, by_i);
+	cols.n = (size_t)k * sizeof *c;
 	for (int i = 0; i < k; i++) {
-		char a[SCOPE_NAME], b[SCOPE_NAME], w[2 * SCOPE_NAME];
-		const char *ty = c[i].ty == NONE ? NULL : cn.s + c[i].ty;
-		if (!c[i].lv) { quoted(cn.s + c[i].w, "Column", ty, pri); continue; }
-		const Src *x = src(q, c[i].s);
-		size_t n0 = x->as != NONE ? x->as : x->part[0];
-		if (n0 != NONE && find(q, from, NULL, NM(q, n0)) == c[i].s) snprintf(w, sizeof w, "%s.%s", scope_quote(a, NM(q, n0), dia), scope_quote(b, cn.s + c[i].w, dia)), name(w, "Column", ty, pri);
+		char w[2 * SCOPE_NAME];
+		if (written(q, from, &c[i], w)) name(w, "Column", c[i].ty == NONE ? NULL : cn.s + c[i].ty, pri);
+	}
+}
+
+/* ---- window functions by what they compute ---- */
+
+/* A value a query has: its text (in nn; NONE: no window function takes
+   it), the name it gives, its type and the column it is (in cn, or NONE);
+   par: an operator outside parentheses; day: made of a date; str: a text or a
+   time, by its literal, an operator or a cast */
+typedef struct { size_t x, name, ty, col; int tok, par, as, day, str; } Val;
+static Str vals;
+
+/* the types of numbers */
+static const char num_types[] = " tinyint smallint int integer bigint int2 int4 int8 decimal dec numeric number float float4 float8 real double decfloat binary_float binary_double serial smallserial bigserial money smallmoney ";
+/* whether w, in any case, is one of list's words, each between blanks */
+static int among(const char *list, const char *w)
+{
+	char b[SCOPE_NAME + 2];
+	snprintf(b, sizeof b, " %s ", w);
+	for (char *c = b; *c; c++) *c = (char)tolower((unsigned char)*c);
+	return !!strstr(list, b);
+}
+/* type ty in small letters between blanks, all of it or its first word */
+static const char *type_of(char w[SCOPE_NAME], size_t ty, int first)
+{
+	const char *t = ty == NONE ? "" : cn.s + ty;
+	snprintf(w, SCOPE_NAME, " %.*s ", (int)(first ? strcspn(t, " (") : strlen(t)), t);
+	for (char *c = w; *c; c++) *c = (char)tolower((unsigned char)*c);
+	return w;
+}
+static int dated(size_t ty)
+{
+	char w[SCOPE_NAME];
+	return strstr(type_of(w, ty, 0), "date") || strstr(w, "time");
+}
+
+/* the last name in tokens [a, z) but a type's: what a value not named itself
+   is called; a value without one is a constant */
+static int last_name(const Q *q, int a, int z)
+{
+	while (z-- > a) if (is_word(q, z, "zone") && names_one(q, z)) z -= 2;   /* AT TIME ZONE */
+		else if (isname(q, z) && TK(q, z)->k != TQ_VAR && !cast(q, z - 1) && kw(q, z - 1) != K_AS && !names_one(q, z - 1) && !type_on(q, z)) return z;
+	return -1;
+}
+
+/* tokens [a, z) as a value named by token as (-1: by itself): its text on
+   one line, without comments.  A window function takes no other and no
+   query in it, orders by no constant, and no server but Postgres and Oracle
+   23 has truth values to give */
+static Val value(Q *q, Lvl l, int a, int z, int as)
+{
+	static const char text_fn[] = " concat concat_ws upper lower initcap trim ltrim rtrim substr substring left right replace format to_char string_agg listagg ";
+	int by = last_name(q, a, z), depth = 0, cs = 0, call = -1, str = 0;   /* call: the end of a call's parentheses; str: the operand is a text or a time */
+	const char *w = as < 0 && by < 0 ? "" : NM(q, TK(q, as < 0 ? by : as)->w);
+	Val v = { NONE, intern(&nn, w, strlen(w)), NONE, NONE, a, 0, as >= 0, 0, 0 };
+	size_t at = nn.n, part[3];
+	for (int i = a; i < z; i++) {
+		const Tk *t = TK(q, i);
+		char b[SCOPE_NAME];
+		size_t n = t->z - t->s;
+		if (n >= sizeof b || t->kw == K_SELECT || is_word(q, i, "over") || (op(q, i, '*') && i == z - 1)) return v;
+		text_read(E->buf->text, t->s, b, n);
+		if ((t->k == TQ_IDENT || t->k == TQ_STRING) && (n < 2 || b[n - 1] != (*b == '[' ? ']' : t->k == TQ_STRING ? '\'' : '"'))) return v;   /* not closed yet */
+		if (memchr(b, '\n', n) || (i > a && t[-1].z < t->s && str_add(&nn, " ", 1)) || str_add(&nn, b, n)) return v;
+		if (call < 0 && !cs) {
+			if (t->k == TQ_OP ? among(" = < > <= >= <> != !< !> ^= ~ ~* !~ !~* @> <@ && ", NM(q, t->w)) : joins(q, i) && !names_one(q, i)) return v;
+			if (t->k == TQ_OP && !cast(q, i)) v.str |= str || !strcmp(NM(q, t->w), "||");
+			str |= t->k == TQ_STRING || names_one(q, i);
+			if (is(q, i, '(') && i > a && (t[-1].k == TQ_WORD || t[-1].k == TQ_IDENT)) call = t->m, str |= among(text_fn, NM(q, t[-1].w));
+		}
+		if (call < 0 ? cast(q, i - 1) : kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) str = !among(num_types, NM(q, t->w)) || (dia == 'p' && is_word(q, i, "money"));
+		cs += (t->kw == K_CASE) - (t->kw == K_END), call = i == call ? -1 : call;
+		depth += is(q, i, '(') - is(q, i, ')'), v.par |= !depth && t->k == TQ_OP;
+	}
+	if (by < 0 || depth || str_add(&nn, "", 1)) return v;
+	v.x = at, v.str |= str;
+	for (int i = a; i < z; i++) {   /* its columns */
+		if (!isname(q, i) || is(q, i + 1, '.') || is(q, i + 1, '(')) continue;
+		int from = chain(q, i, part), s = part[1] == NONE ? -1 : find(q, l, NULL, NM(q, part[1]));
+		for (int k = 0; k < COUNT(Col, cols); k++) {
+			const Col *c = &AT(Col, cols, k);
+			if ((s >= 0 && c->s != s) || strcasecmp(cn.s + c->w, NM(q, part[0]))) continue;
+			v.day |= dated(c->ty);
+			if (from < a && i == z - 1) v.ty = c->ty, v.col = c->w;
+			break;
+		}
+	}
+	return v;
+}
+
+/* one of whole numbers, or not known */
+static int whole(const Val *v)
+{
+	char w[SCOPE_NAME];
+	return v->ty == NONE || strstr(" tinyint smallint int integer bigint ", type_of(w, v->ty, 1));
+}
+/* of a type sums are made of, or not known; not Postgres's money, which no
+   number divides by its sum */
+static int number(const Val *v)
+{
+	char w[SCOPE_NAME];
+	return !v->str && (whole(v) || (strstr(num_types, type_of(w, v->ty, 1)) && (dia != 'p' || !strstr(w, "money"))));
+}
+
+/* What each computes, its note, its SQL and its name.  %x the value (%y in
+   parentheses where an operator goes before or after it, %a one whose
+   average has a fraction), %n its name, %p PARTITION BY, %w that and ORDER
+   BY, %W with the query's own; in a note %b and %B the orders, %e the
+   groups.  num: of numbers alone */
+static const struct { const char *is, *note, *sql, *as; char num; } wins[] = {
+	{ "running total of %n", "adds up%b%e", "sum(%x) over (%w rows between unbounded preceding and current row)", "running_%n", 1 },
+	{ "moving average of %n", "of 7 rows%b%e", "avg(%a) over (%w rows between 6 preceding and current row)", "average_%n", 1 },
+	{ "previous %n", "from the row before%b%e", "lag(%x) over (%w)", "previous_%n", 0 },
+	{ "next %n", "from the row after%b%e", "lead(%x) over (%w)", "next_%n", 0 },
+	{ "change in %n", "since the row before%b%e", "%y - lag(%x) over (%w)", "%n_change", 1 },
+	{ "total of %n", "adds all rows up%e", "sum(%x) over (%p)", "total_%n", 1 },
+	{ "share of %n", "percent of the total%e", "round(%s100.0 * %y / nullif(sum(%x) over (%p), 0)%S, 2)", "%n_share", 1 },
+	{ "rank of %n", "the highest first%e", "rank() over (%p%_order by %x desc%N)", "%n_rank", 1 },
+	{ "row number", "counts%B%e", "row_number() over (%W)", "row_no", 0 },
+};
+
+/* what the window functions of a query are over: its groups, its order
+   (0 with days from the oldest on, whichever way the query sorts them; 1 as
+   the query has it), and their names for a note; ask: the order is only a
+   guess, for the user to say; caps: the query's SELECT is in capitals */
+static struct { Str part, in, ord[2], by[2]; int ask, caps; } over;
+
+/* What is written into o; body 0: a label, 1: a snippet's body, 2: a name of
+   Oracle's or Db2's without quotes, as the server keeps it, 3: any other */
+static void word(Str *o, const char *s, size_t n, int body)   /* n bytes of our own words */
+{
+	size_t i = o->n;
+	if (str_add(o, s, n) || !(body == 1 ? over.caps : body == 2)) return;
+	for (; i < o->n; i++) o->s[i] = (char)toupper((unsigned char)o->s[i]);
+}
+static void plain(Str *o, const char *s, int body)
+{
+	for (size_t n; body == 1 && s[n = strcspn(s, "$}\\")]; s += n + 1) str_add(o, s, n), str_add(o, "\\", 1), str_add(o, s + n, 1);
+	str_addz(o, s);
+}
+/* a name as the statement writes it */
+static const char *shown(char s[2 * SCOPE_NAME], const char *w)
+{
+	static char o[SCOPE_NAME];
+	return lowered(s, scope_quote(o, w, dia));
+}
+static void fill(Str *o, const char *f, const Val *v, int body)
+{
+	char b[2 * SCOPE_NAME];
+	const char *x = v ? nn.s + v->x : "", *part = over.part.s;
+	for (size_t n; n = strcspn(f, "%"), word(o, f, n, body), f[n]; f++) {
+		f += n;
+		int par = v && v->par;
+		switch (*++f) {
+		case 'n': plain(o, body ? nn.s + v->name : v->as ? shown(b, nn.s + v->name) : x, body); break;
+		case 'a': if ((!dia || dia == 'd') && whole(v)) str_addz(o, "1.0 * "); else par = 0;   /* SQL Server's and Db2's average of whole numbers is whole */
+			/* fall through */
+		case 'y': if (par) str_addz(o, "("), plain(o, x, body), str_addz(o, ")"); else plain(o, x, body); break;
+		case 'x': plain(o, x, body); break;
+		case 'b': case 'B': str_addz(o, " by "), str_addz(o, over.by[*f == 'B'].s); break;
+		case 'e': if (*part) str_addz(o, " in each "), str_addz(o, over.in.s); break;
+		case 'p': case 'w': case 'W':
+			if (*part) word(o, "partition by ", 13, body), plain(o, part, body);
+			if (*f == 'p') break;
+			if (*part) word(o, " ", 1, body);
+			word(o, "order by ", 9, body), str_addz(o, over.ask ? "${1:" : ""), plain(o, over.ord[*f == 'W'].s, body), str_addz(o, over.ask ? "}" : "");
+			break;
+		case '_': if (*part) word(o, " ", 1, body); break;
+		case 's': if (dia == 'p') word(o, "(", 1, body); break;   /* Postgres rounds numeric alone */
+		case 'S': if (dia == 'p') word(o, ")::numeric", 10, body); break;
+		case 'N': if (dia) word(o, " nulls last", 11, body); break;   /* the others put them first */
+		}
+	}
+}
+
+/* a query of an aggregate and no GROUP BY: one row, over which every column
+   is refused */
+static int one_row(const Q *q, const Blk *b)
+{
+	static const char agg[] = " sum avg count count_big min max string_agg listagg array_agg json_agg jsonb_agg json_object_agg jsonb_object_agg xmlagg bool_and bool_or every bit_and bit_or stdev stdevp var varp stddev stddev_pop stddev_samp variance var_pop var_samp median mode percentile_cont percentile_disc corr covar_pop covar_samp approx_count_distinct any_value ";
+	for (int i = b->sel, j; i < q->n && kw(q, i) != K_UNION && !(is(q, i, ')') && TK(q, i)->m < b->sel); i++) {
+		if (!is(q, i, '(')) continue;
+		if (kw(q, i + 1) == K_SELECT || kw(q, i + 1) == K_WITH) { if (TK(q, i)->m > i) i = TK(q, i)->m; continue; }
+		if (TK(q, i - 1)->k != TQ_WORD || TK(q, i)->m < 0) continue;
+		for (j = TK(q, i)->m + 1; is(q, j, '(') || is_word(q, j, "filter") || is_word(q, j, "within") || kw(q, j) == K_GROUP; ) j = is(q, j, '(') && TK(q, j)->m > j ? TK(q, j)->m + 1 : j + 1;
+		if (among(agg, NM(q, TK(q, i - 1)->w)) && !is_word(q, j, "over")) return 1;
+	}
+	return 0;
+}
+
+/* The window functions of the query of block own whose item starts at token
+   h.  Its ORDER BY says over what: the columns before the first date are
+   the groups, or all but the last where none is one; a name of the select
+   list there is its value, as OVER takes no such name.  With no ORDER BY the
+   order is a guess: the list's first date, or its first value.  The values
+   are the list's, the last one first, then the other columns the tables
+   have, which a GROUP BY leaves none of */
+static void windows(Q *q, Lvl l, int own, int h)
+{
+	const Blk *b = blk(q, own);
+	int z, star = 0, n, last = -1, first = -1, days = 0;
+	char c[2] = "";
+	if (!b->grp && one_row(q, b)) return;
+	text_read(E->buf->text, TK(q, b->sel - 1)->s, c, 2);
+	over.caps = c[0] == 'S' && c[1] == 'E';
+	vals.n = over.part.n = over.in.n = over.ord[0].n = over.ord[1].n = over.by[0].n = over.by[1].n = 0;
+	for (int a = list_start(q, b, &z), e; a < z; a = e + 1) {
+		e = item_end(q, a, z);
+		int x = e - 1, y = e, as = -1;
+		if (e == a) continue;   /* where the word is */
+		if (!dia && TK(q, a)->k == TQ_VAR && a + 1 < e && TK(q, a + 1)->k == TQ_OP && strchr(NM(q, TK(q, a + 1)->w), '=')) return;   /* SELECT @x += y gives no rows */
+		if (!dia && op(q, a + 1, '=') && isname(q, a)) as = a, a += 2;   /* y = x */
+		else if (x > a && kw(q, x - 1) == K_AS) as = isname(q, x) ? x : -1, y = x - 1;
+		else if (x > a && isname(q, x) && !is(q, x - 1, '.') && TK(q, x - 1)->k != TQ_OP && !joins(q, x - 1) && !type_on(q, x)) as = x, y = x;
+		star |= op(q, x, '*');
+		Val v = value(q, l, a, y, as);
+		push(&vals, &v, sizeof v);
+	}
+	int listed = COUNT(Val, vals);
+	for (int i = 0; !b->grp && i < COUNT(Col, cols); i++) {
+		const Col c = AT(Col, cols, i);
+		char w[2 * SCOPE_NAME], s[2 * SCOPE_NAME];
+		int had = c.s < 0 || src(q, c.s)->b != own || !written(q, l, &c, w);
+		for (int j = 0; j < listed && !had; j++) had = AT(Val, vals, j).x != NONE && (AT(Val, vals, j).col == c.w || !strcasecmp(nn.s + AT(Val, vals, j).name, cn.s + c.w));
+		if (had) continue;
+		const char *t = lowered(s, w);
+		Val v = { intern(&nn, t, strlen(t)), intern(&nn, cn.s + c.w, strlen(cn.s + c.w)), c.ty, c.w, 1 << 30, 0, 0, dated(c.ty), 0 };
+		push(&vals, &v, sizeof v);
+	}
+	n = COUNT(Val, vals);
+	/* its ORDER BY's items, after the values */
+	int o = b->first == own && b->ord ? b->ord : q->n;
+	for (int cs = 0, k; o < q->n && !is(q, o, ')') && !is(q, o, ';'); o = is(q, o, '(') ? TK(q, o)->m + 1 : o + 1) {
+		k = kw(q, o);
+		if (k == K_CASE) cs++;
+		else if (k == K_END && cs) cs--;
+		else if (!cs && k && k < K_SOFT && k != K_LEFT && k != K_LOGIC) break;
+	}
+	for (int a = b->ord, e; a && b->first == own && a < o; a = e + 1) {
+		int y = e = item_end(q, a, o);
+		if (is_word(q, y - 2, "nulls")) y -= 2;
+		y -= is_word(q, y - 1, "asc") || is_word(q, y - 1, "desc");
+		Val v = value(q, l, a, y, -1);
+		int nr = y == a + 1 && TK(q, a)->k == TQ_NUMBER ? atoi(NM(q, TK(q, a)->w)) : 0;
+		if (nr) v.x = NONE;
+		for (int i = 0; i < listed; i++) {
+			const Val *w = &AT(Val, vals, i);
+			if (nr ? !star && nr == i + 1 : y == a + 1 && w->as && isname(q, a) && !strcasecmp(nn.s + w->name, NM(q, TK(q, a)->w))) v.x = w->x, v.ty = w->ty, v.day = w->day, v.name = w->name;
+		}
+		if (v.x == NONE) continue;
+		v.tok = y, v.par = e;   /* its direction's tokens */
+		push(&vals, &v, sizeof v), days |= v.day;
+	}
+	int nv = COUNT(Val, vals), at = nv - 1;
+	for (int i = n; days && i < nv; i++) if (AT(Val, vals, i).day) { at = i; break; }
+	over.ask = nv == n;
+	for (int i = n; i < nv; i++)
+		for (int own = 0; own <= (i >= at); own++) {
+			const Val *v = &AT(Val, vals, i);
+			char b[2 * SCOPE_NAME];
+			Str *s = i < at ? &over.part : &over.ord[own], *m = i < at ? &over.in : &over.by[own];
+			if (s->n) str_addz(s, ", "), str_addz(m, ", ");
+			str_addz(s, nn.s + v->x), str_addz(m, shown(b, nn.s + v->name));
+			for (int t = v->tok; i >= at && (own || !v->day) && t < v->par; t++) {   /* DESC NULLS LAST */
+				str_addz(s, " "), str_addz(m, is_word(q, t, "desc") ? " desc" : "");
+				for (const char *c = NM(q, TK(q, t)->w); *c; c++) str_add(s, &(char){ (char)(over.caps ? toupper : tolower)((unsigned char)*c) }, 1);
+			}
+		}
+	for (int i = 0; i < n; i++) {
+		const Val *v = &AT(Val, vals, i);
+		if (v->x == NONE) continue;
+		if (first < 0 || (v->day && !AT(Val, vals, first).day)) first = i;
+		if (i < listed && v->tok < h) last = i;
+	}
+	if (over.ask && first < 0) return;
+	for (int i = 0; over.ask && i < 2; i++) str_addz(&over.ord[i], nn.s + AT(Val, vals, first).x), str_addz(&over.by[i], nn.s + AT(Val, vals, first).x);
+	str_addz(&over.part, "");
+	for (size_t w = 0; w < sizeof wins / sizeof *wins; w++) {
+		int of = !!strchr(wins[w].is, '%'), got = 0;
+		for (int k = 0; k < (of ? n : 1); k++) {
+			int i = k <= last ? last - k : k, no = 0;
+			const Val *v = of ? &AT(Val, vals, i) : NULL;
+			if (of && (v->x == NONE || (wins[w].num && !number(v)))) continue;
+			/* not of a group's own column (one value), nor sums of what orders the rows (it may be a month) */
+			for (int j = n; of && j < nv; j++) no |= (j < at || (wins[w].num && v->ty == NONE)) && !strcmp(nn.s + AT(Val, vals, j).x, nn.s + v->x);
+			if (no) continue;
+			static Str is, note, body, as;
+			char o[SCOPE_NAME], s[2 * SCOPE_NAME];
+			const char *nm = v ? nn.s + v->name : "";
+			is.n = note.n = body.n = as.n = 0;
+			fill(&is, wins[w].is, v, 0), fill(&note, wins[w].note, v, 0), fill(&body, wins[w].sql, v, 1);
+			fill(&as, wins[w].as, v, (dia == 'o' || dia == 'd') && scope_quote(o, nm, dia) == nm ? 2 : 3);
+			word(&body, over.ask && strpbrk(wins[w].sql, "wW") ? " as ${2:" : " as ${1:", 8, 1), plain(&body, shown(s, as.s), 1), str_addz(&body, "}");
+			Name m = { COUNT(Name, names), got++ ? i < listed ? 1 : 2 : 0, intern(&nn, is.s, is.n), intern(&nn, note.s, note.n), intern(&nn, body.s, body.n), "Window" };
+			if (m.w != NONE && m.menu != NONE && m.body != NONE) push(&names, &m, sizeof m);
+		}
 	}
 }
 
@@ -1214,6 +1558,7 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 			if (o != K_ON && o != K_REFERENCES) part[0] = q->ddl[0], part[1] = q->ddl[1];
 			if (part[0] != NONE) table_columns(q, "", part[1] == NONE ? NULL : NM(q, part[1]), NM(q, part[0]), column, &(int){ -1 }, 0);
 		}
+		if (f->clause == C_LIST && f->own >= 0 && (is(q, h - 1, ',') || h == list_start(q, blk(q, f->own), &(int){ 0 }))) windows(q, l, f->own, h);
 		if (dia && f->open > 0 && (is(q, h - 1, '(') || is(q, h - 1, ',')) && isname(q, f->open - 1)) {   /* f(: its parameters */
 			size_t part[3];
 			chain(q, f->open - 1, part);
@@ -1228,6 +1573,6 @@ int scope_names(Editor *e, size_t a, size_t z, ScopeFn fn, void *ctx)
 	if (n) qsort(v, (size_t)n, sizeof *v, by_name);
 	for (int i = 0; i < n; i++) if (!m || strcasecmp(nn.s + v[m - 1].w, nn.s + v[i].w) || (strcmp(v[m - 1].kind, v[i].kind) && !(!strcmp(v[m - 1].kind, "Function") && *v[i].kind == 'K'))) v[m++] = v[i];
 	if (m) qsort(v, (size_t)m, sizeof *v, by_i);
-	for (int i = 0; i < m; i++) fn(ctx, nn.s + v[i].w, v[i].kind, v[i].menu == NONE ? NULL : nn.s + v[i].menu, v[i].pri);
+	for (int i = 0; i < m; i++) fn(ctx, nn.s + v[i].w, v[i].kind, v[i].menu == NONE ? NULL : nn.s + v[i].menu, v[i].pri, v[i].body == NONE ? NULL : nn.s + v[i].body);
 	return r | (wait ? SCOPE_WAIT : 0);
 }
