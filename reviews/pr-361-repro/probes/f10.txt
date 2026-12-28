@@ -1,0 +1,15 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt;\ncreate table rvt (a int);\ninsert into rvt values (1), (2), (3);\n' > c.sql
+$ printf 'select a from rvt where a > -1 and a > -2 and a > -3 and a > -4 and a > -5 and a > -6 and a > -7 and a > -8 and a > -9 and a > -10 and a > -11 and a > -12 and a > -13 and a > -14 and a > -15 and a > -16 and a > -17 and a > -18 and a > -19 and a > -20\n' > q1.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q1.sql<CR><Space>mr
+see rows after each step
+keys $
+dump
+keys :e c.sql<CR>ggVGcdrop table rvt<Esc><F5>
+see Query executed
+keys :q!<CR>:q!<CR>
+end

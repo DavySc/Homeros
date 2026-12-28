@@ -1,0 +1,6 @@
+review: a UNION's second side keeps the first side's clauses~test TESTS=sql_flow~~src/sql/flow.c~			if (side) s = (Sel){ .v0 = f->v->n };~			if (0) s = (Sel){ .v0 = f->v->n };
+review: a :Why condition of 256 bytes or more is cut, not refused~test TESTS=sql_editor~~src/sql/sql.c~	if (strlen(why) >= sizeof s->why) return core_msg(e, "sql: that condition is too long"), -1;~	if (0) return -1;
+review: a second count adds its notes to the first one's~test TESTS=sql_editor~~src/sql/sql.c~	s->note.n = 0;¶	if (!b) return;~	if (!b) return;
+review: the counts' arrival draws nothing~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~	b->eol = notes, core_changed = 1;~	b->eol = notes;
+review: SPC m w counts every row instead of asking for one~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (m[2] == 'w') cmdline(':', "Why ");~else if (0) cmdline(':', "Why ");
+review: more than 16 notes on a line overrun notes()'s pieces~test TESTS=sql_editor~~src/sql/sql.c~i < s->note.n / sizeof *f && n < 16; i++)~i < s->note.n / sizeof *f; i++)

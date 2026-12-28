@@ -42,28 +42,54 @@ static int bad_read, bad_errno;   /* the read that fails, counted down */
 
 /* ops: w write, s fsync, f fstat, t stat, l lstat, x renameat2, r rename,
    u unlink, c ftruncate, R read */
-static void hook(char op, int fd)
+/* With TRACE=file (not in /tmp, watched here), every call goes there with what
+   it is on (f the file, b the backup, t a temp, d a directory), between "("
+   and the save's result; E is an outside write,
+   M an outside file moved there, ! a crash: tests/follow/save.py reads it. */
+static char path[256];
+static void say(const char *s)
+{
+	static int fd = -2;
+	if (fd == -2) fd = getenv("TRACE") ? open(getenv("TRACE"), O_WRONLY | O_CREAT | O_APPEND, 0644) : -1;
+	if (fd >= 0) (void)!syscall(SYS_write, fd, s, strlen(s));
+}
+static void trace(char op, int fd, const char *on)
+{
+	char l[32], b[512] = "", s[4] = { op, 'd', '\n', 0 };
+	if (!on) {
+		snprintf(l, sizeof l, "/proc/self/fd/%d", fd);
+		if (readlink(l, b, sizeof b - 1) < 0) return;
+		on = b;
+	}
+	if (strstr(on, "/backup/")) s[1] = 'b';
+	else if (strstr(on, ".homeros-")) s[1] = 't';
+	else if (!strncmp(on, path, strlen(path)) && strchr(" ", on[strlen(path)])) s[1] = 'f';
+	say(s);
+}
+
+static void hook(char op, int fd, const char *on)
 {
 	if (quiet) return;
 	if (steps < MAXLOG) logv[steps] = (Op){ op, fd };
 	steps++;
-	if (steps == crash_at) _exit(77);
+	if (steps == crash_at) { say("!\n"); _exit(77); }
 	if (steps == inject_at && inject) { quiet = 1; inject(); quiet = 0; }
+	trace(op, fd, on);   /* only now it happens */
 }
-ssize_t write(int fd, const void *b, size_t n) { hook('w', fd); return syscall(SYS_write, fd, b, n); }
-ssize_t read(int fd, void *b, size_t n) { hook('R', fd); if (bad_read && !--bad_read) { errno = bad_errno; return -1; } return syscall(SYS_read, fd, b, n); }
-int fsync(int fd) { hook('s', fd); return (int)syscall(SYS_fsync, fd); }
-int fstat(int fd, struct stat *st) { hook('f', fd); return (int)syscall(SYS_newfstatat, fd, "", st, AT_EMPTY_PATH); }
-int stat(const char *restrict p, struct stat *restrict st) { hook('t', -1); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, 0); }
-int lstat(const char *restrict p, struct stat *restrict st) { hook('l', -1); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, AT_SYMLINK_NOFOLLOW); }
+ssize_t write(int fd, const void *b, size_t n) { hook('w', fd, NULL); return syscall(SYS_write, fd, b, n); }
+ssize_t read(int fd, void *b, size_t n) { hook('R', fd, NULL); if (bad_read && !--bad_read) { errno = bad_errno; return -1; } return syscall(SYS_read, fd, b, n); }
+int fsync(int fd) { hook('s', fd, NULL); return (int)syscall(SYS_fsync, fd); }
+int fstat(int fd, struct stat *st) { hook('f', fd, NULL); return (int)syscall(SYS_newfstatat, fd, "", st, AT_EMPTY_PATH); }
+int stat(const char *restrict p, struct stat *restrict st) { hook('t', -1, p); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, 0); }
+int lstat(const char *restrict p, struct stat *restrict st) { hook('l', -1, p); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, AT_SYMLINK_NOFOLLOW); }
 static int flags_errno;   /* what a rename with flags answers: EINVAL as NFS (rename(2)), ENOSYS as an old kernel; EIO fails every rename */
-int renameat2(int a, const char *p, int b, const char *q, unsigned fl) { hook('x', -1); if (flags_errno && fl) { errno = flags_errno; return -1; } return (int)syscall(SYS_renameat2, a, p, b, q, fl); }
-int rename(const char *p, const char *q) { hook('r', -1); if (flags_errno == EIO) { errno = EIO; return -1; } return (int)syscall(SYS_renameat2, AT_FDCWD, p, AT_FDCWD, q, 0); }
-int unlink(const char *p) { hook('u', -1); return (int)syscall(SYS_unlinkat, AT_FDCWD, p, 0); }
-int ftruncate(int fd, off_t n) { hook('c', fd); return (int)syscall(SYS_ftruncate, fd, n); }
+int renameat2(int a, const char *p, int b, const char *q, unsigned fl) { hook('x', -1, q); if (flags_errno && fl) { errno = flags_errno; return -1; } return (int)syscall(SYS_renameat2, a, p, b, q, fl); }
+int rename(const char *p, const char *q) { hook('r', -1, q); if (flags_errno == EIO) { errno = EIO; return -1; } return (int)syscall(SYS_renameat2, AT_FDCWD, p, AT_FDCWD, q, 0); }
+int unlink(const char *p) { hook('u', -1, p); return (int)syscall(SYS_unlinkat, AT_FDCWD, p, 0); }
+int ftruncate(int fd, off_t n) { hook('c', fd, NULL); return (int)syscall(SYS_ftruncate, fd, n); }
 
 /* ---- helpers ---- */
-static char dir[] = "/tmp/homeros-save-XXXXXX", path[256], state[300], outside[64];
+static char dir[] = "/tmp/homeros-save-XXXXXX", state[300], outside[64];
 static const char OLD[] = "old text\nline two\n", NEW[] = "new text, longer than the old one\n";
 
 static void put(const char *p, const char *s)
@@ -73,6 +99,7 @@ static void put(const char *p, const char *s)
 	CHECK(fd >= 0 && write(fd, s, strlen(s)) == (ssize_t)strlen(s));
 	close(fd);
 	quiet--;
+	if (!strcmp(p, path)) say("E\n");
 }
 
 static int is(const char *p, const char *s)
@@ -94,14 +121,19 @@ static int load(FileId *id)
 	quiet++;
 	int r = file_load(path, &d, &n, id);
 	quiet--;
+	say(id->exists ? "L\n" : "L0\n");
 	free(d);
 	return r;
 }
 
 static int save(Text *t, FileId *id, char *kept)
 {
+	static const char *const end[] = { ")ok\n", ")changed\n", ")kept\n", ")err\n" };
 	kept[0] = 0;
-	return file_save(path, t, text_len(t), 0, id, 0, kept, 512);
+	say("(\n");
+	int r = file_save(path, t, text_len(t), 0, id, 0, kept, 512);
+	say(end[r]);
+	return r;
 }
 
 /* outside writers; each writes a version nobody else has written */
@@ -113,6 +145,7 @@ static void by_rename(void)
 	snprintf(tmp, sizeof tmp, "%s/other", dir);
 	put(tmp, outside);
 	CHECK(!rename(tmp, path));
+	say("M\n");
 }
 static void in_place(void)
 {
@@ -129,6 +162,7 @@ static void same_size(void)
 	int fd = open(path, O_WRONLY);
 	CHECK(fd >= 0 && write(fd, outside, (size_t)st.st_size) == st.st_size);
 	close(fd);
+	say("E\n");
 }
 
 static int count_backups(const char *st)
