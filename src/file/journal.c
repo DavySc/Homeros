@@ -300,6 +300,7 @@ int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)
 	uint64_t n = text_len(t);
 	Piece head[] = { PIECE(MAGIC, 8), PIECE(&pl, 8), PIECE(j->file, pl), PIECE(f, sizeof f),
 	                 PIECE(&mt, 8), PIECE(&st, 4), PIECE(&n, 8) };
+	uint32_t s = sums(STR_HASH0, head, 7);   /* first: append moves the pieces on when a write stops short */
 	uint64_t h[4] = { 0 };
 	char b[1 << 16];
 	size_t len = j->len;
@@ -314,7 +315,7 @@ int journal_base(Journal *j, const Text *t, unsigned state, const FileId *id)
 		if (append(j, &v, 1)) goto fail;
 		pos += k;
 	}
-	uint32_t s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);
+	s = str_hash(s, h, sizeof h);
 	Piece v = PIECE(&s, 4);
 	if (append(j, &v, 1)) goto fail;
 	j->based = 1;

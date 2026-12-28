@@ -38,6 +38,15 @@ int  sql_results(struct Editor *e);
    the actual plan, again to turn it off (SSMS's Ctrl+M).  Only in a SQL
    buffer or its results.  0 ok, -1 msg set. */
 int  sql_plan(struct Editor *e, int actual);
+/* SPC m r (why ""): the rows after each step of the statement under the
+   cursor, beside its lines (Buf.eol): each JOIN, each condition of WHERE,
+   GROUP BY and HAVING, in each of its SELECTs; again, or a change to the
+   text, takes them away.  :Why condition (SPC m w): the same for the rows
+   the condition holds for (o.id = 3), to see where one is lost.  Only a
+   SELECT that counts goes to the server, on the query's connection (it sees
+   its temp tables); refused while SQL Server has a transaction open.  0 ok,
+   -1 msg set. */
+int  sql_count(struct Editor *e, const char *why);
 /* :Connect name, or name/db (that connection with database db): the
    current buffer's connection; a connections-file line whose database is
    - is the server alone, logged in to its default database (master;

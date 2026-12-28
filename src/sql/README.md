@@ -14,6 +14,7 @@ branch `claude/project-thread-osg6me`, which is never merged.
 | `ora.c` | Oracle Database 12.1 and later (Oracle Net and TTC, as python-oracledb's thin mode speaks them; no Oracle client installed): a login with a 12c or 11g password verifier, the server proving its key too, statements cut as SQL*Plus cuts them, DBMS_OUTPUT, compilation errors, cancel on the same connection (`design/specs/OraCancel.tla`), every type decoded here |
 | `db.c` | one interface over the four clients, for the editor and the tests |
 | `run.c` | a script's batches, split on GO as sqlcmd 18 splits them (`GO n` too); the @variables a batch uses undeclared |
+| `flow.c` | the rows after each step of a query: its clauses found in `tsql.h`'s tokens, the query that counts them, the notes beside its lines |
 | `sql.c` | the editor's side (`include/sql.h`): F5, Alt+Break and Ctrl-C, the results split, the connections file, `:Connect`, `:Declare`, the catalog for completion |
 
 ## Running queries
@@ -128,6 +129,55 @@ the broader check (**hypothesis** until it runs on this rule). An error's place 
 EXPLAIN's prefix taken off, so Enter lands on the query's character. A
 selection holding no statement Bombus reads (CREATE VIEW) says so. The
 BEGIN, ROLLBACK and EXPLAIN tags are not shown.
+
+### Row counts
+
+SPC m r (Davy, 2026-12-27) shows beside each line of the SELECT under the
+cursor how many rows are left there: after each JOIN, each condition of the
+WHERE, the GROUP BY and the HAVING, in each side of a UNION and each query
+of a WITH. A condition says how many rows it `drops`, a JOIN that makes more
+says how many `for each` row before it, in the warning colour. SPC m r again
+takes the counts away, and so does any change to the text. `:Why o.id = 3`
+(SPC m w types `:Why `) counts only the rows for which that holds, and the
+step where the last one goes says `lost here`; the names are the query's own
+(`orders o` is `o`).
+
+`flow.c` finds the clauses with Bombus's lexer, so a word in a string, a
+comment, a bracket or a CASE is none. It sends one SELECT, a `UNION ALL` of a
+`count(*)` a step, made only of prefixes of the query's own text. A WHERE
+with an OR outside brackets is one step. Grouped rows count as groups. A
+WITH that reads its own rows (a recursive one) shows no counts inside, since
+one step of it is no query; what reads it does. A statement that reads a
+table variable is refused with a message: the variable is empty outside its
+own batch. It sends nothing but a SELECT, on the query's own connection, so the query sees
+its temp tables; a `:Declare` is asked for as F5 asks. What it costs: about
+as many runs of the query as it has steps. On a query over 1,000,000 rows
+(**measured**, medians and ranges of 9 alternating runs) SQL Server took 405
+ms (387 to 420) for the counts and 63 ms (58 to 72) for the query; one pass
+over the WHERE took 530 (503 to 578), a statement a step 755 (632 to 822).
+PostgreSQL took 2,061 ms (1,832 to 2,703) and 204 ms (166 to 227); one pass,
+1,889 (1,576 to 2,147), and a statement a step, 2,156 (1,721 to 2,276), are
+no measurable difference there.
+Ctrl-C cancels.
+
+On PostgreSQL the counts go in a transaction rolled back after them, a
+savepoint in one already open, so a failed count leaves Davy's transaction
+as it was and a function that writes leaves nothing. SQL Server rolls the whole
+transaction back at some errors inside a SELECT (a value that will not
+convert, Msg 245; **measured**), so there nothing is counted while one is
+open.
+
+`tests/test_sql_flow.py` compares the counts with the counts of the parts a
+random query was made of, recursive WITHs and an INSERT's WITH included:
+13,200 queries, 66,632 counts on SQL Server 2022 and PostgreSQL 17, 0 differ
+(**measured**, seeds 1 to 22). Oracle's are tried by
+the flow test only, Db2's not at all. Limits: DISTINCT, TOP and LIMIT have no
+step; PostgreSQL's `E'x\' and y'` and Oracle's `q'[x' and y]'` end at their
+inner quote for the lexer, so the AND in them is taken for the WHERE's, and
+the server refuses the counts with a syntax error; Oracle's hierarchy after
+a WHERE has none, so the counts above it are of the rows before it; a
+condition that only a later one keeps from failing (`1 / x = 2 and x <> 0`)
+can fail in its count, which has no later ones.
 
 Completion (package 19) asks `sql_catalog` for the names of the buffer's
 connection, or of another database on its server: one list, sorted, of the

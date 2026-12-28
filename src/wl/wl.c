@@ -91,6 +91,7 @@ static struct win {
 	int scale;                      /* in 120ths, fractional-scale-v1's unit */
 	int px;                         /* the font's size at that scale */
 	int bw, bh, configured;         /* buffer size in pixels */
+	int pad;                        /* PAINT_PAD at the scale, in buffer pixels */
 	struct buf {
 		struct wl_buffer *b;
 		uint32_t *px;
@@ -309,8 +310,8 @@ static void pt_motion(void *d, struct wl_pointer *p, uint32_t t, wl_fixed_t x, w
 	(void)d; (void)p; (void)t;
 	if (!pwin) return;
 	int r = mrow, c = mcol;
-	mx = wl_fixed_to_int(x) * pwin->scale / 120;
-	my = wl_fixed_to_int(y) * pwin->scale / 120;
+	mx = wl_fixed_to_int(x) * pwin->scale / 120 - pwin->pad;
+	my = wl_fixed_to_int(y) * pwin->scale / 120 - pwin->pad;
 	/* a drag only when the cell changes, as Neovim's check_multiclick() skips the rest */
 	if (use(pwin)) return;
 	if (down && (my / cell_h != r || mx / cell_w != c)) mouse_key(KEY_MOUSE_DRAG);
@@ -378,7 +379,7 @@ static void ti_cursor(void)
 {
 	if (!ti_on || use(twin)) return;
 	int cw = cell_w * 120 / twin->scale, ch = cell_h * 120 / twin->scale;
-	zwp_text_input_v3_set_cursor_rectangle(ti, ti_c * cw, ti_r * ch, cw, ch);
+	zwp_text_input_v3_set_cursor_rectangle(ti, PAINT_PAD + ti_c * cw, PAINT_PAD + ti_r * ch, cw, ch);
 	zwp_text_input_v3_commit(ti);
 }
 static void ti_enter(void *d, struct zwp_text_input_v3 *t, struct wl_surface *f)
@@ -610,6 +611,7 @@ static void resize(struct win *w)
 {
 	w->bw = (w->lw * w->scale + 60) / 120;   /* fractional-scale-v1: round half away from zero */
 	w->bh = (w->lh * w->scale + 60) / 120;
+	w->pad = (PAINT_PAD * w->scale + 60) / 120;
 	if (w->view) wp_viewport_set_destination(w->view, w->lw, w->lh);
 	if (w->configured) push(KEY_RESIZE, w);
 }
@@ -972,8 +974,8 @@ static void wl_size(int id, int *rows, int *cols)
 {
 	const struct win *w = win_of(id);
 	int u = use(w);
-	*rows = !u && w->bh / cell_h > 0 ? w->bh / cell_h : 1;
-	*cols = !u && w->bw / cell_w > 0 ? w->bw / cell_w : 1;
+	*rows = !u && (w->bh - 2 * w->pad) / cell_h > 0 ? (w->bh - 2 * w->pad) / cell_h : 1;
+	*cols = !u && (w->bw - 2 * w->pad) / cell_w > 0 ? (w->bw - 2 * w->pad) / cell_w : 1;
 }
 
 static int wl_ready(int id)
@@ -1004,7 +1006,7 @@ static void wl_present(int id, const Grid *cur, Grid *shown)
 {
 	struct win *w = win_of(id);
 	/* a grid from before the last configure waits for its KEY_RESIZE */
-	if (!wl_ready(id) || use(w) || cur->rows * cell_h > w->bh || cur->cols * cell_w > w->bw) return;
+	if (!wl_ready(id) || use(w) || cur->rows * cell_h > w->bh - 2 * w->pad || cur->cols * cell_w > w->bw - 2 * w->pad) return;
 	int all = shown->rows != cur->rows || shown->cols != cur->cols;
 	if (all) {                    /* also after a suspend: redraw both buffers whole */
 		if (grid_resize(shown, cur->rows, cur->cols)) return;
@@ -1028,10 +1030,10 @@ static void wl_present(int id, const Grid *cur, Grid *shown)
 	   already may still need its damage */
 	const struct buf *o = !all && w->on && w->on->g.rows == g->rows && w->on->g.cols == g->cols ? w->on : NULL;
 	unsigned char dirty[g->rows];
-	paint(b->px, w->bw, w->back, 0, g, &b->g, all, dirty);
+	paint(b->px + w->pad * w->bw + w->pad, w->bw, w->back, 0, g, &b->g, all, dirty);
 	for (int r = 0, l, h; !all && r < g->rows; r++)
 		if (!o || (o == b ? dirty[r] : paint_span(g, r, &o->g, r, &l, &h) > 0))
-			wl_surface_damage_buffer(w->surf, 0, r * cell_h, g->cols * cell_w, cell_h);
+			wl_surface_damage_buffer(w->surf, w->pad, w->pad + r * cell_h, g->cols * cell_w, cell_h);
 	if (all) wl_surface_damage_buffer(w->surf, 0, 0, w->bw, w->bh);
 	wl_callback_add_listener(w->frame = wl_surface_frame(w->surf), &frame_l, w);
 	wl_surface_attach(w->surf, b->b, 0, 0);

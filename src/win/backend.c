@@ -64,11 +64,14 @@ static void put(int k, int id)
 	if (rn < RING) { int *q = ring[(rh + rn++) % RING]; q[0] = k; q[1] = id; }
 }
 
+/* PAINT_PAD at x's DPI: the grid starts that far into the client area */
+static int pad(const struct win *x) { return MulDiv(PAINT_PAD, x->dpi, 96); }
+
 /* mouse key k at client pixel px, py of x (the core clamps a cell
    outside to the screen) */
 static void mouse(const struct win *x, int k, int px, int py)
 {
-	int row = py / x->ch, col = px / x->cw;
+	int row = (py - pad(x)) / x->ch, col = (px - pad(x)) / x->cw;
 	if (k == KEY_MOUSE_DRAG && row == mrow && col == mcol) return;
 	mrow = row;
 	mcol = col;
@@ -214,7 +217,8 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 	case WM_SETCURSOR: {
 		POINT pt;
 		if (LOWORD(l) != HTCLIENT || !GetCursorPos(&pt) || !ScreenToClient(h, &pt)) break;
-		int r = pt.y / x->ch, c = pt.x / x->cw, a = r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
+		pt.x -= pad(x), pt.y -= pad(x);   /* the margin is no cell: the I-beam */
+		int r = pt.y / x->ch, c = pt.x / x->cw, a = pt.x >= 0 && pt.y >= 0 && r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
 		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : IDC_IBEAM)));
 		return TRUE;
 	}
@@ -439,8 +443,9 @@ static void win_size(int id, int *rows, int *cols)
 	const struct win *w = win_of(id);
 	RECT r = { 0 };
 	if (w) GetClientRect(w->h, &r);
-	*rows = w && r.bottom / w->ch > 0 ? r.bottom / w->ch : 1;
-	*cols = w && r.right / w->cw > 0 ? r.right / w->cw : 1;
+	int p = w ? 2 * pad(w) : 0;
+	*rows = w && (r.bottom - p) / w->ch > 0 ? (r.bottom - p) / w->ch : 1;
+	*cols = w && (r.right - p) / w->cw > 0 ? (r.right - p) / w->cw : 1;
 }
 
 /* One timer for all windows, set for the soonest frame one waits for */
@@ -465,17 +470,21 @@ static int win_ready(int id)
 static void win_present(int id, const Grid *g, Grid *shown)
 {
 	struct win *w = win_of(id);
-	if (!w || make_font(w)) return;
+	RECT cr;
+	if (!w || make_font(w) || !GetClientRect(w->h, &cr)) return;
+	int p = pad(w);
+	if (g->rows * w->ch > cr.bottom - 2 * p || g->cols * w->cw > cr.right - 2 * p) return;   /* a grid for an older size, as wl_present */
 	int all = w->stale || shown->rows != g->rows || shown->cols != g->cols;
 	if (all && (grid_resize(shown, g->rows, g->cols) || grid_resize(&w->on, g->rows, g->cols) || make_dib(w))) return;
 	w->stale = 0;
+	int at = p * w->dw + p;
 	unsigned char dirty[g->rows];
 	GdiFlush();   /* CreateDIBSection's rule: GDI done with the bits (the last BitBlt) before they change */
-	paint(w->bits, w->dw, w->wbits, w->dw, g, shown, all, dirty);
+	paint(w->bits + at, w->dw, w->wbits ? w->wbits + at : NULL, w->dw, g, shown, all, dirty);
 	for (int r = 0; r < g->rows; r++) if (all || dirty[r]) memcpy(&w->on.c[r * g->cols], &g->c[r * g->cols], sizeof *g->c * (size_t)g->cols);
 	HDC dc = GetDC(w->h);
 	if (all) BitBlt(dc, 0, 0, w->dw, w->dh, w->mem, 0, 0, SRCCOPY);
-	else for (int r = 0; r < g->rows; r++) if (dirty[r]) BitBlt(dc, 0, r * w->ch, g->cols * w->cw, w->ch, w->mem, 0, r * w->ch, SRCCOPY);
+	else for (int r = 0; r < g->rows; r++) if (dirty[r]) BitBlt(dc, p, p + r * w->ch, g->cols * w->cw, w->ch, w->mem, p, p + r * w->ch, SRCCOPY);
 	ReleaseDC(w->h, dc);
 	LARGE_INTEGER now;
 	QueryPerformanceCounter(&now);

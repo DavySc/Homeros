@@ -167,3 +167,4 @@ core: the start screen's empty buffer stays in the list beside the text~test TES
 journal: a look goes on as an open and cuts what it looks at (review of PR 352, 11)~test TESTS=file_journal~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
 win: a look cuts the journal it looks at~win WIN=file~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
 core: a text without a name comes back in place of the file shown (review of PR 352, 12)~test TESTS=file_core~~src/core/core.c~int nr = reusable(e, e->buf) ? e->buf->nr : 0;~int nr = e->buf->nr;
+journal: the base's sum taken after a write that stopped short moved its pieces on~test TESTS=file_journal~~src/file/journal.c~	s = str_hash(s, h, sizeof h);~	s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);
