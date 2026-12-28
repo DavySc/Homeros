@@ -143,22 +143,36 @@ int main(void)
 	at("select * from t^|", 0, "id = 1");   /* no table named: each SELECT's */
 
 	/* the counts: the query's own text, a line's comment ended, the WITH before */
-	sql("select a from t -- c\n where b = 1", 0, "", "\nselect 0 n, count(*) c from t union all select 1 n, count(*) c from t\n where ( b = 1\n);\n");
-	sql("with x as (select 1 a) select a from x", 0, "", "with x as (select 1 a)\nselect 0 n, count(*) c from x;\n");
-	sql("select a from t group by a", 0, "t.i = 3", "\nselect 0 n, count(*) c from t\n where (t.i = 3\n) union all select 1 n, count(*) c from (select 1 x from t group by a\n having sum(case when t.i = 3\n then 1 else 0 end) > 0\n) q;\n");
+	sql("select a from t -- c\n where b = 1", 0, "", "\n(select 0 n, count(*) c from t\n) union all (select 1 n, count(*) c from t\n where ( b = 1\n)\n);\n");
+	sql("with x as (select 1 a) select a from x", 0, "", "with x as (select 1 a)\n(select 0 n, count(*) c from x\n);\n");
+	sql("select a from t group by a", 0, "t.i = 3", "\n(select 0 n, count(*) c from t\n where (t.i = 3\n)\n) union all (select 1 n, count(*) c from (select 1 x from t group by a\n having sum(case when t.i = 3\n then 1 else 0 end) > 0\n) q\n);\n");
 	sql("select a from t group by 1 having max(a) = 2", 'p', "", "\nselect 0 n, count(*) c from t union all select 1 n, count(*) c from (select a from t group by 1\n) q union all select 2 n, count(*) c from (select a from t group by 1 \n having ( max(a) = 2\n)\n) q;\n");
 
-	sql("insert into q with c as (select 1 a) select a from c", 0, "", "with c as (select 1 a)\nselect 0 n, count(*) c from c;\n");
-	sql("select a from t option (maxrecursion 0);", 0, "", "\nselect 0 n, count(*) c from t option (maxrecursion 0);\n");
-	sql("with c as (select 1 a) select a from c select a from c", 0, "", "with c as (select 1 a)\nselect 0 n, count(*) c from c;\n\nselect 1 n, count(*) c from c;\n");
-	sql("select a from t option (maxrecursion 5) select a from u", 0, "", "\nselect 0 n, count(*) c from t option (maxrecursion 5);\n\nselect 1 n, count(*) c from u;\n");
+	sql("insert into q with c as (select 1 a) select a from c", 0, "", "with c as (select 1 a)\n(select 0 n, count(*) c from c\n);\n");
+	sql("select a from t option (maxrecursion 0);", 0, "", "\n(select 0 n, count(*) c from t\n) option (maxrecursion 0);\n");
+	sql("with c as (select 1 a) select a from c select a from c", 0, "", "with c as (select 1 a)\n(select 0 n, count(*) c from c\n);\n\n(select 1 n, count(*) c from c\n);\n");
+	sql("select a from t option (maxrecursion 5) select a from u", 0, "", "\n(select 0 n, count(*) c from t\n) option (maxrecursion 5);\n\n(select 1 n, count(*) c from u\n);\n");
+	sql("select a from t option (recompile) revert", 0, "", "\n(select 0 n, count(*) c from t\n) option (recompile);\n");
+	sql("select a from t option trim(1)", 0, "", "\n(select 0 n, count(*) c from t\n);\n");
+	sql("select a from t delete u", 0, "", "\n(select 0 n, count(*) c from t delete u\n);\n");   /* which SQL Server refuses */
+	sql("select a from t) delete u where (1 = 1", 0, "", "");
+	sql("select a from t where a = 'x", 0, "", "");
+	sql("select a from t", 0, "1 = 1) delete t where (1 = 1", "");
+	sql("select a from t", 0, "(1 = 1", "");
+	sql("select a from t", 0, "a = 'x", "");
 	/* SPC m p: the table by the name it has in FROM, or beside FROM; a column in every form it knows */
 	pre("update dbo.orders set a = 1, [b c] += 2 -- x\n, o.d = default from orders o join (l join t on 1 = 1) on 2 = 2 where o.i = 3 option (recompile);", 0, 0,
-		"select count(*) over (partition by o.%%physloc%%) as matches, o.a, (1\n) as [new a], o.[b c], o.[b c] + (2\n) as [new b c], o.d, 'DEFAULT' as [new d], o.*\nfrom  orders o join (l join t on 1 = 1) on 2 = 2\nwhere o.i = 3\noption (recompile)");
-	pre("update t set a = u.a output inserted.a into #x from u where t.i = u.i", 0, 0, "select count(*) over (partition by t.%%physloc%%) as matches, t.a, (u.a\n) as [new a], t.*\nfrom t,  u\nwhere t.i = u.i");
-	pre("delete top (3) o from (a join tempdb..#o as o on 1 = 1)", 0, 0, "select top (3) count(*) over (partition by o.%%physloc%%) as matches, o.*\nfrom  (a join tempdb..#o as o on 1 = 1)");
-	pre("delete d from (select * from t where i = 1) d", 0, 0, "select d.*\nfrom  (select * from t where i = 1) d");
-	pre("with c as (select 1 a) delete c with (tablockx) where [update] = 1 and c.set = 2", 0, 0, "with c as (select 1 a) select c.*\nfrom c\nwhere [update] = 1 and c.set = 2");
+		"(select count(*) over (partition by o.%%physloc%%) as matches, o.a, (1\n) as [new a], o.[b c], o.[b c] + (2\n) as [new b c], o.d, 'DEFAULT' as [new d], o.*\nfrom  orders o join (l join t on 1 = 1) on 2 = 2\nwhere o.i = 3\n)\noption (recompile)");
+	pre("update t set a = u.a output inserted.a into #x from u where t.i = u.i", 0, 0, "(select count(*) over (partition by t.%%physloc%%) as matches, t.a, (u.a\n) as [new a], t.*\nfrom t,  u\nwhere t.i = u.i\n)");
+	pre("delete top (3) o from (a join tempdb..#o as o on 1 = 1)", 0, 0, "(select top (3) count(*) over (partition by o.%%physloc%%) as matches, o.*\nfrom  (a join tempdb..#o as o on 1 = 1)\n)");
+	pre("delete d from (select * from t where i = 1) d", 0, 0, "(select d.*\nfrom  (select * from t where i = 1) d\n)");
+	pre("with c as (select 1 a) delete c with (tablockx) where [update] = 1 and c.set = 2", 0, 0, "with c as (select 1 a) (select c.*\nfrom c\nwhere [update] = 1 and c.set = 2\n)");
+	pre("update dbo.t set a = 1 from s2.t x join dbo.t on x.b = dbo.t.b", 0, 0, "(select count(*) over (partition by dbo.t.%%physloc%%) as matches, dbo.t.a, (1\n) as [new a], dbo.t.*\nfrom  s2.t x join dbo.t on x.b = dbo.t.b\n)");
+	pre("update t set a = 1 from [dbo].t o join t on 1 = 1", 0, 0, "(select count(*) over (partition by t.%%physloc%%) as matches, t.a, (1\n) as [new a], t.*\nfrom  [dbo].t o join t on 1 = 1\n)");
+	pre("update t set \"a]b\" = 1 from t, u returning where returning.a = t.a", 0, 0, "(select count(*) over (partition by t.%%physloc%%) as matches, t.\"a]b\", (1\n) as \"new a]b\", t.*\nfrom  t, u returning\nwhere returning.a = t.a\n)");
+	/* a statement no list has is inside the brackets, where SQL Server takes only a query */
+	pre("update t set a = 1 where b = 2 writetext tx.c 0x00 'x'", 0, 0, "(select t.a, (1\n) as [new a], t.*\nfrom t\nwhere b = 2 writetext tx.c 0x00 'x'\n)");
+	pre("delete t from t revert", 0, 0, "(select revert.*\nfrom  t revert\n)");
 	pre("update only s.t as o set \"B\" = case when a is distinct from 3 then u.b end from u where o.i = u.i returning *", 'p', 0,
 		"select count(*) over (partition by o.tableoid, o.ctid) as matches, o.\"B\", (case when a is distinct from 3 then u.b end\n) as \"new B\", o.*\nfrom only s.t as o,  u\nwhere o.i = u.i");
 	pre("delete from t using u where t.i = u.i", 'p', 0, "select count(*) over (partition by t.tableoid, t.ctid) as matches, t.*\nfrom t,  u\nwhere t.i = u.i");
@@ -168,9 +182,14 @@ int main(void)
 		{ -2, "update @t set a = 1" }, { -2, "delete t from t join @t v on 1 = 1" }, { -2, "update t set a = (select 1 from @t)" },
 		{ -3, "select 1" }, { -3, "merge t using u on 1 = 1 when matched then delete;" }, { -3, "insert into t select 1" }, { -3, "" },
 		{ -4, "update t set (a, b) = (1, 2)" }, { -4, "update t set @v = 1" }, { -4, "update t set a.write('x', 1, 2)" }, { -4, "delete t where current of c" }, { -4, "update t" }, { -4, "delete" },
-		{ -4, "update t set a = 1 delete from t" }, { -4, "delete t where a = 1 exec p" }, { -4, "delete t; delete u" }, { -4, "delete t delete u" }, { -4, "delete t from t o truncate table u" },
-		{ -4, "delete t option (recompile) drop table t" }, { -4, "with c as (select 1 a) exec p delete t" }, { -4, "delete top drop table t" },
-		{ -4, "delete \"x delete from u" }, { -4, "delete t where a = 'x" }, { -4, "delete t option exec p)" }, { -4, "delete t with exec p)" }, { -4, "delete t where a is distinct exec p" }, { -4, "delete t where a = (1" }, { -4, "delete t where a = $$ delete u where b = $$" } };
+		{ -4, "update t set a = 1 delete from t" }, { -4, "delete t; delete u" }, { -4, "delete t delete u" }, { -4, "delete t writetext x.c 0x00 'x'" }, { -4, "delete t from t o delete u" },
+		{ -4, "update t set a = 1 output deleted.a select b from u" }, { -4, "delete t option (recompile) revert" }, { -4, "delete top ;select$" }, { -4, "delete top revert t" },
+		{ -4, "delete t where 1 = 1) revert (" }, { -4, "update t set a = 1) revert (" }, { -4, "delete t from t) revert (" },
+		{ -4, "delete \"x delete from u" }, { -4, "delete t where a = 'x" }, { -4, "delete t option revert)" }, { -4, "delete t with revert)" }, { -4, "delete t where a = (1" }, { -4, "delete t where a = $$ delete u where b = $$" },
+		/* what a SELECT changes or sends */
+		{ -4, "update t set a = next value for s" }, { -4, "update t set a = (select s.nextval)" }, { -4, "delete t from openquery(srv, 'delete u') q" },
+		/* which table changes, their text does not say */
+		{ -4, "update t set a = 1 from t x join t y on 1 = 1" }, { -4, "update dbo.t set a = 1 from s2.t x" }, { -4, "update t set a = 1 from longname.t x" } };
 	for (size_t i = 0; i < sizeof no / sizeof *no; i++) pre(no[i].q, 0, no[i].r, "");
 	pre("delete from t; delete from u", 'p', -4, "");
 	/* the notes: numbers right-aligned in one column, two after the longest line */

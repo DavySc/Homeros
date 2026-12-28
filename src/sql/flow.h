@@ -26,8 +26,11 @@ long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, 
    often each row is matched (matches), then each column SET changes, now and
    new ("new x"), then the whole row.  0 ok, -1 out of memory, -2 a table
    variable, -3 no UPDATE or DELETE, -4 a form it does not know: a cursor's
-   row, (a, b) = .., @v = .., a part
-   of a column, another statement behind it.  What is in q only reads. */
+   row, (a, b) = .., @v = .., a part of a column, a sequence's next number,
+   OPENQUERY, a FROM with two tables it may mean, another statement behind it.
+   SQL Server runs a statement with no ; before it: there q is one query in
+   brackets (flow's each count too), so one the text brings along is a syntax
+   error. */
 int preview(const Text *t, size_t a, size_t z, int kind, Str *q);
 /* What to show after a line: its pieces in order (core.h's Buf.eol) */
 typedef struct { size_t line; int face; char s[128]; } FlowNote;

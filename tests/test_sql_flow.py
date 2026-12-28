@@ -9,7 +9,9 @@ GROUP BY and HAVING, UNION and EXCEPT, and WITH, recursive or behind an
 INSERT.  Then N random UPDATEs and DELETEs: what preview()'s SELECT shows of
 each (its rows, how often each is matched, each column's new value) against
 the rows the statement itself returns, rolled back.  Tables of the session's
-own.  Test servers only."""
+own.  Last, a statement behind another with no ; between, which SQL Server
+would run with it: with the counts' and the preview's text it runs none.
+Test servers only."""
 import random, subprocess, sys
 
 drv = sys.argv[1]
@@ -211,4 +213,14 @@ for ms in (1, 0):
     for i in bad[:2]: print('DIFF %s\n%s %s\npreview %s\nreal %s' % (cases[i][0], *made[i], seen[i][:5], real[i][:5]))
     print('%s previews seed %d: %d changes of %d rows (%d with more than one new value), %d differ' % ('mssql' if ms else 'pg', seed, N, rows, twice, len(bad)))
     rc |= bool(bad)
+
+# WRITETEXT, which no list of flow.c's names: it runs behind the plain SELECT, and behind neither text made
+ride = " writetext #x.c @p 'RAN'"
+made = [call([m, '0'], q + ride + '\0\0').split('\0')[0].split(' ', 1)[1] for m, q in (('flow', 'select i from #x'), ('flow', 'select i from #x where i = 1'), ('preview', 'update #x set i = 2'), ('preview', 'delete a from #x a where i = 1'))]
+batch = "set nocount on;\ncreate table #x (i int, c text);\ninsert #x values (1, 'as it was');\ndeclare @p binary(16) = (select textptr(c) from #x);"
+for t in made + ['select i from #x' + ride]:
+    batch += "\nbegin try exec sp_executesql N'%s', N'@p binary(16)', @p; end try begin catch select 'refused'; end catch;\nselect 'is', c from #x;" % t.replace("'", "''")
+got = [l for l in call(['run', '-t'], batch).split('\n') if l.startswith(('refused', 'is\t'))]
+if got != ['refused', 'is\tas it was'] * len(made) + ['is\tRAN']: rc = print('DIFF a statement behind another: %s\n%s' % (got, batch)) or 1
+else: print('mssql: a statement behind another ran with none of %d texts' % len(made))
 sys.exit(rc)

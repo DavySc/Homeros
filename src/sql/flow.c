@@ -23,6 +23,7 @@ typedef struct {
 	int trim;            /* 1 after TRIM, 2 in its brackets before their FROM, more in brackets there */
 	int var, bad;        /* it reads a table variable; no memory */
 	int two;             /* not one whole statement: a word that starts another (until), a quote or bracket left open */
+	int acts;            /* it takes a sequence's next number, or sends a query to another server */
 } Flow;
 
 static int punct(Flow *f, int c) { return f->k == TQ_PUNCT && tsql_byte(&f->r, f->p) == c; }
@@ -54,7 +55,7 @@ static size_t dollar(Flow *f, size_t p, size_t z)
 /* the next token before z that is no blank or comment; 0 none */
 static int get(Flow *f, size_t z)
 {
-	int from = f->from, was = f->k == TQ_WORD && is(f, "distinct");
+	int from = f->from, was = f->k == TQ_WORD && is(f, "distinct"), next = is(f, "next");
 	for (f->end = f->e;; ) {
 		size_t p = f->e;
 		if (p >= z || (f->e = tsql_token(&f->r, p, &f->k)) <= p) return f->e = f->end, 0;
@@ -68,6 +69,7 @@ static int get(Flow *f, size_t z)
 		text_read(f->r.t, p, f->w, n), f->w[n] = 0;
 		/* @t's rows are its batch's; @x.nodes() is a value's */
 		f->var |= from && f->k == TQ_VAR && tsql_byte(&f->r, p) == '@' && tsql_byte(&f->r, f->e) != '.';
+		f->acts |= (next && is(f, "value")) || in(f, " nextval openquery openrowset opendatasource ");
 		f->was = was, f->from = !was && f->trim != 2 && in(f, " from join apply ");
 		f->trim = is(f, "trim") ? 1 : f->trim == 1 ? 2 * punct(f, '(') : !f->trim || in(f, " select from ") ? 0 : f->trim + punct(f, '(') - punct(f, ')');
 		return 1;
@@ -94,14 +96,16 @@ static void bytes(Flow *f, size_t a, size_t z)
 }
 
 /* are the tables the condition why names (a name before a dot) all in the
-   text [a, z) */
+   text [a, z), and its brackets and quotes closed */
 static int joined(const Flow *f, size_t a, size_t z)
 {
 	Text *y = text_new(f->why, strlen(f->why));
-	int all = 1, k, l;
+	int all = 1, d = 0, k, l;
 	if (!y) return -1;
 	TsqlRd r = { .t = y }, s = { .t = f->r.t };
 	for (size_t p = 0, e; all && (e = tsql_token(&r, p, &k)) > p; p = e) {
+		if (k == TQ_PUNCT) d += (tsql_byte(&r, p) == '(') - (tsql_byte(&r, p) == ')'), all = d >= 0;
+		d += r.open;
 		if ((k != TQ_WORD && k != TQ_IDENT && k != TQ_VAR) || tsql_byte(&r, e) != '.' || (p && tsql_byte(&r, p - 1) == '.')) continue;
 		char m[256], o[256];
 		size_t n = e - p, b = a, c;
@@ -112,7 +116,7 @@ static int joined(const Flow *f, size_t a, size_t z)
 			all = c - b == n && l == k && (text_read(f->r.t, b, o, n), !strncasecmp(m, o, n));
 	}
 	text_free(y);
-	return all;
+	return all && !d;
 }
 
 /* A SELECT being read: where its list, FROM and the clauses after it start
@@ -131,7 +135,7 @@ static void step(Flow *f, const Sel *s, size_t q0, size_t at)
 	if (all < 1) return;
 	if (f->q->n > q0) put(f, " union all ");
 	else bytes(f, f->w0, f->w1), put(f, "\n");
-	f->bad |= str_addf(f->q, "select %zu n, count(*) c ", n);
+	f->bad |= str_addf(f->q, "%sselect %zu n, count(*) c ", f->kind ? "" : "(", n);   /* alone in its brackets, which hold no other statement */
 	/* SQL Server takes no column without a name here, and its GROUP BY
 	   none by the list's number or name, as the others' may */
 	if (groups) put(f, "from ("), f->kind ? bytes(f, s->list, s->from) : put(f, "select 1 x ");
@@ -144,15 +148,16 @@ static void step(Flow *f, const Sel *s, size_t q0, size_t at)
 	if (groups && *f->why) put(f, "\n having sum(case when "), put(f, f->why), put(f, "\n then 1 else 0 end) > 0");
 	if (s->having) put(f, groups && *f->why ? " and (" : "\n having ("), bytes(f, s->having, at), put(f, "\n)");
 	if (groups) put(f, "\n) q");
+	if (!f->kind) put(f, "\n)");
 	FlowStep v = { at, f->v->n == s->v0, groups };
 	f->bad |= str_add(f->v, (const char *)&v, sizeof v);
 }
 
-/* the end of the counts from q0 of q on, with the query's OPTION, if any */
-static void finish(Flow *f, size_t q0, size_t opt)
+/* the end of the counts from q0 of q on, with the query's OPTION (..), if any */
+static void finish(Flow *f, size_t q0, size_t opt, size_t oz)
 {
 	if (f->q->n == q0) return;
-	if (opt) put(f, " "), bytes(f, opt, f->end);
+	if (oz) put(f, " "), bytes(f, opt, oz);
 	put(f, ";\n");
 }
 
@@ -164,7 +169,7 @@ static void selects(Flow *f, size_t z)
 	enum { NONE, LIST, FROM, WHERE, GROUP, HAVING };
 	Sel s = { .v0 = f->v->n };
 	/* run: where the words before JOIN start; opt: OPTION (MAXRECURSION 0) */
-	size_t q0 = f->q->n, run = 0, opt = 0;
+	size_t q0 = f->q->n, run = 0, opt = 0, oz = 0;
 	/* on: JOINs without their ON yet; how: a CROSS or NATURAL (1), an
 	   OUTER (2) among run's words */
 	int st = NONE, cases = 0, between = 0, on = 0, how = 0, dot = 0, more;
@@ -184,7 +189,10 @@ static void selects(Flow *f, size_t z)
 			to = in(f, " order limit offset fetch window option ") || (f->kind == 'o' && st != FROM && in(f, " start connect "))   /* right after FROM they are part of it */
 				|| (is(f, "for") && !as_of(*f, z)) ? NONE
 				: is(f, "where") ? WHERE : is(f, "group") ? GROUP : is(f, "having") ? HAVING : st;
-		if (key && !f->kind && is(f, "option")) opt = f->p;
+		if (key && !f->kind && is(f, "option")) {
+			Flow g = *f;
+			if (get(&g, z) && punct(&g, '(')) close(&g, z), opt = f->p, oz = g.e;
+		}
 		if (to != st || again) {
 			if (st == WHERE && s.or) f->q->n = s.wq, f->v->n = s.wv;   /* one condition, whole */
 			if (st > LIST) step(f, &s, q0, at);
@@ -196,7 +204,7 @@ static void selects(Flow *f, size_t z)
 			if (side || again) s = (Sel){ .v0 = f->v->n };
 			st = to, run = 0;
 			if (!again) continue;
-			finish(f, q0, opt), q0 = f->q->n, opt = 0;
+			finish(f, q0, opt, oz), q0 = f->q->n, opt = oz = 0;
 			f->w0 = f->w1;
 		}
 		if (key && st == NONE && is(f, "select")) st = LIST, s.list = f->p, s.read = 1;
@@ -220,7 +228,7 @@ static void selects(Flow *f, size_t z)
 		on -= on && key && (is(f, "on") || is(f, "using"));
 		run = 0;
 	} while (more);
-	finish(f, q0, opt);
+	finish(f, q0, opt, oz);
 }
 
 /* are the names [a, z) and [b, y) the same, each in [..] or "..", or not */
@@ -265,32 +273,33 @@ long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, 
 	for (; with && !f.bad; with = punct(&f, ',')) {
 		if (get(&f, z) && kind == 'p' && is(&f, "recursive")) all = 1, get(&f, z);
 		size_t n = f.p, nz = f.e;
-		while (get(&f, z) && !is(&f, "as")) if (punct(&f, '(')) close(&f, z);
-		while (get(&f, z) && !punct(&f, '(')) {}
+		if (get(&f, z) && punct(&f, '(')) close(&f, z), get(&f, z);
+		f.two |= !is(&f, "as");
+		while (get(&f, z) && !punct(&f, '(')) f.two |= !kind;
 		Flow g = f;
 		close(&f, z);
-		if (!all && !own(g, n, nz, g.e, f.p)) selects(&g, f.p), f.bad = g.bad;
+		if (!all && !own(g, n, nz, g.e, f.p)) selects(&g, f.p), f.bad = g.bad, f.two |= g.two;
 		f.w1 = f.e;
 		if (!get(&f, z)) break;
 	}
 	f.e = f.w1;
 	selects(&f, z);
+	if (f.two) q->n = v->n = 0;
 	return f.bad ? -1 : f.var ? -2 : (long)(v->n / sizeof(FlowStep));
 }
 
-/* the token starts another statement: only SQL Server's needs no ; before it */
-static int starts(const Flow *f)
-{
-	return !f->kind && f->k == TQ_WORD && in(f, " insert update delete merge select exec execute truncate drop create alter declare set if while begin commit rollback print return go grant revoke use waitfor kill backup restore dbcc deny throw raiserror save goto open close fetch deallocate bulk checkpoint shutdown ");
-}
+/* the word is one of l's; RETURNING and USING are names on SQL Server */
+static int stop(const Flow *f, const char *l) { return in(f, l) && (f->kind || !in(f, " returning using ")); }
 
 /* from the token just read to the next of the words l outside brackets, or
    to the statement's end: 0 there; with ",..", to a comma too; two when
-   another statement starts before it, which would run with the preview */
+   another statement of SQL Server's with a FROM or WHERE of its own, which
+   needs no ; before it, starts before it (any other the server refuses,
+   inside the preview's brackets) */
 static int until(Flow *f, size_t z, int more, const char *l)
 {
-	for (int dot = 0; more && !punct(f, ';') && !(*l == ',' && punct(f, ',')) && (dot || f->was || f->k != TQ_WORD || !in(f, l)); more = get(f, z)) {
-		f->two |= !dot && starts(f);
+	for (int dot = 0; more && !punct(f, ';') && !(*l == ',' && punct(f, ',')) && (dot || f->was || f->k != TQ_WORD || !stop(f, l)); more = get(f, z)) {
+		f->two |= !dot && !f->kind && f->k == TQ_WORD && in(f, " select insert update delete merge create alter ");
 		dot = punct(f, '.');
 		if (punct(f, '(')) close(f, z);
 	}
@@ -316,17 +325,31 @@ static int name(Flow *f, size_t z, Name *m)
 static int alias(Flow *f, size_t z, int more, Name *m)
 {
 	if (more && is(f, "as")) more = get(f, z);
-	if (!more || (f->k != TQ_IDENT && (f->k != TQ_WORD || starts(f) || in(f, " set output from where using option returning with on join inner left right full cross outer natural tablesample pivot unpivot for values ")))) return more;
+	if (!more || (f->k != TQ_IDENT && (f->k != TQ_WORD || in(f, " set output from where using option returning with on join inner left right full cross outer natural tablesample pivot unpivot for values ")))) return more;
 	*m = (Name){ f->p, f->e, f->p };
 	return get(f, z);
 }
 
+/* do a and b name one table: 0 no, 1 yes, -1 it depends on more than their
+   text (s2.t is not t, which is dbo.t as far as this knows) */
+static int one(Flow *f, const Name *a, const Name *b)
+{
+	const Name *l = a->last > a->a ? a : b, *s = l == a ? b : a;   /* s: the one with no schema, if one has none */
+	char q[8] = { 0 };
+	size_t n = l->last - l->a;
+	if (!same(f, a->last, a->z, b->last, b->z)) return 0;
+	if (s->last > s->a) return same(f, a->a, a->z, b->a, b->z) ? 1 : -1;
+	if (n < sizeof q) text_read(f->r.t, l->a, q, n);
+	return !n || !strcasecmp(q, "dbo.") || !strcasecmp(q, "[dbo].") ? 1 : -1;
+}
+
 /* the table the statement changes, named m, in SQL Server's FROM from f->e
-   to z: m becomes the name it has there; 0 when it is not there */
+   to z: m becomes the name it has there; 0 when it is not there, -1 when it
+   may be more than one of them */
 static int target(Flow f, size_t z, Name *m)
 {
 	Name was = *m;
-	int found = 0, at = 1;   /* at: a table comes next */
+	int found = 0, plain = 0, at = 1;   /* plain: one with no alias; at: a table comes next */
 	for (int more = get(&f, z); more;) {
 		Flow g = f;
 		Name t = { 0 }, as = { 0 };
@@ -337,16 +360,18 @@ static int target(Flow f, size_t z, Name *m)
 		more = alias(&f, z, in ? get(&f, z) : name(&f, z, &t), &as), at = more && (f.from || punct(&f, ','));
 		if (at) more = get(&f, z);
 		if (as.z && same(&f, as.a, as.z, was.a, was.z)) return *m = as, 1;
-		if (!found && same(&f, t.last, t.z, was.last, was.z)) found = 1, *m = as.z ? as : t;
+		int k = one(&f, &t, &was);
+		if (k > 0 && !as.z) plain = 1, *m = t;
+		else if (k) found = found || k < 0 ? -1 : 1, *m = plain ? *m : as.z ? as : t;
 	}
-	return found;
+	return plain ? 1 : found;
 }
 
 /* q: " as " and the name of the column [a, z)'s new value */
 static void newname(Flow *f, size_t a, size_t z)
 {
-	int c = tsql_byte(&f->r, a), in = c == '[' || c == '"';
-	put(f, f->kind ? " as \"new " : " as [new "), bytes(f, a + (size_t)in, z - (size_t)in), put(f, f->kind ? "\", " : "], ");
+	int c = tsql_byte(&f->r, a), in = c == '[' || c == '"', q = f->kind || c == '"';
+	put(f, q ? " as \"new " : " as [new "), bytes(f, a + (size_t)in, z - (size_t)in), put(f, q ? "\", " : "], ");
 }
 
 int preview(const Text *t, size_t a, size_t z, int kind, Str *q)
@@ -360,11 +385,14 @@ int preview(const Text *t, size_t a, size_t z, int kind, Str *q)
 	if (more && is(&f, "with")) more = until(&f, z, more, " update delete merge insert select ");
 	int joined = 0, upd = more && is(&f, "update");
 	if (!upd && !(more && is(&f, "delete"))) return NONE;
-	bytes(&f, a, f.p), put(&f, "select ");
+	/* SQL Server runs a statement behind another with no ; between: inside
+	   brackets there can only be the one query, whatever was copied (a ')' of
+	   none in it leaves the batch one too many, or a '(' open: two) */
+	bytes(&f, a, f.p), put(&f, kind ? "select " : "(select ");
 	more = get(&f, z);
 	if (!kind && is(&f, "top")) {
 		top = f.p;
-		if (!get(&f, z) || f.k == TQ_WORD) return ODD;
+		if (!get(&f, z) || (f.k != TQ_NUMBER && f.k != TQ_VAR && !punct(&f, '('))) return ODD;
 		if (punct(&f, '(')) close(&f, z);
 		topz = f.e, more = get(&f, z);
 		if (is(&f, "percent")) topz = f.e, more = get(&f, z);
@@ -372,21 +400,26 @@ int preview(const Text *t, size_t a, size_t z, int kind, Str *q)
 	if (!upd && more && is(&f, "from")) more = get(&f, z);
 	size_t ta = f.p;
 	if (kind == 'p' && is(&f, "only")) more = get(&f, z);
-	if (!more || starts(&f) || (f.k != TQ_WORD && f.k != TQ_IDENT && f.k != TQ_VAR)) return ODD;
+	if (!more || (f.k != TQ_WORD && f.k != TQ_IDENT && f.k != TQ_VAR)) return ODD;
 	f.var |= tsql_byte(&f.r, f.p) == '@';
 	more = name(&f, z, &m), tz = m.z;
 	if (!kind && more && is(&f, "with") && get(&f, z) && punct(&f, '(')) close(&f, z), more = get(&f, z);   /* its locks are the change's */
-	by = (Name){ 0 }, more = alias(&f, z, more, &by);
+	by = (Name){ 0 };
+	if (kind) more = alias(&f, z, more, &by);
 	if (by.z) tz = by.z, m = by;
 	Flow s = f;   /* at SET */
 	if (upd && !(more && is(&f, "set"))) return ODD;
+	size_t was = f.p;
 	more = until(&f, z, upd ? get(&f, z) : more, " output from using where option returning ");
+	if (!upd && f.p != was) return ODD;
 	if (more && is(&f, "output")) more = until(&f, z, more, " from where option ");
 	if (more && (is(&f, "from") || is(&f, "using"))) {
 		fa = f.e;
 		Flow g = f;
 		more = until(&f, z, get(&f, z), " where option returning "), fz = f.end;
-		if (!kind && target(g, fz, &m)) ta = tz = 0;
+		int there = kind ? 0 : target(g, fz, &m);
+		if (there < 0) return ODD;
+		if (there) ta = tz = 0;
 		for (joined = tz > 0; !joined && get(&g, fz);) joined = in(&g, " join apply ") || punct(&g, ',');
 	}
 	if (more && is(&f, "where")) {
@@ -400,7 +433,7 @@ int preview(const Text *t, size_t a, size_t z, int kind, Str *q)
 		close(&f, z), oz = f.e, more = get(&f, z);
 	}
 	if (more && is(&f, "returning")) more = until(&f, z, more, "");
-	if (f.two || (more && !punct(&f, ';')) || get(&f, z)) return ODD;
+	if (f.two || f.acts || (more && !punct(&f, ';')) || get(&f, z)) return ODD;
 	if (top) bytes(&f, top, topz), put(&f, " ");
 	if (joined) {   /* one row matched twice gets one of its new values, no telling which */
 		put(&f, "count(*) over (partition by "), bytes(&f, m.a, m.z);
@@ -424,6 +457,7 @@ int preview(const Text *t, size_t a, size_t z, int kind, Str *q)
 	bytes(&f, m.a, m.z), put(&f, ".*\nfrom "), bytes(&f, ta, tz);
 	if (fa) put(&f, tz ? ", " : ""), bytes(&f, fa, fz);
 	if (wa) put(&f, "\nwhere"), bytes(&f, wa, wz);
+	if (!kind) put(&f, "\n)");
 	if (oa) put(&f, "\n"), bytes(&f, oa, oz);
 	return f.bad ? -1 : f.var || s.var ? -2 : 0;
 }

@@ -1333,7 +1333,7 @@ static int made(Sess *s, const Buf *b, size_t a, size_t z, int plan, Str *q)
 	q->n = 0;
 	if (plan == PREVIEW) {
 		static const char *const no[] = { "out of memory", "this changes or reads a table variable, which is empty outside its own batch: not previewed", "no UPDATE or DELETE under the cursor",
-			"no preview of this form: (a, b) = .., @v = .., a part of a column, a cursor's row, or a second statement" };
+			"no preview of this form: (a, b) = .., @v = .., a part of a column, a cursor's row, a sequence's next number, a query sent to another server, two tables it may mean, a quote left open or a second statement" };
 		int r = preview(b->text, a, z, kind(&s->spec), q);
 		return r ? core_msg(E, "sql: %s", no[-r - 1]), -1 : 0;
 	}

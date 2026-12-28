@@ -426,26 +426,46 @@ sql: a table variable's rows counted, always 0 (test_sql_flow)~test TESTS=sql_fl
 sql: a table variable after a comma not seen (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		f->from |= punct(f, ',');~
 sql: a value's nodes() taken for a table variable (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ && tsql_byte(&f->r, f->e) != '.';~;
 sql: PostgreSQL's $$ string read as words (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (s) f->e = s, f->k = TQ_STRING;~(void)s;
-sql: OPTION (MAXRECURSION) left out of the counts (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (opt) put(f, " ")~if (0) put(f, " ")
+sql: OPTION (MAXRECURSION) left out of the counts (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (oz) put(f, " ")~if (0) put(f, " ")
 sql: the brackets in TRIM's own not counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->trim + punct(f, '(') - punct(f, ')');~f->trim * !punct(f, ')');
-sql: an OPTION with no bracket hides a statement (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!get(&f, z) || !punct(&f, '(')) return ODD;~if (!get(&f, z)) return ODD;
+sql: an OPTION with no bracket hides a statement (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		if (!get(&f, z) || !punct(&f, '(')) return ODD;¶		close(&f, z), oz~		if (!get(&f, z)) return ODD;¶		close(&f, z), oz
 sql: SQL Server's $$ hides a statement as PostgreSQL's string would (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f->kind != 'p' || tsql_byte(&f->r, p) != '$')~if (tsql_byte(&f->r, p) != '$')
 sql: $1, $ starts a string on PostgreSQL (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (c < 0x80 && !isalnum(c) && c != '_') return 0;~
-sql: a second SELECT takes the first one's OPTION (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~finish(f, q0, opt), q0 = f->q->n, opt = 0;~finish(f, q0, opt), q0 = f->q->n;
-sql: a preview of an alias SQL Server's FROM gives another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!kind && target(g, fz, &m)) ta = tz = 0;~(void)target;
+sql: a second SELECT takes the first one's OPTION (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~finish(f, q0, opt, oz), q0 = f->q->n, opt = oz = 0;~finish(f, q0, opt, oz), q0 = f->q->n;
+sql: a preview of an alias SQL Server's FROM gives another name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (there) ta = tz = 0;~
 sql: a preview's join in brackets skipped over (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!is(&g, "select") && !is(&g, "values")~0
 sql: a preview counts matches with no join (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~joined = tz > 0; !joined && get(~joined = 1; !joined && get(
 sql: a preview keeps UPDATE's table locks (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!kind && more && is(&f, "with") && get(&f, z) && punct(&f, '(')) close(&f, z), more = get(&f, z);~if (!kind && more && is(&f, "with") && get(&f, z)) close(&f, z), tz = f.e, more = get(&f, z);
 sql: a preview's += shows only what is added (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~			if (op < eq) bytes(&f, m.a~			if (0) bytes(&f, m.a
 sql: a preview's line comment swallows its bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~bytes(&f, e, s.end), put(&f, "\n)");~bytes(&f, e, s.end), put(&f, ")");
-sql: a statement behind an UPDATE runs with its preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || (more~if ((more
+sql: a statement behind an UPDATE runs with its preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts~if (f.acts
 sql: a quote left open closes at its copy and lets the rest run (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->two |= f->r.open || f->e > z;~
 sql: a bracket left open previewed (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	f->two |= d;~
 sql: a statement behind a ; runs unseen by the preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ || get(&f, z)) return ODD;~) return ODD;
-sql: the next statement's first word taken for an alias (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(f->k != TQ_WORD || starts(f) || in(~(f->k != TQ_WORD || in(
+sql: a preview not alone in its brackets, so a statement behind it runs (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~put(&f, kind ? "select " : "(select ");~put(&f, "select ");
+sql: a preview's bracket ends before what was copied (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	if (!kind) put(&f, "\n)");¶~
+sql: the counts not alone in their brackets (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	if (!f->kind) put(f, "\n)");¶~
+sql: a statement behind a count in its brackets runs (test_sql)~test TESTS=sql~~src/sql/flow.c~f->kind ? "" : "(", n);~"", n);
+sql: a statement behind an OPTION runs with the counts (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~opt = f->p, oz = g.e;~opt = f->p, oz = z;
+sql: a text with a quote open is counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	if (f.two) q->n = v->n = 0;¶~
+sql: :Why's own ')' ends the count's bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~, all = d >= 0;~;
+sql: :Why with a quote left open (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		d += r.open;¶~
+sql: an OPTION read behind another word (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (get(&g, z) && punct(&g, '(')) close(&g, z), opt~if (get(&g, z) && (punct(&g, '(') || get(&g, z))) close(&g, z), opt
+sql: a WITH's words before AS copied whatever they are (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=90~~src/sql/flow.c~		f.two |= !is(&f, "as");~		while (!is(&f, "as") && get(&f, z)) {}
+sql: a preview takes a sequence's next number (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(next && is~(0 && next && is
+sql: a preview sends a query to another server, or takes nextval (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts || (more~if (f.two || (more
+sql: a second statement's FROM behind OUTPUT taken for the UPDATE's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ select insert update delete merge create alter ~ insert update delete merge create alter 
+sql: a DELETE's next statement skipped over (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!upd && f.p != was)~if (0 && f.p != was)
+sql: TOP takes any word or sign for its number (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!get(&f, z) || (f.k != TQ_NUMBER && f.k != TQ_VAR && !punct(&f, '('))) return ODD;~if (!get(&f, z)) return ODD;
+sql: another schema's table of the same name previewed (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~!strcasecmp(q, "[dbo].") ? 1 : -1;~!strcasecmp(q, "[dbo].") ? 1 : 1;
+sql: a long schema's name taken for dbo (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	return !n || ~	return !*q || 
+sql: the changed table joined with itself: the first one previewed (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~found || k < 0 ? -1 : 1~k < 0 ? -1 : 1
+sql: the changed table without an alias in FROM not preferred (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (k > 0 && !as.z) plain = 1, *m = t;¶		else if~if
+sql: a table named returning ends SQL Server's FROM (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~in(f, l) && (f->kind || !in(f, " returning using "))~in(f, l)
+sql: a quoted column's ] ends its new name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~, q = f->kind || c == '"';~, q = f->kind;
 sql: a preview of a table variable (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	f.var |= tsql_byte(&f.r, f.p) == '@';¶~
 sql: a cursor's row previewed as all rows (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (more && is(&f, "current")) return ODD;~
-sql: a preview's second statement (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=30~~src/sql/flow.c~if (f.two || (more~if ((more
+sql: a preview's second statement (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=30~~src/sql/flow.c~if (f.two || f.acts~if (f.acts
 sql: a preview not READ ONLY on PostgreSQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == PREVIEW && on ?~0 && on ?
 sql: a preview in a transaction is not READ ONLY (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SAVEPOINT homeros; SET TRANSACTION READ ONLY~SAVEPOINT homeros
 sql: a preview's error taken to Davy's text (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan == PREVIEW) s->k = 1, core_msg~if (plan == PREVIEW) core_msg
@@ -456,7 +476,7 @@ sql: a nested join counted before its ON (test_sql_flow)~test TESTS=sql_flow~~sr
 sql: IS DISTINCT FROM taken for the query's FROM (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~is(f, "from") && !f->was ? FROM~is(f, "from") ? FROM
 sql: a FOR SYSTEM_TIME ends the query (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~&& !as_of(*f, z)) ? NONE~&& (0 || !as_of(*f, 0))) ? NONE
 sql: Oracle's CONNECT BY after FROM counted apart (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->kind == 'o' && st != FROM && in~f->kind == 'o' && in
-sql: a WITH read with its own name in reach (test_sql)~test TESTS=sql~~src/sql/flow.c~selects(&g, f.p), f.bad = g.bad;~g.w1 = f.e, selects(&g, f.p), f.bad = g.bad;
+sql: a WITH read with its own name in reach (test_sql)~test TESTS=sql~~src/sql/flow.c~selects(&g, f.p), f.bad = g.bad~g.w1 = f.e, selects(&g, f.p), f.bad = g.bad
 sql: a condition's OR not in brackets beside :Why's row (test_sql)~test TESTS=sql~~src/sql/flow.c~if (s->where) put(f, "("), bytes(f, s->where, s->group ? s->group : hz), put(f, "\n)");~if (s->where) bytes(f, s->where, s->group ? s->group : hz);
 sql: :Why's groups made of its row alone (test_sql)~test TESTS=sql~~src/sql/flow.c~row = *f->why && !groups;~row = !!*f->why;
 sql: a table's steps before :Why's is joined counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	if (all < 1) return;~	if (all < 0) return;

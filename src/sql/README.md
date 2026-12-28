@@ -189,12 +189,22 @@ values without a word. `flow.c`'s `preview()` makes one SELECT of the parts
 of the statement's own text, so it takes no locks an UPDATE would, unlike a
 run rolled back, which is what DataGrip's makers advise.
 
-It never changes data. On SQL Server, where one statement may follow another
-with no `;`, a text that is not one whole statement (another one's first
-word, a quote or bracket left open) is refused; on PostgreSQL the SELECT runs
-in a READ ONLY transaction, rolled back after it, or a savepoint made so, and
-the server itself refuses a change. Oracle and Db2 for i run what starts with
-SELECT or WITH as a query. As with the row counts, nothing is previewed while
+It changes no table. SQL Server runs a statement behind another with no `;`
+between, so there the SELECT is alone in brackets, in which its grammar has
+only a query: whatever statement the text brings along is a syntax error, and
+a batch with one runs nothing (**measured**: WRITETEXT, UPDATETEXT,
+RECONFIGURE, REVERT, SETUSER, EXEC, CHECKPOINT and ADD SENSITIVITY
+CLASSIFICATION, each behind a FROM and behind a WHERE). Each of the row
+counts is in brackets too. A text whose own brackets or quotes do not close is
+refused (`tests/fuzz_sql_flow.c`: nothing outside the brackets but the WITH
+and the OPTION). On PostgreSQL the SELECT runs in a READ ONLY transaction,
+rolled back after it, or a savepoint made so, and the server itself refuses a
+change; that no COMMIT gets in before it rests on Bombus and the lexer
+cutting the text where the server does (**hypothesis**; a string like
+`E'\''` is refused). A function may still do what READ ONLY allows, such as
+take an advisory lock. Oracle and Db2 for i run what starts with SELECT or
+WITH as a query. A sequence's next number, which a SELECT would take for
+good, and OPENQUERY, OPENROWSET and OPENDATASOURCE are refused. As with the row counts, nothing is previewed while
 SQL Server has a transaction open.
 
 `tests/test_sql_flow.py` runs random UPDATEs and DELETEs and rolls them back,
@@ -207,7 +217,9 @@ column's type (1.7 for an int column); triggers and constraints are not
 shown; `NEWID()` and the like differ when it really runs; TOP takes the first
 rows of the join, not of the table; a view changed through a join has no
 `matches`, so the server refuses its preview. `(a, b) = ..`, `@v = ..`,
-`a.write(..)`, a cursor's row and MERGE are refused with a message. The row
+`a.write(..)`, a cursor's row and MERGE are refused with a message, and so is
+a FROM in which SQL Server's own rule needs more than the text (`t` and
+`s2.t`; a name without a schema is taken for `dbo`'s). The row
 counts do not read `WITH XMLNAMESPACES`.
 
 Completion (package 19) asks `sql_catalog` for the names of the buffer's
