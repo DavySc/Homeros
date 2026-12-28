@@ -166,7 +166,15 @@ core: a filled buffer's journal goes on from its old text~test TESTS=file_core~~
 core: the start screen's empty buffer stays in the list beside the text~test TESTS=file_core~~src/core/core.c~		if (nr) core_buf_delete(e, nr, 0);~		if (nr && 0) core_buf_delete(e, nr, 0);
 journal: the base's sum taken after a write that stopped short moved its pieces on~test TESTS=file_journal~~src/file/journal.c~	s = str_hash(s, h, sizeof h);~	s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);
 save: a directory that would not sync goes unsaid (Save_quietdir)~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real), r;
-save: a file system that syncs no directory cannot be saved on~test TESTS=file_save~~src/file/state.c~	int r = fsync(fd) && errno != EINVAL ? -1 : 0;~	int r = fsync(fd);
+save: a file system that syncs no directory cannot be saved on~test TESTS=file_save~~src/file/state.c~	int r = fsync(fd) && errno != EINVAL && errno != ENOTSUP && errno != ENOSYS ? -1 : 0;~	int r = fsync(fd);
+save: a mount that answers ENOTSUP to a directory's sync cannot be saved on (review of PR 378, B1)~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOSYS
+save: a mount that answers ENOSYS to a directory's sync cannot be saved on~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOTSUP
+save: a directory that cannot be opened counts as synced~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return 0;
+save: unsynced, the other program's version goes unsaid~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real) ? (void)(*kept = 0), SAVE_UNSYNCED : r;
+file: a failed look at an open file leaves it open~test TESTS=file_save~~src/file/file.c~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	close(fd);~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	if (e == EINVAL) close(fd);
+core: undone after E667, the buffer counts as saved (review of PR 378, B2)~test TESTS=file_core~~src/core/core.c~	if (r == SAVE_UNSYNCED) {¶		b->saved_seq = (unsigned long)-1;~	if (r == SAVE_UNSYNCED) {
+core: after :w! and E667 our own text is an outside change~test TESTS=file_core~~src/core/core.c~		b->saved_seq = (unsigned long)-1;¶		b->changed = 0;~		b->saved_seq = (unsigned long)-1;
+core: E667 does not say where the other program's version is~test TESTS=file_core~~src/core/core.c~*kept ? "; another program's version is in " : "", kept);~"", "");
 save: a file in a directory we may not read cannot be saved~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return -1;
 save: where rename knows no flags, a name that cannot be looked at is written over~test TESTS=file_save~~src/file/file.c~	else if (errno == ENOENT) return rename(from, to);~	else return rename(from, to);
 file: a failed look at an open file reads what stood in memory~test TESTS=file_save~~src/file/file.c~	if (fstat(fd, &st)) e = errno;~	if (fstat(fd, &st)) {}

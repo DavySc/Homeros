@@ -31,6 +31,7 @@
 #include <unistd.h>
 #include "check.h"
 #include "file.h"
+#include "../src/file/state.h"
 
 /* ---- the interposed calls ---- */
 enum { MAXLOG = 512 };
@@ -530,17 +531,34 @@ static void failures(void)
 	CHECK(save(t, &id, kept) == SAVE_UNSYNCED && errno == EIO && is(path, NEW));
 	dir_errno = 0;
 	CHECK(save(t, &id, kept) == SAVE_OK);
+	/* both at once: another program's version is still named */
+	int at = first('x', -1, 0, dry(plain, t)) + 1;
+	CHECK(at);
+	plain();
+	CHECK(!load(&id));
+	steps = 0, inject_at = at, inject = by_rename, dir_errno = EIO;
+	CHECK(save(t, &id, kept) == SAVE_UNSYNCED && errno == EIO && is(path, NEW) && is(kept, outside));
+	inject_at = 0;
+	unlink(kept);
 	/* the backup's name: the file is not touched without it */
 	linked();
 	CHECK(!load(&id));
 	dir_errno = EIO;
 	CHECK(save(t, &id, kept) == SAVE_ERR && errno == EIO && is(path, OLD) && !kept[0] && count_backups(state) == 0);
 	/* a file system that syncs no directory saves all the same */
-	dir_errno = EINVAL;
-	CHECK(save(t, &id, kept) == SAVE_OK && is(path, NEW));
-	plain();
-	CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
+	static const int none[] = { EINVAL, ENOTSUP, ENOSYS };
+	for (int k = 0; k < 3; k++) {
+		dir_errno = none[k];
+		if (k) { linked(); CHECK(!load(&id)); }   /* first the save refused above, again */
+		CHECK(save(t, &id, kept) == SAVE_OK && is(path, NEW));
+		plain();
+		CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
+	}
 	dir_errno = 0;
+	/* a directory that is gone did not sync */
+	char gone[300];
+	snprintf(gone, sizeof gone, "%s/gone/f", dir);
+	CHECK(state_sync_dir(gone) == -1 && errno == ENOENT);
 	/* no flags to rename with, and the look at the name fails: what may be
 	   there stays */
 	put(l, OLD);
@@ -548,9 +566,12 @@ static void failures(void)
 	CHECK(file_move(l, path) == -1 && errno == EACCES && is(path, NEW) && is(l, OLD));
 	flags_errno = lstat_errno = 0;
 	/* a look at an open file that fails says so, whatever stood in memory */
+	int next = dup(0);
+	close(next);
 	fstat_errno = EIO;
 	CHECK(file_load(path, &d, &n, &id) == -1 && errno == EIO && !d && !id.exists);
 	fstat_errno = 0;
+	CHECK(dup(0) == next && !close(next));   /* and closes it */
 	plain();
 	text_free(t);
 	puts("  a failed sync of a directory is a failed save, but not where there is none; a failed look at a file moves and reads nothing");

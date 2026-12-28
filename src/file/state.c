@@ -85,7 +85,9 @@ int state_sync_dir(const char *name)
 	snprintf(d, sizeof d, "%s", name);
 	int fd = open(dirname(d), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 	if (fd < 0) return errno == EACCES ? 0 : -1;
-	int r = fsync(fd) && errno != EINVAL ? -1 : 0;
+	/* a file system that syncs no directory: a save works there as Neovim's
+	   does, without the promise (which ones answer what: DESIGN.md) */
+	int r = fsync(fd) && errno != EINVAL && errno != ENOTSUP && errno != ENOSYS ? -1 : 0;
 	close(fd);
 	return r;
 }

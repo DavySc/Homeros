@@ -2005,8 +2005,11 @@ static int save(Editor *e, Buf *b, int force)
 		return -1;
 	}
 	/* a failed fsync is a failed write (E667), here also the directory's,
-	   which Neovim never syncs: still modified, and the journal kept */
+	   which Neovim never syncs: still modified, and the journal kept.  The
+	   file has this text already, so undo gives no saved one either */
 	if (r == SAVE_UNSYNCED) {
+		b->saved_seq = (unsigned long)-1;
+		b->changed = 0;
 		core_msg(e, "E667: Fsync failed: the directory of \"%s\": %s%s%s", b->path, strerror(errno), *kept ? "; another program's version is in " : "", kept);
 		return -1;
 	}
