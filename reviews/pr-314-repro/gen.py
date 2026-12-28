@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Review of PR 314: answers a site could give, as seed files for show.c.
-gen.py NAME > file.  Every name and number is made up."""
+gen.py NAME > file.  Every name and number is made up.
+Second pass (8f2853b5): the history is asked first in its round, so its answer comes first here."""
 import json, sys
 RS = "\x1e"
 def out(*answers):
@@ -22,9 +23,9 @@ name = sys.argv[1]
 if name == "many-prs":      # n pull requests linked: argv[2]
     n = int(sys.argv[2])
     out(*first(story([link("ArtifactLink", PRL + str(100 + i)) for i in range(n)])),
-        *[x for i in range(n) for x in ((pr(100 + i, "Pull request %d" % i), 200), ({"value": []}, 200))], (LOG, 200))
+        (LOG, 200), *[x for i in range(n) for x in ((pr(100 + i, "Pull request %d" % i), 200), ({"value": []}, 200))])
 elif name == "other-project":
-    out(*first(story([link("ArtifactLink", PRL + "77")])), (pr(77, "In another project", "https://dev.azure.com/acme/other/_git/tools"), 200), ({"value": []}, 200), (LOG, 200))
+    out(*first(story([link("ArtifactLink", PRL + "77")])), (LOG, 200), (pr(77, "In another project", "https://dev.azure.com/acme/other/_git/tools"), 200), ({"value": []}, 200))
 elif name == "controls":    # what a title can carry to the screen
     t = "safe\u001b[31mESC \u009b31mC1 \u007fDEL \u202eRLO \u0000NUL end"
     out(*first(story([], title=t)), (LOG, 200))

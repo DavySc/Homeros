@@ -25,6 +25,7 @@ typedef struct {
 	Cmd step[WSTEPS];
 	int n;
 	unsigned long ver;
+	int any;                   /* it acts on nothing the status shows: whatever changed since does not matter */
 	int commit;                /* runs git's editor (git commit) */
 	int slow;                  /* may take long (a hook, the network): only the next command waits */
 	int trash;                 /* files to move to the trash first: in step[n] */

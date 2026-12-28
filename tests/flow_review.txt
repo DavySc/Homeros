@@ -1,0 +1,119 @@
+# requirements (design/FEATURES.md): F4.19
+# A pull request reviewed, for both sites (design/specs/Review.tla): drafts
+# in .git until R sends them, an answer that never comes, a vote that a push
+# overtakes, threads answered and resolved, the branch checked out.
+# tests/forgehost.py keeps what is sent.  Every name and number is made up.
+$ git init -q --bare -b main hub.git && git init -q -b main p && cd p && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f'
+$ cd p && printf 'DECLARE @n int = 0;\nWHILE 1 = 1\nBEGIN\n\tSET @n += @@ROWCOUNT;\nEND\n' > import.sql && git add . && git commit -qm init && git push -q ../hub.git main
+$ cd p && git checkout -qb import-batches && printf 'DECLARE @n int = 0;\nWHILE @n < @total\nBEGIN\n\tDELETE TOP (500) FROM staging.ledger;\n\tSET @n += @@ROWCOUNT;\nEND\n' > import.sql && git commit -qam batches && git push -q ../hub.git import-batches import-batches:refs/pull/412/head && git checkout -q main && git branch -qD import-batches
+$ cd p && git remote add origin https://github.com/acme/ledger.git && git config url."$FLOW_DIR/hub.git".insteadOf https://github.com/acme/ledger.git
+$ python3 "$FLOW_SRC/forgehost.py"
+$ git clone -q hub.git w && cd w && git config user.email t@t && git config user.name t && git checkout -q import-batches
+cd p
+start import.sql
+see import.sql
+keys <Space>gi
+see ○ Batch the ledger import
+keys /Batch the<CR><CR>
+see Batch the ledger import  #412
+see R review   b check out
+# c on a line of the diff: a draft, in a file until it is sent
+keys /DELETE TOP<CR>c
+see : Z Z to send, Z Q to drop
+keys iWhy 500?<Esc>ZZ
+see          you   
+$ printf "R 4 $(git -C ../w rev-parse HEAD:import.sql) import.sql\n\tWhy 500?\n" | cmp - .git/homeros-drafts-412
+# c there again changes it; ZQ would leave it
+keys gg/DELETE TOP<CR>c
+see : Z Z to send, Z Q to drop
+keys A Not 1000?<Esc>ZZ
+see Why 500? Not 1000?
+# an answer to a comment; x takes a draft away
+keys gg/What happens<CR>c
+see : Z Z to send, Z Q to drop
+keys iIt stops.<Esc>ZZgg
+see 2 drafts, R sends them
+keys gg/never ended<CR>c
+see : Z Z to send, Z Q to drop
+keys iNo.<Esc>ZZgg
+see 3 drafts, R sends them
+keys gg/ No\.<CR>xgg
+see 2 drafts, R sends them
+# the author pushes a line above: the draft moves with its line
+$ cd ../w && sed -i '1i -- the batch import' import.sql && git commit -qam top && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+see +3 -1
+see -- the batch import
+keys /DELETE TOP<CR>
+see 5  +         DELETE TOP (500)
+see Why 500? Not 1000?
+# the answer to the review never comes: what arrived is read, nothing is there twice
+$ touch ~/forgehost.lose
+keys ggR
+see Approve
+keys Approve<CR>
+see ○ 1 approval to go
+not R sends
+keys /Why 500<CR>
+see Why 500? Not 1000?
+see It stops.
+$ test ! -e .git/homeros-drafts-412
+$ test "$(grep -c 'addPullRequestReview(' ~/forgehost.sent)" = 1
+$ grep -q '"path":"import.sql","body":"Why 500? Not 1000?","line":5,"side":"RIGHT"' ~/forgehost.sent
+$ grep -q "\"c\":\"$(git -C ../w rev-parse HEAD)\",\"e\":\"APPROVE\"" ~/forgehost.sent
+# x on a thread resolves it, and opens it again
+keys gg/It never ended<CR>xgg
+see ○ 3 comments open
+$ grep -q '{resolveReviewThread(.*"i":"node4"' ~/forgehost.sent
+# b: the branch, checked out
+keys ggb
+see Git finished
+$ test "$(git rev-parse HEAD)" = "$(git -C ../w rev-parse HEAD)" && test "$(git symbolic-ref --short HEAD)" = import-batches
+$ git checkout -q main
+# a branch named as an option of git checkout: nothing of yours is thrown away
+$ echo mine >> import.sql && echo '{"headRefName": "-f"}' > ~/forgehost.pr
+keys gr
+see -f → main
+keys ggb
+see not a valid branch name
+$ git diff --quiet; test $? = 1 && git checkout -q import.sql && rm ~/forgehost.pr
+# Azure DevOps: a request each, then the vote
+$ git remote set-url origin https://sam@dev.azure.com/acme/web/_git/ledger && git config url."$FLOW_DIR/hub.git".insteadOf https://sam@dev.azure.com/acme/web/_git/ledger && rm ~/forgehost.sent
+$ touch ~/forgehost.stop && sleep 0.3 && rm ~/forgehost.stop && python3 "$FLOW_SRC/forgehost.py"
+keys qq<Space>gi
+see User Story
+keys gg/Batch the<CR><CR>
+see Batch the ledger import  !412
+see ✓ 1 approval    ○ 2 comments open
+keys /ROWCOUNT<CR>c
+see : Z Z to send, Z Q to drop
+keys iCount it once.<Esc>ZZgg
+see 1 draft, R sends it
+keys gg/What happens<CR>c
+see : Z Z to send, Z Q to drop
+keys iIt stops.<Esc>ZZgg
+see 2 drafts, R sends them
+# the author pushes while the vote is made: it is taken back
+$ echo "cd w && sed -i 1d import.sql && git commit -qam less && git push -q origin import-batches" > ~/forgehost.push
+keys ggR
+see Wait for the author
+keys Wait<CR>
+see your vote is taken back
+see ○ 3 comments open
+not R sends
+keys /Count it<CR>
+see Count it once.
+see It stops.
+$ sed -n 's/^\([A-Z]*\) .*pullRequests.412\/\([^ ]*\) .*/\1 \2/p' ~/forgehost.sent | tr '\n' ' ' | grep -qx 'POST threads POST threads/1/comments PUT reviewers/11 PUT reviewers/11 '
+$ grep -q '^POST .*"threadContext":{"filePath":"/import.sql","rightFileStart":{"line":6,"offset":1},"rightFileEnd":{"line":6,"offset":23}},"pullRequestThreadContext":{"changeTrackingId":1,"iterationContext":{"firstComparingIteration":1,"secondComparingIteration":2}}}' ~/forgehost.sent
+$ grep -q '^PUT .*{"vote":-5}$' ~/forgehost.sent && tail -1 ~/forgehost.sent | grep -q '{"vote":0}$'
+$ test ! -e .git/homeros-drafts-412
+# and voted again, now that it is read
+keys ggR
+see Wait for the author
+keys Approve with<CR>
+see Review sent
+$ tail -1 ~/forgehost.sent | grep -q '{"vote":5}$'
+$ touch ~/forgehost.stop
+keys :q!<CR>
+end
