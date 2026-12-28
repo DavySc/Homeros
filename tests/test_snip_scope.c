@@ -48,11 +48,11 @@ int main(void)
 {
 	FILE *f = fopen("tests/snip_scope.txt", "r"), *w = fopen("tests/snip_words.txt", "r"), *v = fopen("tests/snip_windows.txt", "r"), *c;
 	char dir[] = "/tmp/snip_scopeXXXXXX", *line = NULL;
-	CHECK(f && v && mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ms", 0700) && !mkdir("pg", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700));
+	CHECK(f && v && mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ms", 0700) && !mkdir("pg", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700) && !mkdir("ch", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
 	/* the folders say the dialects; no server is asked */
 	CHECK((c = fopen("homeros/sql", "w")) && !fchmod(fileno(c), 0600));
-	fprintf(c, "p pg 127.0.0.1:1 me - pass=x\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\ndir %s/pg p\ndir %s/ora o\ndir %s/db2 i\n", dir, dir, dir);
+	fprintf(c, "p pg 127.0.0.1:1 me - pass=x\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\nc clickhouse 127.0.0.1:1 me - pass=x\ndir %s/pg p\ndir %s/ora o\ndir %s/db2 i\ndir %s/ch c\n", dir, dir, dir, dir);
 	CHECK(!fclose(c));
 	size_t cap = 0;
 	int n = 0, nbad = 0;
@@ -118,10 +118,10 @@ int main(void)
 	   one token, and is that name again when read back (the rest:
 	   design/proofs/Quote.lean) */
 	static const char ab[] = "aB1_]\"[ .$#'";
-	static const char *const dirs[] = { "ms", "pg", "ora" };
+	static const char *const dirs[] = { "ms", "pg", "ora", "ch" };
 	int nq = 0, base = sizeof ab - 1;
 	*bad = 0;
-	for (int k = 0; k < 3; k++) {
+	for (int k = 0; k < 4; k++) {
 		char path[32];
 		snprintf(path, sizeof path, "%s/q.sql", dirs[k]);
 		core_edit_file(&e, path, 1), sql_status(&e, e.buf);
@@ -136,7 +136,7 @@ int main(void)
 			snprintf(q, sizeof q, "create table t (%s int);\nselect 1 from t x where |", is);
 			ask(&e, "", q, "x.");
 			/* (an unquoted name of Oracle's comes in the statement's small letters) */
-			if (strncasecmp(got, is, l) || strcmp(got + l, " ")) if (strlen(bad) < 2000) wrong("\nquoted ", is), wrong("read ", got);
+			if ((dia == 'o' ? strncasecmp : strncmp)(got, is, l) || strcmp(got + l, " ")) if (strlen(bad) < 2000) wrong("\nquoted ", is), wrong("read ", got);
 			nq++;
 		}
 	}
@@ -149,20 +149,22 @@ int main(void)
 		memset(n, ']', i);
 		CHECK(2 * i > SCOPE_NAME - 3 ? !*scope_quote(o, n, 0) : strlen(scope_quote(o, n, 0)) == 2 * i + 2);
 	}
+	const char *plain = "_Ab$1";   /* no quotes where ClickHouse needs none */
+	CHECK(scope_quote((char[SCOPE_NAME]){ 0 }, plain, 'c') == plain);
 	CHECK(!*scope_quote((char[SCOPE_NAME]){ 0 }, "", 0));   /* the text of one longer than that */
 	/* the words each server refused as a bare column are quoted
 	   (reviews/pr-331-repro/kw.py tries every one) */
-	for (int k = 0; k < 3; k++) {
+	for (int k = 0; k < 4; k++) {
 		char b[32], o[SCOPE_NAME];
 		int nk = 0;
 		CHECK(w && fscanf(w, "%31s", b) == 1 && !strcmp(b, dirs[k]));
 		while (fscanf(w, "%31s", b) == 1) {
 			for (char *p = b; k == 2 && *p; p++) *p = (char)toupper((unsigned char)*p);
-			if (scope_quote(o, b, "\0po"[k]) == b) wrong("\nnot quoted: ", b);
+			if (scope_quote(o, b, "\0poc"[k]) == b) wrong("\nnot quoted: ", b);
 			nk++;
 			if (fgetc(w) == '\n') break;
 		}
-		CHECK(nk > 100);
+		CHECK(nk > (k < 3 ? 100 : 6));   /* ClickHouse refuses seven */
 	}
 	fclose(w);
 	CHECK(!*bad || (fprintf(stderr, "%s\n", bad), 0));

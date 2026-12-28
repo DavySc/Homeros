@@ -1,0 +1,98 @@
+# requirements (design/FEATURES.md): F5.13
+# ClickHouse (Davy, 2026-12-27: the client for his work on its engine),
+# against the test server (src/sql/README.md): F5 with several statements,
+# an error's place, SPC l, K, completion, the explorer, gd and a cancel.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ch clickhouse 127.0.0.1 default default trust\ndir %s ch\n' "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "create table if not exists hk_flow (id UInt64, tags Array(String)) engine = MergeTree order by id;\ntruncate table hk_flow;\ninsert into hk_flow select number, ['a', 'b'] from numbers(3);\nselect id, tags, 'it''s' as s, null as n from hk_flow;\nset max_threads = 3;\nselect getSetting('max_threads') as threads;\n" > q.sql
+start q.sql
+see q.sql  ch 
+# the statements one by one, their results and what each took
+keys <F5>
+see ✓ Query executed successfully · 4 rows
+see (3 rows written, 
+see 3 │ 2  │ ['a','b'] │ it's │ NULL
+keys <C-w>jG
+see 1 │ 3
+see bytes read, query homeros-
+keys <C-w>k
+see ch / default
+# :w leaves ClickHouse's SQL as it is written
+keys Goselect   number from numbers(5) where number > 1<Esc>:w<CR>
+see written
+$ grep -q 'select   number from numbers(5) where number > 1' q.sql
+# a syntax error's place: Enter goes there
+keys F>i><Esc>0V<F5>
+see failed at position
+keys <Esc><C-w>j/Syntax<CR><CR>x0V<F5>
+see (3 rows)
+# SPC l: the plan and the pipeline as the server draws them, nothing run
+keys <Esc><Space>l
+see ReadFromMergeTree (default.hk_flow)
+keys <C-w>jG
+see NumbersRange 0 → 1
+keys <C-w>k
+# SPC m r: the rows after each step, as on the other servers
+keys Goselect 1 from hk_flow where id > 0<Esc><Space>mr
+see 2  drops 1
+keys <Esc>dd
+# SPC m p: what an UPDATE would do, as a SELECT; one that finds no row says no more than that
+keys Goupdate hk_flow set tags = ['z'] where id = 1<Esc><Space>mp
+see 1 │ ['a','b'] │ ['z']
+keys <Esc>ccdelete from hk_flow where id = 7<Esc><Space>mp
+see (0 rows)
+not nothing here has that name
+keys <Esc>dd
+# K: a table's engine, size and columns; a function's words
+keys <Esc>ccselect * from hk_flow<Esc>K
+see MergeTree ORDER BY id
+see Array(String)
+see ✓ Query executed successfully · 3 rows
+keys cclength<Esc>K
+see function_name
+see ✓ Query executed successfully · 1 row ·
+# completion: names only the server knows, a database's tables and a table's columns
+keys ccselect 7 from system.on
+see one Table
+keys <Esc>ccselect 7 from system.one where dum
+see dummy               Column   UInt8
+keys <Esc>ccselect 7 from hk_flow prew
+see prewhere Keyword
+# (its words only where one may stand: not after a dot, not in FROM)
+keys <Esc>ccselect 7 from hk_flow h where h.prew
+not prewhere Keyword
+keys <Esc>ccselect 7 from prew
+not prewhere Keyword
+keys <C-e><Esc>cc
+# the explorer: its tables, a table's text by gd
+keys <F8>
+see ClickHouse 2
+keys ljl
+see 󰆼 default
+keys /default<CR>l
+see Tables (
+see Dictionaries (
+keys jl
+see 󰓫 hk_flow
+keys /hk_flow<CR>
+# its definition, laid out by the server, in a buffer of its own
+keys gd
+see .hk_flow.sql  ch/default
+see ENGINE = MergeTree
+see USE "default";
+# its scripts; the statement comes back filled in
+keys <F8>/hk_flow<CR>s
+see Script hk_flow as
+keys INSERT<CR>
+see INSERT INTO "default"."hk_flow" ("id", "tags")
+# a long statement cancelled; its session goes on, a setting made in one run there in the next
+keys <Esc><F8><F8><C-w>lggdGiselect count(sleepEachRow(1)) from numbers(1000) settings max_block_size = 1<Esc><F5>
+see Executing
+keys <C-c>
+see Query was cancelled
+see Query was canceled by user
+keys <Esc>ccset max_threads = 3<Esc><F5>
+see ✓ Query executed successfully · 0 rows
+keys <Esc>ccselect getSetting('max_threads') + 39 as x<Esc><F5>
+see 1 │ 42
+keys <Esc><C-w>o:q!<CR>:q!<CR>
+end

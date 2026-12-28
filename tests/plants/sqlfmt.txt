@@ -48,5 +48,5 @@ sqlfmt: a text without a path reads the current directory's bombus.toml (test_sq
 sqlfmt: a bombus.toml's mistake loses the statements (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~if (!s || bm_statements(s, len, o ? o : &opt, &units, &n)) return 0;~if (!s || !o || bm_statements(s, len, o, &units, &n)) return 0;
 sql: an SQL Server connection's T-SQL loses to a bombus.toml's dialect (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~c->name[0] ? 't' : 0; }~c->name[0] ? 0 : 0; }
 sql: a Db2 for i line refused closes descriptor 0 (test_sqlfmt_dialect)~test TESTS=sqlfmt_dialect~~src/sql/sql.c~*d = (Db){ .t.net.fd = -1 }, snprintf~d->pg = 0, snprintf
-sqlfmt: ClickHouse's SQL laid out as T-SQL (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	return sql_dialect(t) == 'o' || (~	return sql_dialect(t) == 'o' || (0 && 
+sqlfmt: ClickHouse's SQL laid out as T-SQL (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	return d == 'o' || d == 'c' || (~	return d == 'o' || d == 'c' || (0 && 
 sqlfmt: ClickHouse's SQL opened by a relative path laid out as T-SQL (test_sqlfmt)~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~!file_full(path, full) &&~stpncpy(full, path, sizeof full - 1) &&

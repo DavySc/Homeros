@@ -124,8 +124,9 @@ int  sql_compare(struct Editor *e, const char *names);
    rows, S one that gives a value, P procedure, Y synonym (type: what it
    stands for), Q sequence, U type, G Oracle package (its routines have its
    name as schema), D database, H a schema its bare names are looked up in,
-   B a function of the server's own (f: one that gives rows); schema: "" for
-   D, H and B.  part: NULL for the object itself, else a column (pkind c) or
+   B a function of the server's own (f: one that gives rows), K a word of
+   ClickHouse's (thread 0's, agreed 2026-12-28); schema: "" for D, H, B and
+   K.  part: NULL for the object itself, else a column (pkind c) or
    parameter (p) of it.  type: the part's or the value's, as the server
    writes it. */
 typedef struct { char kind, pkind; const char *schema, *name, *part, *type; } SqlName;
@@ -160,9 +161,10 @@ int  sql_host(int argc, char **argv);
 int  sql_declare(struct Editor *e, const char *arg);
 /* The SQL dialect of the .sql buffer holding t, by its connection's kind
    (:Connect's for that buffer, else its folder's dir line): 'p' for a pg
-   line, 'd' for a db2 line, 'o' for an oracle line, 't' for an mssql
-   line (T-SQL), 0 for a text no SQL buffer holds or one with no
-   connection.  The formatter and linter (sqlfmt.h) read it: a
+   line, 'd' for a db2 line, 'o' for an oracle line, 'c' for a
+   clickhouse line, 't' for an mssql line (T-SQL), 0 for a text no SQL
+   buffer holds or one with no connection.  The formatter and linter
+   (sqlfmt.h) read it: a
    connection's dialect wins over a bombus.toml's.  A db2 line gives only
    the dialect: Db2 for i runs no queries yet.  No allocation. */
 struct Text;

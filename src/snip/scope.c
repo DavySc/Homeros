@@ -49,7 +49,9 @@ static const char *const ora_too[] = {
 	"initial", "integer", "level", "localtimestamp", "lock", "long", "maxextents", "minus", "mlslabel", "mode", "modify", "noaudit", "nocompress",
 	"nowait", "number", "offline", "online", "pctfree", "prior", "raw", "rename", "resource", "row", "rownum", "rows", "session", "share", "size",
 	"smallint", "start", "successful", "synonym", "sysdate", "uid", "validate", "varchar", "varchar2", "whenever"
-}, *const pg_too[] = { "binary", "isnull", "notnull" };
+}, *const pg_too[] = { "binary", "isnull", "notnull" },
+/* ClickHouse 26.10 takes every other word bare (system.keywords' and Bombus's, 640 at five places each) */
+	*const ch_all[] = { "all", "distinct", "false", "not", "null", "top", "true" };
 
 /* the words the reading stops at; those before K_SOFT are never names */
 enum {
@@ -85,6 +87,7 @@ static int by_word(const void *w, const void *r) { return strcasecmp(w, *(const 
 
 static int reserved(const char *w, int d)
 {
+	if (d == 'c') return !!bsearch(w, ch_all, sizeof ch_all / sizeof *ch_all, sizeof *ch_all, by_word);
 	const struct Word *r = bsearch(w, res, sizeof res / sizeof *res, sizeof *res, by_word);
 	if (r && (d == 'p' ? r->pg : d ? r->any : r->any == 1)) return 1;
 	return d == 'p' ? !!bsearch(w, pg_too, sizeof pg_too / sizeof *pg_too, sizeof *pg_too, by_word) : d == 'o' && bsearch(w, ora_too, sizeof ora_too / sizeof *ora_too, sizeof *ora_too, by_word);
@@ -103,14 +106,14 @@ static const char *bare(char o[SCOPE_NAME], const char *w)
 
 /* reserved, or a character no bare name has (or none starts with), or
    letters the server would fold (Postgres to small ones, Oracle and Db2 to
-   capitals); "" when it does not fit: no name is better than half of one */
+   capitals; ClickHouse none, but its bare names are ASCII); "" when it does not fit: no name is better than half of one */
 const char *scope_quote(char o[SCOPE_NAME], const char *w, int d)
 {
 	size_t k = 0;
-	const char *more = d == 'p' ? "$" : d == 'o' ? "$#" : "#@$";   /* in names beside letters, digits and _ */
-	int ok = ((*w == '_' ? !d || d == 'p' : alpha(*w)) || (*w && strchr(d == 'd' ? more : d ? "" : "#", *w))) && !reserved(w, d);
+	const char *more = d == 'p' || d == 'c' ? "$" : d == 'o' ? "$#" : "#@$";   /* in names beside letters, digits and _ */
+	int ok = ((*w == '_' ? !d || d == 'p' || d == 'c' : alpha(*w)) || (*w && strchr(d == 'd' ? more : d ? "" : "#", *w))) && !reserved(w, d);
 	for (const char *p = w; *p; p++)
-		ok &= (alpha(*p) || digit(*p) || strchr(more, *p)) && !(d == 'p' ? *p >= 'A' && *p <= 'Z' : d && *p >= 'a' && *p <= 'z');
+		ok &= (alpha(*p) || digit(*p) || strchr(more, *p)) && !(d == 'p' ? *p >= 'A' && *p <= 'Z' : d == 'c' ? (unsigned char)*p > 127 : d && *p >= 'a' && *p <= 'z');
 	if (ok || !*w) return w;
 	o[k++] = d ? '"' : '[';
 	for (char z = d ? '"' : ']'; *w && k < SCOPE_NAME - 3; w++) if ((o[k++] = *w) == z) o[k++] = z;
@@ -197,8 +200,8 @@ static int lex(Q *q, const Text *t, size_t p, size_t z, size_t a, size_t e)
 		size_t d = end - p < SCOPE_NAME ? end - p : k == TQ_WORD || k == TQ_IDENT ? 0 : SCOPE_NAME - 1;
 		b[text_read(t, p, b, d)] = 0;
 		const struct Kw *kw = k == TQ_WORD ? bsearch(b, kws, sizeof kws / sizeof *kws, sizeof *kws, by_word) : NULL;
-		/* a name as its server keeps it: Postgres in small letters, Oracle and Db2 in capitals, but in "" */
-		for (char *c = b; k == TQ_WORD && *c; c++) small |= *c >= 'a' && *c <= 'z', *c = (char)(dia == 'p' ? tolower((unsigned char)*c) : dia ? toupper((unsigned char)*c) : *c);
+		/* a name as its server keeps it: Postgres in small letters, Oracle and Db2 in capitals, but in ""; ClickHouse as written */
+		for (char *c = b; k == TQ_WORD && *c; c++) small |= *c >= 'a' && *c <= 'z', *c = (char)(dia == 'p' ? tolower((unsigned char)*c) : dia && dia != 'c' ? toupper((unsigned char)*c) : *c);
 		const char *w = k == TQ_IDENT ? bare(x, b) : b;
 		Tk y = { k, kw && (!kw->in || (kw->in == 't') == !dia) ? kw->k : K_NO, -1, k == TQ_WORD && reserved(b, dia), p, intern(&q->nm, w, strlen(w)), end };
 		int i = COUNT(Tk, q->t);
@@ -1420,6 +1423,7 @@ static void list(const char *w, const char *kind, int pri)
 	char b[64];
 	for (size_t n; *w; w += n + (w[n] == ' ')) n = strcspn(w, " "), snprintf(b, sizeof b, "%.*s", (int)n, w), name(b, kind, NULL, pri);
 }
+static void server_word(void *ctx, const SqlName *o) { (void)ctx; if (o->kind == 'K') name(o->name, "Keyword", NULL, 0); }
 static void words(int at)
 {
 	for (size_t i = 1; !dia && i <= tsql_nwords; i++) {
@@ -1428,6 +1432,7 @@ static void words(int at)
 		if (c && (*w == '@') == at) name(w, c & TQ_FUNCTION ? "Function" : "Keyword", NULL, at || !((c & (TQ_RECASE | TQ_FUNCTION)) || (i < sizeof I.seen && I.seen[i])));
 	}
 	if (at || !dia) return;
+	if (dia == 'c') { catalog("", NULL, server_word, NULL); return; }
 	list(dia == 'p' ? pg_words : dia == 'o' ? ora_words : db2_words, "Keyword", 0);
 	if (dia == 'p') list(pg_more, "Keyword", 1);
 	else list(dia == 'o' ? ora_functions : db2_functions, "Function", 0);
