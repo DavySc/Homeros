@@ -1,0 +1,14 @@
+# requirements (design/FEATURES.md): F5.3
+# Finding 2: on PostgreSQL the lexer reads E'\'' as a string left open, so the
+# ; behind it is not seen: COMMIT ends the READ ONLY transaction and the
+# DELETE runs.  Needs rvt and rvu (setup.sql).
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf '%s\n' "update rvt set a = 5 where c = E'\\''; commit; delete from rvu where c <> E'\\''" > c.sql
+start c.sql
+see c.sql  pg
+keys <Space>mp
+see new a
+keys ggVGcselect count(*) + 7000 as left_in_rvu from rvu<Esc><F5>
+see 7000
+keys :q!<CR>:q!<CR>
+end
