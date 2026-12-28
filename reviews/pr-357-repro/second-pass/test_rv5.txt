@@ -1,0 +1,18 @@
+I: a pane below, 12 lines by hand, a double click on the line above it
+pane opened below, cursor in it                            180x23 [180x24]  msg: "/tmp/rv5GZbZ19" 1L, 6B
+12 lines by hand                                           180x35 [180x12]
+double click on the line above it                          [180x35] 180x12
+closed and opened                                          [180x35] 180x12
+  res.size 12
+J: a left pane opened from the narrowest of three windows
+three windows, the current one 30 columns                  59x48 89x48 [30x48]
+pane opened                                                40x48 18x48 89x48 [30x48]
+K: C-w _ in the pane, closed, opened
+C-w _ in the pane                                          180x1 [180x46]
+closed                                                     [180x48]
+opened                                                     [180x10] 180x37
+  res.size 46
+L: after A, what brings the size back
+pane opened again                                          [180x23] 180x24
+C-w =                                                      [180x23] 180x24
+double click on its line                                   [180x23] 180x24
