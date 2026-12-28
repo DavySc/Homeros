@@ -145,7 +145,6 @@ core: the cursor line's number in LineNr (test_core_status)~test TESTS=core_stat
 core: the cursor line drawn in Visual mode (test_core_status)~test TESTS=core_status~~src/core/draw.c~!e->ks.visual ? FACE_CURSOR_LINE : 0;~1 ? FACE_CURSOR_LINE : 0;
 core: every window draws its cursor line (test_core_status)~test TESTS=core_status~~src/core/draw.c~in->cl = in->cur && ~in->cl = l == w->line && 
 core: the cursor line only under its text (test_core_status)~test TESTS=core_status~~src/core/draw.c~for (int k = 0; cl && k < line_rows(w, l)~for (int k = 0; cl && k < 0
-core: the end-of-buffer filler in NonText (test_core_status)~test TESTS=core_status~~src/core/draw.c~FACE_END_OF_BUFFER);~FACE_NON_TEXT);
 core: '@' in EndOfBuffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, w->h - 1, c, "@", FACE_NON_TEXT);~wputs(g, w, w->h - 1, c, "@", FACE_END_OF_BUFFER);
 core: "<<<" in the number's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, r, sg + d, "<<<", FACE_NON_TEXT);~wputs(g, w, r, sg + d, "<<<", face);
 core: the separator without its face (test_core_status)~test TESTS=core_status~~src/core/draw.c~					paint(g, w->y + r, w->x + w->w, 1, f);~					(void)f;
@@ -484,5 +483,6 @@ core: the status line held is not lit (test_core_drag)~test TESTS=core_drag~~src
 core: the last status line looks movable (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (line && r < g->rows)~	if (r < g->rows)
 core: the pointer over a separator is the text's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~3, 1, ATTR_COL_LINE)~3, 1, ATTR_NONE)
 specs: Drag with a line kept through a change of the layout~specs~find design/specs -name '*.cfg' ! -name Drag_ok.cfg -delete~design/specs/Drag_ok.cfg~ Variant = "ok"~ Variant = "keep"
+core: the end of the buffer drawn as a tilde again (F1.16, test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (m) memo_keep(m, g, w);¶}~	for (; r < w->h; r++) wputs(g, w, r, 0, "\x7e", FACE_END_OF_BUFFER);¶	if (m) memo_keep(m, g, w);¶}
 core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo)~test TESTS=core_memo~~src/core/move.c~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;~) w->skipcol = 0;
 core: the wheel sideways keeps the cursor's cached column, so a Visual block's Tab start is lost by Esc then j (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = w->vc.ok = 0;~	w->frame->s.topvalid = 0;
