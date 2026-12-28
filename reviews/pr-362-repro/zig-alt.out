@@ -1,0 +1,11 @@
+w2 run 1 rc=1 153s load 6.28 tests/flow_zig.txt:26: FAIL not cannot represent integer value
+Homeros run 1 rc=0 162s load 6.60 
+w2 run 2 rc=0 163s load 3.56 
+Homeros run 2 rc=0 161s load 3.34 
+w2 run 3 rc=1 143s load 5.00 tests/flow_zig.txt:26: FAIL not cannot represent integer value
+Homeros run 3 rc=0 130s load 3.39 
+w2 run 4 rc=0 128s load 3.42 
+Homeros run 4 rc=0 125s load 4.17 
+w2 run 5 rc=1 140s load 5.53 tests/flow_zig.txt:26: FAIL not cannot represent integer value
+Homeros run 5 rc=0 133s load 4.13 
+END
