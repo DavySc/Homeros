@@ -96,6 +96,7 @@ test: build/san/homeros build/san/conform_drv
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json
 	python3 tools/conform.py build/san/conform_drv --replay tests/conform-mc-recorded.json
 	@python3 tests/paste.py build/san/homeros -t 40000 || { echo "FAIL paste"; exit 1; }
+	@python3 tests/paste.py -b build/san/homeros -t 10000000 || { echo "FAIL paste -b"; exit 1; }
 	@python3 tests/hup.py build/san/homeros || { echo "FAIL hup"; exit 1; }
 	@python3 tests/start.py build/san/homeros || { echo "FAIL start"; exit 1; }
 	@python3 tests/ctrlz.py build/san/homeros || { echo "FAIL ctrlz"; exit 1; }
@@ -211,28 +212,56 @@ debug-dirs: $(OBJS) san-objs | build/debug-dirs
 specs:
 	bash design/specs/check.sh
 
+# what the C did must be what the models allow: the drivers log the steps of
+# their runs, TLC checks that each history is a path of Save, SaveInPlace and
+# FileReload, and Lean that each undo gives the text Undo.lean's `jump` gives.
+# The .cfg's number of states says the histories are as long as before: some
+# bugs only cut them short.  FileReload's also moves when an edit reads more
+# or fewer keys (every 32nd polls the watch), Follows does not.  Not told apart
+# here, test_file_save does: Save's "nofsync", SaveInPlace's "reuse"
+follow: $(OBJS) san-objs
+	@mkdir -p build/follow
+	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
+	@for t in test_file_save follow/reload follow/undo; do \
+	  gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/$${t##*/} tests/$$t.c $(call o,san,$(SRCS)) $(OBJS) $(LIBS) || exit 1; done
+	@TRACE=/dev/fd/3 build/follow/test_file_save 3>build/follow/save.log >build/follow/save.out || { cat build/follow/save.out; exit 1; }
+	@for m in Save SaveInPlace; do python3 tests/follow/save.py $$m build/follow/save.log >build/follow/$${m}T.tla || exit 1; done
+	build/follow/reload 600 1 >build/follow/FileReloadT.tla
+	bash build/follow/check.sh
+	build/follow/undo 200 1 >build/follow/undo.log
+	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean
+	lean --run build/follow/Undo.lean build/follow/undo.log
+
 # a proof with sorry only warns, so look for it
 lean: | build
 	for f in design/proofs/*.lean; do lean $$f || exit 1; done 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
-# kernels with result contracts: every goal must prove.  mcdc exempts
-# PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
+# kernels with result contracts: every goal must prove, and the number of goals
+# and the contracts' text stay as they are until a change says otherwise.  A
+# meant change (or a merge of two): `make contracts` writes the new sum, and the
+# three counts below are the ones `make frama` prints.  The counts hold for the
+# Frama-C and provers nixpkgs.nix pins; a bump of the pin counts them again.
+# mcdc exempts PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
-PROVED_TEXT = nls,nl_split,sum,spread,find,text_len,text_lines,text_read,text_chunk,text_line_start,text_line_of
+PROVED_TEXT = nls,nl_split,sum,spread,lens_up,find,text_len,text_lines,same,copied,text_read,text_chunk,text_line_start,text_line_of
+CONTRACTS = cat include/*.h $(FRAMA_FILES) src/text/text.c $(wildcard src/lsp/u16.c) | grep -ozP '(?s)/\*@.*?\*/|//@[^\n]*' | sha256sum
+contracts:
+	$(CONTRACTS) > tests/contracts.sha256
 frama: | build
+	$(CONTRACTS) | cmp - tests/contracts.sha256 || { echo "WRONG: a contract's text changed; if meant, run make contracts"; exit 1; }
 	why3 config detect >/dev/null
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 \
 	  -cpp-extra-args="-Iinclude" $(FRAMA_FILES) | tee build/frama.log
-	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama.log
-	frama-c -wp -wp-rte -wp-model Typed+ref -wp-check-memory-model -wp-prover z3,cvc5 -wp-timeout 20 \
+	grep -qE "Proved goals: +270 / 270$$" build/frama.log
+	frama-c -wp -wp-rte -wp-model Typed+ref -wp-check-memory-model -wp-prover z3,cvc5 -wp-timeout 40 \
 	  -wp-fct $(PROVED_TEXT) \
 	  -cpp-extra-args="-Iinclude -D_DEFAULT_SOURCE" src/text/text.c | tee build/frama-text.log
-	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-text.log
+	grep -qE "Proved goals: +326 / 326$$" build/frama-text.log
 ifneq ($(wildcard src/lsp/u16.c),)
 	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 -wp-fct lsp_u16,lsp_u16_byte,step \
 	  -cpp-extra-args="-Iinclude" src/lsp/u16.c | tee build/frama-lsp.log
-	grep -qE "Proved goals: +([0-9]+) / \1$$" build/frama-lsp.log
+	grep -qE "Proved goals: +57 / 57$$" build/frama-lsp.log
 endif
 
 # the Windows builds (packages 9 and 11): each package's src/<module>/check.sh
@@ -257,7 +286,7 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test flows tsan debug-dirs win fuzz conform commands org-conform undo-diff lean frama specs dupes unused stack cost mcdc trace
+check: compilers test flows tsan debug-dirs win fuzz conform commands org-conform undo-diff lean frama specs follow dupes unused stack cost mcdc trace
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
@@ -339,4 +368,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs lean frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs follow lean contracts frama win wincc check planted install clean

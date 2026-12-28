@@ -81,6 +81,10 @@ static void bgs(const Buf *b, size_t a, size_t z, unsigned char *bg)
 	for (size_t i = a; i < z; i++) bg[i - a] = i >= s && i < t ? FACE_DIFF_ADD_BG : FACE_NONE;
 }
 
+/* the text after line marked's end (Buf.eol) */
+static VirtText note;
+static int eol(const Buf *b, size_t l, const VirtText **v) { (void)b; return *v = &note, l == (size_t)marked; }
+
 int main(void)
 {
 	/* a diff's backgrounds, moved from one line to its equal, and from an
@@ -93,6 +97,13 @@ int main(void)
 		marked = i;
 		frame();
 		for (int l = 0; l < 4; l++) CHECK((at(l, 0)->bg == FACE_DIFF_ADD_BG) == (l == i));
+	}
+	/* the text after a line's end: moved, another text, another colour */
+	e.buf->bgs = NULL, e.buf->eol = eol;
+	for (int i = 0; i < 8; i++) {
+		marked = i / 4, note = (VirtText){ i & 1 ? "x" : "y", i & 2 ? FACE_COMMENT : FACE_DIAG_WARN };
+		frame();
+		for (int l = 0; l < 2; l++) CHECK(*grid_text(at(l, 3)) == (l == marked ? *note.s : ' ') && (l != marked || at(l, 3)->face == note.face));
 	}
 	close_text();
 
@@ -189,6 +200,17 @@ int main(void)
 	CHECK(e.win->line == 2 && at(1, 0)->bg == FACE_CUR_SEARCH);
 	keys("\x0c");
 	CHECK(!e.buf->mc.n && at(1, 0)->bg != FACE_CUR_SEARCH);
+	close_text();
+	/* and one moved along such a line between two frames (Q off, Q on a
+	   column over) */
+	open_text(".txt", "abcd\nabcd\nabcd\nabcd\n", 10, 30);
+	keys("j");
+	keys_feed(&e, 'Q', 0);
+	keys("jj");
+	CHECK(at(1, 0)->bg == FACE_CUR_SEARCH);
+	for (const char *k = "kkQlQjj"; *k; k++) keys_feed(&e, *k, 0);
+	frame();
+	CHECK(e.win->line == 3 && at(1, 0)->bg != FACE_CUR_SEARCH && at(1, 1)->bg == FACE_CUR_SEARCH);
 	close_text();
 
 	/* 'redrawtime': the frame's time for a window's matches (2 s) runs

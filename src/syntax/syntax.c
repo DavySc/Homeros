@@ -258,6 +258,8 @@ typedef struct {
 	uint32_t n;
 	TSTree *tree;
 	int valid;
+	uint32_t from;             /* pairs() counts from here, a window's start */
+	Pairs open;                /* the brackets open there */
 } Region;
 
 /* Neovim's LanguageTree: one language, its regions (one tree each), and a
@@ -284,6 +286,7 @@ struct Syntax {
 	LTree *root;
 	TSParser *p;
 	TSQueryCursor *qc;
+	TSTreeCursor tc;           /* faces_pairs' */
 	Region *susp;              /* the region whose parse a stop suspended */
 	int plang;                 /* the parser's language, or -1 */
 	int dirty;
@@ -509,6 +512,63 @@ static LTree *ltree(int lang)
 	return L;
 }
 
+/* the region has ranges, none of them in [a, z) */
+static int outside(const Region *g, uint32_t a, uint32_t z)
+{
+	return g->n && (g->r[0].start_byte >= z || g->r[g->n - 1].end_byte <= a);
+}
+
+/* The brackets of a region in [a, z) by their level, over the faces of
+   faces_tree: those the highlights capture as brackets, or as Lua's table
+   constructor, so none in a string, a comment or a Markdown link.  Returns
+   those open at z.  The level counts the brackets of the text in order, as
+   Emacs's rainbow-delimiters does, not the nodes around one: where the text
+   does not parse, error recovery puts the halves of a pair under different
+   parents (measured in PR 350's review: in 19 of 100 states of lsp.c with a
+   line half typed).  But a subtree before a without an error closes what it
+   opens, so it is skipped, and of such a node's children before a only the
+   first MANY are read (a table of 240,000 numbers took 34 ms a frame,
+   measured): the opener of a list is at its start.  In a node with an error
+   every child counts, so the parse counts up to the window (g->from) and a
+   frame goes on from there. */
+static Pairs pairs(Syntax *s, const Region *g, uint32_t a, uint32_t z)
+{
+	enum { MANY = 1024 };
+	uint32_t from = g->from <= a ? g->from : 0;
+	Pairs p = from ? g->open : (Pairs){ 0 };
+	TSNode root = ts_tree_root_node(g->tree);
+	if (s->tc.tree) ts_tree_cursor_reset(&s->tc, root);
+	else s->tc = ts_tree_cursor_new(root);
+	int before = 0, bad = ts_node_has_error(root);
+	for (int more = ts_tree_cursor_goto_first_child_for_byte(&s->tc, from) >= 0; more; ) {
+		TSNode n = ts_tree_cursor_current_node(&s->tc);
+		uint32_t b = ts_node_start_byte(n), e = ts_node_end_byte(n);
+		if (b >= z) break;
+		/* a token's one bracket: Nix's ${ has one, C's [[ none; one that
+		   recovery added is empty */
+		const char *type = ts_node_is_named(n) || b == e ? "" : ts_node_type(n), *c = type + strcspn(type, "()[]{}");
+		if (*c && !strpbrk(c + 1, "()[]{}")) {
+			unsigned char f = pairs_face(&p, (unsigned char)*c), *was = f && b >= a && e <= z ? s->cache + (b - s->ca) + (c - type) : NULL;
+			if (was && (*was == FACE_PUNCTUATION_BRACKET || *was == FACE_CONSTRUCTOR)) *was = f;
+		}
+		/* read whole: one with an error, and one that from is in, whose
+		   opener is counted and closer not */
+		int all = ts_node_has_error(n) || (b < from && e <= a);
+		if ((e > a || all) && ts_tree_cursor_goto_first_child_for_byte(&s->tc, from) >= 0) {
+			before = 0, bad = all;
+			continue;
+		}
+		if (e <= a && !bad && ++before == MANY) {
+			ts_tree_cursor_goto_parent(&s->tc);
+			more = ts_tree_cursor_goto_first_child_for_byte(&s->tc, a) >= 0;
+			continue;
+		}
+		/* up only from a node read whole, or one past a */
+		while (!(more = ts_tree_cursor_goto_next_sibling(&s->tc)) && ts_tree_cursor_goto_parent(&s->tc)) bad = 1;
+	}
+	return p;
+}
+
 static void free_region(Syntax *s, Region *r)
 {
 	if (s->susp == r) {
@@ -554,9 +614,14 @@ static ZigH *zig_parse(Syntax *s, const ZigRel *r, const Text *t, int face)
 	if (zig_grow(s, n)) return NULL;
 	text_read(t, 0, s->zsrc, n);
 	s->zsrc[n] = 0;
+	Pairs p = { 0 };
 	ZigH *h = r->parse(s->zsrc, n, face ? s->zf : NULL);
 	if (h && face)
-		for (size_t i = 0; i < n; i++) s->zf[i] = zig_face[s->zf[i]];
+		for (size_t i = 0; i < n; i++) {
+			s->zf[i] = zig_face[s->zf[i]];
+			unsigned char l = s->zf[i] == FACE_PUNCTUATION_BRACKET ? pairs_face(&p, (unsigned char)s->zsrc[i]) : 0;
+			if (l) s->zf[i] = l;
+		}
 	return h;
 }
 
@@ -613,6 +678,7 @@ void syntax_free(Syntax *s)
 	free(s->zf);
 	if (started(s)) free_ltree(s, s->root);
 	if (s->qc) ts_query_cursor_delete(s->qc);
+	if (s->tc.tree) ts_tree_cursor_delete(&s->tc);
 	if (s->p) ts_parser_delete(s->p);
 	syntax_release(NULL, UINT32_MAX);
 	free(s->cache);
@@ -639,6 +705,7 @@ static void edit_ltree(LTree *L, const TSInputEdit *e)
 	for (uint32_t i = 0; i < L->nreg; i++) {
 		Region *g = &L->reg[i];
 		if (g->tree) ts_tree_edit(g->tree, e);
+		g->from = moved(g->from, e->start_byte, e->old_end_byte - e->start_byte, e->new_end_byte - e->start_byte);
 		int hit = !g->n;
 		for (uint32_t k = 0; k < g->n; k++) {
 			ts_range_edit(&g->r[k], e);
@@ -1122,7 +1189,7 @@ static int parse(Syntax *s, LTree *L, const Text *t)
 	int changed = 0;
 	for (uint32_t i = 0; i < L->nreg; i++) {
 		Region *g = &L->reg[i];
-		if (g->valid || (g->n && (g->r[0].start_byte >= s->rz || g->r[g->n - 1].end_byte <= s->ra)))
+		if (g->valid || outside(g, s->ra, s->rz))
 			continue;
 		/* many small regions each parse in under the 100 steps between
 		   progress checks, so ask between regions too */
@@ -1150,6 +1217,8 @@ static int parse(Syntax *s, LTree *L, const Text *t)
 		if (g->tree) syntax_release(g->tree, 0);
 		g->tree = n;
 		s->cz = 0;
+		g->from = 0;
+		g->open = pairs(s, g, s->ra, s->ra), g->from = s->ra;
 		g->valid = 1;
 		L->scan = changed = 1;
 	}
@@ -1233,17 +1302,26 @@ int syntax_update(Syntax *s, const Text *t, int (*stop)(void), size_t *r1, size_
 
 /* ---- colours (the redraw path: no allocation) ---- */
 
+/* starts L's highlights query over [q, z) of its region ri; 0 when it has
+   none, or the region nothing in [a, z) */
+static int query(Syntax *s, const LTree *L, uint32_t ri, uint32_t q, uint32_t a, uint32_t z)
+{
+	const TSQuery *hl = queries[L->lang].hl.q;
+	const Region *g = &L->reg[ri];
+	if (!hl || !g->tree || outside(g, a, z)) return 0;
+	ts_query_cursor_set_byte_range(s->qc, q, z);
+	ts_query_cursor_exec(s->qc, hl, ts_tree_root_node(g->tree));
+	return 1;
+}
+
 /* Faces of [a, z) into the cache, by a query of [q, z) (q <= a: see
    cache) */
 static void faces_tree(Syntax *s, const Text *t, LTree *L, uint32_t q, uint32_t a, uint32_t z)
 {
 	Q *Q = &queries[L->lang].hl;
-	for (uint32_t ri = 0; Q->q && ri < L->nreg; ri++) {
-		Region *g = &L->reg[ri];
-		if (!g->tree) continue;
-		if (g->n && (g->r[0].start_byte >= z || g->r[g->n - 1].end_byte <= a)) continue;
-		ts_query_cursor_set_byte_range(s->qc, q, z);
-		ts_query_cursor_exec(s->qc, Q->q, ts_tree_root_node(g->tree));
+	for (uint32_t ri = 0; ri < L->nreg; ri++) {
+		if (!query(s, L, ri, q, a, z)) continue;
+		const Region *g = &L->reg[ri];
 		Src src = { t, 0, 0, { 0 } };
 		TSQueryMatch m;
 		uint32_t ci;
@@ -1275,6 +1353,14 @@ static void faces_tree(Syntax *s, const Text *t, LTree *L, uint32_t q, uint32_t 
 	for (uint32_t i = 0; i < L->nkid; i++) faces_tree(s, t, L->kid[i], q, a, z);
 }
 
+/* pairs() over every region with text in [a, z) */
+static void faces_pairs(Syntax *s, LTree *L, uint32_t a, uint32_t z)
+{
+	for (uint32_t ri = 0; ri < L->nreg; ri++)
+		if (L->reg[ri].tree && !outside(&L->reg[ri], a, z)) pairs(s, &L->reg[ri], a, z);
+	for (uint32_t i = 0; i < L->nkid; i++) faces_pairs(s, L->kid[i], a, z);
+}
+
 /* Widens [*a, *z) to every capture with a face in a match that has a
    capture over it, predicates aside: a predicate reads all of a node's
    text, and gates every capture of its match. */
@@ -1282,11 +1368,8 @@ static void widen(Syntax *s, LTree *L, uint32_t *a, uint32_t *z)
 {
 	Q *Q = &queries[L->lang].hl;
 	uint32_t sa = s->sa, sz = s->sz;
-	for (uint32_t ri = 0; Q->q && ri < L->nreg; ri++) {
-		Region *g = &L->reg[ri];
-		if (!g->tree || (g->n && (g->r[0].start_byte >= sz || g->r[g->n - 1].end_byte <= sa))) continue;
-		ts_query_cursor_set_byte_range(s->qc, sa, sz);
-		ts_query_cursor_exec(s->qc, Q->q, ts_tree_root_node(g->tree));
+	for (uint32_t ri = 0; ri < L->nreg; ri++) {
+		if (!query(s, L, ri, sa, sa, sz)) continue;
 		TSQueryMatch m;
 		/* whole matches: next_capture hands out a match before its
 		   captures past the range are found (measured: a Rust macro's
@@ -1385,6 +1468,7 @@ void syntax_faces(Syntax *s, size_t a, size_t z, unsigned char *face)
 				memset(s->cache + (ra - s->ca), 0, rz - ra);
 				memset(s->prio + (ra - s->ca), 0, rz - ra);
 				faces_tree(s, s->t, s->root, s->ca, ra, rz);
+				faces_pairs(s, s->root, ra, rz);
 			}
 		}
 		memcpy(face, s->cache + (a - s->ca), z - a);
@@ -1401,6 +1485,7 @@ void syntax_faces(Syntax *s, size_t a, size_t z, unsigned char *face)
 	memset(s->prio, 0, s->cz - s->ca);
 	s->sa = s->sz = 0;
 	faces_tree(s, s->t, s->root, s->ca, s->ca, s->cz);
+	faces_pairs(s, s->root, s->ca, s->cz);
 	memcpy(face, s->cache + (a - s->ca), z - a);
 }
 

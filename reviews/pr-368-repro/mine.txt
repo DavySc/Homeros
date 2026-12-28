@@ -1,0 +1,10 @@
+R1 core_watch does not mark a buffer with changes (nowarn)~follow~~src/core/core.c~			if (!b->changed) b->changed = 1;~			if (!b->changed && !core_modified(b)) b->changed = 1;
+R2 settle reads a buffer with unsaved changes~follow~~src/core/core.c~if (b->changed && b->text && b->path && !core_modified(b)) {~if (b->changed && b->text && b->path) {
+R3 an undo back to no changes sets no timer (undo)~follow~~src/core/core.c~if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);~if (0 && b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);
+R4 our own save keeps the old identity (ownsave)~follow~~src/core/core.c~	int r = file_save(b->path, b->text, n, b->dos, &b->id, force, kept, sizeof kept);~	FileId keepid = b->id; int r = file_save(b->path, b->text, n, b->dos, &keepid, force, kept, sizeof kept);
+R5 a save leaves the buffer marked~follow~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = 0;¶	if (b->journal) journal_saved(b->journal);~	b->saved_seq = undo_seq(b->undo);¶	if (b->journal) journal_saved(b->journal);
+R6 the watch's timer is due at once (nowait)~follow~~src/core/core.c~loop_timer(settle, e, ms < 0 ? 0 : ms < 100 ? (int)ms : 100);~loop_timer(settle, e, 0);
+R7 a deleted file's buffer is read as empty~follow~~src/core/core.c~			if (buf_reload(e, b, 1) != -3) continue;~			if (buf_reload(e, b, 1) != -3) continue;¶			core_buf_fill(e, b, "", 0, SIZE_MAX);
+U1 a group is undone in the order it was made~follow~~src/undo/undo.c~		if (step(u, t, &h->e[undo ? h->n - 1 - k : k], undo)) {~		if (step(u, t, &h->e[k], undo)) {
+U2 a redo puts the deleted bytes back in~follow~~src/undo/undo.c~	const char *ins = undo ? e->b : e->b + e->ndel;~	const char *ins = e->b;
+U3 an undo's hook is told after the text has both changes~follow~~src/undo/undo.c~	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);¶	text_delete(t, e->pos, nd);~	text_delete(t, e->pos, nd);¶	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);

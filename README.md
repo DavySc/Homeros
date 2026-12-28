@@ -36,7 +36,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
-| 22. SQL client | `src/sql` | partial | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i the same without plans |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition, SPC m r and :Why count the rows after each step of a query; Db2 for i the same without plans |
 | 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet); variables and their types from DWARF (C by gcc and clang, Zig by both backends; Zig's slices, optionals and error unions as Zig's own debugger scripts show them) |
 | 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
 <!-- status:end -->
@@ -49,7 +49,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | SQL | partial | colours, Bombus formatting and lint, the client (P22), snippets and completion; K object info; no statement motions (F3.9) |
 | C and C++ | partial | colours, folds, clangd (gd, K, C-], grr, gri, gra, grn, completion, signature help), clang-format under .clang-format, :make, SPC m a/m/g/b/r/t and :CMake, the debugger on Windows; no SPC m d or m s (F5.2) |
 | SystemVerilog | paused | colours, folds, slang-server, verible on :w under a .slang |
-| Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α), local leader keys `\\` `\i` `\r`, pins in the goals window (`\x` `\c` `\p`, shown as VS Code's infoview shows them), Davy's `SPC m c` `SPC m m` `SPC m r` (lake exe cache get, lake build to the quickfix list, the file's main); not yet `\Tab`, `\S`, diff pins, `\v`, `\w`, `\f`, `\l`, `\u` |
+| Lean | partial | colours, Lean's server with goals, the infoview (P14), abbreviations as VS Code types them (\alpha to α), local leader keys `\\` `\i` `\r`, pins in the goals window (`\x` `\c` `\p`, shown as VS Code's infoview shows them), Davy's `SPC m c` `SPC m m` `SPC m r` (lake exe cache get, lake build to the quickfix list, the file's main), `\Tab` to the goals window, `\S` a sorry per open goal (lean.nvim's); not yet diff pins, `\v`, `\w`, `\f`, `\l`, `\u` |
 | Racket | paused | P24 |
 | Zig | partial | colours, folds, zig fmt on every :w, in-process; ZLS with build-on-save; SPC m m/r/t/n (zig build, run, test, the test under the cursor); no debugger yet (F5.8) |
 | Odin | partial | colours, folds, ols (gd, K, completion, diagnostics), odinfmt on gq and :Format (on :w under an odinfmt.json), odin's errors in the quickfix list, SPC m m/r/t (odin build, run, test of the buffer's folder); no debugger yet (F5.10) |
@@ -64,7 +64,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 
 ## Package 0 (thin editor, headers, harness)
 
-Package 0 gave every later package the headers it codes against, a reference implementation to replace, and a check that a merge must pass. Its acceptance rule was "the thin editor opens, edits and saves a file; every check runs and fails on a planted bug". The thin editor ran in a terminal. It had the text in one array, undo as a list, code-point Unicode, a terminal grid sent as changed cells inside a synchronized update, and these Vim keys with Davy's settings (expandtab, sw=4, sts=4, autoindent, smarttab): counts, `h j k l 0 ^ $ w b gg G x dd i a I A o O u Ctrl-R :`, Esc, Backspace, Enter and Tab in insert mode, and `:w :w! :q :q! :wq :x`. Saving follows Save2.tla's "exchange" variant: a temp file in the same directory, fsync, `renameat2(RENAME_EXCHANGE)`, a check of what came out, fsync of the directory; it refuses to overwrite a file changed outside since it was read (`:w!` overrides).
+Package 0 gave every later package the headers it codes against, a reference implementation to replace, and a check that a merge must pass. Its acceptance rule was "the thin editor opens, edits and saves a file; every check runs and fails on a planted bug". The thin editor ran in a terminal. It had the text in one array, undo as a list, code-point Unicode, a terminal grid sent as changed cells inside a synchronized update, and these Vim keys with Davy's settings (expandtab, sw=4, sts=4, autoindent, smarttab): counts, `h j k l 0 ^ $ w b gg G x dd i a I A o O u Ctrl-R :`, Esc, Backspace, Enter and Tab in insert mode, and `:w :w! :q :q! :wq :x`. Saving follows Save.tla's "ok" variant: a temp file in the same directory, fsync, `renameat2(RENAME_EXCHANGE)`, a check of what came out, fsync of the directory; it refuses to overwrite a file changed outside since it was read (`:w!` overrides).
 
 ## The check
 
@@ -76,6 +76,7 @@ Tools: `nix build -f tools.nix tools -o tools-env` (design/env.nix's tools plus 
 | `make test` | unit tests under ASan and UBSan, and 1,000 recorded Neovim traces replayed |
 | `make fuzz` | libFuzzer on the text and on random key sequences, `FUZZ_SECONDS` each (default 30) |
 | `make conform` | `CONFORM_N` random key sequences (default 2,000, seed `SEED`, default 1; nightly CI takes a fresh one) against live `nvim --headless` |
+| `make follow` | what the real save, reload and undo code did, step by step, is what `Save.tla`, `SaveInPlace.tla`, `FileReload.tla` and `Undo.lean` allow (`tests/follow/`) |
 | `make undo-diff` | the undo tree oracle against Neovim's recorded tree (`design/ref/undo/undo_diff.py`) |
 | `make lean` | `design/proofs/*.lean`, failing on any `sorry` |
 | `make frama` | Frama-C WP on the UTF-8 kernels; every goal must be proved |

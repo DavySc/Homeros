@@ -1,0 +1,23 @@
+# Review of PR 361: a count that is not the query's, on SQL Server.
+# Run: SQL_SA_PASSWORD=... ./build/san/flow build/san/homeros reviews/pr-361-repro/wrong_counts_mssql.txt
+# It passes on 7202e534, which is the finding.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ms mssql 127.0.0.1 sa tempdb trust pass=%s\ndir %s ms\n' "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt;\ncreate table rvt (a int);\ninsert into rvt values (1), (2), (3);\n' > c.sql
+# the batch fills @t with two rows; the count is asked to declare @t, gets a
+# new empty one, and says the join drops every row (F5 gives 2 rows)
+$ printf 'declare @t table (x int);\ninsert into @t values (1), (2);\nselect a\nfrom rvt\njoin @t t on t.x = a\n' > q1.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q1.sql<CR><F5>
+see 2 rows
+keys <Space>rG<Space>mr
+see :Declare @t table (x int)
+keys <CR>
+see from rvt               3 rows
+see join @t t on t.x = a   0  drops 3
+keys :e c.sql<CR>ggVGcdrop table rvt<Esc><F5>
+see Query executed
+keys :q!<CR>:q!<CR>
+end

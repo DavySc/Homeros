@@ -1,0 +1,28 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ms\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, rvu, r;\ncreate table rvt (a int);\ncreate table rvu (b int);\ncreate table r (n int);\ninsert into rvt values (1), (2), (3);\ninsert into rvu values (1), (2), (3), (4), (5);\ninsert into r select generate_series(1, 7);\n' > c.sql
+start c.sql
+see c.sql
+keys :Connect pg<CR><F5>
+see Query executed
+keys <Space>rggVGcwith recursive r as (select 1 n union all select n + 1<CR>from r<CR>where n < 5)<CR>select n<CR>from r<CR>where n > 2<Esc><Space>mr
+dump
+keys ggVGcselect a<CR>from rvt<CR>where a > 1;<CR>select b<CR>from rvu<Esc>gg<Space>mr
+dump
+keys ggVGcselect a<CR><Tab>from rvt<CR><Tab><Tab>join rvu on a = b<CR>where a > 1<Esc><Space>mr
+dump
+keys :vsplit<CR>
+dump
+keys :q<CR>ggVGcselect a, count(*) from rvt join rvu on a <lt>= b where a > 0 and b > 0 and a <lt> 9 group by a having count(*) > 1 order by 1<Esc><Space>mr
+dump
+keys :set nowrap<CR>
+dump
+keys :set wrap<CR>ggVGcselect a -- from rvu<CR>from rvt /* where a = 1 */<CR>where a > 1 -- and a > 2<CR>  and a <lt> 3 -- x<Esc><Space>mr
+dump
+keys ggVGcselect a<CR>from rvt<CR>where a > 1<CR>limit 1<Esc><Space>mr
+dump
+keys ggVGcselect distinct a / 3<CR>from rvt<CR>where a > 0<Esc><Space>mr
+dump
+keys ggVGcdrop table r, rvt, rvu<Esc><F5>
+see Query executed
+keys :q!<CR>:q!<CR>
+end

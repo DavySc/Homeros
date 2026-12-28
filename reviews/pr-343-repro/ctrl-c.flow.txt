@@ -1,0 +1,13 @@
+# requirements (design/FEATURES.md): F3.7
+$ printf 'ab\nab\nab\n' > c.c
+start c.c
+see ab
+keys QjQjAx
+see abx
+keys <C-c>
+see NORMAL
+keys :w<CR>
+see written
+$ cat c.c > /tmp/cc_out.txt
+keys :q!<CR>
+end

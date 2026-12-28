@@ -10,9 +10,10 @@
    comments', Davy 2026-11-18); names and variables stay plain, as there.  Faces are read from the nearest known
    token start before the bytes asked; syntax_update keeps one every CK
    bytes to the text's end, and an edit keeps those after it until a read
-   confirms them (struct Tsql).  A lexer by lines (index.h) keeps its state
-   with each. */
+   confirms them (struct Tsql).  The brackets open there (index.h) are kept
+   with each, and the state of a lexer by lines. */
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "grid.h"
@@ -37,11 +38,12 @@ struct Tsql {
 	/* Token starts, ascending, about CK apart, and the text's end once the
 	   index reaches it.  ck[0..v) are known.  ck[v..n) were token starts
 	   before the last edit, all after it, moved with the text: the lexer
-	   keeps no state between tokens, so once a read from a known start
-	   lands on one of them, the text after lexes as before and all are
-	   known again (Emacs's syntax-ppss cache keeps positions this way, but
-	   drops them; here they come back).  A lexer by lines keeps a state at
-	   each, st[], which a moved one must match too. */
+	   keeps no state between tokens but the open brackets, so once a read
+	   from a known start lands on one of them with the same ones open, the
+	   text after lexes as before and all are known again (Emacs's
+	   syntax-ppss cache keeps positions this way, but drops them; here
+	   they come back).  st[]: the state at each, which a moved one must
+	   match, with that of a lexer by lines. */
 	uint32_t *ck, n, v, cap;
 	TsqlSt *st;
 	size_t at, end;            /* the token where the last faces ended; its
@@ -178,6 +180,119 @@ static int copy(TsqlRd *r, size_t p, size_t n, char l[40], int fold)
 	for (size_t i = 0; i < n; i++) l[i] = (char)(fold ? low(tsql_byte(r, p + i)) : tsql_byte(r, p + i));
 	l[n] = 0;
 	return 1;
+}
+
+/* ---- bracket pairs by level (index.h) ---- */
+
+static unsigned kind_of(const Pairs *s, uint32_t l) { return s->kind[l / 16] >> l % 16 * 2 & 3; }
+
+static void push(Pairs *s, unsigned kind)
+{
+	if (s->n < PAIRS) s->kind[s->n / 16] |= kind << s->n % 16 * 2;
+	s->n++;
+}
+
+/* the level a closer of the kinds in the set closes, or s->n */
+static uint32_t match(const Pairs *s, unsigned set)
+{
+	for (uint32_t l = s->n; l--; )
+		if (l >= PAIRS || set >> kind_of(s, l) & 1) return l;
+	return s->n;
+}
+
+static void pop(Pairs *s, uint32_t l)
+{
+	for (; s->n > l; s->n--)
+		if (s->n <= PAIRS) s->kind[(s->n - 1) / 16] &= ~(3u << (s->n - 1) % 16 * 2);
+}
+
+static unsigned char level(uint32_t l) { return (unsigned char)(FACE_BRACKET_1 + l % 8); }
+
+unsigned char pairs_face(Pairs *s, unsigned c)
+{
+	static const unsigned of[] = { '(', ')', '[', ']', '{', '}', 0x27e8, 0x27e9 };
+	unsigned i = 0;
+	while (i < 8 && of[i] != c) i++;
+	if (i == 8) return 0;
+	uint32_t l = i % 2 ? match(s, 1u << i / 2) : s->n;
+	if (i % 2 && l == s->n) return 0;
+	if (i % 2) pop(s, l);
+	else push(s, i / 2);
+	return level(l);
+}
+
+/* SQL's BEGIN and END as a pair (Davy, 2026-12-26: "a similar thing on
+   begin/end blocks in SQL"; no reference editor has it).  Whether the word
+   is a block's is known only at the next token (BEGIN TRAN; PL/SQL's END IF;)
+   or the one after (T-SQL's END IF @x = 1 closes a block), so the state
+   holds it until then: a state must not depend on the text after it
+   (tsql_edit).  A CASE takes a level of its own, uncoloured, as its END is
+   not the block's. */
+enum { CASES = 1, BLOCK = 2 };                    /* kinds; ( is 0 */
+enum { W_NONE, W_BEGIN, W_END, W_END_IF, W_FIRST };   /* Pairs.word; W_FIRST: a
+	BEGIN that starts a statement outside every pair.  With a ; after it that is
+	PostgreSQL's transaction; T-SQL takes it as a block, but nobody writes it so
+	(hypothesis) */
+
+/* the level of the BEGIN or END in s->word, or -1 for a CASE's END and one
+   that ends nothing */
+static int64_t block(const Pairs *s)
+{
+	if (s->word == W_BEGIN || s->word == W_FIRST) return s->n;
+	uint32_t l = match(s, 1 << CASES | 1 << BLOCK);
+	return l < s->n && (l >= PAIRS || kind_of(s, l) == BLOCK) ? (int64_t)l : -1;
+}
+
+/* the token after s->word, w its lower-case word or "": decides s->word,
+   unless it takes one more; 1 when the token goes with it (END CASE) */
+static int settle(Pairs *s, const char *w, int semi)
+{
+	static const char *const not[] = { "", " tran transaction distributed dialog conversation work isolation ", " loop conversation " };
+	char k[44];
+	uint32_t was = s->word;
+	snprintf(k, sizeof k, " %s ", w);
+	if (was == W_END && *w && strstr(" if while for repeat ", k)) return s->word = W_END_IF, 1;
+	s->word = W_NONE;
+	if (was == W_FIRST && semi) return 1;
+	if (was == W_FIRST) was = W_BEGIN;
+	if (was == W_END_IF ? semi : *w && strstr(not[was], k) != NULL) return 1;
+	if (was == W_BEGIN) push(s, BLOCK);
+	else pop(s, match(s, 1 << CASES | 1 << BLOCK));
+	return was == W_END && !strcmp(w, "case");
+}
+
+/* the token [p, e) of kind k against s, and the state after it into s: the
+   face of a bracket or a block's word by its level, or 0; the text after a
+   word is read only with look */
+static unsigned char pair(TsqlRd *r, int lang, size_t p, size_t e, int k, Pairs *s, int look)
+{
+	char w[40];
+	*w = 0;
+	if (k == TQ_SPACE || k == TQ_COMMENT) return 0;
+	int c = k == TQ_PUNCT ? tsql_byte(r, p) : 0;
+	if (lang) return c ? pairs_face(s, (unsigned)c) : 0;
+	int first = !s->mid && !s->n;
+	s->mid = c != ';';
+	/* begin, end, case and go, or what follows one */
+	if (k == TQ_WORD && (s->word || (e - p <= 5 && strchr("bBeEcCgG", tsql_byte(r, p)))) && !copy(r, p, e - p, w, 1)) *w = 0;
+	/* BEGIN TRY and END TRY are one word */
+	int64_t l = s->word && (!strcmp(w, "try") || !strcmp(w, "catch")) ? block(s) : -1;
+	if (s->word && settle(s, w, c == ';')) return 0;
+	if (c || !*w) return c ? pairs_face(s, (unsigned)c) : 0;
+	if (!strcmp(w, "go")) *s = (Pairs){ 0 };          /* a batch ends every block */
+	else if (!strcmp(w, "case")) push(s, CASES);
+	else if (!strcmp(w, "begin") || !strcmp(w, "end")) {
+		s->word = *w == 'e' ? W_END : first ? W_FIRST : W_BEGIN;
+		Pairs a = *s;
+		l = block(s);
+		/* is it a block's?  Nothing after it leaves it so */
+		for (size_t n; look && a.word && (n = tsql_token(r, e, &k)) > e; e = n)
+			if (k != TQ_SPACE && k != TQ_COMMENT) {
+				if (k != TQ_WORD || !copy(r, e, n - e, w, 1)) *w = 0;
+				if (settle(&a, w, tsql_byte(r, e) == ';') && !a.word && strcmp(w, "case")) l = -1;
+			}
+	}
+	return l < 0 ? 0 : level((uint32_t)l);
 }
 
 static int is_schema(const char *l) { return !strcmp(l, "sys") || !strcmp(l, "information_schema"); }
@@ -401,10 +516,11 @@ static unsigned char dl_face(TsqlRd *r, size_t p, size_t e, int k)
 static size_t (*const lang_token[])(TsqlRd *, size_t, int *) = { tsql_token, json_token, dl_token };
 static unsigned char (*const lang_face[])(TsqlRd *, size_t, size_t, int) = { face, json_face, dl_face };
 
-static void paint(Tsql *q, size_t p, size_t e, int k, size_t a, size_t z, unsigned char *f)
+static void paint(Tsql *q, size_t p, size_t e, int k, Pairs *s, size_t a, size_t z, unsigned char *f)
 {
 	TsqlRd *r = &q->r;
-	unsigned char c = lang_face[q->lang](r, p, e, k);
+	unsigned char c = pair(r, q->lang, p, e, k, s, 1);
+	if (!c) c = lang_face[q->lang](r, p, e, k);
 	for (size_t i = p < a ? a : p; i < e && i < z; i++) f[i - a] = c;
 	if (!q->lang || k != TQ_STRING) return;
 	/* a backslash and the byte after it (tree-sitter-json's escape_sequence,
@@ -460,7 +576,8 @@ static size_t next(Tsql *q, size_t p, TsqlSt *s, int *k, size_t a, size_t z, uns
 {
 	if (q->line) return q->line(&q->r, p, s, a, z, f);
 	size_t e = lang_token[q->lang](&q->r, p, k);
-	if (f && e > a) paint(q, p, e, *k, a, z, f);
+	if (f && e > a) paint(q, p, e, *k, &s->p, a, z, f);
+	else pair(&q->r, q->lang, p, e, *k, &s->p, 0);
 	return e;
 }
 
@@ -554,7 +671,7 @@ void tsql_faces(Tsql *q, size_t a, size_t z, unsigned char *f)
 		} else {
 			TsqlSt s0 = s;
 			if (e > a && q->line) q->line(&q->r, p, &s0, a, z, f);
-			else if (e > a) paint(q, p, e, k, a, z, f);
+			else if (e > a) paint(q, p, e, k, &s0.p, a, z, f);
 			s1 = q->send;
 		}
 		step(q, p, &s);

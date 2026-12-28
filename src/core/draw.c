@@ -161,7 +161,7 @@ static int put_number(Grid *g, const Win *w, int r, size_t l, int top_skipped)
 	   then gitsigns' (6) */
 	int lo, hi, k = sg ? debug_sign(w->buf, l) : 0;
 	const LspDiag *v = sg && !k ? diags_on(w, l, &lo, &hi) : NULL;
-	if (k) put_sign(g, w, r, k == 2 ? "\xe2\x86\x92" : k == 3 ? "\xe2\x8a\x95" : k == 4 ? "\xe2\x97\x86" : "\xe2\x97\x8f", k == 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);
+	if (k) put_sign(g, w, r, k == 2 ? "\xe2\x86\x92" : k == 3 ? "\xe2\x8a\x95" : k == 4 ? "\xe2\x97\x86" : k == 5 ? "\xe2\x97\x8b" : "\xe2\x97\x8f", k == 2 ? FACE_DEBUG_STOPPED : FACE_DEBUG_BREAKPOINT);
 	else if (v && hi > lo) {
 		char sign[2] = { "EWIH"[sev(&v[hi - 1])], 0 };
 		put_sign(g, w, r, sign, (unsigned char)(FACE_DIAG_ERROR + sev(&v[hi - 1])));
@@ -197,17 +197,27 @@ static int vt_puts(Grid *g, int y, int x, int end, const char *s, size_t n, int 
 	return z < end && x + grid_width(s, n) > end ? grid_puts(g, y, z, end, " ", 1, ATTR_NONE, f) : z;
 }
 
-/* virtual_text after a line's end and the blank there (eol virt_text),
-   as _get_virt_text_chunks() lays out the diagnostics [lo, hi) of v: 4
+/* and text with no background of its own (hl_mode combine: on CursorLine) */
+static int vt_over(Grid *g, int y, int x, int end, const char *s, int f, unsigned char cl)
+{
+	int z = vt_puts(g, y, x, end, s, strlen(s), f);
+	for (; x < z; x++) g->c[y * g->cols + x].bg = cl;
+	return z;
+}
+
+/* the texts after a line's end and the blank there (eol virt_text), cut at
+   the window's edge: the ne pieces ev (Buf.eol) and a blank, then the
+   diagnostics [lo, hi) of v as _get_virt_text_chunks() lays them out: 4
    blanks, a '■' in each one's colour, a blank and the last one's message,
    its "\r" dropped, each "\n" two blanks, each Tab blanks to the row's
-   next multiple of 8 (measured); cut at the window's edge.
-   The blanks have no colour of their own (hl_mode combine: on CursorLine) */
-static void draw_vt(Grid *g, const Win *w, int row, int nw, int c, const LspDiag *v, int lo, int hi, unsigned char cl)
+   next multiple of 8 (measured) */
+static void draw_vt(Grid *g, const Win *w, int row, int nw, int c, const VirtText *ev, int ne, const LspDiag *v, int lo, int hi, unsigned char cl)
 {
 	int y = w->y + row, end = w->x + w->w < g->cols ? w->x + w->w : g->cols, x = w->x + nw + c;
 	if (y >= g->rows || x >= end) return;
-	for (int z = grid_puts(g, y, x, end, "    ", 4, ATTR_NONE, FACE_NONE); x < z; x++) g->c[y * g->cols + x].bg = cl;
+	for (int k = 0; k < ne; k++) x = vt_over(g, y, x, end, ev[k].s, ev[k].face, cl);
+	if (hi <= lo) return;
+	x = vt_over(g, y, x, end, ne ? "     " : "    ", FACE_NONE, cl);
 	for (int k = lo; k < hi; k++) x = vt_puts(g, y, x, end, "\xe2\x96\xa0", 3, FACE_DIAG_VT_ERROR + sev(&v[k]));
 	int f = FACE_DIAG_VT_ERROR + sev(&v[hi - 1]);
 	x = vt_puts(g, y, x, end, " ", 1, f);
@@ -511,6 +521,9 @@ typedef struct {
 	/* the extra cursors on the line (mc_line()) */
 	size_t nmc;
 	const size_t *mv;
+	/* the texts after its end (Buf.eol) */
+	int ne;
+	const VirtText *ev;
 } LineIn;
 
 /* rm: render-markdown draws the line (2), or only what its anti_conceal
@@ -536,6 +549,7 @@ static int line_in(Editor *e, Win *w, size_t l, int rm, LineIn *in)
 	const LspDiag *dv = lsp_diags(w->buf->lsp, &nd);
 	/* (one past the last line is on it: diag_span()) */
 	size_t ls = in->ls = text_line_start(t, l), le = in->le = text_line_start(t, l + 1), lim = l + 1 < text_lines(t) ? le : (size_t)-1;
+	in->ne = w->buf->eol ? w->buf->eol(w->buf, l, &in->ev) : 0;
 	in->nmc = w->buf->mc.n ? mc_line(w->buf, ls, le - 1, &in->mv) : 0;
 	/* the Lean abbreviation being typed (snip.c), VS Code's underline */
 	if (e->under.b == w->buf && e->under.a < le && e->under.z > ls)
@@ -774,14 +788,16 @@ static int draw_line(Grid *g, Win *w, size_t l, int r, const LineIn *in)
 	if (a0 == (size_t)-1) a0 = v + md.mark - i;
 	if (in->rm == 1) md.head = md.list = md.task = 0, md.code = md.code == 2 ? 2 : 0;
 	if (on) draw_md(g, w, l, r, skip, cover, &md, a0, a1, b1, t0);
-	/* the diagnostics' virtual text on the cursor line (CursorMoved
-	   renders it there; in another buffer's window, its cursor line) */
+	/* the texts after its end; the diagnostics' on the cursor line
+	   (CursorMoved renders it there; in another buffer's window, its
+	   cursor line) */
 	int lo, hi;
 	const LspDiag *dv = diags_on(w, l, &lo, &hi);
-	if (drawn == 1 && hi > lo && in->vt) {
+	if (!in->vt) hi = lo;
+	if (drawn == 1 && (in->ne || hi > lo)) {
 		size_t d = vs - skip;
 		int row = w->wrap ? r + (int)(d / (size_t)tw) : r;
-		if (row < r + line_rows(w, l) && row < w->h) draw_vt(g, w, row, nw, (int)(w->wrap ? d % (size_t)tw : d) + 1, dv, lo, hi, cl);
+		if (row < r + line_rows(w, l) && row < w->h) draw_vt(g, w, row, nw, (int)(w->wrap ? d % (size_t)tw : d) + 1, in->ev, in->ne, dv, lo, hi, cl);
 	}
 	return drawn != 0;
 }
@@ -959,6 +975,9 @@ static int line_key(struct Memo *m, const Win *w, int rows, const LineIn *in)
 	if (memo_putz(m, in->nmc)) return -1;
 	for (size_t i = 0; i < in->nmc; i++)
 		if (memo_putz(m, in->mv[i] - ls)) return -1;
+	if (memo_putz(m, (size_t)in->ne)) return -1;
+	for (int i = 0; i < in->ne; i++)
+		if (memo_putz(m, (size_t)in->ev[i].face) || memo_put(m, in->ev[i].s, strlen(in->ev[i].s) + 1)) return -1;
 	for (int i = 0; i < in->nu; i++)
 		if (memo_putz(m, in->us[i].a - ls) || memo_putz(m, in->us[i].z - ls) || memo_putz(m, in->us[i].f)) return -1;
 	if (memo_put(m, NULL, n)) return -1;
@@ -1022,7 +1041,8 @@ static void memo_keep(struct Memo *m, const Grid *g, const Win *w)
 }
 
 /* win_update(): the lines from the top, "@@@" where the last one does not
-   fit (display=lastline), "~" below the end of the buffer */
+   fit (display=lastline), blanks below the end of the buffer
+   as grid_clear left them (fillchars eob:' ', F1.16) */
 static void draw_win(Editor *e, Grid *g, Win *w)
 {
 	size_t n = buf_lines(w->buf), l = w->top;
@@ -1090,7 +1110,6 @@ static void draw_win(Editor *e, Grid *g, Win *w)
 		else if (m) m->kn[1] = at;
 		r += rows;
 	}
-	for (; r < w->h; r++) wputs(g, w, r, 0, "~", FACE_END_OF_BUFFER);
 	if (m) memo_keep(m, g, w);
 }
 
