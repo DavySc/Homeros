@@ -1,0 +1,26 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ms\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, rvu;\ncreate table rvt (a int);\ncreate table rvu (b int);\ninsert into rvt values (1), (2), (3);\ninsert into rvu values (1), (2), (3), (4), (5);\n' > c.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>rggVGccreate or alter procedure rvp as<CR>begin<CR>select a<CR>from rvt;<CR>select b<CR>from rvu;<CR>end<Esc>3G<Space>mr
+dump
+keys ggVGcif 1 = 1<CR>select a<CR>from rvt<CR>else<CR>select b<CR>from rvu;<Esc>2G<Space>mr
+dump
+keys G<Space>mr
+dump
+keys ggVGccreate view rvv as<CR>with c as (select 1 a)<CR>select a<CR>from c<CR>where a = 1<Esc><Space>mr
+dump
+keys ggVGcwith r as (select 1 n union all select n + 1 from r where n < 5)<CR>select n<CR>from r<CR>where n > 2<Esc><Space>mr
+dump
+keys ggVGcinsert into rvt<CR>select b<CR>from rvu<CR>where b > 3<Esc><Space>mr
+dump
+keys ggVGcdelete t<CR>from rvt t<CR>join rvu u on u.b = t.a<CR>where u.b > 1<Esc><Space>mr
+dump
+keys ggVGcselect a<CR>from rvt<CR>where a > 1<CR>select b<CR>from rvu<Esc>gg<Space>mr
+dump
+keys G<Space>mr
+dump
+keys :q!<CR>:q!<CR>
+end

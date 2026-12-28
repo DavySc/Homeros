@@ -65,6 +65,11 @@ enum { JUMPLIST_SIZE = 100 };      /* Neovim's, for the jump and change lists */
    place it had when the group began, redo the place it had at the undo */
 typedef struct { size_t at, id; } MCursor;
 
+/* One piece of text drawn after a line's end (Neovim's virt_text chunk): s,
+   without tabs or control characters, in face, which has no background of
+   its own (hl_mode combine) */
+typedef struct { const char *s; int face; } VirtText;
+
 typedef struct Buf {
 	Text *text;
 	Undo *undo;
@@ -96,6 +101,12 @@ typedef struct Buf {
 	   with faces or a grammar.  NULL: none (thread 0's, agreed
 	   2026-12-24) */
 	void (*bgs)(const struct Buf *b, size_t a, size_t z, unsigned char *bg);
+	/* the pieces drawn after line l's end, *v, valid until the next call
+	   (Neovim's extmark with virt_text_pos 'eol'), before the diagnostics'
+	   as Neovim draws two such marks (test_core_diag.c); returns how many.
+	   NULL: none.  The one way to note something beside a line (thread 0's,
+	   agreed 2026-12-27) */
+	int (*eol)(const struct Buf *b, size_t l, const VirtText **v);
 	int nonumber;              /* setlocal nonumber norelativenumber (neogit's buffers) */
 	const char *concealcursor; /* 'concealcursor': the modes (n v i c) whose cursor
 	                              line is concealed too (oil's "nvic"); NULL: "" */

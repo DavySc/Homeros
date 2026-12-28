@@ -1,0 +1,26 @@
+# Review of PR 361: counts that are not the query's, on PostgreSQL.
+# Run: SQL_PG_PASSWORD=... ./build/san/flow build/san/homeros reviews/pr-361-repro/wrong_counts_pg.txt
+# It passes on 7202e534, which is the finding: each see is a wrong number.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, r, c;\ncreate table rvt (a int);\ncreate table r (n int);\ncreate table c (a int);\ninsert into r select generate_series(1, 7);\ninsert into c select generate_series(1, 9);\n' > c.sql
+# 1. a recursive WITH named as a table: its inside is counted on the table r
+#    (7 rows), which the query never reads; the truth is in the last two lines
+$ printf 'with recursive r as (select 1 n union all select n + 1\nfrom r\nwhere n < 5)\nselect n\nfrom r\nwhere n > 2\n' > q1.sql
+# 2. a WITH that is not the statement's first word is left out: c is the
+#    WITH's one row, counted as the table c's nine
+$ printf 'insert into rvt\nwith c as (select 1 a)\nselect a\nfrom c\nwhere a = 1\n' > q2.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q1.sql<CR><Space>mr
+see from r         7 rows
+see where n < 5)   4  drops 3
+see from r         5 rows
+keys :e q2.sql<CR><Space>mr
+see from c        9 rows
+see where a = 1   1  drops 8
+keys :e c.sql<CR>ggVGcdrop table rvt, r, c<Esc><F5>
+see Query executed
+keys :q!<CR>:q!<CR>
+end
