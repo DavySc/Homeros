@@ -36,7 +36,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | 19. Snippets and SQL completion | `src/snip` | built | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations |
 | 20. Folds | `src/fold` | built | Neovim's fold.c with foldexpr, z keys |
 | 21. Inline images | `src/image` | built | stb_image and nanosvg, Org LaTeX previews |
-| 22. SQL client | `src/sql` | partial | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition; Db2 for i the same without plans |
+| 22. SQL client | `src/sql` | partial | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition, SPC m r and :Why count the rows after each step of a query; Db2 for i the same without plans |
 | 23. Debugger | `src/debug` | partial | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet); variables and their types from DWARF (C by gcc and clang, Zig by both backends; Zig's slices, optionals and error unions as Zig's own debugger scripts show them) |
 | 24. Racket | `src/racket` | paused | colours, indent, DrRacket's Run with interactions |
 <!-- status:end -->
@@ -76,6 +76,7 @@ Tools: `nix build -f tools.nix tools -o tools-env` (design/env.nix's tools plus 
 | `make test` | unit tests under ASan and UBSan, and 1,000 recorded Neovim traces replayed |
 | `make fuzz` | libFuzzer on the text and on random key sequences, `FUZZ_SECONDS` each (default 30) |
 | `make conform` | `CONFORM_N` random key sequences (default 2,000, seed `SEED`, default 1; nightly CI takes a fresh one) against live `nvim --headless` |
+| `make follow` | what the real save, reload and undo code did, step by step, is what `Save.tla`, `SaveInPlace.tla`, `FileReload.tla` and `Undo.lean` allow (`tests/follow/`) |
 | `make undo-diff` | the undo tree oracle against Neovim's recorded tree (`design/ref/undo/undo_diff.py`) |
 | `make lean` | `design/proofs/*.lean`, failing on any `sorry` |
 | `make frama` | Frama-C WP on the UTF-8 kernels; every goal must be proved |

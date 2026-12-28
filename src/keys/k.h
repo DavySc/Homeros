@@ -76,6 +76,7 @@ void curs_columns(void);
 extern int set_curswant;
 long re_line(long l, long z);   /* the first line of [l, z) where a match can start, else z */
 int  replace_bytes(long l, long col, long ndel, const char *ins, long nins);
+void replace_text(long l, long col, long ndel, const char *s, long n);   /* by core_put() */
 int  append_lines(long after, const char *s, long n);   /* lines s (joined by '\n') below line after (-1: at the top) */
 int  del_lines(long l, long n);
 int  set_indent(long l, long cols);
@@ -218,6 +219,9 @@ void insert_check(int more);
 void insert_key(int k, int pending);
 int  literal(int *k, int *c, int first);
 int  open_cmd(int dir);
+extern Sbuf pasted;                  /* keys.c: the paste's text */
+void paste_each(void (*add)(int));   /* the paste as keys, for "." and a macro */
+void put_pasted(int dir, int flags); /* ops.c: nvim_put() of it, charwise */
 void ins_char_bytes(const char *s, long n);
 int  stuff_inserted(int c, long count, int no_esc);
 long last_insert_keys(const int **k);
@@ -230,7 +234,7 @@ void normal_key(int k);
 void prep_redo(int regname, long num, int c1, int c2, int c3, int c4, int c5);
 void redo_reset(void);
 void redo_cancel(void);
-int  redo_append(int k);
+void redo_append(int k);
 void redo_add_keys(const int *k, long n);
 void redo_add_str(const char *s);
 void redo_num_append(long n);

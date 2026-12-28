@@ -29,6 +29,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/syscall.h>
+#include <sys/uio.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include "check.h"
@@ -40,6 +41,13 @@ static int nosync;   /* the disk refuses */
 int fdatasync(int fd) { datasyncs++; if (nosync) { errno = EIO; return -1; } return (int)syscall(SYS_fdatasync, fd); }
 static size_t most = (size_t)-1;   /* what a read gives at most: Linux 2 GiB, large() less */
 ssize_t read(int fd, void *b, size_t n) { return syscall(SYS_read, fd, b, n < most ? n : most); }
+static size_t cut;   /* where the next write stops short, 0 it does not; those after it work */
+ssize_t writev(int fd, const struct iovec *v, int k)
+{
+	size_t n = cut;
+	cut = 0;
+	return n ? syscall(SYS_write, fd, v->iov_base, n < v->iov_len ? n : v->iov_len) : syscall(SYS_writev, fd, v, k);
+}
 static int nocut;   /* ftruncate fails */
 int ftruncate(int fd, off_t n) { return nocut ? -1 : (int)syscall(SYS_ftruncate, fd, n); }
 int fsync(int fd) { fsyncs++; return (int)syscall(SYS_fsync, fd); }
@@ -364,6 +372,7 @@ static void large(void)
 		FileId id = { 1, 2, 3, n, 5 };
 		if (!p) {
 			CHECK(journal_open(path, &j, &t, &st, &id) == 0 && (t = text_new(a, n)));
+			cut = (size_t)i % 8;
 			_exit(journal_base(j, t, 7, &(FileId){ 1, 2, 3, n, 5 }) != 0);
 		}
 		int w, fd;
@@ -383,7 +392,7 @@ static void large(void)
 		journal_close(j);
 		most = (size_t)-1;
 	}
-	printf("  %d bases of 0 to 3 blocks and a rest: recovered, or refused with one bit changed\n", N);
+	printf("  %d bases of 0 to 3 blocks and a rest: recovered, also when its first write stopped short, or refused with one bit changed\n", N);
 }
 
 static void locks(void)

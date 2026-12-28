@@ -1,0 +1,39 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, rvu;\ncreate table rvt (a int);\ncreate table rvu (b int);\ninsert into rvt values (1), (2), (3);\ninsert into rvu values (1), (2), (3), (4), (5);\n' > c.sql
+$ printf 'select a, count(*) from rvt join rvu on a <= b where a > 0 and b > 0 and a < 9 group by a having count(*) > 1 order by 1\n' > q1.sql
+$ printf 'select a -- from rvu\nfrom rvt /* where a = 1 */\nwhere a > 1 -- and a > 2\n  and a < 3 -- x\n' > q2.sql
+$ printf 'select a\nfrom rvt\nwhere a > 1\nlimit 1\n' > q3.sql
+$ printf 'select distinct a / 3\nfrom rvt\nwhere a > 0\n' > q4.sql
+$ printf 'select a, string_agg(b::text, %s) within group (order by b)\nfrom rvt join rvu on a = b\ngroup by a\nhaving count(*) filter (where b > 1) > 0\n' "','" > q5.sql
+$ printf 'select a\nfrom rvt\nwhere a > 1\n  and "offset" > 0\n' > q6.sql
+$ printf 'select *\nfrom rvt\nwhere a between 1 and 2\n   or a between 2 and 3\n  and a > 0\n' > q7.sql
+$ printf 'select a\nfrom rvt\nwhere a > 1\nfor update\n' > q8.sql
+$ printf 'select t.a,\n       (select count(*)\n          from rvu u\n         where u.b > t.a) n\n  from rvt t\n where exists (select 1\n                 from rvu u\n                where u.b = t.a)\n' > q9.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q1.sql<CR><Space>mr
+dump
+keys :set nowrap<CR>
+dump
+keys :set wrap<CR>:e q2.sql<CR><Space>mr
+dump
+keys :e q3.sql<CR><Space>mr
+dump
+keys :e q4.sql<CR><Space>mr
+dump
+keys :e q5.sql<CR><Space>mr
+dump
+keys :e q6.sql<CR><Space>mr
+dump
+keys :e q7.sql<CR><Space>mr
+dump
+keys :e q8.sql<CR><Space>mr
+dump
+keys :e q9.sql<CR><Space>mr
+dump
+keys 3G<Space>mr<Space>mr
+dump
+keys :qa!<CR>
+end

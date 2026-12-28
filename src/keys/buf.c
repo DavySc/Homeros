@@ -458,6 +458,11 @@ int replace_bytes(long l, long col, long ndel, const char *ins, long nins)
 	return edited(core_edit(E, p, (size_t)ndel, ins, (size_t)nins));
 }
 
+void replace_text(long l, long col, long ndel, const char *s, long n)
+{
+	edited(core_put(E, core_line_start(E, (size_t)l) + (size_t)col, (size_t)ndel, s, (size_t)n));
+}
+
 int append_lines(long after, const char *s, long n)
 {
 	char *b = malloc((size_t)n + 1);

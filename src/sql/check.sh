@@ -22,7 +22,7 @@ done
 exe=build/win/test_sql.exe
 printf '#!/bin/sh\nexec wine %s "$@"\n' "$PWD/$exe" > build/win/test_sql.sh
 chmod +x build/win/test_sql.sh
-for o in tds pg ora; do
+for o in tds pg ora flow; do
 	python3 tests/test_sql_$o.py build/win/test_sql.sh "${SEED:-1}" || { echo "FAIL test_sql_$o oracle (Windows)"; exit 1; }
 done
 # F5 in the editor (tests/test_sql_editor.c), linked with every module as

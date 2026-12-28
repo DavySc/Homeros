@@ -1,0 +1,13 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ora\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'begin execute immediate %sdrop table rvn%s; exception when others then null; end;\n/\ncreate table rvn (a int, name varchar2(40));\ninsert into rvn values (1, q%s[x%s and y]%s);\ninsert into rvn values (2, %sz%s);\ncommit;\n' "'" "'" "'" "'" "'" "'" "'" > c.sql
+$ printf 'select a\nfrom rvn\nwhere name = q%s[x%s and y]%s\n  and a > 0;\n' "'" "'" "'" > q1.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query
+keys <Space>r:e q1.sql<CR><F5>
+dump
+keys <Space>r<Space>mr
+dump
+keys :q!<CR>:q!<CR>
+end
