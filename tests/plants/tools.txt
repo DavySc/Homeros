@@ -297,7 +297,7 @@ tools: Tab relists (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if 
 tools: relist keeps the cursor's item (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) P.sel = k;~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) (void)k;
 tools: an open :Connect picker relisted, not reopened (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (what == PICK_SQL && P.open && P.what == what) { relist(); return 0; }~if (what == PICK_SQL && P.open && P.what == what && 0) { relist(); return 0; }
 tools: the :Connect list the whole box (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL) { *list = *pv = *outer; return; }~if (0) { *list = *pv = *outer; return; }
-tools: the detail drawn (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), a ? a : ATTR_DIM, FACE_NONE);~(void)d;
+tools: the detail drawn (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), ATTR_DIM, FACE_NONE);~(void)d;
 zig: a test closed by its } still holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~		if (l[in] == '}' && i < cur && in < closed) closed = in;~		if (l[in] == '}' && i < cur && in < closed && 0) closed = in;
 zig: a } deeper than the test's closes it~test TESTS=tools_cmake~~src/tools/cmake.c~|| in >= closed) continue;~|| closed != SIZE_MAX) continue;
 zig: a test's name keeps Zig's \" escapes, which zig test never matches~test TESTS=tools_cmake~~src/tools/cmake.c~nm[k++] = *b == '\\' && b[1] ? *++b : *b;~nm[k++] = *b;
@@ -309,7 +309,7 @@ zig: SPC m t builds and tests nothing~test TESTS=tools_cmake~~src/tools/cmake.c~
 zig: SPC m r runs nothing after the build~test TESTS=tools_cmake~~src/tools/cmake.c~key != 'r' ? NULL : pr ? zrun : ran);~key != 'r' || 1 ? NULL : pr ? zrun : ran);
 zig: the file is not written before zig reads it~test TESTS=tools_cmake~~src/tools/cmake.c~	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶	const char *f = e->buf->full;~	const char *f = e->buf->full;
 zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);~	if (key && ft && !strcmp(ft, "zag")) return zig(e, key);
-keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()]~"\0\0\0CC.O\0G"[fmt_kind()]
+keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()]~"\0S\0CC.O\0G"[fmt_kind()]
 zig: a name with \t is passed on as t, so zig runs no test and says all passed~test TESTS=tools_cmake~~src/tools/cmake.c~return esc ? -2 : 0;~return 0;
 zig: a test's { must end its line, so `test "c" { // why` is not found~test TESTS=tools_cmake~~src/tools/cmake.c~		b += *b == '"';¶		b += strspn(b, " ");¶~		b += strlen(b) - 1;¶
 zig: a test of one line, {}, holds the lines after it~test TESTS=tools_cmake~~src/tools/cmake.c~(b[1 + strspn(b + 1, " ")] == '}' && i < cur)~(b[1 + strspn(b + 1, " ")] == '}' && i < cur && 0)
@@ -331,6 +331,10 @@ dotnet: F5 asks MSBuild for the Debug assembly whatever the configuration~test T
 keys: F5 in a C# file does nothing (C and C++ only)~flows FLOWS=tests/flow_cs_debug.txt~~src/keys/keys.c~ || fmt_kind() == 5)) return tools_cmake~)) return tools_cmake
 cmake: F5 quotes the program for sh, which the debugger does not split~test TESTS=tools_cmake~~src/tools/cmake.c~		debugged(&c, exe);~		quote(&c, exe), str_addf(&c, " %s", args);
 tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
+picker: a paste in the prompt goes nowhere~test TESTS=tools_pick~~src/tools/pick.c~(k >= 0x110000 && k < KEY_PASTE)~k >= 0x110000
+terminal: a paste is not marked for a program that asked~test TESTS=tools_term~~src/tools/term.c~n = m.value ? snprintf~n = 0 ? snprintf
+terminal: a paste is marked for a program that did not ask~test TESTS=tools_term~~src/tools/term.c~n = m.value ? snprintf~n = 1 ? snprintf
+terminal: a paste's line break is sent as LF~test TESTS=tools_term~~src/tools/term.c~k == KEY_PASTE + '\n' ? '\r' : ~
 picker: typing into an empty list sorts no array~test TESTS=tools_pick~~src/tools/pick.c~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (P.nshown && sorting())~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (sorting())
 terminal: End sends Home~test TESTS=tools_term~~src/tools/term.c~k == KEY_HOME ? 'H' : 'F'~'H'
 terminal: Page Up sends Page Down~test TESTS=tools_term~~src/tools/term.c~: k == KEY_PGUP ? ~: k == KEY_PGDN ? 
@@ -365,6 +369,13 @@ oil on Windows: a rename over a file made after the listing~win WIN=tools~~src/t
 dotnet: a generic class's arity counted past its >~test TESTS=tools_cmake~~src/tools/cmake.c~in && q < m && w[q] != '>'; q++)~in && q < m; q++)
 dotnet: a generic class written Gen <T> loses its arity~test TESTS=tools_cmake~~src/tools/cmake.c~		while (q < m && w[q] == ' ') q++;   /* Gen <T> too */¶~¶
 dotnet: F5 says nothing when MSBuild names no assembly (PR 348's review, 9)~test TESTS=tools_cmake~~src/tools/cmake.c~	if (stream) return;¶	if (path_of.s)~	if (stream || !path_of.s) return;¶	if (path_of.s)
+tools: the preview parsed from its first shown line (a comment opened above it not coloured)~test TESTS=tools_pick~~src/tools/pick.c~enum { CTX = 200 };~enum { CTX = 0 };
+tools: a picker's border lines in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (int c = x + 1; c < x + w - 1; c++) grid_str(g, r, c, m, FACE_FLOAT_BORDER);~	for (int c = x + 1; c < x + w - 1; c++) grid_str(g, r, c, m, FACE_NONE);
+tools: a picker's side borders in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x, "│", FACE_NONE);
+tools: a picker's title not in FloatTitle (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~title, strlen(title), ATTR_NONE, FACE_FLOAT_TITLE);~title, strlen(title), ATTR_NONE, FACE_NONE);
+tools: the picker's prompt not in SnacksPickerPrompt (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"> ", 2, ATTR_NONE, FACE_PICK_PROMPT);~"> ", 2, ATTR_NONE, FACE_NONE);
+tools: the picker's selected row not on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT;~? FACE_NORMAL_FLOAT : FACE_NORMAL_FLOAT;
+tools: the picker not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT;~? FACE_CURSOR_LINE : 0;
 tools: SPC m in a Lean file runs CMake's~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(ft, "lean")) return lean(e, key);~!strcmp(ft, "leax")) return lean(e, key);
 tools: Lean's SPC m m builds what is on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (0 && core_modified(e->buf)
 tools: Lean's SPC m c writes the buffer first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (core_modified(e->buf)
@@ -377,3 +388,9 @@ tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=
 oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
 oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
+tools: a picker's right side in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x + b.w - 1, "│", FACE_NONE);
+tools: the selected row's borders on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~&& c > l.x && c < l.x + l.w - 1 ?~&& c >= l.x && c <= l.x + l.w - 1 ?
+tools: CursorLine stays on the first row as the selection moves (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~r == l.y + 3 + (int)(P.sel - P.top) &&~r == l.y + 3 + 0 * (int)(P.sel - P.top) &&
+tools: a CursorLine row when nothing is listed (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~!i && P.nshown && r ==~!i && r ==
+tools: the preview box not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~i < 1 + (P.what != PICK_SQL); i++)~i < 1; i++)
+tools: the preview reads before a line that starts with a NUL byte (PR 351's review)~test TESTS=tools_pick~~src/tools/pick.c~l += k && s[k - 1] == '\n';~l += s[k - 1] == '\n';

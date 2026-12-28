@@ -203,23 +203,23 @@ int main(void)
 	CHECK(!row_has(&g, 22, "SPC"));
 	CHECK(wait_hint(&e, &g) >= 190000000LL);
 	CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC"));
-	CHECK(!row_has(&g, 12, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c"));
-	CHECK(row_has(&g, 13, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 14, "e \xe2\x9e\x9c File manager") && row_has(&g, 15, "l \xe2\x9e\x9c SQL estimated plan") && row_has(&g, 16, "L \xe2\x9e\x9c SQL actual plan") && row_has(&g, 17, "r \xe2\x9e\x9c SQL results") && row_has(&g, 18, ", \xe2\x9e\x9c Buffers"));
-	CHECK(row_has(&g, 19, "5 \xe2\x9e\x9c +frame") && row_has(&g, 20, "c \xe2\x9e\x9c +compile") && row_has(&g, 13, "f \xe2\x9e\x9c +find") && row_has(&g, 19, "u \xe2\x9e\x9c +toggle") && row_has(&g, 20, "x \xe2\x9e\x9c +diagnostics") && row_has(&g, 18, "s \xe2\x9e\x9c +search"));
-	CHECK(face_at(&g, 13, 5) == FACE_NORMAL_FLOAT && face_at(&g, 13, 7) == FACE_WK_SEPARATOR && face_at(&g, 13, 9) == FACE_WK_DESC && face_at(&g, 13, 49) == FACE_WK_GROUP);
-	CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[12 * 80].bg == FACE_NORMAL_FLOAT && g.c[11 * 80].bg != FACE_NORMAL_FLOAT && g.c[23 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(!row_has(&g, 11, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c"));
+	CHECK(row_has(&g, 12, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 13, "e \xe2\x9e\x9c File manager") && row_has(&g, 14, "l \xe2\x9e\x9c SQL estimated plan") && row_has(&g, 15, "L \xe2\x9e\x9c SQL actual plan") && row_has(&g, 16, "r \xe2\x9e\x9c SQL results") && row_has(&g, 17, ", \xe2\x9e\x9c Buffers"));
+	CHECK(row_has(&g, 18, "5 \xe2\x9e\x9c +frame") && row_has(&g, 19, "c \xe2\x9e\x9c +compile") && row_has(&g, 20, "f \xe2\x9e\x9c +find") && row_has(&g, 15, "m \xe2\x9e\x9c +SQL") && row_has(&g, 18, "u \xe2\x9e\x9c +toggle") && row_has(&g, 19, "x \xe2\x9e\x9c +diagnostics") && row_has(&g, 17, "s \xe2\x9e\x9c +search"));
+	CHECK(face_at(&g, 12, 5) == FACE_NORMAL_FLOAT && face_at(&g, 12, 7) == FACE_WK_SEPARATOR && face_at(&g, 12, 9) == FACE_WK_DESC && face_at(&g, 12, 49) == FACE_WK_GROUP);
+	CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[11 * 80].bg == FACE_NORMAL_FLOAT && g.c[10 * 80].bg != FACE_NORMAL_FLOAT && g.c[23 * 80].bg != FACE_NORMAL_FLOAT);
 	/* the cursor under it (which-key's no_overlap): 2 rows below the cursor
 	   and over the command line; at the bottom, 4 high over it, cut */
 	g.crow = 15;
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") && row_has(&g, 18, "f \xe2\x9e\x9c") && !row_has(&g, 17, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") && row_has(&g, 18, "g \xe2\x9e\x9c") && !row_has(&g, 17, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
 	g.crow = 21;
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(*grid_text(&g.c[23 * 80 + 19]) == '<' && row_has(&g, 23, "<esc> close  <bs> back  <c-d>/<c-u> scroll") && row_has(&g, 21, "D \xe2\x9e\x9c") && row_has(&g, 22, "e \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	CHECK(g.c[20 * 80].bg == FACE_NORMAL_FLOAT && g.c[19 * 80].bg != FACE_NORMAL_FLOAT);
-	/* <c-d> and <c-u>: half the panel's rows, within its 8 lines */
+	/* <c-d> and <c-u>: half the panel's rows, within its 9 lines */
 	keys_input(&e, 4, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -237,18 +237,18 @@ int main(void)
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "D \xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c") && !row_has(&g, 23, "\xe2\x9e\x9c"));
-	for (int i = 0; i < 4; i++) keys_input(&e, 4, 0);   /* past its end: stays there, so <c-u> from it */
+	for (int i = 0; i < 5; i++) keys_input(&e, 4, 0);   /* past its end: stays there, so <c-u> from it */
 	keys_input(&e, 21, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && row_has(&g, 22, "5 \xe2\x9e\x9c"));
+	CHECK(row_has(&g, 20, ", \xe2\x9e\x9c") && row_has(&g, 21, "5 \xe2\x9e\x9c") && row_has(&g, 22, "c \xe2\x9e\x9c"));
 	keys_input(&e, 4, 0);                      /* another level: from its top */
 	feed(&e, "g");
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "b \xe2\x9e\x9c Git branches"));
 	keys_input(&e, KEY_BS, 0);
-	/* one column, 19 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
+	/* one column, 20 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
 	   ceil of -5/2), each clamped as typed; the rows above stay */
 	static Grid n;
 	CHECK(!grid_resize(&n, 24, 40));
@@ -270,16 +270,16 @@ int main(void)
 	n.crow = 0;                                /* now it fits: from its top */
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 5, "D \xe2\x9e\x9c"));
+	CHECK(row_has(&n, 4, "D \xe2\x9e\x9c"));
 	grid_free(&n);
 	g.crow = 14;
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 17, "D \xe2\x9e\x9c"));
-	g.crow = 11;                               /* the row above it: it moves too */
+	g.crow = 10;                               /* the row above it: it moves too */
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 14, "D \xe2\x9e\x9c") && g.c[12 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(row_has(&g, 13, "D \xe2\x9e\x9c") && g.c[11 * 80].bg != FACE_NORMAL_FLOAT);
 	g.crow = 0;
 	feed(&e, "f");                             /* short ones: which-key's columns of 20 at least */
 	grid_clear(&g);
@@ -293,7 +293,7 @@ int main(void)
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(e.ks.pending && row_has(&g, 18, "Buffers") && !row_has(&g, 22, "git"));
+	CHECK(e.ks.pending && row_has(&g, 17, "Buffers") && !row_has(&g, 22, "git"));
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -316,20 +316,20 @@ int main(void)
 	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	feed(&e, "\033\033");
 	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig, .NET's
-	   in a .cs, Lean's in a .lean; SPC m d is C++'s only */
-	char *p0 = e.buf->path, *files[] = { "w.cpp", "w.zig", "w.cs", "w.lean" }, *heads[] = { "+C/C++ ", "+Zig ", "+.NET ", "+Lean " }, *rows[] = { "C++: ", "Zig: ", ".NET: ", "Lean: " };
-	for (int z = 0; z < 4; z++) {
+	   in a .cs, SQL's in a .sql, Lean's in a .lean; SPC m d is C++'s only */
+	char *p0 = e.buf->path, *files[] = { "w.cpp", "w.zig", "w.cs", "w.lean", "w.sql" }, *heads[] = { "+C/C++ ", "+Zig ", "+.NET ", "+Lean ", "+SQL " }, *rows[] = { "C++: ", "Zig: ", ".NET: ", "Lean: ", "SQL: " };
+	for (int z = 0; z < 5; z++) {
 		char head[32];
 		e.buf->path = files[z];
 		snprintf(head, sizeof head, " SPC \xc2\xbb %s", heads[z]);
 		feed(&e, " m");
 		CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 22, head));
-		int n[4] = { 0 }, d = 0;
+		int n[5] = { 0 }, d = 0;
 		for (int r = 0; r < 22; r++) {
-			for (int l = 0; l < 4; l++) n[l] += row_has(&g, r, rows[l]);
+			for (int l = 0; l < 5; l++) n[l] += row_has(&g, r, rows[l]);
 			d += row_has(&g, r, "d \xe2\x9e\x9c");
 		}
-		CHECK(n[z] && n[0] + n[1] + n[2] + n[3] == n[z] && !d == (z > 0));
+		CHECK(n[z] && n[0] + n[1] + n[2] + n[3] + n[4] == n[z] && !d == (z > 0));
 		feed(&e, "\033");
 	}
 	e.buf->path = p0;

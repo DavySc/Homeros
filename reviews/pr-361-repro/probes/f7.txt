@@ -1,0 +1,27 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ora\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'begin execute immediate %sdrop table rvt%s; exception when others then null; end;\n/\nbegin execute immediate %sdrop table rvu%s; exception when others then null; end;\n/\ncreate table rvt (a int);\ncreate table rvu (b int);\ninsert into rvt select level from dual connect by level < 4;\ninsert into rvu select level from dual connect by level < 6;\ncommit;\n' "'" "'" "'" "'" > c.sql
+$ printf 'select a\nfrom rvt;\nselect b\nfrom rvu;\n' > q1.sql
+$ printf 'select a\nfrom rvt\nwhere a > 1;\n\nselect b\nfrom rvu\nwhere b > 2;\n' > q2.sql
+$ printf 'begin\n  for r in (select a\n  from rvt\n  where a > 1) loop null; end loop;\nend;\n/\n' > q3.sql
+$ printf 'select a, count(*)\nfrom rvt\njoin rvu on a = b\ngroup by a\nhaving count(*) > 0;\n' > q4.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query
+dump
+keys <Space>r:e q1.sql<CR><Space>mr
+dump
+keys <Space>mrG<Space>mr
+dump
+keys :e q2.sql<CR><Space>mr
+dump
+keys <Space>mrG<Space>mr
+dump
+keys :e q3.sql<CR>3G<Space>mr
+dump
+keys :e q4.sql<CR><Space>mr
+dump
+keys <Space>mwrvt.a = 2<CR>
+dump
+keys :q!<CR>:q!<CR>
+end

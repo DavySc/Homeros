@@ -1,0 +1,32 @@
+/* Row counts inside a query (src/sql/README.md, "Row counts") */
+#ifndef FLOW_H
+#define FLOW_H
+#include <stddef.h>
+#include "text.h"
+#include "str.h"
+
+/* A place in a query whose rows are counted: at, one past its last byte
+   in the text; first: the first of its SELECT (nothing before it to compare
+   with); group: it counts groups. */
+typedef struct { size_t at; int first, group; } FlowStep;
+/* The query whose rows are the numbers and counts of the steps of the
+   statement in t's [a, z), appended to q: in each SELECT of it (each side of
+   a UNION, each WITH's) the tables joined so far after each JOIN, then what
+   each condition of the WHERE leaves, the groups of GROUP BY and what HAVING
+   leaves.  Only the parts of the text itself go in, so each count is what
+   the server makes of them.  kind: 0 SQL Server, else 'p', 'd' or 'o'
+   (sql.c).  why, not "": a condition on the row to follow, its tables named
+   (o.id = 3); the steps before those tables are joined are left out.  The
+   steps go to v as FlowSteps, by number.  Returns how many (0: no SELECT
+   from a table in it, or why's tables in none), -1 out of memory, or -2: it
+   reads a table variable, which is empty outside its own batch. */
+long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, Str *v);
+/* What to show after a line: its pieces in order (core.h's Buf.eol) */
+typedef struct { size_t line; int face; char s[128]; } FlowNote;
+/* The answer o[0, n) (the clients' text, net.h) to the query flow made of
+   t, as notes, added to v as FlowNotes in the order of their lines: each
+   step's rows, the numbers one below the other, and how many the step drops
+   or makes of each row before it; for one row (why) where it is lost.  0 ok,
+   -1 out of memory. */
+int flow_notes(const Text *t, const Str *steps, int why, const char *o, size_t n, Str *v);
+#endif
