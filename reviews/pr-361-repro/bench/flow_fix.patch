@@ -1,0 +1,43 @@
+--- src/sql/flow.c	2026-12-27 13:47:26.230167753 +0000
++++ src/sql/flow.c	2026-12-27 13:20:45.439079458 +0000
+@@ -4,7 +4,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <strings.h>
+-#include "flow.h"
++#include "../../../w2/src/sql/flow.h"
+ #include "grid.h"
+ #include "net.h"
+ #include "tsql.h"
+@@ -94,7 +94,7 @@
+ static void step(Flow *f, const Sel *s, size_t q0, size_t at)
+ {
+ 	size_t n = f->v->n / sizeof(FlowStep), fz = s->fz ? s->fz : at, hz = s->having ? s->hp : at;
+-	int all = joined(f, s->from, fz), groups = s->group || s->having, row = *f->why && !groups;
++	int all = *f->why ? joined(f, s->from, fz) : 1, groups = s->group || s->having, row = *f->why && !groups;
+ 	if (all < 0) f->bad = 1;
+ 	if (all < 1) return;
+ 	if (f->q->n > q0) put(f, " union all ");
+@@ -116,6 +116,8 @@
+ 	f->bad |= str_add(f->v, (const char *)&v, sizeof v);
+ }
+ 
++static int sysfor(const Flow *f, size_t z) { Flow g = *f; return get(&g, z) && is(&g, "system_time"); }
++
+ /* the steps of the SELECT from f->e to z, or of each side of a UNION, in
+    one statement */
+ static void selects(Flow *f, size_t z)
+@@ -134,12 +136,11 @@
+ 		if (more && punct(f, '(')) { close(f, z), run = 0; continue; }
+ 		if (key && (cases || is(f, "case"))) { cases += is(f, "case") - is(f, "end"); continue; }
+ 		int side = key && in(f, " union except intersect minus "), to = st;
+-		Flow g = *f;
+ 		if (!more || side || punct(f, ';')) to = NONE;
+ 		else if (key && st == LIST) to = is(f, "from") && !was ? FROM : LIST;   /* not IS DISTINCT FROM's */
+ 		else if (key && st > LIST)
+ 			to = in(f, " order limit offset fetch window option ") || (f->kind == 'o' && st != FROM && in(f, " start connect "))   /* right after FROM they are part of it */
+-				|| (is(f, "for") && !(get(&g, z) && is(&g, "system_time"))) ? NONE   /* a table FOR SYSTEM_TIME AS OF stays */
++				|| (is(f, "for") && !sysfor(f, z)) ? NONE   /* a table FOR SYSTEM_TIME AS OF stays */
+ 				: is(f, "where") ? WHERE : is(f, "group") ? GROUP : is(f, "having") ? HAVING : st;
+ 		if (to != st) {
+ 			if (st == WHERE && s.or) f->q->n = s.wq, f->v->n = s.wv;   /* one condition, whole */

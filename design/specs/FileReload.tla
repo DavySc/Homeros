@@ -34,7 +34,7 @@
 (*  "empty"    a deleted file read as an empty one (Homeros before)       *)
 (*  "ownsave"  our save leaves the identity as it was                     *)
 (***************************************************************************)
-EXTENDS Naturals
+EXTENDS Integers
 CONSTANTS MaxOps, Variant
 VARIABLES file, text, id, modified, changed, pending, ops, partial, armed, gone, ours
 vars == <<file, text, id, modified, changed, pending, ops, partial, armed, gone, ours>>
@@ -43,9 +43,13 @@ Init == /\ file = 0 /\ text = 0 /\ id = 0 /\ modified = FALSE /\ changed = FALSE
         /\ pending = FALSE /\ ops = 0 /\ partial = FALSE /\ armed = FALSE /\ gone = FALSE
         /\ ours = 0   \* the file's version our last save (or load) left
 
-\* settle: a deleted file (its identity a new one, "none") keeps the text.
+\* The file's identity: every deleted file has the same one, so a file made
+\* and deleted again unseen changes nothing.
+Ident == IF gone THEN -1 ELSE file
+
+\* settle: a deleted file keeps the text.
 Read == /\ text' = (IF gone THEN (IF Variant = "empty" THEN 0 ELSE text) ELSE file)
-        /\ id' = file /\ changed' = FALSE
+        /\ id' = Ident /\ changed' = FALSE
 
 \* Another program writes the file: open(O_TRUNC), then write and close.
 OutsideTrunc == /\ ops < MaxOps /\ ~partial
@@ -62,7 +66,7 @@ OutsideDelete == /\ ops < MaxOps /\ ~partial /\ ~gone
 
 \* The loop reads the watch's fd (core_watch).
 Wake == /\ pending /\ pending' = FALSE
-        /\ IF id = file THEN UNCHANGED <<text, id, changed, armed>>
+        /\ IF id = Ident THEN UNCHANGED <<text, id, changed, armed>>
            ELSE IF Variant = "nowait" /\ ~modified THEN Read /\ UNCHANGED armed
            ELSE /\ changed' = (changed \/ ~modified \/ Variant # "nowarn")
                 /\ armed' = TRUE /\ UNCHANGED <<text, id>>
@@ -98,7 +102,7 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(UNCHANGED ours /\ Wake) /\ WF_vars(UNCH
 
 Fresh == <>[](~modified /\ ~gone => text = file)
 Kept == [][gone /\ gone' /\ ~modified /\ ~modified' => text' = text]_vars
-Warned == (modified /\ ~pending /\ id # file) => changed
+Warned == (modified /\ ~pending /\ id # Ident) => changed
 Own == changed => file # ours
 Whole == [][id' # id => ~partial']_vars
 =============================================================================
