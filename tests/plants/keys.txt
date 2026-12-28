@@ -568,7 +568,7 @@ keys: multiple cursors: Enter leaves a cursor after it on the line it split (tes
 keys: multiple cursors: a replay runs in the primary's Insert mode state (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	ins_state(1);¶	E->mode = MODE_NORMAL;~	ins_state(1);
 keys: multiple cursors: an insert at the cursors is more than one undo step (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		core_u_save(E, W->line);~		(void)0;
 keys: multiple cursors: the cursor the primary stood on gets a preview too (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~if (at()[i].id != over) push(at()[i].at);~push(at()[i].at);
-keys: multiple cursors: the column j keeps is the last replay's (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~W->skipcol = s->skipcol, set_curswant = s->curswant;~W->skipcol = s->skipcol;
+keys: multiple cursors: the replays leave curswant set, so j takes the last replay's column (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~W->skipcol = s->skipcol, set_curswant = s->curswant;~W->skipcol = s->skipcol;
 keys: multiple cursors: <C-n> on a place that has a cursor adds a second one there (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (mark_at(pos_byte(cur()), 0) < 0) add(pos_byte(cur()));~	add(pos_byte(cur()));
 keys: multiple cursors: a replay its register's beep leaves in Insert mode stays there (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	while (E->mode == MODE_INSERT || E->mode == MODE_CMDLINE || VIsual_active || normal_pending()) run(KEY_ESC, 0);~
 keys: SPC m not mapped in a C# file~test TESTS=tools_cmake~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()])~"\0S\0ZC\0O\0G"[fmt_kind()])
