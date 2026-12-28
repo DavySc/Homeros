@@ -187418,6 +187418,553 @@
 }
 },
 {
+"text": "   \n  abcx",
+"keys": [
+"j",
+"$",
+"h",
+"<C-v>",
+"gg",
+"d",
+"P"
+],
+"nvim": {
+"lines": [
+"    ",
+"  acbx"
+],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "    [y] 7",
+"keys": [
+"<LeftMouse:11,4>",
+"<LeftMouse:11,4>",
+"<LeftDrag:22,7>",
+"<LeftDrag:22,6>",
+">"
+],
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"        [y] 7"
+]
+}
+},
+{
+"text": "    [y] 7",
+"keys": [
+"<LeftMouse:11,4>",
+"<LeftMouse:11,4>",
+"<LeftDrag:23,0>",
+"<LeftDrag:23,6>",
+">"
+],
+"nvim": {
+"lines": [
+"        [y] 7"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "\tab\ncd e",
+"keys": [
+"<C-w>v",
+"A",
+"<PageDown>",
+"<C-d>",
+"<ScrollWheelRight:2,0>"
+],
+"nvim": {
+"size": [
+[
+22,
+39
+],
+[
+22,
+40
+]
+],
+"cursor": [
+2,
+3
+],
+"lines": [
+"\tab",
+"cd e"
+],
+"view": [
+[
+1,
+6,
+1,
+1
+],
+[
+1,
+0,
+2,
+3
+]
+]
+}
+},
+{
+"text": "x\n\tq",
+"keys": [
+"j",
+"$",
+"h",
+"<C-v>",
+"Y",
+"gP",
+"<C-v>",
+"d"
+],
+"nvim": {
+"cursor": [
+2,
+9
+],
+"lines": [
+"x",
+"         "
+]
+}
+},
+{
+"text": "   \n  abcx",
+"keys": [
+"j",
+"$",
+"h",
+"<C-v>",
+"gg",
+"gP",
+"<C-v>",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"  ",
+"  abx"
+]
+}
+},
+{
+"text": "\t} , -3",
+"keys": [
+"<C-v>",
+"Y",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"\t} , -3  "
+]
+}
+},
+{
+"text": "abc def ghi",
+"keys": [
+"$",
+"ma",
+"yy",
+"0",
+"v",
+"l",
+"p",
+"`",
+"a"
+],
+"nvim": {
+"lines": [
+"",
+"abc def ghi",
+"c def ghi"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abc def ghi",
+"keys": [
+"e",
+"ma",
+"yy",
+"$",
+"v",
+"p",
+"`",
+"a"
+],
+"nvim": {
+"lines": [
+"abc def gh",
+"abc def ghi",
+""
+],
+"cursor": [
+1,
+2
+]
+}
+},
+{
+"text": "  é é\n\t   ",
+"keys": [
+"G",
+"<C-v>",
+"y",
+"p",
+"gP"
+],
+"nvim": {
+"lines": [
+"  é é",
+"\t         "
+],
+"cursor": [
+2,
+6
+]
+}
+},
+{
+"text": "\t\t",
+"keys": [
+"l",
+"<C-v>",
+"y",
+"h",
+"P"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"         \t"
+]
+}
+},
+{
+"text": "好\n abc",
+"keys": [
+"G",
+"3",
+"l",
+"<C-v>",
+"k",
+"y",
+"p"
+],
+"nvim": {
+"lines": [
+"好 ",
+" acbc"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"i",
+"<Esc>",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\t abc"
+]
+}
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"a",
+"<Esc>",
+"P"
+],
+"nvim": {
+"lines": [
+" \tabc"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"`",
+"a",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\t abc"
+]
+}
+},
+{
+"text": "\tabc",
+"keys": [
+"<C-v>",
+"y",
+"<C-w>",
+"s",
+"p"
+],
+"nvim": {
+"lines": [
+"\t abc"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "\tabc cd",
+"keys": [
+"<C-v>",
+"y",
+"X",
+"u",
+"p"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"\t abc cd"
+]
+}
+},
+{
+"text": "\tab\ncd\nef",
+"keys": [
+"<C-v>",
+"y",
+"v",
+"j",
+"p"
+],
+"nvim": {
+"lines": [
+" ef"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\t\n(",
+"keys": [
+"<C-v>",
+"y",
+"v",
+"G",
+"]",
+"p"
+],
+"nvim": {
+"lines": [
+" "
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tabc cd\n\tx (y) c",
+"keys": [
+"l",
+"<C-v>",
+"h",
+"y",
+"V",
+"U",
+"P"
+],
+"nvim": {
+"lines": [
+" a\tABC CD",
+"\tx (y) c"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "\tabc cd",
+"keys": [
+"l",
+"<C-v>",
+"h",
+"y",
+"V",
+"G",
+"A",
+"Z",
+"<Esc>",
+"p"
+],
+"nvim": {
+"lines": [
+"\taZ abc cd"
+],
+"cursor": [
+1,
+3
+]
+}
+},
+{
+"text": "a\tb好\n\tc d\nx",
+"keys": [
+"l",
+"<C-v>",
+"l",
+"j",
+"y",
+"v",
+"2",
+"l",
+"p"
+],
+"nvim": {
+"lines": [
+"a b",
+"  c       c d",
+"x"
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "ab\tcd",
+"keys": [
+"l",
+"l",
+"<C-v>",
+"y",
+"v",
+"$",
+"r",
+"<CR>"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"ab\r\r\r"
+]
+}
+},
+{
+"text": "\tab",
+"keys": [
+"<C-v>",
+"y",
+"g",
+"g",
+"<C-v>",
+"P"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"        ab"
+]
+}
+},
+{
+"text": "\t\n  a",
+"keys": [
+"<C-v>",
+"y",
+"g",
+"g",
+"<C-v>",
+"j",
+"k",
+"P"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"        ",
+"  a"
+]
+}
+},
+{
 "text": "-- ). [y]\n{ 7 {\n--\n\t\n[y]\n",
 "keys": [
 "V",

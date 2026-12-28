@@ -1,0 +1,16 @@
+caught  mine a: the row is kept only when two rows are missing: FAIL test_core_memo
+caught  mine b: the row is kept without a column taken off (did_sub): FAIL test_core_memo
+caught  mine c: skipcol is never dropped: tests/test_core_memo.c:232: CHECK(!e.win->skipcol && g.crow == e.win->y + e.win->h - 1) failed
+caught  mine d: the row is kept whenever a column was taken off: tests/test_core_memo.c:232: CHECK(!e.win->skipcol && g.crow == e.win->y + e.win->h - 1) failed
+caught  mine e: the row is kept a row early: tests/test_core_memo.c:232: CHECK(!e.win->skipcol && g.crow == e.win->y + e.win->h - 1) failed
+caught  core: the line memo keys a line without its search matches (test_core_memo): FAIL test_core_memo
+caught  core: the line memo keys a line without line_in()'s fields (the Visual kind, conceal count, render-markdown's mode; test_core_memo): FAIL test_core_memo
+caught  core: the line memo keys a line without where its underlines are (test_core_memo): FAIL test_core_memo
+caught  core: the line memo copies the virtual text's line (the cursor line: its cursor cell on a concealed line; test_core_memo): FAIL test_core_memo
+caught  core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo): FAIL test_core_memo
+caught  core: the line memo keys a line without its extra cursors (test_core_memo): FAIL test_core_memo
+caught  core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo): FAIL test_core_memo
+caught  core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo): FAIL test_core_memo
+caught  keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo): FAIL test_core_memo
+caught  keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo): tests/test_core_memo.c:204: CHECK(keys_hl_late() == 0) failed
+caught  keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo): tests/test_core_memo.c:213: CHECK(keys_hl_late() == 0) failed

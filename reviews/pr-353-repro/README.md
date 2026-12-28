@@ -12,3 +12,10 @@ Review of PR 353: what each file is. Paths in the scripts: the PR's worktree /ho
   sqlplants.txt/.out (the PR's SQL plants, then mine S1 to S3), sp.sh runs them with the servers up.
 - once.py: every plant's text occurs once. chain.sh, chain.ok: `make check` target by target.
 - trial-fix.patch: one way to fix finding 1 in Normal mode.
+
+Second pass (p2/, on f03dde15 and 8a233998):
+- d1.json, d1.out: 63 cases around the negative character, `.` and Backspace after CTRL-V (`run.py`).
+- g.out: the first pass's 1,294 cases again. code-71.out, code-72.out: `probe.py CONFORM_PY DRIVER gen:code:800:SEED`.
+- prplants, myplants (N1 to N8), sqlplants (.txt/.out): kp.sh and sp.sh as before.
+- sqlwin.out: test_sql_editor on Linux and `make win WIN=sql` on 8a233998, then f03dde15's test under Wine.
+  win-rest.out: `make win` for tools, tty, win. fuzz.out, chain.sh, chain.ok: the check, target by target.
