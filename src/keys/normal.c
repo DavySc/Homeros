@@ -1440,8 +1440,9 @@ static void nv_g_cmd(Cmdarg *cap)
 		if (m.set) {
 			long l = (long)m.line < nlines() ? (long)m.line : nlines() - 1, n = ml_len(l), c = (long)m.col < n ? (long)m.col : n;
 			/* not inside a character that has come there since, as Neovim's may
-			   be: the text would not be UTF-8 any more */
-			while (c && c < n && (ml_get(l)[c] & 0xC0) == 0x80) c--;
+			   be: the text would not be UTF-8 any more; past it, as <Esc>
+			   then ends on that character, as Neovim's does */
+			while (c < n && (ml_get(l)[c] & 0xC0) == 0x80) c++;
 			setcur((Pos){ l, c, 0 });
 		}
 		cap->cmdchar = 'i';

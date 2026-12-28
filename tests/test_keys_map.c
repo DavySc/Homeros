@@ -618,7 +618,7 @@ int main(void)
 	}
 	/* and gi where one has come to lie over the last insert's end */
 	feed(&d, "$ib\033xgix\033");
-	CHECK(at(&d, "\txx\xf0\x9f\x92\xbb\n", 2));
+	CHECK(at(&d, "\tx\xf0\x9f\x92\xbbx\n", 6));
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

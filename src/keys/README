@@ -175,7 +175,10 @@ Neovim's own oddities, not copied:
   Neovim ends the motion inside the character.
 - gi where the text has changed since, so that the last insert's column is
   inside a character now ("éa", i b Esc x g i X): Neovim inserts in the
-  middle of its bytes, ours before it.
+  middle of its bytes, ours after it. <Esc> with nothing typed ends alike;
+  <Right> or CTRL-O l first steps to that character's end in Neovim, one
+  character on in ours; <End> and CTRL-U or CTRL-W first delete past the
+  insert's start in Neovim, up to it in ours.
 - Visual A over a 3-byte character ("∀" vAx), V A over a 2-byte one ("λ"
   V A 𐐀) or a cluster ("x" with U+0300 U+0301, V A .) and C-v $ ~ over a
   4-byte one ("-3 𐐀x"): Neovim writes a split character. Also when the
