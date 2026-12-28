@@ -220,6 +220,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " mr", "Lean: run this file's main" },   /* Davy's my-nvim keymaps */
 	{ " m", "+Go" }, { " ma", "Go: file/its test" }, { " mm", "Go: build module" }, { " mn", "Go: test under cursor" }, { " mr", "Go: run" },
 	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
+	/* F5 runs SQL, as in SSMS, so SPC m r is free for the rows (Davy's pick, 2026-12-27) */
+	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -244,13 +246,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig, .NET, Odin, Go, Lean: the first letter of the description after a +); in
+   (C or C++, Zig, .NET, Odin, Go, SQL, Lean: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0\0\0ZC.O\0G"[fmt_kind()]))
+	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -730,7 +732,11 @@ static int map(Editor *e, int k)
 			}
 			break;
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
-		case 'm': tools_cmake(e, m[2], NULL); break;
+		case 'm':
+			if (fmt_kind() != 1) tools_cmake(e, m[2], NULL);
+			else if (m[2] == 'w') cmdline(':', "Why ");
+			else sql_count(e, "");
+			break;
 		case 'x': diag_list(e); break;
 		case 'r': if (racket_interactions(e) > 0) sql_results(e); break;
 		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;
@@ -979,7 +985,7 @@ static void ex(void)
 	   line by default; line 0 is line 1 (no EX_ZEROR) */
 	size_t k = strspn(p, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
 	/* :noh[lsearch], :sp, :vs, :new, :vne, and :mak[e] {cmd} (tools.h), :Connect [name], :Use [db],
-	   :Compare {name ...} and :Declare [@name type = value] (sql.h),
+	   :Compare {name ...}, :Why [condition] and :Declare [@name type = value] (sql.h),
 	   :Debug {command line}, :Watch [expression], :Memory [expression] and :Break if [expression]
 	   (debug.h), :CMake [sub]
 	   (tools.h) with the rest of the line their argument */
@@ -987,12 +993,13 @@ static void ex(void)
 	int make = k >= 3 && k <= 4 && !strncmp(p, "make", k), conn = k == 7 && !strncmp(p, "Connect", 7), use = k == 3 && !strncmp(p, "Use", 3),
 	    cmp = k == 7 && !strncmp(p, "Compare", 7), decl = k == 7 && !strncmp(p, "Declare", 7), dbg = k == 5 && !strncmp(p, "Debug", 5),
 	    ren = k == 6 && !strncmp(p, "Rename", 6), watch = k == 5 && !strncmp(p, "Watch", 5), memo = k == 6 && !strncmp(p, "Memory", 6), brk = k == 5 && !strncmp(p, "Break", 5),
+	    why = k == 3 && !strncmp(p, "Why", 3),
 	    cmk = k == 5 && !strncmp(p, "CMake", 5), dsm = k == 11 && !strncmp(p, "Disassembly", 11),
 	    sp = k >= 2 && k <= 5 && !strncmp(p, "split", k), vs = k >= 2 && k <= 6 && !strncmp(p, "vsplit", k),
 	    nw = k == 3 && !strncmp(p, "new", 3), vnw = k >= 3 && k <= 4 && !strncmp(p, "vnew", k),
 	    edit = k && k <= 4 && !strncmp(p, "edit", k), force = edit && p[k] == '!';
 	k += (size_t)force;
-	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || sp || vs || nw || vnw || edit) &&
+	if (nohl || ((make || conn || use || cmp || decl || dbg || ren || watch || memo || brk || dsm || cmk || why || sp || vs || nw || vnw || edit) &&
 	             (!p[k] || p[k] == ' ' || p[k] == '\t'))) {
 		const char *a = p + k + strspn(p + k, " \t");
 		if (n) core_msg(E, "E481: No range allowed");
@@ -1010,6 +1017,7 @@ static void ex(void)
 		else if (conn) sql_connect(E, a);
 		else if (use) sql_use(E, a);
 		else if (cmp) sql_compare(E, a);
+		else if (why) sql_count(E, a);
 		else if (decl) sql_declare(E, a);
 		else if (ren) rename_to(a);
 		else if (watch) debug_watch(E, a);

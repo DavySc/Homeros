@@ -66,6 +66,43 @@ int main(int argc, char **argv)
 		feed("Ax\x0f\x0cyz\x7f\x1b");
 		show("after CTRL-O CTRL-L yz BS Esc");
 		break;
+	case 7: case 8: {   /* second pass: a click into another buffer's window in an insert; 7: that buffer has cursors CTRL-L cleared, 8: live ones */
+		char other[] = "/tmp/rv343oXXXXXX";
+		int fo = mkstemp(other);
+		char cmd[64];
+		Buf *first = e.buf;
+		if (fo < 0 || write(fo, "0123456789\n0123456789\n0123456789\n0123456789\n", 44) != 44 || close(fo)) return 2;
+		snprintf(cmd, sizeof cmd, "\x17s:e %s\r", other);
+		feed(cmd);
+		feed(c == 7 ? "QjQjQjQ\x0c" : "QjQj");
+		Buf *ob = e.buf;
+		show("the other buffer");
+		feed("\x17w");
+		show("back in the first");
+		feed("Axy");
+		if (e.buf != first) return 3;
+		for (int row = 0; row < (int)e.rows && e.buf != ob; row++) {
+			keys_input(&e, key_mouse(KEY_MOUSE_LEFT, row, 6), 0);
+			keys_input(&e, key_mouse(KEY_MOUSE_RELEASE, row, 6), 0);
+		}
+		show(e.buf == ob ? "after the click, in the other buffer" : "the click never reached the other buffer");
+		feed("zw");
+		show("after zw");
+		feed("\x1b");
+		show("after Esc");
+		feed("\x17w");
+		show("the first buffer");
+		unlink(other);
+		break;
+	}
+	case 9:   /* second pass: the buffer filled anew in an insert, then Esc at once */
+		feed("Ax");
+		core_buf_fill(&e, e.buf, "x\n", 2, 0);
+		feed("\x1b");
+		show("after the fill and Esc");
+		feed("QAy\x1b");
+		show("after QAy Esc");
+		break;
 	case 6:   /* CTRL-O Q */
 		feed("Ax\x0fQy\x1b");
 		show("after CTRL-O Q y Esc");

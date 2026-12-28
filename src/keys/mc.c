@@ -519,6 +519,10 @@ static int commit(void)
    runs again at every cursor; in Insert mode, mc_ins_cascade() */
 void mc_clock_edge(void)
 {
+	/* the Ctrl-C that ended the command (an insert) has done its work
+	   there, as mc_cascade() takes got_int; one typed before it or while
+	   the replays run still stops them */
+	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;
 	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }
 	if (E->mode != MODE_NORMAL || VIsual_active || normal_pending()) return;   /* not the command's end yet */
 	/* atom_cmd_end()'s effect: a redoable command that edited (Neovim's

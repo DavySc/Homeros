@@ -212,6 +212,26 @@ debug-dirs: $(OBJS) san-objs | build/debug-dirs
 specs:
 	bash design/specs/check.sh
 
+# what the C did must be what the models allow: the drivers log the steps of
+# their runs, TLC checks that each history is a path of Save, SaveInPlace and
+# FileReload, and Lean that each undo gives the text Undo.lean's `jump` gives.
+# The .cfg's number of states says the histories are as long as before: some
+# bugs only cut them short.  FileReload's also moves when an edit reads more
+# or fewer keys (every 32nd polls the watch), Follows does not.  Not told apart
+# here, test_file_save does: Save's "nofsync", SaveInPlace's "reuse"
+follow: $(OBJS) san-objs
+	@mkdir -p build/follow
+	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
+	@for t in test_file_save follow/reload follow/undo; do \
+	  gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/$${t##*/} tests/$$t.c $(call o,san,$(SRCS)) $(OBJS) $(LIBS) || exit 1; done
+	@TRACE=/dev/fd/3 build/follow/test_file_save 3>build/follow/save.log >build/follow/save.out || { cat build/follow/save.out; exit 1; }
+	@for m in Save SaveInPlace; do python3 tests/follow/save.py $$m build/follow/save.log >build/follow/$${m}T.tla || exit 1; done
+	build/follow/reload 600 1 >build/follow/FileReloadT.tla
+	bash build/follow/check.sh
+	build/follow/undo 200 1 >build/follow/undo.log
+	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean
+	lean --run build/follow/Undo.lean build/follow/undo.log
+
 # a proof with sorry only warns, so look for it
 lean: | build
 	for f in design/proofs/*.lean; do lean $$f || exit 1; done 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
@@ -266,7 +286,7 @@ wincc: build/openssl-win/lib/libssl.a | $(SYN)/src build/win
 build/win:
 	mkdir -p $@
 
-check: compilers test flows tsan debug-dirs win fuzz conform commands org-conform undo-diff lean frama specs dupes unused stack cost mcdc trace
+check: compilers test flows tsan debug-dirs win fuzz conform commands org-conform undo-diff lean frama specs follow dupes unused stack cost mcdc trace
 	@echo "check: all passed"
 
 # copied code fails (CLAUDE.md: no duplication)
@@ -348,4 +368,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs lean contracts frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs follow lean contracts frama win wincc check planted install clean

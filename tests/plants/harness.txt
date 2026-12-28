@@ -107,3 +107,8 @@ conform: a mouse key that . replays runs at the next click's cell, where the har
 debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed, core_changing;~int core_changed, core_changing;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
 main: a key the git window holds spins the loop (tests/watch.py)~test TESTS=core_nomem~~src/main.c~loop_once(ready() || ~loop_once(qn || 
 main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn && !git_hold(&e, q[qh])
+follow: the undo hook told a change one place off~follow~~src/undo/undo.c~u->hook(u->ctx, t, e->pos, nd, ins, ni)~u->hook(u->ctx, t, e->pos + (e->pos > 0), nd, ins, ni)
+follow: undo back to the file's text reads a file half written~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
+follow: undo back to the file's text leaves a file changed meanwhile unread~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) (void)settle;
+follow: a Save that does not tell of a version it kept aside, as the C does~follow~~design/specs/Save.tla~told' = IF kept THEN "kept" ELSE "ok"~told' = "ok"
+follow: a SaveInPlace that forgets the file was moved away while it wrote~follow~~design/specs/SaveInPlace.tla~ELSE seen' = 0 /\~ELSE seen' = id /\
