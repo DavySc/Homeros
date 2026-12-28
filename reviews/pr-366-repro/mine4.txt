@@ -1,0 +1,14 @@
+mine3: WITHOUT TIME ZONE is no type's words~test TESTS=snip_scope~~src/snip/scope.c~(is_word(q, w, "with") || is_word(q, w, "without"))~(is_word(q, w, "with"))
+mine3: DOUBLE PRECISION is no type's words~test TESTS=snip_scope~~src/snip/scope.c~ || (is_word(q, i, "precision") && is_word(q, i - 1, "double"))~
+mine3: BIT VARYING is no type's words~test TESTS=snip_scope~~src/snip/scope.c~(is_word(q, i - 1, "character") || is_word(q, i - 1, "bit"))~(is_word(q, i - 1, "character"))
+mine3: CHARACTER VARYING is no type's words~test TESTS=snip_scope~~src/snip/scope.c~(is_word(q, i - 1, "character") || is_word(q, i - 1, "bit"))~(is_word(q, i - 1, "bit"))
+mine3: a subquery's item is named by its type's last word~test TESTS=snip_scope~~src/snip/scope.c~		while (l > a && type_on(q, l)) l--;¶~
+mine3: a value is named by its type's last word~test TESTS=snip_scope~~src/snip/scope.c~ && !names_one(q, z - 1) && !type_on(q, z)) return z;~ && !names_one(q, z - 1)) return z;
+mine3: a type's last word is an alias~test TESTS=snip_scope~~src/snip/scope.c~ && !joins(q, x - 1) && !type_on(q, x)) as = x, y = x;~ && !joins(q, x - 1)) as = x, y = x;
+mine3: every ZONE names a time zone~test TESTS=snip_scope~~src/snip/scope.c~(is_word(q, i, "zone") && is_word(q, i - 2, "at"))~(is_word(q, i, "zone"))
+mine3: a :: type says nothing of sums~test TESTS=snip_scope~~src/snip/scope.c~if (call < 0 ? cast(q, i - 1) : kw~if (call < 0 ? 0 : kw
+mine3: a CAST's type says nothing of sums~test TESTS=snip_scope~~src/snip/scope.c~if (call < 0 ? cast(q, i - 1) : kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) v.str~if (call < 0 ? cast(q, i - 1) : 0) v.str
+mine3: any call's AS is a cast's~test TESTS=snip_scope~~src/snip/scope.c~ && kw(q, TK(q, call)->m - 1) == K_CAST) v.str~) v.str
+mine3: a cast to Postgres's money is summed~test TESTS=snip_scope~~src/snip/scope.c~ || (dia == 'p' && is_word(q, i, "money"));~;
+mine3: only = assigns~test TESTS=snip_scope~~src/snip/scope.c~strchr(NM(q, TK(q, a + 1)->w), '=')) return;~!strcmp(NM(q, TK(q, a + 1)->w), "=")) return;
+mine3: a cast adds to what is text, never takes away~test TESTS=snip_scope~~src/snip/scope.c~ v.str = !among(num_types~ v.str |= !among(num_types

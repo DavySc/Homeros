@@ -1,0 +1,4 @@
+mine6: any word in a CAST is its type~test TESTS=snip_scope~~src/snip/scope.c~: kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) str~: kw(q, TK(q, call)->m - 1) == K_CAST) str
+mine6: the word before the call's name~test TESTS=snip_scope~~src/snip/scope.c~kw(q, TK(q, call)->m - 1) == K_CAST) str~kw(q, TK(q, call)->m - 2) == K_CAST) str
+mine6: a cast's AS anywhere in the call~test TESTS=snip_scope~~src/snip/scope.c~kw(q, TK(q, call)->m - 1) == K_CAST) str~kw(q, i - 3) == K_CAST) str
+mine6: an operator forgets the || before~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||");~v.str = str || !strcmp(NM(q, t->w), "||");

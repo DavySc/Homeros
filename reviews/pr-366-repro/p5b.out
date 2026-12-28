@@ -1,0 +1,134 @@
+caught	snip: windows: a cast's type unread, after AS
+caught	snip: windows: a cast inside a function says what the function gives
+caught	flows: the popup never opens as you type
+caught	snip: the stops jumped to do not grow at their start
+caught	snip: text inside a placeholder counted as a placement
+caught	snip: TextChanged forgotten when a typed key leaves Insert mode
+caught	snip: a join spliced as its whole lines
+caught	snip: Enter at the end of a line spliced after the break
+caught	snip: CTRL-W in select mode a window command
+caught	snip: the popup's Tab does not pick
+caught	snip: a block with no name line taken as a snippet
+caught	snip: unmapped S-Tab does nothing in Insert mode
+caught	snip: a cursor inside a rewritten mirror stays past its text
+caught	snip: a change on the cursor's line does not rerun CursorMoved
+caught	snip: the file's group not ranked first
+caught	snip: proc files ranked by the word proc, not the helpers
+caught	snip: a surrounded line keeps the first line's indent
+caught	snip: a line area includes its indent
+caught	snip: the picker lists no snippets
+caught	snip: the picker previews no body
+caught	snip: a surround takes the text's last line break
+caught	snip: a blank first line's indent counted one short
+caught	snip: a heading's words after its '(' count
+caught	snip: the picker's prompt filters the first list, not the popup's order
+caught	snip: group() takes the last word, not the first
+caught	snip: a new prompt keeps the old preview
+caught	snip: the picker sorts by score again
+caught	snip: a new prompt keeps the old selection
+caught	snip: snippets ranked with the words
+caught	snip: the popup matches case as snacks' smartcase
+caught	snip: a column list not read
+caught	snip: a CTE not a table
+caught	snip: a column of every table in the statement's words
+caught	snip: the popup in a comment
+caught	snip: Tab in a snippet picks in the popup
+caught	snip: an exact match not first
+caught	snip: the file walked at every word start
+caught	snip: the index's statements stay where an edit moved the text
+caught	snip: no timer after an edit
+caught	snip: [x] loses brackets it needs
+caught	snip: windows: the days of an ORDER BY do not start the order
+caught	snip: windows: rows counted from the oldest day on
+caught	snip: windows: ORDER BY 2 counted after a *
+caught	snip: windows: sums of Postgres's money
+caught	snip: windows: a GROUP BY's query offers every column
+caught	snip: windows: small letters in a query in capitals
+caught	snip: windows: a - (b + c) without its parentheses
+caught	snip: windows: Oracle ranks NULL first
+caught	snip: windows: a group's own column as a value
+caught	snip: windows: offered after an item
+caught	snip: windows: Oracle's name in small letters in quotes
+caught	snip: windows: a name not closed yet is a value
+caught	snip: windows: the list's values in the list's order, not the nearest first
+caught	snip: windows: an ORDER BY runs past a )
+caught	snip: windows: a time is no day
+caught	snip: windows: a value in parentheses twice in an average
+caught	snip: windows: a query in a value
+caught	snip: windows: over an aggregate's one row
+caught	snip: windows: a subquery's aggregate leaves one row
+caught	snip: windows: a SELECT into a variable gives rows
+caught	snip: windows: a truth value is one
+caught	snip: windows: a comparison in a CASE makes it a truth value
+caught	snip: windows: a collation names a value
+caught	snip: windows: sums of a text function's
+caught	snip: windows: Select in capitals
+caught	snip: windows: a UNION's other half's aggregate leaves one row
+caught	snip: windows: a WITH in parentheses is searched for aggregates
+caught	snip: windows: ILIKE makes no truth value
+caught	snip: windows: after a call everything is in a call
+caught	snip: windows: COUNT in capitals is no aggregate
+caught	snip: windows: a type's second word names a value
+caught	snip: windows: double precision is two names
+caught	snip: windows: a cast's type unread, after ::
+caught	snip: windows: a cast leaves its operand a text
+caught	scope: a type's second word is what an item gives
+caught	snip: a name picked in a blank does not reach its mirrors
+caught	snip: after @ the @@ words with the variables
+caught	snip: @@rowcount is a variable of the file
+caught	snip: columns of a #temp matched by case
+caught	snip: the list kept after the popup closes
+caught	snip: no bare name a column
+caught	snip: f( a bare name
+caught	snip: a variable a bare name
+caught	snip: every T-SQL word at one rank (sel: self before select)
+caught	snip: a buffer without an index waits a second for it
+caught	snip: a T-SQL word a bare name anywhere (NOLOCK, int, NEXT)
+caught	snip: SET a = 1, b = 2: b taken for an alias
+caught	snip: a T-SQL word after a comma no column
+caught	snip: a mark at an edge of the change ignores its gravity
+caught	snip: a table after FROM without its schema
+caught	snip: a name in brackets ranks by its bracket
+caught	snip: a ] after a picked name kept
+caught	snip: a ] in a name not doubled
+caught	scope: a subquery in FROM sees the tables beside it
+caught	scope: T-SQL's APPLY sees the tables before a comma
+caught	scope: a join's ON sees the tables after it
+caught	scope: a common table expression seen before it is made
+caught	scope: ORDER BY after a UNION sees the tables
+caught	scope: GROUP BY of Postgres's without the list's names
+caught	scope: Q.name of a Q hidden by an inner one
+caught	scope: the outer blocks not seen
+caught	scope: Oracle's unquoted names as the file writes them
+caught	scope: a common table expression of Postgres's reads itself without RECURSIVE
+caught	scope: PL/SQL's procedures offered in a query
+caught	scope: a sequence of Oracle's without NEXTVAL
+caught	scope: a star of stars read without end
+caught	scope: a word Oracle and Db2 alone reserve quoted in T-SQL
+caught	scope: Postgres's words Bombus has not without quotes
+caught	snip: a [ before a word goes
+caught	scope: a schema's table by its case
+caught	scope: a quoted name one byte too long
+caught	scope: a PIVOT begun gives its nothing a name
+caught	scope: USE with schemas
+caught	scope: a keyword after Q. a column of Q
+caught	scope: a cast's column by its type
+caught	scope: no types after ::
+caught	scope: schema.table finds the table by an alias
+caught	scope: a synonym of a synonym not followed
+caught	scope: GROUP BY offers the list's names on every server
+caught	scope: deleted is no table of a trigger
+caught	sql: a later query of the names that fails loses them all
+caught	sql: a Postgres function's row type with the system's columns (test_sql_names)
+caught	sql: the catalog's tables indexed by schema only (test_sql_names)
+caught	sql: a table's lookup runs on into the tables after it (test_sql_names)
+caught	sql: Postgres's templates in the picker (test_sql_names)
+caught	sql: nchar's length in bytes (test_sql_names)
+caught	sql: a function's type lost (test_sql_names)
+caught	sql: a database the server lacks logged in to (test_sql_names)
+caught	sql: names still on their way told as none (test_sql_names)
+caught	sql: Postgres's OUT arguments taken for parameters (test_sql_names)
+caught	sql: Oracle's package routines without their package (test_sql_names)
+caught	sql: Oracle's blank for empty kept (test_sql_names)
+caught	sql: a connection's own database by its name logged in to again (test_sql_names)
+END

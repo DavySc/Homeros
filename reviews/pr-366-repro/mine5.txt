@@ -1,0 +1,7 @@
+mine5: an operator never ends an operand's text~test TESTS=snip_scope~~src/snip/scope.c~v.str |= str || !strcmp(NM(q, t->w), "||"), str = 0;~v.str |= str || !strcmp(NM(q, t->w), "||");
+mine5: a :: counts as an operator~test TESTS=snip_scope~~src/snip/scope.c~if (t->k == TQ_OP && !cast(q, i)) v.str~if (t->k == TQ_OP) v.str
+mine5: a call keeps what the operand was~test TESTS=snip_scope~~src/snip/scope.c~call = t->m, str |= among(text_fn~call = t->m, str = among(text_fn
+mine5: a string sets, not adds~test TESTS=snip_scope~~src/snip/scope.c~str |= t->k == TQ_STRING || names_one(q, i);~str = t->k == TQ_STRING || names_one(q, i);
+mine5: only CAST's AS is a type's~test TESTS=snip_scope~~src/snip/scope.c~kw(q, i - 1) == K_AS) str~kw(q, i - 1) == K_AS && kw(q, TK(q, call)->m - 1) == K_CAST) str
+mine5: any VARYING ends a type~test TESTS=snip_scope~~src/snip/scope.c~ || is_word(q, i, "varying");~ || (is_word(q, i, "varying") && is_word(q, i - 1, "character"));
+mine5: the last operand's text is all~test TESTS=snip_scope~~src/snip/scope.c~v.x = at, v.str |= str;~v.x = at, v.str = str;

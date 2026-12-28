@@ -1,0 +1,134 @@
+caught	snip: windows: texts joined by || are a number
+caught	snip: windows: a cast speaks for the operand before its own
+caught	flows: a window function picked writes its label
+caught	snip: the core never tells the stops of an edit
+caught	snip: a stop next to the stops jumped to is pushed on (no lock)
+caught	snip: mirrors never set
+caught	snip: the cursor may leave the stops
+caught	snip: a mirror spliced as only what changed
+caught	snip: Enter in a line moves the rest of it whole
+caught	snip: Enter with nothing picked takes the first item
+caught	snip: the popup opens in any buffer
+caught	snip: a bare stop left empty
+caught	snip: an unnamed buffer asks for its .sql ending
+caught	snip: a jump's mirror write comes after its keys (its own undo step)
+caught	snip: a stop ending at a line start selects up to its last byte
+caught	snip: task snippets outside task files
+caught	snip: a later word of the file name wins
+caught	snip: no $0, the area is lost
+caught	snip: a character area misses its last character
+caught	snip: the picker shows no description
+caught	snip: the picker opens a file on Enter
+caught	snip: a block surrounded corner to corner
+caught	snip: the list is not ranked again for a new buffer or prompt
+caught	snip: later lines of the area are not indented as the $0 line
+caught	snip: the preview shows the description
+caught	snip: a task file ranks no group first
+caught	snip: Enter inserts the first snippet, not the selected one
+caught	snip: the area takes the text's last byte on a V area too
+caught	snip: the popup matches inside word parts (snacks' fuzzy)
+caught	snip: no shorter word first
+caught	snip: an alias not taken to its table
+caught	snip: an alias after AS not read
+caught	snip: after FROM the words too
+caught	snip: the word typed is a name of the file
+caught	snip: a keyword typed in capitals comes in small letters
+caught	snip: a word's first key reads the file to its end
+caught	snip: the list kept for an empty word
+caught	snip: no popup yet taken for an open one: the timer wakes every second
+caught	snip: the file read again at a key that edits nothing
+caught	snip: schema.table: the schema a table
+caught	snip: DECLARE @t TABLE (...) gives no columns
+caught	snip: windows: days run as the query sorts them
+caught	snip: windows: an ORDER BY's name is not its value
+caught	snip: windows: sums of text
+caught	snip: windows: a cast to Postgres's money is a number
+caught	snip: windows: a $ in a name starts a tab stop
+caught	snip: windows: a window function in a window function
+caught	snip: windows: SQL Server's average of ints is an int
+caught	snip: windows: a UNION's ORDER BY is its last query's
+caught	snip: windows: the month that orders the rows is summed
+caught	snip: windows: a column of a list twice, by its name and its alias
+caught	snip: windows: the order is not asked without an ORDER BY
+caught	snip: windows: a ( not closed yet is a value
+caught	snip: windows: every window function first in the popup
+caught	snip: windows: t.* is a value
+caught	snip: windows: an outer query's columns are values
+caught	snip: windows: a constant orders the rows
+caught	snip: windows: a text over lines is a value
+caught	snip: windows: an aggregate with its own OVER leaves one row
+caught	snip: windows: FILTER before OVER unread
+caught	snip: windows: a name after LIKE is an alias
+caught	snip: windows: a refused value hides the column it names
+caught	snip: windows: a comparison in a call makes it a truth value
+caught	snip: windows: a time zone names a value
+caught	snip: windows: sums of a time
+caught	snip: windows: WITHIN GROUP is a GROUP BY
+caught	snip: windows: an aggregate after the subquery's ) leaves one row
+caught	snip: windows: IS makes no truth value
+caught	snip: windows: a value with a collation is a number
+caught	snip: windows: SELECT @x += y gives rows
+caught	snip: windows: a type's second word is an alias
+caught	snip: windows: WITH TIME ZONE's zone is AT TIME ZONE's
+caught	snip: windows: character varying is two names
+caught	snip: windows: WITHOUT TIME ZONE is three names
+caught	snip: windows: the last operand is no text
+caught	scope: a name after LIKE is what an item gives
+caught	snip: a word of a kind listed once per table
+caught	snip: DELETE offers no words
+caught	snip: FROM a, b: b no table
+caught	snip: a word after a pause outside its statement
+caught	snip: T-SQL's words after @ too
+caught	snip: a bare name a column of any statement's first table
+caught	snip: an alias without AS a bare name
+caught	snip: Q of Q.x a bare name
+caught	snip: the file's group's snippets among T-SQL's other words
+caught	snip: the file's own T-SQL words ranked with the rest
+caught	snip: SELECT y = x: y a bare name
+caught	snip: a T-SQL word after an operator no column
+caught	snip: the popup opens while a macro is recorded
+caught	snip: a reserved word loses its brackets
+caught	snip: dbo's tables with their schema
+caught	snip: a [ typed before a picked name doubled
+caught	snip: a name that starts with a digit without brackets
+caught	snip: the name being typed between [ and ] offered
+caught	scope: LATERAL sees no table before it
+caught	scope: a join's ON sees the tables of the item before
+caught	scope: an INSERT's SELECT sees the table
+caught	scope: a common table expression's list of columns not read
+caught	scope: ORDER BY without the list's names
+caught	scope: a name two tables have offered bare
+caught	scope: a UNION's second list names the columns
+caught	scope: Q of an outer block unknown
+caught	scope: Oracle's names in capitals among small ones
+caught	snip: Ctrl-Space in SQL only where a word is typed
+caught	scope: Oracle's packages not offered
+caught	snip: a table with its schema not found by its own name
+caught	scope: the tokens before the first read (fuzz)
+caught	scope: Oracle's words Bombus has not without quotes
+caught	snip: a table's [ left before its own
+caught	scope: a plain table is every schema's
+caught	scope: another server's quotes after :Connect
+caught	snip: two tables of one name share the columns after Q.
+caught	scope: a table in parentheses before .* read as none
+caught	scope: a name written past its buffer
+caught	scope: an empty name as []
+caught	scope: a cast's type a column
+caught	scope: a common table expression seen past its parenthesis
+caught	scope: a bare name's own schema not first
+caught	scope: TOP's number a column
+caught	scope: USING takes a table after its parenthesis
+caught	scope: another database's table looked up in the buffer's own
+caught	sql: the catalog's columns by name, not position (test_sql_names)
+caught	sql: a table's columns asked for in its own case only (test_sql_names)
+caught	sql: the list of names gives their parts too (test_sql_names)
+caught	sql: a lookup matches a table its name begins (test_sql_names)
+caught	sql: Oracle: completion reads the server's own schemas too
+caught	sql: a function's result taken for a parameter (test_sql_names)
+caught	sql: another database asked for in its own case only (test_sql_names)
+caught	sql: the names of another database never read (test_sql_names)
+caught	sql: the server's own names not read (test_sql_names)
+caught	sql: Postgres's internal functions offered (test_sql_names)
+caught	sql: Oracle's functions taken for procedures (test_sql_names)
+caught	sql: half a read's names kept under the next read's (test_sql_names)
+END

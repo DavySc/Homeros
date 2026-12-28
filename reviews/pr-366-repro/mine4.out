@@ -1,0 +1,15 @@
+NOT CAUGHT	mine3: WITHOUT TIME ZONE is no type's words
+caught	mine3: DOUBLE PRECISION is no type's words
+NOT CAUGHT	mine3: BIT VARYING is no type's words
+caught	mine3: CHARACTER VARYING is no type's words
+caught	mine3: a subquery's item is named by its type's last word
+caught	mine3: a value is named by its type's last word
+caught	mine3: a type's last word is an alias
+caught	mine3: every ZONE names a time zone
+caught	mine3: a :: type says nothing of sums
+caught	mine3: a CAST's type says nothing of sums
+NOT CAUGHT	mine3: any call's AS is a cast's
+caught	mine3: a cast to Postgres's money is summed
+caught	mine3: only = assigns
+NOT CAUGHT	mine3: a cast adds to what is text, never takes away
+END

@@ -1,0 +1,8 @@
+NOT CAUGHT	mine5: an operator never ends an operand's text
+caught	mine5: a :: counts as an operator
+caught	mine5: a call keeps what the operand was
+caught	mine5: a string sets, not adds
+NOT CAUGHT	mine5: only CAST's AS is a type's
+NOT CAUGHT	mine5: any VARYING ends a type
+caught	mine5: the last operand's text is all
+END

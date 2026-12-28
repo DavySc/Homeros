@@ -1,0 +1,5 @@
+caught	mine6: any word in a CAST is its type
+caught	mine6: the word before the call's name
+caught	mine6: a cast's AS anywhere in the call
+NOT CAUGHT	mine6: an operator forgets the || before
+END

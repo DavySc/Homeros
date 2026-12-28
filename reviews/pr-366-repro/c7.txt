@@ -1,0 +1,14 @@
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, |, qty::double precision, sold_on::timestamp with time zone tz, note::character varying, sold_on::timestamp without time zone from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, |, 'a' || qty::int as s, qty::text t, cast(qty as text) ct, cast(note as int) ci, qty::numeric(9,2) / 3 third from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales; select count(*) from sales
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select count(*) from sales; select region, qty, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, sold_on at time zone note tz2, qty, | from sales order by region, sold_on
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty::double precision dp, | from sales order by region, dp
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty, | from sales order by region, sold_on::timestamp with time zone
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, time, zone, | from (select region, sold_on as time, qty as zone from sales) x order by region, time
+pg	create table sales (region text, city text, sold_on date, amount numeric(10,2), qty int, note text, flag boolean); select region, qty as precision, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select @x += qty, | from sales order by sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select @x -= qty, | from sales order by sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, try_cast(region as int) ti, cast(qty as varchar(9)) cv, convert(varchar(9), qty) cc, | from sales order by region, sold_on
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); SELECT COUNT(*), | FROM sales
+ms	create table sales (region nvarchar(20), city int, sold_on datetime2(0), [Unit Price] money, qty int); select region, qty, | from sales where qty >= 1 order by region, sold_on
