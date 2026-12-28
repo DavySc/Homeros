@@ -1,0 +1,57 @@
+h=2 A          skipcol=20  winline=2 wincol=1  ui_cursor=(2, 1) cell='s' col=41 mode=i | <<<xyzabcdefghijklmn/second line         
+h=2 :redraw!   skipcol=20  winline=2 wincol=1  ui_cursor=(2, 1) cell='s' col=41 mode=i | <<<xyzabcdefghijklmn/second line         
+h=2 :redraw!   skipcol=20  winline=2 wincol=1  ui_cursor=(2, 1) cell='s' col=41 mode=i | <<<xyzabcdefghijklmn/second line         
+h=2 :redraw!   skipcol=20  winline=2 wincol=1  ui_cursor=(2, 1) cell='s' col=41 mode=i | <<<xyzabcdefghijklmn/second line         
+h=2 y          skipcol=20  winline=2 wincol=2  ui_cursor=(2, 2) cell=' ' col=42 mode=i | <<<xyzabcdefghijklmn/y                   
+h=2 <BS>       skipcol=0   winline=2 wincol=1  ui_cursor=(2, 1) cell='u' col=41 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+h=2 :redraw!   skipcol=0   winline=2 wincol=1  ui_cursor=(2, 1) cell='u' col=41 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+h=2 :redraw!   skipcol=0   winline=2 wincol=1  ui_cursor=(2, 1) cell='u' col=41 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+h=2 <Esc>      skipcol=0   winline=2 wincol=20 ui_cursor=(2, 20) cell='n' col=40 mode=n | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+
+h=2 A          skipcol=20  winline=2 wincol=1  ui_cursor=(2, 1) cell='s' col=41 mode=i | <<<xyzabcdefghijklmn/second line         
+h=2 y          skipcol=20  winline=2 wincol=2  ui_cursor=(2, 2) cell=' ' col=42 mode=i | <<<xyzabcdefghijklmn/y                   
+h=2 <BS>       skipcol=0   winline=2 wincol=1  ui_cursor=(2, 1) cell='u' col=41 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+h=2 y          skipcol=20  winline=2 wincol=2  ui_cursor=(2, 2) cell=' ' col=42 mode=i | <<<xyzabcdefghijklmn/y                   
+h=2 <BS>       skipcol=0   winline=2 wincol=1  ui_cursor=(2, 1) cell='u' col=41 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+h=2 y          skipcol=20  winline=2 wincol=2  ui_cursor=(2, 2) cell=' ' col=42 mode=i | <<<xyzabcdefghijklmn/y                   
+h=2 <BS>       skipcol=0   winline=2 wincol=1  ui_cursor=(2, 1) cell='u' col=41 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+h=2 <Esc>      skipcol=0   winline=2 wincol=20 ui_cursor=(2, 20) cell='n' col=40 mode=n | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn
+
+h=3 A          skipcol=20  winline=3 wincol=1  ui_cursor=(3, 1) cell='s' col=61 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/second line         
+h=3 :redraw!   skipcol=20  winline=3 wincol=1  ui_cursor=(3, 1) cell='s' col=61 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/second line         
+h=3 :redraw!   skipcol=20  winline=3 wincol=1  ui_cursor=(3, 1) cell='s' col=61 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/second line         
+h=3 :redraw!   skipcol=20  winline=3 wincol=1  ui_cursor=(3, 1) cell='s' col=61 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/second line         
+h=3 y          skipcol=20  winline=3 wincol=2  ui_cursor=(3, 2) cell=' ' col=62 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/y                   
+h=3 <BS>       skipcol=0   winline=3 wincol=1  ui_cursor=(3, 1) cell='o' col=61 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+h=3 :redraw!   skipcol=0   winline=3 wincol=1  ui_cursor=(3, 1) cell='o' col=61 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+h=3 :redraw!   skipcol=0   winline=3 wincol=1  ui_cursor=(3, 1) cell='o' col=61 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+h=3 <Esc>      skipcol=0   winline=3 wincol=20 ui_cursor=(3, 20) cell='h' col=60 mode=n | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+
+h=3 A          skipcol=20  winline=3 wincol=1  ui_cursor=(3, 1) cell='s' col=61 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/second line         
+h=3 y          skipcol=20  winline=3 wincol=2  ui_cursor=(3, 2) cell=' ' col=62 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/y                   
+h=3 <BS>       skipcol=0   winline=3 wincol=1  ui_cursor=(3, 1) cell='o' col=61 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+h=3 y          skipcol=20  winline=3 wincol=2  ui_cursor=(3, 2) cell=' ' col=62 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/y                   
+h=3 <BS>       skipcol=0   winline=3 wincol=1  ui_cursor=(3, 1) cell='o' col=61 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+h=3 y          skipcol=20  winline=3 wincol=2  ui_cursor=(3, 2) cell=' ' col=62 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/y                   
+h=3 <BS>       skipcol=0   winline=3 wincol=1  ui_cursor=(3, 1) cell='o' col=61 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+h=3 <Esc>      skipcol=0   winline=3 wincol=20 ui_cursor=(3, 20) cell='h' col=60 mode=n | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh
+
+h=4 A          skipcol=20  winline=4 wincol=1  ui_cursor=(4, 1) cell='s' col=81 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/second line         
+h=4 :redraw!   skipcol=20  winline=4 wincol=1  ui_cursor=(4, 1) cell='s' col=81 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/second line         
+h=4 :redraw!   skipcol=20  winline=4 wincol=1  ui_cursor=(4, 1) cell='s' col=81 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/second line         
+h=4 :redraw!   skipcol=20  winline=4 wincol=1  ui_cursor=(4, 1) cell='s' col=81 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/second line         
+h=4 y          skipcol=20  winline=4 wincol=2  ui_cursor=(4, 2) cell=' ' col=82 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/y                   
+h=4 <BS>       skipcol=0   winline=4 wincol=1  ui_cursor=(4, 1) cell='i' col=81 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+h=4 :redraw!   skipcol=0   winline=4 wincol=1  ui_cursor=(4, 1) cell='i' col=81 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+h=4 :redraw!   skipcol=0   winline=4 wincol=1  ui_cursor=(4, 1) cell='i' col=81 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+h=4 <Esc>      skipcol=0   winline=4 wincol=20 ui_cursor=(4, 20) cell='b' col=80 mode=n | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+
+h=4 A          skipcol=20  winline=4 wincol=1  ui_cursor=(4, 1) cell='s' col=81 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/second line         
+h=4 y          skipcol=20  winline=4 wincol=2  ui_cursor=(4, 2) cell=' ' col=82 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/y                   
+h=4 <BS>       skipcol=0   winline=4 wincol=1  ui_cursor=(4, 1) cell='i' col=81 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+h=4 y          skipcol=20  winline=4 wincol=2  ui_cursor=(4, 2) cell=' ' col=82 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/y                   
+h=4 <BS>       skipcol=0   winline=4 wincol=1  ui_cursor=(4, 1) cell='i' col=81 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+h=4 y          skipcol=20  winline=4 wincol=2  ui_cursor=(4, 2) cell=' ' col=82 mode=i | <<<xyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab/y                   
+h=4 <BS>       skipcol=0   winline=4 wincol=1  ui_cursor=(4, 1) cell='i' col=81 mode=i | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+h=4 <Esc>      skipcol=0   winline=4 wincol=20 ui_cursor=(4, 20) cell='b' col=80 mode=n | abcdefghijklmnopqrst/uvwxyzabcdefghijklmn/opqrstuvwxyzabcdefgh/ijklmnopqrstuvwxyzab
+

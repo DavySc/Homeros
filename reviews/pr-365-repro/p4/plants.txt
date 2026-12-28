@@ -1,0 +1,22 @@
+keys: i and a keep the offset a Visual block left, so a put after the insert counts it (recorded traces)~test TESTS=~~src/keys/normal.c~	if (cap->cmdchar != 'A') coladd_reset();   /* its coladvance(getviscol()) */~	
+keys: a jump to a mark that is not set keeps the offset a Visual block left (recorded traces)~test TESTS=~~src/keys/normal.c~		if (!virtual_active()) coladd_reset();~		
+keys: u keeps the offset a Visual block left (recorded traces)~test TESTS=~~src/keys/normal.c~	if (n < cap->count1) coladd_reset();   /* u_undoredo() */~	
+keys: the offset a Visual block left follows the cursor into another window (recorded traces)~test TESTS=~~src/keys/buf.c~w = W, b = B, coladd = 0;~w = W, b = B;
+keys: Delete at the end of the last line keeps redo (recorded traces)~test TESTS=~~src/keys/edit.c~	} else if (ins_need_undo && !u_save_cursor()) ins_need_undo = 0;~	} else if (ins_need_undo) ins_need_undo = 0;
+keys: a linewise change deletes its lines with the cursor on the first, so undo after 3S puts the cursor a line too high (recorded traces)~test TESTS=~~src/keys/ops.c~				W->line++;¶				del_lines(~				del_lines(
+keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return !u_save(W->line, W->line) && open_line(dir);
+keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ?~if (0 ?
+keys: u after gq puts the cursor at the start of the lines, not where gq was typed (recorded traces)~test TESTS=~~src/keys/ops.c~	setcur(oap->cursor_start);¶	u_save(~	u_save(
+keys: u after a gq that changed nothing puts the cursor on the first line, not back where gq was typed (recorded traces)~test TESTS=~~src/keys/ops.c~	u_save((size_t)oap->start.lnum, (size_t)oap->end.lnum + 1);~	u_save((size_t)oap->start.lnum, (size_t)oap->start.lnum);
+keys: u after :s goes back to an undo step the oracle's text load made (test_keys_ex)~test TESTS=keys_ex~~src/keys/ex_oracle.lua~vim.bo.undolevels = -1¶~
+keys: u with nothing to undo opens the fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (n < cap->count1 && key_typed) fold_open_cursor();~if (!key_stuffed) fold_open_cursor();
+keys: u run from a register opens the fold (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (n < cap->count1 && key_typed) fold_open_cursor();~if (n < cap->count1) fold_open_cursor();
+keys: u leaves a closed fold shut (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~if (n < cap->count1 && key_typed) fold_open_cursor();~(void)0;
+keys: u after p below a closed fold leaves the cursor below it (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~		u_save(W->line + 1, W->line + 1);¶~
+keys: stop_arrow keeps refusing after a cursor key once E21 was given~test TESTS=tools_make~~src/keys/edit.c~		if (!u_save_cursor()) arrow_used = ins_need_undo = 0;~		u_save_cursor(); arrow_used = ins_need_undo = 0;
+keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		col += cur().coladd;~		col += 0;
+keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)~test TESTS=~~src/keys/ops.c~totlen - 1 : 0, 0 };~totlen - 1 : 0, b_op_end.coladd };
+keys: an empty put steps the cursor back and keeps its offset (recorded traces)~test TESTS=~~src/keys/buf.c~E->mode != MODE_INSERT) dec_cursor();~E->mode != MODE_INSERT) W->col = (size_t)head(ml_get((long)W->line), (long)W->col - 1);
+keys: a block put keeps the cursor's offset, so the next one counts it again (recorded traces)~test TESTS=~~src/keys/ops.c~		setcur((Pos){ (long)W->line, (long)W->col, 0 });~		
+keys: h drops the offset a Visual block left, so P puts a block on the Tab's first cell (recorded traces)~test TESTS=~~src/keys/buf.c~	cursor_head((long)W->col - 1);~	dec_cursor();
+keys: the offset of a block yanked past a wide character at a line's end counts at the put (recorded traces)~test TESTS=~~src/keys/buf.c~	if (coladd == 1 && cells(l, (long)W->col) > 1) coladd = 0;~	

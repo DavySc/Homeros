@@ -259,7 +259,7 @@ int main(void)
 
 	/* a frame drawn again is the same frame: Insert mode's cursor past the
 	   end of a line that fills the window keeps the row it needs below
-	   (fuzz_core; Neovim's :redraw! moves it back), and gives it up after */
+	   (fuzz_core; Neovim's Backspace moves it back), and gives it up after */
 	char fill[256] = "";
 	open_text(".txt", "", 5, 20);
 	core_set_wrap(&e, 1);
@@ -274,8 +274,17 @@ int main(void)
 	}
 	keys("E");
 	CHECK(!e.win->skipcol && g.crow == e.win->y + e.win->h - 1);
+	/* two rows more, cut back by CTRL-W: one row skipped, not both (PR 354's review) */
+	memset(fill, 'z', (size_t)(2 * w1 - 2));
+	CHECK(!core_edit(&e, (size_t)n - 1, 1, " ", 1) && !core_edit(&e, (size_t)n, 0, fill, (size_t)(2 * w1 - 2)));
+	for (const char *k = "A\x17" "D"; *k; k++) {
+		if (*k != 'D') keys_feed(&e, *k, 0);
+		frame();
+		CHECK(e.win->skipcol == (size_t)w1 * (*k == 'A' ? 2 : 1) && g.crow == e.win->y + e.win->h - 1);
+	}
+	keys("E");
 	close_text();
 
-	printf("test_core_memo: 13 cases, each line drawn anew\n");
+	printf("test_core_memo: 14 cases, each line drawn anew\n");
 	return 0;
 }

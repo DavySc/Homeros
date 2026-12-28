@@ -1,0 +1,9 @@
+caught N1 a typed character after r travels as its negative too: DIFF text="  x µ×÷ |a (let foo-bar\n  42 µ×÷ #\\( \"(x\"\n\n" keys=["\"", "A", "c", "a`", "(", "<C-t>", "<CR>", "<Right>", "<Esc>", "<", "<CR>",
+caught N2 r writes the negative character's bytes: DIFF text="abcd" keys=["3", "r", "<C-v>", "u", "2", "0", "1", "4", "l", "."]
+caught N3 a Visual r CTRL-V is a typed character: DIFF text="abc\nabc\nabc" keys=["<C-v>", "j", "r", "<C-v>", "<CR>", "j", "."]
+caught N4 . after r CTRL-V 127 in Insert state: the stuffed test alone: DIFF text="abc\n" keys=["i", "<C-v>", "1", "2", "7", "<Esc>"]
+caught N5 a key taken as it is counts as a code: DIFF text="abc" keys=["r", "<C-v>", "<BS>", "l", "x"]
+caught N6 a special key after r CTRL-V is negated: DIFF text="abc" keys=["r", "<C-v>", "<BS>", "l", "x"]
+caught N7 an aborted r CTRL-V marks with CTRL-C: DIFF text="abc" keys=["r", "<C-v>", "<BS>", "l", "x"]
+caught N8 the last insert after r CTRL-V is the negative: DIFF text="abc" keys=["r", "<C-v>", "127", "l", "i", "<C-a>", "<Esc>"]
+finished

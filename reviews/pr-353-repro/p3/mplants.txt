@@ -1,0 +1,17 @@
+keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces)~test TESTS=~~src/keys/normal.c~			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;¶~
+keys: r CTRL-V CR on a block breaks its lines (recorded traces)~test TESTS=~~src/keys/ops.c~if (cr || (c != '\r' && c != '\n')) {~if (c != '\r' && c != '\n') {
+keys: . after r CTRL-V CR breaks the line (recorded traces)~test TESTS=~~src/keys/normal.c~'r', 0, 0, cap->nchar);~'r', 0, 0, abs(cap->nchar));
+keys: . after Visual r CTRL-V CR breaks no line (recorded traces)~test TESTS=~~src/keys/normal.c~cap->nchar == -'\r' ? '\r' : cap->nchar;~cap->nchar;
+keys: . after Visual r CTRL-V 003 is a CTRL-C (recorded traces)~test TESTS=~~src/keys/normal.c~cap->nchar == -'\r' ? '\r' : cap->nchar;~abs(cap->nchar);
+keys: r CTRL-V 127 is a Backspace, which aborts (recorded traces)~test TESTS=~~src/keys/normal.c~(got == 2 && ca.nchar == KEY_BS)~ca.nchar == KEY_BS
+keys: r CTRL-V Backspace writes a DEL (recorded traces)~test TESTS=~~src/keys/normal.c~ || (got == 2 && ca.nchar == KEY_BS)~
+keys: r CTRL-Q is not r CTRL-V (recorded traces)~test TESTS=~~src/keys/normal.c~(ca.nchar == 22 || ca.nchar == 17)~ca.nchar == 22
+keys: r CTRL-V 000 writes a NUL (test_keys_long)~test TESTS=keys_long~~src/keys/normal.c~if (!ca.nchar || ca.nchar == ~if (ca.nchar == 
+keys: r CTRL-V 010 writes an NL (test_keys_long)~test TESTS=keys_long~~src/keys/normal.c~!ca.nchar || ca.nchar == '\n' || (got~!ca.nchar || (got
+keys: a repeated CTRL-V 127 in Insert mode writes <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~!lit.i && !key_stuffed)~!lit.i)
+keys: the key that ends r CTRL-V's code is lost (recorded traces)~test TESTS=~~src/keys/normal.c~	if (left) stuff_key(left);¶~	(void)left;¶
+keys: a block's A pads a short line with 256 blanks at most (recorded traces)~test TESTS=~~src/keys/ops.c~bspaces(&sp, bd.endspaces);~bspaces(&sp, bd.endspaces < 256 ? bd.endspaces : 256);
+keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's searchc() sets it first, so d then a failed t then d and the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {~	if (ok) cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {
+keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
+keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces)~test TESTS=~~src/keys/mouse.c~	set_curswant = W->set_want = 0;~	set_curswant = 0;
+keys: ; with no search before it, or f then a special key, clears the operator's inclusive, where Neovim's searchc() and nv_csearch() return before they set it, so d then the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	searchc_inclusive = cap->oap->inclusive;~	searchc_inclusive = 0;

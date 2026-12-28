@@ -8,15 +8,18 @@ struct Buf;
 struct Editor;
 struct Text;
 /* A name as a query must write it, what it is ("Column", "Table"...), its
-   type or NULL (kept until the next scope_names), and pri, lower first */
-typedef void (*ScopeFn)(void *ctx, const char *word, const char *kind, const char *menu, int pri);
+   type or NULL (kept until the next scope_names), and pri, lower first.
+   body NULL, or a window function's: word is what it computes ("running
+   total of amount"), menu says how, and body is its SQL as a snippet */
+typedef void (*ScopeFn)(void *ctx, const char *word, const char *kind, const char *menu, int pri, const char *body);
 enum { SCOPE_NAMES = 1, SCOPE_WORDS = 2, SCOPE_WAIT = 4 };
 /* The names that fit where the word [a, z) of e's buffer is, each once, in
    their table's order: after Q. the columns of Q (a table, an alias, a
    common table expression, a subquery, inserted and deleted), the names in
    schema or database Q, a package's; after FROM, JOIN, INTO, UPDATE... the
    tables; after EXEC the procedures, after one its parameters; elsewhere
-   the columns its statement sees there and what a query calls.  0: none (a
+   the columns its statement sees there and what a query calls, and where an
+   item of a select list starts the window functions over its columns.  0: none (a
    comment, a string); else SCOPE_NAMES, with SCOPE_WORDS where the
    dialect's words fit too (given like the names), and SCOPE_WAIT while the
    server's names are on their way. */
