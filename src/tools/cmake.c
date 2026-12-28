@@ -8,7 +8,8 @@
    (Davy, 2026-12-12: "visual studio is again the benchmark"); in a Zig
    buffer SPC m m, r, t and n drive zig (zig(), F5.8), in an Odin one SPC
    m m, r and t odin (odin(), F5.10), in a Go one SPC m m, r, t, T, n and
-   a go (go(), F5.12). */
+   a go (go(), F5.12); in a functional test of ClickHouse SPC m n and a
+   run and accept it (clickhouse(), F5.14). */
 #include <ctype.h>
 #include <dirent.h>
 #include <limits.h>
@@ -714,6 +715,76 @@ static int go(Editor *e, int key)
 	return run(e, &c, mod && (key == 'm' || key == 'T') ? root : singledir, key == 'r' ? ran : NULL);
 }
 
+/* ClickHouse's own functional tests (FEATURES.md F5.14): SPC m n in one
+   under tests/queries/ (its .sql, .sh, .py or .expect, a .j2 of these, or
+   its .reference) runs it with the repository's tests/clickhouse-test
+   against the server that is up, so what differs is in the build buffer as
+   the runner's diff, expected (-) against actual (+), and a write runs it
+   again (make.c); SPC m a makes what it last gave the .reference.  Without
+   the runner's random settings, so two runs differ only by what changed;
+   build/programs/clickhouse when it is built, else $PATH's.  What it gave
+   is kept out of the tree, the runner's own way to leave it, one
+   directory a test, emptied before each run. */
+static int clickhouse(Editor *e, int key, const char *root)
+{
+	const char *f = e->buf->full, *b = strrchr(f, '/') + 1, *sub = strstr(f, "/tests/queries/") + 15;
+	const char *x = strstr(b, ".reference");
+	size_t n = x ? (size_t)(x - b) : (size_t)(strrchr(b, '.') ? strrchr(b, '.') - b : 0);
+	if (!x && n > 4 && !strcmp(b + n, ".j2")) while (n && b[n - 1] != '.') n--;
+	n -= n && b[n - 1] == '.';
+	if (!n || b < sub + 2) { core_msg(e, "clickhouse: this file is no test"); return -1; }
+	char nm[256], dir[PATH_MAX], q[PATH_MAX + 512], out[PATH_MAX], o[300];
+	snprintf(nm, sizeof nm, "%.*s", (int)n, b);
+	snprintf(o, sizeof o, "/clickhouse/%s", nm);
+	file_stdpath(dir, sizeof dir, 1, o);
+	if (key == 'a') {
+		snprintf(q, sizeof q, "%s/%.*s", dir, (int)(b - 1 - sub), sub);
+		char *t = NULL;
+		size_t tn = 0;
+		FileId id;
+		if (named(q, ".stdout", out) || file_load(out, &t, &tn, &id)) t = NULL;
+		snprintf(q, sizeof q, "%.*s%s.reference", (int)(b - f), f, nm);
+		FILE *g = t ? fopen(q, "wb") : NULL;
+		int bad = !g || fwrite(t, 1, tn, g) < tn;
+		if (g && fclose(g)) bad = 1;
+		free(t);
+		core_msg(e, !t ? "clickhouse: %s gave nothing its .reference lacks (SPC m n runs it)" : bad ? "clickhouse: cannot write %s.reference" : "clickhouse: %s.reference is now what the test gave", nm);
+		return -bad;
+	}
+	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+	Str c = { 0 };
+	struct stat st;
+	str_addz(&c, "rm -rf"), quote(&c, dir);
+	str_addz(&c, "; tests/clickhouse-test --no-random-settings --no-random-merge-tree-settings -r 1 --tmp"), quote(&c, dir);
+	snprintf(q, sizeof q, "%s/build/programs/clickhouse", root);
+	if (!stat(q, &st)) str_addz(&c, " -b build/programs/clickhouse");
+	snprintf(q, sizeof q, "^%s\\.", nm), quote(&c, q);
+	return run(e, &c, root, NULL);
+}
+
+/* SPC m n in a C++ file: the GoogleTest the cursor is in, the nearest
+   TEST(suite, name), TEST_F, TEST_P or TYPED_TEST at or above its line (a
+   parametrized or typed one with all its instances): the target SPC m t
+   chose built alone, then run with it as the filter in the project's root */
+static int gtest(Editor *e)
+{
+	char l[1600], w[3][256] = { "" };
+	size_t i = e->win->line + 1;
+	while (i-- > 0) {
+		size_t in = line_at(e->buf->text, i, l);
+		if (sscanf(l + in, "%15[TYPEDS_F](%255[A-Za-z0-9_] , %255[A-Za-z0-9_] )", w[0], w[1], w[2]) == 3 && strstr(w[0], "TEST")) break;
+	}
+	if (i == (size_t)-1) { core_msg(e, "cmake: the cursor is in no TEST"); return -1; }
+	if (!*P[cur].target) { core_msg(e, "cmake: SPC m t first picks the test program"); return -1; }
+	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+	Str c = { 0 };
+	str_addf(&c, "cmake --build build --config %s --target %s &&", types[P[cur].type], P[cur].target);
+	quote(&c, P[cur].exe);
+	snprintf(l, sizeof l, "--gtest_filter=%s.%s:*/%s.%s/*:%s/*.%s", w[1], w[2], w[1], w[2], w[1], w[2]);
+	quote(&c, l);
+	return run(e, &c, P[cur].root, NULL);
+}
+
 int tools_cmake(Editor *e, int key, const char *cmd)
 {
 	char sub[16] = "";
@@ -726,6 +797,9 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 		if (n >= sizeof sub) sub[0] = '?';   /* no subcommand is that long */
 	} else strcpy(sub, key == 'm' ? "build" : key == 'g' ? "configure" : key == 'r' ? "run" : key == 'd' ? "debug" : key == 't' ? "target" : key == 'T' ? "test" : key == 'n' ? "nearest" : "type");
 	const char *ft = syntax_filetype(e->buf->path, NULL);
+	static const char *const runner[] = { "tests/clickhouse-test", NULL };
+	char root[PATH_MAX];
+	if ((key == 'n' || key == 'a') && e->buf->path && strstr(e->buf->full, "/tests/queries/") && !file_root(e->buf->full, runner, root)) return clickhouse(e, key, root);
 	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);
 	if (key && ft && !strcmp(ft, "odin")) return odin(e, key);
 	if (key && ft && !strcmp(ft, "lean")) return lean(e, key);
@@ -755,8 +829,9 @@ int tools_cmake(Editor *e, int key, const char *cmd)
 	}
 	if (!strcmp(sub, "nearest")) {
 		nline = e->win->line;
-		if (net && !lsp_locs(e->buf->lsp, "textDocument/documentSymbol", 0, 0, nearest, e)) return 0;
-		core_msg(e, net ? "dotnet: no language server to find the test at the cursor" : "cmake: test at the cursor is C#'s");
+		if (!net) return gtest(e);
+		if (!lsp_locs(e->buf->lsp, "textDocument/documentSymbol", 0, 0, nearest, e)) return 0;
+		core_msg(e, "dotnet: no language server to find the test at the cursor");
 		return -1;
 	}
 	if (!strcmp(sub, "target")) { P[cur].target[0] = 0; running = 0; with_target(e); return 0; }

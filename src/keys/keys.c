@@ -212,6 +212,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " l", "SQL estimated plan" }, { " L", "SQL actual plan (toggle)" },   /* SSMS's Ctrl+L, Ctrl+M (sql.h; Davy, 2026-12-06) */
 	{ " m", "+C/C++" }, { " ma", "C++: alternate source/header" }, { " mb", "C++: select build type" }, { " md", "C++: debug" },
 	{ " mg", "C++: configure" }, { " mm", "C++: build" }, { " mr", "C++: run" }, { " mt", "C++: select target" }, { " mT", "C++: run tests" },
+	{ " mn", "C++: test under cursor" },
+	{ " m", "+Test (ClickHouse)" }, { " mn", "Test: run this one" }, { " ma", "Test: accept its new output" },
 	{ " m", "+Zig" }, { " mm", "Zig: build" }, { " mn", "Zig: test under cursor" }, { " mr", "Zig: run" }, { " mt", "Zig: test" },
 	{ " m", "+.NET" }, { " mb", ".NET: select configuration" }, { " mg", ".NET: restore" }, { " mm", ".NET: build" },
 	{ " mr", ".NET: run" }, { " mt", ".NET: select startup project" }, { " mn", ".NET: test under cursor" }, { " mT", ".NET: run tests" },
@@ -258,13 +260,13 @@ static int hint;             /* which-key's panel is shown */
 static int wtop, wh, wmax;   /* its first line shown, its height, the last first line */
 
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
-   (C or C++, Zig, .NET, Odin, Go, SQL, Lean: the first letter of the description after a +); in
+   (C or C++, Zig, .NET, Odin, Go, SQL, Lean, ClickHouse's tests: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
    agreed), and its group */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 23 || win_mode) && (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))
+	return (*m != 23 || win_mode) && (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || (d[*d == '+'] == 'T' ? E->buf->full && strstr(E->buf->full, "/tests/queries/") : d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()])))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -758,7 +760,7 @@ static int map(Editor *e, int k)
 			break;
 		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;
 		case 'm':
-			if (fmt_kind() != 1) tools_cmake(e, m[2], NULL);
+			if (fmt_kind() != 1 || m[2] == 'n' || m[2] == 'a') tools_cmake(e, m[2], NULL);
 			else if (m[2] == 'w') cmdline(':', "Why ");
 			else if (m[2] == 'p') sql_preview(e);
 			else sql_count(e, "");

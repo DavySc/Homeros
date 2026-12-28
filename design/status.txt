@@ -114,6 +114,7 @@ F5.10 | partial | Odin | | see the Odin row of the languages
 F5.11 | built | Lua | tests/flow_lua.txt | see the Lua row of the languages
 F5.12 | partial | Go | | see the Go row of the languages
 F5.13 | built | ClickHouse | tests/flow_sql_ch.txt | F5, plans, K, gd, completion, the explorer and cancel on a clickhouse line
+F5.14 | built | ClickHouse's own tests | tests/flow_ch_test.txt | SPC m n runs the functional test or GoogleTest you are in, SPC m a accepts a functional test's new output
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
 F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode

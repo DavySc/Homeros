@@ -72,7 +72,7 @@ flows: a Db2 for i cancel names no job (flow_sql_db2)~flows FLOWS=tests/flow_sql
 flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~			if (!depth) break;~			break;
 flows: Db2 for i's rows affected from another field (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~ca.p + 104, 4)~ca.p + 100, 4)
 flows: a Db2 for i table's scripts are a routine's of its name (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = X[xup((size_t)i, 0)].kind, !ask(~(!ask(
-flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~if (fmt_kind() != 1) tools_cmake~if (1) tools_cmake
+flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~if (fmt_kind() != 1 || m[2]~if (1 || m[2]
 flows: :Why no longer reaches the SQL client (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (why) sql_count(E, a);~else if (why) (void)a;
 flows: SPC m p counts rows instead of a preview (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (m[2] == 'p') sql_preview(e);~else if (0) sql_preview(e);
 flows: a preview runs the statement itself (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~		s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)~		if (plan != PREVIEW) s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)
@@ -235,6 +235,13 @@ flow sql_ch: a refused login gives no hint~flows FLOWS=tests/flow_sql_ch.txt~~sr
 flow sql_ch: a lost session leaves it open whether the statement ran~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~strstr(db_net(&s->db)->err, "SESSION_NOT_FOUND")~strstr(db_net(&s->db)->err, "SESSION_NOT_FOUND!")
 flow sql_ch: the row counts are explained, not run~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.plan = s->plan % COUNTS,~s->db.c.plan = s->plan,
 flows: a start does not read the undo the last editor kept (UndoKeep_today)~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~	if ((u = undo_kept(b))) ~	if (0 && (u = undo_kept(b))) 
+flow ch_test: the test's name keeps its suffix~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~	if (!x && n > 4 && !strcmp(b + n, ".j2")) while~	if (n) while
+flow ch_test: ClickHouse's random settings are on~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~--no-random-settings --no-random-merge-tree-settings -r 1~--no-random-merge-tree-settings -r 1
+flow ch_test: SPC m n takes 01_one for 01_one_more too~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~"^%s\\.", nm), quote~"^%s", nm), quote
+flow ch_test: what an earlier run gave can be accepted~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~str_addz(&c, "rm -rf"), quote(&c, dir);~str_addz(&c, "true"), quote(&c, dir);
+flow ch_test: SPC m n in C++ builds every target~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~ --target %s &&", types[P[cur].type], P[cur].target);~ &&", types[P[cur].type]);
+flow ch_test: SPC m n in C++ runs the test below the cursor's too~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~	size_t i = e->win->line + 1;¶	while (i-- > 0) {¶		size_t in~	size_t i = e->win->line + 2;¶	while (i-- > 0) {¶		size_t in
+flow ch_test: a ClickHouse test shows no keys of its own after SPC m~flows FLOWS=tests/flow_ch_test.txt~~src/keys/keys.c~d[*d == '+'] == 'T' ?~d[*d == '+'] == 'Q' ?
 flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	if (c == 'S' && d) {~	if (c == 'Z' && d) {
 flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~
 flows: \Tab in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~

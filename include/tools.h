@@ -107,6 +107,12 @@ int  tools_make(struct Editor *e, const char *cmd);
    a test): dotnet test of the method, else class, holding the cursor by
    the language server's symbols (lsp_locs' a and z), as a --filter on its
    full name.
+   In a C++ buffer m n builds the target m t chose, alone, and runs its
+   GoogleTest at or above the cursor.  In a file under tests/queries/ of a
+   repository with tests/clickhouse-test (ClickHouse's) m n runs that test
+   with it, and m a copies the .stdout it left over the .reference, as
+   clickhouse-test --record writes one; a test that passed leaves none,
+   and then nothing is written (thread 0's, agreed 2026-12-27).
    In a .zig buffer the keys m, r, t and n drive zig instead (FEATURES.md
    F5.8), the file written first: under the nearest build.zig zig build,
    zig build then zig build run on the pseudo-terminal, zig build test;
