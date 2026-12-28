@@ -1,0 +1,10 @@
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | A<C-o>jX<Esc>u
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | A<C-o>lX<Esc>u
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | QjQA<C-o>lX<Esc>u
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | QjQjQjQjQ0A<C-o>lX<Esc>u
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | QjQjQjQjQggA<C-o>lX<Esc>uu<C-r>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqjA<C-o>lX<Esc>u
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | i<C-o>zqj<C-o>ddY<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqji<C-o>dd<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqji<C-o>ddY<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqji<C-o>x<Esc>

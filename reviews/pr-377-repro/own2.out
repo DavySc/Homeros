@@ -1,0 +1,43 @@
+NOT CAUGHT	own 1: a step starts with set_curswant as it was (replay)	147s
+NOT CAUGHT	own 2: a step's beep stays (replay)	37s
+NOT CAUGHT	own 3: the first step from before the start keeps the column it left (replay)	36s
+caught: 2595 sequences: 12 differ from Neovim	own 4: the first step from before the start may pass the end (replay)	31s
+caught: 2595 sequences: 2 differ from Neovim	own 5: the kept column's step never wins over the one from before (replay)	40s
+caught: 2595 sequences: 45 differ from Neovim	own 6: a linewise motion failing from the start gives no step (replay)	42s
+caught: 2595 sequences: 18 differ from Neovim	own 7: at the buffer's start a search's start is a step whatever matches (replay)	42s
+NOT CAUGHT	own 8: a first step that stays is not the start (replay)	44s
+caught: 2595 sequences: 63 differ from Neovim	own 9: a first step out of the bounds counts (replay)	42s
+caught: 2595 sequences: 25 differ from Neovim	own 10: a step on a cursor adds a second one (replay)	41s
+caught: 2595 sequences: 3 differ from Neovim	own 11: a step that stays after its retry goes on (replay)	38s
+NOT CAUGHT	own 13: a short block line's end bound is the block's column (replay)	34s
+caught: 2595 sequences: 3 differ from Neovim	own 14: a block's first step is its last line's (replay)	43s
+caught: 2595 sequences: 3 differ from Neovim	own 15: the search's direction and offset stay as the steps left them (replay)	46s
+caught: 2595 sequences: 62 differ from Neovim	own 17: the cursor stays where the motion took it (replay)	48s
+NOT CAUGHT	own 18: zq runs in a replay (replay)	48s
+NOT CAUGHT	own 19: zq takes a : (replay)	51s
+caught: 2595 sequences: 141 differ from Neovim	own 20: the motion's second key is dropped from the steps (replay)	49s
+caught: 2595 sequences: 1 differ from Neovim	own 21: a block's left column is its start's (replay)	49s
+caught: 2595 sequences: 5 differ from Neovim	own 22: a block's right column is its start's (replay)	49s
+caught: 2595 sequences: 3 differ from Neovim	own 23: the steps take the column W->want had (replay)	55s
+caught: 2595 sequences: 8 differ from Neovim	own 24: a linewise motion in a block goes line by line (replay)	55s
+NOT CAUGHT	own 25: Visual zq leaves the cursor past a short line's end (replay)	52s
+caught: 2595 sequences: 12 differ from Neovim	own 26: zq's motion type is not reset (replay)	51s
+caught: 2595 sequences: 1 differ from Neovim	own 28: zq never beeps for what is no motion (replay)	55s
+caught: 2595 sequences: 1 differ from Neovim	own 29: zq runs while a register is executed (replay)	48s
+caught: FAIL test_keys_mc	own 30: the primary's gv is not set (replay)	5s
+caught: 2595 sequences: 77 differ from Neovim	own 31: the cascade's home is not set for zq (replay)	45s
+caught: 2595 sequences: 7 differ from Neovim	own 32: a search's steps go to the buffer's end only (replay)	47s
+caught: FAIL test_keys_mc	own 33: the match's start is the cursor (replay)	3s
+caught: 2595 sequences: 2 differ from Neovim	own 34: check_cursor_col before the second first step (replay)	49s
+caught: 2595 sequences: 2 differ from Neovim	own 35: Visual zq's area is forgotten by the next zq (replay)	51s
+NOT CAUGHT	own 12b: a block line's run leaves its column to the next (replay)	49s
+NOT CAUGHT	own 16b: set_curswant after the target's keys (replay)	49s
+caught: cc1: all warnings being treated as errors	own n1: Insert's mode is not put back after the target's keys (replay)	1s
+NOT CAUGHT	own n2: the insert's state is not put back after the target's keys (replay)	48s
+caught: 2595 sequences: 51 differ from Neovim	own n3: where the command left the primary is not noted (replay)	49s
+caught: FAIL test_keys_mc	own n4: the steps run with no request (replay)	5s
+NOT CAUGHT	own n5: the steps run while Visual mode is on (replay)	47s
+NOT CAUGHT	own n6: the steps run while a command is pending (replay)	35s
+NOT CAUGHT	own n7: the insert's state is not saved for the target's keys (replay)	32s
+caught: 2595 sequences: 3 differ from Neovim	own n8: the search's offset is not kept (replay)	32s
+END

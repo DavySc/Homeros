@@ -1,0 +1,16 @@
+DIFF text="<z> --\n    \n    éa x̀́ Foo. ა\n\n" keys=["gI", "c", "<C-t>", "<CR>", "<Esc>", "2Q", "f", "'", "]}", "Q", "gN", "2", "$", "I", "<C-t>", "<Esc>", "4", "e", "_", "Q", "1Q", "g;", "1Q"]
+  nvim  ['    c', '        <z> --', '        ', '    éa x̀́ Foo. ა', ''] [3, 0] [[2, 7], [3, 0], [4, 4]] None
+  ours  ['    c', '        <z> --', '        ', '    éa x̀́ Foo. ა', ''] [2, 0] [[2, 0], [2, 7], [4, 4]] None
+DIFF text="" keys=["i", "ა", "∀", "<Esc>", "Q", "1", "0", "A", "ა", "∀", "<PageDown>", "<BS>", ".", "<Esc>", "4", "T", ".", "O", ",", "<Del>", "<Esc>", "<C-l>", "zq", "#", "3", "zq", "N", "1", "0", "o", "<Home>", "<Esc>", "1", "zq", "gn", "gQ", "]C"]
+  nvim  [',,ა∀ა.ა.ა.ა.ა.ა.ა.ა.ა.ა.', '', '', '', '', '', '', '', '', '', '', ''] [1, 2] [[1, 2], [1, 8], [1, 12], [1, 16], [1, 20], [1, 24], [1, 28], [1, 32], [1, 36], [1, 40], [1, 44], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [12, 0]] None
+  ours  None {'error': 1, 'stderr': "src/keys/normal.c:1348:10: runtime error: index 19 out of bounds for type 'int [19]'\n"} None None
+DIFF text="    λx µ×÷\n    ẞß 𐐀x -- ∀\n  \n" keys=["Q", "zq", "4", "]]", "gg", "zq", "}", "gU", "f", " ", "4", "w", "W", "gi", "<BS>", "<Esc>", "gQ", "[C", "j", "2", "a", "<BS>", "<BS>", "<PageDown>", "y", "<Esc>", "gU", "g_", "{", "zq", "f", "]"]
+  nvim  ['Y    ΛX Μ×÷   ẞẞ 𐐀X-- ∀', 'YY '] [1, 0] [[1, 0], [2, 1]] None
+  ours  ['Y    ΛX Μ×÷   ẞẞ 𐐀X-- ∀', 'Y  '] [1, 0] [[1, 0]] None
+DIFF text="\n  } ა x 0x1f \"a b\"\n\tx éa Foo. µ×÷ Foo.\n  ́ { -- -3 Foo.\n" keys=["g;", "l", "c", " ", "<C-w>", "a", "a", "<Esc>", "3", "]]", "t", "'", "4", "X", "g_", "4", "|", "4", "gI", "<PageDown>", "a", "<Home>", "<CR>", "<Esc>", "1", "o", ".", "a", "<C-u>", "<Esc>", "S", "<BS>", "<PageDown>", "<C-d>", "(", "<Esc>"]
+  nvim  ['a', '  } ა x 0x1f "a b"', '\tx éa Foo. µ×÷ Foo.', '', ' ́ a{ -- -3 Foo.', '('] [6, 0] [] None
+  ours  ['a', '  } ა x 0x1f "a b"', '\tx éa Foo. µ×÷ Foo.', '', 'a{ -- -3 Foo.('] [5, 13] [] None
+DIFF text="    } [y] 0x1f é bar_1\n\"a b\" é x λx\n\t( ). bar_1 foo Foo.\n\tλx 👩‍💻 7 foo" keys=["gu", "0", "Q", "g,", "gi", "<BS>", "(", "é", "0", "<Esc>", "1", "zq", "][", "g~", " ", "F", "(", "[C", "<C-x>", "1Q", "][", "I", "<PageUp>", "a", "b", "<End>", "<Home>", "<Esc>"]
+  nvim  ['ab(é-1    } [y] 0x1f é bar_1', '"a b" é x λx', '\t( ). bar_1 foo Foo.', '\tabλx 👩\u200d💻 6 foo'] [4, 0] [[1, 0]] None
+  ours  ['(é-1    } [y] 0x1f é bar_1', '"a b" é x λx', '\t( ). bar_1 foo Foo.', '\tabλx 👩\u200d💻 6 foo'] [4, 0] [] None
+300 sequences (seed 11): 9 differ from Neovim

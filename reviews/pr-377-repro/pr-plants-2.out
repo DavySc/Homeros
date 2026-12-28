@@ -1,0 +1,34 @@
+caught: FAIL test_keys_ex	keys: '{ and '( set '' while they look for their place (test_keys_ex)	294s
+caught: 2595 sequences: 61 differ from Neovim	keys: multiple cursors: a motion that fails at the cursor ends zq there, where Neovim's clearopbeep() keeps the operator so the motion still steps (conform-mc replay)	43s
+caught: 2595 sequences: 85 differ from Neovim	keys: multiple cursors: zq's first step is never where the motion lands from just before the start (conform-mc replay)	44s
+caught: 2595 sequences: 21 differ from Neovim	keys: multiple cursors: zq's first step of a motion that keeps its column ("j") is not on the start's line (conform-mc replay)	44s
+caught: 2595 sequences: 1 differ from Neovim	keys: multiple cursors: a zq step that stays ("t" before its character) is not tried again from the next character (conform-mc replay)	40s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq stops at the buffer's end where 'wrapscan' takes a search around it (conform-mc replay)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq goes around the buffer past its first step (conform-mc replay)	2s
+caught: 2595 sequences: 31 differ from Neovim	keys: multiple cursors: zq of a search starts at the cursor, not at the match there (conform-mc replay)	44s
+caught: 2595 sequences: 4 differ from Neovim	keys: multiple cursors: a block line shorter than the block gets no step at its end (conform-mc replay)	36s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq's steps leave their message ("search hit BOTTOM") (test_keys_mc)	2s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq leaves the matches highlighted, so the cursors do not show (test_keys_mc)	3s
+caught: 2595 sequences: 97 differ from Neovim	keys: multiple cursors: zq leaves the primary where it began, not on a step (conform-mc replay)	40s
+caught: 2595 sequences: 5 differ from Neovim	keys: multiple cursors: zq's first step from the line above does not cross into its start ('whichwrap' l) (conform-mc replay)	43s
+caught: 2595 sequences: 3 differ from Neovim	keys: multiple cursors: zq's search steps leave the search going forward (conform-mc replay)	46s
+caught: 2595 sequences: 2 differ from Neovim	keys: multiple cursors: zq's steps leave jumps (conform-mc replay)	47s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq goes in the redo buffer, so . places the cursors again instead of what it repeated (conform-mc replay)	5s
+caught: 2595 sequences: 2 differ from Neovim	keys: multiple cursors: zq takes a text object (conform-mc replay)	49s
+caught: 2595 sequences: 56 differ from Neovim	keys: multiple cursors: zq's steps drop the motion's count (conform-mc replay)	50s
+caught: 2595 sequences: 59 differ from Neovim	keys: multiple cursors: Visual Q places no cursors (conform-mc replay)	48s
+caught: FAIL test_keys_mc	keys: multiple cursors: SPC M is not zq* (test_keys_mc)	5s
+caught: 2595 sequences: 19 differ from Neovim	keys: multiple cursors: a linewise motion in a Visual area steps from where the area begins on its line, not from its start (conform-mc replay)	50s
+caught: 2595 sequences: 152 differ from Neovim	keys: multiple cursors: Visual zq steps through the whole buffer, not the area (conform-mc replay)	308s
+caught: 2595 sequences: 3 differ from Neovim	keys: multiple cursors: zq in a block ended by $ stops at the block's right column (conform-mc replay)	47s
+caught: FAIL test_keys_mc	keys: multiple cursors: after zq of a search gv selects the cursor's character, not its match (conform-mc replay)	4s
+caught: 2595 sequences: 2 differ from Neovim	keys: multiple cursors: zq runs while a macro is recorded (conform-mc replay)	48s
+caught: 2595 sequences: 7 differ from Neovim	keys: / and Enter with no pattern drop the last offset, where Neovim's do_search() keeps it (conform-mc replay)	49s
+caught: 2595 sequences: 3 differ from Neovim	keys: multiple cursors: a mark motion of {} ( or ) inside a zq step ends keepjumps for the rest of it (conform-mc replay)	49s
+caught: 2595 sequences: 25 differ from Neovim	keys: multiple cursors: zq from Insert's CTRL-O places its cursors only once the insert ends (conform-mc replay)	49s
+caught: 2595 sequences: 26 differ from Neovim	keys: multiple cursors: zq's target from Insert's CTRL-O is typed as text (conform-mc replay)	48s
+caught: 2595 sequences: 3 differ from Neovim	keys: multiple cursors: zq from Insert's CTRL-O at a line's end moves the primary off its step (conform-mc replay)	47s
+caught: 2595 sequences: 2 differ from Neovim	keys: multiple cursors: zqg'a steps without its mark (conform-mc replay)	49s
+caught: 2595 sequences: 1 differ from Neovim	keys: multiple cursors: zq with a motion that fails at the cursor is dropped (conform-mc replay)	48s
+caught: 2595 sequences: 2 differ from Neovim	keys: multiple cursors: a Visual zq leaves the next zq keeping to its area (conform-mc replay)	49s
+END

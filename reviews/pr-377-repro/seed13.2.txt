@@ -1,0 +1,16 @@
+DIFF text="  \n    x𝓝 ). [y]\nა 👩‍💻 7 --\n    'c' ). -- 👩‍💻 x̀́\n" keys=["4", "guu", "g;", "g~", "l", "3", "zq", "go", "zq", "n", "0", "3", "]C", "1Q", "2", "zq", "1", "<BS>", "zq", "4", "go", "g_", "ge", "I", "<CR>", "c", "<Esc>", "C", "é", "<PageDown>", "b", "<Esc>", "4", "[C"]
+  nvim  ['  ', '  éb', '    x𝓝 ). [y]', '', 'é', '    ', ' b   éb'] [7, 7] [[2, 4], [7, 7]] None
+  ours  ['  ', '  é', '    x𝓝 ). [y]', '', 'é', '    ', ' b b  éb'] [7, 3] [[7, 3], [7, 8]] None
+DIFF text="éa\n  🇳🇱 λx 👩‍💻\n" keys=["g~~", "ge", "zq", "g*", "ge"]
+  nvim  ['ÉA', '  🇳🇱 λx 👩\u200d💻'] [1, 0] [[1, 0]] None
+  ours  ['ÉA', '  🇳🇱 λx 👩\u200d💻'] [1, 0] [] None
+DIFF text=" foo x ). \n\t[y] [y]\n" keys=["u", "g,", "gi", "<End>", "<Esc>", "4", "-", "1", "1", "c", "(", ".", "c", "a", "<CR>", "<Esc>", "gj", "1Q", "[(", "gj"]
+  nvim  [' foo x ). ', '\t[y] [y]'] [2, 2] [[2, 2]] None
+  ours  [' foo x ). ', '\t[y] [y]'] [2, 1] [[2, 1]] None
+DIFF text="  , ,\n\t\n    } 7 µ×÷\n\t <z> ( foo\n" keys=["zq", "N", "o", "∀", "b", "y", "<BS>", "^", "<Esc>", "S", "x", "x", "<PageDown>", "<Tab>", "<Esc>", "gQ", "gg", "(", "gu", "go", "Q", "4", "e", "C", "<Home>", "b", "<Del>", "<BS>", "ა", "<Esc>", "1", "-", "gi", "b", "<CR>", "<C-d>", "<C-w>", "𐐀", "<Esc>", ">", "]]", "2", "gi", "y", "<C-u>", ",", "<C-w>", "<Esc>", "<Del>", "gi", "y", "y", "é", "<PageUp>", "<Esc>"]
+  nvim  ['yyé   b𐐀ა', '      xx', '            ', '        ა\udcf0yyé\udc90\udc90\udc80', '                 <z> ( foo'] [4, 14] [[1, 2]] None
+  ours  ['ა', '  xx', '\t', '    ა\udcf0yyé\udc90\udc90\udc80', '             <z> ( foo'] [4, 10] [] None
+DIFF text="  \n'c' \"a b\"\n" keys=["2", "zq", "2", "e", "gQ", "Q", "O", "c", "<Tab>", "∀", ",", "<Esc>", "g_", "gu", "b", "Q", "4", "gi", "<Home>", "<C-t>", "<Esc>", "e", "X", "Q", ")", "gn"]
+  nvim  ['  c ∀,', '  ', '   c   ∀,', '\'c\' "a b"'] [4, 8] [[1, 0], [1, 2], [3, 2]] None
+  ours  ['  c ∀,', '  ', '    c  ∀,', '\'c\' "a b"'] [4, 8] [[1, 0], [1, 2], [3, 7]] None
+300 sequences (seed 13): 10 differ from Neovim (1 where Neovim wrote a split character)

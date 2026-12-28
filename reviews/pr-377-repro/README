@@ -16,3 +16,12 @@ own.txt, own.out      my 36 planted bugs (12 and 16 broke the build; 12b and 16b
 pr-plants.out         the PR's 28 plants
 keys-map-plants.out   the 118 plants aimed at tests/test_keys_map.c
 seed11.txt, seed12.txt  the differing cases of tools/conform.py --mc, 300 cases each
+
+Second pass (head f5b47285; the driver is /tmp/rv/drv2 there):
+c11.txt               95 more Insert CTRL-O cases
+c12.txt, c14.txt      the differing ones without zq in the insert (older differences)
+c13.txt               cases aimed at search_keep()'s deleted saves and at g'a
+call.txt              all 281 cases, run through the mutant drivers with mut.py
+own2.txt, own2.out    my planted bugs again, n1 to n8 on the fix commit
+pr-plants-2.out       the PR's 33 plants
+seed11.2.txt, seed13.2.txt, s13zq.txt  random --mc cases, and seed 13's zq differences to shrink with red.py
