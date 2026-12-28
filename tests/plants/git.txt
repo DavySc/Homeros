@@ -160,6 +160,7 @@ git: a commit's end holds every key (hold_check)~test TESTS=git~~src/git/keys.c~
 git: a third key after an outside change waits and acts on a list not seen (hold_check)~test TESTS=git~~src/git/write.c~	if (stale(r, w)) return -1;¶~
 git: a finished git read asks for no redraw, so the branch shows only after a key (test_git_signs)~test TESTS=git_signs~~src/git/git.c~	git_show(r, &r->st);¶	core_changed = 1;~	git_show(r, &r->st);
 git: owners.txt: a file removed with remove() outside src/file~dupes~~src/git/os.c~{ file_remove(info); return -1; }~{ remove(info); return -1; }
+git: a question takes no paste~test TESTS=git~~src/git/keys.c~if (k >= KEY_PASTE) P.n = keys_pasted(P.in, P.n, sizeof P.in - 1);~if (k >= KEY_PASTE) return;
 git: a : line's or a map's keys wait for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->mode != MODE_NORMAL || e->ks.pending || pend~pend
 git: a map's second key waits for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~pend
 git: gs waits for a commit's end (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~e->ks.pending
