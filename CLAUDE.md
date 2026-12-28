@@ -46,7 +46,7 @@ Prefer copying the behaviour of a reference editor (Neovim 0.12 first; Helix, Em
 | `src/<module>/` | a package's real implementation; once it has `.c` files the Makefile builds it instead of `ref/<module>.c`; a `build.mk` there adds its libraries (`CPPFLAGS`, `LIBS`, from pkg-config) and objects built outside our warnings (`OBJS`, into `build/<module>/`) | that package |
 | `tests/` | unit tests, fuzzers, the Neovim conformance driver and its recorded traces | thread 0; a package adds its own `tests/test_<module>*.c` and `tests/fuzz_<module>*.c`, and replaces `tests/plants/<module>.txt` (the plants aimed at `ref/<module>.c`) with plants for its code; the Makefile and `planted.sh` find them by name |
 | `tools/` | `conform.py` (differential test against nvim), `planted.sh` (every check fails on a planted bug), `dupes.py` (copied code) | thread 0 |
-| `design/` | the design package, copied unchanged | changes go through DESIGN.md's rules |
+| `design/` | the design package, copied unchanged; `design/proofs/c/`: the proofs of C down to machine code (its README), owner: the thread that proves | changes go through DESIGN.md's rules |
 | `Makefile`, `README.md`, `.github/` | the build and the check, the overview, CI | thread 0 |
 | `assets/` | the app icon and desktop file (PR 55) | thread 0 |
 | `reviews/` | one report per package review (`reviews/package-<n>.md`) and its repro files | that review's thread |

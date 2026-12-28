@@ -1,0 +1,243 @@
+--- a/NautyVerified/Build/Compile.lean
++++ b/NautyVerified/Build/Compile.lean
+@@ -1,10 +1,14 @@
+-import NautyVerified.Source.Dense
++import NautyVerified.Source.Link
+ 
+ /-!
+ # Compiling the linked program
+ 
++(Cut for Homeros to the compiler run: nauty-verified's version goes on to
++write the assembly as JSON.  And O2 for its O0: `u16_correct` holds for both,
++and O0 is five times slower than gcc -O2.)
++
+ `compileProgram` runs CompCert4Lean's `transf_c_program` on a linked
+-`Csyntax` program with the driver's O0 configuration, as
++`Csyntax` program with the driver's O2 configuration, as
+ `Prototype.compileDecoded` does for one translation unit, and returns the
+ assembly interchange JSON together with the assembly name of every
+ identifier, for the bridge's `print_named` operation.
+@@ -15,11 +19,11 @@
+ open Lean CompCert4Lean CompCert4Lean.Prototype
+ open CompCert4Lean.Foundation.Numbers.Rocq.Coq
+ 
+-/-- The configuration the theorem is about: O0, no PIC, no PIE, no common symbols. -/
+-def config : Config.CompilerConfig := Prototype.cfg
++/-- The configuration the theorem is about: O2, no PIC, no PIE, no common symbols. -/
++def config : Config.CompilerConfig := Prototype.optimizedCfg
+ 
+ def inlining : Backend.Inlining.InliningConfig :=
+-  Prototype.inlineCfg
++  { Prototype.inlineCfg with enabled := true, inlineStatus := fun _ => .noSpecifier }
+ 
+ def compile (fresh : positive) (p : Cfrontend.Csyntax.program) :
+     Except String X86.Asm.program :=
+@@ -28,15 +32,4 @@
+   | .OK target => .ok target
+   | .Error errors => .error ("Lean compiler: " ++ errorText errors)
+ 
+-/-- An assembler-safe symbol for a key: `unit:name` becomes `name.unit`. -/
+-def asmName (key : String) : String :=
+-  match key.splitOn ":" with
+-  | [unit, name] => s!"{name}.{unit}"
+-  | _ => key
+-
+-def compileJson (fresh : positive) (p : Cfrontend.Csyntax.program) : Except String Json := do
+-  let target ← compile fresh p
+-  return Json.mkObj [("format", .str formatVersion), ("target", .str "x86_64-linux-sysv-O0"),
+-    ("allocator", .str "irc"), ("program", ← enc_AProgram codecFuel target)]
+-
+ end NautyVerified.Build
+--- a/NautyVerified/Proofs/Alloc/Malloc.lean
++++ b/NautyVerified/Proofs/Alloc/Malloc.lean
+@@ -1,8 +1,7 @@
+-import NautyVerified.Program.Env
+-import NautyVerified.Proofs.Alloc.Blocks
+ import NautyVerified.Logic.Call
+ import NautyVerified.Logic.Array
+ import NautyVerified.Logic.PtrArith
++import NautyVerified.Proofs.Syntax
+ 
+ /-!
+ # `malloc`
+@@ -15,15 +14,14 @@
+ 
+ namespace NautyVerified.Proofs.Alloc
+ 
+-variable {ge : CompCert4Lean.Cfrontend.Clight.genv} [E : NautyVerified.Program.NautyEnv ge]
+-set_option linter.unusedSectionVars false
++variable {ge : CompCert4Lean.Cfrontend.Clight.genv} 
+ 
+ open CompCert4Lean CompCert4Lean.Cfrontend.Clight CompCert4Lean.Common.Globalenvs
+ open CompCert4Lean.Common.Values CompCert4Lean.Common.ExternalCalls CompCert4Lean.Common.Events
+ open CompCert4Lean.Common.Memory CompCert4Lean.Common.Memtype CompCert4Lean.Common.AST
+ open CompCert4Lean.Common.Memdata
+ open CompCert4Lean.Foundation.Numbers.Rocq.Coq CompCert4Lean.Lib.Maps CompCert4Lean.Lib.Integers
+-open NautyVerified NautyVerified.Logic NautyVerified.Program NautyVerified.Word
++open NautyVerified NautyVerified.Logic NautyVerified.Word NautyVerified.Proofs
+ 
+ theorem vptrofs_lr (N : Nat) : Vptrofs (Ptrofs.repr (zOfInt N)) = .Vlong (lr N) := by
+   unfold Vptrofs
+--- a/NautyVerified/Statement/Compose.lean
++++ b/NautyVerified/Statement/Compose.lean
+@@ -1,5 +1,4 @@
+-import NautyVerified.Statement.Dense
+-import NautyVerified.Statement.Compiler
++import NautyVerified.Statement.Harness
+ import CompCert4Lean.Cfrontend.ClightDeterm
+ import NautyVerified.Word.Machine
+ 
+@@ -30,7 +29,6 @@
+ open CompCert4Lean.Common.Smallstep CompCert4Lean.Common.ExternalCalls CompCert4Lean.Common.Values
+ open CompCert4Lean.Cfrontend.Clight
+ open CompCert4Lean.Lib.Integers
+-open Hex.GraphIso
+ 
+ /-- Forget the result of every syscall other than `nv_read`. -/
+ def normEv : event → event
+@@ -430,23 +428,4 @@
+ 
+ end
+ 
+-/-! ## The dense program -/
+-
+-/-- The pinned Clight of the linked dense program, under `xi`. -/
+-abbrev L : semantics := LP Source.dense.locals
+-
+-abbrev LStar := LPStar Source.dense.locals
+-
+-/-- One execution of the pinned Clight program that reads the input and
+-writes `expected G` determines every behaviour of the binary consistent with
+-the input. -/
+-theorem binary_of_execution {n k : Nat} (G : Colored n k) {ins : List Int} {tp : X86.Asm.program}
+-    (hc : Compiled tp)
+-    (hex : ∃ s₀ sF t₀, L.initial_state s₀ ∧ LStar s₀ t₀ sF ∧
+-      L.final_state sF (Lib.Integers.Int.repr .Z0) ∧ reads t₀ = ins.map some ∧ VloadsZero t₀ ∧
+-      writes t₀ = expected G) :
+-    ∀ beh, program_behaves (X86.Asm.semantics Build.config xi tp) beh → Consistent ins beh →
+-      ∃ t, beh = .Terminates t (Lib.Integers.Int.repr .Z0) ∧ writes t = expected G :=
+-  binary_of_backward (dense_backward tp hc xi) hex
+-
+ end NautyVerified.Statement
+--- a/NautyVerified/Statement/Harness.lean
++++ b/NautyVerified/Statement/Harness.lean
+@@ -1,23 +1,13 @@
+ import NautyVerified.Build.Compile
+ import CompCert4Lean.Common.Behaviors
+-import HexGraphIso
+ 
+ /-!
+-# The dense harness: environment, input and output
++# The environment, and what a run reads and writes
+ 
+-The verified program is `dense_main.c` linked with nauty. It reads its input
+-through the external function `nv_read` and writes its output through
+-`nv_write` (`c/harness/nv_io.h`). This module fixes
+-
+-* `xi`: the external-call environment of the end-to-end theorem. `nv_read`
+-  returns any `long`, recorded in the trace as a system-call event;
+-  `nv_write` records its argument; nothing else external is ever called;
+-* `Encodes G ins`: the numbers read encode the coloured graph `G`;
+-* `Consistent ins beh`: in the behaviour `beh`, the values `nv_read` returned
+-  follow `ins`, and every read of nauty's volatile `nauty_kill_request`
+-  returned 0 (nothing asked nauty to stop);
+-* `expected G`: the numbers the harness writes when nauty computes what
+-  HexGraphIso's search computes on `G`.
++From nauty-verified, without its graphs.  `xi`: `nv_read` returns any `long`,
++recorded in the trace; `nv_write` records its argument; nothing else external
++is ever called.  `Consistent ins beh`: in the behaviour `beh` the values read
++follow `ins`.
+ -/
+ 
+ namespace NautyVerified.Statement
+@@ -25,7 +15,6 @@
+ open CompCert4Lean CompCert4Lean.Common.Events CompCert4Lean.Common.Values
+ open CompCert4Lean.Common.Behaviors CompCert4Lean.Common.ExternalCalls CompCert4Lean.Common.Globalenvs
+ open CompCert4Lean.Foundation.Numbers.Rocq.Coq CompCert4Lean.Lib.Integers
+-open Hex.GraphIso
+ 
+ /-- CompCert's strings, as ported from Rocq. -/
+ abbrev RString := Foundation.RocqString.Rocq.Coq.Strings.String.string
+@@ -183,19 +172,6 @@
+   external := { sem := extSem, properties := extSem_properties }
+   inlineAssembly := { sem := fun _ _ => noSem, properties := fun _ sg => empty_properties sg }
+ 
+-/-! ## Input -/
+-
+-/-- The numbers `dense_main` reads encode `G`: `n`, the colour of each vertex,
+-the number of edges, and each edge as its two (distinct) endpoints. Every edge
+-of `G` appears exactly once, in one orientation. -/
+-def Encodes {n k : Nat} (G : Colored n k) (ins : List Int) : Prop :=
+-  ∃ es : List (Fin n × Fin n),
+-    ins = [(n : Int)] ++ (List.finRange n).map (fun v => ((G.coloring.cells.get v).val : Int)) ++
+-      [(es.length : Int)] ++ es.flatMap (fun e => [(e.1.val : Int), (e.2.val : Int)]) ∧
+-    es.Nodup ∧ (∀ u v, (u, v) ∈ es → (v, u) ∉ es) ∧
+-    (∀ e ∈ es, e.1 ≠ e.2) ∧
+-    ∀ u v : Fin n, G.graph.adj u v = true ↔ ((u, v) ∈ es ∨ (v, u) ∈ es)
+-
+ /-! ## Traces -/
+ 
+ /-- The values `nv_read` returned, in order (`none` for a result that is not an
+@@ -230,46 +206,4 @@
+   | .Reacts T => ∀ k, reads ((List.range k).map T) <+: ins.map some ∧
+       VloadsZero ((List.range k).map T)
+ 
+-/-! ## Output -/
+-
+-/-- nauty's setwords of a row: word `w` holds vertices `64 w .. 64 w + 63`,
+-most significant bit first, as a signed `long`. -/
+-def rowWords {n : Nat} (m : Nat) (s : Nauty.VSet n) : List Int :=
+-  (List.range m).map fun w =>
+-    (BitVec.ofNat 64 ((List.range 64).foldl
+-      (fun acc b => if 64 * w + b < n ∧ s.mem (64 * w + b) then acc + 2 ^ (63 - b) else acc) 0)).toInt
+-
+-/-- `SETWORDSNEEDED(n)`. -/
+-def setwordsNeeded (n : Nat) : Nat := (n + 63) / 64
+-
+-/-- A count as a C `int` holds it (modulo `2^32`, signed), which is what
+-`nv_write` receives for the `int` members of `statsblk`. -/
+-def asInt (v : Nat) : Int := (BitVec.ofNat 32 v).toInt
+-
+-/-- A count as an `unsigned long` member of `statsblk` cast to `long`
+-(modulo `2^64`, signed). -/
+-def asLong (v : Nat) : Int := (BitVec.ofNat 64 v).toInt
+-
+-/-- The final search state of HexGraphIso's dense search on `G`. -/
+-def finalState {n k : Nat} (G : Colored n k) : Nauty.Search n :=
+-  let (lab0, cellEnds) := Nauty.initialPartition G
+-  (Nauty.runState n (Nauty.rowsOf G) lab0 cellEnds).2
+-
+-/-- What `dense_main` writes when nauty computes what HexGraphIso computes:
+-each generator HexGraphIso's search emits (`TraceRun.emitted`, tag 1), the canonical labelling (2), the orbits (3),
+-the canonical graph's setwords (4) and the statistics (5), the last of which,
+-`errstatus`, is 0. The statistics are written as the C types hold them
+-(`asInt`, `asLong`): nothing bounds the search's counters, and nauty never
+-reads them back to make a decision. -/
+-def expected {n k : Nat} (G : Colored n k) : List Int :=
+-  let r := Nauty.runColoredTraced G
+-  let m := setwordsNeeded n
+-  r.emitted.toList.flatMap (fun p => 1 :: p.toList.map (fun (i : Nat) => (i : Int))) ++
+-  (2 :: r.result.canonlab.toList.map (fun (i : Nat) => (i : Int))) ++
+-  (3 :: (finalState G).orbits.toList.map (fun (i : Nat) => (i : Int))) ++
+-  (4 :: r.result.canong.toList.flatMap (rowWords m)) ++
+-  [5, asInt r.result.numorbits, asInt r.result.numgenerators, asLong r.result.numnodes,
+-    asLong r.result.numbadleaves, asInt r.result.maxlevel, asLong r.result.tctotal,
+-    asLong r.result.canupdates, 0]
+-
+ end NautyVerified.Statement
+--- a/NautyVerified/Tools/PrintClight.lean
++++ b/NautyVerified/Tools/PrintClight.lean
+@@ -1,4 +1,4 @@
+-import NautyVerified.Source.Dense
++import NautyVerified.Source.Link
+ 
+ /-!
+ # Printing Clight as Lean source
+@@ -117,7 +117,4 @@
+       s!"(.LScons {c}\n{ind (d+2)}{stS (d+2) st}\n{ind (d+2)}{lsS (d+2) rest})"
+ end
+ 
+-def names : Nat → Option String := fun i =>
+-  NautyVerified.Source.dense.keys[i - 1]?
+-
+ end NautyVerified.Tools

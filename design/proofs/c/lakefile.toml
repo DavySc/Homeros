@@ -1,0 +1,26 @@
+name = "homeros-proof"
+defaultTargets = ["HomerosProof"]
+
+[[require]]
+name = "hardwarefloat"
+git = "https://github.com/kim-em/lean-hardware-float"
+rev = "c992de6c0d284a4b2f92db44bb7b18af6cf3260b"
+
+[[require]]
+name = "compcert4lean"
+git = "https://github.com/fanlong/compcert4lean"
+rev = "0dff26a436fd09fb6a4d3c448785bb47061c5bbd"
+
+# The C as CompCert's front end reads it (export.py): a change to it checks the
+# proofs again.
+[[input_dir]]
+name = "csyntax"
+path = "c/csyntax"
+
+[[lean_lib]]
+name = "HomerosProof"
+needs = ["csyntax"]
+
+# The generic part of kim-em/nauty-verified, which setup.sh fetches.
+[[lean_lib]]
+name = "NautyVerified"
