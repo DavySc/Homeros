@@ -770,6 +770,7 @@ static void nv_brackets(Cmdarg *cap)
 		/* Neovim 0.12's default mappings "[<Space>" and "]<Space>": count
 		   empty lines above or below; the cursor stays on its text */
 		if (checkclearopq(oap)) return;
+		prep_redo_cmd(cap);
 		long n = cap->count1, l = (long)W->line;
 		char *b = calloc((size_t)n, 1);
 		if (!b) return;
@@ -777,6 +778,7 @@ static void nv_brackets(Cmdarg *cap)
 		Pos c = cur();
 		append_lines(cap->cmdchar == '[' ? l - 1 : l, b, n - 1);
 		free(b);
+		b_op_start = b_op_end = c;   /* the maps are g@l */
 		if (cap->cmdchar == '[') c.lnum += n;
 		setcur(c);
 		return;
