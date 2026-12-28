@@ -78,10 +78,17 @@ static void hook(char op, int fd, const char *on)
 }
 ssize_t write(int fd, const void *b, size_t n) { hook('w', fd, NULL); return syscall(SYS_write, fd, b, n); }
 ssize_t read(int fd, void *b, size_t n) { hook('R', fd, NULL); if (bad_read && !--bad_read) { errno = bad_errno; return -1; } return syscall(SYS_read, fd, b, n); }
-int fsync(int fd) { hook('s', fd, NULL); return (int)syscall(SYS_fsync, fd); }
-int fstat(int fd, struct stat *st) { hook('f', fd, NULL); return (int)syscall(SYS_newfstatat, fd, "", st, AT_EMPTY_PATH); }
+static int dir_errno, fstat_errno, lstat_errno;   /* what a directory's fsync, every fstat and every lstat fail with */
+int fsync(int fd)
+{
+	struct stat st;
+	hook('s', fd, NULL);
+	if (dir_errno && !syscall(SYS_newfstatat, fd, "", &st, AT_EMPTY_PATH) && S_ISDIR(st.st_mode)) { errno = dir_errno; return -1; }
+	return (int)syscall(SYS_fsync, fd);
+}
+int fstat(int fd, struct stat *st) { hook('f', fd, NULL); if (fstat_errno) { errno = fstat_errno; return -1; } return (int)syscall(SYS_newfstatat, fd, "", st, AT_EMPTY_PATH); }
 int stat(const char *restrict p, struct stat *restrict st) { hook('t', -1, p); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, 0); }
-int lstat(const char *restrict p, struct stat *restrict st) { hook('l', -1, p); return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, AT_SYMLINK_NOFOLLOW); }
+int lstat(const char *restrict p, struct stat *restrict st) { hook('l', -1, p); if (lstat_errno) { errno = lstat_errno; return -1; } return (int)syscall(SYS_newfstatat, AT_FDCWD, p, st, AT_SYMLINK_NOFOLLOW); }
 static int flags_errno;   /* what a rename with flags answers: EINVAL as NFS (rename(2)), ENOSYS as an old kernel; EIO fails every rename */
 int renameat2(int a, const char *p, int b, const char *q, unsigned fl) { hook('x', -1, q); if (flags_errno && fl) { errno = flags_errno; return -1; } return (int)syscall(SYS_renameat2, a, p, b, q, fl); }
 int rename(const char *p, const char *q) { hook('r', -1, q); if (flags_errno == EIO) { errno = EIO; return -1; } return (int)syscall(SYS_renameat2, AT_FDCWD, p, AT_FDCWD, q, 0); }
@@ -128,7 +135,7 @@ static int load(FileId *id)
 
 static int save(Text *t, FileId *id, char *kept)
 {
-	static const char *const end[] = { ")ok\n", ")changed\n", ")kept\n", ")err\n" };
+	static const char *const end[] = { ")ok\n", ")changed\n", ")kept\n", ")err\n", ")unsynced\n" };
 	kept[0] = 0;
 	say("(\n");
 	int r = file_save(path, t, text_len(t), 0, id, 0, kept, 512);
@@ -459,6 +466,9 @@ static void fallbacks(void)
 		CHECK(!setenv("XDG_STATE_HOME", st2, 1));
 		CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
 		CHECK(!stat(path, &st) && st.st_uid == 0 && (st.st_mode & 0777) == 0666);   /* owner kept */
+		/* a directory we may write in but not read cannot be synced */
+		snprintf(cmd, sizeof cmd, "%s/new", dir);
+		CHECK(!chmod(dir, 0300) && file_save(cmd, t, strlen(NEW), 0, &none, 0, kept, sizeof kept) == SAVE_OK && !unlink(cmd));
 		CHECK(!chmod(dir, 0555));
 		Text *s2 = text_new(OLD, strlen(OLD));
 		CHECK(!load(&id) && save(s2, &id, kept) == SAVE_OK && is(path, OLD));    /* read-only directory */
@@ -503,6 +513,47 @@ static void errors(void)
 	plain();
 	text_free(t);
 	puts("  a write failing part way: nothing replaced, the original put back in place, nothing left behind");
+}
+
+/* calls whose failure was not looked at (found by the proof of this code) */
+static void failures(void)
+{
+	Text *t = text_new(NEW, strlen(NEW));
+	FileId id;
+	char kept[512], *d, *l = hard;
+	size_t n;
+	/* the new name may not outlive a power loss: no :w that says it is saved,
+	   and the journal stays; the next save, with the disk well again, is one */
+	plain();
+	CHECK(!load(&id));
+	dir_errno = EIO;
+	CHECK(save(t, &id, kept) == SAVE_UNSYNCED && errno == EIO && is(path, NEW));
+	dir_errno = 0;
+	CHECK(save(t, &id, kept) == SAVE_OK);
+	/* the backup's name: the file is not touched without it */
+	linked();
+	CHECK(!load(&id));
+	dir_errno = EIO;
+	CHECK(save(t, &id, kept) == SAVE_ERR && errno == EIO && is(path, OLD) && !kept[0] && count_backups(state) == 0);
+	/* a file system that syncs no directory saves all the same */
+	dir_errno = EINVAL;
+	CHECK(save(t, &id, kept) == SAVE_OK && is(path, NEW));
+	plain();
+	CHECK(!load(&id) && save(t, &id, kept) == SAVE_OK && is(path, NEW));
+	dir_errno = 0;
+	/* no flags to rename with, and the look at the name fails: what may be
+	   there stays */
+	put(l, OLD);
+	flags_errno = EINVAL, lstat_errno = EACCES;
+	CHECK(file_move(l, path) == -1 && errno == EACCES && is(path, NEW) && is(l, OLD));
+	flags_errno = lstat_errno = 0;
+	/* a look at an open file that fails says so, whatever stood in memory */
+	fstat_errno = EIO;
+	CHECK(file_load(path, &d, &n, &id) == -1 && errno == EIO && !d && !id.exists);
+	fstat_errno = 0;
+	plain();
+	text_free(t);
+	puts("  a failed sync of a directory is a failed save, but not where there is none; a failed look at a file moves and reads nothing");
 }
 
 static void watch(void)
@@ -590,6 +641,7 @@ int main(void)
 	}
 	fallbacks();
 	errors();
+	failures();
 	watch();
 	text_free(t);
 	quiet = 1;

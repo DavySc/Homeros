@@ -1980,7 +1980,7 @@ int core_modified(const Buf *b) { return b->undo && !b->nofile && undo_seq(b->un
 /* core_write; 1: written, and the message says where another program's version is kept */
 static int save(Editor *e, Buf *b, int force)
 {
-	char kept[4096];
+	char kept[4096] = "";
 	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }
 	/* oil's BufWriteCmd: the file manager's buffer writes its actions */
 	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);
@@ -2002,6 +2002,12 @@ static int save(Editor *e, Buf *b, int force)
 	int r = file_save(b->path, b->text, n, b->dos, &b->id, force, kept, sizeof kept);
 	if (r == SAVE_CHANGED) {
 		core_msg(e, "E13: \"%s\" changed on disk since it was read (add ! to override)", b->path);
+		return -1;
+	}
+	/* a failed fsync is a failed write (E667), here also the directory's,
+	   which Neovim never syncs: still modified, and the journal kept */
+	if (r == SAVE_UNSYNCED) {
+		core_msg(e, "E667: Fsync failed: the directory of \"%s\": %s%s%s", b->path, strerror(errno), *kept ? "; another program's version is in " : "", kept);
 		return -1;
 	}
 	if (r != SAVE_OK && r != SAVE_KEPT) {

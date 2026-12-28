@@ -4,7 +4,7 @@ every history is a path of the model (make follow).  The events: tests/test_file
 import sys
 
 EXT = {"E": "ExtWrite", "M": "ExtMove", "uf": "ExtDelete"}   # other programs
-END = {"!": "Crash", ")ok": "Saved", ")changed": "Refuse", ")kept": "Kept", ")err": "Failed"}
+END = {"!": "Crash", ")ok": "Saved", ")changed": "Refuse", ")kept": "Kept", ")err": "Failed", ")unsynced": "Unsynced"}
 
 def in_place(calls, end):
     out, at = [], 0
@@ -17,7 +17,7 @@ def in_place(calls, end):
         elif x == "wf" and at < 5: out.append("Write"); at = 5
         elif x == "sf": at = 6
         elif x == "ff" and at == 6: out.append("Sync"); at = 7   # the identity it keeps is taken here
-        elif x == "ub" and not (at == 4 and end == ")changed"): out.append("Clean")
+        elif x == "ub" and at > 4: out.append("Clean")
     return out
 
 def swapped(calls, end):
@@ -27,6 +27,7 @@ def swapped(calls, end):
         elif x == "tf" and at == 0: out.append("Check"); at = 1
         elif x == "st": out.append("WriteTmp")
         elif x in ("xf", "rf") and "rf" not in calls[i + 1:] and end != ")err": out.append("Swap")   # not one that was refused
+        elif x == "sd" and end != ")unsynced": out.append("SyncDir")
     return out
 
 model, log = sys.argv[1], open(sys.argv[2]).read().split()
