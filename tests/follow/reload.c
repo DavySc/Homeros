@@ -37,13 +37,30 @@ static void step(const char *s)
 	printf("%s<<\"%s\", %d, %s, %s>>", sep, s, v, core_modified(e.buf) ? "TRUE" : "FALSE", e.buf->changed ? "TRUE" : "FALSE");
 	sep = ", ";
 }
-/* the watch's events read, as the loop does; 0: none there */
+/* the watch's events read, by us or by the 32nd key (loop_breakcheck), which
+   may be before or after the change that key belongs to */
+static const char *doing;   /* that change, until logged */
+static int was;
+static void done(void) { if (doing) step(doing); doing = NULL; }
+static void seen(void *ctx, int fd)
+{
+	if (core_modified(e.buf) != was) done();
+	core_watch(ctx, fd);
+	step("Wake");
+}
+static void keys(const char *s, const char *k)
+{
+	doing = s, was = core_modified(e.buf);
+	loop_unwatch(e.buf->watch), loop_watch(e.buf->watch, seen, &e);
+	for (; *k; k++) keys_feed(&e, *k, 0);
+	done();
+}
+/* 0: none there */
 static int wake(void)
 {
 	struct pollfd p = { e.buf->watch, POLLIN, 0 };
 	if (poll(&p, 1, 0) != 1) return 0;
-	core_watch(&e, e.buf->watch);
-	step("Wake");
+	seen(&e, e.buf->watch);
 	return 1;
 }
 static void turn(const char *s) { wake(); loop_once(0); step(s); }
@@ -90,10 +107,8 @@ int main(int argc, char **argv)
 			turn("Quiet");
 			break;
 		case 6:
-			if (core_modified(e.buf)) { keys_feed(&e, 'u', 0); step("Undo"); if (rand() % 2) turn("Turn"); break; }
-			for (const char *c = "ggIx"; *c; c++) keys_feed(&e, *c, 0);
-			keys_feed(&e, KEY_ESC, 0);
-			step("Edit");
+			if (core_modified(e.buf)) { keys("Undo", "u"); if (rand() % 2) turn("Turn"); }
+			else keys("Edit", "ggIx\33");
 			break;
 		default:
 			if (part || !core_modified(e.buf)) break;
@@ -103,6 +118,9 @@ int main(int argc, char **argv)
 			gone = 0;
 			step("Save");
 		}
+		/* a timer still set fires, or its once-a-second deadline would
+		   reach into the next history (core_free cancels it) */
+		wake(), skew += 100000000, loop_once(0);
 		if (part) close(fd);
 		printf("%s>>%s\n", *sep == '<' ? sep : "", h > 1 ? "," : "}\n====");
 		core_free(&e);

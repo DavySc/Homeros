@@ -215,7 +215,9 @@ specs:
 # their runs, TLC checks that each history is a path of Save, SaveInPlace and
 # FileReload, and Lean that each undo gives the text Undo.lean's `jump` gives.
 # The .cfg's number of states says the histories are as long as before: some
-# bugs only cut them short
+# bugs only cut them short.  FileReload's also moves when an edit reads more
+# or fewer keys (every 32nd polls the watch), Follows does not.  Not told apart
+# here, test_file_save does: Save's "nofsync", SaveInPlace's "reuse"
 follow: $(OBJS) san-objs
 	@mkdir -p build/follow
 	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
@@ -223,7 +225,7 @@ follow: $(OBJS) san-objs
 	  gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/$${t##*/} tests/$$t.c $(call o,san,$(SRCS)) $(OBJS) $(LIBS) || exit 1; done
 	@TRACE=/dev/fd/3 build/follow/test_file_save 3>build/follow/save.log >build/follow/save.out || { cat build/follow/save.out; exit 1; }
 	@for m in Save SaveInPlace; do python3 tests/follow/save.py $$m build/follow/save.log >build/follow/$${m}T.tla || exit 1; done
-	build/follow/reload 60 1 >build/follow/FileReloadT.tla
+	build/follow/reload 600 1 >build/follow/FileReloadT.tla
 	bash build/follow/check.sh
 	build/follow/undo 200 1 >build/follow/undo.log
 	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean

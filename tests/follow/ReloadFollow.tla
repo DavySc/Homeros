@@ -19,5 +19,6 @@ Act(e) ==
 TInit == Init /\ h \in T /\ n = 0
 TNext == /\ n < Len(h) /\ n' = n + 1 /\ h' = h /\ Act(h[n'][1])
          /\ h[n'][2] = text' /\ h[n'][3] = modified' /\ h[n'][4] = changed'
+\* every branch must go on, so this holds only while a step's outcome is fixed by what is seen
 Follows == n < Len(h) => ENABLED TNext
 =============================================================================

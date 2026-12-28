@@ -42,9 +42,10 @@ static int bad_read, bad_errno;   /* the read that fails, counted down */
 
 /* ops: w write, s fsync, f fstat, t stat, l lstat, x renameat2, r rename,
    u unlink, c ftruncate, R read */
-/* With TRACE=file, every call goes there with what it is on (f the file, b the
-   backup, t a temp, d a directory), between "(" and the save's result; E is
-   an outside write, M an outside file moved there, ! a crash: tests/follow/save.py reads it. */
+/* With TRACE=file (not in /tmp, watched here), every call goes there with what
+   it is on (f the file, b the backup, t a temp, d a directory), between "("
+   and the save's result; E is an outside write,
+   M an outside file moved there, ! a crash: tests/follow/save.py reads it. */
 static char path[256];
 static void say(const char *s)
 {
