@@ -1,0 +1,32 @@
+core: the cursor clamp counts bytes, not characters (test_keys_long)~test TESTS=keys_long~~src/core/move.c~	while ((k = lit_next(&it, &c)) && p + k <= w->col) { last = p; p += k; }~	while ((k = lit_next(&it, &c)) && p + k <= w->col) { last = p + k - 1; p += k; }
+core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need = did_sub ?~need = 0 && did_sub ?
+core: a line cut back to the window keeps every row it had skipped (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need > 0 ? (size_t)(need * w2) : 0;~need > 0 ? w->skipcol : 0;
+core: a drag below the window counts its columns from the old cursor's row (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.bv = w->vc.ok = 0;~		w->frame->s.bv = 0;
+keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		col += cur().coladd;~		col += 0;
+keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)~test TESTS=~~src/keys/ops.c~totlen - 1 : 0, 0 };~totlen - 1 : 0, b_op_end.coladd };
+keys: an empty put steps the cursor back and keeps its offset (recorded traces)~test TESTS=~~src/keys/buf.c~E->mode != MODE_INSERT) dec_cursor();~E->mode != MODE_INSERT) W->col = (size_t)head(ml_get((long)W->line), (long)W->col - 1);
+keys: whole lines put over a selection take the line's marks down with its rest (recorded traces)~test TESTS=~~src/keys/ops.c~			append_lines(l, ml_get(l) + c, n - c);   /* a mark on the line stays on it */¶			replace_bytes(l, c, n - c, "", 0);~			replace_bytes(l, c, 0, "\n", 1);
+keys: CTRL-D in Insert mode after a page down leaves the view a line off (recorded traces)~test TESTS=~~src/keys/edit.c~	core_set_top(W, W->top);   /* changed_cline_bef_curs(): update_topline() looks again */~	
+core: a long line's columns count the letter before a combining mark twice (test_keys_long)~test TESTS=keys_long~~src/core/core.c~	return i ? i - 1 : 0;¶}~	return i ? i - (i == n) : 0;¶}
+core: a long line's columns take a Tab for one cell (test_keys_long)~test TESTS=keys_long~~src/core/core.c~> 0x5e;¶		if (bad) break;~> 0xe0;¶		if (bad) break;
+core: a long line scrolled far is drawn three characters on (test_keys_long)~test TESTS=keys_long~~src/core/draw.c~lit_plain(&it, skip);~lit_plain(&it, skip + 3);
+core: a resized window counts a long line's rows five columns on (test_keys_long)~test TESTS=keys_long~~src/core/move.c~	i = v = lit_plain(&it, col);~	i = v = lit_plain(&it, col + 5);
+core: a letter that ends a piece of the text counts apart from its mark (test_keys_long)~test TESTS=keys_long~~src/core/core.c~ && c[1] < 0x80) p++, k++;~) p++, k++;
+core: the walk of a line past the last never ends (test_keys_long)~test TESTS=keys_long~~src/core/core.c~it->end < p + sizeof it->b ||~it->end - p < sizeof it->b ||
+core: the line memo keys a line without its search matches (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	    || memo_put(m, hlm, in->nm * sizeof *hlm)) return -1;~) return -1;
+core: the line memo keys a line without line_in()'s fields (the Visual kind, conceal count, render-markdown's mode; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~memo_put(m, &in->md, (size_t)((const char *)in->cs - (const char *)&in->md))~memo_put(m, &in->md, 0)
+core: the line memo keys a line without where its underlines are (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~memo_putz(m, in->us[i].a - ls) || ~
+core: the line memo copies the virtual text's line (the cursor line: its cursor cell on a concealed line; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~int keep = m && got && !in.vt && ~int keep = m && got && 
+core: the line memo copies a top line cut by skipcol (its "<<<"; test_core_memo)~test TESTS=core_memo~~src/core/draw.c~ && !(w->wrap && l == w->top && w->skipcol) && ~ && 
+core: the line memo keys a line without its backgrounds (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (w->buf->bgs) {¶		if (memo_put~	if (0) {¶		if (memo_put
+core: the line memo keys a line without its extra cursors (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (memo_putz(m, in->nmc)) return -1;¶	for (size_t i = 0; i < in->nmc; i++)¶		if (memo_putz(m, in->mv[i] - ls)) return -1;¶~
+core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
+keys: gU changes a line a character at a time (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~		if (n > 1) {¶			char *b~		if (0) {¶			char *b
+keys: gU takes the letter a combining mark is on apart from it (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~	return k - (k && col + k < n && (unsigned char)s[col + k] >= 0x80);~	return k + 1;
+keys: Visual r writes a character past ASCII as its last byte's run (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~long run = c < 0x80 && c != '\r'~long run = c != '\r'
+keys: a put looks for each of its lines from the register's start (test_keys_long)~test TESTS=keys_long~~src/keys/ops.c~					append_lines(lnum, reg->s, reg->n);~					for (long yl, k = 0; k < y_size; k++) if (*reg_line(reg, k, &yl) == 1) return;¶					append_lines(lnum, reg->s, reg->n);
+keys: keys_hl_late() never says a frame's matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~			late |= r < 0 && loop_now() > fr.end;¶~
+keys: keys_hl_late() goes by the clock alone, so a slow frame whose matches kept their time goes uncompared (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= loop_now() > fr.end;
+keys: keys_hl_late() takes a search that stopped at its step limit for one out of time (test_core_memo)~test TESTS=core_memo~~src/keys/search.c~late |= r < 0 && loop_now() > fr.end;~late |= r < 0;
+keys: r CTRL-V 000 writes a NUL (test_keys_long)~test TESTS=keys_long~~src/keys/normal.c~if (!ca.nchar || ca.nchar == ~if (ca.nchar == 
+keys: r CTRL-V 010 writes an NL (test_keys_long)~test TESTS=keys_long~~src/keys/normal.c~!ca.nchar || ca.nchar == '\n' || (got~!ca.nchar || (got

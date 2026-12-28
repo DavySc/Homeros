@@ -39,7 +39,7 @@ file: no :w! without a backup (review of PR 16, 5)~test TESTS=file_save~~src/fil
 file: backup's directory not fsynced (review of PR 16, 6)~test TESTS=file_save~~src/file/file.c~		state_sync_dir(bak);   /* the backup's name durable too, before the recheck: the window after it stays short */¶~
 core wiring: recovery requires the old identity (review of PR 16, 3)~test TESTS=file_core~~src/core/core.c~	int same = tn == n && ~	int same = same_id(id, &b->id) && tn == n && 
 core wiring: an edit journalled with the state before it (review of PR 16, 7)~test TESTS=file_core~~src/core/core.c~	jnext = js;¶~
-core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~		if (!core_buf_watch(e, b, path) && file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) b->changed = 1;~		core_buf_watch(e, b, path);
+core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) {~0) {
 journal: an edit appended without a base (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	if (!j->based) { errno = EINVAL; return -1; }~
 journal: an older build's journal not recovered~test TESTS=file_journal~~src/file/journal.c~	int old = m[7] == 1;~	int old = 0;
 journal: an older build's base sum not checked~test TESTS=file_journal~~src/file/journal.c~	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;~	if (s != (old ? s : str_hash(want, h, sizeof h))) return 0;
@@ -167,4 +167,5 @@ core: the start screen's empty buffer stays in the list beside the text~test TES
 journal: a look goes on as an open and cuts what it looks at (review of PR 352, 11)~test TESTS=file_journal~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
 win: a look cuts the journal it looks at~win WIN=file~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
 core: a text without a name comes back in place of the file shown (review of PR 352, 12)~test TESTS=file_core~~src/core/core.c~int nr = reusable(e, e->buf) ? e->buf->nr : 0;~int nr = e->buf->nr;
+core wiring: a change between the load and the watch is marked, not read~test TESTS=file_core~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;
 journal: the base's sum taken after a write that stopped short moved its pieces on~test TESTS=file_journal~~src/file/journal.c~	s = str_hash(s, h, sizeof h);~	s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);

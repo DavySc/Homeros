@@ -1,0 +1,5 @@
+mine a: the row is kept only when two rows are missing~test TESTS="core_memo"~~src/core/move.c~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;~ && !(did_sub && wrow + (long)w->skipcol / w2 > w->h)) w->skipcol = 0;
+mine b: the row is kept without a column taken off (did_sub)~test TESTS="core_memo core_screens core_contract"~~src/core/move.c~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;~ && !(wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;
+mine c: skipcol is never dropped~test TESTS="core_memo"~~src/core/move.c~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;~ && 0) w->skipcol = 0;
+mine d: the row is kept whenever a column was taken off~test TESTS="core_memo core_screens core_contract"~~src/core/move.c~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;~ && !did_sub) w->skipcol = 0;
+mine e: the row is kept a row early~test TESTS="core_memo core_screens core_contract"~~src/core/move.c~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h)) w->skipcol = 0;~ && !(did_sub && wrow + (long)w->skipcol / w2 >= w->h - 1)) w->skipcol = 0;
