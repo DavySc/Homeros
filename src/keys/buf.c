@@ -299,7 +299,7 @@ void update_curswant(void)
 	set_curswant = 0;
 }
 
-static long curswant(void) { return W->want == WANT_EOL ? MAXCOL : (long)W->want; }
+long curswant(void) { return W->want == WANT_EOL ? MAXCOL : (long)W->want; }
 
 void beginline(int flags)
 {

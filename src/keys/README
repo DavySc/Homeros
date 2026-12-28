@@ -340,6 +340,29 @@ Choices:
   0.12's): a BS or an arrow that did nothing is dropped, as it never
   reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
   the primary's span did.  It is one undo step.
+  zq{motion} (part 3, mcursor.c's mc_zq()): an operator whose motion
+  places a cursor at each step of it, from the cursor to the buffer's end
+  or, from Visual mode (which zq ends), in the area: whole lines for a
+  linewise motion, each line's part of a block (a short line's end, as
+  v_b_A).  The steps are the motion's keys, run silently with no jump
+  and the primary's curswant in the sandbox; a search (* # / ? n N g* g#
+  gn) steps from match to match ("/" Enter, around the end with
+  'wrapscan'); the first step is where the motion lands from just before
+  the start, on its line at the column it keeps, or from the start;
+  the run stops when the motion fails, stops advancing or passes the end
+  (around the buffer: the first step again).  A motion failing at the
+  cursor does not end it (clearopbeep()); a text object, : or no motion
+  beeps, as does zq in a replay or while a macro is recorded or run; it
+  is not in the redo buffer.  The primary goes to the first step when
+  it is not on one, its gv then selects its target (the match there, else
+  its character or line), and :nohlsearch shows the cursors.  Neovim runs
+  the steps inside the operator (exec_normal_cmd() saves its state);
+  ours runs them once the command is over (mc_clock_edge()), where
+  nothing typed waits, so ":normal zqwx" deletes before the cursors are
+  placed.  Visual Q is zqj (:normal! zqj); its 'follow' mode (q=), the
+  cursors' own Visual areas (their gv) and Visual mode at the cursors are
+  not built yet.  Davy's SPC M is zq* (my-nvim multicursor.lua).  / and
+  Enter now keep the last offset, as Neovim's do_search() does.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
   tests/conform-mc-recorded.json, replayed by make test, holds 1,732
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and

@@ -78,7 +78,7 @@ F3.3 | planned | Comment | |
 F3.4 | planned | mini.ai text objects | |
 F3.5 | planned | Syntax-node selection | |
 F3.6 | planned | Jump anywhere | |
-F3.7 | partial | Multiple cursors | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), and Insert mode at the cursors as it is typed, one undo step; no SPC M, zq, Visual Q or registers of their own at the cursors
+F3.7 | partial | Multiple cursors | tests/test_keys_mc.c | C-n, SPC M, Q, ]C [C, gQ, C-l and zq{motion} (in a Visual area too) as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), and Insert mode at the cursors as it is typed, one undo step; no q= follow mode (so Visual Q places the cursors only), Visual mode at the cursors or registers of their own there
 F3.8 | planned | Markdown keys | |
 F3.9 | partial | SQL motions and K | tests/test_sql_editor.c | K object info; no statement motions or objects
 F4.1 | partial | SPC top keys | | SPC , e pv and -; no SPC R or SPC M
