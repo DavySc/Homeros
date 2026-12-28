@@ -34,7 +34,7 @@ flows: see looks only at the screen after a whole read, so a frame inside it is 
 flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,
 flows: the terminal's wheel scrolls the current window, not the one under the pointer~flows FLOWS=tests/flow_browse.txt~~src/keys/mouse.c~core_wheel(E, w, 0, what == KEY_WHEEL_DOWN~core_wheel(E, W, 0, what == KEY_WHEEL_DOWN
 flows: the keys no longer run a typed edit at the other cursors~flows FLOWS=tests/flow_multicursor.txt~~src/keys/keys.c~	mc_clock_edge();¶~
-flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~0 && sql_dialect(t)
+flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~sql_dialect(t) == 1
 flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~ || sql_key(e, key == 'K' ? 'K' : KEY_F5);~ || 1;
 flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
 flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*q == ',' || *q == ':')~*q == ','
