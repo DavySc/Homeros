@@ -1789,9 +1789,8 @@ static void goals(const char *log)
 	CHECK(b && nwin == 2 && e.win->buf == b && !core_win_goto(&e, 'p', 1) && e.win == lean);
 	gcheck(&e, &w, got);
 	lsp_goals_toggle(&e);                     /* \S's sorry drawn with no goals window to (after */
-	CHECK(!core_edit(&e, 0, 0, "a\n", 2));       /* the reopens: its new version would fill them), */
-	e.win->line = e.win->col = 0;              /* where no random '#' leaves no goal */
-	n0 = text_len(e.buf->text);
+	n0 = text_len(e.buf->text);                /* the reopens: its new version would fill them) */
+	core_goto(&e, text_lines(e.buf->text) - 1, 0);   /* an empty line: the random text may hold a '#', which has no goals */
 	core_changed = 0;
 	lsp_lean_key(&e, 'S');
 	for (long long t0 = ms(); ms() - t0 < 3000 && text_len(e.buf->text) == n0; ) loop_once(10);

@@ -253,15 +253,15 @@ void coladvance_force(long want)
    a Tab).  In Visual mode it is getvvcol() of the cursor: with
    'virtualedit' a Tab's first cell plus coladd, and with the cursor at or
    before Visual's start ('selection' inclusive) a Tab's first cell. */
+static long vc_coladd;   /* the coladd of Win.vc's column, which moves the cursor too */
 static int moved;   /* check_cursor_moved() cleared VALID_WCOL: curs_columns() recomputes */
 
 void validate_virtcol(void)
 {
-	static long coladd;   /* Win.vc has no coladd, which moves the cursor too */
-	int same = W->vc.line == W->line && W->vc.col == W->col && coladd == cur().coladd;
+	int same = W->vc.line == W->line && W->vc.col == W->col && vc_coladd == coladd;
 	if (!same) W->vc.ok = 0, moved = 1;   /* core_set_want() cannot see a coladd dropped */
 	if (W->vc.ok & 1 && W->vc.mode == E->mode) return;
-	coladd = cur().coladd;
+	vc_coladd = coladd;
 	long v;
 	if (virtual_active()) v = getviscol();
 	else if (VIsual_active && !lt(VIsual, cur())) v = vcol_of((long)W->line, (long)W->col);
@@ -284,7 +284,7 @@ void validate_virtcol(void)
 void curs_columns(void)
 {
 	if (moved) W->vc.ok = 0;
-	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col) return;
+	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col && vc_coladd == coladd) return;
 	validate_virtcol();
 	moved = 0;
 }
@@ -355,6 +355,15 @@ int oneright(void)
 	return 1;
 }
 
+/* mb_adjust_cursor() on byte c: coladd stays (dec_cursor() drops it) but for
+   a wide character's right half */
+static void cursor_head(long c)
+{
+	long l = (long)W->line;
+	W->col = (size_t)head(ml_get(l), c);
+	if (coladd == 1 && cells(l, (long)W->col) > 1) coladd = 0;
+}
+
 int oneleft(void)
 {
 	if (virtual_active()) {
@@ -366,7 +375,7 @@ int oneleft(void)
 	}
 	if (W->col == 0) return 0;
 	set_curswant = 1;
-	dec_cursor();
+	cursor_head((long)W->col - 1);
 	return 1;
 }
 
@@ -408,12 +417,11 @@ int cursor_up(long n)
 void check_cursor_col(void)
 {
 	long l = (long)W->line, n = ml_len(l), c = (long)W->col;
-	if (c > n) c = n;
+	W->col = (size_t)(c < n ? c : n);
 	/* Neovim's check_cursor_col() moves to a head byte only past the end:
 	   inside a line the cursor may stay in a cluster (stop_insert() then
 	   sees the mark after an autoindent, not its blank) */
-	if (c == n && n > 0 && !one_more() && !virtual_active()) c = head(ml_get(l), n - 1);
-	W->col = (size_t)c;
+	if (c >= n && n > 0 && !one_more() && !virtual_active()) cursor_head(n - 1);
 }
 
 /* past the end into a closed fold: its start */
@@ -433,13 +441,16 @@ void check_cursor(void)
    character */
 void adjust_cursor_eol(void)
 {
-	long l = (long)W->line, n = ml_len(l);
-	if ((long)W->col > 0 && (long)W->col >= n && !restart_edit && E->mode != MODE_INSERT) {
-		W->col = (size_t)head(ml_get(l), n - 1);
-	}
+	if (W->col > 0 && (long)W->col >= ml_len((long)W->line) && !restart_edit && E->mode != MODE_INSERT) dec_cursor();
 }
 
-void buf_changed(void) { gen++; }
+void buf_changed(void)
+{
+	/* another window or file: win_enter_ext() and buflist_getfile() clear coladd */
+	static const void *w, *b;
+	gen++;
+	if (W != w || B != b) w = W, b = B, coladd = 0;
+}
 /* changed_common()'s check_visual_pos(): a change while Visual mode is on
    (a drag or a double click in Insert mode starts it; Backspace there can
    join its line away) keeps its start on the text */

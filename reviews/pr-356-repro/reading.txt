@@ -1,0 +1,16 @@
+# A choice made while the page is being read (2 s here) is refused.
+# Does "Not sent" stay when the reading ends, the cursor where it was?
+keys gg/Write the<CR>
+$ echo GET > ~/forgehost.slow
+keys gra
+see Assignee of #1801
+keys nobody<CR>
+see Not sent, as the page is being read
+$ sleep 5
+not Reading
+see Not sent, as the page is being read
+see you  #1801
+$ touch ~/forgehost.stop
+keys q
+keys q:q!<CR>
+end
