@@ -1344,7 +1344,7 @@ static int get_op_type(int c1, int c2)
 
 static int get_op_char(int op)
 {
-	static const int c[] = { 0, 'd', 'y', 'c', '<', '>', 'g', 'g', 'g', 'J', 'g', 'r', 'I', 'A', 1, 24, 'g', ':', '=', 'z' };
+	static const int c[] = { 0, 'd', 'y', 'c', '<', '>', 'g', 'g', 'g', 'J', 'g', 'r', 'I', 'A', 1, 24, 'g', ':', '=' };
 	return c[op];
 }
 
@@ -1355,7 +1355,7 @@ static int get_extra_op_char(int op)
 	case OP_UPPER: return 'U';
 	case OP_LOWER: return 'u';
 	case OP_JOIN_NS: return 'J';
-	case OP_FORMAT: case OP_ZQ: return 'q';
+	case OP_FORMAT: return 'q';
 	}
 	return 0;
 }
@@ -1527,7 +1527,7 @@ static void op_zq(Oparg *oap, Cmdarg *cap, Pos origin)
 	setcur(origin);
 	if (mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
 	Zq q = { .search = has("*#/?nN", c) || (c == 'g' && has("*#nN", cap->nchar)), .lines = oap->motion_type == MLINE,
-	         .b = { origin, { MAXCOL, 0, 0 } } };
+	         .b = { origin, { MAXCOL, 0, 0 } }, .at = origin };
 	if (q.search) q.k[q.n++] = '/', q.k[q.n++] = '\n';
 	else {
 		char d[16];
@@ -1535,6 +1535,7 @@ static void op_zq(Oparg *oap, Cmdarg *cap, Pos origin)
 		for (int i = 0; i < n; i++) q.k[q.n++] = d[i];
 		q.k[q.n++] = c;
 		if (cap->nchar) q.k[q.n++] = cap->nchar;
+		if (cap->extra_char) q.k[q.n++] = cap->extra_char;   /* g'a's mark */
 	}
 	if (zq_vis) getmark('<', &q.b[0]), getmark('>', &q.b[1]);
 	if (q.lines) q.b[0].col = 0, q.b[1].col = MAXCOL;

@@ -149,4 +149,4 @@ flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/l
 flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~
 flows: \Tab in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~
 flows: a Ctrl-C that ends an insert at the cursors stops its replays there~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;~	(void)0;
-flows: zq places its cursors nowhere, as nothing runs it once its command is over~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (zq_on) zq_run();~	(void)zq_run;
+flows: zq places its cursors nowhere, as nothing runs it once its command is over~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (!VIsual_active && !normal_pending()) mc_zq_steps();~	(void)mc_zq_steps;

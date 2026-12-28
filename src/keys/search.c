@@ -19,14 +19,14 @@ int no_hlsearch;    /* :noh, CTRL-L: matches not shown until the next search */
 
 static void off_reset(void) { off.dir = '/', off.line = off.end = 0, off.off = 0; }
 
-/* what zq's steps change (/ and Enter: the direction, which pattern was
-   last, the highlight) */
+/* what zq's steps change: / and Enter take the direction and offset
+   (which pattern was last and the highlight they change as zq's own
+   search motion did) */
 void search_keep(int keep)
 {
 	static struct Off o;
-	static int li, nh;
-	if (keep) o = off, li = last_idx, nh = no_hlsearch;
-	else off = o, last_idx = li, no_hlsearch = nh;
+	if (keep) o = off;
+	else off = o;
 }
 
 void search_reset(void)

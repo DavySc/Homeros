@@ -93499,5 +93499,1822 @@
 ],
 "mc": []
 }
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"$",
+"z",
+"q",
+"j",
+"k"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+2,
+12
+],
+[
+3,
+2
+],
+[
+4,
+0
+],
+[
+5,
+12
+]
+],
+"cursor": [
+1,
+10
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"$",
+"v",
+"j",
+"z",
+"q",
+"l",
+"j"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+2,
+10
+],
+"mc": [
+[
+1,
+10
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"A",
+"<C-o>",
+"z",
+"q",
+"l",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+10
+]
+],
+"cursor": [
+1,
+11
+],
+"lines": [
+"foo bar fooX",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"A",
+"<C-o>",
+"z",
+"q",
+"$",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo quxX",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+2,
+12
+]
+],
+"cursor": [
+2,
+13
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"A",
+"<C-o>",
+"z",
+"q",
+"j",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+10
+],
+[
+2,
+10
+],
+[
+3,
+2
+],
+[
+4,
+0
+],
+[
+5,
+10
+]
+],
+"cursor": [
+1,
+11
+],
+"lines": [
+"foo bar fooX",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"A",
+"<C-o>",
+"z",
+"q",
+"k",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo lineX"
+],
+"cursor": [
+5,
+13
+],
+"mc": []
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"A",
+"<C-o>",
+"z",
+"q",
+"h",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+11
+],
+"lines": [
+"foo bar fooX",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": []
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"A",
+"<C-o>",
+"z",
+"q",
+"b",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+2,
+13
+],
+"mc": [],
+"lines": [
+"foo bar foo",
+"  baz foo quxX",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"i",
+"<C-o>",
+"z",
+"q",
+"j",
+"<BS>",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"last foo line"
+],
+"mc": [
+[
+4,
+0
+]
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"i",
+"<C-o>",
+"z",
+"q",
+"j",
+"<BS>",
+"<Esc>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+4,
+0
+]
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"ast foo line"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"z",
+"q",
+"w",
+"X",
+"<C-o>",
+"z",
+"q",
+"j",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"XYfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+2
+],
+[
+1,
+6
+],
+[
+1,
+10
+],
+[
+2,
+1
+],
+[
+2,
+2
+],
+[
+2,
+6
+],
+[
+2,
+10
+],
+[
+3,
+0
+],
+[
+3,
+1
+],
+[
+4,
+0
+],
+[
+5,
+0
+],
+[
+5,
+1
+],
+[
+5,
+5
+],
+[
+5,
+9
+],
+[
+5,
+12
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"A",
+"<C-o>",
+"z",
+"q",
+"w",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+3,
+0
+],
+"mc": [
+[
+3,
+1
+],
+[
+4,
+0
+],
+[
+5,
+0
+],
+[
+5,
+5
+],
+[
+5,
+9
+],
+[
+5,
+12
+]
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"Yfoo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"z",
+"q",
+"w",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"Xfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+1
+],
+[
+1,
+5
+],
+[
+1,
+9
+],
+[
+2,
+2
+],
+[
+2,
+6
+],
+[
+2,
+10
+],
+[
+3,
+0
+],
+[
+4,
+0
+],
+[
+5,
+0
+],
+[
+5,
+5
+],
+[
+5,
+9
+],
+[
+5,
+12
+]
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"A",
+"<C-o>",
+"z",
+"q",
+"*",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar Yfoo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+0
+],
+[
+1,
+9
+],
+[
+2,
+6
+],
+[
+3,
+0
+],
+[
+5,
+5
+]
+],
+"cursor": [
+1,
+8
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"w",
+"i",
+"<C-o>",
+"z",
+"q",
+"e",
+"X",
+"<Esc>",
+"."
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+6
+],
+"mc": [
+[
+1,
+8
+],
+[
+1,
+13
+],
+[
+2,
+4
+],
+[
+2,
+9
+],
+[
+2,
+14
+],
+[
+3,
+2
+],
+[
+5,
+3
+],
+[
+5,
+8
+],
+[
+5,
+14
+]
+],
+"lines": [
+"foo baXXXr foXo",
+"  baXz foXo quXx",
+"foXo",
+"",
+"lasXt foXo linXe"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"i",
+"<C-o>",
+"z",
+"q",
+"#",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+2,
+2
+],
+"mc": [
+[
+2,
+3
+]
+],
+"lines": [
+"foo bar foo",
+"  Xbaz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"o",
+"<C-o>",
+"z",
+"q",
+"k",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [],
+"lines": [
+"foo bar foo",
+"X",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+2,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"2",
+"z",
+"q",
+"w",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+1
+],
+[
+1,
+9
+],
+[
+2,
+6
+],
+[
+3,
+0
+],
+[
+5,
+0
+],
+[
+5,
+9
+],
+[
+5,
+12
+]
+],
+"lines": [
+"Xfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"z",
+"q",
+"/",
+"f",
+"o",
+"o",
+"<CR>",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mc": [
+[
+1,
+1
+],
+[
+1,
+9
+],
+[
+2,
+6
+],
+[
+3,
+0
+],
+[
+5,
+5
+]
+],
+"lines": [
+"Xfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"i",
+"<C-o>",
+"z",
+"q",
+"k",
+"X",
+"<C-o>",
+"x",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"Xast foo line"
+],
+"mc": [],
+"cursor": [
+5,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"z",
+"q",
+"t",
+"o",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"Xfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+1
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"R",
+"<C-o>",
+"z",
+"q",
+"w",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+1
+],
+[
+1,
+4
+],
+[
+1,
+8
+],
+[
+2,
+2
+],
+[
+2,
+6
+],
+[
+2,
+10
+],
+[
+3,
+0
+],
+[
+4,
+0
+],
+[
+5,
+0
+],
+[
+5,
+5
+],
+[
+5,
+9
+],
+[
+5,
+12
+]
+],
+"cursor": [
+1,
+0
+],
+"lines": [
+"Xoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"z",
+"q",
+"j",
+"X",
+"Y",
+"<C-o>",
+"z",
+"q",
+"k",
+"Z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"XYZfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+0
+],
+[
+1,
+3
+],
+[
+2,
+0
+],
+[
+3,
+0
+],
+[
+4,
+0
+],
+[
+5,
+0
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"z",
+"q",
+"w",
+"X",
+"<C-o>",
+"Q",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"XYfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+6
+],
+[
+1,
+10
+],
+[
+2,
+2
+],
+[
+2,
+6
+],
+[
+2,
+10
+],
+[
+3,
+0
+],
+[
+4,
+0
+],
+[
+5,
+0
+],
+[
+5,
+5
+],
+[
+5,
+9
+],
+[
+5,
+12
+]
+],
+"cursor": [
+1,
+1
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"v",
+"j",
+"z",
+"q",
+"w",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mc": [
+[
+1,
+1
+],
+[
+1,
+5
+],
+[
+1,
+9
+]
+],
+"lines": [
+"Xfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"V",
+"j",
+"z",
+"q",
+"*",
+"X",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+2,
+2
+],
+"mc": [
+[
+2,
+3
+]
+],
+"lines": [
+"foo bar foo",
+"  Xbaz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"i",
+"<C-o>",
+"z",
+"q",
+"j",
+"<BS>",
+"<Esc>",
+"o",
+"h",
+"e",
+"l",
+"l",
+"o",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+5,
+4
+]
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"last foo line",
+"hello"
+],
+"cursor": [
+5,
+4
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"i",
+"<C-o>",
+"z",
+"q",
+"j",
+"<BS>",
+"<Esc>",
+"y",
+"y",
+"P"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"last foo line",
+"last foo line"
+],
+"mc": [
+[
+4,
+0
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"i",
+"<C-o>",
+"z",
+"q",
+"j",
+"<BS>",
+"<Esc>",
+"A",
+"h",
+"e",
+"l",
+"l",
+"o",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"last foo linehello"
+],
+"mc": [
+[
+4,
+17
+]
+],
+"cursor": [
+4,
+17
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"w",
+"i",
+"<C-o>",
+"z",
+"q",
+"*"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+2,
+2
+]
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+2,
+1
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"A",
+"<C-o>",
+"z",
+"q",
+"*"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+1,
+8
+],
+[
+2,
+6
+],
+[
+3,
+0
+],
+[
+5,
+5
+]
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+1,
+7
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"A",
+"<C-o>",
+"V",
+"j",
+"z",
+"q",
+"l",
+"j"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"j  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+2,
+0
+],
+"mc": [
+[
+2,
+1
+],
+[
+2,
+2
+],
+[
+2,
+3
+],
+[
+2,
+4
+],
+[
+2,
+5
+],
+[
+2,
+6
+],
+[
+2,
+7
+],
+[
+2,
+8
+],
+[
+2,
+9
+],
+[
+2,
+10
+],
+[
+2,
+11
+],
+[
+2,
+12
+],
+[
+2,
+13
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"m",
+"a",
+"g",
+"g",
+"z",
+"q",
+"g",
+"'",
+"a"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+2,
+2
+]
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"m",
+"a",
+"g",
+"g",
+"z",
+"q",
+"g",
+"`",
+"a"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"G",
+"m",
+"a",
+"g",
+"g",
+"z",
+"q",
+"'",
+"a"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"mc": [
+[
+1,
+0
+],
+[
+5,
+0
+]
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"/",
+"b",
+"a",
+"z",
+"<CR>",
+":",
+"s",
+"/",
+"q",
+"u",
+"x",
+"/",
+"X",
+"/",
+"<CR>",
+"g",
+"g",
+"z",
+"q",
+"w",
+"<C-l>",
+"n",
+"x"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+4
+],
+"mc": [],
+"lines": [
+"foo ar foo",
+"  baz foo X",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"v",
+"j",
+"z",
+"q",
+"v",
+"x"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+2,
+0
+],
+"mc": []
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"v",
+"j",
+"z",
+"q",
+"w",
+"<C-l>",
+"z",
+"q",
+"w",
+"x"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"oo ar oo",
+"  az oo ux",
+"oo",
+"",
+"ast oo in"
+],
+"cursor": [
+1,
+0
+],
+"mc": [
+[
+1,
+0
+],
+[
+1,
+3
+],
+[
+1,
+6
+],
+[
+2,
+2
+],
+[
+2,
+5
+],
+[
+2,
+8
+],
+[
+3,
+0
+],
+[
+4,
+0
+],
+[
+5,
+0
+],
+[
+5,
+4
+],
+[
+5,
+7
+],
+[
+5,
+8
+]
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"j",
+"z",
+"q",
+"g",
+"o"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+2,
+0
+],
+"mc": [],
+"lines": [
+"foo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+]
+}
+},
+{
+"text": "foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n",
+"keys": [
+"i",
+"<C-o>",
+"v",
+"j",
+"z",
+"q",
+"w",
+"X",
+"<C-o>",
+"z",
+"q",
+"j",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+2
+],
+[
+1,
+6
+],
+[
+1,
+10
+],
+[
+2,
+1
+],
+[
+3,
+1
+],
+[
+4,
+0
+],
+[
+5,
+1
+]
+],
+"lines": [
+"XYfoo bar foo",
+"  baz foo qux",
+"foo",
+"",
+"last foo line"
+],
+"cursor": [
+1,
+1
+]
+}
 }
 ]

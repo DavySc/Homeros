@@ -276,8 +276,9 @@ void mc_clock_edge(void);
 /* zq{motion}: the motion's keys, whether it searches or goes by lines, the
    bounds of its steps (b[1] past every line: to the buffer's end, around
    it with 'wrapscan'), a block's screen columns (block) */
-typedef struct { int k[16], n, search, lines, block; long vc[2]; Pos b[2]; } Zq;
+typedef struct { int k[16], n, search, lines, block; long vc[2]; Pos b[2], at; } Zq;
 void mc_zq(const Zq *q);
+void mc_zq_steps(void);
 extern int ww_right, keepjumps;   /* normal.c: 'whichwrap' l and <Right> (zq's first step), no jump */
 long curswant(void);              /* W->want, MAXCOL after $ */
 void search_keep(int keep);       /* save_search_patterns() (1) and restore_search_patterns() (0) */

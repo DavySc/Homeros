@@ -431,8 +431,9 @@ static long run(Pos end, Pos f)
 	return placed;
 }
 
-static void zq_run(void)
+void mc_zq_steps(void)
 {
+	if (!zq_on) return;
 	zq_on = 0;
 	char msg[sizeof E->msg];
 	memcpy(msg, E->msg, sizeof msg);
@@ -460,12 +461,17 @@ static void zq_run(void)
 	search_keep(0);
 	leave(&s);
 	if (placed) {
-		if (mark_at(pos_byte(o), 0) < 0) o = f, set_curswant = 1;   /* not on a step: to the first */
+		/* not on a step: to the first; where the command ran, as Insert's
+		   CTRL-O puts a line's end back past its last character */
+		if (mark_at(pos_byte(zq.at), 0) < 0) o = f, set_curswant = 1;
 		/* gv selects its target: the match there, else its character or line */
 		int t[] = { 'g', 'n', KEY_ESC }, sc = set_curswant;
 		if (!zq.search) t[0] = zq.lines ? 'V' : 'v', t[1] = KEY_ESC;
 		Pos p = o;
+		int md = E->mode;   /* from Insert's CTRL-O, the keys are Normal mode's */
+		E->mode = MODE_NORMAL, ins_state(1);
 		step_at(&p, t, 3 - !zq.search);
+		ins_state(0), E->mode = md;
 		setcur(o), set_curswant = sc;
 		no_hlsearch = 1;   /* :nohlsearch, so the cursors show (#41629) */
 	}
@@ -656,12 +662,14 @@ void mc_clock_edge(void)
 	   there, as mc_cascade() takes got_int; one typed before it or while
 	   the replays run still stops them */
 	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;
+	/* zq's motion has run, from Insert's CTRL-O too: the insert resumed
+	   (Neovim places them in the operator, before it does) */
+	if (!VIsual_active && !normal_pending()) mc_zq_steps();
 	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }
 	if (E->mode != MODE_NORMAL || VIsual_active || normal_pending()) return;   /* not the command's end yet */
 	/* atom_cmd_end()'s effect: a redoable command that edited (Neovim's
 	   other effect, a register written, comes with each cursor's own
 	   registers: no command here writes one without an edit) */
-	if (zq_on) zq_run();
 	int edit = mc_edit && B == ob && B->tick != tick0;
 	mc_edit = 0;
 	if (live() && commit() && !restart_edit) return;
