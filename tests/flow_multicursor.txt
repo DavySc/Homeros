@@ -39,6 +39,7 @@ see int sum = 0;
 see sum++; // n!
 see return sum; // n!
 keys :w<CR>
+see written
 $ [ "$(grep -c sum c.c)" = 3 ] && ! grep -q total c.c
 keys :q<CR>
 end
