@@ -120,19 +120,29 @@ static int solution(const char *f, char *root, char *sln)
 
 static char *text_of(const char *f);
 /* P[cur]'s build directory, in its root: where its .clangd points clangd
-   (CompilationDatabase), so both use one; else build, where clangd looks
-   by itself.  A plain relative path only, as it goes into shell
-   commands, and not ".", which would build among the sources.  Another one
-   than before has its own executables: the target kept is asked again */
+   (CompilationDatabase, read as YAML: quoted or not, blanks and a comment
+   after it), so both use one; else build, where clangd looks by itself.
+   A plain relative path only, as it goes into shell commands, and not
+   spelled ".", which would build among the sources.  Another one than
+   before has its own executables: the target kept is asked again */
 static void builddir(void)
 {
-	char f[PATH_MAX + 16], d[sizeof P->dir] = "", end = '\n';
+	char f[PATH_MAX + 16], d[sizeof P->dir] = "";
 	snprintf(f, sizeof f, "%s/.clangd", P[cur].root);
-	char *s = text_of(f);
-	for (char *l = s; l && !*d; l = (l = strchr(l, '\n')) ? l + 1 : NULL)
-		sscanf(l, " CompilationDatabase: %63[A-Za-z0-9._/-]%c", d, &end);
+	char *s = text_of(f), *v = s;
+	int n = 0;
+	while (v && (sscanf(v, " CompilationDatabase: %n", &n), !n)) v = (v = strchr(v, '\n')) ? v + 1 : NULL;
+	if (v) {
+		char q = v[n] == '"' || v[n] == '\'' ? v[n] : 0;
+		v += n + (q != 0);
+		size_t k = strspn(v, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._/-");
+		const char *z = v + k;
+		if (q) z = *z == q ? z + 1 : "?";   /* not closed: refused */
+		size_t b = strspn(z, " \t\r");
+		if (k < sizeof d && (!z[b] || z[b] == '\n' || (b && z[b] == '#'))) memcpy(d, v, k);
+	}
 	free(s);
-	if (!d[strspn(d, "./")] || !strchr("\r\n", end) || strchr("-/", *d) || !strcmp(d, "Ancestors") || !strcmp(d, "None")) strcpy(d, "build");
+	if (!d[strspn(d, "./")] || strchr("-/", *d) || !strcmp(d, "Ancestors") || !strcmp(d, "None")) strcpy(d, "build");
 	if (strcmp(P[cur].dir, d)) strcpy(P[cur].dir, d), P[cur].target[0] = 0;
 }
 

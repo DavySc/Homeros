@@ -753,6 +753,10 @@ int main(void)
 	feed(":CMake test\r");
 	until("Compilation finished");
 	CHECK(!stat("g/out/dbg/compile_commands.json", &st) && !stat("g/out/dbg/hi", &st) && stat("g/build", &st));
+	CHECK(has("Configuring done"));
+	feed(":CMake test\r");   /* its cache is found there: not configured again */
+	until("Compilation finished");
+	CHECK(!has("Configuring done"));
 	CHECK(!remove("g/out/dbg/ran"));   /* CTest runs it in the build directory */
 	feed(" mr");
 	for (int i = 0; i < 1000 && (stat("g/ran", &st) || tools_term()); i++) loop_once(10);
@@ -768,7 +772,14 @@ int main(void)
 		for (int i = 0; i < 500 && !strstr(e.msg, "ended"); i++) loop_once(10);
 		CHECK(!strcmp(e.msg, "debug: the program ended with code 0"));
 	}
-	for (const char *const *k = (const char *const[]){ "a;b", "/abs", "-x", "C:/x", "a b", ".", "./", "None", "Ancestors", "", NULL }; *k; k++) {
+	/* YAML's quotes, and blanks and a comment after the value, as clangd reads them */
+	for (const char *const *k = (const char *const[]){ "out/dbg \t", "out/dbg # c", "\"out/dbg\"", "'out/dbg' # c", NULL }; *k; k++) {
+		snprintf(path, sizeof path, "CompileFlags:\n  CompilationDatabase: %s\n", *k);
+		put("g/.clangd", path);
+		feed(":CMake info\r");
+		if (!strstr(e.msg, "/g/out/dbg  type")) { fprintf(stderr, ".clangd %s: %s\n", *k, e.msg); CHECK(0); }
+	}
+	for (const char *const *k = (const char *const[]){ "a#b", "\"a", "'a\"", "a;b", "/abs", "-x", "C:/x", "a b", ".", "./", "None", "Ancestors", "", NULL }; *k; k++) {
 		snprintf(path, sizeof path, "# CompilationDatabase: no\nCompileFlags:\n  CompilationDatabase: %s\n", *k);
 		put("g/.clangd", path);
 		feed(":CMake info\r");

@@ -83,8 +83,8 @@ int  tools_make(struct Editor *e, const char *cmd);
    for the project: the topmost directory of the unbroken chain of
    CMakeLists.txt above the buffer.  Its build directory is build, or the
    one its .clangd names (CompilationDatabase, a relative path of letters,
-   digits and . _ / -, as build-clang or ../out); any other value (absolute,
-   quoted, ".") gives build without a message, and :CMake info shows it.
+   digits and . _ / -, quoted or not, as build-clang or ../out); any other
+   value (absolute, ".") gives build without a message, and :CMake info shows it.
    They run as tools_make does, in that directory; a write or
    SPC c C builds again without running.  Outside a project SPC m m,
    m r and m d compile the file alone (gcc/clang/cl, C23 or C++23,

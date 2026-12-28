@@ -186,8 +186,13 @@ cmake: one build type for every project~test TESTS=tools_cmake~~src/tools/cmake.
 cmake: -G Ninja given again on an existing build directory~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if ((n || 1) && on_path("ninja"))
 cmake: Ninja chosen without looking for it on $PATH~test TESTS=tools_cmake~~src/tools/cmake.c~	if (n && on_path("ninja"))~	if (n)
 cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (0)
-cmake: .clangd's build directory not used~test TESTS=tools_cmake~~src/tools/cmake.c~" CompilationDatabase: %63~" CompilationDatabasf: %63
-cmake: .clangd's build directory not checked before the shell~test TESTS=tools_cmake~~src/tools/cmake.c~!strchr("\r\n", end)~0
+cmake: .clangd's build directory not used~test TESTS=tools_cmake~~src/tools/cmake.c~" CompilationDatabase: %n"~" CompilationDatabasf: %n"
+cmake: .clangd's build directory not checked before the shell~test TESTS=tools_cmake~~src/tools/cmake.c~(!z[b] || z[b] == '\n' || (b && z[b] == '#'))~b < 99
+cmake: a comment after .clangd's build directory refused~test TESTS=tools_cmake~~src/tools/cmake.c~ || (b && z[b] == '#'))~)
+cmake: a # inside .clangd's value taken as a comment~test TESTS=tools_cmake~~src/tools/cmake.c~(b && z[b] == '#')~z[b] == '#'
+cmake: a quote left open in .clangd taken~test TESTS=tools_cmake~~src/tools/cmake.c~z = *z == q ? z + 1 : "?";~z += *z == q;
+cmake: the cache looked for in build, not in .clangd's directory~test TESTS=tools_cmake~~src/tools/cmake.c~"%s/%s/CMakeCache.txt", P[cur].root, P[cur].dir);~"%s/%s/CMakeCache.txt", P[cur].root, "build");
+cmake: :CMake info always says build~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].root, P[cur].root, P[cur].dir, t,~P[cur].root, P[cur].root, "build", t,
 cmake: .clangd's . builds among the sources~test TESTS=tools_cmake~~src/tools/cmake.c~!d[strspn(d, "./")]~!*d
 cmake: the target kept from another build directory~test TESTS=tools_cmake~~src/tools/cmake.c~strcpy(P[cur].dir, d), P[cur].target[0] = 0;~strcpy(P[cur].dir, d);
 cmake: the picked build type not kept~test TESTS=tools_cmake~~src/tools/cmake.c~	P[cur].type = i;~	(void)i;
