@@ -198,6 +198,7 @@ static void vt_feed(Vt *t, const unsigned char *s, size_t n)
 		} else if (t->un) {
 			t->u[t->un++] = b;
 			if ((b & 0xC0) != 0x80) vt_fail(t, "broken UTF-8");
+			if (t->u[0] == 0xC2 && b < 0xA0) vt_fail(t, "a C1 control character");
 			if (t->un == t->uw) { vt_print(t, t->u, t->un); t->un = 0; }
 		} else if (b == 27) t->esc[t->en++] = b;
 		else if (b >= 0x20 && b < 0x7f) vt_print(t, &b, 1);

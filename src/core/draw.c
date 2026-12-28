@@ -1150,14 +1150,15 @@ static size_t home_len(const char *p)
 }
 
 /* s[0, k) after b[0, n) while there is room: a control character, which
-   would end a terminal's sequence, as ?; a byte that is no UTF-8 as
-   uni_cp() reads it */
+   would end a terminal's sequence, and what UTF-8 has no form for as ?; a
+   byte that is no UTF-8 as uni_cp() reads it */
 static size_t title_add(char *b, size_t n, size_t max, const char *s, size_t k)
 {
 	const unsigned char *u = (const unsigned char *)s;
 	for (size_t i = 0; i < k && n + 4 < max; i += uni_len(u, k, i)) {
 		unsigned c = uni_cp(u, k, i);
-		n += (size_t)uni_put((unsigned char *)b + n, c < ' ' || (c >= 127 && c < 160) ? '?' : c);
+		int bad = c < ' ' || (c >= 127 && c < 160) || (c >= 0xD800 && c < 0xE000) || c > 0x10FFFF;
+		n += (size_t)uni_put((unsigned char *)b + n, bad ? '?' : c);
 	}
 	return n;
 }
@@ -1170,6 +1171,7 @@ void core_title(const Editor *e, const Tab *t, char *b, size_t max)
 	if (core_modified(f)) n = title_add(b, n, room, " +", 2);
 	if (f->path && p && strlen(p) > k) {   /* expand('%:~:h'); a file in / keeps it */
 		size_t d = strlen(p) - k - 1, h = home_len(p);
+		if (h > d) h = 0;   /* $HOME itself is a file */
 		n = title_add(b, n, room, " (~", h ? 3 : 2);
 		n = title_add(b, n, room, p + h, d ? d - h : 1);
 		n = title_add(b, n, room + 4, ")", 1);

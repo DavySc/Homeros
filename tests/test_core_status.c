@@ -300,6 +300,24 @@ int main(void)
 	CHECK(!core_edit_file(&e, "sub/n\x1b]\a\xff\xc2\x9c.c", 0) && !core_edit(&e, 0, 0, "x", 1));
 	core_title(&e, e.tab, t, sizeof t);
 	CHECK(!strcmp(t, "n?]?\xef\xbf\xbd?.c + (~/sub) - homeros [a]"));
+	/* what UTF-8 has no form for: a surrogate, past U+10FFFF */
+	CHECK(!core_edit_file(&e, "sub/\xed\xa0\x80\xf4\x90\x80\x80.c", 1));
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strcmp(t, "??.c (~/sub) - homeros [a]"));
+	/* a folder that only starts like $HOME; $HOME itself; no folder */
+	snprintf(deep, sizeof deep, "%sx/f.c", cwd);
+	CHECK(!core_edit_file(&e, deep, 1));
+	core_title(&e, e.tab, t, sizeof t);
+	snprintf(deep, sizeof deep, "f.c (%sx) - homeros [a]", cwd);
+	CHECK(!strcmp(t, deep));
+	snprintf(deep, sizeof deep, "%s/sub/h.c", cwd);
+	CHECK(!core_edit_file(&e, "sub/h.c", 1) && !setenv("HOME", deep, 1));
+	core_title(&e, e.tab, t, sizeof t);
+	snprintf(deep, sizeof deep, "h.c (%s/sub) - homeros [a]", cwd);
+	CHECK(!strcmp(t, deep));
+	strcpy(e.buf->full, "h.c");
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strcmp(t, "h.c - homeros [a]"));
 	CHECK(!core_edit_file(&e, "/none.c", 1));
 	core_title(&e, e.tab, t, sizeof t);
 	CHECK(!strcmp(t, "none.c (/) - homeros [a]"));

@@ -120,7 +120,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 
 <a id="F2.7"></a>Copying in the terminal (Davy, 2026-12-24: a yank in Rex should reach the system clipboard): `clipboard=unnamedplus` through OSC 52, so every yank and delete that sets the clipboard in a window sets the terminal's too. The terminal's clipboard is not read: `p` puts the editor's last yank or delete, and other programs' text comes in as a paste (F2.6).
 
-<a id="F2.8"></a>The title of the terminal's tab and of each window (Davy, 2026-12-24: the file's name and a mark while it is changed): Neovim's default `titlestring`, then the SPC 5 letter: `main.c + (~/app) - homeros [a]`. The terminal gets its own title back when the editor ends or stops.
+<a id="F2.8"></a>The title of the terminal's tab and of each window (Davy, 2026-12-24: the file's name and a mark while it is changed): Neovim's default `titlestring`, then the SPC 5 letter: `main.c + (~/app) - homeros [a]`. Unlike Neovim's, a control character in a name shows as `?`, a buffer without a name has no folder, and on Windows the folder is written out, without `~`. The terminal gets its own title back when the editor ends or stops.
 
 ## 3. Editing extras (both; mini.nvim in my-nvim, evil packages in kittymax)
 

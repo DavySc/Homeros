@@ -58,6 +58,7 @@ tty: CR LF in a paste gives two line breaks~test TESTS=tty_input~~src/tty/tty.c~
 tty: a paste's CR stays a CR~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE + (s[0] == '\r' ? '\n' : s[0])~KEY_PASTE + s[0]
 tty: a paste ends without its length~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE_END + paste - 1~KEY_PASTE_END
 tty: a yank does not reach the terminal's clipboard~test TESTS=tty_render~~src/tty/tty.c~outs("\x1b]52;c;"), out(b.s, b.n)~out(b.s, 0)
+grid: a file's name is a command to the terminal (flow_rex)~flows FLOWS=tests/flow_rex.txt~~src/grid/grid.c~if (*s < 0x20 || ~if (
 tty: OSC 52's base64 is not padded~flows FLOWS=tests/flow_rex.txt~~src/tty/tty.c~out("==", (3 - n % 3) % 3)~out("==", 0)
 tty: output longer than the writer's buffer is cut~test TESTS=tty_render~~src/tty/tty.c~p += k, n -= k;~p += k, n = 0;
 tty: the title is not sent~test TESTS=tty_render~~src/tty/tty.c~outs("\x1b]2;"); outs(s); outs("\a"); flush();~(void)s;

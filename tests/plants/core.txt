@@ -425,11 +425,16 @@ core: a line break's background stops at the text's end (test_core_contract)~tes
 core: the line memo keys a line without its backgrounds (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (w->buf->bgs) {¶		if (memo_put~	if (0) {¶		if (memo_put
 core: the line memo keys a line without its extra cursors (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (memo_putz(m, in->nmc)) return -1;¶	for (size_t i = 0; i < in->nmc; i++)¶		if (memo_putz(m, in->mv[i] - ls)) return -1;¶~
 core: the line memo's check compares a frame whose matches ran out of 'redrawtime' (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~	if (keys_hl_late()) return;¶~
-core: a control character in a file's name reaches the title~test TESTS=core_status~~src/core/draw.c~c < ' ' || (c >= 127 && c < 160) ? '?' : c~c
+core: a control character in a file's name reaches the title~test TESTS=core_status~~src/core/draw.c~c < ' ' || (c >= 127 && c < 160) || ~
 core: a changed file's title has no mark~test TESTS=core_status~~src/core/draw.c~	if (core_modified(f)) n = title_add(b, n, room, " +", 2);¶~
 core: a long folder pushes the letter off the title~test TESTS=core_status~~src/core/draw.c~size_t room = max - 24~size_t room = max
-core: the title's folder keeps $HOME~test TESTS=core_status~~src/core/draw.c~h = home_len(p);¶		n = title_add~h = 0;¶		n = title_add
+core: the title's folder keeps $HOME~test TESTS=core_status~~src/core/draw.c~- k - 1, h = home_len(p);~- k - 1, h = 0;
 core: the title of a file in / has no folder~test TESTS=core_status~~src/core/draw.c~d ? d - h : 1~d - h
+core: a surrogate in a file's name reaches the title~test TESTS=core_status~~src/core/draw.c~(c >= 0xD800 && c < 0xE000) || ~
+core: a code point past U+10FFFF reaches the title~test TESTS=core_status~~src/core/draw.c~ || c > 0x10FFFF;~;
+core: the title of $HOME itself reads past the name~test TESTS=core_status~~src/core/draw.c~		if (h > d) h = 0;   /* $HOME itself is a file */¶~
+core: a title for a full name without a folder reads before it~test TESTS=core_status~~src/core/draw.c~if (f->path && p && strlen(p) > k)~if (f->path && p)
+core: a folder that starts like $HOME is in it~test TESTS=core_status~~src/core/draw.c~ && (p[n] == '/' || !p[n]) ? n : 0~ ? n : 0
 core: the line memo keys a line's extra cursors by their count alone (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~		if (memo_putz(m, in->mv[i] - ls)) return -1;~		(void)0;
 core: multiple cursors: a cursor past the end of a line the window's bottom cuts draws (test_keys_mc)~test TESTS=keys_mc~~src/core/draw.c~	if (mn && drawn == 1 && mc_on(mv, mn, ls + i)) {~	if (mn && mc_on(mv, mn, ls + i)) {
 core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
