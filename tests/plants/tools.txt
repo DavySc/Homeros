@@ -188,6 +188,8 @@ cmake: Ninja chosen without looking for it on $PATH~test TESTS=tools_cmake~~src/
 cmake: a build without a cache not configured first~test TESTS=tools_cmake~~src/tools/cmake.c~	if (*sub != 'c' && fresh())~	if (0)
 cmake: .clangd's build directory not used~test TESTS=tools_cmake~~src/tools/cmake.c~" CompilationDatabase: %n"~" CompilationDatabasf: %n"
 cmake: .clangd's build directory not checked before the shell~test TESTS=tools_cmake~~src/tools/cmake.c~(!z[b] || z[b] == '\n' || (b && z[b] == '#'))~b < 99
+cmake: .clangd's value one byte longer than its place~test TESTS=tools_cmake~~src/tools/cmake.c~k < sizeof d~k <= sizeof d
+cmake: .clangd's value at the end of the file refused~test TESTS=tools_cmake~~src/tools/cmake.c~(!z[b] || z[b] == '\n'~(z[b] == '\n'
 cmake: a comment after .clangd's build directory refused~test TESTS=tools_cmake~~src/tools/cmake.c~ || (b && z[b] == '#'))~)
 cmake: a # inside .clangd's value taken as a comment~test TESTS=tools_cmake~~src/tools/cmake.c~(b && z[b] == '#')~z[b] == '#'
 cmake: a quote left open in .clangd taken~test TESTS=tools_cmake~~src/tools/cmake.c~z = *z == q ? z + 1 : "?";~z += *z == q;

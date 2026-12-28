@@ -779,6 +779,13 @@ int main(void)
 		feed(":CMake info\r");
 		if (!strstr(e.msg, "/g/out/dbg  type")) { fprintf(stderr, ".clangd %s: %s\n", *k, e.msg); CHECK(0); }
 	}
+	/* the longest taken, 63 bytes, and one more; no line end after them */
+	for (int k = 63; k < 65; k++) {
+		snprintf(path, sizeof path, "CompileFlags:\n  CompilationDatabase: %0*d", k, 1);
+		put("g/.clangd", path);
+		feed(":CMake info\r");
+		if (!strstr(e.msg, k == 63 ? "1  type" : "/g/build  type")) { fprintf(stderr, ".clangd of %d bytes: %s\n", k, e.msg); CHECK(0); }
+	}
 	for (const char *const *k = (const char *const[]){ "a#b", "\"a", "'a\"", "a;b", "/abs", "-x", "C:/x", "a b", ".", "./", "None", "Ancestors", "", NULL }; *k; k++) {
 		snprintf(path, sizeof path, "# CompilationDatabase: no\nCompileFlags:\n  CompilationDatabase: %s\n", *k);
 		put("g/.clangd", path);
