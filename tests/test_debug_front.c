@@ -62,6 +62,7 @@
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
 #define core_pum t_core_pum
+#define core_title t_core_title
 #include "../src/core/draw.c"
 
 static void *nothing(void *arg) { return arg; }
