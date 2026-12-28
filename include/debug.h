@@ -20,7 +20,8 @@ int debug_start(struct Editor *e, const char *cmdline);
 /* Visual Studio's keys: F9 a breakpoint on the cursor's line (on, or off
    again), Ctrl+Shift+F9 deletes them all (Delete All Breakpoints); while
    a session is open F5 runs on, F10 steps over, F11 into, Shift+F11 out,
-   Shift+F5 ends it; at a stop Ctrl+F10 runs on to the
+   Shift+F5 ends it; while it runs Ctrl-C halts it (Break All), and F9 is
+   in force at once; at a stop Ctrl+F10 runs on to the
    cursor's line, the breakpoints still in force (Run To Cursor), and
    Ctrl+Shift+F10 moves the stopped thread there, within the function it
    is in, without running (Set Next Statement).  keys calls it after sql_key, so F5 in
@@ -64,7 +65,9 @@ int debug_break(struct Editor *e, const char *args);
 /* The sign of line l (from 0) of buffer b, for the core's sign column: 0
    none, 1 a breakpoint, 2 the line the program stopped at (with or
    without one), 3 a breakpoint with a condition or a hit count, 4 one with
-   a message.  No I/O, no allocation. */
+   a message, 5 one that waits for the next start (set in a file edited
+   since the program started; hollow, in the breakpoint's face, as Visual
+   Studio's unbound one).  No I/O, no allocation. */
 int debug_sign(const struct Buf *b, size_t l);
 /* Nonzero when b has any debug sign, in O(1): 'signcolumn' auto asks it
    at every width query. */

@@ -1,0 +1,18 @@
+# D: typing in a picker, the command line, the file manager, a terminal: no text of the person's
+$ printf 'on disk\n' > a.txt && git init -q . && git add a.txt
+start
+see Find File
+keys f
+keys a.t
+see a.txt
+keys <Esc>
+keys :echo<CR>
+keys <Space>e
+keys <Space>gg
+kill
+$ ls -la $XDG_STATE_HOME/homeros/journal >&2; echo
+start
+see Find File
+not a crash left
+keys q
+end

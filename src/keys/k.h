@@ -216,6 +216,7 @@ void invoke_edit(int cmdchar, long count, int repl);
 void edit_restart(int r);
 void insert_check(int more);
 void insert_key(int k, int pending);
+int  literal(int *k, int *c, int first);
 int  open_cmd(int dir);
 void ins_char_bytes(const char *s, long n);
 int  stuff_inserted(int c, long count, int no_esc);
@@ -258,7 +259,7 @@ void redo_keep(int keep);   /* save (1) and restore (0) the redo buffers around 
 void search_set(const char *pat);   /* setreg('/') */
 
 /* multiple cursors (mc.c) */
-extern int mc_replay, mc_edit, mc_ran_reg;
+extern int mc_replay, mc_edit, mc_ran_reg, mc_anchor;
 long mc_n(void);
 void mc_Q(long count0);
 void mc_clear(void);
@@ -268,6 +269,12 @@ int  mc_next(void);
 void mc_typed(int k, int start);
 void mc_hold(int on);
 void mc_clock_edge(void);
+int  ins_plain(void);
+int  ins_waiting(void);
+extern long change_count;
+void ins_state(int save);
+int mc_join(void);
+int mc_ins_replaying(void);
 void keys_run(const int *k, long n, int typed);   /* keys.c: a replay's keys, to their end, then out of Insert and Visual mode */
 void regs_keep(int how);   /* ops.c: a cascade's registers */
 extern int searchc_inclusive;

@@ -6,7 +6,7 @@
 # answers, not that a real catalog gives them.
 $ python3 "$FLOW_SRC/db2host.py" "$FLOW_SRC/db2host.txt" "$FLOW_DIR" 'pä55 w' > host.log 2>&1 &
 $ for i in $(seq 100); do test -f port && break; sleep 0.1; done; test -f port
-$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'i db2 127.0.0.1:%s me - trust pass=pä55 w\ndir %s i\n' "$(cat port)" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'i db2 127.0.0.1:%s me - trust pass=pä55 w\nlater db2 127.0.0.1:%s me LATER trust pass=pä55 w\ndir %s i\n' "$(cat port)" "$(cat port)" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
 $ printf "select 'WAIT' from t\n" > d.sql
 start d.sql
 see d.sql  i 
@@ -143,5 +143,21 @@ see Query was cancelled by user.
 keys ggdGiSELECT 'AFTER' FROM T<Esc><F5>
 see after the cancel
 $ ! grep NEVER sql
-keys <F8><F8>:q!<CR>:q!<CR>:q!<CR>:q!<CR>
+# the connection closed in a run: how far it got, in statements
+keys ggdGiSELECT 'AFTER' FROM T; CALL SLOW()<Esc><F5>
+see shown
+keys :Disconnect<CR>
+see 1 statement finished. The next one may
+# completion's names, whose read waits: begun again after a CREATE, and
+# after R in the explorer with no session left
+keys :Connect later<CR>ggdGiUPDATE PAY SET A = 5<Esc><F5>
+see (3 rows affected)
+$ for i in $(seq 100); do test $(grep -c "= 'LATER' ORDER" sql) = 1 && exit; sleep 0.1; done; exit 1
+keys ggdGiCREATE TABLE GONE2 (A INT)<Esc><F5>
+$ for i in $(seq 100); do test $(grep -c "= 'LATER' ORDER" sql) = 2 && exit; sleep 0.1; done; exit 1
+keys :Disconnect<CR><F8>
+see later
+keys gg/later<CR>R
+$ for i in $(seq 100); do test $(grep -c "= 'LATER' ORDER" sql) = 3 && exit; sleep 0.1; done; exit 1
+keys <F8>:q!<CR>:q!<CR>:q!<CR>:q!<CR>
 end

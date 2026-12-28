@@ -1,0 +1,8 @@
+review: \S: the buffer no longer compared~test TESTS=lsp~~src/lsp/lsp.c~	if (!ng || e->buf != S.b || e->buf->tick~	if (!ng || e->buf->tick
+review: \S: goals that are no list count~test TESTS=lsp~~src/lsp/lsp.c~ng = gs >= 0 && tk[gs].type == 'a' ? tk[gs].n : 0;¶	if (!ng~ng = gs >= 0 ? tk[gs].n : 0;¶	if (!ng
+review: \S: the cursor stays on the asked line~test TESTS=lsp~~src/lsp/lsp.c~	core_goto(e, S.line + 1, w~	core_goto(e, S.line, w
+review: \Tab is no key in a Lean file (flow)~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~
+review: \Tab is no key in a Lean file (keys_map)~test TESTS=keys_map~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~
+review: \S is no key in a Lean file (keys_map)~test TESTS=keys_map~~src/keys/keys.c~, { "\\S", "Lean: a sorry per open goal" },~,
+review: \S asks about the line's start~test TESTS=lsp~~src/lsp/lsp.c~		putpos(&q, d->t, core_line_start(e, e->win->line) + e->win->col);¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"~		putpos(&q, d->t, core_line_start(e, e->win->line));¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"
+review: \S: the sorry at the line's start, not its end~test TESTS=lsp~~src/lsp/lsp.c~core_line_start(e, S.line) + n, 0, q.s, q.n)~core_line_start(e, S.line), 0, q.s, q.n)

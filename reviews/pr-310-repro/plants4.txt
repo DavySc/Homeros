@@ -1,0 +1,3 @@
+W1 Ctrl-C while it runs asks no halt~src/debug/debug.c~	if (key == KEY_CTRL_C && state == BUSY) return wish(2), 1;~	if (key == KEY_CTRL_C && state == BUSY) return 1;
+W2 F9 while it runs asks no halt~src/debug/debug.c~	if (state == BUSY && (asks || how == ENGINE_RUN)) wish(1);~	if (state == BUSY && asks) wish(1);
+W3 the engine never looks for a halt during a run~src/debug/engine/session.c~if (open) e.halt = halt,~if (0) e.halt = halt,

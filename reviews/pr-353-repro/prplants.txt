@@ -1,0 +1,7 @@
+keys: CTRL-V o takes an 8 as an octal digit (recorded traces)~test TESTS=~~src/keys/edit.c~if (d < 0 || d > 7) brk = 1;~if (d < 0) brk = 1;
+keys: CTRL-V x takes three digits (recorded traces)~test TESTS=~~src/keys/edit.c~lit.hex ? lit.i < 2~lit.hex ? lit.i < 3
+keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces)~test TESTS=~~src/keys/normal.c~	if (typed && cap->nchar == '\t') {~	if (cap->nchar == '\t') {
+keys: r CTRL-V CR on a block breaks its lines (recorded traces)~test TESTS=~~src/keys/ops.c~if (cr || (c != '\r' && c != '\n')) {~if (c != '\r' && c != '\n') {
+keys: . after r CTRL-V CR breaks the line (recorded traces)~test TESTS=~~src/keys/normal.c~cap->nchar < ' ' ? 22 : 0, cap->nchar);~0, cap->nchar);
+keys: the key that ends r CTRL-V's code is lost (recorded traces)~test TESTS=~~src/keys/normal.c~	if (left) stuff_key(left);¶~	(void)left;¶
+keys: a block's A pads a short line with 256 blanks at most (recorded traces)~test TESTS=~~src/keys/ops.c~bspaces(&sp, bd.endspaces);~bspaces(&sp, bd.endspaces < 256 ? bd.endspaces : 256);

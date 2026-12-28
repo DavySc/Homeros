@@ -1,0 +1,19 @@
+# Started with a file whose message fills the line: what a crash left is
+# still to be said.  On 8474c7d1 the notice is cut off (line 9).
+$ printf 'on disk\n' > a.txt && printf 'x\n' > a_very_long_file_name_that_goes_on_and_on_for_quite_a_while_to_fill_the_line_up.txt
+start a.txt
+see on disk
+keys Inot saved, <Esc>
+see not saved
+kill
+start a_very_long_file_name_that_goes_on_and_on_for_quite_a_while_to_fill_the_line_up.txt
+see a crash left
+see opens it
+keys <Space>D
+see Find File
+keys s
+see 1 recovered
+see not saved, on disk
+keys :q!<CR>
+keys :q<CR>
+end
