@@ -113,5 +113,8 @@ main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=te
 follow: the undo hook told a change one place off~follow~~src/undo/undo.c~u->hook(u->ctx, t, e->pos, nd, ins, ni)~u->hook(u->ctx, t, e->pos + (e->pos > 0), nd, ins, ni)
 follow: undo back to the file's text reads a file half written~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
 follow: undo back to the file's text leaves a file changed meanwhile unread~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) (void)settle;
+follow: a change between the load and the watch is marked, but never read~follow~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;
+follow: a move takes a file of another length for the one it had~follow~~src/core/core.c~ && id.size == b->id.size && (id.dev~ && (id.dev
+follow: a copy onto another file system counts as an outside change~follow~~src/core/core.c~ || id.ino != b->id.ino)) b->id = id;~ || id.ino != b->id.ino)) (void)0;
 follow: a Save that does not tell of a version it kept aside, as the C does~follow~~design/specs/Save.tla~told' = IF kept THEN "kept" ELSE "ok"~told' = "ok"
 follow: a SaveInPlace that forgets the file was moved away while it wrote~follow~~design/specs/SaveInPlace.tla~ELSE seen' = 0 /\~ELSE seen' = id /\
