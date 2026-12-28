@@ -1,0 +1,33 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, rvu, c;\ncreate table rvt (a int);\ncreate table rvu (b int);\ncreate table c (a int);\ninsert into rvt values (1), (2), (3);\ninsert into rvu values (1), (2), (3), (4), (5);\ninsert into c select generate_series(1, 9);\n' > c.sql
+$ printf 'insert into rvt\nwith c as (select 1 a)\nselect a\nfrom c\nwhere a = 1\n' > q1.sql
+$ printf 'create view rvv as\nwith c as (select 1 a)\nselect a\nfrom c\nwhere a = 1\n' > q2.sql
+$ printf 'select a\nfrom rvt\nwhere a > 0\n  and pg_sleep(20) is not null\n' > q3.sql
+$ printf 'select txid_current_if_assigned() is null idle, a\nfrom rvt\nwhere a > 2\n' > q4.sql
+$ printf 'select a\nfrom rvt\nwhere a::text = $$1 and 2$$\n  and a > 0\n' > q5.sql
+$ printf 'select a\nfrom rvt\nwhere a::text <> E%sx\\\\%s and y%s\n  and a > 0\n' "'" "'" "'" > q6.sql
+$ printf 'select a, count(*)\nfrom rvt\ngroup by a\nhaving count(*) > 0\n' > q7.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q1.sql<CR>G<Space>mr
+dump
+keys :e q2.sql<CR>G<Space>mr
+dump
+keys :e q3.sql<CR><Space>mr
+see counting
+keys <C-c>
+see cancelled
+keys :e q4.sql<CR><F5>
+dump
+keys <Space>r<Space>mr
+dump
+keys :e q5.sql<CR><Space>mr
+dump
+keys :e q6.sql<CR><Space>mr
+dump
+keys :e q7.sql<CR><Space>mwrvt.a = 2<CR>
+dump
+keys :q!<CR>:q!<CR>
+end

@@ -34,7 +34,7 @@ snip: no $0, the area is lost~test TESTS=snip~~src/snip/snip.c~		r = k < 0 || (s
 snip: a line area includes its indent~test TESTS=snip~~src/snip/snip.c~		if (e->ks.visual != 'v') a += indent(e, e->ks.vline < e->win->line ? e->ks.vline : e->win->line), z--;~		if (e->ks.visual != 'v') z--;
 snip: a character area misses its last character~test TESTS=snip~~src/core/core.c~c2 + uni_glen(l, len, c2) : len + 1~c2 + uni_glen(l, len, c2) - 1 : len + 1
 snip: the picker lists no snippets~test TESTS=snip~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();¶~	if (what == PICK_SQL) snippets();¶
-snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, end, d, strlen(d), a ? a : ATTR_DIM~c + 1, end, d, 0, a ? a : ATTR_DIM
+snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, end, d, strlen(d), ATTR_DIM~c + 1, end, d, 0, ATTR_DIM
 snip: the picker previews no body~test TESTS=snip~~src/tools/pick.c~			snprintf(P.pv[P.pvn++], sizeof P.pv[0], "%.*s", k, b);~			P.pvn++;
 snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		close_picker();¶		snip_insert~	if (0) {¶		close_picker();¶		snip_insert
 snip: SPC i s not in Visual mode~test TESTS=keys_map~~src/keys/keys.c~(e->mode != MODE_NORMAL || !normal_mappable(0))~(e->mode != MODE_NORMAL || e->ks.visual || !normal_mappable(0))
@@ -261,6 +261,8 @@ snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~j > i ? " or " :
 snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "\n\n" : ""~k ? "\n" : ""
 snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
 snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
+snippets: a paste over a placeholder does not replace it~test TESTS=snip~~src/snip/snip.c~k == KEY_ENTER || k >= KEY_PASTE || (k >= ' '~k == KEY_ENTER || (k >= ' '
+snip: a paste of 96 bytes opens the popup~test TESTS=snip~~src/snip/snip.c~static int word(int c) { return c < 128 &&~static int word(int c) { return
 snip: a reserved word loses its brackets~test TESTS=snip~~src/snip/scope.c~ && !reserved(w, d);~;
 snip: Postgres's capitals without quotes~test TESTS=snip_sql~~src/snip/scope.c~!(d == 'p' ? *p >= 'A' && *p <= 'Z' : ~!(d == 'p' ? 0 : 
 snip: a table after FROM without its schema~test TESTS=snip~~src/snip/scope.c~			else snprintf(full, sizeof full, "%s.%s", scope_quote(s, sc, dia), scope_quote(o, w, dia))~			else snprintf(full, sizeof full, "%s", ((void)s, scope_quote(o, w, dia)))

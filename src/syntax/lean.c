@@ -42,7 +42,7 @@ typedef struct {
 	                          ` or ~ */
 } St;
 enum { CMT = 1, STR, GUI };
-_Static_assert(sizeof(St) == sizeof(TsqlSt), "St is TsqlSt's");
+_Static_assert(sizeof(St) == sizeof ((TsqlSt *)0)->w, "St is TsqlSt's w");
 
 typedef struct {
 	TsqlRd *r;
@@ -1023,7 +1023,8 @@ static int too_long(TsqlRd *r, size_t p, size_t eol)
 size_t lean_line(TsqlRd *r, size_t p, TsqlSt *ts, size_t a, size_t z, unsigned char *f)
 {
 	St s, s0;
-	memcpy(&s, ts, sizeof s);
+	memcpy(&s, ts->w, sizeof s);
+	Pairs b = ts->p;
 	s.fi = (uint32_t)p - s.fi, s0 = s;
 	size_t eol = tsql_line_end(r, p), q = p, e;
 	Lx x = { r, a, z, f, &s, eol, SIZE_MAX, 0, BUDGET * (eol - p) + FLOOR, SIZE_MAX, 0, SIZE_MAX, 0 };
@@ -1044,7 +1045,10 @@ size_t lean_line(TsqlRd *r, size_t p, TsqlSt *ts, size_t a, size_t z, unsigned c
 			else put(&x, q, q + 1, FACE_STRING), q++;
 		} else if (s.ib && c == '}') put(&x, q, q + 1, FACE_KEYWORD), q++, s.ib--;
 		else if ((e = rule(&x, q))) q = e;
-		else put(&x, q, e = adv(r, q), base(&s)), q = e;
+		else {
+			unsigned char l = pairs_face(&b, cp(r, q));
+			put(&x, q, e = adv(r, q), l ? l : base(&s)), q = e;
+		}
 	}
 	/* a comment's line that took more than its budget: what was read
 	   keeps its colours, the rest the comment's, the state passed on, as
@@ -1052,6 +1056,6 @@ size_t lean_line(TsqlRd *r, size_t p, TsqlSt *ts, size_t a, size_t z, unsigned c
 	if (x.dead != SIZE_MAX) put(&x, x.dead, eol, FACE_COMMENT), s = s0;
 	e = eol + (tsql_byte(r, eol) >= 0);
 	s.fi = s.blk == F ? (uint32_t)e - s.fi : 0;
-	memcpy(ts, &s, sizeof s);
+	memcpy(ts->w, &s, sizeof s), ts->p = b;
 	return e;
 }

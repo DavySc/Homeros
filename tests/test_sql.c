@@ -15,13 +15,17 @@
    certificate; -q prints no rows; -c ROWS pauses 300 ms after ROWS rows,
    cancels, and reports how long the cancel took; -k MS cancels MS ms
    after the query went, rows or not (a statement the server is still
-   working on), and reports the same. */
+   working on), and reports the same.
+     test_sql flow KIND < statements and :Why conditions in turn, each
+   ended by a NUL: what flow() (flow.h) makes of each, its number of steps,
+   a blank and its query, ended by a NUL: for tests/test_sql_flow.py. */
 #include <fcntl.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
 #include "check.h"
 #include "../src/sql/db.h"
+#include "../src/sql/flow.h"
 #ifdef _WIN32   /* src/sql/check.sh: the same test, built for Windows, under Wine */
 #include <io.h>
 #include <windows.h>
@@ -432,6 +436,22 @@ static void close_notify(void)
 }
 #endif
 
+static int flows(int kind)
+{
+	static char b[1 << 20];
+	size_t n = fread(b, 1, sizeof b - 1, stdin);
+	for (char *q = b, *why; q < b + n; q = why + strlen(why) + 1) {
+		size_t m = strlen(q);
+		why = q + m + 1;
+		Text *t = text_new(q, m);
+		Str o = {0}, v = {0};
+		long k = flow(t, 0, m, kind, why, &o, &v);
+		printf("%ld %.*s%c", k, (int)o.n, o.n ? o.s : "", 0);
+		text_free(t), str_free(&o), str_free(&v);
+	}
+	return 0;
+}
+
 static void oracle(const char *py, const char *argv0)
 {
 #ifdef _WIN32   /* src/sql/check.sh runs them with this program under Wine */
@@ -591,6 +611,7 @@ static int oracle_db(const char *argv0)
 
 int main(int argc, char **argv)
 {
+	if (argc > 2 && !strcmp(argv[1], "flow")) return flows(*argv[2] == '0' ? 0 : *argv[2]);
 	if (argc > 1) return pass = getenv("SQL_SA_PASSWORD"), driver(argc, argv);
 	Db d;
 	if (!up(&d, 0)) return 1;
@@ -722,6 +743,7 @@ int main(int argc, char **argv)
 	unlink(ca);
 #endif
 	oracle("tests/test_sql_pg.py", argv[0]);
+	oracle("tests/test_sql_flow.py", argv[0]);
 	if (oracle_db(argv[0])) return 1;
 #ifdef _WIN32   /* winpass.sh's summary line */
 	fprintf(stderr, "test_sql: the servers: login, text, cancel, transactions, refusals\n");

@@ -28,7 +28,7 @@ flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_s
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
 flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
 flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\"~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolder\"
-flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0\0\0ZC.O\0G"[fmt_kind()]~"\0\0\0CC.O\0G"[fmt_kind()]
+flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()]~"\0S\0CC.O\0G"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ net = 0; exec(e, zroot, "zig"); }~{ (void)e; }
 flows: see looks only at the screen after a whole read, so a frame inside it is missed (flow_zig's 42; PR 274)~flows FLOWS=tests/flow_zig.txt~~tests/flow.c~			seen |= want && was && !t.sync && strstr(screen(), want);~			(void)was;
 flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,
@@ -70,6 +70,9 @@ flows: a Db2 for i cancel names no job (flow_sql_db2)~flows FLOWS=tests/flow_sql
 flows: a ; in a Db2 for i BEGIN ... END ends the statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~			if (!depth) break;~			break;
 flows: Db2 for i's rows affected from another field (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~ca.p + 104, 4)~ca.p + 100, 4)
 flows: a Db2 for i table's scripts are a routine's of its name (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = X[xup((size_t)i, 0)].kind, !ask(~(!ask(
+flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~if (fmt_kind() != 1) tools_cmake~if (1) tools_cmake
+flows: :Why no longer reaches the SQL client (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (why) sql_count(E, a);~else if (why) (void)a;
+flows: row counts asked while SQL Server holds a transaction (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~if (!kind(&s->spec) && held(s)) return -1;~if (0) return -1;
 flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || ~
 flows: Db2 for i's INSERT and UPDATE name generated columns (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ AND HAS_DEFAULT IN ('N', 'Y')~
 flows: a Db2 for i table offers no CREATE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"012346", "016", "056", "056" }~"12346", "016", "056", "056" }
@@ -120,7 +123,7 @@ flows: stylua formats a file its .styluaignore names~flows FLOWS=tests/flow_lua.
 flows: LuaLS reads the whole folder of a file with no mark above it~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~s->loose = is_lua(s) && none;~s->loose = 0 && none;
 flows: :w in a .lua file does not format~flows FLOWS=tests/flow_lua.txt~~src/keys/keys.c~k == 7 || k == 8~k == 8
 flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
-flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_pin(e, m[1]);~			else if (m[1] != '\\') ;
+flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_lean_key(e, m[1]);~			else if (m[1] != '\\') ;
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
 flows: Db2 for i: a result set opened a second time (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~		if (d->left) return fetch(d);   /* open already */¶~
@@ -144,3 +147,7 @@ flows: the start's notice behind the file's message, which cuts it off~flows FLO
 flows: the start's notice wipes the file's message~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~k, *was ? "; " : "", was);~k, "", "");
 flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~&story_screen, &build_screen, &log_screen~&story_screen, NULL, &log_screen
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");
+flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	if (c == 'S' && d) {~	if (c == 'Z' && d) {
+flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~
+flows: \Tab in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~
+flows: a Ctrl-C that ends an insert at the cursors stops its replays there~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;~	(void)0;

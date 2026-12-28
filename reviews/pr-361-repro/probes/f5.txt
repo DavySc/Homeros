@@ -1,0 +1,36 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ms\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, rvu;\ncreate table rvt (a int);\ncreate table rvu (b int);\ninsert into rvt values (1), (2), (3);\ninsert into rvu values (1), (2), (3), (4), (5);\n' > c.sql
+$ printf 'declare @lim int = 1;\nselect a\nfrom rvt\nwhere a > @lim\n' > q1.sql
+$ printf 'declare @t table (x int);\ninsert into @t values (1), (2);\nselect a\nfrom rvt\njoin @t t on t.x = a\n' > q2.sql
+$ printf 'select 1 x;\nselect a\nfrom rvt\nwhere a > 1;\nselect 1 / 0 y;\n' > q3.sql
+$ printf 'select a\nfrom rvt\nwhere a > 0\n  and (select count(*) from sys.all_columns x cross join sys.all_columns y) > 0\n' > q4.sql
+$ printf 'create table #tmp (a int);\ninsert into #tmp values (1), (2);\nselect t.a\nfrom #tmp t\njoin rvt r on r.a = t.a\n' > q5.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q2.sql<CR>G<Space>mr
+see :Declare @t
+keys <CR>
+dump
+keys :e q3.sql<CR><F5>
+see completed with errors
+keys 3G<Space>mr
+see 3 rows
+keys <C-w>jgg/Msg<CR><CR>
+dump
+keys :e q4.sql<CR><Space>mr
+see counting
+keys <C-c>
+dump
+keys <Space>mr
+see counting
+dump 300
+keys <C-c>
+see cancelled
+keys :e q5.sql<CR><F5>
+see Query executed
+keys G<Space>mr
+dump
+keys :q!<CR>:q!<CR>
+end
