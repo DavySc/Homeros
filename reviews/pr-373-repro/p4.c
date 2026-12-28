@@ -38,7 +38,7 @@ static void probe(void)
 	}
 	if (!strcmp(which, "fuzz")) {
 		static const char *const K[] = { "<Tab>", "<Tab>", "<Tab>", "<S-Tab>", "<C-n>", "<C-n>", "<C-p>", "<C-y>", "<CR>", "<CR>", "<BS>", "<BS>", "<Del>", "<Esc>", "<C-e>", "q", "i", "o", "s", ".", ",", ",", ",", ",", "*", "*", "*", "<Space>", "@", "(", ")", "<Left>", "<Right>", "<Up>", "<Down>", "<C-w>", "u", "<C-r>", "x", "<C-u>", "<C-Space>", "N" };
-		static const char *const sn[] = { "updt", "updt", "star", "iff", "insm", "kv", "trio", "mirr", "two", "lst" };
+		static const char *const sn[] = { "updt", "updt", "star", "iff", "insm", "kv", "trio", "tail", "two", "lst" };
 		static const char *const file = "create table orders (id int, line int, status int, done int, note int, u int)\ncreate table w (a int, b int)\ngo\n |";
 		int oor = 0, bad = 0;
 		unsigned seed = (unsigned)atoi(getenv("RVSEED") ? getenv("RVSEED") : "1");

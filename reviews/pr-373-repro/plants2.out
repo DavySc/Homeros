@@ -1,0 +1,25 @@
+caught	rv: a blank in a snippet in a blank: the outer's gravity not put back
+caught	rv: what the last copy is in does not grow with a name more
+caught	rv: a name that went keeps the blanks in it
+caught	rv: a column that starts a longer word counts as written
+caught	rv: * after letters gives the columns
+caught	rv: a snippet taken before its blank's start goes in the blank
+caught	rv: a taken snippet's places are the outer's
+caught	rv: a name over a placeholder leaves the stops in it
+caught(build)	rv: a comma on a selected placeholder is typed
+caught	rv: the next place after a taken snippet is its last
+caught	rv: stop() keeps the repeats' text
+caught	rv2: S-Tab from an empty name takes it out too
+NOT CAUGHT	rv2: an empty blank that is no name takes out the copy of its key
+caught	rv: a repeat's own numbers are its name only
+caught	rv: an outer number's text in a new copy without its gravity
+caught	rv: a column after @ counts as not written
+caught	rv: a column written in other letters' case is not written
+caught	rv: * takes every name the list holds, not columns
+caught	rv: a snippet taken past its blank's end goes in the blank
+caught	rv: a bare stop's placeholder grows itself only
+caught	rv: a snippet in a blank starts at the outer's first
+caught	rv: an inner end is the outer's
+caught	rv: a copy's stop keeps no place in S.rep
+caught	rv2: a repeat inside a repeat's text is one
+caught	rv2: the list stays open over a name more
