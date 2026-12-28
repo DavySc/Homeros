@@ -1,0 +1,283 @@
+# requirements (design/FEATURES.md): F4.19
+# A review that must not go wrong (review of PR 355): a comment never lands
+# on a line you did not choose, no draft is lost while the review is on its
+# way or when the site refuses it, and what R, c and b refuse.
+# tests/flow_review.txt is the plain way.  Every name and number is made up.
+$ git init -q --bare -b main hub.git && git init -q -b main p && cd p && git config user.email t@t && git config user.name t && git config credential.helper '!f() { echo username=sam; echo password=made-up; }; f'
+$ cd p && printf 'DECLARE @n int = 0;\nWHILE 1 = 1\nBEGIN\n\tSET @n += @@ROWCOUNT;\nEND\n' > import.sql && git add . && git commit -qm init && git push -q ../hub.git main
+$ cd p && git checkout -qb import-batches && printf 'DECLARE @n int = 0;\nWHILE @n < @total\nBEGIN\n\tDELETE TOP (500) FROM staging.ledger;\n\tSET @n += @@ROWCOUNT;\nEND\nIF @n = 0\nBEGIN\n\tPRINT N'"''"';\nEND\n' > import.sql && echo "SELECT 'odd';" > "$(printf 'odd\nname')" && git add . && git commit -qm batches && git push -q ../hub.git import-batches import-batches:refs/pull/412/head && git checkout -q main && git branch -qD import-batches
+$ cd p && git remote add origin https://github.com/acme/ledger.git && git config url."$FLOW_DIR/hub.git".insteadOf https://github.com/acme/ledger.git
+$ printf '#!/bin/sh\nexec git-upload-pack "$@"\n' > up && chmod +x up && git -C p config remote.origin.uploadpack "$FLOW_DIR/up"
+$ python3 "$FLOW_SRC/forgehost.py"
+$ git clone -q hub.git w && cd w && git config user.email t@t && git config user.name t && git checkout -q import-batches
+cd p
+start import.sql
+see import.sql
+keys <Space>gi
+see ○ Batch the ledger import
+keys /Batch the<CR><CR>
+see Batch the ledger import  #412
+# c where nothing can be said
+keys gg/Good idea<CR>c
+see GitHub has no answers to this one
+keys gg/Files<CR>c
+see Put the cursor on a line of the diff
+# nor on a file whose name the drafts' file cannot hold
+keys gg/Good idea<CR>c
+see GitHub has no answers to this one
+keys gg/SELECT 'odd'<CR>c
+see Put the cursor on a line of the diff
+# a second c while a text is open: the text keeps the place it was begun at
+keys gg/DELETE TOP<CR>c
+see : Z Z to send, Z Q to drop
+keys <C-w>kgg/WHILE @n<CR>c
+see Finish this text first
+keys iWhy 500?<Esc>ZZ
+see          you   
+$ grep -q '^R 4 [0-9a-f]* import.sql$' .git/homeros-drafts-412
+keys gg/Why 500<CR>xgg
+not R sends
+$ test ! -e .git/homeros-drafts-412
+# after a push Git says where a draft's line went, not its text: here two
+# lines that stand twice, one of them only since the push
+keys gg/PRINT<CR>jc
+see : Z Z to send, Z Q to drop
+keys iClose it here.<Esc>ZZgg
+see 1 draft, R sends it
+keys gg/PRINT<CR>c
+see : Z Z to send, Z Q to drop
+keys iSay more.<Esc>ZZgg
+see 2 drafts, R sends them
+$ cd ../w && sed -i "1i -- 1\n\tPRINT N'';\n-- 3\n-- 4" import.sql && git commit -qam top && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+see -- 4
+keys gg/Say more<CR>c
+see : Z Z to send, Z Q to drop
+keys A Please.<Esc>ZZ
+see          Say more. Please.
+$ b=$(git -C ../w rev-parse HEAD:import.sql); printf "R 14 $b import.sql\n\tClose it here.\nR 13 $b import.sql\n\tSay more. Please.\n" | cmp - .git/homeros-drafts-412
+# a line put between the two, and one far above: the upper one moves by one
+$ cd ../w && sed -i '13a -- between' import.sql && sed -i '1i -- far above' import.sql && git commit -qam between && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+see far above
+keys gg/Say more<CR>c
+see : Z Z to send, Z Q to drop
+keys A Soon.<Esc>ZZ
+see          Say more. Please. Soon.
+$ b=$(git -C ../w rev-parse HEAD:import.sql); printf "R 16 $b import.sql\n\tClose it here.\nR 14 $b import.sql\n\tSay more. Please. Soon.\n" | cmp - .git/homeros-drafts-412
+# a text that Git does not have says nothing of where the line went
+$ cp .git/homeros-drafts-412 ../drafts && sed -i "s/$(git -C ../w rev-parse HEAD:import.sql)/$(printf %040d 7)/" .git/homeros-drafts-412
+keys gggr
+see its line was not found again
+$ cp ../drafts .git/homeros-drafts-412
+keys gggr
+see - WHILE 1 = 1
+not its line was not found again
+# the line itself is changed: the draft is on none, and R does not send it,
+# nor does the text of a review begun before the page was read again
+keys R
+see Comments only
+keys Ask for<CR>
+see : Z Z to send, Z Q to drop
+$ cd ../w && sed -i '14s/.*/\tRETURN;/' import.sql && git commit -qam answer && git push -q origin import-batches import-batches:refs/pull/412/head
+keys iNot yet.<Esc><C-w>kgg/Say more<CR>gr
+see RETURN;
+keys <C-w>jZZ
+see The line of a draft was not found again
+$ test ! -e ~/forgehost.sent && rm .git/homeros-review-412.md
+keys j
+not The line of a draft was not found again
+keys R
+see The line of a draft was not found again
+keys gg/Say more<CR>c
+see : Z Z to send, Z Q to drop
+keys A Now.<Esc>ZZ
+see          Say more. Please. Soon. Now.
+keys gg/Say more<CR>xgg
+see 1 draft, R sends it
+keys gg/Close it here<CR>xgg
+not R sends
+$ test ! -e .git/homeros-drafts-412 && test ! -e ~/forgehost.sent
+# the old side's line, which the target branch moves once it is merged in
+keys gg/WHILE 1 = 1<CR>c
+see : Z Z to send, Z Q to drop
+keys iGood riddance.<Esc>ZZgg
+see 1 draft, R sends it
+$ cd ../w && git checkout -q main && sed -i '2i -- the loop' import.sql && git commit -qam loop && git push -q origin main && git checkout -q import-batches && git merge -q -X ours -m merged main && git push -q origin import-batches import-batches:refs/pull/412/head
+keys gggr
+see -- the loop
+keys R
+see Comments only
+keys Comments<CR>
+see ○ 4 comments open
+$ grep -q '"body":"Good riddance.","line":3,"side":"LEFT"' ~/forgehost.sent
+# a pushed commit you have not read: the site refuses the review, in an answer
+# of status 200, and the draft stays, also when you said the same words before
+keys gg/What happens<CR>c
+see : Z Z to send, Z Q to drop
+keys iDone.<Esc>ZZgg
+see 1 draft, R sends it
+keys R
+see Comments only
+keys Approve<CR>
+see ○ 1 approval to go
+keys gg/What happens<CR>c
+see : Z Z to send, Z Q to drop
+keys iDone.<Esc>ZZgg
+see 1 draft, R sends it
+$ cd ../w && sed -i '1i -- 0' import.sql && git commit -qam top && git push -q origin import-batches import-batches:refs/pull/412/head
+keys R
+see Comments only
+keys Approve<CR>
+see Not sent: commitOID is not part
+see -- 0
+keys gg
+see 1 draft, R sends it
+# an answer that never comes, of a review that never arrived: what somebody
+# else says in the same words, or you on another line, is not your draft
+keys gg/DELETE TOP<CR>c
+see : Z Z to send, Z Q to drop
+keys iWhy 500?<Esc>ZZgg
+see 2 drafts, R sends them
+$ echo '[["piet", "Done.", "node3"], ["sam", "Why 500?", 6]]' > ~/forgehost.drop
+keys R
+see Comments only
+keys Approve<CR>
+see No answer came
+see ○ 5 comments open
+see 2 drafts, R sends them
+$ test "$(grep -c '^T discussion_r3$\|^R 10 ' .git/homeros-drafts-412)" = 2
+# while the review is on its way c, x and a text's end change no draft: its
+# answer takes away the drafts that were there when it was sent.  Nor does R
+# change the verdict
+keys gg/never ended<CR>c
+see : Z Z to send, Z Q to drop
+keys iLate.<Esc><C-w>k
+$ echo POST 8 > ~/forgehost.slow
+keys ggR
+see Comments only
+keys Approve<CR>
+keys gg/Why 500<CR>nx
+see Still sending
+keys gg
+not Still sending
+keys R
+see Still sending
+keys gg/Why 500<CR>
+not Still sending
+keys c
+see Still sending
+keys <C-w>jZZ
+see Still sending: c opens your text again
+see Review sent
+keys gg
+see ○ 6 comments open
+keys gg/never ended<CR>c
+see Your text from before
+keys ZZgg
+see 1 draft, R sends it
+# a request for changes needs a text; your own has no verdict
+keys R
+see Comments only
+keys Ask for<CR>
+see : Z Z to send, Z Q to drop
+$ test "$(grep -c REQUEST_CHANGES ~/forgehost.sent)" = 0
+# another verdict while that text is open is not taken
+keys <C-w>kggR
+see Comments only
+keys Comments<CR>
+see Finish this text first
+$ echo '{"title": "Mine", "author": {"login": "sam"}}' > ~/forgehost.pr
+keys iNot yet.<Esc>ZZ
+see Review sent
+$ grep -q '"e":"REQUEST_CHANGES","b":"Not yet."' ~/forgehost.sent
+keys gg
+see Mine  #412
+keys gg/DELETE TOP<CR>c
+see : Z Z to send, Z Q to drop
+keys iNote.<Esc>ZZgg
+see 1 draft, R sends it
+keys R
+see ○ 7 comments open
+$ tail -1 ~/forgehost.sent | grep -q '"e":"COMMENT"'
+$ echo '{"title": "Ended", "state": "CLOSED"}' > ~/forgehost.pr
+keys gr
+see Ended  #412
+keys R
+see This pull request is closed
+$ echo '{"title": "Half read", "headRefOid": ""}' > ~/forgehost.pr
+keys gr
+see Half read  #412
+keys R
+see Not all of it could be read
+# b on a fork's: the pull request's own ref, as its branch is not here.  The
+# keys do not wait for the fetch, in the Git window either
+$ echo '{"title": "From a fork", "isCrossRepository": true}' > ~/forgehost.pr && sed -i '1a sleep 4' ../up
+keys gr
+see From a fork  #412
+keys b<Space>gg:meanwhile
+see :meanwhile
+$ test "$(git symbolic-ref --short HEAD)" = main
+keys <Esc>
+see Git finished
+keys q
+see From a fork  #412
+$ test "$(git symbolic-ref --short HEAD)" = pr-412 && test "$(git rev-parse HEAD)" = "$(git -C ../w rev-parse HEAD)"
+# b on a branch that has commits of its own: no merge is made
+$ sed -i 2d ../up && git commit -q --allow-empty -m 'one of mine' && git rev-parse HEAD > ../mine && cd ../w && git commit -q --allow-empty -m theirs && git push -q origin import-batches import-batches:refs/pull/412/head
+keys <Space>gg
+see one of mine
+keys q
+see From a fork  #412
+keys b
+see fast-forward
+$ test "$(git rev-parse HEAD)" = "$(cat ../mine)" && git checkout -q main
+# Azure DevOps
+$ git remote set-url origin https://sam@dev.azure.com/acme/web/_git/ledger && git config url."$FLOW_DIR/hub.git".insteadOf https://sam@dev.azure.com/acme/web/_git/ledger && rm ~/forgehost.sent ~/forgehost.pr
+$ touch ~/forgehost.stop && sleep 0.3 && rm ~/forgehost.stop && python3 "$FLOW_SRC/forgehost.py"
+keys qq<Space>gi
+see User Story
+keys gg/Batch the<CR><CR>
+see Batch the ledger import  !412
+keys R
+see Comments only
+keys Comments<CR>
+see There is no draft to send
+# the answer to a comment that arrived is lost: known as yours
+keys gg/WHILE 1 = 1<CR>c
+see : Z Z to send, Z Q to drop
+keys iGood riddance.<Esc>ZZgg
+see 1 draft, R sends it
+$ touch ~/forgehost.lose
+keys R
+see Comments only
+keys Comments<CR>
+see No answer came
+see ○ 3 comments open
+not R sends
+$ test ! -e .git/homeros-drafts-412 && test "$(grep -c '"leftFileStart":{"line":3,"offset":1},"leftFileEnd":{"line":3,"offset":12}' ~/forgehost.sent)" = 1
+# the answer to a vote is lost, and the author pushed: it is taken back
+$ echo "cd w && sed -i '1i -- more' import.sql && git commit -qam more && git push -q origin import-batches" > ~/forgehost.push && touch ~/forgehost.lose
+keys R
+see Comments only
+keys Wait<CR>
+see your vote is taken back
+see -- more
+$ tail -1 ~/forgehost.sent | grep -q '{"vote":0}$'
+# the editor ended before it could look: said until you vote again
+keys R
+see Comments only
+keys Approve with<CR>
+see ✓ 2 approvals
+$ echo "sent $(git -C ../w rev-parse HEAD~1) 1" > .git/homeros-drafts-412
+keys gggr
+see your vote may stand on commits you had not read
+keys R
+see Comments only
+keys Wait<CR>
+see waits for changes
+not your vote may stand
+$ test ! -e .git/homeros-drafts-412
+$ touch ~/forgehost.stop
+keys :q!<CR>
+end

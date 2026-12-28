@@ -2,7 +2,9 @@
    has random queries (nested, common table expressions, laterals, one
    name in many tables) with a place, and every column name and alias.column the
    server took there (src/snip/conform/scope.py).  Offered but refused is a
-   wrong name; accepted but not offered a missing one. */
+   wrong name; accepted but not offered a missing one.  And the window
+   functions offered, held to snip_windows.txt: a query, a label, its place,
+   its note and its SQL (no place: not offered). */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,11 +18,12 @@
 #include "sql.h"
 #include "../src/snip/scope.h"
 
-static char got[8192], aliases[1024], bad[16384];
+static char got[8192], aliases[1024], bad[16384], wins[1 << 16];
 static void wrong(const char *sign, const char *w) { strcat(strcat(strcat(bad, sign), w), " "); }
-static void names(void *ctx, const char *w, const char *kind, const char *menu, int pri)
+static void names(void *ctx, const char *w, const char *kind, const char *menu, int pri, const char *body)
 {
-	(void)ctx, (void)menu, (void)pri;
+	(void)ctx, (void)pri;
+	if (body) { size_t n = strlen(wins); CHECK((size_t)snprintf(wins + n, sizeof wins - n, "\n%d\t%s\t%s\t%s\n", pri, w, menu, body) < sizeof wins - n); }
 	if (!strcmp(kind, "Column")) strcat(strcat(got, w), " ");
 	else if (!strcmp(kind, "Alias") || !strcmp(kind, "Table")) strcat(strcat(aliases, w), " ");
 }
@@ -38,18 +41,18 @@ static void ask(Editor *e, const char *head, const char *q, const char *pre)
 	char t[8192];
 	snprintf(t, sizeof t, "%s%.*s%s%s\n", head, (int)(strchr(q, '|') - q), q, pre, strchr(q, '|') + 1);
 	core_edit(e, 0, text_len(e->buf->text), t, strlen(t));
-	*got = *aliases = 0, scope_index(e->buf), scope_names(e, at + n, at + n, names, NULL);
+	*got = *aliases = *wins = 0, scope_index(e->buf), scope_names(e, at + n, at + n, names, NULL);
 }
 
 int main(void)
 {
-	FILE *f = fopen("tests/snip_scope.txt", "r"), *w = fopen("tests/snip_words.txt", "r"), *c;
+	FILE *f = fopen("tests/snip_scope.txt", "r"), *w = fopen("tests/snip_words.txt", "r"), *v = fopen("tests/snip_windows.txt", "r"), *c;
 	char dir[] = "/tmp/snip_scopeXXXXXX", *line = NULL;
-	CHECK(f && mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ms", 0700) && !mkdir("pg", 0700) && !mkdir("ora", 0700));
+	CHECK(f && v && mkdtemp(dir) && !chdir(dir) && !mkdir("homeros", 0700) && !mkdir("ms", 0700) && !mkdir("pg", 0700) && !mkdir("ora", 0700) && !mkdir("db2", 0700));
 	setenv("XDG_CONFIG_HOME", dir, 1);
 	/* the folders say the dialects; no server is asked */
 	CHECK((c = fopen("homeros/sql", "w")) && !fchmod(fileno(c), 0600));
-	fprintf(c, "p pg 127.0.0.1:1 me - pass=x\no oracle 127.0.0.1:1 me X pass=x\ndir %s/pg p\ndir %s/ora o\n", dir, dir);
+	fprintf(c, "p pg 127.0.0.1:1 me - pass=x\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\ndir %s/pg p\ndir %s/ora o\ndir %s/db2 i\n", dir, dir, dir);
 	CHECK(!fclose(c));
 	size_t cap = 0;
 	int n = 0, nbad = 0;
@@ -96,6 +99,21 @@ int main(void)
 		n++;
 		if (*bad) nbad++, fprintf(stderr, "%s: %s\n  %s\n", d, q, bad);
 	}
+	int nw = 0;
+	while (getline(&line, &cap, v) > 0) {
+		char path[32], want[2048], *t[6];
+		if (*line == '#') continue;
+		t[0] = strtok(line, "\t"), t[1] = strtok(NULL, "\t"), t[2] = strtok(NULL, "\t\n"), t[3] = strtok(NULL, "\t"), t[4] = strtok(NULL, "\t"), t[5] = strtok(NULL, "\n");
+		for (char *p = t[1]; (p = strstr(p, "\\n")); ) *p++ = ' ', *p++ = '\n';
+		snprintf(path, sizeof path, "%s/q.sql", t[0]);
+		core_edit_file(&e, path, 1), sql_status(&e, e.buf);
+		ask(&e, "", t[1], "");
+		snprintf(want, sizeof want, t[5] ? "\t%s\t%s\t%s\n" : "\t%s\t", t[2], t[4], t[5]);
+		const char *at = strstr(wins, want);
+		if (!at != !t[5] || (at && at[-1] != *t[3])) nbad++, fprintf(stderr, "%s: %s\n  %s: %s", t[0], t[1], t[5] ? "not offered so" : "offered", want), fprintf(stderr, "%s", wins);
+		nw++;
+	}
+	CHECK(nw > 20);
 	/* any name of up to four of these characters as scope_quote writes it is
 	   one token, and is that name again when read back (the rest:
 	   design/proofs/Quote.lean) */
@@ -136,20 +154,20 @@ int main(void)
 	   (reviews/pr-331-repro/kw.py tries every one) */
 	for (int k = 0; k < 3; k++) {
 		char b[32], o[SCOPE_NAME];
-		int nw = 0;
+		int nk = 0;
 		CHECK(w && fscanf(w, "%31s", b) == 1 && !strcmp(b, dirs[k]));
 		while (fscanf(w, "%31s", b) == 1) {
 			for (char *p = b; k == 2 && *p; p++) *p = (char)toupper((unsigned char)*p);
 			if (scope_quote(o, b, "\0po"[k]) == b) wrong("\nnot quoted: ", b);
-			nw++;
+			nk++;
 			if (fgetc(w) == '\n') break;
 		}
-		CHECK(nw > 100);
+		CHECK(nk > 100);
 	}
 	fclose(w);
 	CHECK(!*bad || (fprintf(stderr, "%s\n", bad), 0));
 	fprintf(stderr, "test_snip_scope: %d names in quotes read back\n", nq);
-	free(line), fclose(f), core_free(&e);
+	free(line), fclose(f), fclose(v), core_free(&e);
 	fprintf(stderr, "test_snip_scope: %d of %d queries differ from their server\n", nbad, n);
 	CHECK(n > 0);
 	return nbad != 0;

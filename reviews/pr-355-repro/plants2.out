@@ -1,0 +1,9 @@
+caught        rv2: the newest comment is not noted before a send: tests/flow_review_care.txt:100: FAIL see 1 draft, R sends it
+caught        rv2: the newest comment's time is not read back from the file: tests/flow_review_care.txt:100: FAIL see 1 draft, R sends it
+NOT CAUGHT    rv2: R writes "sent" while the page is being read
+caught        rv2: a changed draft without a line takes the newest commit: tests/flow_review_care.txt:62: FAIL see 1 draft, R sends it
+NOT CAUGHT    rv2: a verdict that could not open its text replaces the open one's
+NOT CAUGHT    rv2: c opens a text while the review is on its way
+NOT CAUGHT    rv2: a draft made on this commit is looked for by its text alone
+NOT CAUGHT    rv2: a moved draft keeps the old commit in the file
+caught        rv2: Azure DevOps' comment ends at column 1: tests/flow_review.txt:108: FAIL command grep -q '^POST .*"threadContext":{"filePath":"/import.sql","rightFileStart":{"line":6,"offset":1},"rightFileEnd":{"line":6,"offset":23}},"pullRequestThreadContext":{"changeTrackingId":1,"iterationContext":{"firstComparingIteration":1,"secondComparingIteration":2}}}' ~/forgehost.sent

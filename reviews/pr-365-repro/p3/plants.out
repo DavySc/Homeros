@@ -1,0 +1,11 @@
+caught: DIFF text="\té x foo\n     bar_1 foo x ).\nx -- ). --\n\t( --  bar_1\n" keys=["j"]	keys: j and k forget the wanted column (recorded traces)
+caught: DIFF text="́" keys=["i", "<Tab>", "<CR>"]	keys: check_cursor_col moves a cursor inside a cluster to its head, so Enter before a combining mark loses it (recorded traces)
+caught: 1260 m' ][ x Vy 2zc jzc n ix~ G: line 12 col 0 [E35: No previous regular expression], Neovim 12 0 E35 (text di	keys: j from a closed fold's first line ends inside it (test_keys_ex)
+caught: 21 m' j zc ox~ j: line 13 col 0 [Spawning `clangd` failed: not on PATH, or not executable], Neovim 10 0 - (hls	keys: foldOpenCursor() opens only a closed fold, not every fold the cursor is in (test_keys_ex)
+caught: DIFF text="\t\t" keys=["l", "<C-v>", "y", "h", "P"]	keys: h drops the offset a Visual block left, so P puts a block on the Tab's first cell (recorded traces)
+caught: DIFF text="好\n abc" keys=["G", "3", "l", "<C-v>", "k", "y", "p"]	keys: the offset of a block yanked past a wide character at a line's end counts at the put (recorded traces)
+caught: DIFF text="   \n  abcx" keys=["j", "$", "h", "<C-v>", "gg", "d", "P"]	keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)
+caught: DIFF text="x\n\tq" keys=["j", "$", "h", "<C-v>", "Y", "gP", "<C-v>", "d"]	keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)
+caught: DIFF text="   \n  abcx" keys=["j", "$", "h", "<C-v>", "gg", "gP", "<C-v>", "d"]	keys: an empty put steps the cursor back and keeps its offset (recorded traces)
+caught: DIFF text="  é é\n\t   " keys=["G", "<C-v>", "y", "p", "gP"]	keys: a block put keeps the cursor's offset, so the next one counts it again (recorded traces)
+END

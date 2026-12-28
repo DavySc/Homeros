@@ -17,13 +17,26 @@ static const char *const words[] = {
 	"select", "from", "where", "join", "on", "group by", "order by", "union all", "with", "as", "insert into", "values", "update", "set", "delete", "merge into", "using", "when matched then",
 	"output", "returning", "(t).*", "::int", "into", "exec", "call", "create table", "create view", "create trigger", "create type", "alter table", "drop table", "declare", "begin", "end", "case", "else", "cross apply",
 	"lateral", "pivot", "unpivot", "for", "in", "top", "distinct", "recursive", "references", "use", "go", "\n", ";", ";", ",", ",", ".", ".", "(", "(", "(", ")", ")", ")", "*", "*", "=", "::", "+", "[", "]", "\"", "'",
-	"a", "b", "c", "t", "t", "u", "x", "inserted", "excluded", "@v", "@t table", "#t", "[a b]", "\"Q\"", "'s'", "1", "int", "--", "/*", "*/", "on conflict", "do", "table", "\xc3\xa9", "select * from t"
+	"a", "b", "c", "t", "t", "u", "x", "inserted", "excluded", "@v", "@t table", "#t", "[a b]", "\"Q\"", "'s'", "1", "int", "--", "/*", "*/", "on conflict", "do", "table", "\xc3\xa9", "select * from t",
+	"year(", "d date", "desc", "asc nulls first", "2", "sum(a) over (order by b)", "select a, b c, ", "$}", "count(*)"
 };
 
 static Editor e;
-static void name(void *ctx, const char *w, const char *kind, const char *menu, int pri)
+static void name(void *ctx, const char *w, const char *kind, const char *menu, int pri, const char *body)
 {
 	(void)ctx, (void)menu, (void)pri;
+	if (body) {   /* a window function: each ( has its ) */
+		Text *t = text_new(body, strlen(body));
+		TsqlRd rd = { .t = t };
+		int k, open = 0;
+		for (size_t p = 0, z; (z = tsql_token(&rd, p, &k)) > p; p = z) {
+			open += k == TQ_PUNCT ? (body[p] == '(') - (body[p] == ')') : 0;
+			CHECK(open >= 0 || (fprintf(stderr, "CHECK body %s\n", body), 0));
+		}
+		CHECK(!open || (fprintf(stderr, "CHECK body %s\n", body), 0));
+		text_free(t);
+		return;
+	}
 	if (*kind == 'K' || *w == '@' || !strcmp(kind, "Parameter")) return;
 	Text *t = text_new(w, strlen(w));
 	TsqlRd rd = { .t = t };

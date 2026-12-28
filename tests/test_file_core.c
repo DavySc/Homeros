@@ -469,7 +469,14 @@ static void before_watch(void)
 	keys_feed(&e, 'x', 0);
 	CHECK(strstr(e.msg, "W11"));
 	core_free(&e);
-	puts("  an outside change between the load and the watch: W11 at the first edit");
+	/* left alone, the buffer takes the new text: no event says so again */
+	put(path, "early\n");
+	late = 1;
+	CHECK(!core_open(&e, path) && !late);
+	settle();
+	CHECK(text_len(e.buf->text) != 6 && !e.buf->changed);
+	core_free(&e);
+	puts("  an outside change between the load and the watch: read once quiet, W11 at an edit before that");
 }
 
 /* another editor has each journal locked at the next taken tries to have it,
