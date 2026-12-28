@@ -1,0 +1,18 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'drop table if exists rvt, r;\ncreate table rvt (a int);\ninsert into rvt values (1), (2), (3);\n' > c.sql
+$ printf 'with recursive r as (select 1 n union all select n + 1\nfrom r\nwhere n < 5)\nselect n\nfrom r\nwhere n > 2\n' > q1.sql
+$ python3 -c "open('q2.sql','w').write('select a\nfrom rvt\nwhere a::text <> E\'x\\\\\' and y\'\n  and a > 0\n')"
+start c.sql
+see c.sql
+keys <F5>
+see Query executed
+keys <Space>r:e q1.sql<CR><Space>mr
+dump
+keys :e q2.sql<CR><F5>
+dump
+keys <Space>r<Space>mr
+dump
+keys :e c.sql<CR>ggVGcdrop table rvt<Esc><F5>
+see Query executed
+keys :q!<CR>:q!<CR>
+end

@@ -243,6 +243,14 @@ static const char *const face_sgr[FACE_COUNT] = {
 	";48;2;24;24;37",                     /* TabLineFill: mantle */
 	";38;2;180;190;254",                  /* win separator held */
 	";38;2;30;30;46;48;2;180;190;254",    /* status line held */
+	";38;2;243;139;168",                  /* bracket 1: red */
+	";38;2;250;179;135",                  /* bracket 2: peach */
+	";38;2;249;226;175",                  /* bracket 3: yellow */
+	";38;2;166;227;161",                  /* bracket 4: green */
+	";38;2;116;199;236",                  /* bracket 5: sapphire */
+	";38;2;180;190;254",                  /* bracket 6: lavender */
+	";38;2;203;166;247",                  /* bracket 7: mauve */
+	";38;2;235;160;172",                  /* bracket 8: maroon */
 };
 
 /* backend_present's output, through a file: a frame may be larger than a pipe holds */

@@ -1,0 +1,13 @@
+mine: a node deeper than DEEP is entered~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~if (ts_node_end_byte(n) > a && d + 1 < DEEP && ts_tree_cursor~if (ts_node_end_byte(n) > a && ts_tree_cursor
+mine: a bracket deeper than PAIRS writes its kind~test TESTS="tsql syntax_pairs"~~src/syntax/tsql.c~	if (s->n < PAIRS) s->kind[s->n / 16] |=~	s->kind[s->n / 16] |=
+mine: a closer deeper than PAIRS clears a kind~test TESTS="tsql syntax_pairs"~~src/syntax/tsql.c~		if (s->n <= PAIRS) s->kind[(s->n - 1) / 16] &=~		s->kind[(s->n - 1) / 16] &=
+mine: a closer deeper than PAIRS reads a kind~test TESTS="tsql syntax_pairs"~~src/syntax/tsql.c~		if (l >= PAIRS || set >> kind_of(s, l) & 1) return l;~		if (set >> kind_of(s, l) & 1) return l;
+mine: BEGIN WORK and BEGIN ISOLATION open a block~test TESTS=tsql~~src/syntax/tsql.c~conversation work isolation "~conversation "
+mine: BEGIN DISTRIBUTED and BEGIN DIALOG open a block~test TESTS=tsql~~src/syntax/tsql.c~" tran transaction distributed dialog conversation~" tran transaction conversation
+mine: END FOR and END REPEAT close a block~test TESTS=tsql~~src/syntax/tsql.c~" if while for repeat "~" if while "
+mine: Zig's brackets in a string or comment get a level~test TESTS="syntax_pairs syntax_zig"~~src/syntax/syntax.c~s->zf[i] == FACE_PUNCTUATION_BRACKET ? pairs_face~1 ? pairs_face
+mine: a bracket before the window is coloured~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~			if (f && b >= a && ts_node_end_byte(n) > b) {~			if (f && ts_node_end_byte(n) > b) {
+mine: a missing bracket colours the byte after it~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~			if (f && b >= a && ts_node_end_byte(n) > b) {~			if (f && b >= a) {
+mine: the frame's token is painted into the kept state~test TESTS=tsql~~src/syntax/tsql.c~			else if (e > a) paint(q, p, e, k, &s0.p, a, z, f);~			else if (e > a) paint(q, p, e, k, &s.p, a, z, f);
+mine: a word past five bytes is read with no word waiting~test TESTS=tsql~~src/syntax/tsql.c~(s->word || e - p <= 5)~(s->word || e - p <= 39)
+mine: a subtree before the window is entered~test TESTS="syntax_pairs syntax"~~src/syntax/syntax.c~if (ts_node_end_byte(n) > a && d + 1 < DEEP~if (d + 1 < DEEP
