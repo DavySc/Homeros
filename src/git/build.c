@@ -19,7 +19,6 @@
 #include "forge.h"
 
 #define GH "https://api.github.com/repos/%s/%s/actions/"
-#define AZ "https://dev.azure.com/%s/%s/_apis/"
 
 enum { Q_RUN = 1, Q_JOBS, Q_GOOD, Q_LOG, Q_TESTS, Q_RESULTS, Q_COMMITS, Q_CODE };
 enum { MAXLOG = 8, MAXERR = 40, MAXCOMMIT = 8 };
@@ -333,7 +332,7 @@ static void ask_good(Page *p, const Doc *d)
 	int r;
 	if (s->az) {
 		r = str_addurl(&on, page_str(p, d, doc_at(d, 0, "sourceBranch"))) || str_addurl(&at, page_str(p, d, doc_at(d, 0, "queueTime")));
-		if (!r) page_ask(p, Q_GOOD, 0, NULL, AZ "build/builds?definitions=%lld&branchName=%s&resultFilter=succeeded&$top=1"
+		if (!r) page_ask(p, Q_GOOD, 0, NULL, AZ_API "build/builds?definitions=%lld&branchName=%s&resultFilter=succeeded&$top=1"
 		                 "&queryOrder=queueTimeDescending&maxTime=%s&api-version=7.1", s->org, s->proj, page_id(p, d, doc_at(d, 0, "definition.id")), on.s, at.s);
 	} else {
 		r = str_addurl(&on, page_str(p, d, doc_at(d, 0, "head_branch"))) || str_addurl(&at, page_str(p, d, doc_at(d, 0, "created_at")));
@@ -355,7 +354,7 @@ static void read_build(Page *p, const Doc *d)
 	const char *on = page_str(p, d, doc_at(d, 0, az ? "sourceBranch" : "head_branch"));
 	int n;
 	if (sscanf(on, "refs/pull/%d/", &n) == 1) snprintf(b->on, sizeof b->on, "!%d", n);
-	else snprintf(b->on, sizeof b->on, "%s", strncmp(on, "refs/heads/", 11) ? on : on + 11);
+	else snprintf(b->on, sizeof b->on, "%s", forge_branch(on));
 	snprintf(b->name, sizeof b->name, "%s", page_str(p, d, doc_at(d, 0, az ? "definition.name" : "name")));
 }
 
@@ -388,8 +387,8 @@ static void ask(Page *p, int round)
 	int n;
 	if (!round) {
 		if (s->az) {
-			page_ask(p, Q_RUN, 0, NULL, AZ "build/builds/%lld?api-version=7.1", s->org, s->proj, p->id);
-			page_ask(p, Q_JOBS, 0, NULL, AZ "build/builds/%lld/timeline?api-version=7.1", s->org, s->proj, p->id);
+			page_ask(p, Q_RUN, 0, NULL, AZ_API "build/builds/%lld?api-version=7.1", s->org, s->proj, p->id);
+			page_ask(p, Q_JOBS, 0, NULL, AZ_API "build/builds/%lld/timeline?api-version=7.1", s->org, s->proj, p->id);
 		} else {
 			page_ask(p, Q_RUN, 0, NULL, GH "runs/%lld", s->org, s->repo, p->id);
 			page_ask(p, Q_JOBS, 0, NULL, GH "runs/%lld/jobs?per_page=100", s->org, s->repo, p->id);
@@ -406,10 +405,10 @@ static void ask(Page *p, int round)
 			const Step *x = &b->st[i];
 			if (x->mark != M_BAD || x->log < 0 || x->type != (s->az ? 'T' : 'J')) continue;
 			k++;
-			if (s->az) page_text_ask(p, Q_LOG, x->log, AZ "build/builds/%lld/logs/%lld?api-version=7.1", s->org, s->proj, p->id, x->log);
+			if (s->az) page_text_ask(p, Q_LOG, x->log, AZ_API "build/builds/%lld/logs/%lld?api-version=7.1", s->org, s->proj, p->id, x->log);
 			else page_text_ask(p, Q_LOG, x->log, GH "jobs/%lld/logs", s->org, s->repo, x->log);
 		}
-		if (s->az) page_ask(p, Q_TESTS, 0, NULL, AZ "test/runs?buildUri=vstfs:///Build/Build/%lld&includeRunDetails=true&api-version=7.1", s->org, s->proj, p->id);
+		if (s->az) page_ask(p, Q_TESTS, 0, NULL, AZ_API "test/runs?buildUri=vstfs:///Build/Build/%lld&includeRunDetails=true&api-version=7.1", s->org, s->proj, p->id);
 		return;
 	}
 	if (!failed(b)) return;
@@ -423,7 +422,7 @@ static void ask(Page *p, int round)
 		d = page_doc(p, Q_TESTS, 0);
 		for (int k = 0; d && k < MAXLOG && (n = json_at(d->t, doc_at(d, 0, "value"), k)) >= 0; k++) {
 			long long id = page_id(p, d, doc_at(d, n, "id"));
-			page_ask(p, Q_RESULTS, id, NULL, AZ "test/Runs/%lld/results?outcomes=Failed&$top=%d&api-version=7.1", s->org, s->proj, id, MAXERR);
+			page_ask(p, Q_RESULTS, id, NULL, AZ_API "test/Runs/%lld/results?outcomes=Failed&$top=%d&api-version=7.1", s->org, s->proj, id, MAXERR);
 		}
 	}
 	if (asked(p) || b->looked == 2) return;
@@ -662,7 +661,7 @@ static char at(const Page *p, const View *v, int i, const char **val, const Err 
 {
 	const Build *b = p->data;
 	*e = NULL; *s = NULL; *val = "";
-	for (; i >= 0 && v->sec[i].type != T_ITEM; i = v->sec[i].parent) {}
+	i = sec_up(v, i, T_ITEM);
 	if (i < 0 || !b) return 0;
 	*val = sec_value(v, i) + 1;
 	char k = (*val)[-1];
@@ -712,7 +711,7 @@ static void rerun(Editor *e, Page *p, const Doc *d)
 	else if (s->az && b->stage < b->nst) {
 		Str n = { 0 };
 		if (!str_addurl(&n, b->s.s + b->st[b->stage++].name))
-			page_send(e, p, rerun, "PATCH", NULL, "{\"state\":\"retry\",\"forceRetryAllJobs\":false}", AZ "build/builds/%lld/stages/%s?api-version=7.1",
+			page_send(e, p, rerun, "PATCH", NULL, "{\"state\":\"retry\",\"forceRetryAllJobs\":false}", AZ_API "build/builds/%lld/stages/%s?api-version=7.1",
 			          s->org, s->proj, p->id, n.s);
 		str_free(&n);
 	} else if (!d) core_msg(e, "No stage of this build is known to have failed: SPC g B opens it in the browser");
@@ -798,7 +797,7 @@ static void log_ask(Page *p, int round)
 	const Doc *d = page_raw(p, Q_LOG, p->sub);
 	if (!start(p)) return;
 	if (round) { if (d) scan(p, d); }
-	else if (s->az) page_text_ask(p, Q_LOG, p->sub, AZ "build/builds/%lld/logs/%lld?api-version=7.1", s->org, s->proj, p->id, p->sub);
+	else if (s->az) page_text_ask(p, Q_LOG, p->sub, AZ_API "build/builds/%lld/logs/%lld?api-version=7.1", s->org, s->proj, p->id, p->sub);
 	else page_text_ask(p, Q_LOG, p->sub, GH "jobs/%lld/logs", s->org, s->repo, p->sub);
 }
 

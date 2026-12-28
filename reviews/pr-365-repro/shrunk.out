@@ -1,0 +1,36 @@
+{"text": "    \n\t   bc bc", "keys": ["v", "$", "gp", "."]}
+ nvim ['   bc bc'] [1, 0] None
+ ours [''] [1, 0] None
+   base DIFFER [''] [1, 0] None
+{"text": "\t\t", "keys": ["3l", "<C-v>", "y", "h", "P"]}
+ nvim ['         \t'] [1, 7] None
+ ours [' \t\t'] [1, 0] None
+   base DIFFER [' \t\t'] [1, 0] None
+{"text": "    -3\n  x̀́ a", "keys": ["2l", "v", "$", "]p", "."]}
+ nvim [' x̀́ a'] [1, 0] None
+ ours ['  '] [1, 1] None
+   base DIFFER ['  '] [1, 1] None
+{"text": "        l56 日本", "keys": ["<C-w>v", "cc", "<ScrollWheelLeft:0,0>"]}
+ nvim ['        '] [1, 7] [[1, 0, 1, 0], [1, 0, 1, 7]]
+ ours [''] [1, 0] [[1, 0, 1, 0], [1, 0, 1, 0]]
+   base DIFFER [''] [1, 0] [[1, 0, 1, 0], [1, 0, 1, 0]]
+{"text": "\t\tl75 x̀́", "keys": ["<C-w>v", "O", "<ScrollWheelLeft:0,0>"]}
+ nvim ['                ', 'l75 x̀́'] [1, 15] [[1, 0, 2, 0], [1, 0, 1, 15]]
+ ours ['', '\t\tl75 x̀́'] [1, 0] [[1, 0, 2, 0], [1, 0, 1, 0]]
+   base DIFFER ['', '\t\tl75 x̀́'] [1, 0] [[1, 0, 2, 0], [1, 0, 1, 0]]
+{"text": "\t\tl74 ", "keys": ["<C-w>v", "O", "<ScrollWheelLeft:0,0>"]}
+ nvim ['                ', 'l74 '] [1, 15] [[1, 0, 2, 0], [1, 0, 1, 15]]
+ ours ['', '\t\tl74 '] [1, 0] [[1, 0, 2, 0], [1, 0, 1, 0]]
+   base DIFFER ['', '\t\tl74 '] [1, 0] [[1, 0, 2, 0], [1, 0, 1, 0]]
+{"text": "\t\tl53 a", "keys": ["<C-w>v", "o", "<ScrollWheelLeft:0,0>"]}
+ nvim ['l53 a', '                '] [2, 15] [[1, 0, 1, 0], [1, 0, 2, 15]]
+ ours ['\t\tl53 a', ''] [2, 0] [[1, 0, 1, 0], [1, 0, 2, 0]]
+   base DIFFER ['\t\tl53 a', ''] [2, 0] [[1, 0, 1, 0], [1, 0, 2, 0]]
+{"text": "        l53 ghij", "keys": ["<C-w>s", "O", "<ScrollWheelLeft:0,0>"]}
+ nvim ['        ', 'l53 ghij'] [1, 7] [[1, 0, 2, 0], [1, 0, 1, 7]]
+ ours ['', '        l53 ghij'] [1, 0] [[1, 0, 2, 0], [1, 0, 1, 0]]
+   base DIFFER ['', '        l53 ghij'] [1, 0] [[1, 0, 2, 0], [1, 0, 1, 0]]
+{"text": "\"a b\" ́", "keys": ["<LeftMouse:4,26>", "<LeftMouse:4,26>", "<LeftMouse:4,26>", "<LeftMouse:4,26>", ">"]}
+ nvim ['"a b"     '] [1, 5] None
+ ours ['"a b"    ́'] [1, 5] None
+   base DIFFER ['"a b"    ́'] [1, 5] None

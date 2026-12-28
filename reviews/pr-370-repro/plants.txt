@@ -1,0 +1,17 @@
+rv: a waiting blank's names not shown in select mode~test TESTS=snip_sql~~src/snip/snip.c~(e->mode != MODE_INSERT && !blank)) return;~e->mode != MODE_INSERT) return;
+rv: any stop's place asked, not only the copies'~test TESTS=snip~~src/snip/snip.c~		if (t->idx != S.s[S.cur].idx) continue;¶~
+rv: the blank's list not filtered by what is typed~test TESTS=snip~~src/snip/snip.c~+ a - ls, z - a, 1), -1, a - ls);~+ a - ls, 0, 1), -1, a - ls);
+rv: a variable is no whole name~test TESTS=snip~~src/snip/snip.c~"Table View Type Column Variable Procedure"~"Table View Type Column Procedure"
+rv: a procedure is no whole name~test TESTS=snip~~src/snip/snip.c~"Table View Type Column Variable Procedure"~"Table View Type Column Variable"
+rv: a view is no whole name~test TESTS=snip~~src/snip/snip.c~"Table View Type Column Variable Procedure"~"Table Type Column Variable Procedure"
+rv: a blank's names in a buffer that is not SQL~test TESTS=snip~~src/snip/snip.c~	if (!ext(e->buf, ".sql") || e->ks.recording || a < ls~	if (e->ks.recording || a < ls
+rv: INSERT INTO (SELECT read as a column list~test TESTS=snip~~src/snip/scope.c~f->clause == C_TARGET && !sub && (!f->st~f->clause == C_TARGET && (!f->st
+rv: any first parenthesis after a table word is a column list~test TESTS=snip~~src/snip/scope.c~else if (tables && f->clause == C_TARGET && !sub && (!f->st~else if (tables && !sub && (!f->st
+rv: Delete in a blank ends the snippet~test TESTS=snip~~src/snip/snip.c~int del = k == KEY_BS || k == KEY_DEL, typed~int del = k == KEY_BS, typed
+rv: the blank's list opens under the cursor, not at the blank's start~test TESTS=snip~~src/snip/snip.c~, z - a, 1), -1, a - ls);~, z - a, 1), -1, z - ls);
+rv: Enter goes on from a blank after a name of the server took a while (again keeps a picked one)~test TESTS=snip_sql~~src/snip/snip.c~	int blank = W.ok == 2 && S.b;~	int blank = W.ok == 2;
+rv: the popup's own miss does not ask the blank (session in another buffer)~test TESTS=snip~~src/snip/snip.c~	if (!n && S.b) show(e);~	if (!n && S.b && 0) show(e);
+rv: INSERT INTO (SELECT read as a column list~test TESTS=sql_names~~src/snip/scope.c~f->clause == C_TARGET && !sub && (!f->st~f->clause == C_TARGET && (!f->st
+rv: any first parenthesis after a table word is a column list~test TESTS=sql_names~~src/snip/scope.c~else if (tables && f->clause == C_TARGET && !sub && (!f->st~else if (tables && !sub && (!f->st
+rv(scope): INSERT INTO (SELECT read as a column list~test TESTS=snip_scope~~src/snip/scope.c~f->clause == C_TARGET && !sub && (!f->st~f->clause == C_TARGET && (!f->st
+rv(scope): any first parenthesis after a table word is a column list~test TESTS=snip_scope~~src/snip/scope.c~else if (tables && f->clause == C_TARGET && !sub && (!f->st~else if (tables && !sub && (!f->st

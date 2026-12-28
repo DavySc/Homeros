@@ -1,7 +1,7 @@
 # gh
 # 1. GraphQL refuses a new sub-issue with status 200: the text is kept
 keys t
-see Type Z Z
+see Z Z to send
 $ touch ~/forgehost.gqlerr
 keys iRead the rates<Esc>ZZ
 see Not changed, your text is kept: Parent cannot have more than 100 sub-issues
@@ -19,12 +19,12 @@ keys not planned<CR>
 see ✓ Match the invoices
 # 3. Z Z of an edited text while the page is being read
 keys gg/Every morning<CR>i
-see Type Z Z
+see Z Z to send
 keys A Really.<Esc>
 $ echo 3 > ~/forgehost.slowget
 keys <C-w>kgr<C-w>jZZ
 $ sleep 1; cp ~/forgehost.log /tmp/misc-gh-3.log
-see Still reading
+see Not sent, as the page is busy: i opens your text again
 $ rm ~/forgehost.slowget; ls .git/homeros-text-399.md; sleep 4
 # 4. the answer to the change of the text is lost
 keys i

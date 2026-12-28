@@ -1,0 +1,14 @@
+NOT CAUGHT    mine 1a: the two "Not sent" reasons swapped (test_forge)   (make test TESTS=forge passed)
+NOT CAUGHT    mine 1b: the two "Not sent" reasons swapped (flow_story)   (make flows FLOWS=tests/flow_story.txt passed)
+caught        mine 2: the page read again forgets that a change was not sent (flow_story)   (79 s): tests/flow_story.txt:114: FAIL see Not sent, as the page is busy: c opens your text again
+NOT CAUGHT    mine 3: a page is read with whatever login is kept (flow_login)   (make flows FLOWS=tests/flow_login.txt passed)
+NOT CAUGHT    mine 4a: a build's branch keeps refs/heads/ (test_forge)   (make test TESTS=forge passed)
+caught        mine 4b: a build's branch keeps refs/heads/ (flow_build)   (77 s): tests/flow_build.txt:70: FAIL see ✗ 1 test failed on main
+caught        mine 5a: a build's line is not traced to its item (test_forge)   (3 s): ==3742==ERROR: AddressSanitizer: global-buffer-overflow on address 0x558c6d0fcec1 at pc 0x7f2373e7bf05 bp 0x7ffde3c35990 sp 0x7ffde3c35138
+caught        mine 5b: a build's line is not traced to its item (flow_build)   (17 s): tests/flow_build.txt:81: FAIL see ◐ Running on main
+NOT CAUGHT    mine 6: a change's target is not traced to its item (flow_story)   (make flows FLOWS=tests/flow_story.txt passed)
+NOT CAUGHT    mine 7a: what a line opens is not traced to its item (flow_story)   (make flows FLOWS=tests/flow_story.txt passed)
+caught        mine 7b: what a line opens is not traced to its item (test_forge)   (4 s): FAIL test_forge
+caught        mine 8: a GitHub task goes to another address (flow_story)   (89 s): tests/flow_story.txt:228: FAIL see nobody yet  #402
+caught        mine 9: a refused change is not marked as told, only the text's own message is (flow_story)   (79 s): tests/flow_story.txt:114: FAIL see Not sent, as the page is busy: c opens your text again
+plants done
