@@ -6,7 +6,7 @@ export HOME=$1.home; mkdir -p $HOME
 touch "$3"
 while IFS='~' read -r name target prep file old new; do
   [ -z "$name" ] && continue
-  grep -qF -- "	$name" "$3" && continue
+  cut -f2 "$3" | grep -qxF -- "$name" && continue
   cp -p "$file" /tmp/rp.bak.$$
   python3 -I - "$file" "$old" "$new" <<'PY' || { echo "NOAPPLY	$name" >> "$3"; continue; }
 import sys
