@@ -54,7 +54,7 @@ typedef struct Sess {
 	size_t at, line, lo, nheld, ng, nsp, csp, ncut;   /* at, line: o's first byte and line in the buffer; lo: o's bytes counted in line */
 	long long t1;           /* the open set's start */
 	int in;                 /* a result set is open: 1 its rows held, 2 laid out, 3 a plan's */
-	int plan, on, act;      /* the run's plans (1 estimated, 2 actual, COUNTS: none, its row counts), its SET sent (Postgres: 2 a savepoint); SPC L on */
+	int plan, on, act;      /* the run's plans (1 estimated, 2 actual, COUNTS, PREVIEW: none), its SET sent (Postgres: 2 a savepoint); SPC L on */
 	int quiet;              /* a plan's set ended: its row count or tag is not the query's (SSMS, pgAdmin show none) */
 	int said, err;          /* a message block is open (its rule out); an error's text is */
 	int looked;             /* the folder's connection looked up (conn) */
@@ -62,7 +62,7 @@ typedef struct Sess {
 	   the clients' text of its run, laid out again once every run is in
 	   with the widths fix (one Grid per set) the runs share */
 	int cmp, nfix;
-	int k;                  /* the results are K's: their errors' places are in its own text */
+	int k;                  /* the results are K's or a preview's: their errors' places are in its own text */
 	int names;              /* a run may have changed names since completion read them (reread) */
 	void (*keep)(struct Sess *s);   /* the run's answer goes into raw, not the results, and to this at its end (gd's opendef) */
 	char defn[NAME];        /* gd's name */
@@ -82,7 +82,7 @@ typedef struct Sess {
 	size_t nmk;
 } Sess;
 
-enum { COUNTS = 3 };   /* a Sess.plan of its own: plan % COUNTS is a query plan, or 0 */
+enum { COUNTS = 3, PREVIEW = 6 };   /* Sess.plans of their own text: plan % COUNTS is a query plan, or 0 */
 
 static Editor *E;
 /* the session whose F5 waits for the Enter that answers its :Declare
@@ -633,7 +633,7 @@ static int at(Sess *s)
 	size_t commas = 0;
 	for (size_t i = 0; ln >= 0 && i < n; i++) commas += t[i] == ',';
 	if (commas > 3) return core_msg(E, "sql: a line in the procedure, not in the query"), 1;   /* "Procedure p, " before Line */
-	if (s->k) return core_msg(E, "sql: a place in K's query, not in yours"), 1;
+	if (s->k) return core_msg(E, "sql: a place in K's query or a preview's, not in yours"), 1;
 	for (lo = 0, hi = s->nmk; lo < hi;) { size_t m = (lo + hi) / 2; if (s->mk[m].at <= ls) lo = m + 1; else hi = m; }
 	Buf *q = core_buf_find(E, s->nr);
 	if ((ln <= 0 && c <= 0) || !lo || !q) return 0;
@@ -1066,13 +1066,14 @@ static void send(Sess *s, const char *q)
    Postgres's EXPLAIN in a transaction rolled back after them, a savepoint
    in one already open: ANALYZE's changes undone (Davy, 2026-12-06), and a
    statement misread as two too; in a failed one EXPLAIN fails anyway.  The
-   row counts too: one that fails must not fail Davy's transaction */
+   row counts too: one that fails must not fail Davy's transaction; and a
+   preview, READ ONLY, so the server itself refuses a change */
 static int set(Sess *s, int on)
 {
-	if (!s->plan || (s->plan == COUNTS && !s->spec.pg) || (s->on > 0) == on || (on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))) return 0;
+	if (!s->plan || (s->plan >= COUNTS && !s->spec.pg) || (s->on > 0) == on || (on && (s->i >= s->q.n || (s->spec.pg && s->db.g.txn == 'E')))) return 0;
 	char q[64];
 	int sp = on ? s->spec.pg && s->db.g.txn == 'T' : s->on == 2;
-	if (s->spec.pg) snprintf(q, sizeof q, "%s", on ? (sp ? "SAVEPOINT homeros" : "BEGIN") : sp ? "ROLLBACK TO homeros; RELEASE homeros" : "ROLLBACK");
+	if (s->spec.pg) snprintf(q, sizeof q, "%s", s->plan == PREVIEW && on ? (sp ? "SAVEPOINT homeros; SET TRANSACTION READ ONLY" : "BEGIN READ ONLY") : on ? (sp ? "SAVEPOINT homeros" : "BEGIN") : sp ? "ROLLBACK TO homeros; RELEASE homeros" : "ROLLBACK");
 	else snprintf(q, sizeof q, "SET %s %s", s->plan == 1 ? "SHOWPLAN_XML" : "STATISTICS XML", on ? "ON" : "OFF");
 	s->on = on ? 1 + sp : -s->on;   /* its end sent: the plan's until the run ends */
 	send(s, q);
@@ -1326,10 +1327,16 @@ static int go(Sess *s)
 	return 0;
 }
 
-/* the query that counts the rows of b's [a, z), into q */
-static int count(Sess *s, const Buf *b, size_t a, size_t z, Str *q)
+/* the query that counts the rows of b's [a, z), or previews its change, into q */
+static int made(Sess *s, const Buf *b, size_t a, size_t z, int plan, Str *q)
 {
 	q->n = 0;
+	if (plan == PREVIEW) {
+		static const char *const no[] = { "out of memory", "this changes or reads a table variable, which is empty outside its own batch: not previewed", "no UPDATE or DELETE under the cursor",
+			"no preview of this form: (a, b) = .., @v = .., a part of a column, a cursor's row, a sequence's next number, a query sent to another server, two tables it may mean, a quote left open or a second statement" };
+		int r = preview(b->text, a, z, kind(&s->spec), q);
+		return r ? core_msg(E, "sql: %s", no[-r - 1]), -1 : 0;
+	}
 	long n = flow(b->text, a, z, kind(&s->spec), s->why, q, &s->step);
 	if (n <= 0) {
 		core_msg(E, n == -1 ? "sql: out of memory" : n ? "sql: this reads a table variable, which is empty outside its own batch: not counted" : *s->why ? "sql: name the row by its table's name in this query (:Why o.id = 3)" : "sql: no SELECT from a table here to count");
@@ -1343,11 +1350,11 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	Buf *b = core_buf_find(E, s->nr);
 	if (idle(s, b)) return -1;
 	long bad = 0;
-	static Str cq;   /* the counts' own text, made before a :Declare is asked for */
+	static Str cq;   /* the counts' or preview's own text, made before a :Declare is asked for */
 	s->q.n = 0;
-	if (plan == COUNTS && count(s, b, a, z, &cq)) return -1;
+	if (plan >= COUNTS && made(s, b, a, z, plan, &cq)) return -1;
 	if (plan % COUNTS && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
-	if (kind(&s->spec) || plan == COUNTS) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
+	if (kind(&s->spec) || plan >= COUNTS) {   /* one batch (Db2's and Oracle's clients split it); a plan's statements one by one, as EXPLAIN takes one */
 		size_t (*u)[2], nu = plan % COUNTS ? sqlfmt_units(b->path, b->text, &u) : 0;
 		SqlBatch *q = realloc(s->q.b, (nu + 1) * sizeof *q);
 		if (!q) return -1;
@@ -1372,11 +1379,11 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
 	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
-	if (plan == COUNTS) {   /* sent as gd's: the answer into raw, for counted() */
+	if (plan >= COUNTS) {
 		Str was = s->text;
 		s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;
-		s->keep = counted, s->tick = b->tick;
-		core_msg(E, "sql: counting (Ctrl-C cancels)");
+		if (plan == PREVIEW) s->k = 1, core_msg(E, "sql: a preview: nothing is changed");
+		else s->keep = counted, s->tick = b->tick, core_msg(E, "sql: counting (Ctrl-C cancels)");   /* sent as gd's: the answer into raw */
 	}
 	return go(s);
 }
@@ -1804,24 +1811,28 @@ static void counted(Sess *s)
 	core_msg(E, s->bad > 1 ? "sql: counting cancelled" : v ? "sql: %s" : *s->why ? "sql: %s (SPC m r: every row)" : "sql: rows after each step (SPC m r takes them away)", v ? v : s->why);
 }
 
-int sql_count(Editor *e, const char *why)
+/* the statement under the cursor, run as plan (COUNTS, why its row; PREVIEW) */
+static int here(Editor *e, int plan, const char *why)
 {
 	E = e;
 	Buf *b = e->buf;
 	Sess *s = is_sql(b) ? sess(b->nr, 1) : NULL;
 	if (!s) return core_msg(e, is_sql(b) ? "sql: out of memory" : "sql: not a SQL buffer"), -1;
-	if (!*why && !*s->why && s->note.n && s->tick == b->tick) return s->note.n = 0;
+	if (plan == COUNTS && !*why && !*s->why && s->note.n && s->tick == b->tick) return s->note.n = 0;
 	if (strlen(why) >= sizeof s->why) return core_msg(e, "sql: that condition is too long"), -1;
 	if (idle(s, b)) return -1;
-	/* an error while it counts (a value that is no number) would roll the
+	/* an error while it runs (a value that is no number) would roll the
 	   transaction back there, whatever XACT_ABORT says (measured) */
 	if (!kind(&s->spec) && held(s)) return -1;
 	size_t (*u)[2], n = sqlfmt_units(b->path, b->text, &u), i = 0, l = e->win->line;
 	while (i < n && text_line_of(b->text, u[i][1]) < l) i++;
 	if (i == n || text_line_of(b->text, u[i][0]) > l) return core_msg(e, "sql: no statement under the cursor"), -1;
-	snprintf(s->why, sizeof s->why, "%s", why);
-	return run(s, u[i][0], u[i][1], COUNTS);
+	if (plan == COUNTS) snprintf(s->why, sizeof s->why, "%s", why);
+	return run(s, u[i][0], u[i][1], plan);
 }
+
+int sql_count(Editor *e, const char *why) { return here(e, COUNTS, why); }
+int sql_preview(Editor *e) { return here(e, PREVIEW, ""); }
 
 int sql_results(Editor *e)
 {

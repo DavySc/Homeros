@@ -1,0 +1,8 @@
+own: KILL behind an UPDATE runs with its preview~test TESTS=sql_flow~~src/sql/flow.c~ waitfor kill backup ~ waitfor backup 
+own: GO behind an UPDATE~test TESTS=sql_flow~~src/sql/flow.c~ print return go grant ~ print return grant 
+own: TOP (n) PERCENT loses its PERCENT~test TESTS=sql_flow~~src/sql/flow.c~		if (is(&f, "percent")) topz = f.e, more = get(&f, z);~
+own: the alias named as the target does not win over the table of that name~test TESTS=sql_flow~~src/sql/flow.c~if (as.z && same(&f, as.a, as.z, was.a, was.z)) return *m = as, 1;~
+own: a second statement after RETURNING~test TESTS=sql_flow~~src/sql/flow.c~if (more && is(&f, "returning")) more = until(&f, z, more, "");~if (more && is(&f, "returning")) more = 0;
+own: a statement's word after a dot starts one~test TESTS=sql_flow~~src/sql/flow.c~		f->two |= !dot && starts(f);~		f->two |= starts(f);
+own: OUTPUT's INTO table taken for FROM~test TESTS=sql_flow~~src/sql/flow.c~if (more && is(&f, "output")) more = until(&f, z, more, " from where option ");~
+own: ONLY is the table's name~test TESTS=sql_flow~~src/sql/flow.c~	if (kind == 'p' && is(&f, "only")) more = get(&f, z);¶~
