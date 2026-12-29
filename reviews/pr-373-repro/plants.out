@@ -1,0 +1,36 @@
+NOT CAUGHT	rv: * after letters gives the columns
+NOT CAUGHT	rv: * takes every name the list holds, not columns
+NOT CAUGHT	rv: S-Tab from an empty name takes it out too
+NOT CAUGHT	rv: a bare stop's placeholder grows itself only
+NOT CAUGHT	rv: a column after @ counts as not written
+NOT CAUGHT	rv: a column that starts a longer word counts as written
+NOT CAUGHT	rv: a column written in other letters' case is not written
+NOT CAUGHT	rv: a copy past the last one that fits
+NOT CAUGHT	rv: a name over a placeholder leaves the stops in it
+NOT CAUGHT	rv: a name that went keeps the blanks in it
+NOT CAUGHT	rv: a repeat inside a repeat's text is one
+NOT CAUGHT	rv: a repeat's own numbers are its name only
+NOT CAUGHT	rv: a snippet goes in a blank whatever the count of numbers
+NOT CAUGHT	rv: a snippet taken before its blank's start goes in the blank
+NOT CAUGHT	rv: a snippet taken past its blank's end goes in the blank
+NOT CAUGHT	rv: a taken snippet's places are the outer's
+NOT CAUGHT	rv: an empty second blank of a copy takes the copy out
+NOT CAUGHT	rv: an outer number's text in a new copy without its gravity
+NOT CAUGHT	rv: more numbers than LASTG taken
+NOT CAUGHT	rv: numbers past LASTG are their own
+NOT CAUGHT	rv: the cursor stays where the name that went was
+NOT CAUGHT	rv: the list stays open over a name more
+NOT CAUGHT	rv: the next place after a taken snippet is its last
+NOT CAUGHT	rv: typed-ahead letters mirrored again by the next key
+NOT CAUGHT	rv: what the last copy is in does not grow with a name more
+caught	rv: a blank in a snippet in a blank: the outer's gravity not put back
+caught	rv: a copy's stop keeps no place in S.rep
+caught	rv: a snippet in a blank starts at the outer's first
+caught	rv: an inner end is the outer's
+caught	rv: stop() keeps the repeats' text
+caught(build)	rv: a comma on a selected placeholder is typed
+caught	rv: Oracle's identity as a column to write
+NOT CAUGHT	rv: Oracle's hidden columns listed
+caught	rv: PostgreSQL's identity always as a column to write
+caught	rv: PostgreSQL's computed column as one to write
+caught	rv: SQL Server's period columns of another type

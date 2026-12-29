@@ -1,0 +1,13 @@
+3Ax | <C-c>
+3Ax | <Esc>
+A<C-r> | <C-c> | y | <C-c>
+QjQjgUiw | ~
+QjQj | <C-c> | ~
+QjQjgUiw | <C-c> | ~
+QjQjgUiw<Esc>~
+Qj | <C-c> | x
+QjQj | <C-c> | x
+QjQjx | <C-c> | x
+QjQj3ix | <C-c>
+3ox | <C-c>
+QjQj2cwz | <C-c>

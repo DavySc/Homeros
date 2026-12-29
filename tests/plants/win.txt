@@ -100,3 +100,4 @@ win: the margin at 96 dpi after a DPI change~win WIN=win~~src/win/backend.c~stat
 win: the pointer's shape read from before the row in the margin (PR 351's review B1)~win WIN=win~~src/win/backend.c~a = pt.x >= 0 && pt.y >= 0 && r <~a = r <
 win: a grid for an older, larger size painted past the bitmap (PR 351's review S1)~win WIN=win~~src/win/backend.c~	if (g->rows * w->ch > cr.bottom - 2 * p || g->cols * w->cw > cr.right - 2 * p) return;~	(void)cr;
 win: the wallpaper under the cells taken from the window's corner, not past the margin (PR 351's review S3)~win WIN=win~~src/win/backend.c~w->wbits ? w->wbits + at : NULL~w->wbits
+win: a title past 63 units is not set~win WIN=win~~src/win/backend.c~	wchar_t u[1024];¶	if (w && MultiByteToWideChar(CP_UTF8, 0, s, -1, u, 1024))~	wchar_t u[64];¶	if (w && MultiByteToWideChar(CP_UTF8, 0, s, -1, u, 64))

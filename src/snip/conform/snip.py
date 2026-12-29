@@ -116,7 +116,7 @@ def nvim1(cases):
         try: subprocess.run(['nvim', '--clean', '--headless', '-c', SETUP, '-c', 'luafile ' + fl],
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
         except subprocess.TimeoutExpired: return ['hang']
-        return json.load(open(fo))
+        return json.load(open(fo, errors='surrogateescape'))   # Neovim may cut a character
 
 def main():
     a = sys.argv[1:]

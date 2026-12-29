@@ -1431,23 +1431,6 @@ int core_new(Editor *e, int vertical)
 
 int edit_split(Editor *e, const char *path) { return edit_file(e, path, 0, 1); }
 
-int core_below(Editor *e, int *nr, int go)
-{
-	Buf *b = *nr ? core_buf_find(e, *nr) : NULL;
-	long w = b ? core_buf_shown(e, *nr) : 0;
-	if (w && go < 0) {   /* from the window: the one above took its room */
-		int in = e->buf->nr == *nr;
-		if (core_win_goto(e, 'w', w) || core_close(e, 0)) return -1;
-		return in ? 0 : core_win_goto(e, 'p', 1);
-	}
-	if (w && !go) return 0;
-	/* sizes set, a split has only the window's own room: a line's, make it more */
-	if (!w && e->layout->set && e->win->h < 3) core_resize(e, 0, e->rows / 3, 1);
-	if (w ? core_win_goto(e, 'w', w) : b ? core_split(e, 0, 0) || core_buf_goto(e, *nr) : core_new(e, 0)) return -1;
-	*nr = e->buf->nr;
-	return go > 0 ? 0 : core_win_goto(e, 'p', 1);
-}
-
 /* split: the window was split for this command (no buflist_altfpos()) */
 static int edit_file(Editor *e, const char *path, int force, int split)
 {

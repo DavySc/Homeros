@@ -1,0 +1,15 @@
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlzq$
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlzq$x
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlzq$ix<Esc>
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlzql
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlzqlx
+abcdef\nab\nabcdef\n\nabcdef\n | jA<Esc>
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlQ
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlQx
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlQix<Esc>
+abcdef\nab\nabcdef\n\nabcdef\n | lll<C-v>jjjjlQrx
+abcdef\nab\nabcdef\n\nabcdef\n | $vjjjjQrx
+abcdef\nab\nabcdef\n\nabcdef\n | $vjjjjQ
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | d:3<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | d:<Esc>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq:d<CR>

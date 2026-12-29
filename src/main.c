@@ -33,20 +33,18 @@ static Editor e;
 static int q[QMAX], qw[QMAX], qh, qn;   /* keys read but not yet run, and their windows */
 static int running;            /* inside a command */
 static int lost;               /* the editor cannot go on (its input gone for good, poll or memory failed): it exits with the journals kept */
-/* an OS window per tab page (the terminal: one, id 0, showing the current) */
-static struct { int id, dirty, resized; char key; Grid g, shown; } fr[FMAX];
+/* an OS window per tab page (the terminal: one, id 0, showing the current).
+   title: core_title cuts a longer one; a Wayland message ends at 4096 bytes */
+static struct { int id, dirty, resized; char title[1024]; Grid g, shown; } fr[FMAX];
 static int nfr;
 
-/* fr[i]'s title names its tab page's SPC 5 letter, sent only when that
-   changes (a new window, SPC 5 n); one with none keeps the backend's
-   "homeros" */
+/* fr[i]'s title, sent only when it differs from the last one sent */
 static void title(int i, const Tab *t)
 {
-	char s[16];
-	if (fr[i].key == t->key) return;
-	fr[i].key = t->key;
-	snprintf(s, sizeof s, "homeros [%c]", t->key);
-	b->title(fr[i].id, s);
+	char now[sizeof fr->title];
+	core_title(&e, t, now, sizeof now);
+	if (!strcmp(now, fr[i].title)) return;
+	b->title(fr[i].id, strcpy(fr[i].title, now));
 }
 /* Focus.tla: the windows raised whose sync's done (KEY_RAISED) has not
    come, oldest first, and the last one raised */
@@ -111,7 +109,6 @@ static int windows(void)
 			continue;
 		}
 		fr[nfr].id = t->id;
-		title(nfr, t);
 		if (size(nfr++)) return -1;
 	}
 	return 0;
@@ -178,8 +175,6 @@ static void key(int k, int w)
 	if (k >= KEY_MOUSE && t != e.tab) return;
 	if (k == KEY_CLOSE && t && e.tabs->next && !e.tabline) core_tabclose(&e, t);
 	else keys_input(&e, k, qn > 0);
-	while (i < nfr && fr[i].id != e.tab->id) i++;
-	if (i < nfr) title(i, e.tab);   /* SPC 5 n */
 	follow(was);
 }
 
@@ -220,7 +215,6 @@ int main(int argc, char **argv)
 	e.tabline = b == &backend_tty;
 	for (int i = 0, n = b->fds(fds); i < n; i++) loop_watch(fds[i], on_input, NULL);
 	fr[nfr++].id = 0;
-	title(0, e.tab);
 	if (size(0)) goto out;
 	/* also with a file: the first draw measures "loaded in" for a later
 	   :Dashboard (thread 0's, agreed) */
@@ -242,6 +236,7 @@ int main(int argc, char **argv)
 			if (k == KEY_CTRL_Z && e.mode == MODE_NORMAL && !tools_term()) {
 				b->suspend();
 				grid_free(&fr[0].shown);   /* the terminal was used meanwhile: redraw all */
+				fr[0].title[0] = 0;
 			} else {
 				running = 1;
 				key(k, w);
@@ -280,6 +275,7 @@ int main(int argc, char **argv)
 			core_draw(&e, t, g);
 			if (t == e.tab) tools_draw(&e, g), keys_draw(&e, g), kitten_draw(&e, g);
 			b->present(fr[i].id, g, &fr[i].shown);
+			title(i, t);
 			fr[i].dirty = 0;
 		}
 		dirty = 0;

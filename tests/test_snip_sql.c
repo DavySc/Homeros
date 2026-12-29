@@ -53,9 +53,9 @@ int main(int argc, char **argv)
 	snprintf(f, sizeof f, "pg pg 127.0.0.1 postgres postgres trust pass=%s\npg2 pg 127.0.0.1 postgres template1 trust pass=%s\nmk pg 127.0.0.1 postgres postgres trust pass=%s\nw pg 127.0.0.1 postgres template1 trust pass=%s\ns pg 127.0.0.1 postgres postgres trust pass=%s\nb pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\ndir %s/w w\ndir %s/s s\ndir %s/b b\no oracle 127.0.0.1:1 me X pass=x\ni db2 127.0.0.1:1 me - pass=x\nm mssql 127.0.0.1:1 me X trust pass=x\ndir %s/ora o\ndir %s/db2 i\ndir %s/ms m\n", pg, pg, pg, pg, pg, pg, dir, dir, dir, dir, dir, dir, dir);
 	put("homeros/sql", f);
 	put("make.sql", "begin; drop table if exists scat; create table scat (k int, zone int, qty_left int); drop table if exists scat_only; create table scat_only (v int); "
-	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); create or replace view scat_view as select 1 as one; create or replace procedure scat_run() language sql as 'select 1'; create schema if not exists \"Sc 3\"; create table if not exists \"Sc 3\".solo (i int); commit; begin\n");
+	    "create schema if not exists sc2; drop table if exists sc2.\"Order\", sc2.twin, twin; create table sc2.\"Order\" (\"Group\" int, \"MiXed\" int, plain int); create table sc2.twin (theirs int); create table twin (mine int); create or replace view scat_view as select 1 as one; create or replace procedure scat_run() language sql as 'select 1'; drop table if exists made; create table made (id int generated always as identity, name text, twice text generated always as (name || name) stored, note text); create schema if not exists \"Sc 3\"; create table if not exists \"Sc 3\".solo (i int); commit; begin\n");
 	CHECK(!mkdir("homeros/snippets", 0700));
-	put("homeros/snippets/sql.md", "```sql\n-- one : o\nselect * from ${1:tab}\n```\n```sql\n-- solo : s\n${1:tab}\n```\n```sql\n-- run : r\ncall ${1:proc}\n```\n");
+	put("homeros/snippets/sql.md", "```sql\n-- one : o\nselect * from ${1:tab}\n```\n```sql\n-- solo : s\n${1:tab}\n```\n```sql\n-- run : r\ncall ${1:proc}\n```\n```sql\n-- ins : i\ninsert into ${1:tab} (${2*, :${2:col}}) values (${2*, :@${2:col}})\n```\n");
 	put("s/q.sql", "\n"), put("b/q.sql", "\n");
 	put("q.sql", "select * from app a join scat d on d");
 	put("r.sql", "select * from scat where");
@@ -129,6 +129,13 @@ int main(int argc, char **argv)
 	size_t len;
 	const char *got = (const char *)core_line(&e, 1, &len);
 	CHECK(len >= 32 && !memcmp(got, "select * from arr where tags[idx", 32));
+	feed(KEY_ESC), feed('u');
+	/* '*' in a snippet: the columns but those only the server fills */
+	put("made.sql", "\n");
+	CHECK(!core_edit_file(&e, "made.sql", 0) && sql_status(&e, e.buf) && !snip_insert(&e, "ins"));
+	for (const char *k = "made\t*\t"; *k; k++) feed(*k);
+	got = (const char *)core_line(&e, 0, &len);
+	CHECK(len == 51 && !memcmp(got, "insert into made (name, note) values (@name, @note)", 51));
 	feed(KEY_ESC), feed('u');
 	/* Oracle and Db2 for i fold a bare name to capitals: small letters need
 	   "", capitals none (from the file: neither server is there) */

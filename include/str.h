@@ -34,6 +34,11 @@ uint32_t str_hash(uint32_t h, const void *p, size_t n);
    That two texts which differ in more than one word have one sum by chance is
    about 1 in 2^64 (hypothesis: a lane is a chain of one-to-one steps). */
 void str_sum(uint64_t h[4], const char *p, size_t n);
+/* RFC 4648's 64 digits, Oracle's ROWID's too */
+extern const char str_digits64[65];
+/* p[0, n) in base64, without the = that pad its end.  0, or -1 when out of
+   memory */
+int  str_base64(Str *s, const uint8_t *p, size_t n);
 /* A child's output comes in pieces cut anywhere (loop.h): appends b[0, n)
    to part and calls fn with each line it completes, without its '\n' and
    NUL-terminated in part's memory; what follows the last '\n' stays in part
