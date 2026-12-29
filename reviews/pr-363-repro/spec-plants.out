@@ -1,0 +1,6 @@
+caught	specs: Session restoring only what the layout names
+caught	specs: Session with the unmarked layouts gone unseen
+caught	lean: Layout's reader skips a word
+caught	specs: Session with a clean quit that leaves the mark
+caught	specs: Session's start locking only its own slot
+caught	lean: Layout's middle cut one word short

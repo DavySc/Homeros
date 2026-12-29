@@ -72,6 +72,8 @@ flows: Db2 for i's rows affected from another field (flow_sql_db2)~flows FLOWS=t
 flows: a Db2 for i table's scripts are a routine's of its name (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = X[xup((size_t)i, 0)].kind, !ask(~(!ask(
 flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~if (fmt_kind() != 1) tools_cmake~if (1) tools_cmake
 flows: :Why no longer reaches the SQL client (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (why) sql_count(E, a);~else if (why) (void)a;
+flows: SPC m p counts rows instead of a preview (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (m[2] == 'p') sql_preview(e);~else if (0) sql_preview(e);
+flows: a preview runs the statement itself (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~		s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)~		if (plan != PREVIEW) s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)
 flows: row counts asked while SQL Server holds a transaction (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~if (!kind(&s->spec) && held(s)) return -1;~if (0) return -1;
 flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || ~
 flows: Db2 for i's INSERT and UPDATE name generated columns (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ AND HAS_DEFAULT IN ('N', 'Y')~
@@ -151,13 +153,26 @@ flows: a module beside a VERSION file, or with @v in its path, gets no gopls of 
 flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show~flows FLOWS=tests/flow_go.txt~~src/lsp/lsp.c~*own = f ? uri(f) : NULL;~*own = strdup(u);
 flows: a text without a name gets no journal~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless~	if (0 && journal_nameless
 flows: the start does not say what a crash left (Session silent)~flows FLOWS=tests/flow_crash.txt~~src/main.c~	core_left(&e, 0);¶~
-flows: s on the start screen opens nothing~flows FLOWS=tests/flow_crash.txt~~src/tools/dash.c~	case 's': core_left(e, 1); return 1;~	case 's': return 1;
+flows: s on the start screen opens nothing~flows FLOWS=tests/flow_crash.txt~~src/tools/dash.c~	case 's': core_session_open(e); return 1;~	case 's': return 1;
 flows: kill waits for an editor it has not ended~flows FLOWS=tests/flow_crash.txt~~tests/flow.c~CHECK(!kill(pid, SIGKILL) && waitpid(pid, NULL, 0) == pid);~CHECK(!kill(pid, 0) && waitpid(pid, NULL, WNOHANG) == pid);
 flows: a text without a name comes back over what was typed in the start screen (review of PR 352, 2 and 3)~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~		if (enter_buffer(e, b, ENTER_E)) return;¶~
 flows: the start's notice behind the file's message, which cuts it off~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~"a crash left unsaved text: %d (SPC D s opens it)%s%s", k, *was ? "; " : "", was);~"%s%sa crash left unsaved text: %d (SPC D s opens it)", was, *was ? "; " : "", k);
 flows: the start's notice wipes the file's message~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~k, *was ? "; " : "", was);~k, "", "");
 flow build: the inbox opens a build in the browser (screen table)~flows FLOWS=tests/flow_build.txt~~src/git/forge.c~&story_screen, &build_screen, &log_screen~&story_screen, NULL, &log_screen
 flow build: failed jobs run again and the page stays (build, page)~flows FLOWS=tests/flow_build.txt~~src/git/build.c~core_msg(e, "The failed jobs run again"); page_again(e, p);~core_msg(e, "The failed jobs run again");
+flows: only the current window has its colours after a start~flows FLOWS=tests/flow_session.txt~~src/main.c~core_buf_nwindows(&e, x)) r = core_parse(&e, x, loop_waiting);~core_buf_nwindows(&e, x)) continue;
+specs: Render with only the current buffer parsed~specs~find design/specs -name '*.cfg' ! -name Render_ok.cfg -delete~design/specs/Render_ok.cfg~Variant = "ok"~Variant = "current"
+specs: Render with a loop that spins while a frame is waited for~specs~find design/specs -name '*.cfg' ! -name Render_ok.cfg -delete~design/specs/Render_ok.cfg~Variant = "ok"~Variant = "spin"
+flows: lit takes plain text~flows FLOWS=tests/flow_session.txt~~tests/flow.c~if (lit && !x->face) s~if (0) s
+flows: the layout is written only at the end of the editor~flows FLOWS=tests/flow_session.txt~~src/main.c~				core_session_track(&e);¶~
+flows: homeros -t opens the session too~flows FLOWS=tests/flow_session.txt~~src/main.c~if (!tty) core_session_start(~if (1) core_session_start(
+flows: homeros -t writes a layout as it runs~flows FLOWS=tests/flow_session.txt~~src/core/session.c~	if (role && !due) due~	if (!due) due
+flows: homeros -t writes a layout at its end~flows FLOWS=tests/flow_session.txt~~src/core/session.c~	if (!role) return;¶	loop_timer~	loop_timer
+flows: a quit does not take the mark off~flows FLOWS=tests/flow_session.txt~~src/main.c~core_session_end(&e, !lost);~core_session_end(&e, 0);
+flows: a SQL file comes back on its folder's connection~flows FLOWS=tests/flow_session.txt~~src/sql/sql.c~if (s && !lookup(name, NULL, &c, NULL) && !c.bare) s->spec = c;~(void)lookup(name, NULL, &c, NULL), (void)s;
+flows: a SQL file comes back on a host named as the line that is gone~flows FLOWS=tests/flow_session.txt~~src/sql/sql.c~&c, NULL) && !c.bare) s->spec = c;~&c, NULL)) s->spec = c;
+flows: the start screen does not show the last session~flows FLOWS=tests/flow_session.txt~~src/tools/dash.c~static int nkey(void) { return NKEY - !core_session_waits(); }¶static int item(int i) { return i + !core_session_waits(); }~static int nkey(void) { return NKEY - 1; }¶static int item(int i) { return i + 1; }
+flows: window starts the editor as homeros -t~flows FLOWS=tests/flow_session.txt~~tests/flow.c~start(bin, a, 0);~start(bin, a, 1);
 flows: a second c moves the text that is open to another line (PR 355's review, 2)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~h->a].body : "", commented)) C = c;~h->a].body : "", commented) + 1) C = c;
 flows: x drops a draft that is on its way (PR 355's review, 3)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~(k == 'c' || k == 'x' || k == 'R')~(k == 'c' || k == 'R')
 flows: a comment written while the review is on its way is lost (PR 355's review, 3)~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (p->send.pid >= 0) { core_msg(e, "Still sending: c opens your text again"); return; }¶~
