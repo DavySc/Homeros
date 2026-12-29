@@ -62,6 +62,7 @@
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
 #define core_pum t_core_pum
+#define pum_side t_pum_side
 #define core_title t_core_title
 #include "../src/core/draw.c"
 
