@@ -542,6 +542,15 @@ int main(int argc, char **argv)
 	CHECK(SET("select * from pg_sleep(20)\n") && !sql_count(&e, "") && (loop_once(50), sql_key(&e, KEY_BREAK) == 1) && told("counting cancelled") && !*beside(0));
 	CHECK(SET("select * from hcnt where a / 0 = 1 and nope = 1\n") && !sql_count(&e, "") && told("\"nope\" does not exist") && !*beside(0));
 	CHECK(SET("select 1\n\n\n") && (core_goto(&e, 2, 0), sql_count(&e, "") < 0) && strstr(e.msg, "no statement under the cursor"));
+	/* SPC m p: each value now and new, nothing changed, a function that writes
+	   refused by the server; in a transaction too, which stays open */
+	CHECK(SET("begin; insert into hcnt values (1), (null);\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time"));
+	CHECK(SET("update hcnt h set a = a + 1 from (values (1), (2)) v (n) where a = 1;\n") && (core_goto(&e, 0, 0), !sql_preview(&e)) && strstr(until("Completion time"), "(2 rows") && strstr(res, "matches") && strstr(res, "new a") && strstr(res, "\n1 \xe2\x94\x82 2       \xe2\x94\x82 1 \xe2\x94\x82 2     \xe2\x94\x82 1\n"));
+	CHECK(SET("delete from hcnt where exists (select hcnt_f())\n") && !sql_preview(&e) && strstr(until("Completion time"), "cannot execute INSERT in a read-only transaction") && enter_at("cannot execute", 0) == 1 && strstr(e.msg, "a preview's") && !core_win_goto(&e, 'w', 1) && strstr(sql_status(&e, e.buf), " TRAN"));
+	CHECK(SET("select sum(a) s, count(*) n from hcnt\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 1 \xe2\x94\x82 2\n"));
+	CHECK(SET("rollback\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !strstr(sql_status(&e, e.buf), "TRAN"));
+	CHECK(SET("delete from hcnt where exists (select hcnt_f())\n") && !sql_preview(&e) && until("Completion time") && (SET("insert into hcnt values (3)\n")) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(INSERT 0 1)"));   /* READ ONLY ends with it */
+	CHECK(SET("select 1\n") && sql_preview(&e) < 0 && strstr(e.msg, "no UPDATE or DELETE"));
 	CHECK(SET("drop function hcnt_f; drop table hcnt\n") && sql_key(&e, KEY_F5) == 1 && until("Completion time") && !sql_disconnect(&e));
 	/* K on PostgreSQL: psql's \\d in sp_help's sets */
 	CHECK(SET("drop schema if exists \"S x\" cascade; create schema \"S x\"; create table \"S x\".\"T \"\"q\" (a int not null default 7 constraint ck check (a > 0), d int, b_\xc3\xa9 text); alter table \"S x\".\"T \"\"q\" drop column d; create index ix on \"S x\".\"T \"\"q\" (b_\xc3\xa9);\n"

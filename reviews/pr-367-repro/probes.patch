@@ -1,0 +1,57 @@
+diff --git a/tmp/r367/tests/test_tools_cmake.c b/tmp/probe/t/tests/test_tools_cmake.c
+index 4a6d4e3c..8b6af5b6 100644
+--- a/tmp/r367/tests/test_tools_cmake.c
++++ b/tmp/probe/t/tests/test_tools_cmake.c
+@@ -775,6 +775,52 @@ int main(void)
+ 		if (!strstr(e.msg, "/g/build  type")) { fprintf(stderr, ".clangd %s: %s\n", *k, e.msg); CHECK(0); }
+ 	}
+ 
++
++	{	/* reviewer's probes */
++		char x63[64], x64[65], c63[200], c64[200];
++		memset(x63, 'x', 63); x63[63] = 0; memset(x64, 'y', 64); x64[64] = 0;
++		snprintf(c63, sizeof c63, "CompileFlags:\n  CompilationDatabase: %s\n", x63);
++		snprintf(c64, sizeof c64, "CompileFlags:\n  CompilationDatabase: %s\n", x64);
++		const char *pr[] = {
++			"CompileFlags:\n  CompilationDatabase: out/dbg \n",
++			"CompileFlags:\n  CompilationDatabase: out/dbg # c\n",
++			"CompileFlags:\n  CompilationDatabase: \"out/dbg\"\n",
++			"CompileFlags:\n  CompilationDatabase: 'out/dbg'\n",
++			"CompileFlags:\n  CompilationDatabase: out/dbg",
++			"CompileFlags:\n  CompilationDatabase:\n  Add: [-Wall]\n",
++			"CompileFlags:\n  CompilationDatabase:out/dbg\n",
++			"CompileFlags:\n  CompilationDatabase:\n    out/dbg\n",
++			"CompileFlags:\n  Add: [-Wall]\n---\nIf:\n  PathMatch: x/.*\nCompileFlags:\n  CompilationDatabase: other\n",
++			"CompileFlags:\n  CompilationDatabase: out\\dbg\n",
++			"CompileFlags:\n  CompilationDatabase: out/..\n",
++			"CompileFlags:\n  CompilationDatabase: ../g\n",
++			"CompileFlags:\n  CompilationDatabase: \tout/dbg\n",
++			"CompileFlags: {CompilationDatabase: out/dbg}\n",
++			"compileflags:\n  compilationdatabase: out/dbg\n",
++			c63, c64, NULL };
++		for (const char **k = pr; *k; k++) {
++			put("g/.clangd", *k);
++			feed(":CMake info\r");
++			char *b = strstr(e.msg, "build: "), *t = b ? strstr(b, "  type") : NULL;
++			fprintf(stderr, "PROBE %d [%.*s]\n", (int)(k - pr), t ? (int)(t - b - 7 - strlen(T)) : 3, b ? b + 7 + strlen(T) : "???");
++		}
++		/* .clangd changes while SPC m r's build runs, and another command looks the project up */
++		put("g/.clangd", "CompileFlags:\n  CompilationDatabase: out/dbg\n");
++		feed(":CMake info\r");
++		remove("g/ran"); remove("g2/ran");
++		put("g/m.cpp", "#include <stdio.h>\nint main() { FILE *f = fopen(\"ran\", \"a\"); fputs(\"NEW\", f); return !f || fclose(f); }\n");
++		feed(" mr");
++		put("g/.clangd", "CompileFlags:\n  CompilationDatabase: ../g2\n");
++		feed(":CMake info\r");
++		fprintf(stderr, "RACE info: %s\n", e.msg);
++		for (int i = 0; i < 1500 && (stat("g/ran", &st) || tools_term()); i++) loop_once(10);
++		fprintf(stderr, "RACE after: msg=[%s] ran=%d size=%ld\n", e.msg, !stat("g/ran", &st), (long)st.st_size);
++		feed(":CMake info\r");
++		fprintf(stderr, "RACE info2: %s\n", e.msg);
++		put("g/.clangd", "CompileFlags:\n  CompilationDatabase: out/dbg\n");
++		feed(":CMake info\r");
++	}
++
+ 	/* a file outside a project, its name quoted for the shell, into
+ 	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
+ 	   paths differ only in a separator and %, and a path longer than a

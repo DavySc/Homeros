@@ -3,8 +3,8 @@
    place of splash.lua's cat (still shown only with 18 lines below it, and
    animated as it is: blink, ear twitch, whiskers, shimmer), the
    keys, and the "loaded in" footer.  Its keys are the preset's that make sense
-   here: f n g r q (c opens Neovim's config, which homeros does not have; s
-   and L are hidden in my-nvim too, without lazy.nvim).  It covers the
+   here: s f n g r q (s first, and only with a session to open; c opens
+   Neovim's config, which homeros does not have; L is lazy.nvim's).  It covers the
    window, and the status line as snacks' laststatus=0 does, until the
    window shows a file, the buffer changes or insert mode starts.
    The comments name the snacks or splash function each rule comes from. */
@@ -15,9 +15,10 @@
 #include "core.h"
 #include "dash.h"
 #include "loop.h"
+#include "session.h"
 #include "uni.h"
 
-enum { WIDTH = 60, BELOW = 18, NKEY = 5 };
+enum { WIDTH = 60, BELOW = 18, NKEY = 6 };
 
 static struct {
 	int open;
@@ -31,6 +32,7 @@ static struct {
 } D;
 
 static const struct { const char *icon, *desc; char key; } keys[NKEY] = {
+	{ "\xee\x8d\x88 ", "Last Session", 's' },  /* U+E348, snacks' session icon; only when there is one */
 	{ "\xef\x80\x82 ", "Find File", 'f' },     /* U+F002 */
 	{ "\xef\x85\x9b ", "New File", 'n' },      /* U+F15B */
 	{ "\xef\x80\xa2 ", "Find Text", 'g' },     /* U+F022 */
@@ -113,6 +115,9 @@ size_t tools_asleep(int row, char *text, unsigned char *face)
 	return n;
 }
 
+static int nkey(void) { return NKEY - !core_session_waits(); }
+static int item(int i) { return i + !core_session_waits(); }   /* the i-th shown, in keys */
+
 /* ---- the layout (D:render, D:format) ---- */
 
 static void cell(Grid *g, int r, int c, const char *s, size_t n, int w, int face)
@@ -132,7 +137,7 @@ static void geometry(Editor *e, int *top, int *art_on, int *first)
 {
 	/* M.pick's rule: the picture only with room around and below it */
 	*art_on = e->cols >= ART_COLS + 6 && height(e) >= ART_ROWS + BELOW;
-	int lines = (*art_on ? ART_ROWS : 0) + 2 + NKEY * 2 + 1;
+	int lines = (*art_on ? ART_ROWS : 0) + 2 + nkey() * 2 + 1;
 	*top = (height(e) - lines) / 2;
 	if (*top < 0) *top = 0;
 	*first = *top + (*art_on ? ART_ROWS : 0) + 2;
@@ -174,13 +179,15 @@ static int shown(Editor *e)
 		D.open = 0;
 		loop_timer(tick, NULL, -1);   /* M.stop on SnacksDashboardClosed */
 	}
+	if (D.sel >= nkey()) D.sel = nkey() - 1;   /* its session was written over */
 	return D.open;
 }
 
 /* D:action */
 static void action(Editor *e, int i)
 {
-	switch (keys[i].key) {
+	switch (keys[item(i)].key) {
+	case 's': core_session_open(e); break;
 	case 'f': tools_pick(e, PICK_FILES); break;
 	case 'g': tools_pick(e, PICK_GREP); break;
 	case 'r': tools_pick(e, PICK_RECENT); break;
@@ -195,13 +202,13 @@ static void action(Editor *e, int i)
 int dash_key(Editor *e, int k)
 {
 	if (!shown(e) || e->mode != MODE_NORMAL) return 0;
-	for (int i = 0; i < NKEY; i++) if (k == keys[i].key) { action(e, i); return 1; }
+	for (int i = 0; i < nkey(); i++) if (k == keys[item(i)].key) { action(e, i); return 1; }
 	switch (k) {
-	/* what a crash left (DESIGN.md, Sessions); no item, since main() says so
-	   when there is any */
-	case 's': core_left(e, 1); return 1;
+	/* what a crash left (DESIGN.md, Sessions), with no session beside it: no
+	   item, since main() says so when there is any */
+	case 's': core_session_open(e); return 1;
 	/* update_cursor: a move down or up lands on the next or previous item */
-	case 'j': case KEY_DOWN: if (D.sel < NKEY - 1) D.sel++; return 1;
+	case 'j': case KEY_DOWN: if (D.sel < nkey() - 1) D.sel++; return 1;
 	case 'k': case KEY_UP: if (D.sel > 0) D.sel--; return 1;
 	case KEY_ENTER: action(e, D.sel); return 1;
 	}
@@ -258,10 +265,11 @@ void dash_draw(Editor *e, Grid *g)
 	r += 2;
 	/* the keys: icon, description, key right-aligned (Icon and Desc link
 	   Special, Key links Number) */
-	for (int i = 0; i < NKEY; i++, r += 2) {
-		grid_str(g, r, col, keys[i].icon, FACE_STRING_SPECIAL);
-		grid_str(g, r, col + 3, keys[i].desc, FACE_STRING_SPECIAL);
-		cell(g, r, col + WIDTH - 1, &keys[i].key, 1, 1, FACE_NUMBER);
+	for (int i = 0; i < nkey(); i++, r += 2) {
+		int k = item(i);
+		grid_str(g, r, col, keys[k].icon, FACE_STRING_SPECIAL);
+		grid_str(g, r, col + 3, keys[k].desc, FACE_STRING_SPECIAL);
+		cell(g, r, col + WIDTH - 1, &keys[k].key, 1, 1, FACE_NUMBER);
 	}
 	/* the footer: footer links Title, special Special */
 	char ms[32], foot[64];

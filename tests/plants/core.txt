@@ -154,7 +154,7 @@ core: the '<' filler off the cursor line's background (test_core_markdown)~test 
 core: the cursor line's background under skipcol's "<<<" (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~for (int c = k || cover < nw ? nw : cover;~for (int c = nw;
 core: the status line's backgrounds written past a shrunk grid (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~Cell *z = wcell(g, w, w->h, x + k);~Cell *z = &g->c[r * g->cols + w->x + x + k];
 core: a read file not handed to git, so no branch (test_core_status)~test TESTS=core_status~~src/core/core.c~	git_attach(b);¶	if (j < 0) core_msg(e, "E303~	if (j < 0) core_msg(e, "E303
-core: a new buffer numbered after its load, so git looks up the wrong one (test_core_status)~test TESTS=core_status~~src/core/core.c~	b->nr = top_file_num + 1;¶	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	top_file_num++;~	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	b->nr = ++top_file_num;
+core: a new buffer numbered after its load, so git looks up the wrong one (test_core_status)~test TESTS=core_status~~src/core/core.c~	b->nr = top_file_num + 1;¶	b->watch = -1;¶	if (load ? buf_load(e, b, path) : !(b->path = buf_name(path, &b->full))) { free(b); return NULL; }¶~	b->watch = -1;¶	if (load ? buf_load(e, b, path) : !(b->path = buf_name(path, &b->full))) { free(b); return NULL; }¶	b->nr = top_file_num + 1;¶
 core: the file type not drawn (test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (ft) {¶		stl_add(&t, " ", c, 0);~	if (ft && 0) {¶		stl_add(&t, " ", c, 0);
 core: no separator between the file type and the encoding (test_core_status)~test TESTS=core_status~~src/core/draw.c~ft ? "\xc2\xb7 utf-8 " : " utf-8 "~" utf-8 "
 core: the branch in other windows too (test_core_status)~test TESTS=core_status~~src/core/draw.c~const char *br = cur ? git_branch(b) : NULL;~const char *br = git_branch(b);
@@ -498,6 +498,37 @@ core: the pointer over a separator is the text's (test_core_drag)~test TESTS=cor
 specs: Drag with a line kept through a change of the layout~specs~find design/specs -name '*.cfg' ! -name Drag_ok.cfg -delete~design/specs/Drag_ok.cfg~ Variant = "ok"~ Variant = "keep"
 core: the end of the buffer drawn as a tilde again (F1.16, test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (m) memo_keep(m, g, w);¶}~	for (; r < w->h; r++) wputs(g, w, r, 0, "\x7e", FACE_END_OF_BUFFER);¶	if (m) memo_keep(m, g, w);¶}
 core: the wheel sideways keeps the cursor's cached column, so a Visual block's Tab start is lost by Esc then j (recorded traces)~test TESTS=~~src/core/move.c~	w->frame->s.topvalid = w->vc.ok = 0;~	w->frame->s.topvalid = 0;
+session: only the first dead editor's layout is opened (Session first)~test TESTS=core_session~~src/core/session.c~	for (int i = 0; i < nold; i++) {¶		if (!old[i].t) continue;~	for (int i = 0; i < 1; i++) {¶		if (!old[i].t) continue;
+session: the unmarked are taken beside a marked one (Session all)~test TESTS=core_session~~src/core/session.c~if (marks >> i & 1 && !journal_edit~if (!journal_edit
+session: the old layout goes before the new one is written (Session early)~test TESTS=core_session~~src/core/session.c~	if (n) core_session_open(e);~	for (int i = 0; i < n; i++) journal_close(old[i].j), old[i].j = NULL;¶	if (n) core_session_open(e);
+session: the marks stay while the files are opened (Session retry)~test TESTS=core_session~~src/core/session.c~"", 0, VERSION)) old[n++]~"", 0, VERSION | MARK)) old[n++]
+session: a quit leaves the mark (Session quitmark)~test TESTS=core_session~~src/core/session.c~write_layout(e, quit ? 0 : MARK);~write_layout(e, MARK);
+session: no layout is ever marked (Session nevermark)~test TESTS=core_session~~src/core/session.c~VERSION | (unsigned)mark);~VERSION);
+session: an editor started with a file leaves its layout (Session filekeeps)~test TESTS=core_session~~src/core/session.c~if (quit && role == GUEST)~if (0)
+session: a second dead editor's windows go over the first's~test TESTS=core_session~~src/core/session.c~if ((i || !first) && core_tabnew~if ((void)first, i && core_tabnew
+session: a size of 0 is taken as it is~test TESTS=core_session~~src/core/session.c~return v && v < 10000 ? (int)v : 1;~return (int)v;
+session: a buffer's place past the list~test TESTS=core_session~~src/core/session.c~if (!w || b >= in->nb || !in->b[b]) return;~if (!w || !in->b[b]) return;
+session: a name longer than the layout~test TESTS=core_session~~src/core/session.c~if (n > in->n || n >= PATH_MAX)~if (n >= PATH_MAX)
+session: a newer Homeros's layout is taken~test TESTS=core_session~~src/core/session.c~if (empty || (st | MARK) != (VERSION | MARK))~if (empty)
+session: the folder changes under a file open by its short name~test TESTS=core_session~~src/core/session.c~b = b->next) cd &= !b->path;~b = b->next) cd &= 1;
+session: a refused write counts as written~test TESTS=core_session~~src/core/session.c~	if (r) return;¶~	(void)r;¶
+session: the windows' shares are not put back~test TESTS=core_session~~src/core/session.c~	layout_fit(e);¶~
+session: the splits are made in the start's size~test TESTS=core_session~~src/core/session.c~		layout_resize(e, rows, cols);¶~		(void)rows, (void)cols;¶
+session: the start's empty buffer stays in the list~test TESTS=core_session~~src/core/session.c~!core_buf_nwindows(e, start)) core_buf_delete(e, start->nr, 0);~!core_buf_nwindows(e, start)) {}
+session: a layout with nothing in it stays~test TESTS=core_session~~src/core/session.c~		journal_close(own.j);¶		own.j = NULL;¶		own.text.n = 0;~		journal_leave(own.j);¶		own.j = NULL;¶		own.text.n = 0;
+core: a file added to the list is read at once~test TESTS=core_session~~src/core/core.c~buf_make(e, path, 0);~buf_make(e, path, 1);
+session: a row with no window kept is written~test TESTS=core_session~~src/core/session.c~	else s->n = at;¶~
+session: splits written deeper than they are read (test_core_session)~test TESTS=core_session~~src/core/session.c~c && depth; c = c->next~c; c = c->next
+session: sizes set by hand are evened by the next split (test_core_session)~test TESTS=core_session~~src/core/session.c~		e->layout->set = !even;~		(void)even;
+session: the top line is not put back~test TESTS=core_session~~src/core/session.c~		if (w->frame->topline <= w->line) core_set_top(w, w->frame->topline);¶~		;¶
+session: the tab page in front is widened by its entering~test TESTS=core_session~~src/core/session.c~core_tab_enter(e, to), get_sizes(e);~core_tab_enter(e, to);
+session: a tab page's letter is not put back~test TESTS=core_session~~src/core/session.c~		if (!t) e->tab->key = key;¶~		(void)t;¶
+session: a seventeenth layout is taken~test TESTS=core_session~~src/core/session.c~if (nold == SLOTS || journal_nameless~if (journal_nameless
+session: a text without a name is in the layout a quit leaves~test TESTS=core_session~~src/core/session.c~return b->journal && !quitting;~return b->journal != NULL;
+session: the start screen's selection past its last item~test TESTS=core_session~~src/tools/dash.c~	if (D.sel >= nkey()) D.sel = nkey() - 1;   /* its session was written over */¶~
+core: a file added that was deleted from the list stays off it~test TESTS=core_session~~src/core/core.c~	return b ? buf_list(e, b), b : buf_make(e, path, 0);~	return b ? b : buf_make(e, path, 0);
+core: a buffer not read has the terminal's descriptor as its watch~test TESTS=core_session~~src/core/core.c~	b->watch = -1;¶	if (load ?~	if (load ?
+session: of two texts without a name the first is shown for both~test TESTS=core_session~~src/core/session.c~b->journal && nr && journal_nr(b->journal) == nr~b->journal && nr
 core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need = did_sub ?~need = 0 && did_sub ?
 core: a line cut back to the window keeps every row it had skipped (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need > 0 ? (size_t)(need * w2) : 0;~need > 0 ? w->skipcol : 0;
 core: a drag below the window counts its columns from the old cursor's row (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.bv = w->vc.ok = 0;~		w->frame->s.bv = 0;

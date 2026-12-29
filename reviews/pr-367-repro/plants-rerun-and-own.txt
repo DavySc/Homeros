@@ -1,0 +1,23 @@
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	keys: SPC m's keys all build
+caught: FAIL test_tools_cmake	lsp: the first answer kept after csharp/metadata leaks
+caught: tests/test_tools_cmake.c:767: CHECK(0) failed	cmake: the target kept from another build directory
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	cmake: a ' in a file's name not escaped for sh
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	cmake: a file alone run in the editor's directory, not its own
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: the same command again (SPC c c, Enter) runs in the editor's directory
+caught: FAIL test_tools_cmake	cmake: a reply string longer than its buffer copied anyway
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	term: a program that ended with 0 leaves its terminal open
+caught: FAIL test_tools_cmake	own: scan one byte past d
+NOT CAUGHT	own: fresh() looks in build
+caught: tests/test_tools_cmake.c:755: CHECK(!stat("g/out/dbg/compile_commands.json", &st) && !stat("g/out/dbg/hi", &st) && stat("g/build", &st)) failed	own: the File API query written into build
+NOT CAUGHT	own: info always says build
+caught: tests/test_tools_cmake.c:767: CHECK(0) failed	own: CRLF not taken
+caught: tests/test_tools_cmake.c:767: CHECK(0) failed	own: .clangd read only when the project is first seen
+caught: tests/test_tools_cmake.c:775: CHECK(0) failed	own: a - first is taken
+caught: tests/test_tools_cmake.c:759: CHECK(!stat("g/ran", &st) && !tools_term() && stat("g/build", &st)) failed	own: the reply read from build
+NOT CAUGHT	own: a later CompilationDatabase line wins
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: SPC c c with words added runs in the editor's directory
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	tools: :CMake test builds only, no CTest
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	tools: :CMake test drops its arguments
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: any command with the same first letter runs where the last ran
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	cmake: ctest for another build type than the project's (PR 222's review, M18)
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	cmake: a file alone's build end runs as the buffer looked at last says

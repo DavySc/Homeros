@@ -3,9 +3,9 @@ The stored layout (DESIGN.md "Sessions") reads back as it was written, for
 every layout: `back`; and the reader takes nothing but what the writer
 writes: `only`.  Damage is the journal's sums' to find.  `splice_middle`: the
 changed middle, which is all that is appended, put into the old layout gives
-the new one.  Left to the C reader: a window whose buffer is not in the list,
-a row with no windows.
-A word stands for the eight bytes src/undo writes a number in; a name is its
+the new one.  Left to the C reader (src/core/session.c): a window whose buffer
+is not in the list, a size of 0.
+A word stands for the eight bytes the C writes a number in; a name is its
 length, then its bytes.  The reader's depth is bounded by a fuel, as the C's
 recursion must be.  Only Lean's standard axioms.
 -/
@@ -60,7 +60,7 @@ theorem times_only (a : Codec α) : ∀ n w xs r, times a n w = some (xs, r) →
     have hs : s = _ := hs
     rw [a.only _ _ _ h1, hs]; simp [List.append_assoc]
 
-/-- A count, then that many: the buffers, the frames; of words, a name. -/
+/-- A count, then that many: the buffers, the tab pages; of words, a name. -/
 def list (a : Codec α) : Codec (List α) where
   put xs := xs.length :: xs.flatMap a.put
   get | n :: r => times a n r | [] => none
@@ -74,7 +74,8 @@ def list (a : Codec α) : Codec (List α) where
 abbrev Win := Nat × Nat × Nat × Nat
 def win : Codec Win := pair word (pair word (pair word word))
 
-/-- The splits of a frame: a window, or a row (0) or column of `kids`. -/
+/-- The splits of a tab page: a window, or a row (0) or column of `kids`; a
+size is along the axis shared with the siblings. -/
 inductive Split | leaf (size : Nat) (w : Win) | node (size : Nat) (row : Nat) (kids : List Split)
 
 namespace Split
@@ -189,12 +190,13 @@ def split (fuel : Nat) : Codec { x : Split // x.depth ≤ fuel } where
 
 /-- A buffer: its file ("" for none, then its number), its connection's name. -/
 abbrev Buffer := List Nat × Nat × List Nat
-/-- The working directory, the buffers, then each frame: its letter, its
-current window, its splits. -/
-def session (fuel : Nat) :
-    Codec (List Nat × List Buffer × List (Nat × Nat × { x : Split // x.depth ≤ fuel })) :=
+/-- A tab page: its letter, rows, columns, whether sizes were set by hand, current
+window and splits. -/
+abbrev Tab (fuel : Nat) := Nat × Nat × Nat × Nat × Nat × { x : Split // x.depth ≤ fuel }
+/-- The working directory, the buffers, the current tab page, the tab pages. -/
+def session (fuel : Nat) : Codec (List Nat × List Buffer × Nat × List (Tab fuel)) :=
   pair (list word) (pair (list (pair (list word) (pair word (list word))))
-    (list (pair word (pair word (split fuel)))))
+    (pair word (list (pair word (pair word (pair word (pair word (pair word (split fuel)))))))))
 
 /-- What is written is read back, with nothing left over. -/
 theorem session_back (fuel : Nat) (x) : (session fuel).get ((session fuel).put x) = some (x, []) := by

@@ -436,7 +436,7 @@ static void close_notify(void)
 }
 #endif
 
-static int flows(int kind)
+static int flows(int kind, int pre)
 {
 	static char b[1 << 20];
 	size_t n = fread(b, 1, sizeof b - 1, stdin);
@@ -445,7 +445,7 @@ static int flows(int kind)
 		why = q + m + 1;
 		Text *t = text_new(q, m);
 		Str o = {0}, v = {0};
-		long k = flow(t, 0, m, kind, why, &o, &v);
+		long k = pre ? preview(t, 0, m, kind, &o) : flow(t, 0, m, kind, why, &o, &v);
 		printf("%ld %.*s%c", k, (int)o.n, o.n ? o.s : "", 0);
 		text_free(t), str_free(&o), str_free(&v);
 	}
@@ -611,7 +611,7 @@ static int oracle_db(const char *argv0)
 
 int main(int argc, char **argv)
 {
-	if (argc > 2 && !strcmp(argv[1], "flow")) return flows(*argv[2] == '0' ? 0 : *argv[2]);
+	if (argc > 2 && (!strcmp(argv[1], "flow") || !strcmp(argv[1], "preview"))) return flows(*argv[2] == '0' ? 0 : *argv[2], *argv[1] == 'p');
 	if (argc > 1) return pass = getenv("SQL_SA_PASSWORD"), driver(argc, argv);
 	Db d;
 	if (!up(&d, 0)) return 1;

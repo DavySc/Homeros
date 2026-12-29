@@ -41,14 +41,12 @@ int file_open(const char *path, FileId *id)
 	memset(id, 0, sizeof *id);
 	int fd = open(path, O_RDONLY | O_CLOEXEC);
 	if (fd < 0) return -1;
-	if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
-		int e = S_ISREG(st.st_mode) ? errno : EINVAL;
-		close(fd);
-		errno = e;
-		return -1;
-	}
-	ident(&st, id);
-	return fd;
+	int e = EINVAL;
+	if (fstat(fd, &st)) e = errno;
+	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }
+	close(fd);
+	errno = e;
+	return -1;
 }
 
 int file_move(const char *from, const char *to)
@@ -57,8 +55,9 @@ int file_move(const char *from, const char *to)
 	if (!renameat2(AT_FDCWD, from, AT_FDCWD, to, RENAME_NOREPLACE)) return 0;
 	if (errno != EINVAL && errno != ENOSYS) return -1;
 	/* a file system without the flag (NFS): Save.tla's check-then-rename */
-	if (!lstat(to, &st)) { errno = EEXIST; return -1; }
-	return rename(from, to);
+	if (!lstat(to, &st)) errno = EEXIST;
+	else if (errno == ENOENT) return rename(from, to);
+	return -1;
 }
 
 int file_write_all(int fd, const char *b, size_t n)
@@ -109,7 +108,7 @@ static int copy_fd(int from, int to)
 static int save_in_place(const char *real, const Text *t, size_t n, int dos, FileId *id,
                          int force, char *kept, size_t keptsz)
 {
-	char bak[PATH_MAX], name[PATH_MAX + 16];
+	char bak[PATH_MAX];
 	off_t w;
 	struct stat st;
 	FileId before, after;
@@ -118,20 +117,15 @@ static int save_in_place(const char *real, const Text *t, size_t n, int dos, Fil
 	if (fstat(fd, &st)) goto err;
 	ident(&st, &before);
 	if (!force && !file_same(id, &before)) { close(fd); return SAVE_CHANGED; }
-	/* a free name: the backup a crash left may hold the only whole version
-	   (SaveInPlace.tla's "reuse") */
-	int b;
-	snprintf(name, sizeof name, "%s", real);
-	for (unsigned k = 1; (b = state_open("backup", name, bak, sizeof bak, O_WRONLY | O_CREAT | O_EXCL)) < 0 && errno == EEXIST; k++)
-		snprintf(name, sizeof name, "%s.%u", real, k);
+	int b = state_backup(real, bak, sizeof bak);
 	/* no backup (a name too long, a full or unwritable state directory):
 	   refused, but :w! writes without one, as Neovim's E510 */
 	int backed = b >= 0;
 	if (!backed && !force) goto err;
 	if (backed) {
-		if (copy_fd(fd, b) || fsync(b)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
+		/* the backup's name durable too, before the recheck: the window after it stays short */
+		if (copy_fd(fd, b) || fsync(b) || state_sync_dir(bak)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
 		close(b);
-		state_sync_dir(bak);   /* the backup's name durable too, before the recheck: the window after it stays short */
 		if (fstat(fd, &st)) { int e = errno; file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
 		ident(&st, &after);
 		if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }
@@ -148,7 +142,7 @@ static int save_in_place(const char *real, const Text *t, size_t n, int dos, Fil
 	if (backed) b = open(bak, O_RDONLY | O_CLOEXEC);
 	if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
 	    && ftruncate(fd, (off_t)before.size) == 0 && fsync(fd) == 0) file_remove(bak);
-	else if (backed) snprintf(kept, keptsz, "%s", bak);
+	else if (backed) name_copy(kept, keptsz, bak);
 	if (b >= 0) close(b);
 	close(fd);
 	errno = e;
@@ -183,7 +177,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
               int force, char *kept, size_t keptsz)
 {
 	off_t w;
-	char real[PATH_MAX], dir[PATH_MAX], base[PATH_MAX], tmp[PATH_MAX + 32];
+	char real[PATH_MAX], tmp[PATH_MAX + 32];
 	struct stat st;
 	FileId now = { 0 }, mine;
 	if (target(path, real)) return SAVE_ERR;
@@ -194,13 +188,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 	if (!force && now.exists && !file_same(id, &now)) return SAVE_CHANGED;
 	if (now.exists && st.st_nlink > 1) return save_in_place(real, t, n, dos, id, force, kept, keptsz);
 
-	/* dirname() and basename() may return static storage or change their
-	   argument, so each works on its own copy and its result is used */
-	strcpy(dir, real);
-	strcpy(base, real);
-	const char *d = dirname(dir);
-	snprintf(tmp, sizeof tmp, "%s/.%s.homeros-XXXXXX", d, basename(base));
-	int fd = mkstemp(tmp);
+	int fd = file_temp(real, tmp, sizeof tmp);
 	if (fd < 0) {
 		/* a directory we may not write in, holding a file we may */
 		if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
@@ -236,7 +224,7 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 			FileId out = { 0 };
 			if (!lstat(tmp, &st)) ident(&st, &out);
 			if (file_same(&out, &now)) file_remove(tmp);
-			else { r = SAVE_KEPT; snprintf(kept, keptsz, "%s", tmp); }
+			else { r = SAVE_KEPT; name_copy(kept, keptsz, tmp); }
 		}
 	} else if (force ? rename(tmp, real) : file_move(tmp, real)) {
 		int e = errno;
@@ -244,10 +232,8 @@ int file_save(const char *path, const Text *t, size_t n, int dos, FileId *id,
 		errno = e;
 		return e == EEXIST ? SAVE_CHANGED : SAVE_ERR;
 	}
-	int dfd = open(d, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-	if (dfd >= 0) { fsync(dfd); close(dfd); }
 	*id = mine;
-	return r;
+	return state_sync_dir(real) ? SAVE_UNSYNCED : r;
 }
 
 /* The directory, not the file: a file replaced by rename is a new inode,

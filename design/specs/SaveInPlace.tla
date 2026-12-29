@@ -90,6 +90,12 @@ Sync == /\ pc = "sync" /\ pc' = "clean"
              ELSE seen' = 0 /\ UNCHANGED <<file, next, id>>
         /\ UNCHANGED <<baks, cached, orig, mine, late, lost, apart>>
 
+\* The backup cannot be made, or its data or its name not made durable (going
+\* on without the name is "nofsync"): the file is not touched.
+Fail == /\ pc \in {"copy", "check"} /\ pc' = "idle" /\ apart' = 0
+        /\ baks' = IF pc = "check" THEN baks \ {mine} ELSE baks
+        /\ UNCHANGED <<file, id, seen, next, cached, orig, mine, late, lost>>
+
 \* only the backup this save made: after a crash an older one may hold more
 Clean == /\ pc = "clean" /\ pc' = "idle"
          /\ baks' = IF Variant = "reuse" THEN {} ELSE baks \ {mine}
@@ -106,7 +112,7 @@ Crash == /\ pc /= "idle" /\ pc' = "idle" /\ cached' = {} /\ seen' = id /\ apart'
 Reload == /\ pc = "idle" /\ id /= seen /\ seen' = id
           /\ UNCHANGED <<file, id, next, baks, cached, orig, mine, pc, late, lost, apart>>
 
-Next == ExtWrite \/ ExtMove \/ Start \/ Copy \/ Check \/ Write \/ Sync \/ Clean \/ Flush \/ Crash \/ Reload
+Next == ExtWrite \/ ExtMove \/ Start \/ Copy \/ Check \/ Write \/ Sync \/ Clean \/ Fail \/ Flush \/ Crash \/ Reload
 Spec == Init /\ [][Next]_vars
 
 Bound   == id <= 2 * Max + 2
