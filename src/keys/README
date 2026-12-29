@@ -181,8 +181,9 @@ Neovim's own oddities, not copied:
   insert's start in Neovim, up to it in ours.
 - c, C or s on a Visual block, a cursor key while typing, then u ("abc",
   "def": C-v j C x <Home> y Esc u): the key starts a new undo step, and
-  Neovim repeats the text in the other lines without saving them in it, so
-  u leaves it there; ours takes it out.
+  Neovim's op_change() repeats the text in the other lines without saving
+  them in it (op_insert(), for I and A, does), so u leaves "x" and "yx",
+  where the text at that step was "x" and ""; ours goes back to that.
 - Visual A over a 3-byte character ("∀" vAx), V A over a 2-byte one ("λ"
   V A 𐐀) or a cluster ("x" with U+0300 U+0301, V A .) and C-v $ ~ over a
   4-byte one ("-3 𐐀x"): Neovim writes a split character. Also when the
