@@ -118,3 +118,7 @@ follow: a move takes a file of another length for the one it had~follow~~src/cor
 follow: a copy onto another file system counts as an outside change~follow~~src/core/core.c~ || id.ino != b->id.ino)) b->id = id;~ || id.ino != b->id.ino)) (void)0;
 follow: a Save that does not tell of a version it kept aside, as the C does~follow~~design/specs/Save.tla~told' = IF kept THEN "kept" ELSE "ok"~told' = "ok"
 follow: a SaveInPlace that forgets the file was moved away while it wrote~follow~~design/specs/SaveInPlace.tla~ELSE seen' = 0 /\~ELSE seen' = id /\
+follow: a new journal base goes behind what a refused sync may have lost~follow~~src/file/journal.c~	if (r) j->len = j->durable, j->based = 0;~	if (r) j->based = 0;
+follow: a new journal base goes over the old one~follow~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)len)) return -1;~	if (ftruncate(j->fd, 0)) return -1;
+follow: a torn record stays in the journal, before the next base~follow~~src/file/journal.c~	j->len = len;¶	j->based = 0;¶	return -1;~	(void)len;¶	j->based = 0;¶	return -1;
+follow: a Journal that keeps what a refused sync may have lost~follow~~design/specs/Journal.tla~ELSE IF bad /\ Variant # "behind" THEN safe ELSE mem~ELSE mem
