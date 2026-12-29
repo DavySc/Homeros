@@ -1447,9 +1447,11 @@ static void nv_g_cmd(Cmdarg *cap)
 			long l = (long)m.line < nlines() ? (long)m.line : nlines() - 1, n = ml_len(l), c = (long)m.col < n ? (long)m.col : n;
 			/* not inside a character that has come there since, as Neovim's may
 			   be: the text would not be UTF-8 any more; past it, as <Esc>
-			   then ends on that character, as Neovim's does */
-			while (c < n && (ml_get(l)[c] & 0xC0) == 0x80) c++;
-			setcur((Pos){ l, c, 0 });
+			   then ends on that character, as Neovim's does.  A byte that is
+			   not UTF-8 (Latin-1's) is a character itself */
+			long i = c > 3 ? c - 3 : 0;
+			while (i < c) i += (long)uni_len((const unsigned char *)ml_get(l), (size_t)n, (size_t)i);
+			setcur((Pos){ l, i, 0 });
 		}
 		cap->cmdchar = 'i';
 		nv_edit(cap);

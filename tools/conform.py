@@ -19,7 +19,8 @@ Neovim (--replay).  Exit 1 on any difference.
 
 tests/conform-known.json lists known differences: each entry has a "why",
 a "keys" regex (and optionally a "text" regex) matched against a case's
-keys as typed (''.join) and its text, and an "example" case.  A live case
+keys as typed (''.join) and its text, and an "example" case; with "split" 1
+it holds only where Neovim's text has a part of a character.  A live case
 that differs and matches an entry counts as known, not as a failure; every
 example must still differ from Neovim and match its own entry, so a fixed
 difference fails the run until its entry is removed.  A driver that
@@ -638,10 +639,10 @@ def ours(drv, c):
     g['mc'].sort()
     return g
 
-# a known entry with "crash" names a case where Neovim itself dies; any
-# other case Neovim gives no answer to fails the run
 def split(w): return any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l)   # Neovim wrote a part of a character
 
+# a known entry with "crash" names a case where Neovim itself dies; any
+# other case Neovim gives no answer to fails the run
 def known_rule(known, c, crash=False, w={}):
     ks = ''.join(c['keys'])
     for k in known:
