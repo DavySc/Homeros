@@ -269,13 +269,14 @@ static int usable(int i)
 static const char *const what[] = { "locations", "references", "document symbols", "calls", "locations", "hover", "signature help" };
 static void unsupported(const char *method);
 static char tagname[256];
-static struct { Buf *b; size_t line, col; } asked;
+static struct { Buf *b; size_t line, col; int k, turn; } asked;   /* turn: C-s pressed again, for the next overload */
 
 static void found(void *ctx, const LspLoc *v, int n)
 {
 	int k = (int)((const char *const *)ctx - what);
 	if (k >= 5 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
 	if (k >= 5 && n > 0) {
+		v += asked.turn % n;   /* C-s again: the next signature */
 		/* the active parameter in LspSignatureActiveParameter */
 		size_t len = strlen(v->text);
 		unsigned char *f = v->a < v->z && v->z <= len ? calloc(len, 1) : NULL;
@@ -321,7 +322,10 @@ void lsp_go(const char *method, const char *tag)
 	if (!strcmp(method, "textDocument/definition") && sql_def(E)) return;   /* SSMS's Modify (sql.h) */
 	int k = tag ? 4 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
 	      : !strncmp(method, "callHierarchy/", 14) ? 3 : !strcmp(method, "textDocument/hover") ? 5 : !strcmp(method, "textDocument/signatureHelp") ? 6 : 0;
-	if (k >= 5) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
+	if (k >= 5) {
+		int again = k == 6 && asked.k == 6 && E->pop && asked.b == E->buf && asked.line == E->win->line && asked.col == E->win->col;
+		asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col, asked.k = k, asked.turn = again ? asked.turn + 1 : 0;
+	}
 	if (tag) snprintf(tagname, sizeof tagname, "%s", tag);
 	if (lsp_locs(E->buf->lsp, method, core_line_start(E, E->win->line) + E->win->col, tag != NULL, found, (void *)(what + k))) {
 		if (tag) found((void *)(what + 4), NULL, 0);

@@ -15,6 +15,9 @@ not undefined: lib
 # completion fills in the parameter's name
 keys Olib.Twi
 see func(x int) int
+# C-s: what the suggestion's documentation says, beside the list
+keys <C-s>
+see Twice is x and x.
 keys <C-y>
 see lib.Twice(x int)
 keys <Esc><Esc>u

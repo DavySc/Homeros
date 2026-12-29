@@ -132,7 +132,7 @@ struct LspDoc {
 	Set tok;                /* semantic tokens, sev their face */
 	long tokid, tokver;     /* the tokens asked for at tokver; id 0: none pending */
 	long hovid;             /* the hover, signature or workspace symbols pending, cancelled by the next */
-	long compid;            /* the completion pending, cancelled by the next */
+	long compid;            /* the oldest completion whose answer is still wanted; 0 none asked */
 	Ed *log;                /* the edits since floor, oldest first */
 	int nlog;
 	long floor;             /* the oldest version the log can map from */
@@ -1279,15 +1279,23 @@ static void mdlines(Str *o, const char *m, int c)
 	}
 }
 
+/* convert_signature_help_to_markdown_lines(): "---" before documentation
+   that is not empty */
+static void documented(Str *o, const char *m, int doc)
+{
+	int v = doc >= 0 && tk[doc].type == 'o' ? json_get(m, tk, doc, "value") : doc;
+	if (doc >= 0 && !(v >= 0 && tk[v].type == 's' && tk[v].z == tk[v].a)) str_lit(o, "---\n");
+	if (doc >= 0) mdlines(o, m, doc);
+}
+
 /* vim.lsp.buf.signature_help() of one answer (Neovim 0.12.6): the active
    signature as convert_signature_help_to_markdown_lines() writes it, its
    label as a code block in the file's type, "---" and its documentation,
    its active parameter's documentation, under a title when there are
    several; v->a, v->z the active parameter's bytes in the label (its
    LspSignatureActiveParameter); -1 none ("No signature help available").
-   The float is not entered, so C-s does not cycle (hypothesis: a title
-   says how many there are). */
-static int signature(const LspDoc *d, const char *m, int r, LspLoc *v)
+   list: every signature so, from the active one on and around. */
+static int signature(const LspDoc *d, const char *m, int r, LspLoc **list)
 {
 	int ss = json_get(m, tk, r, "signatures"), n = ss >= 0 && tk[ss].type == 'a' ? tk[ss].n : 0, w;
 	if (!n) return -1;
@@ -1295,55 +1303,55 @@ static int signature(const LspDoc *d, const char *m, int r, LspLoc *v)
 	   names none there; each takes the answer's activeParameter */
 	long k = json_int(m, tk, json_get(m, tk, r, "activeSignature"));
 	if (k < 0 || k >= n) k = 0;
-	int s = json_at(tk, ss, (int)k), lb = json_get(m, tk, s, "label"), doc = json_get(m, tk, s, "documentation");
-	int ps = json_get(m, tk, s, "parameters"), np = ps >= 0 && tk[ps].type == 'a' ? tk[ps].n : 0;
-	long ap = json_int(m, tk, json_get(m, tk, s, "activeParameter"));
-	if (ap < 0) ap = json_int(m, tk, json_get(m, tk, r, "activeParameter"));
-	Str o = { 0 };
-	/* signature_help(): a title line over several (no 'winborder') */
-	if (n > 1) str_addf(&o, "# Signature Help: %s (%ld/%d) (<C-s> to cycle)\n", lsp_name(d, &w), k + 1, n);
-	str_addf(&o, "```%s\n", d->s->def->ft);
-	size_t at = o.n;
-	split(&o, m, lb, 0);
-	str_lit(&o, "```\n");
-	/* convert_signature_help_to_markdown_lines(): "---" before documentation
-	   that is not empty, the active parameter's after it */
-	int dv = doc >= 0 && tk[doc].type == 'o' ? json_get(m, tk, doc, "value") : doc;
-	if (doc >= 0 && !(dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");
-	if (doc >= 0) mdlines(&o, m, doc);
-	*v = (LspLoc){ NULL, NULL, 1, 0, 0, 0 };
-	if (ap >= 0 && ap < np) {
-		int p = json_at(tk, ps, (int)ap), pl = json_get(m, tk, p, "label"), pd = json_get(m, tk, p, "documentation");
-		long a = -1, z = -1;
-		if (pl >= 0 && tk[pl].type == 'a') a = json_int(m, tk, json_at(tk, pl, 0)), z = json_int(m, tk, json_at(tk, pl, 1));
-		else {
-			/* the labels in turn, from the first trigger character found */
-			char *t = str(m, lb), *f = t;
-			for (const char *c = d->s->sig; t && *c; c++) {
-				char *x = strchr(t, *c);
-				if (x && (f == t || x < f)) f = x;   /* Neovim's test, the label's start being "none yet" */
+	if (!(*list = calloc((size_t)n, sizeof **list))) return -1;
+	for (int i = 0; i < n; i++, k = (k + 1) % n) {
+		LspLoc *v = &(*list)[i];
+		int s = json_at(tk, ss, (int)k), lb = json_get(m, tk, s, "label"), doc = json_get(m, tk, s, "documentation");
+		int ps = json_get(m, tk, s, "parameters"), np = ps >= 0 && tk[ps].type == 'a' ? tk[ps].n : 0;
+		long ap = json_int(m, tk, json_get(m, tk, s, "activeParameter"));
+		if (ap < 0) ap = json_int(m, tk, json_get(m, tk, r, "activeParameter"));
+		Str o = { 0 };
+		/* signature_help(): a title line over several (no 'winborder') */
+		if (n > 1) str_addf(&o, "# Signature Help: %s (%ld/%d) (<C-s> to cycle)\n", lsp_name(d, &w), k + 1, n);
+		str_addf(&o, "```%s\n", d->s->def->ft);
+		size_t at = o.n;
+		split(&o, m, lb, 0);
+		str_lit(&o, "```\n");
+		documented(&o, m, doc);   /* the active parameter's documentation after it */
+		*v = (LspLoc){ NULL, NULL, 1, 0, 0, 0 };
+		if (ap >= 0 && ap < np) {
+			int p = json_at(tk, ps, (int)ap), pl = json_get(m, tk, p, "label"), pd = json_get(m, tk, p, "documentation");
+			long a = -1, z = -1;
+			if (pl >= 0 && tk[pl].type == 'a') a = json_int(m, tk, json_at(tk, pl, 0)), z = json_int(m, tk, json_at(tk, pl, 1));
+			else {
+				/* the labels in turn, from the first trigger character found */
+				char *t = str(m, lb), *f = t;
+				for (const char *c = d->s->sig; t && *c; c++) {
+					char *x = strchr(t, *c);
+					if (x && (f == t || x < f)) f = x;   /* Neovim's test, the label's start being "none yet" */
+				}
+				for (int j = 0; f && j <= ap; j++) {
+					char *pt = str(m, json_get(m, tk, json_at(tk, ps, j), "label"));
+					f = pt ? strstr(f, pt) : NULL;
+					if (f && j == ap) a = f - t, z = a + (long)strlen(pt);
+					if (f) f += strlen(pt) + (f[strlen(pt)] != 0);
+					free(pt);
+				}
+				free(t);
 			}
-			for (int i = 0; f && i <= ap; i++) {
-				char *pt = str(m, json_get(m, tk, json_at(tk, ps, i), "label"));
-				f = pt ? strstr(f, pt) : NULL;
-				if (f && i == ap) a = f - t, z = a + (long)strlen(pt);
-				if (f) f += strlen(pt) + (f[strlen(pt)] != 0);
-				free(pt);
-			}
-			free(t);
+			if (pd >= 0) mdlines(&o, m, pd);
+			/* get_pos_from_offset() finds no line for offset 0 */
+			if (a > 0 && a <= z) v->a = at + (size_t)a, v->z = at + (size_t)z;
 		}
-		if (pd >= 0) mdlines(&o, m, pd);
-		/* get_pos_from_offset() finds no line for offset 0 */
-		if (a > 0 && a <= z) v->a = at + (size_t)a, v->z = at + (size_t)z;
+		v->text = o.s;
 	}
-	v->text = o.s;
-	return 1;
+	return n;
 }
 
 /* vim.lsp.buf.hover()'s answer in v: -2 none once the text changed
    (ctx_is_valid()) or a later hover cancelled it, -1 none ("No information available"), 0 empty ("Empty
    hover response"), 1 its lines (Markdown, or plain text) */
-static int hover(const Ask *w, const char *m, int r, LspLoc *v)
+static int hover(const Ask *w, const char *m, int r, LspLoc **v)
 {
 	LspDoc *d = doc_of(w->uri);
 	if (!d || d->hovid != w->id) return -2;
@@ -1362,7 +1370,8 @@ static int hover(const Ask *w, const char *m, int r, LspLoc *v)
 	Str o = { 0 };
 	if (plain) o.s = str(m, x);
 	else mdlines(&o, m, c), str_lit(&o, "");
-	*v = (LspLoc){ NULL, o.s, !plain, 0, 0, 0 };
+	if (!(*v = malloc(sizeof **v))) { free(o.s); return -1; }
+	**v = (LspLoc){ NULL, o.s, !plain, 0, 0, 0 };
 	return 1;
 }
 
@@ -1418,10 +1427,10 @@ static void located(void *ctx, const char *m, size_t n)
 		if (!d || d->hovid != w->id || w != sym) { ask_free(w); return; }   /* (sym: asked in another file since) */
 		d->hovid = 0;
 	} else if (w->hover) {
-		LspLoc l;
-		int k = hover(w, m, r, &l);
-		if (k > -2) w->loc(w->ctx, &l, k);
-		if (k > 0) free(l.text);
+		int k = hover(w, m, r, &v);
+		if (k > -2) w->loc(w->ctx, v, k);
+		for (int i = 0; i < k; i++) free(v[i].text);
+		free(v);
 		ask_free(w);
 		return;
 	}
@@ -1806,7 +1815,7 @@ static void items_free(void)
 {
 	for (int i = 0; i < nitems; i++) {
 		for (int k = 0; k < items[i].nedits; k++) free(items[i].edits[k].path), free(items[i].edits[k].text);
-		free(items[i].word); free(items[i].menu); free(items[i].insert); free(items[i].edits);
+		free(items[i].word); free(items[i].menu); free(items[i].insert); free(items[i].info); free(items[i].edits);
 	}
 	free(items);
 	items = NULL;
@@ -1821,9 +1830,9 @@ static void completed(void *ctx, const char *m, size_t n)
 	int r = result(m, n, a, &err), arr = r >= 0 && tk[r].type == 'o' ? json_get(m, tk, r, "items") : r;
 	int inc = json_true(m, tk, json_get(m, tk, r, "isIncomplete")), cnt = arr >= 0 && tk[arr].type == 'a' ? tk[arr].n : 0;
 	free(err);
-	/* cancelled by a later request: its answer is that one's */
-	if (!d || d->compid != a->id) { ask_free(a); return; }
-	d->compid = 0;
+	/* cancelled, or a later one was answered first */
+	if (!d || !d->compid || a->id < d->compid) { ask_free(a); return; }
+	d->compid = a->id;
 	items_free();
 	char *f = lsp_fname(d->uri);   /* the edits' file, as lsp_apply takes them */
 	items = calloc((size_t)cnt + 1, sizeof *items);
@@ -1843,8 +1852,16 @@ static void completed(void *ctx, const char *m, size_t n)
 		it->snippet = json_int(m, tk, json_get(m, tk, x, "insertTextFormat")) == 2;
 		it->insert = str(m, te >= 0 ? json_get(m, tk, te, "newText") : json_get(m, tk, x, "insertText"));
 		if (!it->insert && label) it->insert = strdup(label);
-		free(label);
-		if (!it->word || !it->insert) { free(it->word); free(it->menu); free(it->insert); continue; }
+		/* C's type before the name, as declared; another server's detail below */
+		char *det = str(m, json_get(m, tk, x, "detail"));
+		const char *t = det ? det : "", *lang = d->s->def->lang;
+		int c = det && (!strcmp(lang, "c") || !strcmp(lang, "cpp"));
+		Str o = { 0 };
+		str_addf(&o, "```%s\n%s%s%s%s%s\n```\n", d->s->def->ft, c ? t : "", c ? " " : "", l ? l : "", c || !det ? "" : "\n", c ? "" : t);
+		documented(&o, m, json_get(m, tk, x, "documentation"));
+		it->info = o.s;
+		free(det); free(label);
+		if (!it->word || !it->insert) { free(it->word); free(it->menu); free(it->insert); free(it->info); continue; }
 		neds = 0;
 		if ((it->range = te >= 0 && f)) edit_add(f, m, te);
 		for (int j = 0, e; f && (e = json_at(tk, add, j)) >= 0; j++) edit_add(f, m, e);
@@ -1858,12 +1875,25 @@ static void completed(void *ctx, const char *m, size_t n)
 	ask_free(a);
 }
 
-int lsp_complete(LspDoc *d, size_t pos, int trig, LspItemsFn fn, void *ctx)
+/* A key's gap is shorter than clangd's answer (100 ms and more behind heavy
+   headers): cancelling at each key, as VS Code does while a list is
+   incomplete, showed none until the typing stopped, and clangd finishes
+   what it began.  Two out at once: measured, one waits longer for the list
+   that holds the name, more gained nothing (DESIGN.md, New approaches). */
+enum { COMPS = 2 };
+int lsp_complete(LspDoc *d, size_t pos, int trig, int more, LspItemsFn fn, void *ctx)
 {
+	int out = 0;
+	for (Raw *r = raws; d && d->compid && r; r = r->link)
+		if (r->fn == completed && r->id >= d->compid && !strcmp(((Ask *)r->ctx)->uri, d->uri)) {   /* still wanted */
+			long id = r->id;
+			if (more) out++; else cancel(d, &id);
+		}
+	if (out >= COMPS) return 1;
+	if (!fn) return d ? d->compid = 0 : 0;
 	Ask *a = ask(d, ctx);
 	if (!a) return -1;
 	a->it = fn;
-	cancel(d, &d->compid);
 	q.n = 0;
 	str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"position\":", d->uri);
 	putpos(&q, d->t, pos);
@@ -1875,7 +1905,7 @@ int lsp_complete(LspDoc *d, size_t pos, int trig, LspItemsFn fn, void *ctx)
 		str_lit(&q, "\"}}");
 	} else str_lit(&q, ",\"context\":{\"triggerKind\":1}}");
 	if (asked("textDocument/completion", completed, a)) return -1;
-	d->compid = a->id;
+	if (!more || !d->compid) d->compid = a->id;
 	return 0;
 }
 
