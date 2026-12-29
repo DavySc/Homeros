@@ -1,0 +1,42 @@
+sql: Oracle: Enter on an error stays (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int pg = s->spec.pg || s->spec.ora ||~int pg = s->spec.pg ||
+sql: Oracle: K leaves no object id (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SET_ACTION(id)~SET_ACTION(NULL)
+sql: Oracle: SPC l sends a run (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan && (s->spec.db2 || s->spec.ora))~if (plan && s->spec.db2)
+sql: Oracle: a name without a schema looked up in the login's (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~? "SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')" : "CURRENT SCHEMA"~? "USER" : "CURRENT SCHEMA"
+sql: Oracle: a package's part looked up as a schema's object (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->spec.ora && dots > 1) v[2].n = 0;~(void)dots;
+sql: Oracle: a refused login does not name its fix (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || strstr(m, "ORA-01017")~
+sql: Oracle: a sequence or type looked for in the login's schema first (review 321) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~'PACKAGE'); IF o
+sql: Oracle: completion reads the server's own schemas too (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ORDER BY 1, 2, column_id~ORDER BY 1, 2, 3
+sql: Oracle: gd's buffer without its schema (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"ALTER SESSION SET CURRENT_SCHEMA = %s;\n"~"-- %s\n"
+sql: Oracle: gd's text not ended by its ; or / (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~'SQLTERMINATOR', TRUE~'SQLTERMINATOR', FALSE
+sql: Oracle: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~strchr("mod", a[1][0])~strchr("md", a[1][0])
+sql: Oracle: port 1521 not the default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->ora ? 1521~o->ora ? 1522
+sql: Oracle: the explorer's Oracle below a server read as SQL Server (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[j].ora = X[i].ora, ~
+sql: Oracle: the explorer's packages are procedures (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"'PACKAGE'"~"'PROCEDURE'"
+sql: Oracle: the explorer's schema's ' not doubled (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~*p == '\'' ? "''" : p, *p == '\'' ? 2 : 1~p, 1
+sql: explorer Enter on an Oracle table selects all its rows (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"SELECT * FROM %s FETCH FIRST 1000 ROWS ONLY;\n"~"SELECT * FROM %s;\n"
+sql: explorer Oracle EXECUTE calls a function as a procedure (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE WHEN object_type = 'FUNCTION' AND~CASE WHEN object_type = 'NONE' AND
+sql: explorer Oracle EXECUTE gives an OUT parameter NULL (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE in_out WHEN 'IN' THEN~CASE WHEN 1 = 1 THEN
+sql: explorer Oracle INSERT sets the columns Oracle computes (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(p = 0 OR (virtual_column = 'NO' AND identity_column = 'NO'))~p >= 0
+sql: explorer Oracle INSERT without a column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~cols(2) || ');' AS d FROM dual WHERE cols(1) IS NOT NULL~cols(2) || ');' AS d FROM dual
+sql: explorer Oracle K shows no columns of a materialized view (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW'))~AND object_type IN ('TABLE', 'VIEW'))
+sql: explorer Oracle SELECT from a function with an OUT parameter (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~NVL(INSTR(args, '=> <'), 0) = 0~1 = 1
+sql: explorer Oracle UPDATE sets by place (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE p WHEN 3 THEN ' = ' END~CASE p WHEN 4 THEN ' = ' END
+sql: explorer Oracle UPDATE without a column (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~<Search Conditions,,>;' AS d FROM dual WHERE cols(1) IS NOT NULL~<Search Conditions,,>;' AS d FROM dual
+sql: explorer Oracle folders take SQL Server's scripts (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"TVPF" + 4 * (X[f].ora + 2 * X[f].db2)~"TVPF" + 8 * X[f].db2
+sql: explorer Oracle function's result kept nowhere (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~CASE object_type WHEN 'FUNCTION' THEN '<Result,,> := ' END~NULL
+sql: explorer Oracle materialized view among the tables too (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(object_type <> 'TABLE' OR~(1 = 1 OR
+sql: explorer Oracle materialized view hidden from a login that may only read it (review 345) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT owner, object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW'))~SELECT owner, mview_name FROM all_mviews))
+sql: explorer Oracle materialized view read as its table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE'~'VIEW', 'PROCEDURE'
+sql: explorer Oracle object looked for in the login's schema first (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~IF o IS NOT NULL THEN RETURN o; END IF;~
+sql: explorer Oracle object read as an index or a body of its name (review 22fa58c5 r1) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"AND object_type IN ('TABLE', 'VIEW', 'MATERIALIZED VIEW', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'SEQUENCE', 'TYPE'); IF o~"; IF o
+sql: explorer Oracle object without its schema (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~SELECT object_name, '\"' || owner || '\".\"' || object_name~SELECT object_name, '\"' || object_name
+sql: explorer Oracle package's menu with EXECUTE (review 22fa58c5 r8) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "016", "056", "056", "012346"
+sql: explorer Oracle query names its schema as a database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 && !X[i].ora && !X[i].db2~d = s >= 0 && !X[i].db2
+sql: explorer Oracle scripts name an invisible column (review 22fa58c5 r2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~AND hidden_column = 'NO' AND (p = 0~AND (p = 0
+sql: explorer Oracle view's menu with INSERT (review 22fa58c5 r9) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"012346", "016", "06", "056", "012346"~"012346", "0126", "06", "056", "012346"
+sql: explorer gd refuses an Oracle table (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~key == 'g' && *m != '0'~key == 'g' && X[f].kind == 'T'
+sql: explorer icon Oracle's as SQL Server's (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~X[i].ora ? 'O' :~0 ? 'O' :
+sql: explorer icon Oracle's not red (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~FACE_FUNCTION, FACE_VARIABLE_BUILTIN, FACE_STRING,~FACE_FUNCTION, FACE_FUNCTION, FACE_STRING,
+m1 the owner dropped from the materialized view condition~test TESTS=sql_explore~~src/sql/sql.c~(owner, object_name) NOT IN (SELECT owner, object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW')~object_name NOT IN (SELECT object_name FROM all_objects WHERE object_type = 'MATERIALIZED VIEW')
+m2 a compile error's place one character on~test TESTS=sql~~src/sql/ora.c~(long)(p + (size_t)c - 1)~(long)(p + (size_t)c)
+m3 a compile error's place with no line found still placed~test TESTS=sql~~src/sql/ora.c~l > 0 && c > 0 ? (long)(p~c > 0 ? (long)(p
