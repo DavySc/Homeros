@@ -1967,7 +1967,7 @@ static int filter(char *const argv[], const char *dir, const char *in, size_t le
 	int bad = 0, id = proc_spawn(argv, dir, on_fmt, &bad);
 	if (id < 0) return -2;
 	vout.n = 0;
-	if (in) bad |= proc_write(id, in, len);
+	if (in && proc_write(id, in, len)) bad = 1;   /* it may end without reading in: no timeout */
 	proc_close(id);
 	return bad | proc_wait(id, ms);
 }

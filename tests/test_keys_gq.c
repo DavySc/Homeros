@@ -21,6 +21,7 @@
    (syntax_zig_fmt; test_syntax_zig checks it against zig fmt) on every :w
    and :Format; a file that does not parse is written as it is (the
    write's message is the one shown, so :Format says why). */
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,6 +47,16 @@ int renameat2(int a, const char *p, int b, const char *q, unsigned fl)
 		race = NULL;
 	}
 	return (int)syscall(SYS_renameat2, a, p, b, q, fl);
+}
+
+/* the next write to a program comes once it no longer reads, as git outside a
+   repository on a busy machine (a formatter's own is not next: it would wait) */
+static int late;
+ssize_t write(int fd, const void *b, size_t n)
+{
+	struct stat st;
+	if (late && !fstat(fd, &st) && S_ISFIFO(st.st_mode)) late = 0, poll(&(struct pollfd){ .fd = fd }, 1, 5000);
+	return syscall(SYS_write, fd, b, n);
 }
 
 static void keys(Editor *e, const char *s)
@@ -279,6 +290,10 @@ static void clang(void)
 	CHECK((f = fopen(un, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, un));
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(un), F));
+	CHECK((f = fopen(un, "w")) && fputs(C, f) >= 0 && !fclose(f));
+	late = 1;
+	keys(&e, ":e!\nix\033x:w\n");
+	CHECK(!late && !strcmp(disk(un), F));
 	core_free(&e);
 	unlink(un);
 	CHECK(!system(want));
