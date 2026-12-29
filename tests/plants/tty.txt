@@ -16,7 +16,7 @@ tty: a failed resize leaves the update open~test TESTS=grid_diff~~src/tty/tty.c~
 tty: close leaves the terminal raw~test TESTS=tty_render~~src/tty/tty.c~	mode(0);¶	raw_on = 0;~	raw_on = 0;
 tty: the read ignores the slot count~test TESTS=tty_input~~src/tty/tty.c~	int room = max - n - held;~	int room = 256 - held;
 tty: a tail as long as the buffer waits forever~test TESTS=tty_input~~src/tty/tty.c~r - i < (long)sizeof b && more()~more()
-tty: output never flushed when full~test TESTS=grid_diff~~src/tty/tty.c~	if (on + n > sizeof ob) flush();~
+tty: output never flushed when full~test TESTS=grid_diff~~src/tty/tty.c~		if ((on += k) == sizeof ob) flush();~		if ((on += k) == sizeof ob) on = 0;
 tty: erase under the last frame's attribute~test TESTS=grid_diff~~src/tty/tty.c~outs("\x1b[0m\x1b[H\x1b[2J");~outs("\x1b[H\x1b[2J");
 tty: the cursor shown while drawing~test TESTS=grid_diff~~src/tty/tty.c~outs("\x1b[?2026h\x1b[?25l");~outs("\x1b[?2026h");
 tty: a changed face keeps the last style~test TESTS=grid_diff~~src/tty/tty.c~			if (k != a) { a = k; style(x); }~			if ((x->attr) != (a & 255)) { a = k; style(x); }
@@ -57,6 +57,12 @@ tty: a paste cut inside its end marker takes the marker as text after a pause~te
 tty: CR LF in a paste gives two line breaks~test TESTS=tty_input~~src/tty/tty.c~s[0] == '\n' && cr ? -1~s[0] == '\n' && cr && 0 ? -1
 tty: a paste's CR stays a CR~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE + (s[0] == '\r' ? '\n' : s[0])~KEY_PASTE + s[0]
 tty: a paste ends without its length~test TESTS=tty_input~~src/tty/tty.c~KEY_PASTE_END + paste - 1~KEY_PASTE_END
+tty: a yank does not reach the terminal's clipboard~test TESTS=tty_render~~src/tty/tty.c~outs("\x1b]52;c;"), out(b.s, b.n)~out(b.s, 0)
+grid: a file's name is a command to the terminal (flow_rex)~flows FLOWS=tests/flow_rex.txt~~src/grid/grid.c~if (*s < 0x20 || ~if (
+tty: OSC 52's base64 is not padded~flows FLOWS=tests/flow_rex.txt~~src/tty/tty.c~out("==", (3 - n % 3) % 3)~out("==", 0)
+tty: output longer than the writer's buffer is cut~test TESTS=tty_render~~src/tty/tty.c~p += k, n -= k;~p += k, n = 0;
+tty: the title is not sent~test TESTS=tty_render~~src/tty/tty.c~outs("\x1b]2;"); outs(s); outs("\a"); flush();~(void)s;
+tty: the terminal's own title is not given back~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049l\x1b[23;0t~\x1b[?1049l
 tty: a start without a terminal goes on~test TESTS=tty_input~~src/tty/tty.c~|| pipe(sigpipe)) return -1;~|| pipe(sigpipe)) return 0;
 tty: Home and End swapped~test TESTS=tty_input~~src/tty/tty.c~KEY_HOME, KEY_END, KEY_PGUP, KEY_PGDN,~KEY_END, KEY_HOME, KEY_PGUP, KEY_PGDN,
 tty: tmux's Home and End dropped~test TESTS=tty_input~~src/tty/tty.c~KEY_CS_F9,¶			KEY_HOME, KEY_END, KEY_HOME, KEY_END,~KEY_CS_F9,¶			KEY_HOME, KEY_END, -1, -1,

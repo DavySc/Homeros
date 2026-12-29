@@ -1,0 +1,5 @@
+rv: Oracle's identity as a column to write~test TESTS=sql_names~~src/sql/names.c~CASE WHEN identity_column = 'YES' OR virtual_column~CASE WHEN virtual_column
+rv: Oracle's hidden columns listed~test TESTS=sql_names~~src/sql/names.c~FROM all_tab_cols WHERE user_generated = 'YES' AND ~FROM all_tab_cols WHERE 
+rv: PostgreSQL's identity always as a column to write~test TESTS=sql_names~~src/sql/names.c~NOT IN ('', 'd')~NOT IN ('', 'd', 'a')
+rv: PostgreSQL's computed column as one to write~test TESTS=sql_names~~src/sql/names.c~to_jsonb(a)->>'attidentity', to_jsonb(a)->>'attgenerated')~to_jsonb(a)->>'attidentity')
+rv: SQL Server's period columns of another type~test TESTS=sql_names~~src/sql/names.c~c.user_type_id = 42 AND COLUMNPROPERTY~c.user_type_id = 43 AND COLUMNPROPERTY

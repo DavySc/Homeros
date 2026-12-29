@@ -74,6 +74,11 @@ int grid_put(Grid *g, int r, int c, const unsigned char *s, size_t n, int width,
 {
 	if (r < 0 || r >= g->rows || c < 0 || (width != 1 && width != 2) || c + width > g->cols
 	    || n == 0) return 0;
+	/* a control character, U+0000..U+001F and U+007F..U+009F, would be a
+	   command to the terminal, and a file's name can hold one.  Neovim's
+	   transstr() shows ^[, which takes two cells: every drawer would have to
+	   know; the blank is the price of one check here for all of them */
+	if (*s < 0x20 || *s == 0x7f || (*s == 0xc2 && n > 1 && s[1] < 0xa0)) { s = (const unsigned char *)" "; n = 1; }
 	/* too long: its longest prefix of whole code points that fits, as
 	   Neovim's utfc_ptrlen2schar() cuts it */
 	if (n > GRID_CLUSTER_MAX)
@@ -103,7 +108,7 @@ int grid_puts(Grid *g, int r, int c, int end, const char *s, size_t n, int attr,
 		int w = uni_width(u, n, i), k = c;
 		len = uni_glen(u, n, i);
 		if (c + w > end) break;
-		if (w > 2 || u[i] < 0x20 || u[i] == 0x7f)
+		if (w > 2)
 			for (int j = 0; j < w; j++) c += grid_put(g, r, c, (const unsigned char *)" ", 1, 1, attr);
 		else c += grid_put(g, r, c, u + i, len, w, attr);
 		for (; k < c; k++) g->c[r * g->cols + k].face = (unsigned short)face;

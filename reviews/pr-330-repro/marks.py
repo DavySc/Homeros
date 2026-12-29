@@ -2,7 +2,7 @@
 """marks.py DRIVER (from the repository's top, nvim on PATH): finding 3's cases, ours against Neovim.
 A paste that ends in a line break, put where the last Visual area starts: gv, `< and `> after it."""
 import os, sys
-src = open('tools/conform.py').read(); src = src[:src.rindex('main()')]
+src = open('tools/conform.py').read(); src = src.replace("if __name__ == '__main__': main()", '').rstrip().removesuffix('main()')
 g = {'__file__': os.path.abspath('tools/conform.py'), '__name__': 'conform'}
 exec(compile(src, 'conform.py', 'exec'), g)
 P = lambda s: '<PasteStart>' + s + '<PasteEnd>'

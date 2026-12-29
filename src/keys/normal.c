@@ -49,7 +49,6 @@ long visual_last_line(void) { return vis(0).lnum > vis(1).lnum ? vis(0).lnum : v
 static void do_pending_operator(Cmdarg *cap, long old_col);
 static void nv_operator(Cmdarg *cap);
 
-static long curswant(void) { return W->want == WANT_EOL ? MAXCOL : (long)W->want; }
 static void set_want(long v) { W->want = v >= MAXCOL ? WANT_EOL : (size_t)v; set_curswant = 0; }
 static void update_curswant_force(void) { set_curswant = 1; update_curswant(); }
 
@@ -61,7 +60,12 @@ void clearop(Oparg *oap)
 	oap->use_reg_one = 0;
 }
 
-static void clearopbeep(Oparg *oap) { clearop(oap); beep(); }
+static void clearopbeep(Oparg *oap)
+{
+	if (oap->op_type == OP_ZQ && oap->motion_type >= 0) return;   /* zq: a motion that fails at the cursor still steps (Neovim 0.13) */
+	clearop(oap);
+	beep();
+}
 
 int checkclearop(Oparg *oap)
 {
@@ -389,8 +393,9 @@ static void nv_right(Cmdarg *cap)
 	long n;
 	for (n = cap->count1; n > 0 && !loop_breakcheck(); n--) {
 		if ((!past_line && !oneright()) || (past_line && gchar_cursor() == 0)) {
-			/* whichwrap=b,s (Neovim's default): space wraps, l does not */
-			if (cap->cmdchar == ' ' && (long)W->line + 1 < nlines()) {
+			/* whichwrap=b,s (Neovim's default): space wraps, l does not
+			   (but in zq's first step, s,l,>: mc_zq_first()) */
+			if ((cap->cmdchar == ' ' || ww_right) && (long)W->line + 1 < nlines()) {
 				if (oap->op_type != OP_NOP && !oap->inclusive && !lineempty((long)W->line)) {
 					oap->inclusive = 1;
 				} else {
@@ -1156,13 +1161,13 @@ static void nv_at(Cmdarg *cap)
 		if (!do_execreg(cap->nchar)) { clearopbeep(cap->oap); break; }
 }
 
-/* nv_Q(): Neovim 0.13's multicursor toggle (mc.c); its Visual Q is not
-   built yet */
+/* nv_Q(): Neovim 0.13's multicursor toggle (mc.c); in Visual mode
+   :normal! zqj, without its follow mode yet */
 static void nv_Q(Cmdarg *cap)
 {
 	if (E->ks.recording || E->ks.executing || (!VIsual_active && cap->count0 > 2)) beep();
 	else if (!checkclearop(cap->oap)) {
-		if (VIsual_active) clearopbeep(cap->oap);
+		if (VIsual_active) stuff((const int[]){ 'z', 'q', 'j' }, 3);   /* v_zq of j: each line at the cursor's column */
 		else mc_Q(cap->count0);
 	}
 }
@@ -1328,6 +1333,7 @@ static int get_op_type(int c1, int c2)
 	case 'A': return OP_APPEND;
 	case 1: return OP_NR_ADD;
 	case 24: return OP_NR_SUB;
+	case 'z': return c2 == 'q' ? OP_ZQ : -1;
 	case 'g':
 		switch (c2) {
 		case '~': return OP_TILDE;
@@ -1517,6 +1523,42 @@ static void nv_scroll(Cmdarg *cap)
 	beginline(BL_SOL | BL_FIX);
 }
 
+static int zq_vis;   /* oparg_T's from_visual */
+
+/* mc_zq(): the motion's keys (redo_keys(), with no register), "/" and
+   Enter for a search (its pattern is set), from the cursor to the buffer's
+   end or in the Visual area zq ended, whole lines for a linewise motion,
+   each line's part of a block */
+static void op_zq(Oparg *oap, Cmdarg *cap, Pos origin)
+{
+	int c = cap->cmdchar;
+	setcur(origin);
+	if (mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
+	Zq q = { .search = has("*#/?nN", c) || (c == 'g' && has("*#nN", cap->nchar)), .lines = oap->motion_type == MLINE,
+	         .b = { origin, { MAXCOL, 0, 0 } }, .at = origin };
+	if (q.search) q.k[q.n++] = '/', q.k[q.n++] = '\n';
+	else {
+		char d[16];
+		int n = cap->count0 ? snprintf(d, sizeof d, "%ld", cap->count0) : 0;
+		for (int i = 0; i < n; i++) q.k[q.n++] = d[i];
+		q.k[q.n++] = c;
+		if (cap->nchar) q.k[q.n++] = cap->nchar;
+		if (cap->extra_char) q.k[q.n++] = cap->extra_char;   /* g'a's mark */
+	}
+	if (zq_vis) getmark('<', &q.b[0]), getmark('>', &q.b[1]);
+	if (q.lines) q.b[0].col = 0, q.b[1].col = MAXCOL;
+	q.block = zq_vis && b_visual.mode == 22 && !q.lines;
+	if (q.block) {
+		long s, e;
+		getvvcol(vis(0), &q.vc[0], &q.vc[1]);
+		getvvcol(vis(1), &s, &e);
+		if (s < q.vc[0]) q.vc[0] = s;
+		q.vc[1] = b_visual.curswant == MAXCOL ? MAXCOL : e > q.vc[1] ? e : q.vc[1];   /* $: every line's end */
+	}
+	update_curswant();   /* the steps take the primary's column */
+	mc_zq(&q);
+}
+
 /* zt zz zb and the folds' zo zc za zR zM (FEATURES.md); nv_zet() beeps
    for what it does not know */
 static void nv_zet(Cmdarg *cap)
@@ -1524,6 +1566,17 @@ static void nv_zet(Cmdarg *cap)
 	int c = cap->nchar, i = 5;
 	while (i-- && "ocaRM"[i] != c) {}   /* -1: none (a key past 255 too) */
 	static const int op[] = { FOLD_OPEN, FOLD_CLOSE, FOLD_TOGGLE, FOLD_OPEN_ALL, FOLD_CLOSE_ALL };
+	if (c == 'q') {
+		/* zq: an operator whose motion places the cursors
+		   (mc_zq_start()); in Visual mode its steps keep to the area,
+		   which it ends */
+		if (E->ks.recording || E->ks.executing) { clearopbeep(cap->oap); return; }
+		zq_vis = VIsual_active;
+		if (VIsual_active) end_visual_mode(), check_cursor_col();
+		nv_operator(cap);
+		cap->oap->motion_type = -1;   /* kMTUnknown: set by a motion, else it was none */
+		return;
+	}
 	if (VIsual_active && (c == 'o' || c == 'c')) {
 		/* the operators zo and zc on the Visual area (op_fold(),
 		   opFoldRange()): one level of each fold in its lines, the cursor
@@ -1682,7 +1735,7 @@ static void nv_window(Cmdarg *cap)
 /* ---- marks and the jump list (mark.c) ---- */
 
 /* keepjumps is listcmd_busy while '{ '} '( ') look for their place */
-static int keepjumps;
+int keepjumps, ww_right;
 void setpcmark(void)
 {
 	if (keepjumps) return;
@@ -1752,10 +1805,10 @@ int getmark(int c, Pos *p)
 		/* mark_get_motion(): where the motion would go */
 		Pos o = cur();
 		int incl;
-		keepjumps = 1;
+		keepjumps++;
 		if (c == '{' || c == '}' ? findpar(&incl, c == '}' ? FORWARD : BACKWARD, 1, 0, 0) : findsent(c == ')' ? FORWARD : BACKWARD, 1))
 			*p = cur(), m.set = 1;
-		keepjumps = 0;
+		keepjumps--;
 		setcur(o);
 	} else if (!(c >= 'A' && c <= 'Z') && !(c >= '0' && c <= '9')) { core_msg(E, "E78: Unknown mark"); return 0; }
 	if (!m.set) { core_msg(E, "E20: Mark not set"); return 0; }
@@ -2180,6 +2233,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 {
 	Oparg *oap = cap->oap;
 	if (!((finish_op || VIsual_active) && oap->op_type != OP_NOP)) return;
+	Pos origin = oap->start;   /* op_origin: where the operator began */
 	int include_line_break = 0;
 	oap->is_visual = VIsual_active;
 	oap->block_mode = 0;
@@ -2192,7 +2246,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		if (!VIsual_active) { VIsual_active = 1; VIsual = oap->start; }
 		VIsual_mode = 22;
 	}
-	if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && (!VIsual_active || oap->motion_force)) {
+	if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->op_type != OP_ZQ && (!VIsual_active || oap->motion_force)) {
 		prep_redo(oap->regname, cap->count0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type),
 		          oap->motion_force, cap->cmdchar, cap->nchar);
 		if (cap->searchbuf) {   /* the search's line, to type again */
@@ -2380,6 +2434,9 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		break;
 	case OP_INDENT:
 		op_reindent(oap);
+		break;
+	case OP_ZQ:
+		op_zq(oap, cap, origin);
 		break;
 	case OP_FORMAT:
 		op_format(oap);

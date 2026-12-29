@@ -26,7 +26,9 @@ grid: a wide character's right half keeps the old background layer~test TESTS=gr
 grid: grid_clear leaves a background layer~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, 0, 0 }~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, FACE_CURSOR_LINE, 0 }
 grid: grid_puts passes its end column~test TESTS=grid~~src/grid/grid.c~if (c + w > end) break;~if (c + w > end + 99) break;
 grid: grid_puts leaves the face off~test TESTS=grid~~src/grid/grid.c~.face = (unsigned short)face;~.face = (unsigned short)(face & 0);
-grid: grid_puts writes a control character as it is~test TESTS=grid~~src/grid/grid.c~if (w > 2 || u[i] < 0x20 || u[i] == 0x7f)~if (w > 2)
+grid: a cell holds an escape~test TESTS=grid~~src/grid/grid.c~if (*s < 0x20 || ~if (
+grid: a cell holds a C1 control character~test TESTS=grid~~src/grid/grid.c~ || (*s == 0xc2 && n > 1 && s[1] < 0xa0))~)
+grid: a no-break space is taken for a control character~test TESTS=grid~~src/grid/grid.c~s[1] < 0xa0~s[1] < 0xa1
 grid: grid_width counts clusters, not cells~test TESTS=grid~~src/grid/grid.c~		c += uni_width((const unsigned char *)s, n, i);~		c += 1;
 grid: a changed underline layer is an equal cell~test TESTS=grid_diff~~src/grid/grid.c~ && a->ul == b->ul~
 grid: a put keeps the old underline layer~test TESTS=grid_diff~~src/grid/grid.c~	x->bg = x->ul = 0;¶~	x->bg = 0;¶

@@ -2,8 +2,9 @@
    writes and keeps the screen a real one would show, so a test can compare
    that screen with the grid.  It understands only what the backend sends
    (cursor moves, SGR 0/2/7, erase all, synchronized update, cursor
-   visibility, the alternate screen, mouse reports on and off, bracketed paste, UTF-8 text) and calls anything else an error, so a new
-   sequence in the backend needs a model change here first.  Wide characters
+   visibility, the alternate screen, mouse reports on and off, bracketed paste,
+   the title (OSC 2) and its stack, a clipboard (OSC 52), UTF-8 text) and calls anything else an
+   error, so a new sequence in the backend needs a model change here first.  Wide characters
    follow xterm: printing on either half of one blanks the other half, and
    printing in the last column leaves the cursor there with the wrap pending.
    Erasing uses the current SGR's background, so an erase under reverse
@@ -47,6 +48,13 @@ typedef struct {
 	int un, uw;
 	unsigned char esc[96];       /* an escape sequence being collected */
 	int en;
+	char title[1024], kept[1024];   /* the title, and the one CSI 22 kept */
+	char clip[1 << 18];             /* the clipboard, and how often it was set */
+	size_t clipn;
+	int clips;
+	char osc[1 << 18];              /* an OSC being collected, from its number on */
+	size_t on;
+	int inosc;
 } Vt;
 
 static void vt_fail(Vt *t, const char *why)
@@ -100,6 +108,31 @@ static void vt_print(Vt *t, const unsigned char *s, int n)
 	if (t->col == t->cols) { t->col--; t->pending = 1; }
 }
 
+/* the title or the clipboard; base64 in full groups of four, as RFC 4648
+   and xterm have it */
+static void vt_osc(Vt *t)
+{
+	static const char digits[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	t->osc[t->on] = 0;
+	if (!strncmp(t->osc, "2;", 2) && t->on < sizeof t->title) { strcpy(t->title, t->osc + 2); return; }
+	if (strncmp(t->osc, "52;c;", 5) || (t->on - 5) % 4) { vt_fail(t, "an OSC the model does not know, or base64 cut short"); return; }
+	t->clipn = 0;
+	t->clips++;
+	size_t n = t->on - 5, pad = n && t->osc[t->on - 1] == '=' ? 1 + (t->osc[t->on - 2] == '=') : 0;
+	for (size_t i = 0; i < n; i += 4) {
+		int v[4];
+		for (size_t j = 0; j < 4; j++) {
+			const char *d = strchr(digits, t->osc[5 + i + j]);
+			if (!d && i + j < n - pad) { vt_fail(t, "no base64 in OSC 52"); return; }
+			v[j] = d ? (int)(d - digits) : 0;
+		}
+		t->clip[t->clipn++] = (char)(v[0] * 4 + v[1] / 16);
+		t->clip[t->clipn++] = (char)(v[1] % 16 * 16 + v[2] / 4);
+		t->clip[t->clipn++] = (char)(v[2] % 4 * 64 + v[3]);
+	}
+	t->clip[t->clipn -= pad] = 0;
+}
+
 static void vt_csi(Vt *t)
 {
 	char s[97];
@@ -120,6 +153,8 @@ static void vt_csi(Vt *t)
 			t->c[i] = (VtCell){ " ", 1, (unsigned char)(s[5] == 'h' ? ATTR_NONE : VT_BADERASE), 0 };
 	}
 	else if (!strcmp(s, "?2004h") || !strcmp(s, "?2004l")) t->paste = s[5] == 'h';   /* bracketed paste */
+	else if (!strcmp(s, "22;0t")) strcpy(t->kept, t->title);
+	else if (!strcmp(s, "23;0t")) strcpy(t->title, t->kept);
 	else if (!strcmp(s, "?1002h") || !strcmp(s, "?1002l") || !strcmp(s, "?1006h") || !strcmp(s, "?1006l")) {}
 	else if (!strcmp(s, "?25l")) t->hidden = 1;
 	else if (!strcmp(s, "?25h")) t->hidden = 0;
@@ -150,14 +185,20 @@ static void vt_feed(Vt *t, const unsigned char *s, size_t n)
 {
 	for (size_t i = 0; i < n && !t->bad; i++) {
 		unsigned char b = s[i];
-		if (t->en) {
+		if (t->inosc) {
+			if (b == 7 || (b == '\\' && t->on && t->osc[t->on - 1] == 27)) { t->on -= b != 7; t->inosc = 0; vt_osc(t); }
+			else if (t->on == sizeof t->osc - 1) vt_fail(t, "an OSC too long");
+			else t->osc[t->on++] = (char)b;
+		} else if (t->en) {
 			if (t->en == sizeof t->esc) { vt_fail(t, "escape sequence too long"); return; }
 			t->esc[t->en++] = b;
-			if (t->en == 2 && b != '[') vt_fail(t, "escape without [");
+			if (t->en == 2 && b == ']') t->inosc = 1, t->en = 0, t->on = 0;
+			else if (t->en == 2 && b != '[') vt_fail(t, "escape without [ or ]");
 			if (t->en > 2 && b >= 0x40 && b <= 0x7e) { vt_csi(t); t->en = 0; }
 		} else if (t->un) {
 			t->u[t->un++] = b;
 			if ((b & 0xC0) != 0x80) vt_fail(t, "broken UTF-8");
+			if (t->u[0] == 0xC2 && b < 0xA0) vt_fail(t, "a C1 control character");
 			if (t->un == t->uw) { vt_print(t, t->u, t->un); t->un = 0; }
 		} else if (b == 27) t->esc[t->en++] = b;
 		else if (b >= 0x20 && b < 0x7f) vt_print(t, &b, 1);

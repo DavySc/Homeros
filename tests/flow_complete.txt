@@ -4,8 +4,8 @@
 # snippet of the catalogue.  A window function by what it computes, over the
 # query's own columns, its name selected to type another.  A snippet with
 # blanks: the file's tables are there at the first, Enter takes one and goes
-# on to its columns.
-$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '```sql\n-- hkping : one row\nselect 1 as pong;\n```\n```sql\n-- hkrow : put a row in\ninsert into ${1:tab} (${2:col}) values (@${2:col});\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+# on to its columns.  A repeat: a name, a comma, one more, in both places.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '```sql\n-- hkping : one row\nselect 1 as pong;\n```\n```sql\n-- hkrow : put a row in\ninsert into ${1:tab} (${2:col}) values (@${2:col});\n```\n```sql\n-- hkmany : put many in\ninsert into ${1:tab} (${2*, :${2:col}}) values (${2*, :@${2:col}});\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
 start q.sql
 see q.sql
 keys ihkp
@@ -29,5 +29,9 @@ see insert into parcel (col) values (@col);
 see Column
 keys <C-n><C-n><CR>
 see insert into parcel (height) values (@height);
+keys <Esc>ohkmany
+see put many in
+keys <C-y>parcel<Tab>height,weight<Tab>
+see insert into parcel (height, weight) values (@height, @weight);
 keys <Esc>:q!<CR>
 end

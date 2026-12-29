@@ -51,8 +51,9 @@ typedef struct {
 	   says 0 x 0, so the core places no image there and the link text
 	   stays, as Emacs in a terminal shows it. */
 	void (*cell)(int id, int *w, int *h);
-	/* The OS window's title (xdg_toplevel.set_title, SetWindowTextW): its
-	   frame's SPC 5 letter; the terminal shows none */
+	/* The OS window's title (xdg_toplevel.set_title, SetWindowTextW, the
+	   terminal's OSC 2): core_title()'s text, under 1024 bytes (Wayland's
+	   messages end at 4096) */
 	void (*title)(int id, const char *s);
 } Backend;
 

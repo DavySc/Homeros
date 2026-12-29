@@ -490,5 +490,18 @@ int main(void)
 	feed("jQkAx\x1bu");
 	CHECK(is("ab\nab\n", e.win->col, 1) && e.win->line == 0);
 
+	/* zq{motion} (part 3; tools/conform.py --mc compares the rest):
+	   Davy's SPC M is zq*, a cursor at every match of the word; its steps
+	   say nothing (no "search hit BOTTOM") and show the matches no more
+	   (:nohlsearch), and the primary's gv selects its own match */
+	fresh("foo bar foo\nfoo");
+	feed("2w M");   /* around the end to the first */
+	CHECK(is("foo bar foo\nfoo\n", 8, 3) && !strcmp(e.msg, "/\\<foo\\>") && no_hlsearch);
+	fresh("foo bar foo\nfoo");
+	feed(" M");
+	CHECK(is("foo bar foo\nfoo\n", 0, 3) && !strcmp(e.msg, "/\\<foo\\>") && no_hlsearch);
+	feed("\x0cgvd");
+	CHECK(is(" bar foo\nfoo\n", 0, 0));
+
 	return 0;
 }
