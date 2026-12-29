@@ -1,0 +1,36 @@
+QjQjAx | <C-c>
+QjQjix | <C-c>
+QjQjcwxy | <C-c>
+QjQjcw | <C-c>
+QjQjA | <C-c>
+QjQj3Ax | <C-c>
+QjQjoz | <C-c>
+QjQjRxy | <C-c>
+QjQjAx | <C-c> | .
+QjQjAx | <C-c> | u
+QjQjAx | <C-c> | Ay<Esc>
+QjQjAx<C-o> | <C-c>
+QjQjAx<C-o> | <C-c> | y | <C-c>
+QjQjA<C-v> | <C-c>
+QjQjA<C-v> | <C-c> | z | <C-c>
+QjQjAx | <C-c> | <C-c> | Az | <C-c>
+QjQjd | <C-c> | x
+QjQjAx<Esc> | <C-c> | Ay | <C-c>
+QjQjA<C-r> | <C-c> | y | <C-c>
+QjQjAx | <C-c> | kAy | <C-c>
+QjQj:s/a/z/ | <C-c> | x
+QjQjAfoo<C-w>b | <C-c>
+QjQjAx<Left>y | <C-c>
+QjQjA<CR>x | <C-c>
+QjQjv | <C-c> | x
+QjQjr | <C-c> | x
+QjQjAx | <C-c> | u | <C-r>
+QjQjqqAx | <C-c> | q | u | @q
+QjQjAx | <C-c> | Iy | <C-c> | .
+QjQjix<C-u> | <C-c>
+QjQjx | <C-c> | Az | <C-c>
+QjQjAx | <C-c> | <C-l>Ay | <C-c>
+Ax | <C-c> | QjQjAy | <C-c>
+QjQjgUiw | <C-c> | ~
+QjQjA<C-a> | <C-c>
+QjQjAq<Esc>A<C-a> | <C-c>

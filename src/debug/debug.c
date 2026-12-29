@@ -65,6 +65,7 @@ static union { uint64_t align[QUEUE_BYTES / 8]; struct { SessionCommand c; uint6
 enum { PLACES = QUEUE_BYTES / 16 };   /* the most places a line's answer brings: 9 bytes each fit in a run, 8 in an ask */
 static uint8_t of[sizeof run.m.at / 9];
 static int out;   /* the Output buffer (Visual Studio's Output window): the breakpoints' messages */
+static ToolPane panes[2] = {{.how = 'j'}, {.how = 'j'}};   /* the windows' size and Output's */
 static size_t used;
 /* the run's breakpoints, which each is, by id: their hits come back in this order (F9 while it runs changes bp[]) */
 static uint32_t took[BREAKPOINTS];
@@ -306,9 +307,9 @@ static void disassembly(Str *s)
 }
 
 /* Buffer *nr (the windows', Output) in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
-static int show(Editor *e, int *nr)
+static int show(Editor *e, int *nr, ToolPane *p)
 {
-	if (core_below(e, nr, 0)) return -1;
+	if (core_pane(e, nr, p, 0)) return -1;
 	Buf *b = core_buf_find(e, *nr);
 	b->nonumber = b->nomodifiable = 1;
 	return 0;
@@ -388,7 +389,7 @@ static void framed(Editor *e, const void *answer, uint32_t n)
 	frames_in += 1, core_float(e, NULL, 0, 0, NULL);
 	memcpy(frames, answer, nframes * sizeof *frames);
 	stood(e, nframes ? frames : NULL);
-	show(e, &pane);
+	show(e, &pane, &panes[0]);
 	if (nframes) look();
 	else empty(e);
 }
@@ -489,7 +490,7 @@ static void woke(void *ctx, int fd)
 			return;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
 		}
 		if (ev->said) {   /* a breakpoint's message, the program running on: a line of Output */
-			Buf *b = show(e, &out) ? NULL : core_buf_find(e, out);
+			Buf *b = show(e, &out, &panes[1]) ? NULL : core_buf_find(e, out);
 			char *t = (char *)(&in.ev + 1);
 			t[ev->answer] = '\n';   /* the answer has room for it (session.c, ROOM) */
 			if (b && text_len(b->text) == 1) core_buf_fill(e, b, t, ev->answer + 1, SIZE_MAX);   /* an empty buffer's one line is the first */
@@ -691,7 +692,7 @@ int debug_watch(Editor *e, const char *expression)
 	if (*expression && nwatch == WATCHES) { core_msg(e, "debug: %d watches are the most", WATCHES); return -1; }
 	if (*expression && !(watches[nwatch] = strdup(expression))) { core_msg(e, "debug: out of memory"); return -1; }
 	nwatch += *expression != 0;
-	if (show(e, &pane)) return -1;
+	if (show(e, &pane, &panes[0])) return -1;
 	if (state == STOPPED && nframes) look();
 	else fill(e);
 	return 0;

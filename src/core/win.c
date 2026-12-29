@@ -75,6 +75,17 @@ static int minsize(Frame *f, Win *next, int a)
 	return m;
 }
 
+/* frame_fixed_height(), frame_fixed_width(): a tool pane keeps its size
+   where Neovim's 'winfixheight' and 'winfixwidth' do */
+static int pane_axis(const ToolPane *p) { return p->how == 'j' ? ROWS : COLS; }
+static int fixed(const Frame *f, int a)
+{
+	if (f->win) return f->win->pane && pane_axis(f->win->pane) == a;
+	int all = f->layout == along(a);
+	for (Frame *c = f->child; c; c = c->next) if (fixed(c, a) != all) return !all;
+	return all;
+}
+
 /* what a drag or layout_resize() worked from no longer holds */
 static void sizes_changed(Editor *e)
 {
@@ -180,8 +191,7 @@ static int max_wincount(Frame *f, int height)
 	return n + height / (WM + STATUS);
 }
 
-/* win_equal_rec(), without 'winfixheight' and 'winfixwidth' (never set):
-   top gets the place at[] and the size sz[] (ROWS, COLS) */
+/* win_equal_rec(): top gets the place at[] and the size sz[] (ROWS, COLS) */
 static void equal_rec(Editor *e, Win *next, int current, Frame *top, int dir, const int at[2], const int sz[2])
 {
 	int extra_sep = 0, totwincount = 0, next_size = 0, room = 0, has_next = 0;
@@ -208,17 +218,39 @@ static void equal_rec(Editor *e, Win *next, int current, Frame *top, int dir, co
 		if (room < 0) {
 			next_size = wh + room;
 			room = 0;
-		} else if (!has_next) next_size = 0;
-		else if (totwincount > 1 && (room + (totwincount - 2)) / (totwincount - 1) > wh) {
-			next_size = (room + wh + (totwincount - 1) * WM + (totwincount - 1)) / totwincount;
-			room -= next_size - wh;
-		} else next_size = wh;
+			for (Frame *c = top->child; c; c = c->next) c->fix = minsize(c, NULL, a);
+		} else {
+			next_size = -1;
+			for (Frame *c = top->child; c; c = c->next) {
+				if (!fixed(c, a)) continue;
+				/* it keeps its size if possible, and uses up no room of the others */
+				int n = minsize(c, NULL, a);
+				c->fix = c->size[a];
+				if (has_win(c, next)) {
+					room += wh - WM;
+					next_size = 0;
+					if (c->fix < wh) c->fix = wh;
+				} else totwincount -= a == COLS ? (n + (c->next ? 0 : extra_sep)) / (WM + 1) : max_wincount(c, n);
+				room -= c->fix - n;
+				if (room < 0) {
+					c->fix += room;
+					room = 0;
+				}
+			}
+			if (next_size >= 0) ;
+			else if (!has_next) next_size = 0;
+			else if (totwincount > 1 && (room + (totwincount - 2)) / (totwincount - 1) > wh) {
+				next_size = (room + wh + (totwincount - 1) * WM + (totwincount - 1)) / totwincount;
+				room -= next_size - wh;
+			} else next_size = wh;
+		}
 		if (has_next) totwincount--;
 	}
 	for (Frame *c = top->child; c; c = c->next) {
 		int wincount = 1, size;
 		if (!c->next) size = left[a];
 		else if (dir == keep) size = c->size[a];
+		else if (fixed(c, a)) size = c->fix, wincount = 0;
 		else {
 			int n = minsize(c, NULL, a), m = minsize(c, next, a);
 			/* Neovim adds extra_sep for the last frame, which the first branch takes */
@@ -326,7 +358,10 @@ static void keep(Frame *f)
 
 /* f gets size on axis a, its frames their share of it as kept (VS Code's
    proportional layout), none below its minimum: the size f had then gives
-   every frame back what it had */
+   every frame back what it had.  Tool panes keep theirs and share only what
+   the others leave them: what they had, if less than ROOM, else that */
+static const int ROOM[] = { 10, 20 };   /* rows, columns */
+static void win_setsize(Editor *e, Win *w, int size, int a);
 static void fit(Editor *e, Frame *f, int size, int a)
 {
 	int need = minsize(f, NULL, a);
@@ -334,18 +369,26 @@ static void fit(Editor *e, Frame *f, int size, int a)
 	if (f->win) { if (f->size[a] != size) win_new_size(e, f->win, size - edge(f, a), a); }
 	else if (f->layout != along(a)) for (Frame *c = f->child; c; c = c->next) fit(e, c, size, a);
 	else {
-		long sum = 0, cum = 0;
-		for (Frame *c = f->child; c; c = c->next) sum += c->was[a];
-		int at = 0;
+		struct { long sum, cum; int size, need, at; } g[2] = { 0 };   /* the panes are g[1] */
+		int mixed = !fixed(f, a), room = 0;
 		for (Frame *c = f->child; c; c = c->next) {
-			int m = minsize(c, NULL, a);
-			cum += c->was[a];
-			need -= m;
-			int end = (int)((2 * cum * size + sum) / (2 * sum));   /* its far edge, rounded */
-			if (end > size - need) end = size - need;
-			if (end < at + m) end = at + m;
-			fit(e, c, end - at, a);
-			at = end;
+			int k = mixed && fixed(c, a), m = minsize(c, NULL, a), least = c->was[a] < ROOM[a] ? c->was[a] : ROOM[a];
+			g[k].sum += c->was[a];
+			g[k].need += m;
+			if (!k) room += least > m ? least : m;
+		}
+		g[1].size = size - room < g[1].sum ? size - room : (int)g[1].sum;
+		if (g[1].size < g[1].need) g[1].size = g[1].need;
+		g[0].size = size - g[1].size;
+		for (Frame *c = f->child; c; c = c->next) {
+			int k = mixed && fixed(c, a), m = minsize(c, NULL, a);
+			g[k].cum += c->was[a];
+			g[k].need -= m;
+			int end = (int)((2 * g[k].cum * g[k].size + g[k].sum) / (2 * g[k].sum));   /* its far edge, rounded */
+			if (end > g[k].size - g[k].need) end = g[k].size - g[k].need;
+			if (end < g[k].at + m) end = g[k].at + m;
+			fit(e, c, end - g[k].at, a);
+			g[k].at = end;
 		}
 	}
 	f->size[a] = size;
@@ -366,7 +409,7 @@ static void give_room(Editor *e)
 	Frame *t = e->layout, *f = e->win->frame;
 	int fitted = t->fitted;
 	for (int a = ROWS; a <= COLS; a++)
-		if (*wsize(e->win, a) < p_wsz[a] && (!fitted || t->entered || f->was[a] - edge(f, a) >= p_wsz[a])) win_setsize(e, e->win, p_wsz[a], a);
+		if (*wsize(e->win, a) < p_wsz[a] && !fixed(f, a) && (!fitted || t->entered || f->was[a] - edge(f, a) >= p_wsz[a])) win_setsize(e, e->win, p_wsz[a], a);
 	t->fitted = fitted;
 }
 
@@ -468,6 +511,11 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 	if (nsz > avail - mins - 1) nsz = avail - mins - 1;
 	if (nsz < WM) nsz = WM;
 	if (old_size - nsz - 1 < WM) do_equal = 1;
+	win_set_fraction(old);
+	if (fixed(of, a)) {   /* the room comes from the windows beside a tool pane, if they have it */
+		win_setsize(e, old, old_size + nsz + 1, a);
+		old_size = *wsize(old, a);
+	}
 	if (!do_equal && !e->layout->set && size == 0 && of->parent)
 		for (Frame *c = of->parent->child; c; c = c->next)
 			if (c->win && c->win != old && (*wsize(c->win, a) > nsz || *wsize(c->win, a) > old_size - nsz - 1)) {
@@ -523,7 +571,6 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 	nf->parent = cur->parent;
 	if (before) frame_insert(cur, nf);
 	else frame_append(cur, nf);
-	win_set_fraction(old);
 	nf->s.fraction = old->frame->s.fraction;
 	/* across the split (axis o) the new window takes old's place, or the
 	   whole of cur at the top level */
@@ -559,6 +606,31 @@ static Win *split_ins(Editor *e, int size, int flags, Win *new_wp, int dir, Fram
 int core_split(Editor *e, int vertical, int size)
 {
 	return split_ins(e, size, vertical ? WSP_VERT : 0, NULL, 0, NULL) ? 0 : -1;
+}
+
+int core_pane(Editor *e, int *nr, ToolPane *p, int go)
+{
+	Buf *b = *nr ? core_buf_find(e, *nr) : NULL;
+	long w = b ? core_buf_shown(e, *nr) : 0;
+	if (w && go < 0) {   /* from the window: the one above took its room */
+		int in = e->buf->nr == *nr;
+		Win *from = e->win;
+		if (core_win_goto(e, 'w', w) || core_close(e, 0)) return -1;
+		return in || e->win == from ? 0 : core_win_goto(e, 'p', 1);
+	}
+	if (w && !go) return 0;
+	if (w) return core_win_goto(e, 'w', w);
+	int a = pane_axis(p);
+	/* sizes set, a split has only the window's own room: a line's, make it more */
+	if (a == ROWS && e->layout->set && e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);
+	int room = p->how == 'H' ? e->cols : *wsize(e->win, a);
+	int n = p->size ? p->size : p->usual ? p->usual : room / 2, most = room / 2 > room - 1 - ROOM[a] ? room / 2 : room - 1 - ROOM[a];
+	if (!split_ins(e, n < most ? n : most, a == ROWS ? 0 : p->how == 'H' ? WSP_VERT | WSP_TOP : WSP_VERT, NULL, 0, NULL)) return -1;
+	if (b ? core_buf_goto(e, *nr) : edit_split(e, "")) return -1;
+	*nr = e->buf->nr;
+	e->win->pane = p;
+	if (!e->layout->set) core_equal(e);
+	return go > 0 ? 0 : core_win_goto(e, 'p', 1);
 }
 
 /* ---- closing ---- */
@@ -597,12 +669,19 @@ static void flatten(Editor *e, Frame *f)
 	(void)e;
 }
 
-/* win_altframe(): the frame that gets the closed window's space */
+/* win_altframe(), winframe_find_altwin(): the frame that gets the closed
+   window's space, one that is no tool pane if it can be */
 static Frame *altframe(Frame *f)
 {
-	if (!f->prev) return f->next;
-	if (!f->next) return f->prev;
-	return f->prev;               /* splitbelow and splitright */
+	int a = f->parent->layout == along(COLS) ? COLS : ROWS;
+	Frame *p = f->prev, *n = f->next, *to = p ? p : n;   /* splitbelow and splitright */
+	if (p && n && fixed(p, a) && !fixed(n, a)) to = n;
+	if (to->win && fixed(to, a))
+		for (; p || n; p = p ? p->prev : p, n = n ? n->next : n) {
+			if (p && !fixed(p, a)) return p;
+			if (n && n->win && !fixed(n, a)) return n;
+		}
+	return to;
 }
 
 /* winframe_remove(); returns the window that got the space and sets *dir */
@@ -678,6 +757,13 @@ void win_close(Editor *e, Win *w)
 	int dir, cur = w == e->win;
 	core_wininfo_set(w->buf, w, 1);    /* close_buffer() remembers the cursor */
 	Win *to = frame_take_out(e, w, &dir, &alt);
+	/* core_pane()'s: back to the window before (CTRL-W p), as VS Code's
+	   panels, not to the one that got the space */
+	if (cur && w->pane && e->prev && e->prev != w) {
+		Win *back = e->prev;
+		e->prev = to;
+		to = back;
+	}
 	Frame *f = w->frame;
 	win_unlink(e, w);
 	flatten(e, alt);
@@ -950,12 +1036,13 @@ static void setsize(Editor *e, Frame *cur, int size, int a)
 		return;
 	}
 	/* a frame as tall as ROWS_AVAIL or as wide as Columns has no parent to grow */
-	int room = 0, room_cmdline = 0, full = a == ROWS ? e->cols : e->layout->size[ROWS];
+	int room = 0, room_cmdline = 0, panes = 0, full = a == ROWS ? e->cols : e->layout->size[ROWS];
 	for (int run = 1; run <= 2; run++) {
-		room = 0;
+		room = panes = 0;
 		for (Frame *f = cur->parent->child; f; f = f->next) {
 			room += f->size[a];
 			if (f != cur) room -= minsize(f, NULL, a);
+			if (f != cur && f->win && fixed(f, a)) panes += f->size[a];
 		}
 		if (a == ROWS && cur->size[COLS] == e->cols) {
 			Win *l = e->wins;
@@ -968,6 +1055,10 @@ static void setsize(Editor *e, Frame *cur, int size, int a)
 		setsize(e, cur->parent, size + minsize(cur->parent, NULL, a) - WM - 1, a);
 	}
 	int take = size - cur->size[a];
+	/* what the tool panes keep: less where the rest has not enough, nothing
+	   where they alone can take what this one gives up */
+	if (size > room + room_cmdline - panes) panes = room + room_cmdline - size;
+	if (take < 0 && room - cur->size[a] < panes + (a == ROWS)) panes = 0;
 	if (take > 0 && room_cmdline > 0) {
 		if (room_cmdline > take) room_cmdline = take;
 		take -= room_cmdline;
@@ -977,7 +1068,14 @@ static void setsize(Editor *e, Frame *cur, int size, int a)
 	for (int run = 0; run < 2; run++)
 		for (Frame *f = run ? cur->prev : cur->next; f && take; f = run ? f->prev : f->next) {
 			int m = minsize(f, NULL, a);
-			if (f->size[a] - take < m) { take -= f->size[a] - m; new_size(e, f, m, 0, a); }
+			if (panes > 0 && f->win && fixed(f, a)) {
+				if (panes >= f->size[a]) { panes -= f->size[a]; continue; }
+				if (f->size[a] - panes > take) panes = f->size[a] - take;
+				if (panes < m) panes = m;   /* (Neovim's gets 0 lines) */
+				take -= f->size[a] - panes;
+				new_size(e, f, panes, 0, a);
+				panes = 0;
+			} else if (f->size[a] - take < m) { take -= f->size[a] - m; new_size(e, f, m, 0, a); }
 			else { new_size(e, f, f->size[a] - take, 0, a); take = 0; }
 		}
 }
@@ -990,6 +1088,13 @@ static void win_setsize(Editor *e, Win *w, int size, int a)
 	win_comp_pos(e);
 }
 
+/* a size set by hand along a: the tool panes that are f, or beside each other in it, open with it from now on */
+static void pane_keep(Frame *f, int a)
+{
+	if (f->win && fixed(f, a)) f->win->pane->size = *wsize(f->win, a);
+	else if (f->layout != along(a)) for (f = f->child; f; f = f->next) pane_keep(f, a);
+}
+
 void core_resize(Editor *e, int vertical, long n, int set)
 {
 	Win *w = e->win;
@@ -998,6 +1103,7 @@ void core_resize(Editor *e, int vertical, long n, int set)
 	int a = vertical ? COLS : ROWS;
 	e->layout->set |= !one_window(e);
 	win_setsize(e, w, set ? (n ? (int)n : a == COLS ? e->cols : e->rows - 1) : *wsize(w, a) + (int)n, a);
+	pane_keep(w->frame, a);
 }
 
 void core_equal(Editor *e)
@@ -1022,6 +1128,8 @@ void core_drag_start(Editor *e, Win *w, int vertical, int even)
 	if (!f) return;
 	if (even) {
 		Win *t = frame2win(f->parent);
+		for (Frame *c = f; c && c != f->next->next; c = c->next)   /* a tool pane gets its usual size */
+			if (c->win && fixed(c, vertical)) c->win->pane->size = 0, win_setsize(e, c->win, c->win->pane->usual, vertical);
 		equal_rec(e, e->win, 0, f->parent, vertical ? 'h' : 'v', (int[2]){ t->y, t->x }, f->parent->size);
 		win_comp_pos(e);
 		e->drag = NULL;   /* even already, no size changed */
@@ -1048,6 +1156,15 @@ void core_drag(Editor *e, int by)
 	left = (back ? -by : by) - left;
 	for (Frame *c = back ? f->next : f; c; c = back ? c->next : c->prev, left = 0) fit(e, c, c->was[a] + left, a);
 	win_comp_pos(e);
+}
+
+void core_drag_end(Editor *e)
+{
+	Frame *f = e->drag;
+	e->drag = NULL;
+	if (!f || e->layout->fitted) return;   /* fitted: it did not move */
+	int a = f->parent->layout == FR_ROW ? COLS : ROWS;
+	if (f->size[a] != f->was[a]) pane_keep(f, a), pane_keep(f->next, a);
 }
 
 /* ---- tab pages (window.c), each in its own OS window (Emacs's frames) ---- */

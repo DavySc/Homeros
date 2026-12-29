@@ -1,0 +1,118 @@
+caught: FAIL test_keys_map	core: closing a tab page enters the first one, not alt_tabpage() (test_keys_map)	9s
+caught: FAIL test_keys_map	core: a new tab page skips the status line's win_new_height() (test_keys_map)	10s
+caught: FAIL test_keys_map	core: :bd leaves the buffer's windows in other tab pages (test_keys_map)	11s
+caught: FAIL test_keys_map	core: marks move only in the current tab page's windows (test_keys_map)	10s
+caught: FAIL test_keys_map	core: entering a tab page forgets its previous window (CTRL-W p after gt)	12s
+caught: FAIL test_keys_map	core: another frame drawn with the command line and mode	10s
+caught: FAIL test_keys_map	core: a window moved by SPC 5 m does not take its view	11s
+caught: FAIL test_keys_map	core: the tabline drawn in an OS window too	10s
+caught: FAIL test_keys_map	core: another frame drawn with the typing frame's Visual area and yank flash	10s
+caught: FAIL test_keys_map	core: a refill clamps the current frame's windows only	10s
+caught: FAIL test_keys_map	core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map)	9s
+caught: FAIL test_keys_map	keys: :Memory is no command (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: a SPC that completes no map drops Space's own motion (test_keys_map)	3s
+caught: FAIL test_keys_map	keys: the keys after a failed map skip the pickers, git and the maps, so SPC SPC ff moves and the dashboard's q records a macro (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map)	3s
+caught: FAIL test_keys_map	keys: a map that runs leaves the count typed before it for the next command (test_keys_map)	9s
+caught: FAIL test_keys_map	keys: SPC after an operator starts a map instead of being its motion (test_keys_map)	8s
+caught: FAIL test_keys_map	keys: an incomplete map does not keep the next key, so a picker or git can take it (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: a register's name is taken as a map's first key, so "-p opens oil (test_keys_map)	9s
+caught: FAIL test_keys_map	keys: <leader>uk does not turn the save kitten off (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: :KittenPaw does not play the kitten (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: SPC u p only turns conceal off (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: cit and ciT wait for their keys in every buffer, not only .org (test_keys_map)	8s
+caught: FAIL test_keys_map	keys: a map's edit joins the previous command's undo step (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: ciT steps forward as cit does (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: cit stamps CLOSED in UTC, not the local clock (test_keys_map)	9s
+caught: FAIL test_keys_map	keys: keys_visual(e, 0) leaves Visual mode on (test_keys_map)	10s
+caught: FAIL test_keys_map	keys: keys_visual() keeps the other end's column (test_keys_map)	8s
+caught: FAIL test_keys_map	keys: keys_visual() leaves e->ks as it was (test_keys_map)	9s
+caught: FAIL test_keys_map	keys: gT goes forward (test_keys_map)	10s
+caught: FAIL test_keys_map	keys: SPC 5 m moves into the frame after the letter's (test_keys_map)	11s
+caught: FAIL test_keys_map	keys: a focus change leaves insert mode on (test_keys_map)	10s
+caught: FAIL test_keys_map	keys: which-key's panel shows after 20 ms, not its 200 (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: <BS> in which-key's panel closes it instead of going up a level (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: <Esc> in which-key's panel keeps the count typed before Space (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: a group's row (SPC g, +git) runs as a map (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's panel fills rows first, not columns (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's trail names a group by its key, not its name (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's panel stays shown after it closes, so the next Space shows it at once (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's panel has no NormalFloat background (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: which-key's panel also opens after Org's c (test_keys_map)	8s
+caught: FAIL test_keys_map	keys: a failed map leaves which-key's panel shown (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: closing which-key's panel leaves its delay running (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's groups in the description's face (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's separator in the key's face (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's panel lists maps this mode cannot run (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: which-key's panel is not cut to the screen (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: <BS> and <Esc> after Org's c act as which-key's, not as Vim's (test_keys_map)	8s
+caught: FAIL test_keys_map	keys: which-key's panel puts groups first (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel puts punctuation keys first (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's panel puts upper case first (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel covers the command line (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel has no blank row under the list (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's list may be 1 row high (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel covers the cursor (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's panel moves for a cursor on the row above it too late (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel moved for the cursor starts on the row under it (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's columns 10 wide, not its 20 (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: z then a key past 255 reads past nv_zet()'s table (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: which-key's panel on a screen under 4 rows writes before the grid (test_keys_map)	8s
+caught: FAIL test_keys_map	keys: which-key's <c-d> and <c-u> do not scroll the panel (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's <c-u> scrolls down (test_keys_map)	3s
+caught: FAIL test_keys_map	keys: which-key's <c-d> scrolls the whole height (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel scrolls past its last line (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel scrolls above its first line (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's next level keeps the scroll (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's help does not offer <c-d>/<c-u> on a cut panel (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's list is drawn under its footer (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's <c-u> scrolls ceil(H/2) on an odd height, not its floor (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's scroll step from the list's height, not the panel's (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's scrolled-off rows are drawn above the panel (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's cut panel's help is centred as the short one (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's <c-d>/<c-u> are taken when no panel shows (test_keys_map)	3s
+caught: FAIL test_keys_map	keys: which-key's help offers scroll on a panel that fits (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's panel keeps a scroll the screen no longer has (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: a typed NUL matches a map's end and the map is read past it (ASan) (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: which-key's scroll stops one line early (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: SPC r runs nothing (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: :Connect is not a command (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: :Disconnect is not a command (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: a focus change keeps Visual mode	8s
+caught: FAIL test_keys_map	keys: a focus change leaves which-key's panel up	8s
+caught: FAIL test_keys_map	keys: SPC 5 n gives SPC 5 f's letter (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: SPC 5 n gives a key past z (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: SPC 5 m Ctrl-@ moves into the frame with no letter (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: SPC 5 m with no frame's letter moves anyway (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: SPC 5 n gives another frame's letter (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: SPC 5 n changes nothing (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: SPC 5 {letter} enters the frame after it (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: SPC 5 with no frame's key runs Space, 5 and the key (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: Visual SPC 5 {motion} beeps (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: a map or SPC 5 {letter} keeps the count typed before (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: a map or SPC 5 {letter} leaves which-key's panel up (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: a map or SPC 5 {letter} leaves the keys pending (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: a lone operator or register is not pending (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: a lone register is not pending (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: :Declare is not a command (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: :Watch goes to :Debug (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: :Debug is not a command (test_keys_map)	3s
+caught: FAIL test_keys_map	keys: a move onto a Tab sets w_virtcol to the wanted column (test_keys_map)	9s
+caught: FAIL test_keys_map	keys: :Compare is not a command (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: :Break goes to :Debug (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: :Breakx goes to :Break (PR 243 review 2, R13) (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: which-key's SPC m heading is the last language's, +Zig in a C++ buffer (test_keys_map)	6s
+caught: FAIL test_keys_map	keys: SPC l, L and r shown in a C file's which-key panel (test_keys_map)	7s
+caught: FAIL test_keys_map	keys: SPC m's maps not offered in a SQL file	4s
+caught: FAIL test_keys_map	keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's	8s
+caught: FAIL test_keys_map	keys: :Disassembly takes what follows it (test_keys_map)	4s
+caught: FAIL test_keys_map	keys: :Disassembly is no command (test_keys_map)	5s
+caught: FAIL test_keys_map	keys: grn without a server says so	9s
+caught: FAIL test_keys_map	keys: which-key shows no +Lean group in a Lean file (test_keys_map)	8s
+caught: FAIL test_keys_map	keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map)	10s
+caught: FAIL test_keys_map	keys: a block A on a Tab splits a 3-byte character after it (test_keys_map)	9s
+caught: FAIL test_keys_map	snip: SPC i s not in Visual mode	5s
+caught: FAIL test_keys_map	snip: no SPC i s map	5s
+caught: FAIL test_keys_map	snip: SPC i s runs git's leader	5s
+caught: FAIL test_keys_map	sql: no host without a connections file (test_keys_map)	8s

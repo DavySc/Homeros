@@ -20,12 +20,16 @@
                    <F8> <F9> <F10> <F11> <Up> <Down> <Home> <End>
                    <PageUp> <PageDown>), and the mouse at a
                    cell as tools/conform.py writes it, <ScrollWheelDown:ROW,COL>,
-                   sent as the SGR report a terminal sends)
+                   sent as the SGR report a terminal sends; <PasteStart> and
+                   <PasteEnd> as it marks a paste)
      see TEXT      the screen shows TEXT within a row, within 60 s
      lit TEXT      as see, all of TEXT in colours that are not the text's own
                    (the cursor's line has them everywhere)
      not TEXT      the screen, once still for 200 ms, does not show TEXT
      unlit TEXT    as not, TEXT in such colours
+     title TEXT    the terminal's title is TEXT within 60 s
+     clip TEXT     the system clipboard holds TEXT (\n for a line break) within
+                   60 s
      end           the editor has exited 0 (under ASan: no leak) within 60 s
      kill          the editor is killed where it stands, as by a crash
    The folder is new, and HOME and the XDG folders are in it, so nothing of
@@ -131,6 +135,7 @@ static void type(const char *s)
 		{ "<F11>", "\x1b[23~" }, { "<Up>", "\x1b[A" }, { "<Down>", "\x1b[B" }, { "<Left>", "\x1b[D" }, { "<Right>", "\x1b[C" },
 		{ "<Home>", "\x1b[H" }, { "<End>", "\x1b[F" }, { "<PageUp>", "\x1b[5~" }, { "<PageDown>", "\x1b[6~" },
 		{ "<Esc>", "\x1b" }, { "<CR>", "\r" }, { "<Tab>", "\t" }, { "<BS>", "\x7f" }, { "<Space>", " " },
+		{ "<PasteStart>", "\x1b[200~" }, { "<PasteEnd>", "\x1b[201~" },
 	};
 	while (*s) {
 		const char *b = NULL;
@@ -207,6 +212,11 @@ int main(int argc, char **argv)
 			while (pump(200) > 0 && !t.bad) continue;
 			if (t.bad || strstr(screen(), a)) fail(lit ? "unlit" : "not", a);
 			lit = 0;
+		}
+		else if (!strncmp(line, "title ", 6) || !strncmp(line, "clip ", 5)) {
+			const char *is = *line == 't' ? t.title : t.clip;
+			for (char *p; (p = strstr(a, "\\n")); ) *p = '\n', memmove(p + 1, p + 2, strlen(p + 1));
+			for (long long z = now_ms() + WAIT_MS; strcmp(is, a); ) if (now_ms() > z || t.bad || pump(50) < 0) fail(line, is);
 		}
 		else if (!strcmp(line, "end")) {
 			for (long long z = now_ms() + WAIT_MS; status < 0 && now_ms() < z; ) {

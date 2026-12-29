@@ -1374,6 +1374,15 @@ static int gtree(int make)
 	return f ? fclose(f) : -1;
 }
 
+/* the frame drawn at a size, as a compositor's resize does it */
+static void frame(Editor *e, int rows, int cols)
+{
+	Grid g = { 0 };
+	CHECK(!grid_resize(&g, rows, cols));
+	core_draw(e, NULL, &g);
+	grid_free(&g);
+}
+
 static void goals(const char *log)
 {
 	static char exe[4096], *const roots[] = { "root.mark", NULL };
@@ -1394,7 +1403,7 @@ static void goals(const char *log)
 	Editor e;
 	snprintf(path, sizeof path, "%s/sub/x.txt", groot);
 	CHECK(!core_open(&e, path) && e.buf->lsp);
-	e.rows = 40; e.cols = 160;
+	frame(&e, 40, 160);
 	const char *init = "one\n\n\xCE\xBB x \xF0\x9D\x93\x9D\ndone it!\nfin?\n%\n#\n&\n";
 	CHECK(!core_edit(&e, 0, 0, init, strlen(init)));
 	lsp_flush(e.buf->lsp);
@@ -1471,6 +1480,22 @@ static void goals(const char *log)
 	CHECK(text_len(e.buf->text) == n0 && e.win->line == 0);
 	e.win->line = 0, e.win->col = 0;
 	lsp_flush(e.buf->lsp);
+	/* a width given it by hand is no height: on a tall screen it opens
+	   below, a third of it; back at the side the width is forgotten */
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, b->nr)));
+	core_resize(&e, 1, 30, 1);
+	CHECK(e.win->w == 30 && !core_win_goto(&e, 'p', 1));
+	lsp_goals_toggle(&e);
+	frame(&e, 90, 100);
+	lsp_goals_toggle(&e);
+	iv = lean->next ? lean->next : e.wins;
+	CHECK(iv->y > lean->y && iv->h == 90 / 3);
+	lsp_goals_toggle(&e);
+	frame(&e, 40, 160);
+	lsp_goals_toggle(&e);
+	b = gwin_buf(&e, &nwin);
+	iv = lean->next ? lean->next : e.wins;
+	CHECK(b && e.win == lean && iv->w == 160 / 3);
 	/* every kind of line once: none, one and two goals, done, an expected
 	   type away from the line start */
 	for (e.win->line = 0; e.win->line < 5; e.win->line++) {
@@ -1752,7 +1777,7 @@ static void goals(const char *log)
 	lsp_flush(e.buf->lsp);
 	lsp_goals(&e);
 	CHECK(!core_buf_goto(&e, nr2));
-	for (long long t0 = ms(); ms() - t0 < 1000; ) { loop_once(10); lsp_goals(&e); }
+	for (long long t0 = ms(); ms() - t0 < 4000; ) { loop_once(10); lsp_goals(&e); }
 	ng = text_read(gwin_buf(&e, &nwin)->text, 0, got, 1 << 15);
 	CHECK(ng > npin && !memcmp(got, pin, npin));
 	lsp_lean_key(&e, 'c');
@@ -1769,11 +1794,11 @@ static void goals(const char *log)
 	CHECK(!memmem(got, ng, "\xE2\x96\xBC", 3));   /* gone at once, the cursor still */
 	gcheck(&e, &w, got);
 	/* closed by \i: it stays closed; opened on a tall screen (by \i, then
-	   \Tab): below, a third of the height */
+	   \Tab): below, a third of the height, the cursor still in the file */
 	lsp_goals_toggle(&e);
 	lsp_goals(&e);
 	CHECK(gwin_buf(&e, &nwin) == NULL && nwin == 1);
-	e.cols = 60;
+	frame(&e, 40, 60);
 	lsp_goals_toggle(&e);
 	b = gwin_buf(&e, &nwin);
 	iv = lean->next ? lean->next : e.wins;

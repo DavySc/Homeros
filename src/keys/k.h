@@ -119,7 +119,7 @@ typedef struct {
 } Oparg;
 enum { OP_NOP, OP_DELETE, OP_YANK, OP_CHANGE, OP_LSHIFT, OP_RSHIFT, OP_TILDE,
 	OP_UPPER, OP_LOWER, OP_JOIN, OP_JOIN_NS, OP_REPLACE, OP_INSERT, OP_APPEND,
-	OP_NR_ADD, OP_NR_SUB, OP_FORMAT, OP_COLON, OP_INDENT };
+	OP_NR_ADD, OP_NR_SUB, OP_FORMAT, OP_COLON, OP_INDENT, OP_ZQ };
 
 /* text objects (textobject.c); the Visual state they extend */
 extern int VIsual_active, VIsual_mode, VIsual_reselect;
@@ -273,6 +273,15 @@ int  mc_next(void);
 void mc_typed(int k, int start);
 void mc_hold(int on);
 void mc_clock_edge(void);
+/* zq{motion}: the motion's keys, whether it searches or goes by lines, the
+   bounds of its steps (b[1] past every line: to the buffer's end, around
+   it with 'wrapscan'), a block's screen columns (block) */
+typedef struct { int k[16], n, search, lines, block; long vc[2]; Pos b[2], at; } Zq;
+void mc_zq(const Zq *q);
+void mc_zq_steps(void);
+extern int ww_right, keepjumps;   /* normal.c: 'whichwrap' l and <Right> (zq's first step), no jump */
+long curswant(void);              /* W->want, MAXCOL after $ */
+void search_keep(int keep);       /* save_search_patterns() (1) and restore_search_patterns() (0) */
 int  ins_plain(void);
 int  ins_waiting(void);
 extern long change_count;

@@ -5,6 +5,7 @@
    lualine 221ce6b, catppuccin 05e8787).  Then the faces of the windows'
    other cells, as Neovim's highlight groups name them (drawline.c
    win_line(), win_redr_status()). */
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -289,6 +290,45 @@ int main(void)
 	   for every frame (2 ms), so the status line names none */
 	file("m.v", "module m;\nendmodule\n");
 	CHECK(!core_edit_file(&e, "m.v", 0) && e.buf->syn && !grid_resize(&g, 10, 120) && !strstr(row(&e, &g), "ilog"));
+	/* the window's title: the folder under $HOME with ~, one in / as it is;
+	   no byte of a file's name ends the terminal's sequence or is no UTF-8;
+	   a folder too long is cut, the letter stays */
+	char t[1024], *cwd = getcwd(NULL, 0), deep[1400];
+	CHECK(cwd && !setenv("HOME", cwd, 1) && (!mkdir("sub", 0700) || errno == EEXIST));
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strcmp(t, "m.v (~) - homeros [a]"));
+	CHECK(!core_edit_file(&e, "sub/n\x1b]\a\xff\xc2\x9c.c", 0) && !core_edit(&e, 0, 0, "x", 1));
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strcmp(t, "n?]?\xef\xbf\xbd?.c + (~/sub) - homeros [a]"));
+	/* what UTF-8 has no form for: a surrogate, past U+10FFFF */
+	CHECK(!core_edit_file(&e, "sub/\xed\xa0\x80\xf4\x90\x80\x80.c", 1));
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strcmp(t, "??.c (~/sub) - homeros [a]"));
+	/* a folder that only starts like $HOME; $HOME itself; no folder */
+	snprintf(deep, sizeof deep, "%sx/f.c", cwd);
+	CHECK(!core_edit_file(&e, deep, 1));
+	core_title(&e, e.tab, t, sizeof t);
+	snprintf(deep, sizeof deep, "f.c (%sx) - homeros [a]", cwd);
+	CHECK(!strcmp(t, deep));
+	snprintf(deep, sizeof deep, "%s/sub/h.c", cwd);
+	CHECK(!core_edit_file(&e, "sub/h.c", 1) && !setenv("HOME", deep, 1));
+	core_title(&e, e.tab, t, sizeof t);
+	snprintf(deep, sizeof deep, "h.c (%s/sub) - homeros [a]", cwd);
+	CHECK(!strcmp(t, deep));
+	strcpy(e.buf->full, "h.c");
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strcmp(t, "h.c - homeros [a]"));
+	CHECK(!core_edit_file(&e, "/none.c", 1));
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strcmp(t, "none.c (/) - homeros [a]"));
+	memset(deep, 'd', sizeof deep), memcpy(deep, "/a/", 3);
+	for (int i = 200; i < 1390; i += 200) deep[i] = '/';
+	strcpy(deep + 1390, "/z.c");
+	CHECK(!core_edit_file(&e, deep, 1));
+	core_title(&e, e.tab, t, sizeof t);
+	CHECK(!strncmp(t, "z.c (/a/dd", 10) && strlen(t) > 1000 && strlen(t) < sizeof t &&
+	      !strcmp(t + strlen(t) - 17, "dd) - homeros [a]"));
+	free(cwd);
 	core_free(&e);
 	grid_free(&g);
 	printf("test_core_status: ok\n");

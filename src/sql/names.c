@@ -6,18 +6,20 @@
 
 /* Each query gives schema, name, kind, part kind, part and type, in order:
    an object's rows together, its parts in theirs, one row with no part when
-   it has none.  Capitals, for a case-sensitive SQL Server database. */
+   it has none.  A column's type ends in " generated" where only the server
+   fills it (snip.c's '*' leaves those out).  Capitals, for a
+   case-sensitive SQL Server database. */
 
 /* sys's types as SSMS writes them (nchar's length is in bytes) */
 #define MS_TYPE "TYPE_NAME(q.u) + CASE WHEN q.u IN (165, 167, 173, 175) THEN '(' + CASE q.l WHEN -1 THEN 'max' ELSE CAST(q.l AS varchar) END + ')'" \
 	" WHEN q.u IN (231, 239) THEN '(' + CASE q.l WHEN -1 THEN 'max' ELSE CAST(q.l / 2 AS varchar) END + ')'" \
 	" WHEN q.u IN (106, 108) THEN '(' + CAST(q.r AS varchar) + ', ' + CAST(q.e AS varchar) + ')' WHEN q.u IN (41, 42, 43) THEN '(' + CAST(q.e AS varchar) + ')' ELSE '' END" \
-	" + CASE q.z WHEN 0 THEN ' not null' ELSE '' END"
+	" + CASE q.z WHEN 0 THEN ' not null' ELSE '' END + CASE q.g WHEN 1 THEN ' generated' ELSE '' END"
 #define MS_OBJ(all) "SELECT SCHEMA_NAME(o.schema_id) s, o.name t, CASE WHEN o.type IN ('P', 'PC', 'X') THEN 'P' WHEN o.type IN ('FN', 'FS', 'AF') THEN 'S'" \
 	" WHEN o.type IN ('IF', 'TF', 'FT') THEN 'F' WHEN o.type = 'V' THEN 'V' WHEN o.type = 'SO' THEN 'Q' ELSE 'T' END k, ISNULL(q.p, '') p, ISNULL(q.c, '') c, ISNULL(" MS_TYPE ", '') d, q.n" \
-	" FROM sys." all "objects o OUTER APPLY (SELECT CASE a.parameter_id WHEN 0 THEN 'r' ELSE 'p' END p, a.name c, a.user_type_id u, a.max_length l, a.precision r, a.scale e, 1 z, a.parameter_id - 9999 n" \
+	" FROM sys." all "objects o OUTER APPLY (SELECT CASE a.parameter_id WHEN 0 THEN 'r' ELSE 'p' END p, a.name c, a.user_type_id u, a.max_length l, a.precision r, a.scale e, 1 z, 0 g, a.parameter_id - 9999 n" \
 	" FROM sys." all "parameters a WHERE a.object_id = o.object_id" \
-	" UNION ALL SELECT 'c', c.name, c.user_type_id, c.max_length, c.precision, c.scale, c.is_nullable, c.column_id FROM sys." all "columns c WHERE c.object_id = o.object_id) q" \
+	" UNION ALL SELECT 'c', c.name, c.user_type_id, c.max_length, c.precision, c.scale, c.is_nullable, CASE WHEN c.is_identity = 1 OR c.is_computed = 1 OR c.user_type_id = 189 OR c.user_type_id = 42 AND COLUMNPROPERTY(o.object_id, c.name, 'GeneratedAlwaysType') > 0 THEN 1 ELSE 0 END, c.column_id FROM sys." all "columns c WHERE c.object_id = o.object_id) q" \
 	" WHERE o.type IN ('U', 'V', 'P', 'PC', 'X', 'FN', 'FS', 'AF', 'IF', 'TF', 'FT', 'SO')"
 static const char *const ms[] = {
 	"SELECT s, t, k, p, c, d FROM (" MS_OBJ("")
@@ -29,8 +31,11 @@ static const char *const ms[] = {
 	"SELECT s, t, k, p, c, d FROM (" MS_OBJ("all_") " AND o.is_ms_shipped = 1 AND o.schema_id IN (SCHEMA_ID('sys'), SCHEMA_ID('INFORMATION_SCHEMA'))) x ORDER BY s, t, k, n",
 };
 
+/* the columns no INSERT may set, as sql.c's PGIN; identities came with
+   version 10, generated columns with 12 */
+#define PG_GEN "(a.atthasdef OR a.attnotnull) AND concat(to_jsonb(a)->>'attidentity', to_jsonb(a)->>'attgenerated') NOT IN ('', 'd')"
 #define PG_REL(which) "SELECT n.nspname::text s, c.relname::text t, CASE relkind WHEN 'S' THEN 'Q' WHEN 'v' THEN 'V' WHEN 'm' THEN 'V' ELSE 'T' END k, CASE WHEN a.attnum IS NULL THEN '' ELSE 'c' END p," \
-	" coalesce(a.attname::text, '') c, coalesce(format_type(a.atttypid, a.atttypmod) || CASE WHEN a.attnotnull THEN ' not null' ELSE '' END, '') d, 0::bigint o, coalesce(a.attnum, 0)::int i" \
+	" coalesce(a.attname::text, '') c, coalesce(format_type(a.atttypid, a.atttypmod) || CASE WHEN a.attnotnull THEN ' not null' ELSE '' END || CASE WHEN " PG_GEN " THEN ' generated' ELSE '' END, '') d, 0::bigint o, coalesce(a.attnum, 0)::int i" \
 	" FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace" \
 	" LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped AND c.relkind <> 'S'" \
 	" WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f', 'S') AND n.nspname " which " ('pg_catalog', 'information_schema') AND n.nspname !~ '^pg_(toast|temp)'"
@@ -66,7 +71,7 @@ static const char *const pg[] = {
 #define ORA_TYPE "CASE WHEN data_type IN ('VARCHAR2', 'NVARCHAR2', 'CHAR', 'NCHAR') THEN data_type || '(' || char_length || ')' WHEN data_type = 'RAW' THEN 'RAW(' || data_length || ')'" \
 	" WHEN data_type = 'NUMBER' AND data_precision IS NOT NULL THEN 'NUMBER(' || data_precision || CASE WHEN data_scale <> 0 THEN ',' || data_scale END || ')' ELSE data_type END"
 static const char *const ora[] = {
-	"SELECT s, t, k, p, c, d FROM (SELECT owner s, table_name t, 'T' k, 'c' p, column_name c, " ORA_TYPE " || CASE nullable WHEN 'N' THEN ' not null' END d, column_id n FROM all_tab_columns WHERE " ORA_OWN("owner")
+	"SELECT s, t, k, p, c, d FROM (SELECT owner s, table_name t, 'T' k, 'c' p, column_name c, " ORA_TYPE " || CASE nullable WHEN 'N' THEN ' not null' END || CASE WHEN identity_column = 'YES' OR virtual_column = 'YES' THEN ' generated' END d, column_id n FROM all_tab_cols WHERE user_generated = 'YES' AND " ORA_OWN("owner")
 	" UNION ALL SELECT ' ', SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA'), 'H', ' ', ' ', ' ', 0 FROM dual) ORDER BY s, t, k, n",
 	"SELECT s, t, k, p, c, d FROM (SELECT NVL2(p.procedure_name, p.object_name, p.owner) s, NVL(p.procedure_name, p.object_name) t, CASE WHEN p.object_type = 'PACKAGE' AND p.procedure_name IS NULL THEN 'G'"
 	" WHEN MIN(a.position) OVER (PARTITION BY p.object_id, p.subprogram_id) = 0 THEN 'S' ELSE 'P' END k, CASE WHEN a.position = 0 THEN 'r' WHEN a.argument_name IS NULL THEN ' ' ELSE 'p' END p,"
@@ -84,7 +89,7 @@ static const char *const ora[] = {
 
 /* Db2 for i (QSYS2, IBM's SQL reference): the default schema's only, as
    QSYS2 holds every library's; %s its literal */
-#define D2_COL D2TYPE " || CASE IS_NULLABLE WHEN 'N' THEN ' not null' ELSE '' END"
+#define D2_COL D2TYPE " || CASE IS_NULLABLE WHEN 'N' THEN ' not null' ELSE '' END || CASE WHEN HAS_DEFAULT IN ('N', 'Y') THEN '' ELSE ' generated' END"
 static const char *const db2[] = {
 	"SELECT TABLE_SCHEMA, TABLE_NAME, 'T', 'c', COLUMN_NAME, " D2_COL " FROM QSYS2.SYSCOLUMNS WHERE TABLE_SCHEMA = %s ORDER BY 1, 2, ORDINAL_POSITION",
 	"SELECT R.ROUTINE_SCHEMA, R.ROUTINE_NAME, CASE WHEN R.ROUTINE_TYPE = 'PROCEDURE' THEN 'P' WHEN R.FUNCTION_TYPE = 'T' THEN 'F' ELSE 'S' END,"
@@ -96,7 +101,7 @@ const char *const names_keys[] = {
 	/* an alias type (CREATE TYPE) as the type it is of: CAST takes no other */
 	[DB_TDS] = "WITH o AS (SELECT * FROM sys.objects WHERE type IN ('U', 'V') AND name IN (%s))"
 	" SELECT k, t, n, a, b, c FROM (SELECT 1 k, object_id t, 0 n, SCHEMA_NAME(schema_id) a, name b, CASE OBJECT_ID(QUOTENAME(name)) WHEN object_id THEN 1 ELSE 0 END c, 0 i FROM o"
-	" UNION ALL SELECT 2, q.t, q.i, q.c, " MS_TYPE ", 0, 0 FROM (SELECT object_id t, column_id i, name c, CASE WHEN user_type_id < 257 THEN user_type_id ELSE system_type_id END u, max_length l, precision r, scale e, is_nullable z"
+	" UNION ALL SELECT 2, q.t, q.i, q.c, " MS_TYPE ", 0, 0 FROM (SELECT object_id t, column_id i, name c, CASE WHEN user_type_id < 257 THEN user_type_id ELSE system_type_id END u, max_length l, precision r, scale e, is_nullable z, 0 g"
 	" FROM sys.columns WHERE object_id IN (SELECT object_id FROM o)) q"
 	" UNION ALL SELECT 3, i.object_id, i.index_id, CAST(c.column_id AS varchar), '', 0, c.key_ordinal FROM sys.indexes i JOIN sys.index_columns c ON c.object_id = i.object_id AND c.index_id = i.index_id"
 	" WHERE i.is_unique = 1 AND i.has_filter = 0 AND i.is_disabled = 0 AND c.key_ordinal > 0 AND i.object_id IN (SELECT object_id FROM o)"
