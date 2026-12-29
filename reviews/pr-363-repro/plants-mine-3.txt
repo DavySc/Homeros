@@ -1,0 +1,7 @@
+mine 28: go's test key without its parse (replaces the stranded tools.txt:374)~test TESTS=tools_cmake~~src/tools/cmake.c~		core_parse(e, e->buf, NULL);~
+mine 29: the loop asks for no wait while a frame is waited for~test TESTS=tty_render~~src/main.c~(syn && !wait) || draw~syn || draw
+mine 30: a parse is pending only when the current buffer has a syntax~flows FLOWS=tests/flow_session.txt~~src/main.c~		syn |= dirty;~		if (dirty) syn = e.buf->syn != NULL;
+mine 31: at the start a parse is pending only when the current buffer has a syntax~flows FLOWS=tests/flow_session.txt~~src/main.c~int dirty = 1, syn = 1;~int dirty = 1, syn = e.buf->syn != NULL;
+mine 32: core_parse without the folds~test TESTS=core_fold~~src/core/core.c~	int r = syntax_update(b->syn, b->text, stop, &r1, &r2);¶	if (r1 < r2) core_folds(e, b, r1, r2);~	int r = syntax_update(b->syn, b->text, stop, &r1, &r2);
+mine 33: buffers no window shows are parsed too~flows FLOWS=tests/flow_session.txt~~src/main.c~x != e.buf && core_buf_nwindows(&e, x)~x != e.buf
+mine 34: the parse of the other windows stops at the first without news~flows FLOWS=tests/flow_session.txt~~src/main.c~x && !r; x = x->next~x && r; x = x->next

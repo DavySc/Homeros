@@ -85,6 +85,12 @@ int  sql_expand(struct Editor *e, const char *name);
    while live, and TRAN after it while a transaction is open; NULL for a buffer that is not SQL or has none yet.  No
    allocation after b's first call, which reads the connections file once. */
 const char *sql_status(struct Editor *e, const struct Buf *b);
+/* b's connection's name for its session (session.h), "" none; and b given the
+   connection of that name again, neither logged in nor asked for a password:
+   one that is not in the file now, or lacks its password, leaves b its
+   folder's. */
+const char *sql_name(const struct Buf *b);
+void sql_named(struct Editor *e, const struct Buf *b, const char *name);
 /* b's connection's colour (color= on its line): the face its name is drawn
    on in the status line as a pill, and *dot the face of the pill's ends;
    FACE_NONE both without one (SSMS's custom colour, Davy 2026-12-18). */

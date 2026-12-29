@@ -1,0 +1,23 @@
+# review of PR 363: homeros -t leaves no layout, killed or quit (no test fails when it does: plants mine 8 and 9)
+$ mkdir work && printf 'alpha one\n' > work/a.txt
+cd work
+start
+see Find File
+keys :e a.txt<CR>
+see alpha one
+$ sleep 1.5
+$ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
+kill
+start
+see Find File
+keys :e a.txt<CR>
+see alpha one
+keys :q<CR>
+end
+$ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
+window
+see Find File
+not Last Session
+not alpha one
+keys q
+end

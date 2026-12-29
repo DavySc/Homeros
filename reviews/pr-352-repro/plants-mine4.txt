@@ -1,0 +1,4 @@
+mine 12: s deletes the buffer it was pressed in, reusable or not [flow]~flows FLOWS=tests/flow_crash.txt~~src/core/core.c~		int nr = reusable(e, e->buf) ? e->buf->nr : 0;~		int nr = e->buf->nr;
+mine 16: a look cuts off a torn tail and syncs [win]~win WIN=file~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
+mine 18: a look takes the lock editors take [core]~test TESTS=file_core~~src/file/state.c~(look ? LOCK_SH : LOCK_EX)~LOCK_EX
+win: journal without the lock~win WIN=file~~src/file/win.c~	if (!LockFileEx(h, (look ? 0 : LOCKFILE_EXCLUSIVE_LOCK) | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o)) return fail();~	if (!LockFileEx(h, (look ? 0 : LOCKFILE_EXCLUSIVE_LOCK) | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o) && 0) return fail();

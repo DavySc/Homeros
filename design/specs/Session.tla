@@ -54,7 +54,7 @@
 (*  "all"      the unmarked layouts stay claimed beside a marked one,      *)
 (*             never shown, and go with the others (Back; TLC found it in  *)
 (*             the first design)                                           *)
-(*  "anyslot"  a start with a file takes the first unlocked slot (Kept)    *)
+(*  "anyslot"  a layout is written into the first unlocked slot (Kept)     *)
 (*  "early"    the other slots go before the new layout is written (Kept)  *)
 (*  "nolock"   whatever is there is taken as a dead editor's (OneOwner)    *)
 (*  "nolockclaim" a start locks its own slot only (Kept)                   *)
@@ -116,18 +116,15 @@ Choose(e) ==  \* open by itself, or offer
   /\ pc[e] = "claim" /\ at[e] = Last /\ at' = [at EXCEPT ![e] = 0] /\ saw' = [saw EXCEPT ![e] = {}]
   /\ LET auto == Marked(e)
          take == IF auto = {} \/ Variant = "all" THEN claimed[e] ELSE auto
-         none == {k \in Slots : Free(k) /\ lay[k] = None}
-     IN /\ take \cup none # {}
-        /\ own' = [own EXCEPT ![e] = Min(IF auto # {} THEN auto ELSE IF take # {} THEN take ELSE none)]
-        /\ claimed' = [claimed EXCEPT ![e] = take]
-        /\ ll' = [k \in Slots |-> IF k = own'[e] THEN e ELSE IF k \in claimed[e] \ take /\ ll[k] = e THEN 0 ELSE ll[k]]
+     IN /\ claimed' = [claimed EXCEPT ![e] = take]
+        /\ ll' = [k \in Slots |-> IF k \in claimed[e] \ take /\ ll[k] = e THEN 0 ELSE ll[k]]
         /\ IF auto # {}
              THEN /\ pc' = [pc EXCEPT ![e] = "mark"] /\ UNCHANGED <<offer, shown, born>>
                   /\ todo' = [todo EXCEPT ![e] = In(IF Variant = "first" THEN {Min(auto)} ELSE auto)]
              ELSE /\ pc' = [pc EXCEPT ![e] = "run"] /\ offer' = [offer EXCEPT ![e] = What(In(take))]
                   /\ shown' = [shown EXCEPT ![e] = What(In(take))] /\ born' = [born EXCEPT ![e] = Orphans]
                   /\ UNCHANGED todo
-  /\ UNCHANGED <<plain, open, wrote, jr, jd, jl, lay, layd, want, keep, died, rest>>
+  /\ UNCHANGED <<plain, open, own, wrote, jr, jd, jl, lay, layd, want, keep, died, rest>>
 Unmark(e) ==  \* one mark at a time, then what to open
   /\ pc[e] = "mark"
   /\ LET left == claimed[e] \cap (died \cup Marked(e)) IN
@@ -142,13 +139,11 @@ Unmark(e) ==  \* one mark at a time, then what to open
 
 StartFile(e, f) ==
   /\ pc[e] = "off" /\ nstart < MaxStart /\ nstart' = nstart + 1
-  /\ LET spare == {k \in Slots : Free(k) /\ (lay[k] = None \/ Variant = "anyslot")}
-     IN /\ spare # {} /\ own' = [own EXCEPT ![e] = Min(spare)] /\ ll' = [ll EXCEPT ![Min(spare)] = e]
   /\ pc' = [pc EXCEPT ![e] = "load"] /\ todo' = [todo EXCEPT ![e] = {f}]
   /\ born' = [born EXCEPT ![e] = Orphans]
   /\ shown' = [shown EXCEPT ![e] = IF Variant = "silent" THEN {} ELSE Seen]
   /\ plain' = [plain EXCEPT ![e] = FALSE]
-  /\ UNCHANGED <<at, open, offer, claimed, wrote, jr, jd, jl, lay, layd, want, keep, died, saw, ncrash>>
+  /\ UNCHANGED <<at, open, offer, claimed, own, wrote, jr, jd, jl, lay, layd, ll, want, keep, died, saw, ncrash>>
 
 \* s on the start screen
 Restore(e) == /\ pc[e] = "run" /\ open[e] = {} /\ offer[e] # {}
@@ -196,24 +191,30 @@ Drop(e, d) == /\ pc[e] = "run" /\ d \in open[e]
               /\ open' = [open EXCEPT ![e] = @ \ {d}] /\ jl' = [jl EXCEPT ![d] = 0]
               /\ UNCHANGED <<pc, plain, at, todo, offer, claimed, own, wrote, jd, lay, layd, ll, born, shown, keep, died, saw, rest>>
 
-\* within a second of a change: the layout, then the other claimed slots go
-Others(e) == claimed[e] \ {own[e]}
+\* within a second of a change: the layout, the first time into an empty slot
+\* (one with nothing in it gives its slot back), then the claimed slots go
 Write(e) == /\ pc[e] = "run" /\ open[e] # wrote[e]
-            /\ lay' = [lay EXCEPT ![own[e]] = IF open[e] = {} THEN None ELSE [auto |-> Variant # "nevermark", docs |-> open[e]]]
-            /\ keep' = [k \in Slots |-> IF k = own[e] \/ k \in claimed[e] THEN {} ELSE keep[k]]
+            /\ LET free == {k \in Slots : Free(k) /\ (lay[k] = None \/ Variant = "anyslot")}
+                   k == IF own[e] # 0 THEN own[e] ELSE Min(free)
+                   gone == open[e] = {}
+               IN /\ own[e] # 0 \/ free # {}
+                  /\ lay' = [lay EXCEPT ![k] = IF gone THEN None ELSE [auto |-> Variant # "nevermark", docs |-> open[e]]]
+                  /\ own' = [own EXCEPT ![e] = IF gone THEN 0 ELSE k]
+                  /\ ll' = [ll EXCEPT ![k] = IF gone THEN 0 ELSE e]
+            /\ keep' = [k \in Slots |-> IF k \in claimed[e] THEN {} ELSE keep[k]]
             /\ wrote' = [wrote EXCEPT ![e] = open[e]]
-            /\ UNCHANGED <<pc, plain, at, open, todo, offer, claimed, own, jr, jd, jl, layd, ll, want, born, shown, died, saw, rest>>
-Remove(e) == /\ pc[e] = "run" /\ Others(e) # {} /\ (wrote[e] # {} \/ (Variant = "early" /\ open[e] # {}))
-             /\ lay' = [k \in Slots |-> IF k \in Others(e) THEN None ELSE lay[k]]
-             /\ ll' = [k \in Slots |-> IF k \in Others(e) /\ ll[k] = e THEN 0 ELSE ll[k]]
-             /\ claimed' = [claimed EXCEPT ![e] = @ \cap {own[e]}]
-             /\ UNCHANGED <<pc, plain, at, open, todo, offer, own, wrote, jr, jd, jl, layd, want, born, shown, keep, died, saw, rest>>
+            /\ UNCHANGED <<pc, plain, at, open, todo, offer, claimed, jr, jd, jl, layd, want, born, shown, died, saw, rest>>
+Remove(e) == /\ pc[e] = "run" /\ claimed[e] # {} /\ (wrote[e] # {} \/ (Variant = "early" /\ open[e] # {}))
+             /\ lay' = [k \in Slots |-> IF k \in claimed[e] THEN None ELSE lay[k]]
+             /\ ll' = [k \in Slots |-> IF k \in claimed[e] /\ ll[k] = e THEN 0 ELSE ll[k]]
+             /\ claimed' = [claimed EXCEPT ![e] = {}] /\ saw' = [x \in Eds |-> saw[x] \ claimed[e]]   \* the next layout there is another's
+             /\ UNCHANGED <<pc, plain, at, open, todo, offer, own, wrote, jr, jd, jl, layd, want, born, shown, keep, died, rest>>
 
 \* the last layout is written first; with unsaved text it is E37 or E162
 Quit(e) == /\ pc[e] = "run" /\ open[e] = wrote[e] /\ \A d \in open[e] : jr[d] = 0
            /\ Gone(e)
-           /\ lay' = IF ~plain[e] /\ Variant # "filekeeps" THEN [lay EXCEPT ![own[e]] = None]
-                     ELSE IF open[e] = {} THEN lay
+           /\ lay' = IF own[e] = 0 THEN lay
+                     ELSE IF ~plain[e] /\ Variant # "filekeeps" THEN [lay EXCEPT ![own[e]] = None]
                      ELSE [lay EXCEPT ![own[e]] = [auto |-> Variant = "quitmark", docs |-> open[e] \cap Named]]
            /\ jr' = IF Variant = "sweep" THEN [d \in Docs |-> IF jl[d] \in {0, e} THEN 0 ELSE jr[d]] ELSE jr
            /\ UNCHANGED <<jd, layd, want, keep, died, rest>>
@@ -257,6 +258,6 @@ Unasked  == [][\A e \in Eds : Choose(e) =>
                  /\ \A k \in saw[e] \cap died : k \in claimed'[e] \/ ll'[k] \notin {0, e}]_vars
 Back     == [][\A e \in Eds : pc[e] = "load" /\ pc'[e] = "run" /\ plain[e] =>
                  \A k \in claimed[e] : keep[k] \subseteq shown[e]]_vars
-Guest    == [][\A e \in Eds : pc[e] = "run" /\ pc'[e] = "off" /\ ncrash' = ncrash /\ ~plain[e] =>
+Guest    == [][\A e \in Eds : pc[e] = "run" /\ pc'[e] = "off" /\ ncrash' = ncrash /\ ~plain[e] /\ own[e] # 0 =>
                  lay'[own[e]] = None]_vars
 =============================================================================

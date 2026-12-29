@@ -102,6 +102,7 @@ terminal: bold dropped~test TESTS=tools_term~~src/tools/term.c~st.flags & GHOSTT
 terminal: cursor shape ignored~test TESTS=tools_term~~src/tools/term.c~cur.visual_style == GHOSTTY_CURSOR_STYLE_BAR ? CURSOR_BAR~0 ? CURSOR_BAR
 terminal: the slot memo trusted without comparing the slot's face~test TESTS=tools_term~~src/tools/term.c~if (k < SLOT0 || memcmp(&faces[k], f, sizeof *f)) {~if (k < SLOT0) {
 main: Ctrl+Z suspends the editor while the terminal is open (ctrlz.py)~test TESTS=tools_term~~src/main.c~ && !tools_term()) {~) {
+main: the loop spins on a parse while a hidden window's frame waits (ctrlz.py)~test TESTS=tools_term~~src/main.c~(syn && !wait) || draw~syn || draw
 tools: vim.trim keeps trailing blanks (picker prompt, oil names)~test TESTS=tools_match~~src/tools/match.c~	while (n && match_space((unsigned char)(*s)[n - 1])) n--;¶~¶
 tools: a tab is not a blank (Lua's %s)~test TESTS=tools_match~~src/tools/match.c~(c >= '\t' && c <= '\r')~(c > '\t' && c <= '\r')
 main: which-key's panel under the start screen (start.py)~test TESTS=shada~~src/main.c~tools_draw(&e, g), keys_draw(&e, g)~keys_draw(&e, g), tools_draw(&e, g)
@@ -382,7 +383,7 @@ tools: Lean's SPC m r takes a file alone's run owed its build~test TESTS=tools_c
 tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (key == 'm' && core_modified(e->buf)
 oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
 oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
-go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		syntax_update(e->buf->syn, e->buf->text, NULL, &r1, &r2);~		r1 = r2 = 0;
+go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		core_parse(e, e->buf, NULL);¶~
 tools: a picker's right side in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x + b.w - 1, "│", FACE_NONE);
 tools: the selected row's borders on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~&& c > l.x && c < l.x + l.w - 1 ?~&& c >= l.x && c <= l.x + l.w - 1 ?
 tools: CursorLine stays on the first row as the selection moves (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~r == l.y + 3 + (int)(P.sel - P.top) &&~r == l.y + 3 + 0 * (int)(P.sel - P.top) &&

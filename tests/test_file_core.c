@@ -446,15 +446,16 @@ int flock(int fd, int op)
 	return (int)syscall(SYS_flock, fd, op);
 }
 
-/* a dies of a crash: its lock goes, its journal stays, under number 1 */
+/* a dies of a crash: its locks go, its journals stay, under their numbers */
 static void dies(Editor *a, const char *st)
 {
-	char one[700], two[700];
-	snprintf(one, sizeof one, "%s/homeros/journal/1", st);
-	snprintf(two, sizeof two, "%s/homeros/journal/2", st);
-	CHECK(a->buf->journal && !link(one, two));
+	char cmd[1400];
+	CHECK(a->buf->journal);
+	snprintf(cmd, sizeof cmd, "cd %s/homeros/journal && mkdir ../kept && ln [1-9]* ../kept", st);
+	CHECK(!system(cmd));
 	core_free(a);
-	CHECK(access(one, F_OK) && !rename(two, one));
+	snprintf(cmd, sizeof cmd, "cd %s/homeros/journal && ! ls [1-9]* 2>/dev/null && mv ../kept/* . && rmdir ../kept", st);
+	CHECK(!system(cmd));
 }
 
 /* which buffers get a number's journal, and what is in it */
@@ -487,6 +488,26 @@ static void numbered(const char *st)
 	core_left(&e, 1);
 	CHECK(text_len(e.buf->text) == 6 && text_has(e.buf->text, 0, "illed\n", 6));
 	core_free(&e);
+	/* two without a name, opened over a file: each its own words, the file kept */
+	CHECK(!core_open(&e, NULL));
+	keys_feed(&e, 'i', 0);
+	keys_feed(&e, '1', 0);
+	keys_feed(&e, KEY_ESC, 0);
+	CHECK(!core_new(&e, 0));
+	keys_feed(&e, 'i', 0);
+	keys_feed(&e, '2', 0);
+	dies(&e, st);
+	CHECK(!core_open(&e, path));
+	Buf *file = e.buf;
+	core_left(&e, 1);
+	int ones = 0, twos = 0, n = 0;
+	for (Buf *b = e.bufs; b; b = b->next, n++) {
+		if (b == file) continue;
+		ones += text_has(b->text, 0, "1\n", 2);
+		twos += text_has(b->text, 0, "2\n", 2);
+	}
+	CHECK(n == 3 && ones == 1 && twos == 1 && core_buf_find(&e, file->nr) == file);
+	core_free(&e);
 	puts("  a tool's buffer and a file whose journal is held get no number; a filled buffer is journalled from its new text");
 }
 
@@ -515,7 +536,7 @@ static void nameless(const char *st)
 	core_left(&e, 1);
 	CHECK(!strncmp(e.msg, "1 recovered", 11) && e.buf->journal && core_modified(e.buf) && text_len(e.buf->text) == 2 && !e.bufs->next);
 	core_free(&e);
-	CHECK(!journal_left(NULL, NULL));
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL));
 	puts("  a text without a name comes back; one that cannot be opened is not counted; no journal to be had is said once");
 }
 

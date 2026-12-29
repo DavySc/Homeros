@@ -30,6 +30,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F1.13](#F1.13) After a crash | built | tests/flow_crash.txt |  |
 | [F1.14](#F1.14) Bracket pairs | built | tests/test_syntax_pairs.c | every language with brackets; a CASE's END keeps the keyword's colour |
+| [F1.15](#F1.15) Session | built | tests/test_core_session.c | files, frames, splits and cursors; not undo (F1.6) nor Windows' own restart |
 | [F1.16](#F1.16) End of buffer | built | tests/test_core_screens.py |  |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
 | [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
@@ -100,6 +101,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
 | <a id="F1.13"></a>After a crash | no unsaved text is lost, with or without a name (Davy 2026-12-24): the next start says how many texts a crash left, and `s` on the start screen (`SPC D`) opens them all, also when a file's folder is gone |
 | <a id="F1.14"></a>Bracket pairs | both halves of a pair in one colour by nesting level, eight colours, then the first again (Davy 2026-12-26: "I want color matching on matching pairs of brackets"), as kittymax's rainbow-delimiters with catppuccin's colours; not in Org or Markdown text. SQL's `BEGIN`/`END`, `BEGIN TRY`/`END TRY` and `BEGIN CATCH`/`END CATCH` too, counted with the parentheses (Davy 2026-12-26: "a similar thing on begin/end blocks in SQL"; no reference editor has it) |
+| <a id="F1.15"></a>Session | Homeros's own window brings back files, frames, splits and cursors (Davy 2026-12-24, 2026-12-26): by itself after a crash or a restart, and with `s` on the start screen after a normal quit; not in `homeros -t`, where Rex does it |
 | <a id="F1.16"></a>End of buffer | blank, no `~` below the last line (`fillchars=eob:\ `; Davy 2026-12-24: "make homeros beautiful like removing these tildes") |
 
 ## 2. Core Vim (both; checked against `nvim --headless`)
@@ -176,7 +178,7 @@ Scope decisions:
 
 <a id="F7.1"></a>Catppuccin theme (flavour toggle), which-key style hints after a prefix, floating terminal, file manager (oil-style buffer editing of a directory), fuzzy pickers (files, grep, buffers, registers, symbols), Trouble-style diagnostics list, inlay hints, zen mode, rendered markdown, images and LaTeX inline (window mode).
 
-<a id="F7.2"></a>Start screen (nvim; Davy, 2026-11-18: started without a file, it shows a start screen): my-nvim's snacks dashboard, with the kittymax cat (`config/core/splash.lua`), the keys f find file, n new file, g find text, r recent files, q quit (c config is **out**: configuration is C), and the "loaded in" footer; recent files are Neovim's v:oldfiles (ShaDa), kept across sessions.
+<a id="F7.2"></a>Start screen (nvim; Davy, 2026-11-18: started without a file, it shows a start screen): my-nvim's snacks dashboard, with the kittymax cat (`config/core/splash.lua`), the keys s last session (when there is one), f find file, n new file, g find text, r recent files, q quit (c config is **out**: configuration is C), and the "loaded in" footer; recent files are Neovim's v:oldfiles (ShaDa), kept across sessions.
 
 ## 8. Platforms (Davy, 2026-11-17)
 

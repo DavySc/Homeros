@@ -153,16 +153,19 @@ journal: a journal the disk refuses when recovered counts as on it~test TESTS=fi
 journal: a text without a name takes the number of one a crash left (Session reuse)~test TESTS=file_journal~~src/file/journal.c~		if (n || !r ||~		if (n || r >= 0 ||
 journal: a file whose folder is gone has no journal~test TESTS=file_journal~~src/file/state.c~*path == '/' && strlen(path) < PATH_MAX ?~0 ?
 journal: what holds no text counts as left by a crash~test TESTS=file_journal~~src/file/journal.c~	if (r != 1) return;~	if (r) return;
-journal: looking at what a crash left removes it (Session sweep)~test TESTS=file_journal~~src/file/journal.c~	strcpy(path, j->file);¶	leave(j, t);~	strcpy(path, j->file);¶	text_free(t);¶	journal_close(j);
+journal: looking at what a crash left removes it (Session sweep)~test TESTS=file_journal~~src/file/journal.c~	text_free(t);¶	journal_leave(j);¶	l->n++;~	text_free(t);¶	journal_close(j);¶	l->n++;
 journal: what a newer build wrote is cut off and removed~test TESTS=file_journal~~src/file/journal.c~	if (r->ok && !memcmp(m, MAGIC, 7) && m[7] > MAGIC[7]) return -1;¶~
 core: a text without a name asks for the journal it cannot have at every edit~test TESTS=file_core~~src/core/core.c~!b->nofile && b->jerr >= 0 && journal_nameless~!b->nofile && journal_nameless
 core: what a crash left counts as opened when its journal is not~test TESTS=file_core~~src/core/core.c~			core_msg(e, NOJOURNAL);¶			return;~			c->opened++;¶			return;
 journal: a start keeps each journal's lock while it reads it (review of PR 352, 1)~test TESTS=file_journal~~src/file/state.c~	if (look) flock(fd, LOCK_UN);¶~
 journal: an open does not wait for another's look~test TESTS=file_core~~src/file/journal.c~how == WAIT ? TRIES : 0;~0;
-journal: a text without a name is listed as a file~test TESTS=file_journal~~src/file/journal.c~	int n = atoi(name);   /* a path's name starts with no digit */~	int n = 0;
+journal: a text without a name is listed as a file~test TESTS=file_journal~~src/file/journal.c~	int n = journal_nr(j);~	int n = 0;
 core: a tool's buffer gets a journal~test TESTS=file_core~~src/core/core.c~!b->path && !b->nofile && b->jerr >= 0~!b->path && b->jerr >= 0
 core: a file whose journal another editor holds is journalled under a number~test TESTS=file_core~~src/core/core.c~!b->path && !b->nofile && b->jerr >= 0~!b->nofile && b->jerr >= 0
 core: a filled buffer's journal goes on from its old text~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	b->flags &=~	b->flags &=
 core: the start screen's empty buffer stays in the list beside the text~test TESTS=file_core~~src/core/core.c~		if (nr) core_buf_delete(e, nr, 0);~		if (nr && 0) core_buf_delete(e, nr, 0);
+journal: a look goes on as an open and cuts what it looks at (review of PR 352, 11)~test TESTS=file_journal~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
+win: a look cuts the journal it looks at~win WIN=file~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
+core: a text without a name comes back in place of the file shown (review of PR 352, 12)~test TESTS=file_core~~src/core/core.c~int nr = reusable(e, e->buf) ? e->buf->nr : 0;~int nr = e->buf->nr;
 core wiring: a change between the load and the watch is marked, not read~test TESTS=file_core~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;
 journal: the base's sum taken after a write that stopped short moved its pieces on~test TESTS=file_journal~~src/file/journal.c~	s = str_hash(s, h, sizeof h);~	s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);
