@@ -49,7 +49,10 @@ enum {
 	                  since is made again): nothing written */
 	SAVE_KEPT,     /* written, but what it replaced was not what we loaded; that
 	                  version is kept at the path written to kept */
-	SAVE_ERR       /* nothing replaced; errno set */
+	SAVE_ERR,      /* nothing replaced; errno set */
+	SAVE_UNSYNCED  /* written, but its directory would not sync, so a power loss
+	                  may still undo it; errno set.  Never on Windows, which
+	                  has no such sync */
 };
 /* Writes the first n bytes of t to path, each LF as CR LF if dos.  id is
    what we last loaded or saved there and is updated on success (its size is

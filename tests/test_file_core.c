@@ -39,6 +39,16 @@ int inotify_add_watch(int fd, const char *p, uint32_t mask)
 	return (int)syscall(SYS_inotify_add_watch, fd, p, mask);
 }
 
+/* and its fsync: armed, a directory's fails */
+static int no_dirsync, meanwhile;   /* meanwhile: another program writes the file while its new text is synced */
+int fsync(int fd)
+{
+	struct stat st;
+	if (no_dirsync && !fstat(fd, &st) && S_ISDIR(st.st_mode)) { errno = EIO; return -1; }
+	if (meanwhile && !fstat(fd, &st) && S_ISREG(st.st_mode)) { meanwhile = 0; put(path, "theirs\n"); }
+	return (int)syscall(SYS_fsync, fd);
+}
+
 static void put(const char *p, const char *s)
 {
 	int fd = open(p, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -380,6 +390,38 @@ static void after_save(void)
 	puts("  the journal from before a :w, back after a power loss: nothing recovered, :w works");
 }
 
+/* A save whose directory would not sync says so, and why; the text is still
+   unsaved, and the journal has it should the power go; the next save is one */
+static void unsynced(void)
+{
+	Editor e;
+	put(path, "one\n");
+	CHECK(!core_open(&e, path) && !core_edit(&e, 0, 0, "x", 1));
+	no_dirsync = 1;
+	CHECK(core_write(&e, e.buf, 0) == -1 && core_modified(e.buf));
+	CHECK(!strncmp(e.msg, "E667: ", 6) && strstr(e.msg, "directory of") && strstr(e.msg, strerror(EIO)));
+	no_dirsync = 0;
+	crash(&e);
+	put(path, "one\n");   /* as the disk may have it after a power loss */
+	CHECK(!core_open(&e, path) && text_has(e.buf->text, 0, "xone\n", 5) && core_modified(e.buf));
+	CHECK(!core_write(&e, e.buf, 1) && !core_modified(e.buf));
+	/* undone, the text is not the file's (review of PR 378, B2) */
+	CHECK(!core_edit(&e, 0, 0, "y", 1));
+	no_dirsync = meanwhile = 1;
+	CHECK(core_write(&e, e.buf, 0) == -1 && strstr(e.msg, strerror(EIO)));
+	char *kept = strstr(e.msg, "; another program's version is in ");
+	CHECK(kept && !unlink(kept + 34));
+	keys_feed(&e, 'u', 0);
+	CHECK(text_has(e.buf->text, 0, "xone\n", 5) && core_modified(e.buf));
+	/* :w! over an outside change: what is there now is ours */
+	e.buf->changed = 1;
+	CHECK(core_write(&e, e.buf, 1) == -1 && !e.buf->changed);
+	no_dirsync = 0;
+	CHECK(!core_write(&e, e.buf, 0) && !core_modified(e.buf));
+	core_free(&e);
+	puts("  a save whose directory would not sync: E667, still unsaved, also once undone, recovered; another program's version named");
+}
+
 /* The first character typed into an empty file: every whole-record prefix
    of the journal that holds the character recovers it (a kill between two
    writes of one command; review of PR 16, 7). */
@@ -553,6 +595,7 @@ int main(void)
 	empty_pair();
 	outside();
 	after_save();
+	unsynced();
 	firstchar();
 	before_watch();
 	nameless(st);
