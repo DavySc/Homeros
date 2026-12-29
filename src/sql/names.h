@@ -13,6 +13,12 @@ typedef struct { Str s, at; } Names;
    NULL past the last; the first answers what completion cannot do without,
    one that fails after it costs only its own names. */
 const char *names_query(int kind, int i, const char *schema);
+/* What a database made up for a query must respect (same.c), for the tables
+   and views named in %s (literals): rows of k t n a b c, t the table: 1 its
+   schema, its name, 1 when its name alone finds it; 2 column n, its name and
+   its type; 3 unique key n has column a; 4 foreign key n has column a, which
+   is table b's column c.  DB_TDS's and DB_PG's only. */
+extern const char *const names_keys[];
 /* The rows of a query's answer (a client's text, changed in place) added
    to n; 0 ok, -1 out of memory. */
 int  names_take(Names *n, Str *out);

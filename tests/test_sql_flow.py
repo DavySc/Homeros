@@ -10,7 +10,8 @@ INSERT.  Then N random UPDATEs and DELETEs: what preview()'s SELECT shows of
 each (its rows, how often each is matched, each column's new value) against
 the rows the statement itself returns, rolled back.  Tables of the session's
 own.  Last, a statement behind another with no ; between, which SQL Server
-would run with it: with the counts' and the preview's text it runs none.
+would run with it: with the counts', the preview's and flow_over()'s text it
+runs none.
 Test servers only."""
 import random, subprocess, sys
 
@@ -214,9 +215,10 @@ for ms in (1, 0):
     print('%s previews seed %d: %d changes of %d rows (%d with more than one new value), %d differ' % ('mssql' if ms else 'pg', seed, N, rows, twice, len(bad)))
     rc |= bool(bad)
 
-# WRITETEXT, which no list of flow.c's names: it runs behind the plain SELECT, and behind neither text made
+# WRITETEXT, which no list of flow.c's names: it runs behind the plain SELECT, and behind no text made
 ride = " writetext #x.c @p 'RAN'"
-made = [call([m, '0'], q + ride + '\0\0').split('\0')[0].split(' ', 1)[1] for m, q in (('flow', 'select i from #x'), ('flow', 'select i from #x where i = 1'), ('preview', 'update #x set i = 2'), ('preview', 'delete a from #x a where i = 1'))]
+made = [call([m, '0'], q + ride + '\0\0').split('\0')[0].split(' ', 1)[1] for m, q in (('flow', 'select i from #x'), ('flow', 'select i from #x where i = 1'), ('preview', 'update #x set i = 2'), ('preview', 'delete a from #x a where i = 1'),
+         ('over', 'select i from #x'), ('over', 'select top 1 i from #x order by i'), ('over', 'with a as (select i from #x) select i from a'))]
 batch = "set nocount on;\ncreate table #x (i int, c text);\ninsert #x values (1, 'as it was');\ndeclare @p binary(16) = (select textptr(c) from #x);"
 for t in made + ['select i from #x' + ride]:
     batch += "\nbegin try exec sp_executesql N'%s', N'@p binary(16)', @p; end try begin catch select 'refused'; end catch;\nselect 'is', c from #x;" % t.replace("'", "''")
