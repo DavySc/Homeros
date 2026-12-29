@@ -179,6 +179,10 @@ Neovim's own oddities, not copied:
   <Right> or CTRL-O l first steps to that character's end in Neovim, one
   character on in ours; <End> and CTRL-U or CTRL-W first delete past the
   insert's start in Neovim, up to it in ours.
+- c, C or s on a Visual block, a cursor key while typing, then u ("abc",
+  "def": C-v j C x <Home> y Esc u): the key starts a new undo step, and
+  Neovim repeats the text in the other lines without saving them in it, so
+  u leaves it there; ours takes it out.
 - Visual A over a 3-byte character ("∀" vAx), V A over a 2-byte one ("λ"
   V A 𐐀) or a cluster ("x" with U+0300 U+0301, V A .) and C-v $ ~ over a
   4-byte one ("-3 𐐀x"): Neovim writes a split character. Also when the
@@ -280,8 +284,9 @@ Choices:
   but Neovim's split characters and older bugs the wheel only reaches
   (the same with j, or on main).  Known: in a Visual block Neovim's
   'virtualedit' block keeps the cursor inside a Tab or past a line's end
-  (coladd), which ours lacks; in Insert mode with an autoindent pending, the
-  wheel over another window makes Neovim's ins_mousescroll() call
+  (coladd), which ours lacks; in Insert mode with an autoindent pending
+  (also after j c and the wheel sideways as c's motion), the wheel over
+  another window makes Neovim's ins_mousescroll() call
   start_arrow() with that window's cursor, deleting the whitespace at that
   position in the buffer being typed in, outside its undo (not copied: it
   changes a line the insert never touched); after the wheel sideways over another window, a click into it

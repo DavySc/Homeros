@@ -447,8 +447,10 @@ local function run(i)
   vim.api.nvim_win_set_cursor(0, {1, 0})   -- :edit puts it on the first non-blank
   vim.cmd('clearjumps')                    -- and left a jump, which a file named at the start has not
   -- go is gg (Davy, FEATURES.md): sent as gg, since after a beep Neovim
-  -- drops the next mapped key, which a map would make go
-  local ks = table.concat(vim.tbl_map(function(k) return k == '<' and '<lt>' or k == 'go' and 'gg' or k end, c.keys))
+  -- drops the next mapped key, which a map would make go; Go's ]] [[ ][ []
+  -- are its file type's maps, so a key that does nothing goes first
+  local go = c.ext == '.go' and '<Ignore>' or ''
+  local ks = table.concat(vim.tbl_map(function(k) return k == '<' and '<lt>' or k == 'go' and 'gg' or k:match('^[][][][]$') and go .. k or k end, c.keys))
   -- the core always shows numbers; with the mouse they place the cells
   local mouse = c.feed ~= nil and c.feed ~= vim.NIL
   vim.wo.number, vim.wo.relativenumber = mouse, mouse
