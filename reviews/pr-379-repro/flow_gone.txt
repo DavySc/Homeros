@@ -1,0 +1,23 @@
+# a hidden file-manager buffer whose directory is gone, then a rename elsewhere
+$ mkdir -p p/gone p/keep && echo aaaa >p/keep/f.txt && echo b >p/gone/g.txt
+cd p
+start keep/f.txt
+see aaaa
+keys <Space>e
+see f.txt
+keys -
+see gone
+keys /gone<CR><CR>
+see g.txt
+keys :e keep/f.txt<CR>
+see aaaa
+$ rm -r gone && echo x >gone
+keys <Space>e
+see f.txt
+keys Cf2.txt<Esc>:w<CR>
+see [Y]es
+keys y
+$ i=0; until test -e keep/f2.txt; do sleep .1; done
+not ENOTDIR
+keys :q!<CR>:q!<CR>:q!<CR>
+end
