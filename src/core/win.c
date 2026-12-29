@@ -1,6 +1,7 @@
 /* Windows and splits: Neovim's frame tree (window.c) with laststatus=2
    (every window has a status line), equalalways, splitbelow, splitright,
    winheight 1, winminheight 1, winwidth 20, winminwidth 1. */
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 #include "core_int.h"
@@ -653,6 +654,7 @@ int core_pane(Editor *e, int *nr, ToolPane *p, int go)
 	if (w && !go) return 0;
 	if (w) return core_win_goto(e, 'w', w);
 	int a = pane_axis(p);
+	assert(a == ROWS || p->usual > 0);   /* a double click on its line gives it that */
 	/* sizes set, a split has only the window's own room: a line's, make it more */
 	if (a == ROWS && e->layout->set && e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);
 	int room = p->how == 'H' ? e->cols : *wsize(e->win, a);
