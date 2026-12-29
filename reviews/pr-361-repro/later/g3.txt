@@ -1,0 +1,17 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ora\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'begin execute immediate %sdrop table rvn%s; exception when others then null; end;\n/\ncreate table rvn (n int);\ninsert into rvn select level from dual connect by level <= 7;\ncommit;\n' "'" "'" > c.sql
+$ printf 'with r (n) as (select 1 from dual union all select n + 1\nfrom r\nwhere n < 5)\nselect n\nfrom r\nwhere n > 2;\n' > q1.sql
+$ printf 'with rvn as (select n\nfrom rvn\nwhere n > 3)\nselect n\nfrom rvn\nwhere n > 5;\n' > q2.sql
+$ printf 'insert into rvn\nwith c as (select n from rvn where n > 6)\nselect n\nfrom c\nwhere n = 7;\n' > q3.sql
+start c.sql
+see c.sql
+keys <F5>
+see Query
+keys <Space>r:e q1.sql<CR><Space>mr
+dump
+keys :e q2.sql<CR><Space>mr
+dump
+keys :e q3.sql<CR>G<Space>mr
+dump
+keys :q!<CR>:q!<CR>
+end

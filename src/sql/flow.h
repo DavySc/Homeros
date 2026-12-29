@@ -21,6 +21,17 @@ typedef struct { size_t at; int first, group; } FlowStep;
    from a table in it, or why's tables in none), -1 out of memory, or -2: it
    reads a table variable, which is empty outside its own batch. */
 long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, Str *v);
+/* The query that shows what the UPDATE or DELETE in t's [a, z) would do,
+   into q: its rows, found by its own FROM and WHERE; first, with a join, how
+   often each row is matched (matches), then each column SET changes, now and
+   new ("new x"), then the whole row.  0 ok, -1 out of memory, -2 a table
+   variable, -3 no UPDATE or DELETE, -4 a form it does not know: a cursor's
+   row, (a, b) = .., @v = .., a part of a column, a sequence's next number,
+   OPENQUERY, a FROM with two tables it may mean, another statement behind it.
+   SQL Server runs a statement with no ; before it: there q is one query in
+   brackets (flow's each count too), so one the text brings along is a syntax
+   error. */
+int preview(const Text *t, size_t a, size_t z, int kind, Str *q);
 /* What to show after a line: its pieces in order (core.h's Buf.eol) */
 typedef struct { size_t line; int face; char s[128]; } FlowNote;
 /* The answer o[0, n) (the clients' text, net.h) to the query flow made of

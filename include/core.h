@@ -338,6 +338,8 @@ void core_update(Editor *e);
    skips Insert mode for expr folds; vim.treesitter.foldexpr() catches up on
    InsertLeave), when core_update runs them. */
 void core_folds(Editor *e, Buf *b, size_t r1, size_t r2);
+/* syntax_update on b, then core_folds with its rows; what syntax_update says */
+int  core_parse(Editor *e, Buf *b, int (*stop)(void));
 /* A z fold command: fold_cmd() on the current window's folds at line,
    count times; when it changed a fold the view is redone, as Neovim's
    fold commands call changed_window_setting().  0, or -1 for "E490: No
@@ -363,8 +365,12 @@ int  core_buf_goto(Editor *e, int nr);        /* :b N */
    each as a buffer, msg how many or what went wrong with one, else msg says
    how many there are, before what it says already.  Neovim's swap files, those
    of buffers without a name too: nvim -r lists them and :recover opens one.
-   Here a start lists them unasked and one key opens them all. */
-void core_left(Editor *e, int open);
+   Here a start lists them unasked and one key opens them all.  How many. */
+int  core_left(Editor *e, int open);
+/* :badd: the buffer of file path, made and listed if there is none, its file
+   read when a window first shows it (a network folder may be gone).  NULL
+   out of memory. */
+Buf *core_buf_add(Editor *e, const char *path);
 /* b current without a jump (buflist_getfile() without GETF_SETMARK): CTRL-O
    and CTRL-I to another buffer's entry.  0 ok, -1 not (msg set). */
 int  core_buf_enter(Editor *e, Buf *b);

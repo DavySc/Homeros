@@ -1,0 +1,8 @@
+caught	mine 28: go's test key without its parse (replaces the stranded tools.txt:374)
+NOT CAUGHT	mine 29: the loop asks for no wait while a frame is waited for
+caught	mine 30: a parse is pending only when the current buffer has a syntax
+NOT CAUGHT	mine 31: at the start a parse is pending only when the current buffer has a syntax
+caught(build)	mine 32: core_parse without the folds
+NOT CAUGHT	mine 33: buffers no window shows are parsed too
+caught	mine 34: the parse of the other windows stops at the first without news
+END

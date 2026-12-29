@@ -1,0 +1,3 @@
+caught	specs: Render with only the current buffer parsed
+caught	specs: Render with a loop that spins while a frame is waited for
+control (all Render configs, unplanted): pass

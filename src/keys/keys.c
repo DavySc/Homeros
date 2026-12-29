@@ -221,7 +221,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+Go" }, { " ma", "Go: file/its test" }, { " mm", "Go: build module" }, { " mn", "Go: test under cursor" }, { " mr", "Go: run" },
 	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
 	/* F5 runs SQL, as in SSMS, so SPC m r is free for the rows (Davy's pick, 2026-12-27) */
-	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" },
+	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" }, { " mp", "SQL: preview UPDATE/DELETE" },
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -735,6 +735,7 @@ static int map(Editor *e, int k)
 		case 'm':
 			if (fmt_kind() != 1) tools_cmake(e, m[2], NULL);
 			else if (m[2] == 'w') cmdline(':', "Why ");
+			else if (m[2] == 'p') sql_preview(e);
 			else sql_count(e, "");
 			break;
 		case 'x': diag_list(e); break;

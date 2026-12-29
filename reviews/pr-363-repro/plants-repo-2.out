@@ -1,0 +1,48 @@
+caught	session: only the first dead editor's layout is opened (Session first)
+caught	session: the unmarked are taken beside a marked one (Session all)
+caught	session: the old layout goes before the new one is written (Session early)
+caught	session: the marks stay while the files are opened (Session retry)
+caught	session: a quit leaves the mark (Session quitmark)
+caught	session: no layout is ever marked (Session nevermark)
+caught	session: an editor started with a file leaves its layout (Session filekeeps)
+caught	session: a second dead editor's windows go over the first's
+caught	session: a size of 0 is taken as it is
+caught	session: a buffer's place past the list
+caught	session: a name longer than the layout
+caught	session: a newer Homeros's layout is taken
+caught	session: the folder changes under a file open by its short name
+caught	session: a refused write counts as written
+caught	session: the windows' shares are not put back
+caught	session: the splits are made in the start's size
+caught	session: the start's empty buffer stays in the list
+caught	session: a layout with nothing in it stays
+caught	core: a file added to the list is read at once
+caught	session: a row with no window kept is written
+caught	session: splits written deeper than they are read (test_core_session)
+caught	session: sizes set by hand are evened by the next split (test_core_session)
+caught	session: the top line is not put back
+caught	session: the tab page in front is widened by its entering
+caught	session: a tab page's letter is not put back
+caught	session: a seventeenth layout is taken
+caught	session: a text without a name is in the layout a quit leaves
+caught	session: the start screen's selection past its last item
+caught	core: a file added that was deleted from the list stays off it
+caught	core: a buffer not read has the terminal's descriptor as its watch
+caught	session: of two texts without a name the first is shown for both
+caught	flows: a text without a name gets no journal
+caught	flows: the start does not say what a crash left (Session silent)
+caught	flows: s on the start screen opens nothing
+caught	flows: kill waits for an editor it has not ended
+caught	flows: a text without a name comes back over what was typed in the start screen (review of PR 352, 2 and 3)
+caught	flows: the start's notice behind the file's message, which cuts it off
+caught	flows: the start's notice wipes the file's message
+caught	flows: the layout is written only at the end of the editor
+caught	flows: homeros -t opens the session too
+caught	flows: homeros -t writes a layout as it runs
+caught	flows: homeros -t writes a layout at its end
+caught	flows: a quit does not take the mark off
+caught	flows: a SQL file comes back on its folder's connection
+caught	flows: a SQL file comes back on a host named as the line that is gone
+caught	flows: the start screen does not show the last session
+caught	flows: window starts the editor as homeros -t
+END

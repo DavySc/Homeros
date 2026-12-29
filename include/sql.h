@@ -47,6 +47,13 @@ int  sql_plan(struct Editor *e, int actual);
    its temp tables); refused while SQL Server has a transaction open.  0 ok,
    -1 msg set. */
 int  sql_count(struct Editor *e, const char *why);
+/* SPC m p: what the UPDATE or DELETE under the cursor would do, in the
+   results: each row its FROM and WHERE find, each column it sets now and
+   new, and with a join how often the row is matched (matches; more than
+   once, and the server picks one of the new values).  A SELECT only: no
+   triggers, no constraints, a value before it becomes the column's type.
+   Refused as sql_count is.  0 ok, -1 msg set. */
+int  sql_preview(struct Editor *e);
 /* :Connect name, or name/db (that connection with database db): the
    current buffer's connection; a connections-file line whose database is
    - is the server alone, logged in to its default database (master;
@@ -85,6 +92,12 @@ int  sql_expand(struct Editor *e, const char *name);
    while live, and TRAN after it while a transaction is open; NULL for a buffer that is not SQL or has none yet.  No
    allocation after b's first call, which reads the connections file once. */
 const char *sql_status(struct Editor *e, const struct Buf *b);
+/* b's connection's name for its session (session.h), "" none; and b given the
+   connection of that name again, neither logged in nor asked for a password:
+   one that is not in the file now, or lacks its password, leaves b its
+   folder's. */
+const char *sql_name(const struct Buf *b);
+void sql_named(struct Editor *e, const struct Buf *b, const char *name);
 /* b's connection's colour (color= on its line): the face its name is drawn
    on in the status line as a pill, and *dot the face of the pill's ends;
    FACE_NONE both without one (SSMS's custom colour, Davy 2026-12-18). */

@@ -1,0 +1,13 @@
+# requirements (design/FEATURES.md): F5.3
+# Finding 1: on SQL Server a WRITETEXT behind the UPDATE, with no ; between,
+# runs with the preview and changes tx.c.  Needs database rv (setup.sql).
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ms mssql 127.0.0.1 sa rv trust pass=%s\ndir %s ms\n' "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'update t set a = 1 where b = 2\nwritetext tx.c 0xFFFFD107000000008001000001000000 %s\n\nselect c from tx;\n' "'CHANGED BY A PREVIEW'" > c.sql
+start c.sql
+see c.sql  ms
+keys <Space>mp
+see new a
+keys <Space>rG<F5>
+see CHANGED BY A PREVIEW
+keys :q!<CR>:q!<CR>
+end
