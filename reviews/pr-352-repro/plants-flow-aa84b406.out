@@ -1,0 +1,8 @@
+caught        flows: a text without a name gets no journal   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:26: FAIL see a crash left unsaved text: 3
+caught        flows: the start does not say what a crash left (Session silent)   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:26: FAIL see a crash left unsaved text: 3
+caught        flows: s on the start screen opens nothing   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:31: FAIL see 4 recovered from the crash journal
+caught        flows: kill waits for an editor it has not ended   (make flows FLOWS=tests/flow_crash.txt): tests/flow.c:212: CHECK(!kill(pid, 0) && waitpid(pid, NULL, WNOHANG) == pid) failed
+caught        flows: a text without a name comes back over what was typed in the start screen (review of PR 352, 2 and 3)   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:74: FAIL see alone
+caught        flows: the start's notice behind the file's message, which cuts it off   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:70: FAIL see a crash left unsaved text: 1 (SPC D s opens it); "a_very_long
+caught        flows: the start's notice wipes the file's message   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:70: FAIL see a crash left unsaved text: 1 (SPC D s opens it); "a_very_long
+plants done

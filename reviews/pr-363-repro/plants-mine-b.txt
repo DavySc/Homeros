@@ -1,0 +1,13 @@
+mine 1: a window on a tool's buffer is kept [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/session.c~return !b->nofile && !b->nomodifiable && strncmp~return !b->nomodifiable && strncmp
+mine 2: a text without a name is in the layout a quit leaves [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/session.c~return b->journal && !quitting;~return b->journal != NULL;
+mine 5: the top line is not put back [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/session.c~		if (top <= w->line) core_set_top(w, top);¶~		(void)top;¶
+mine 7: a tab page's letter is not put back [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/session.c~		if (!t) e->tab->key = key;¶~		(void)t;¶
+mine 10: a seventeenth layout is taken [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/session.c~if (nold == SLOTS || journal_nameless~if (journal_nameless
+mine 19: a file added that is unlisted stays so [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/core.c~	return b ? buf_list(e, b), b : buf_make(e, path, 0);~	return b ? b : buf_make(e, path, 0);
+mine 22: the folder is not gone back to [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/session.c~	if (cd && chdir(cwd)) {}   /* the folder is gone: where we are */¶~	(void)cd;¶
+mine 23: a new buffer's watch is 0 [flows FLOWS=tests/flow_session.txt]~flows FLOWS=tests/flow_session.txt~~src/core/core.c~	b->watch = -1;¶	if (load ?~	if (load ?
+mine 16: the start screen's selection past its last item [test TESTS=tools_dash]~test TESTS=tools_dash~~src/tools/dash.c~	if (D.sel >= nkey()) D.sel = nkey() - 1;   /* its session was written over */¶~
+mine 17: the picker previews a buffer not read [test TESTS=tools_pick]~test TESTS=tools_pick~~src/tools/pick.c~		for (size_t l = 0; b->text && l < text_lines~		for (size_t l = 0; l < text_lines
+mine 23: a new buffer's watch is 0 [test TESTS=file_core]~test TESTS=file_core~~src/core/core.c~	b->watch = -1;¶	if (load ?~	if (load ?
+mine 19: a file added that is unlisted stays so [test TESTS=file_core]~test TESTS=file_core~~src/core/core.c~	return b ? buf_list(e, b), b : buf_make(e, path, 0);~	return b ? b : buf_make(e, path, 0);
+mine 23: a new buffer's watch is 0 [test TESTS=core_status]~test TESTS=core_status~~src/core/core.c~	b->watch = -1;¶	if (load ?~	if (load ?

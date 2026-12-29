@@ -55,18 +55,44 @@ int state_open(const char *kind, const char *abs, char *out, size_t outsz, int f
 	return open(out, flags | O_CLOEXEC, 0600);
 }
 
+void name_copy(char *out, size_t n, const char *name) { snprintf(out, n, "%s", name); }
+
+int state_backup(const char *abs, char *out, size_t outsz)
+{
+	char name[PATH_MAX + 16];
+	int b;
+	name_copy(name, sizeof name, abs);
+	for (unsigned k = 1; (b = state_open("backup", name, out, outsz, O_WRONLY | O_CREAT | O_EXCL)) < 0 && errno == EEXIST; k++)
+		snprintf(name, sizeof name, "%s.%u", abs, k);
+	return b;
+}
+
+int file_temp(const char *path, char *tmp, size_t n)
+{
+	/* dirname() and basename() may return static storage or change their
+	   argument, so each works on its own copy and its result is used */
+	char dir[PATH_MAX], base[PATH_MAX];
+	strcpy(dir, path);
+	strcpy(base, path);
+	const char *d = dirname(dir);
+	snprintf(tmp, n, "%s/.%s.homeros-XXXXXX", d, basename(base));
+	return mkstemp(tmp);
+}
+
 int state_sync_dir(const char *name)
 {
 	char d[PATH_MAX];
 	snprintf(d, sizeof d, "%s", name);
 	int fd = open(dirname(d), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-	if (fd < 0) return -1;
-	int r = fsync(fd);
+	if (fd < 0) return errno == EACCES ? 0 : -1;
+	/* a file system that syncs no directory: a save works there as Neovim's
+	   does, without the promise (which ones answer what: DESIGN.md) */
+	int r = fsync(fd) && errno != EINVAL && errno != ENOTSUP && errno != ENOSYS ? -1 : 0;
 	close(fd);
 	return r;
 }
 
-int state_abs(const char *path, char *out)
+int file_real(const char *path, char *out)
 {
 	/* a new file (or a dangling link): its directory exists */
 	if (realpath(path, out)) return 0;

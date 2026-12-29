@@ -221,7 +221,8 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+Go" }, { " ma", "Go: file/its test" }, { " mm", "Go: build module" }, { " mn", "Go: test under cursor" }, { " mr", "Go: run" },
 	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
 	/* F5 runs SQL, as in SSMS, so SPC m r is free for the rows (Davy's pick, 2026-12-27) */
-	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" },
+	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" }, { " mp", "SQL: preview UPDATE/DELETE" },
+	{ " M", "Multicursor: every match of word" },   /* my-nvim multicursor.lua's zq* */
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -700,6 +701,7 @@ static int map(Editor *e, int k)
 		}
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
 		if (*m == 14) { if (mc_next()) keys_feed(e, 'n', 0); return 1; }
+		if (!strcmp(m, " M")) { for (const char *z = "zq*"; *z; z++) keys_feed(e, *z, 0); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || (!strcmp(m, " ma") && fmt_kind() == 4)) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"
@@ -735,6 +737,7 @@ static int map(Editor *e, int k)
 		case 'm':
 			if (fmt_kind() != 1) tools_cmake(e, m[2], NULL);
 			else if (m[2] == 'w') cmdline(':', "Why ");
+			else if (m[2] == 'p') sql_preview(e);
 			else sql_count(e, "");
 			break;
 		case 'x': diag_list(e); break;
@@ -820,7 +823,7 @@ void keys_input(Editor *e, int k, int pending)
 	   window during the drag can take the focus along */
 	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {
 		if (k == KEY_ESC) core_drag(e, 0);
-		e->drag = NULL;
+		core_drag_end(e);
 		if (k == KEY_ESC) return;
 	}
 	/* keys.h KEY_FOCUS: what is half done ends, as Esc would end it */
@@ -884,7 +887,7 @@ void keys_feed(Editor *e, int k, int pending)
 
 /* k.h: the formatter that runs now.  conform.nvim's conditions in
    Davy's config: clang-format only under a .clang-format (gq, :Format and
-   :w alike), verible on :w only under a .slang, Bombus, zig fmt,
+   :w alike; :w only the lines changed since HEAD, ops.c's since_head), verible on :w only under a .slang, Bombus, zig fmt,
    stylua and goimports always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
    format on gq and :Format only; odinfmt on :w under an odinfmt.json, as
    clang-format under a .clang-format (Odin's own core library is not laid
@@ -921,7 +924,7 @@ int fmt_on(int save)
 void keys_write_pre(Editor *e)
 {
 	E = e;
-	if (fmt_on(1)) buf_format(0, text_len(B->text));
+	if (fmt_on(1)) buf_format(0, text_len(B->text), 1);
 }
 
 /* one address and its offsets, 1-based, from line cur (Neovim's
@@ -1054,7 +1057,7 @@ static void ex(void)
 	case 5: case 6: if (!core_write(E, B, i == 6)) core_close(E, 0); break;
 	case 7: write_close(); break;
 	/* Davy's :Format (conform.nvim): the whole buffer */
-	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text)); break;
+	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text), 0); break;
 	case 9: kitten_paw(E); break;
 	case 10: sql_disconnect(E); break;
 	case 11: dashboard(E); break;

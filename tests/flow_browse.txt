@@ -1,4 +1,4 @@
-# requirements (design/FEATURES.md): F2.5
+# requirements (design/FEATURES.md): F1.10, F2.5
 # Browse with the mouse (Davy, 2026-12-06: the mouse for browsing, scroll
 # and select, matters): the terminal's wheel reports, through tty.c, the
 # keys and the core, scroll the window under the pointer 3 lines a notch,

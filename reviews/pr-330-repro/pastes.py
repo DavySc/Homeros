@@ -4,7 +4,7 @@
 import sys, os, json, random, re
 repo, drv, n, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 src = open(os.path.join(repo, 'tools/conform.py')).read()
-src = src[:src.rindex('main()')]
+src = src.replace("if __name__ == '__main__': main()", '').rstrip().removesuffix('main()')
 g = {'__file__': os.path.join(repo, 'tools/conform.py'), '__name__': 'conform'}
 src = src.replace('timeout=600', 'timeout=40')
 exec(compile(src, 'conform.py', 'exec'), g)

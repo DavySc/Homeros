@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "file.h"
 #include "k.h"
 #include "loop.h"
 #include "match.h"
@@ -1958,24 +1959,92 @@ static void on_fmt(void *ctx, int stream, const char *b, size_t n)
 	if (!stream) *(int *)ctx |= n != 0;
 }
 
+/* argv run in dir as 'formatprg' through system(), with in (NULL: none) on
+   its stdin and its stdout in vout: 0, 1 when it failed, -1 when it did not
+   end within ms, -2 when it cannot run */
+static int filter(char *const argv[], const char *dir, const char *in, size_t len, int ms)
+{
+	int bad = 0, id = proc_spawn(argv, dir, on_fmt, &bad);
+	if (id < 0) return -2;
+	vout.n = 0;
+	if (in && proc_write(id, in, len)) bad = 1;   /* it may end without reading in: no timeout */
+	proc_close(id);
+	return bad | proc_wait(id, ms);
+}
+
+/* The lines of in that HEAD's version of file name in dir does not have, as
+   clang-format's --lines arguments, each with its NUL: :w formats only them,
+   as VS Code's formatOnSaveMode "modificationsIfAvailable" and
+   git-clang-format, since a repository whose old lines are not laid out as
+   its .clang-format says would get them all in its diff (ClickHouse: 247 of
+   300 files, measured).  git blame reads the text on stdin and stops at
+   HEAD^!, so its cost does not grow with the history (40 ms on ClickHouse's
+   112,408 files, 0.85 s cold).  How many, or -1 with no version to compare
+   (no repository, a file new or renamed since HEAD), -2 with the message set. */
+static int since_head(char *dir, char *name, const char *in, size_t len, Str *lines)
+{
+	char *argv[] = { "git", "blame", "--incremental", "--no-ignore-revs-file", "--contents", "-", "HEAD^!", "--", name, NULL };
+	Str crlf = { 0 };
+	int n = 0, bad = 0;
+	/* as :w writes it, for git to convert as it converts the file */
+	len -= B->noeol != 0;
+	for (size_t i = 0, z; B->dos && i < len; i = z + 1) {
+		for (z = i; z < len && in[z] != '\n'; z++) {}
+		bad |= str_add(&crlf, in + i, z - i) | str_add(&crlf, "\r\n", z < len ? 2 : 0);
+	}
+	bad = bad ? -1 : filter(argv, dir, B->dos ? crlf.s : in, B->dos ? crlf.n : len, 5000);
+	str_free(&crlf);
+	if (bad == -1) { core_msg(E, "git blame failed"); return -2; }
+	if (bad) return -1;
+	/* "<object> <line there> <line here> <lines>", the object all zeros */
+	for (const char *p = vout.n ? vout.s : NULL; p; p = strchr(p, '\n'), p += p != NULL) {
+		long at, k;
+		size_t o = strspn(p, "0");
+		if (o < 40 || sscanf(p + o, " %*d %ld %ld", &at, &k) != 2) continue;
+		if (str_addf(lines, "--lines=%ld:%ld", at, at + k - 1) || str_add(lines, "", 1)) { oom(); return -2; }
+		n++;
+	}
+	return n;
+}
+
 /* conform.nvim's verible and clang_format (their range_args, --lines;
    verible with Davy's 4-space indent): the whole text goes through the
    formatter, as 'formatprg' through system() (proc_wait); the edit is
-   where its output differs.  0 ok, -1 with the message set. */
-static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
+   where its output differs.  save: for :w.  0 ok, -1 with the message set. */
+static int formatprg(int k, int save, const char *in, size_t len, size_t a, size_t z, const char **res, size_t *n)
 {
-	char lines[48], end[24], name[PATH_MAX + 20], dir[PATH_MAX];
+	char lines[48], end[24], name[2 * PATH_MAX + 20], dir[PATH_MAX];
 	size_t l0 = text_line_of(B->text, a) + 1, l1 = text_line_of(B->text, z > a ? z - 1 : z) + 1;
 	/* the whole text without --lines, as conform.nvim: verible's lines
 	   mode skips its convergence check and formats 2 of Ibex's 33 files
 	   otherwise (measured) */
 	char *argv[] = { "verible-verilog-format", "--indentation_spaces=4", "-", NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
 	if (k == 2 && (a || z < len)) snprintf(lines, sizeof lines, "--lines=%zu-%zu", l0, l1), argv[2] = lines, argv[3] = "-";
+	FileId fid = { 0 };
+	char real[PATH_MAX];
+	/* git blame does not follow a symlink, :w writes through it */
+	const char *f = k == 4 && !file_real(B->full, real) ? real : B->full, *b = f + strlen(f);
+	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
+	snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
+	static Str since;        /* since_head()'s, and argv with them */
+	static char **with;
+	since.n = 0;
+	int nc = k == 4 && save ? since_head(dir, (char *)b, in, len, &since) : -1;
+	if (nc == -2) return -1;
+	if (!nc) { *res = in, *n = len; return 0; }
 	/* clang-format finds the .clang-format above the file it is told of */
 	if (k == 4) {
 		snprintf(name, sizeof name, "--assume-filename=%s", B->path);
 		snprintf(lines, sizeof lines, "--lines=%zu:%zu", l0, l1);
 		argv[0] = "clang-format", argv[1] = name, argv[2] = a || z < len ? lines : NULL;
+	}
+	if (nc > 0) {
+		char **v = realloc(with, ((size_t)nc + 3) * sizeof *v), *s = since.s;
+		if (!v) return oom();
+		with = v;
+		*v++ = argv[0], *v++ = argv[1];
+		for (int i = 0; i < nc; i++, s += strlen(s) + 1) *v++ = s;
+		*v = NULL;
 	}
 	/* dotnet format reads no stdin and applies a repository's .editorconfig
 	   only inside it (a copy in /tmp got spaces where Pinta's says tabs,
@@ -2007,10 +2076,6 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	   which packages there are (11 ms on a small file, 48 with a missing
 	   import to find among a module's 14 dependencies; medians of 7) */
 	if (k == 8) argv[0] = "goimports", argv[1] = "-srcdir", argv[2] = B->full, argv[3] = NULL;
-	FileId fid = { 0 };
-	const char *f = B->full, *b = f + strlen(f);
-	while (b > f && b[-1] != '/' && b[-1] != '\\') b--;
-	snprintf(dir, sizeof dir, "%.*s", (int)(b - f), f);
 	if (k == 5) {
 		snprintf(name, sizeof name, "%s.homeros.%s", dir, b);
 		char kept[8];
@@ -2018,17 +2083,11 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 		char *v[] = { "dotnet", "format", "whitespace", dir, "--folder", "--include", name, NULL };
 		memcpy(argv, v, sizeof v);
 	}
-	int bad = 0, id = proc_spawn(argv, k == 6 ? dir : NULL, on_fmt, &bad);
-	if (id >= 0) {
-		vout.n = 0;
-		if (k != 5) bad |= proc_write(id, in, len);
-		proc_close(id);
-		bad |= proc_wait(id, k == 5 ? 30000 : 1000);
-	}
+	int bad = filter(nc > 0 ? with : argv, k == 6 ? dir : NULL, k == 5 ? NULL : in, len, k == 5 ? 30000 : 1000), none = bad == -2;
 	if (k == 5) {
 		char *out;
 		size_t on;
-		if (id >= 0 && !bad) {
+		if (!bad) {
 			bad = file_load(name, &out, &on, &fid) != 0;
 			if (!bad) on = file_crlf(out, on), vout.n = 0, bad = str_add(&vout, out, on), free(out);
 		}
@@ -2038,7 +2097,7 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 	   refuses it; so is an output that stops in a line */
 	const char *was = in, *now = vout.s;
 	bad |= match_trim(&was, len) && (!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');
-	if (id < 0 || bad) { core_msg(E, id < 0 ? "Cannot run %s" : "%s failed", argv[0]); return -1; }
+	if (bad) { core_msg(E, none ? "Cannot run %s" : "%s failed", argv[0]); return -1; }
 	*res = vout.s ? vout.s : "", *n = vout.n;
 	return 0;
 }
@@ -2046,30 +2105,30 @@ static int formatprg(int k, const char *in, size_t len, size_t a, size_t z, cons
 /* The buffer's formatter over bytes [a, z) (sqlfmt's range; verible's
    and clang-format's lines; zig fmt's whole text): only the changes are applied, so undo and
    the cursor keep the rest */
-int buf_format(size_t a, size_t z)
+int buf_format(size_t a, size_t z, int save)
 {
 	const char *res;
+	char *in = NULL;
 	size_t n;
 	int kept = 0, k = fmt_kind();
 	if (k == 1) {
 		if ((kept = sqlfmt(B->path, B->text, &a, &z, &res, &n)) < 0) return oom();
 	} else {
 		size_t len = text_len(B->text), p = 0, q = 0;
-		char *in = malloc(len + 1);
-		if (!in) return oom();
+		if (!(in = malloc(len + 1))) return oom();
 		text_read(B->text, 0, in, len);
-		int r = k == 3 ? syntax_zig_fmt(B->syn, &res, &n) : formatprg(k, in, len, a, z, &res, &n);
+		int r = k == 3 ? syntax_zig_fmt(B->syn, &res, &n) : formatprg(k, save, in, len, a, z, &res, &n);
 		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");
 		/* a whole text: the bytes that differ from it */
 		if (!r) {
 			while (p < len && p < n && in[p] == res[p]) p++;
 			while (q < len - p && q < n - p && in[len - 1 - q] == res[n - 1 - q]) q++;
 		}
-		free(in);
-		if (r) return r == -2 ? oom() : -1;
+		if (r) { free(in); return r == -2 ? oom() : -1; }
 		a = p, z = len - q, res += p, n -= p + q;
 	}
 	replace(a, z, res, n);
+	free(in);   /* res may be in it */
 	if (kept) core_msg(E, "%d statement%s kept as written", kept, kept == 1 ? "" : "s");
 	return 0;
 }
@@ -2192,7 +2251,7 @@ static void format_lines(long line_count)
 void op_format(Oparg *oap)
 {
 	if (fmt_on(0)) {
-		buf_format(core_line_start(E, (size_t)oap->start.lnum), core_line_start(E, (size_t)oap->end.lnum + 1));
+		buf_format(core_line_start(E, (size_t)oap->start.lnum), core_line_start(E, (size_t)oap->end.lnum + 1), 0);
 		return;
 	}
 	/* the cursor where gq was typed, so u puts it back there */

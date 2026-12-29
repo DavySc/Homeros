@@ -8,7 +8,7 @@ Same == UNCHANGED vars
 \* The steps by name, then how the save ended, as its caller sees it.
 Act(e) ==
   CASE e = "Start" -> Start /\ ~force' [] e = "Check" -> Check [] e = "WriteTmp" -> WriteTmp
-    [] e = "Swap" -> Swap [] e \in {"ExtWrite", "ExtMove"} -> ExtWrite [] e = "ExtDelete" -> ExtDelete
+    [] e = "Swap" -> Swap [] e = "SyncDir" -> SyncDir [] e = "Unsynced" -> SyncFail [] e \in {"ExtWrite", "ExtMove"} -> ExtWrite [] e = "ExtDelete" -> ExtDelete
     [] e = "Reload" -> Reload
     [] e = "Crash" -> IF pc = "idle" THEN Same ELSE Crash
     [] e = "Failed" -> IF pc = "idle" THEN told = "err" /\ Same ELSE Fail

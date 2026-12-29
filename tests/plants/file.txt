@@ -2,12 +2,12 @@
 file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same(id, &now)) return SAVE_CHANGED;~
 file: a file deleted since is refused~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
 file: a deleted file made again over one that appeared meanwhile~test TESTS=file_save~~src/file/file.c~(force ? rename(tmp, real) : file_move(tmp, real))~(rename(tmp, real))
-file: in place, the backup a crash left overwritten (SaveInPlace reuse)~test TESTS=file_save~~src/file/file.c~O_WRONLY | O_CREAT | O_EXCL)~O_WRONLY | O_CREAT | O_TRUNC)
+file: in place, the backup a crash left overwritten (SaveInPlace reuse)~test TESTS=file_save~~src/file/state.c~O_WRONLY | O_CREAT | O_EXCL)~O_WRONLY | O_CREAT | O_TRUNC)
 file: rename without fsync (Save_nofsync)~test TESTS=file_save~~src/file/file.c~if (write_text(fd, t, n, dos, &w) || fsync(fd) || fstat(fd, &st))~if (write_text(fd, t, n, dos, &w) || fstat(fd, &st))
 file: identity by path after the swap (review 0, finding 3)~test TESTS=file_save~~src/file/file.c~	*id = mine;~	if (stat(real, &st) == 0) ident(&st, id); else *id = mine;
 file: load identity taken after reading (review 0, finding 3)~test TESTS=file_save~~src/file/load.c~	close(fd);¶	if (!b) { memset~	close(fd);¶	file_id(path, id);¶	if (!b) { memset
 load: a text's identity taken after reading~test TESTS=file_save~~src/file/load.c~		close(fd);¶	}¶	if (!t)~		close(fd);¶		file_id(path, id);¶	}¶	if (!t)
-file: in place without a durable backup~test TESTS=file_save~~src/file/file.c~if (copy_fd(fd, b) || fsync(b)) {~if (copy_fd(fd, b)) {
+file: in place without a durable backup~test TESTS=file_save~~src/file/file.c~if (copy_fd(fd, b) || fsync(b) || state_sync_dir(bak)) {~if (copy_fd(fd, b) || state_sync_dir(bak)) {
 file: in place without the recheck after the copy~test TESTS=file_save~~src/file/file.c~	if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }~
 file: in place, torn file not put back~test TESTS=file_save~~src/file/file.c~	if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0~	if (b >= 0 && 0 && lseek(fd, 0, SEEK_SET) == 0
 file: foreign owner lost (temp kept though fchown failed)~test TESTS=file_save~~src/file/file.c~		    && fchown(fd, st.st_uid, st.st_gid))) {~		    && fchown(fd, st.st_uid, st.st_gid) && 0)) {
@@ -36,7 +36,7 @@ journal: no new base after a failed append (review of PR 16, 2)~test TESTS=file_
 journal: a record that does not apply blocks the journal (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~		if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;¶~
 file: dangling symlink saved over the link (review of PR 16, 4)~test TESTS=file_save~~src/file/file.c~		ssize_t k = readlink(real, l, sizeof l);~		ssize_t k = (errno = EINVAL, -1);
 file: no :w! without a backup (review of PR 16, 5)~test TESTS=file_save~~src/file/file.c~	if (!backed && !force) goto err;~	if (!backed) goto err;
-file: backup's directory not fsynced (review of PR 16, 6)~test TESTS=file_save~~src/file/file.c~		state_sync_dir(bak);   /* the backup's name durable too, before the recheck: the window after it stays short */¶~
+file: backup's directory not fsynced (review of PR 16, 6)~test TESTS=file_save~~src/file/file.c~ || fsync(b) || state_sync_dir(bak)) {~ || fsync(b)) {
 core wiring: recovery requires the old identity (review of PR 16, 3)~test TESTS=file_core~~src/core/core.c~	int same = tn == n && ~	int same = same_id(id, &b->id) && tn == n && 
 core wiring: an edit journalled with the state before it (review of PR 16, 7)~test TESTS=file_core~~src/core/core.c~	jnext = js;¶~
 core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) {~0) {
@@ -52,6 +52,7 @@ journal: the base's sum without its rotation, so journals on disk go unread~test
 win: ReplaceFileW instead of the rename (caught under Wine, whose ReplaceFileW is three renames; on Windows maybe not)~win WIN=file~~src/file/win.c~	if (!MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH | (now.exists || force ? MOVEFILE_REPLACE_EXISTING : 0))) {~	if (now.exists ? !ReplaceFileW(w, tmp, NULL, 0, NULL, NULL) : !MoveFileExW(tmp, w, MOVEFILE_WRITE_THROUGH)) {
 win: no check before saving~win WIN=file~~src/file/win.c~	if (!force && now.exists && !file_same(id, &now)) { DeleteFileW(tmp); return SAVE_CHANGED; }~
 win: a file deleted since is refused~win WIN=file~~src/file/win.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
+win: writev goes on to the next piece after a short write~win WIN=file~~src/file/win.c~		if ((size_t)w < v[i].iov_len) break;~		if (w < 0) break;
 win: one watch handle per file, not per directory~win WIN=file~~src/file/win.c~	for (int i = 0; i < nd; i++) if (!wcscmp(d[i].dir, full)) { d[i].n++; return (int)(intptr_t)d[i].h; }~
 win: watch never reports~win WIN=file~~src/file/win.c~	return !file_same(id, &now);~	return 0 && !file_same(id, &now);
 win: journal without the lock~win WIN=file~~src/file/win.c~	if (!LockFileEx(h, (look ? 0 : LOCKFILE_EXCLUSIVE_LOCK) | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o)) return fail();~	if (!LockFileEx(h, (look ? 0 : LOCKFILE_EXCLUSIVE_LOCK) | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &o) && 0) return fail();
@@ -125,7 +126,7 @@ core wiring: the start compared but for its last byte (review of PR 275)~test TE
 core wiring: the follow path keeps the old noeol (review of PR 275)~test TESTS=file_core~~src/core/core.c~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = noeol;~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = at ? b->noeol : noeol;
 save: a new file cannot be saved where rename knows no flags, as on NFS~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶~	return -1;¶
 save: a move refused by the kernel is tried again without the check~test TESTS=file_save~~src/file/file.c~	if (errno != EINVAL && errno != ENOSYS) return -1;¶~
-save: where rename knows no flags, a new file replaces one made meanwhile~test TESTS=file_save~~src/file/file.c~	if (!lstat(to, &st)) { errno = EEXIST; return -1; }~	if (0 && !lstat(to, &st)) { errno = EEXIST; return -1; }
+save: where rename knows no flags, a new file replaces one made meanwhile~test TESTS=file_save~~src/file/file.c~	if (!lstat(to, &st)) errno = EEXIST;~	if (0 && !lstat(to, &st)) errno = EEXIST;
 save: a file cannot be saved where rename knows no exchange~test TESTS=file_save~~src/file/file.c~			if (errno != EINVAL && errno != ENOSYS) {~			if (errno) {
 core wiring: a deleted file empties its buffer, past 10000 lines for good~test TESTS=file_core~~src/core/core.c~	if (follow && !id.exists) return -3;~
 core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
@@ -153,16 +154,33 @@ journal: a journal the disk refuses when recovered counts as on it~test TESTS=fi
 journal: a text without a name takes the number of one a crash left (Session reuse)~test TESTS=file_journal~~src/file/journal.c~		if (n || !r ||~		if (n || r >= 0 ||
 journal: a file whose folder is gone has no journal~test TESTS=file_journal~~src/file/state.c~*path == '/' && strlen(path) < PATH_MAX ?~0 ?
 journal: what holds no text counts as left by a crash~test TESTS=file_journal~~src/file/journal.c~	if (r != 1) return;~	if (r) return;
-journal: looking at what a crash left removes it (Session sweep)~test TESTS=file_journal~~src/file/journal.c~	strcpy(path, j->file);¶	leave(j, t);~	strcpy(path, j->file);¶	text_free(t);¶	journal_close(j);
+journal: looking at what a crash left removes it (Session sweep)~test TESTS=file_journal~~src/file/journal.c~	text_free(t);¶	journal_leave(j);¶	l->n++;~	text_free(t);¶	journal_close(j);¶	l->n++;
 journal: what a newer build wrote is cut off and removed~test TESTS=file_journal~~src/file/journal.c~	if (r->ok && !memcmp(m, MAGIC, 7) && m[7] > MAGIC[7]) return -1;¶~
 core: a text without a name asks for the journal it cannot have at every edit~test TESTS=file_core~~src/core/core.c~!b->nofile && b->jerr >= 0 && journal_nameless~!b->nofile && journal_nameless
 core: what a crash left counts as opened when its journal is not~test TESTS=file_core~~src/core/core.c~			core_msg(e, NOJOURNAL);¶			return;~			c->opened++;¶			return;
 journal: a start keeps each journal's lock while it reads it (review of PR 352, 1)~test TESTS=file_journal~~src/file/state.c~	if (look) flock(fd, LOCK_UN);¶~
 journal: an open does not wait for another's look~test TESTS=file_core~~src/file/journal.c~how == WAIT ? TRIES : 0;~0;
-journal: a text without a name is listed as a file~test TESTS=file_journal~~src/file/journal.c~	int n = atoi(name);   /* a path's name starts with no digit */~	int n = 0;
+journal: a text without a name is listed as a file~test TESTS=file_journal~~src/file/journal.c~	int n = journal_nr(j);~	int n = 0;
 core: a tool's buffer gets a journal~test TESTS=file_core~~src/core/core.c~!b->path && !b->nofile && b->jerr >= 0~!b->path && b->jerr >= 0
 core: a file whose journal another editor holds is journalled under a number~test TESTS=file_core~~src/core/core.c~!b->path && !b->nofile && b->jerr >= 0~!b->nofile && b->jerr >= 0
 core: a filled buffer's journal goes on from its old text~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	b->flags &=~	b->flags &=
 core: the start screen's empty buffer stays in the list beside the text~test TESTS=file_core~~src/core/core.c~		if (nr) core_buf_delete(e, nr, 0);~		if (nr && 0) core_buf_delete(e, nr, 0);
+journal: a look goes on as an open and cuts what it looks at (review of PR 352, 11)~test TESTS=file_journal~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
+win: a look cuts the journal it looks at~win WIN=file~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
+core: a text without a name comes back in place of the file shown (review of PR 352, 12)~test TESTS=file_core~~src/core/core.c~int nr = reusable(e, e->buf) ? e->buf->nr : 0;~int nr = e->buf->nr;
 core wiring: a change between the load and the watch is marked, not read~test TESTS=file_core~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;
 journal: the base's sum taken after a write that stopped short moved its pieces on~test TESTS=file_journal~~src/file/journal.c~	s = str_hash(s, h, sizeof h);~	s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);
+save: a directory that would not sync goes unsaid (Save_quietdir)~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real), r;
+save: a file system that syncs no directory cannot be saved on~test TESTS=file_save~~src/file/state.c~	int r = fsync(fd) && errno != EINVAL && errno != ENOTSUP && errno != ENOSYS ? -1 : 0;~	int r = fsync(fd);
+save: a mount that answers ENOTSUP to a directory's sync cannot be saved on (review of PR 378, B1)~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOSYS
+save: a mount that answers ENOSYS to a directory's sync cannot be saved on~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOTSUP
+save: a directory that cannot be opened counts as synced~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return 0;
+save: unsynced, the other program's version goes unsaid~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real) ? (void)(*kept = 0), SAVE_UNSYNCED : r;
+file: a failed look at an open file leaves it open~test TESTS=file_save~~src/file/file.c~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	close(fd);~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	if (e == EINVAL) close(fd);
+core: undone after E667, the buffer counts as saved (review of PR 378, B2)~test TESTS=file_core~~src/core/core.c~	if (r == SAVE_UNSYNCED) {¶		b->saved_seq = (unsigned long)-1;~	if (r == SAVE_UNSYNCED) {
+core: after :w! and E667 our own text is an outside change~test TESTS=file_core~~src/core/core.c~		b->saved_seq = (unsigned long)-1;¶		b->changed = 0;~		b->saved_seq = (unsigned long)-1;
+core: E667 does not say where the other program's version is~test TESTS=file_core~~src/core/core.c~*kept ? "; another program's version is in " : "", kept);~"", "");
+save: a file in a directory we may not read cannot be saved~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return -1;
+save: where rename knows no flags, a name that cannot be looked at is written over~test TESTS=file_save~~src/file/file.c~	else if (errno == ENOENT) return rename(from, to);~	else return rename(from, to);
+file: a failed look at an open file reads what stood in memory~test TESTS=file_save~~src/file/file.c~	if (fstat(fd, &st)) e = errno;~	if (fstat(fd, &st)) {}
+core: a save whose directory would not sync counts as saved~test TESTS=file_core~~src/core/core.c~	if (r == SAVE_UNSYNCED) {~	if (r == SAVE_UNSYNCED) r = SAVE_OK;¶	if (0) {

@@ -80,7 +80,7 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 	if (flags & MOUSE_RELEASED) {
 		/* a status line pressed and let go without a drag focuses its window */
 		if ((status_off || sep_off) && !did_drag) flags &= ~(MOUSE_FOCUS | MOUSE_DID_MOVE);
-		E->drag = NULL;
+		core_drag_end(E);
 		did_drag = 0;
 	}
 	if ((flags & MOUSE_DID_MOVE) && prev_row == row && prev_col == col) {

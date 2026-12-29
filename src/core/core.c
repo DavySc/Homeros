@@ -224,7 +224,7 @@ static void based(Buf *b)
 	Text *t;
 	unsigned st;
 	FileId id;
-	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless(0, &b->journal, &t, &st, &id)) b->jerr = 2;
+	if (!b->journal && !b->path && !b->nofile && b->jerr >= 0 && journal_nameless(JOURNAL_TEXT, 0, &b->journal, &t, &st, &id)) b->jerr = 2;
 	if (b->journal && journal_base(b->journal, b->text, jstate(b), &b->id)) b->jerr = 1;
 }
 
@@ -784,21 +784,24 @@ oom:
 	return -1;
 }
 
-/* A new buffer on path (NULL: empty, no name), numbered after the last.
-   NULL on error, msg set. */
-static Buf *buf_new(Editor *e, const char *path)
+/* A new buffer on path (NULL: empty, no name), numbered after the last, its
+   file read now or not.  NULL on error, msg set. */
+static Buf *buf_make(Editor *e, const char *path, int load)
 {
 	Buf *b = calloc(1, sizeof *b), **p = &e->bufs;
 	if (!b) { core_msg(e, "out of memory"); return NULL; }
 	/* numbered before the load, which hands b to git by its number */
 	b->nr = top_file_num + 1;
-	if (buf_load(e, b, path)) { free(b); return NULL; }
+	b->watch = -1;
+	if (load ? buf_load(e, b, path) : !(b->path = buf_name(path, &b->full))) { free(b); return NULL; }
 	while (*p) p = &(*p)->next;
 	top_file_num++;
 	*p = b;
 	wininfo_reset(b, e->win);
 	return b;
 }
+
+static Buf *buf_new(Editor *e, const char *path) { return buf_make(e, path, 1); }
 
 /* u_savecommon() keeps a-z, < and > as they were when a group opened, and
    u_undoredo() swaps them back in.  A group's marks by its number (m[26]
@@ -936,6 +939,12 @@ static void buf_list(Editor *e, Buf *b)
 	*p = b;
 }
 
+Buf *core_buf_add(Editor *e, const char *path)
+{
+	Buf *b = core_buf_path(e, path);
+	return b ? buf_list(e, b), b : buf_make(e, path, 0);
+}
+
 static void buf_free(Buf *b)
 {
 	wininfo_clear(b);
@@ -990,6 +999,14 @@ void core_folds(Editor *e, Buf *b, size_t r1, size_t r2)
 		fold_update(w->fold, a, z, n);
 		win_invalidate(w);   /* changed_window_setting(): the view is looked at again */
 	}
+}
+
+int core_parse(Editor *e, Buf *b, int (*stop)(void))
+{
+	size_t r1, r2;
+	int r = syntax_update(b->syn, b->text, stop, &r1, &r2);
+	if (r1 < r2) core_folds(e, b, r1, r2);
+	return r;
 }
 
 int core_fold(Editor *e, int op, size_t line, long count)
@@ -1245,7 +1262,8 @@ int core_buf_rename(Editor *e, Buf *b, const char *path)
 	b->path = name;
 	b->full = full;
 	/* a copy, as a move to another file system makes, is another file; one that
-	   changed keeps the old identity, so that the watch sees it */
+	   changed keeps the old identity, so that the watch sees it.  One of the
+	   same length cannot be told from a copy here: the caller looks first */
 	FileId id;
 	if (!b->changed && !file_id(path, &id) && id.size == b->id.size && (id.dev != b->id.dev || id.ino != b->id.ino)) b->id = id;
 	/* the unsaved text is in the new journal before the old one goes; what
@@ -1330,7 +1348,7 @@ static void left(void *ctx, const char *path, int n)
 		int nr = reusable(e, e->buf) ? e->buf->nr : 0;
 		Buf *b = buf_new(e, NULL);
 		if (!b) return;
-		if (journal_nameless(n, &b->journal, &t, &st, &id) != 1) {
+		if (journal_nameless(JOURNAL_TEXT, n, &b->journal, &t, &st, &id) != 1) {
 			core_buf_delete(e, b->nr, 1);
 			core_msg(e, NOJOURNAL);
 			return;
@@ -1342,18 +1360,19 @@ static void left(void *ctx, const char *path, int n)
 	c->opened++;
 }
 
-void core_left(Editor *e, int open)
+int core_left(Editor *e, int open)
 {
 	Crashed c = { e, 0 };
 	if (!open) {
 		char was[sizeof e->msg];
-		int k = journal_left(NULL, NULL);
+		int k = journal_left(JOURNAL_TEXT, NULL, NULL);
 		strcpy(was, e->msg);
 		if (k) core_msg(e, "a crash left unsaved text: %d (SPC D s opens it)%s%s", k, *was ? "; " : "", was);   /* first, as a long file name fills the line */
-		return;
+		return k;
 	}
-	int n = journal_left(left, &c);
+	int n = journal_left(JOURNAL_TEXT, left, &c);
 	if (c.opened == n) core_msg(e, n ? "%d recovered from the crash journal (SPC , lists them)" : "No unsaved text left by a crash", n);
+	return n;
 }
 
 int core_edit_file(Editor *e, const char *path, int force) { return edit_file(e, path, force, 0); }
@@ -1366,23 +1385,6 @@ int core_new(Editor *e, int vertical)
 }
 
 int edit_split(Editor *e, const char *path) { return edit_file(e, path, 0, 1); }
-
-int core_below(Editor *e, int *nr, int go)
-{
-	Buf *b = *nr ? core_buf_find(e, *nr) : NULL;
-	long w = b ? core_buf_shown(e, *nr) : 0;
-	if (w && go < 0) {   /* from the window: the one above took its room */
-		int in = e->buf->nr == *nr;
-		if (core_win_goto(e, 'w', w) || core_close(e, 0)) return -1;
-		return in ? 0 : core_win_goto(e, 'p', 1);
-	}
-	if (w && !go) return 0;
-	/* sizes set, a split has only the window's own room: a line's, make it more */
-	if (!w && e->layout->set && e->win->h < 3) core_resize(e, 0, e->rows / 3, 1);
-	if (w ? core_win_goto(e, 'w', w) : b ? core_split(e, 0, 0) || core_buf_goto(e, *nr) : core_new(e, 0)) return -1;
-	*nr = e->buf->nr;
-	return go > 0 ? 0 : core_win_goto(e, 'p', 1);
-}
 
 /* split: the window was split for this command (no buflist_altfpos()) */
 static int edit_file(Editor *e, const char *path, int force, int split)
@@ -1985,7 +1987,7 @@ int core_modified(const Buf *b) { return b->undo && !b->nofile && undo_seq(b->un
 /* core_write; 1: written, and the message says where another program's version is kept */
 static int save(Editor *e, Buf *b, int force)
 {
-	char kept[4096];
+	char kept[4096] = "";
 	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }
 	/* oil's BufWriteCmd: the file manager's buffer writes its actions */
 	if (!strncmp(b->path, "oil://", 6)) return tools_write(e, b);
@@ -2007,6 +2009,15 @@ static int save(Editor *e, Buf *b, int force)
 	int r = file_save(b->path, b->text, n, b->dos, &b->id, force, kept, sizeof kept);
 	if (r == SAVE_CHANGED) {
 		core_msg(e, "E13: \"%s\" changed on disk since it was read (add ! to override)", b->path);
+		return -1;
+	}
+	/* a failed fsync is a failed write (E667), here also the directory's,
+	   which Neovim never syncs: still modified, and the journal kept.  The
+	   file has this text already, so undo gives no saved one either */
+	if (r == SAVE_UNSYNCED) {
+		b->saved_seq = (unsigned long)-1;
+		b->changed = 0;
+		core_msg(e, "E667: Fsync failed: the directory of \"%s\": %s%s%s", b->path, strerror(errno), *kept ? "; another program's version is in " : "", kept);
 		return -1;
 	}
 	if (r != SAVE_OK && r != SAVE_KEPT) {

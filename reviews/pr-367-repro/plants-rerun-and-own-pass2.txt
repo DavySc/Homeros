@@ -1,0 +1,18 @@
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	keys: SPC m's keys all build
+caught: FAIL test_tools_cmake	lsp: the first answer kept after csharp/metadata leaks
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	cmake: a ' in a file's name not escaped for sh
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	cmake: a file alone run in the editor's directory, not its own
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: the same command again (SPC c c, Enter) runs in the editor's directory
+caught: FAIL test_tools_cmake	cmake: a reply string longer than its buffer copied anyway
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	term: a program that ended with 0 leaves its terminal open
+NOT CAUGHT	own2: a value of 64 bytes copied
+NOT CAUGHT	own2: no line end after the value refused
+caught: tests/test_tools_cmake.c:771: CHECK(0) failed	own2: CRLF refused
+caught: tests/test_tools_cmake.c:780: CHECK(0) failed	own2: the opening quote kept in the value
+caught: tests/test_tools_cmake.c:786: CHECK(0) failed	own2: a value after text on the closing quote taken
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: SPC c c with words added runs in the editor's directory
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	tools: :CMake test builds only, no CTest
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	tools: :CMake test drops its arguments
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: any command with the same first letter runs where the last ran
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	cmake: ctest for another build type than the project's (PR 222's review, M18)
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	cmake: a file alone's build end runs as the buffer looked at last says

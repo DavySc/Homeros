@@ -1,0 +1,30 @@
+rv20: DEL stays in a cell~test TESTS=grid~~src/grid/grid.c~if (*s < 0x20 || *s == 0x7f || (~if (*s < 0x20 || (
+rv21: a C1 control character stays in a cell (the flow and its model terminal)~flows FLOWS=tests/flow_rex.txt~~src/grid/grid.c~ || (*s == 0xc2 && n > 1 && s[1] < 0xa0))~)
+rv22: DEL stays in a cell (the flow and its model terminal)~flows FLOWS=tests/flow_rex.txt~~src/grid/grid.c~if (*s < 0x20 || *s == 0x7f || (~if (*s < 0x20 || (
+rv23: a C1 control character stays in a cell (the terminal's tests)~test TESTS=grid_diff~~src/grid/grid.c~ || (*s == 0xc2 && n > 1 && s[1] < 0xa0))~)
+tty: every cell sent every frame~test TESTS=grid_diff~~src/tty/tty.c~			if (grid_cell_eq(x, y)) continue;~
+tty: a frame outside a synchronized update~test TESTS=grid_diff~~src/tty/tty.c~	outs("\x1b[?2026h\x1b[?25l");~	outs("\x1b[?25l");
+tty: no blanks before a non-ASCII wide character~test TESTS=grid_diff~~src/tty/tty.c~			if (wide && x->len > 1) {~			if (0) {
+tty: no cursor move after a non-ASCII character~test TESTS=grid_diff~~src/tty/tty.c~			pr = x->len == 1 ? r : -1;~			pr = r;
+tty: a failed resize leaves the update open~test TESTS=grid_diff~~src/tty/tty.c~{ outs("\x1b[?25h\x1b[?2026l"); flush(); return; }~return;
+tty: output never flushed when full~test TESTS=grid_diff~~src/tty/tty.c~		if ((on += k) == sizeof ob) flush();~		if ((on += k) == sizeof ob) on = 0;
+tty: erase under the last frame's attribute~test TESTS=grid_diff~~src/tty/tty.c~outs("\x1b[0m\x1b[H\x1b[2J");~outs("\x1b[H\x1b[2J");
+tty: the cursor shown while drawing~test TESTS=grid_diff~~src/tty/tty.c~outs("\x1b[?2026h\x1b[?25l");~outs("\x1b[?2026h");
+tty: a changed face keeps the last style~test TESTS=grid_diff~~src/tty/tty.c~			if (k != a) { a = k; style(x); }~			if ((x->attr) != (a & 255)) { a = k; style(x); }
+tty: a wrong colour in the shared face table~test TESTS=grid_diff~~ref/theme.c~{ {166, 227, 161}, {0, 0, 0}, FACE_FG, {0} },     /* string: green */~{ {166, 227, 160}, {0, 0, 0}, FACE_FG, {0} },     /* string: green */
+tty: foreground channels in the wrong order~test TESTS=grid_diff~~src/tty/tty.c~f->fg[0], f->fg[1], f->fg[2]~f->fg[2], f->fg[1], f->fg[0]
+tty: a face's background not sent~test TESTS=grid_diff~~src/tty/tty.c~	if (b->style & FACE_BG) n +=~	if (0) n +=
+tty: a face's style bits not sent~test TESTS=grid_diff~~src/tty/tty.c~f->style & FACE_ITALIC ? ";3"~0 ? ";3"
+tty: a long cluster printed from the cell's number~test TESTS=grid_diff~~src/tty/tty.c~out(grid_text(x), x->len);~out(x->ch, x->len < 4 ? x->len : 4);
+tty: a cluster's ambiguity read from the cell's number~test TESTS=grid_diff~~src/tty/tty.c~if (wide && x->len > 1) {~if (wide && x->ch[0] >= 0x80) {
+tty: a new background layer sends no new style~test TESTS=grid_diff~~src/tty/tty.c~(unsigned long)x->bg << 16 | x->face~x->face
+tty: the background layer is not drawn~test TESTS=grid_diff~~src/tty/tty.c~b->bg[0], b->bg[1], b->bg[2]);~f->bg[0], f->bg[1], f->bg[2]);
+tty: a wrong colour for a UI face (the status line's)~test TESTS=grid_diff~~ref/theme.c~{ {205, 214, 244}, {24, 24, 37}, FACE_FG | FACE_BG, {0} },  /* status line:~{ {205, 214, 244}, {24, 24, 38}, FACE_FG | FACE_BG, {0} },  /* status line:
+tty: the cursor line's colour wrong in the shared face table~test TESTS=grid_diff~~ref/theme.c~{ {0, 0, 0}, {42, 43, 60}, FACE_BG, {0} },~{ {0, 0, 0}, {42, 43, 61}, FACE_BG, {0} },
+tty: a heading bar's colour wrong in the shared face table~test TESTS=grid_diff~~ref/theme.c~{ {0, 0, 0}, {50, 40, 58}, FACE_BG, {0} },~{ {0, 0, 0}, {90, 61, 80}, FACE_BG, {0} },
+tty: the layer's foreground drawn too~test TESTS=grid_diff~~src/tty/tty.c~	if (f->style & FACE_FG) n +=~	if (x->bg) f = b;¶	if (f->style & FACE_FG) n +=
+tty: the underline layer left out of the style sent last~test TESTS=grid_diff~~src/tty/tty.c~(unsigned long)x->ul << 24 | ~
+tty: an undercurl sent as an underline~test TESTS=grid_diff~~src/tty/tty.c~";4:3" : u->style~";4" : u->style
+tty: no undercurl colour~test TESTS=grid_diff~~src/tty/tty.c~	if (u->style & FACE_SP) n +=~	if (0) n +=
+tty: the face's own undercurl, not the underline layer's~test TESTS=grid_diff~~src/tty/tty.c~u->style & FACE_UNDERCURL ? ";4:3"~f->style & FACE_UNDERCURL ? ";4:3"
+tty: DapStopped red, not maroon, in the shared face table~test TESTS=grid_diff~~ref/theme.c~{ {235, 160, 172}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped~{ {243, 139, 168}, {0, 0, 0}, FACE_FG, {0} },              /* DapStopped

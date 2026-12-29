@@ -119,7 +119,7 @@ typedef struct {
 } Oparg;
 enum { OP_NOP, OP_DELETE, OP_YANK, OP_CHANGE, OP_LSHIFT, OP_RSHIFT, OP_TILDE,
 	OP_UPPER, OP_LOWER, OP_JOIN, OP_JOIN_NS, OP_REPLACE, OP_INSERT, OP_APPEND,
-	OP_NR_ADD, OP_NR_SUB, OP_FORMAT, OP_COLON, OP_INDENT };
+	OP_NR_ADD, OP_NR_SUB, OP_FORMAT, OP_COLON, OP_INDENT, OP_ZQ };
 
 /* text objects (textobject.c); the Visual state they extend */
 extern int VIsual_active, VIsual_mode, VIsual_reselect;
@@ -153,7 +153,7 @@ long ident_pat(char buf[IDENT_PAT], int g, int c);   /* normal.c: the pattern * 
 long find_ident(int str, long *z, int *ip);   /* normal.c: find_ident_at_pos(), the keyword's start (-1 none), its end *z (grn's default too) */
 int  fmt_kind(void);
 int  fmt_on(int save);   /* keys.c: fmt_kind when its formatter runs now (save: on :w), else 0 */
-int  buf_format(size_t a, size_t z);   /* the edit for bytes [a, z), -1 with the message set */
+int  buf_format(size_t a, size_t z, int save);   /* the edit for bytes [a, z) (save: on :w), -1 with the message set */
 void org_cycle(int dir);   /* cit (1), ciT (-1) on the entry under the cursor */
 int  op_replace(Oparg *oap, int c);
 void op_insert(Oparg *oap, long count1);
@@ -273,6 +273,15 @@ int  mc_next(void);
 void mc_typed(int k, int start);
 void mc_hold(int on);
 void mc_clock_edge(void);
+/* zq{motion}: the motion's keys, whether it searches or goes by lines, the
+   bounds of its steps (b[1] past every line: to the buffer's end, around
+   it with 'wrapscan'), a block's screen columns (block) */
+typedef struct { int k[16], n, search, lines, block; long vc[2]; Pos b[2], at; } Zq;
+void mc_zq(const Zq *q);
+void mc_zq_steps(void);
+extern int ww_right, keepjumps;   /* normal.c: 'whichwrap' l and <Right> (zq's first step), no jump */
+long curswant(void);              /* W->want, MAXCOL after $ */
+void search_keep(int keep);       /* save_search_patterns() (1) and restore_search_patterns() (0) */
 int  ins_plain(void);
 int  ins_waiting(void);
 extern long change_count;

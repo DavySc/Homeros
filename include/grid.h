@@ -200,7 +200,9 @@ enum { CURSOR_BLOCK, CURSOR_BAR, CURSOR_UNDER };   /* bar: 25% of the cell's wid
 int  grid_resize(Grid *g, int rows, int cols);    /* 0 ok, -1 out of memory; cells cleared */
 void grid_free(Grid *g);
 void grid_clear(Grid *g);
-/* Puts one cluster at (r, c) if it fits; returns the cells it took. */
+/* Puts one cluster at (r, c) if it fits, a control character as a blank
+   (a terminal would obey it, so no cell holds one); returns the cells it
+   took. */
 int  grid_put(Grid *g, int r, int c, const unsigned char *s, size_t n, int width, int attr);
 /* The bytes of a cell, len of them. */
 const unsigned char *grid_text(const Cell *c);
