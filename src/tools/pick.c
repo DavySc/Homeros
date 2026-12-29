@@ -34,7 +34,7 @@
 typedef struct {
 	size_t text, tlen, file, flen;
 	long line, col;            /* 1-based line, 0-based byte column; line 0: none */
-	int buf;                   /* the buffer it stands for; PICK_SQL: its dot's face, -1 a heading, -2 shown only to a prompt */
+	int buf;                   /* the buffer it stands for; PICK_SQL: its dot's face, -1 a heading, -2 shown only to a prompt; PICK_SNIPPETS: 1 New snippet */
 	int recent;                /* from the recent source: frecency seeds from its mtime */
 	double score;
 	double frecency;           /* -1: not looked up yet */
@@ -199,6 +199,7 @@ static double score(Item *i)
 {
 	if (P.what == PICK_SQL && i->buf == -1) return i->score = !P.plen;   /* :Connect's heading: hidden by a prompt */
 	if (P.what == PICK_SQL && i->buf == -2 && !P.plen) return i->score = 0;   /* and a database Tab did not list: shown to one */
+	if (P.what == PICK_SNIPPETS && i->buf) return i->score = 1;   /* New snippet: there whatever is typed */
 	int s = match_score(&P.m, P.a + i->text, i->tlen, i->flen ? P.a + i->file : NULL, i->flen);
 	double r = s;
 	if (s && P.what == PICK_SMART && i->flen) {
@@ -574,6 +575,9 @@ static void snippets(void)
 	P.pvfor = -1;
 	while ((n = sql ? sql_pick(P.e, (int)P.nit, &d, &f) : snip_get(P.e, P.prompt, P.plen, (int)P.nit, &d, &b)) && !add(n, strlen(n), NULL, 0, 0, 0, f, 0)
 	       && !put("", 1, &at) && !put(d, strlen(d) + 1, &at) && (sql || !put(b, strlen(b) + 1, &at))) {}
+	/* and the last item makes one, named as the prompt says */
+	d = P.e->ks.visual ? "of the selection" : "named as typed";
+	if (!sql && !add("New snippet", 11, NULL, 0, 0, 0, 1, 0) && !put("", 1, &at) && !put(d, strlen(d) + 1, &at)) put("", 1, &at);
 	over(1);
 }
 
@@ -674,8 +678,13 @@ static void confirm(Editor *e, int k)
 	if (!P.nshown) { close_picker(); return; }
 	Item it = P.it[P.shown[P.sel]];
 	if (P.what == PICK_SNIPPETS) {
+		if (k != KEY_ENTER && it.buf) return;   /* New snippet: nothing to edit or delete */
+		char nm[PROMPT + 1];
+		snprintf(nm, sizeof nm, "%.*s", P.plen ? (int)P.plen : 4, P.plen ? P.prompt : "name");
 		close_picker();
-		snip_insert(e, P.a + it.text);
+		if (it.buf) snip_manage(e, nm, SNIP_NEW);
+		else if (k == KEY_ENTER) snip_insert(e, P.a + it.text);
+		else snip_manage(e, P.a + it.text, k == 5 ? SNIP_EDIT : SNIP_CUT);
 		return;
 	}
 	if (P.what == PICK_SELECT) {
@@ -776,6 +785,9 @@ static int key(Editor *e, int k)
 	case KEY_ENTER: confirm(e, k); return 1;
 	case 19: case 22: case 20:                              /* CTRL-S CTRL-V CTRL-T */
 		if (P.what < PICK_SNIPPETS || P.what == PICK_PROJECTS) confirm(e, k);
+		return 1;
+	case 5: case 24:                                        /* CTRL-E CTRL-X: the snippet in the catalogue */
+		if (P.what == PICK_SNIPPETS) confirm(e, k);
 		return 1;
 	case KEY_DOWN: case 14: case 10: move(1); return 1;    /* Down CTRL-N CTRL-J */
 	case KEY_UP: case 16: case 11: move(-1); return 1;     /* Up CTRL-P CTRL-K */
@@ -953,7 +965,7 @@ static void pick_draw(Editor *e, Grid *g)
 	layout(e, &o, &l, &p, &wide);
 	grid_blank(g, o.y, o.x, o.h, o.w);
 	box_border(g, l, title[P.what]);
-	if (P.what != PICK_SQL) box_border(g, p, NULL);
+	if (P.what != PICK_SQL) box_border(g, p, P.what == PICK_SNIPPETS ? " Ctrl-E edits, Ctrl-X deletes " : NULL);
 	/* the prompt, its line, and the count at its right (input.lua) */
 	int x = grid_puts(g, l.y + 1, l.x + 2, g->cols, "> ", 2, ATTR_NONE, FACE_PICK_PROMPT);
 	int px = grid_puts(g, l.y + 1, x, l.x + l.w - 1, P.prompt, P.pcur, ATTR_NONE, FACE_NONE);

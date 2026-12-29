@@ -48,6 +48,7 @@ flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tes
 flows: a window function picked writes its label~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (c.of != (size_t)-1) return expand(~	if (0) return expand(
 flows: a comma in a repeat is typed~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && COPY(S.s[S.cur].idx) && (k == ',' ||~	if (S.b && COPY(S.s[S.cur].idx) && (0 ||
 flows: a name taken in a blank does not go on~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && name && k == KEY_ENTER) go~	if (S.b && name && k == KEY_TAB) go
+flows: New snippet inserts itself~flows FLOWS=tests/flow_complete.txt~~src/tools/pick.c~if (it.buf) snip_manage(e, nm, SNIP_NEW);¶		else if (k == KEY_ENTER)~if (k == KEY_ENTER)
 flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7~if (k == 1 || k == 3 || k == 6 || k == 7
 flows: the SQL server's lint reads no file's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/lsp/lsp.c~sqlfmt_check(path, d->t, &v)~sqlfmt_check(NULL, d->t, &v)
