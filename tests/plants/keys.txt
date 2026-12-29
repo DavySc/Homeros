@@ -768,7 +768,8 @@ keys: a ] typed first in a Go line does not indent it (recorded traces)~test TES
 keys: Esc leaves a dragged line where it is (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		if (k == KEY_ESC) core_drag(e, 0);¶~
 keys: a press where a quick drag ended is a double click (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~ && row == press_row && col == press_col~
 keys: a double click's release selects the text the line left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag = even)~even)
-keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		E->drag = NULL;¶~
+keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		core_drag_end(E);¶~
+keys: a key that ends a drag gives the tool pane no size (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		core_drag_end(e);~		e->drag = NULL;
 keys: the window losing the focus lets go of the line (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~k < KEY_MOUSE && k != KEY_FOCUS)~k < KEY_MOUSE)
 keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces)~test TESTS=~~src/keys/normal.c~			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;¶~
 keys: r CTRL-V CR on a block breaks its lines (recorded traces)~test TESTS=~~src/keys/ops.c~if (cr || (c != '\r' && c != '\n')) {~if (c != '\r' && c != '\n') {

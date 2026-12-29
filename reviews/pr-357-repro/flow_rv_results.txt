@@ -1,0 +1,17 @@
+# Review of PR 357, finding 1, in the editor itself: results below a query,
+# C-w _ in the query, then SPC r twice.  The last `see` fails on 549c622f:
+# the results open 1 line tall, and stay so for every query.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select n, n*n as square from generate_series(1,3) as g(n)\n' > q.sql
+start q.sql
+see n*n as square
+keys <F5>
+see 3 │ 3 │ 9
+keys <C-w>_
+not 3 │ 3 │ 9
+keys <Space>r
+not Completion time
+keys <C-w>=<Space>r
+see 3 │ 3 │ 9
+keys <Space>r:q!<CR>
+end

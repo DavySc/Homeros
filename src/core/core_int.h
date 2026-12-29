@@ -43,6 +43,7 @@ typedef struct Frame Frame;
 struct Frame {
 	int layout;
 	int size[2];                  /* with the status line and the separator */
+	int fix;                      /* win_equal(): the size a tool pane's frame keeps (fr_newwidth) */
 	int was[2];                   /* the size chosen: a drag, layout_resize() and layout_fit() work from it */
 	size_t topline;               /* a leaf a session brings back: its window's top line, set once it has its size */
 	int set;                      /* the top frame: 'noequalalways', from the first size set by hand to CTRL-W = */
