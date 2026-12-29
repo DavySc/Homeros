@@ -365,17 +365,22 @@ def gen_line(r):
 # --mc: Neovim 0.13's multiple cursors (src/keys/mc.c), against the nvim in
 # $NVIM (0.13): cursors placed, cleared, restored and jumped among, with
 # commands that change the text, which then run at every cursor; the
-# cursors are compared too.  Not built yet, so not sent: Visual edits,
+# cursors are compared too; zq{motion} places them too.  Not built yet,
+# so not sent: Visual mode at the cursors (so no v_zq: the cursors move
+# with a Visual motion) and v_Q (its 'follow' mode),
 # yanks and puts (each cursor's own registers), : and macros at the cursors,
 # g- and g+ (they take the cursors back too: Q j Q j g- leaves none).
-MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>']
+MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>', 'zq', 'zq']
 MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.')]
 def mc_command(r, keys):
     x = r.random()
     if x < .3:
         k = r.choice(MC)
-        if k[0] in '[]': count(r, keys)
+        if k[0] in '[]' or k == 'zq': count(r, keys)
         keys.append(k)
+        # zq{motion}: a cursor at each step of it, or each match of a search
+        if k == 'zq' and r.random() < .3: keys.append(r.choice(['*', '#', 'g*', 'n', 'N', 'gn']))
+        elif k == 'zq': count(r, keys), motion(r, keys, False)
     elif x < .55:
         count(r, keys)
         motion(r, keys, False)

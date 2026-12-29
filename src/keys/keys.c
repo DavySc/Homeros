@@ -222,6 +222,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
 	/* F5 runs SQL, as in SSMS, so SPC m r is free for the rows (Davy's pick, 2026-12-27) */
 	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" }, { " mp", "SQL: preview UPDATE/DELETE" },
+	{ " M", "Multicursor: every match of word" },   /* my-nvim multicursor.lua's zq* */
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
 	{ " s", "+search" }, { " ss", "LSP Workspace Symbols" },   /* the C/C++ queue Davy approved, 2026-12-06 */
@@ -700,6 +701,7 @@ static int map(Editor *e, int k)
 		}
 		if (!strcmp(m, "grn")) { rename_ask(); return 1; }
 		if (*m == 14) { if (mc_next()) keys_feed(e, 'n', 0); return 1; }
+		if (!strcmp(m, " M")) { for (const char *z = "zq*"; *z; z++) keys_feed(e, *z, 0); return 1; }
 		if (!strcmp(m, "gra") || !strcmp(m, " ca")) { code_action(); return 1; }
 		if (*m == 'g' || (!strcmp(m, " ma") && fmt_kind() == 4)) {
 			lsp_go(m[1] == 'O' ? "textDocument/documentSymbol" : m[1] == 'd' ? "textDocument/definition" : m[2] == 'r' ? "textDocument/references"

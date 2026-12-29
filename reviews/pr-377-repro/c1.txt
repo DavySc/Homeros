@@ -1,0 +1,86 @@
+# forms of the operator
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqzq
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | 2zqzqx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq<Esc>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqxx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqiwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqvjx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqVwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq<C-v>jx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jmaggzq'ax
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jwmaggzq`ax
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jmaggzqg'ax
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq2wx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | 2zqwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | 2zq3wx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqfox
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | fozq;x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqtox
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq2fox
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/foo<CR>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq?foo<CR>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/foo/e<CR>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/o/;/b<CR>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/nomatch<CR>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqGx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Gzqggx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq}x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq)x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqLx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqMx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq$x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | wzq0x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jzq^x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq5|x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | "azqwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | vjzqwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Vjzqwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | <C-v>jllzqwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | <C-v>jj$zqlx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | l<C-v>jjjlzqlx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | vjjzqjx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | VjjQx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | wvjjQx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | w<C-v>jjQx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | vjjzq*x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqjA!<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqwxu
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*ciwX<Esc>u
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*ciwX<Esc>j.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*x.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | QjzqwD
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*<C-l>gvd
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqw<C-l>gvd
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqj<C-l>gvd
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | 3zqjx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Gzqjx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jjzqkx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jwwzqbx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | $zqhx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jwzqgex
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jjjzq*x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | qqzqwqx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | i<C-o>zqwX<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Gi<C-o>zqk<C-u><BS><BS><Esc>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | GA<C-o>zqgg<C-o>dgg<Esc>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq#x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | wzqg*x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqNx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgNx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*n
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /bar<CR>ggzqwn
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /o/e<CR>ggzq*<C-l>nx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqw''x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqG<C-l><C-o>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq%x
+a (b) c (d)\n(e)\n | zq%x
+\tfoo\tbar\n\tbaz\n | zqwx
+\tfoo\tbar\n\tbaz\n | <C-v>jlzqlx
+ | zqwx
+ | zqjx
+\n\n\n | zqjx
+x\n | zq*x
+x\n | zqlx
+ab\n | zq$x

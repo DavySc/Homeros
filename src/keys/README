@@ -334,11 +334,45 @@ Choices:
   0.12's): a BS or an arrow that did nothing is dropped, as it never
   reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
   the primary's span did.  It is one undo step.
+  zq{motion} (part 3, mcursor.c's mc_zq()): an operator whose motion
+  places a cursor at each step of it, from the cursor to the buffer's end
+  or, from Visual mode (which zq ends), in the area: whole lines for a
+  linewise motion, each line's part of a block (a short line's end, as
+  v_b_A).  The steps are the motion's keys, run silently with no jump
+  and the primary's curswant in the sandbox; a search (* # / ? n N g* g#
+  gn) steps from match to match ("/" Enter, around the end with
+  'wrapscan'); the first step is where the motion lands from just before
+  the start, on its line at the column it keeps, or from the start;
+  the run stops when the motion fails, stops advancing or passes the end
+  (around the buffer: the first step again).  A motion failing at the
+  cursor does not end it (clearopbeep()); a text object, : or no motion
+  beeps, as does zq in a replay or while a macro is recorded or run; it
+  is not in the redo buffer.  The primary goes to the first step when
+  it is not on one, its gv then selects its target (the match there, else
+  its character or line), and :nohlsearch shows the cursors.  Neovim runs
+  the steps inside the operator (exec_normal_cmd() saves its state);
+  ours runs them once the command is over (mc_clock_edge()), where
+  nothing typed waits; from Insert's CTRL-O that is as the insert
+  resumes, so the primary's step there is where the command left it (on
+  a line's last character, CTRL-O's end of line) and the target's v Esc
+  runs in Normal mode.  Not the same yet: CTRL-O then a Visual area that
+  ends a line's end, when the primary goes to its first step (Neovim
+  moves it past that line's end again: "A C-o vjzql"; with a block, no
+  step on the shorter line).  A match at a line's end ("zq/$"), where
+  Neovim's step is past the end and a second cursor goes on the last
+  character, is its oddity, not copied: ours stays on the character.
+  gm g$ gM g0 are not built, so zq takes them nowhere (Neovim: two
+  steps); zqgo places one cursor, Neovim none.  Visual Q is zqj (:normal! zqj); its 'follow' mode (q=), the
+  cursors' own Visual areas (their gv) and Visual mode at the cursors are
+  not built yet.  Davy's SPC M is zq* (my-nvim multicursor.lua).  / and
+  Enter now keep the last offset, as Neovim's do_search() does.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
-  tests/conform-mc-recorded.json, replayed by make test, holds 1,732
+  tests/conform-mc-recorded.json, replayed by make test, holds 2,595
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
   177 of the review's reduced Insert cases (part 2, measured 2026-12-21),
-  and 27 of a paste or a put at cursors and marks.  A paste goes in at
+  27 of a paste or a put at cursors and marks, and 836 of zq (part 3:
+  hand cases, random zq cases of seeds 1, 4 and 5, from Insert's CTRL-O
+  and the review's).  A paste goes in at
   each cursor in Insert mode, else at the primary only (measured).
   Seeds 1 to 5, 300 cases each: 15 differ (part 1: 31, 33, 25 of seeds 1
   to 3 alone).  Reduced, 13 have no cursor left: Neovim 0.13's own

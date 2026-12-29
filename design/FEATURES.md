@@ -44,10 +44,10 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F3.4](#F3.4) mini.ai text objects | planned |  |  |
 | [F3.5](#F3.5) Syntax-node selection | planned |  |  |
 | [F3.6](#F3.6) Jump anywhere | planned |  |  |
-| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, Q, ]C [C, gQ and C-l as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), and Insert mode at the cursors as it is typed, one undo step; no SPC M, zq, Visual Q or registers of their own at the cursors |
+| [F3.7](#F3.7) Multiple cursors | partial | tests/test_keys_mc.c | C-n, SPC M, Q, ]C [C, gQ, C-l and zq{motion} (in a Visual area too) as Neovim 0.13's multicursor; a Normal or Visual edit runs again at every cursor (Visual as typed), and Insert mode at the cursors as it is typed, one undo step; no q= follow mode (so Visual Q places the cursors only), Visual mode at the cursors or registers of their own there |
 | [F3.8](#F3.8) Markdown keys | planned |  |  |
 | [F3.9](#F3.9) SQL motions and K | partial | tests/test_sql_editor.c | K object info; no statement motions or objects |
-| [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv and -; no SPC R or SPC M |
+| [F4.1](#F4.1) SPC top keys | partial | tests/test_tools_oil.c | SPC , e pv, - and M; no SPC R |
 | [F4.2](#F4.2) SPC f find | partial | tests/test_tools_pick.c | ff fg fr, terminal on Ctrl+.; no Emacs extras |
 | [F4.3](#F4.3) SPC u toggles | partial |  | uk and up; no uu uz uh |
 | [F4.4](#F4.4) SPC x diagnostics | planned |  |  |
