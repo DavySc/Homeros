@@ -374,6 +374,10 @@ Choices:
   hand cases, random zq cases of seeds 1, 4 and 5, from Insert's CTRL-O
   and the review's).  A paste goes in at
   each cursor in Insert mode, else at the primary only (measured).
+  A paste that ends in a line break, then more: Neovim puts what follows
+  at the start of the other cursors' old lines too (Q j Q j, o, "XY\n",
+  "Z": its preview's old place), which is not copied; nor its CTRL-U after
+  a paste, which takes the other cursors' whole line (A, paste, CTRL-U).
   Seeds 1 to 5, 300 cases each: 15 differ (part 1: 31, 33, 25 of seeds 1
   to 3 alone).  Reduced, 13 have no cursor left: Neovim 0.13's own
   changes to plain keys (the cursor after u: S é Esc X u, w d( u, a BS

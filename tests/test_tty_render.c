@@ -232,7 +232,8 @@ int main(void)
 	CHECK(!pump(m, (const unsigned char *)"\x1a", 1, 300));
 	CHECK(frames(&t, from, outn, 0, &nf) == resized_want);
 	/* it did leave the screen and came back, bracketed paste with it */
-	CHECK(has(from, outn, "\x1b[?2004l\x1b[?1049l") && has(from, outn, "\x1b[?1006h\x1b[?2004h"));
+	CHECK(has(from, outn, "\x1b[?2004l\x1b[?1049l\x1b[23;0t") && has(from, outn, "\x1b[22;0t\x1b[?1049h") && has(from, outn, "\x1b[?1006h\x1b[?2004h"));
+	CHECK(!strncmp(t.title, path + 5, strlen(path + 5)) && strstr(t.title, " + (/tmp) - homeros [a]"));   /* sent again after the shell's */
 
 	/* Ctrl-Z, resized while stopped, fg: the last frame is the new size,
 	   drawn whole (frames before it may still be the old size, which this
@@ -244,6 +245,14 @@ int main(void)
 	vt_init(&t, 20, 90, width);
 	vt_resize(&t, 20, 90);
 	CHECK(frames(&t, at, outn, 0, &nf) == stopped_want);
+
+	/* a yank sets the terminal's clipboard, also one longer than the
+	   writer's buffer */
+	from = outn;
+	CHECK(!pump(m, (const unsigned char *)"go0999ix\x1byy99p99yy", 18, 1000));
+	frames(&t, from, outn, 0, &nf);
+	CHECK(t.clips == 2 && t.clipn > 99 * 1000 && t.clipn % 99 == 0 && t.clip[t.clipn - 1] == '\n' && strspn(t.clip, "x") == 999
+	      && !memcmp(t.clip, t.clip + t.clipn / 99, t.clipn - t.clipn / 99));
 
 	/* :q! leaves the terminal as it found it: cooked, main screen */
 	CHECK(pump(m, (const unsigned char *)":q!\r", 4, 5000) == -1);

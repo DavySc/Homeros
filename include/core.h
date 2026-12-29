@@ -564,6 +564,10 @@ void core_pum(Editor *e, const PumItem *items, int n, int sel, size_t col);
    (NormalFloat or Markdown's): the one way to colour a float. */
 void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face);
 
+/* Tab page t's window title into b[0, max), max at least 64: Neovim's default
+   'titlestring', then the page's SPC 5 letter, "main.c + (~/app) - homeros [a]".
+   UTF-8 without control characters, whatever the file's name holds. */
+void core_title(const Editor *e, const Tab *t, char *b, size_t max);
 /* Draw tab page t's windows (NULL: the current one's) with their status
    lines, the command line and the popup into g; the layout takes g's size.
    Allocates nothing. */

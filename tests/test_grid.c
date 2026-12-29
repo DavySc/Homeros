@@ -56,6 +56,14 @@ int main(void)
 	grid_puts(&g, 0, 0, g.cols, "hello", 5, ATTR_NONE, FACE_NONE);
 	present(&g, &shown);
 	CHECK(strstr(out, "hello") && strstr(out, "\x1b[?2026h") && strstr(out, "\x1b[?2026l"));
+	/* no cell passes a terminal's command on, whoever puts it */
+	grid_put(&g, 1, 0, (const unsigned char *)"\x1b", 1, 1, ATTR_NONE);
+	grid_put(&g, 1, 1, (const unsigned char *)"\x7f", 1, 1, ATTR_NONE);
+	grid_put(&g, 1, 2, (const unsigned char *)"\xc2\x9d", 2, 1, ATTR_NONE);
+	grid_put(&g, 1, 3, (const unsigned char *)"\xc2\xa0", 2, 1, ATTR_NONE);
+	for (int c = 0; c < 3; c++) CHECK(g.c[g.cols + c].len == 1 && *grid_text(&g.c[g.cols + c]) == ' ');
+	CHECK(g.c[g.cols + 3].len == 2);
+	present(&g, &shown);
 	size_t idle = present(&g, &shown);
 	CHECK(!strstr(out, "hello") && idle < 40);          /* only the wrapper and cursor */
 	grid_put(&g, 2, 3, (const unsigned char *)"\xc3\xa9", 2, 1, ATTR_REV);

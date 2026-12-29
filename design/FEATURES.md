@@ -38,6 +38,8 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F2.4](#F2.4) % | built | tools/conform.py |  |
 | [F2.5](#F2.5) Mouse | partial | tests/test_core_drag.c | click, drag, double, triple and fourth click select in text windows, copied on release; a separator or status line drags; not yet in the terminal, floats, command line or messages |
 | [F2.6](#F2.6) Bracketed paste | built | tests/test_keys_paste.c | measured under a pseudo-terminal, not yet in Rex or a Windows console |
+| [F2.7](#F2.7) Copying in the terminal | built | tests/flow_rex.txt | not yet tried in Rex or a Windows console |
+| [F2.8](#F2.8) Window and tab title | built | tests/flow_rex.txt |  |
 | [F3.1](#F3.1) Surround | planned |  |  |
 | [F3.2](#F3.2) Align | planned |  |  |
 | [F3.3](#F3.3) Comment | planned |  |  |
@@ -117,6 +119,10 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 <a id="F2.4"></a>`%` is Neovim's built-in one (brackets, C comments, `#if`), not the matchit plugin Neovim 0.12 loads by default, which also pairs words such as Lua's `function`/`end` and differs on some lines (`%` on `a /* x */ (b)`: matchit byte 7, built-in 12; PR 26 review, measured). `tools/conform.py` starts Neovim without matchit. A choice for Davy to overturn (2026-11-17, package 5).
 
 <a id="F2.6"></a>A paste in the terminal (Davy, 2026-12-24: pasting into Homeros inside Rex "can destroy text"): the terminal's bracketed paste (`CSI ? 2004 h`), as Neovim's `vim.paste()`. The text goes in as it is, in one undo step, no key of it run and no indent added, after the cursor in Normal mode, over a Visual selection, where the cursor is in Insert and Replace mode; `.` and a macro repeat it. On the command line, in a picker's prompt, a Git question and a password only its first line goes in. The terminal pane passes it on to its program. Differs from Neovim: a key typed after a paste never overtakes it, and a paste that lost bytes on the way is refused with a message.
+
+<a id="F2.7"></a>Copying in the terminal (Davy, 2026-12-24: a yank in Rex should reach the system clipboard): `clipboard=unnamedplus` through OSC 52, so every yank and delete that sets the clipboard in a window sets the terminal's too. The terminal's clipboard is not read: `p` puts the editor's last yank or delete, and other programs' text comes in as a paste (F2.6).
+
+<a id="F2.8"></a>The title of the terminal's tab and of each window (Davy, 2026-12-24: the file's name and a mark while it is changed): Neovim's default `titlestring`, then the SPC 5 letter: `main.c + (~/app) - homeros [a]`. Unlike Neovim's, a control character in a name shows as `?`, a buffer without a name has no folder, and on Windows the folder is written out, without `~`. The terminal gets its own title back when the editor ends or stops.
 
 ## 3. Editing extras (both; mini.nvim in my-nvim, evil packages in kittymax)
 
