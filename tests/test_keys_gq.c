@@ -290,10 +290,18 @@ static void clang(void)
 	CHECK((f = fopen(un, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, un));
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(un), F));
-	CHECK((f = fopen(un, "w")) && fputs(C, f) >= 0 && !fclose(f));
-	late = 1;
-	keys(&e, ":e!\nix\033x:w\n");
-	CHECK(!late && !strcmp(disk(un), F));
+	/* a git that does not take the text has compared nothing: all of it is
+	   formatted; one that hangs (killed after 5 s) leaves it as it is */
+	char git[180];
+	snprintf(git, sizeof git, "%s/git", bin);
+	for (int hang = 0; hang < 2; hang++) {
+		CHECK((f = fopen(git, "w")) && fprintf(f, "#!/bin/sh\n%s\n", hang ? "exec sleep 10" : "exit 0") > 0 && !fclose(f) && !chmod(git, 0700));
+		CHECK((f = fopen(un, "w")) && fputs(C, f) >= 0 && !fclose(f));
+		late = !hang;
+		keys(&e, ":e!\nix\033x:w\n");
+		CHECK(!late && !strcmp(disk(un), hang ? C : F));
+	}
+	unlink(git);
 	core_free(&e);
 	unlink(un);
 	CHECK(!system(want));
