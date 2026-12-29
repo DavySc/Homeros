@@ -1,0 +1,9 @@
+own: scan one byte past d~test TESTS=tools_cmake~~src/tools/cmake.c~%63[A-Za-z0-9._/-]%c~%64[A-Za-z0-9._/-]%c
+own: fresh() looks in build~test TESTS=tools_cmake~~src/tools/cmake.c~"%s/%s/CMakeCache.txt", P[cur].root, P[cur].dir~"%s/%s/CMakeCache.txt", P[cur].root, "build"
+own: the File API query written into build~test TESTS=tools_cmake~~src/tools/cmake.c~"%s/%s/.cmake/api/v1/query/codemodel-v2", P[cur].root, P[cur].dir~"%s/%s/.cmake/api/v1/query/codemodel-v2", P[cur].root, "build"
+own: info always says build~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].root, P[cur].root, P[cur].dir, t,~P[cur].root, P[cur].root, "build", t,
+own: CRLF not taken~test TESTS=tools_cmake~~src/tools/cmake.c~!strchr("\r\n", end)~end != '\n'
+own: .clangd read only when the project is first seen~test TESTS=tools_cmake~~src/tools/cmake.c~		strcpy(P[np++].root, r);¶	}¶	strcpy(P[cur].sln, sln);   /* another may have been made since */¶	builddir();~		strcpy(P[np++].root, r); cur = np - 1; builddir();¶	}¶	strcpy(P[cur].sln, sln);   /* another may have been made since */
+own: a - first is taken~test TESTS=tools_cmake~~src/tools/cmake.c~strchr("-/", *d)~strchr("/", *d)
+own: the reply read from build~test TESTS=tools_cmake~~src/tools/cmake.c~"%s/%s/.cmake/api/v1/reply", P[cur].root, P[cur].dir~"%s/%s/.cmake/api/v1/reply", P[cur].root, "build"
+own: a later CompilationDatabase line wins~test TESTS=tools_cmake~~src/tools/cmake.c~l && !*d; l =~l; l =

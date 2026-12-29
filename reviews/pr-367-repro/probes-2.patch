@@ -1,0 +1,40 @@
+diff --git a/tmp/r367/tests/test_tools_cmake.c b/tmp/probe/t/tests/test_tools_cmake.c
+index edcfcc64..3df1d392 100644
+--- a/tmp/r367/tests/test_tools_cmake.c
++++ b/tmp/probe/t/tests/test_tools_cmake.c
+@@ -786,6 +786,35 @@ int main(void)
+ 		if (!strstr(e.msg, "/g/build  type")) { fprintf(stderr, ".clangd %s: %s\n", *k, e.msg); CHECK(0); }
+ 	}
+ 
++
++	{	/* reviewer's probes, second pass */
++		char x63[64], x64[65], c[6][200];
++		memset(x63, 'x', 63); x63[63] = 0; memset(x64, 'y', 64); x64[64] = 0;
++		snprintf(c[0], 200, "CompileFlags:\n  CompilationDatabase: %s\n", x63);
++		snprintf(c[1], 200, "CompileFlags:\n  CompilationDatabase: %s\n", x64);
++		snprintf(c[2], 200, "CompileFlags:\n  CompilationDatabase: \"%s\"\n", x63);
++		snprintf(c[3], 200, "CompileFlags:\n  CompilationDatabase: \"%s\"\n", x64);
++		snprintf(c[4], 200, "CompileFlags:\n  CompilationDatabase: %s", x63);
++		snprintf(c[5], 200, "CompileFlags:\n  CompilationDatabase: '%s", x63);
++#define K "CompileFlags:\n  CompilationDatabase:"
++		const char *pr[] = {
++			K " out/dbg \n", K " out/dbg # c\n", K " \"out/dbg\"\n", K " 'out/dbg'\n", K " out/dbg", K "\n  Add: [-Wall]\n",
++			K "out/dbg\n", K "\n    out/dbg\n", K " out\\dbg\n", K " out/..\n", K " \tout/dbg\n",
++			"CompileFlags: {CompilationDatabase: out/dbg}\n",
++			K " \"out/dbg\"#c\n", K " \"out/dbg\" x\n", K " 'out/dbg\n", K " out/dbg\t# c\n", K " out/dbg\r\n", K " \"out/dbg\"   \r\n",
++			K " \"\"\n", K " \".\"\n", K " \"/abs\"\n", K " \"-x\"\n", K " \"None\"\n", K, K " ", K " \"", K " '", K " out/dbg #", K " out/dbg  #c\n",
++			K " \"out/dbg\"\"\n", K " ''out/dbg''\n", K " out/dbg\r# c\n", K "\n\"out/dbg\"\n", "\n\n\n  CompilationDatabase: out/dbg\n", K " #c\n  Add: x\n",
++			c[0], c[1], c[2], c[3], c[4], c[5], NULL };
++		for (const char **k = pr; *k; k++) {
++			put("g/.clangd", *k);
++			feed(":CMake info\r");
++			char *b = strstr(e.msg, "build: "), *t = b ? strstr(b, "  type") : NULL;
++			fprintf(stderr, "PROBE %d [%.*s]\n", (int)(k - pr), t ? (int)(t - b - 7 - strlen(T)) : 3, b ? b + 7 + strlen(T) : "???");
++		}
++		put("g/.clangd", "CompileFlags:\n  CompilationDatabase: out/dbg\n");
++		feed(":CMake info\r");
++	}
++
+ 	/* a file outside a project, its name quoted for the shell, into
+ 	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
+ 	   paths differ only in a separator and %, and a path longer than a

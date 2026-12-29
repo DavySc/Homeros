@@ -15,7 +15,6 @@ enum { WM = 1, STATUS = 1 };   /* winminheight, winminwidth */
    the new window, as win_split_ins() does */
 static int p_wsz[2] = { 1, 20 };
 enum { WSP_VERT = 1, WSP_TOP = 2, WSP_BOT = 4 };
-typedef struct Frame Frame;
 
 static Frame *frame_new(int layout)
 {
@@ -335,7 +334,8 @@ static void fit(Editor *e, Frame *f, int size, int a)
 	if (f->win) { if (f->size[a] != size) win_new_size(e, f->win, size - edge(f, a), a); }
 	else if (f->layout != along(a)) for (Frame *c = f->child; c; c = c->next) fit(e, c, size, a);
 	else {
-		long sum = f->was[a], cum = 0;
+		long sum = 0, cum = 0;
+		for (Frame *c = f->child; c; c = c->next) sum += c->was[a];
 		int at = 0;
 		for (Frame *c = f->child; c; c = c->next) {
 			int m = minsize(c, NULL, a);
@@ -349,6 +349,12 @@ static void fit(Editor *e, Frame *f, int size, int a)
 		}
 	}
 	f->size[a] = size;
+}
+
+void layout_fit(Editor *e)
+{
+	for (int a = ROWS; a <= COLS; a++) fit(e, e->layout, e->layout->size[a], a);
+	win_comp_pos(e);
 }
 
 /* win_enter_ext(): the current window is at least winwidth wide, which is

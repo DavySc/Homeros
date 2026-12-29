@@ -195,7 +195,7 @@ enum how { LOOK, TRY, WAIT };
 enum { TRIES = 20 };
 
 /* the journal kept under name, of file ("": whichever its base names) */
-static int open_as(const char *name, const char *file, enum how how, Journal **jp, Text **t, unsigned *state, FileId *id)
+static int open_as(const char *kind, const char *name, const char *file, enum how how, Journal **jp, Text **t, unsigned *state, FileId *id)
 {
 	Journal *j = calloc(1, sizeof *j);
 	long long size;
@@ -204,7 +204,7 @@ static int open_as(const char *name, const char *file, enum how how, Journal **j
 	if (!j) goto fail;
 	strcpy(j->file, file);
 	for (;;) {
-		j->fd = state_open("journal", name, j->name, sizeof j->name, how == LOOK ? O_RDONLY : O_RDWR | O_CREAT | O_APPEND);
+		j->fd = state_open(kind, name, j->name, sizeof j->name, how == LOOK ? O_RDONLY : O_RDWR | O_CREAT | O_APPEND);
 		if (j->fd < 0) goto fail;
 		if (!(l = state_lock(j->fd, j->name, &size, how == LOOK))) break;
 		if (l < 0 && (errno != EWOULDBLOCK || !tries--)) goto fail_fd;
@@ -238,29 +238,29 @@ fail:
 int journal_open(const char *path, Journal **j, Text **t, unsigned *state, FileId *id)
 {
 	char file[PATH_MAX];
-	return file_real(path, file) ? -1 : open_as(file, file, WAIT, j, t, state, id);
+	return file_real(path, file) ? -1 : open_as(JOURNAL_TEXT, file, file, WAIT, j, t, state, id);
 }
 
-/* lets go of a journal, which stays for the next open */
-static void leave(Journal *j, Text *t)
+int journal_nr(const Journal *j) { return atoi(j->file); }   /* a path starts with no digit */
+
+void journal_leave(Journal *j)
 {
-	text_free(t);
 	close(j->fd);
 	free(j);
 }
 
-int journal_nameless(int n, Journal **j, Text **t, unsigned *state, FileId *id)
+int journal_nameless(const char *kind, int n, Journal **j, Text **t, unsigned *state, FileId *id)
 {
 	char nr[16];
 	for (int i = n ? n : 1;; i++) {
 		snprintf(nr, sizeof nr, "%d", i);
-		int r = open_as(nr, nr, n ? WAIT : TRY, j, t, state, id);
+		int r = open_as(kind, nr, nr, n ? WAIT : TRY, j, t, state, id);
 		if (n || !r || (r < 0 && errno != EWOULDBLOCK && errno != EEXIST)) return r;
-		if (r == 1) leave(*j, *t), *j = NULL, *t = NULL;   /* a crash's: not ours to write over */
+		if (r == 1) journal_leave(*j), text_free(*t), *j = NULL, *t = NULL;   /* a crash's: not ours to write over */
 	}
 }
 
-typedef struct { void (*fn)(void *ctx, const char *path, int n); void *ctx; int n; } Left;
+typedef struct { const char *kind; void (*fn)(void *ctx, const char *path, int n); void *ctx; int n; } Left;
 
 static void left(void *ctx, const char *name)
 {
@@ -270,23 +270,24 @@ static void left(void *ctx, const char *name)
 	unsigned st;
 	FileId id;
 	char path[PATH_MAX];
-	int r = open_as(name, "", LOOK, &j, &t, &st, &id);
+	int r = open_as(l->kind, name, "", LOOK, &j, &t, &st, &id);
 	if (!r) {   /* no text in it: nobody misses it */
-		leave(j, t);
-		if (!(r = open_as(name, "", TRY, &j, &t, &st, &id))) journal_close(j);
+		journal_leave(j);
+		if (!(r = open_as(l->kind, name, "", TRY, &j, &t, &st, &id))) journal_close(j);
 	}
 	if (r != 1) return;
 	strcpy(path, j->file);
-	leave(j, t);
+	int n = journal_nr(j);
+	text_free(t);
+	journal_leave(j);
 	l->n++;
-	int n = atoi(name);   /* a path's name starts with no digit */
 	if (l->fn) l->fn(l->ctx, n ? NULL : path, n);
 }
 
-int journal_left(void (*fn)(void *ctx, const char *path, int n), void *ctx)
+int journal_left(const char *kind, void (*fn)(void *ctx, const char *path, int n), void *ctx)
 {
-	Left l = { fn, ctx, 0 };
-	state_each("journal", left, &l);
+	Left l = { kind, fn, ctx, 0 };
+	state_each(kind, left, &l);
 	return l.n;
 }
 

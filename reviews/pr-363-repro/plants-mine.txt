@@ -1,0 +1,24 @@
+mine 1: a window on a tool's buffer is kept~test TESTS=core_session~~src/core/session.c~return !b->nofile && !b->nomodifiable && strncmp~return !b->nomodifiable && strncmp
+mine 2: a text without a name is in the layout a quit leaves~test TESTS=core_session~~src/core/session.c~return b->journal && !quitting;~return b->journal != NULL;
+mine 3: the current window is not written~test TESTS=core_session~~src/core/session.c~		if (w == now) cur = leaves;¶~
+mine 4: the current tab page is not written~test TESTS=core_session~~src/core/session.c~			if (here) set(s, at, n);¶~
+mine 5: the top line is not put back~test TESTS=core_session~~src/core/session.c~		if (top <= w->line) core_set_top(w, top);¶~		(void)top;¶
+mine 6: the cursor's column is not put back~test TESTS=core_session~~src/core/session.c~core_goto(e, line, col);~core_goto(e, line, 0), (void)col;
+mine 7: a tab page's letter is not put back~test TESTS=core_session~~src/core/session.c~		if (!t) e->tab->key = key;¶~		(void)t;¶
+mine 8: homeros -t writes a layout (track)~flows FLOWS=tests/flow_session.txt~~src/core/session.c~	if (role && !due) due~	if (!due) due
+mine 9: homeros -t writes a layout (end)~flows FLOWS=tests/flow_session.txt~~src/core/session.c~	if (!role) return;¶	loop_timer~	loop_timer
+mine 10: a seventeenth layout is taken~test TESTS=core_session~~src/core/session.c~if (nold == SLOTS || journal_nameless~if (journal_nameless
+mine 11: the texts' message is lost behind a file's~test TESTS=core_session~~src/core/session.c~	if (n) strcpy(e->msg, m);¶	else if (any)~	if (any)
+mine 12: the current tab page is not entered~test TESTS=core_session~~src/core/session.c~		if (i == front) to = e->tab;¶~		(void)front;¶
+mine 13: a newer Homeros's layout is removed~test TESTS=core_session~~src/core/session.c~		empty ? journal_close(j) : journal_leave(j);~		journal_close(j);
+mine 14: the unmarked beside a marked one are removed~test TESTS=core_session~~src/core/session.c~		else journal_leave(old[i].j), text_free(old[i].t);~		else journal_close(old[i].j), text_free(old[i].t);
+mine 15: more buffers than the layout can hold are allocated~test TESTS=core_session~~src/core/session.c~if (nb > in.n || !(in.b~if (!(in.b
+mine 16: the start screen's selection past its last item~test TESTS=core_session~~src/tools/dash.c~	if (D.sel >= nkey()) D.sel = nkey() - 1;   /* its session was written over */¶~
+mine 17: the picker previews a buffer not read~test TESTS=core_session~~src/tools/pick.c~		for (size_t l = 0; b->text && l < text_lines~		for (size_t l = 0; l < text_lines
+mine 18: a share of the frame's kept size, not of its children's~test TESTS=core_session~~src/core/win.c~		long sum = 0, cum = 0;¶		for (Frame *c = f->child; c; c = c->next) sum += c->was[a];~		long sum = f->was[a], cum = 0;
+mine 19: a file added that is unlisted stays so~test TESTS=core_session~~src/core/core.c~	return b ? buf_list(e, b), b : buf_make(e, path, 0);~	return b ? b : buf_make(e, path, 0);
+mine 20: core_left says none were opened~test TESTS=core_session~~src/core/core.c~	if (c.opened == n) core_msg(e, n ? "%d recovered from the crash journal (SPC , lists them)" : "No unsaved text left by a crash", n);¶	return n;~	if (c.opened == n) core_msg(e, n ? "%d recovered from the crash journal (SPC , lists them)" : "No unsaved text left by a crash", n);¶	return 0;
+mine 21: a split's kept size is not read~test TESTS=core_session~~src/core/session.c~	if (w) w->frame->was[a] = size;¶~	(void)size;¶
+mine 22: the folder is not gone back to~test TESTS=core_session~~src/core/session.c~	if (cd && chdir(cwd)) {}   /* the folder is gone: where we are */¶~	(void)cd;¶
+mine 23: a new buffer's watch is 0~test TESTS=core_session~~src/core/core.c~	b->watch = -1;¶	if (load ?~	if (load ?
+mine 24: the unmark is not written~test TESTS=core_session~~src/core/session.c~if (marks >> i & 1 && !journal_edit(old[i].j, 0, 0, "", 0, VERSION)) old[n++]~if (marks >> i & 1) old[n++]

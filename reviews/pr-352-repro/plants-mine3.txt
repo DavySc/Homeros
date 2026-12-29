@@ -1,0 +1,8 @@
+mine 11: a journal without a text is removed with no lock held~test TESTS=file_journal~~src/file/journal.c~		leave(j, t);¶		if (!(r = open_as(name, "", TRY, &j, &t, &st, &id))) journal_close(j);~		journal_close(j);
+mine 12: s deletes the buffer it was pressed in, reusable or not~test TESTS=file_core~~src/core/core.c~		int nr = reusable(e, e->buf) ? e->buf->nr : 0;~		int nr = e->buf->nr;
+mine 13: the wait for a look's lock does not pause~test TESTS=file_core~~src/file/journal.c~		if (l < 0) usleep(1000);¶~
+mine 14: a text whose journal cannot be opened leaves its empty buffer in the list~test TESTS=file_core~~src/core/core.c~			core_buf_delete(e, b->nr, 1);¶			core_msg(e, NOJOURNAL);~			core_msg(e, NOJOURNAL);
+mine 15: a look opens to write and creates what is not there~test TESTS=file_journal~~src/file/journal.c~how == LOOK ? O_RDONLY : O_RDWR | O_CREAT | O_APPEND);~O_RDWR | O_CREAT | O_APPEND);
+mine 16: a look cuts off a torn tail and syncs~test TESTS=file_journal~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
+mine 17: a text without a name by its number does not wait for a look~test TESTS=file_core~~src/file/journal.c~n ? WAIT : TRY~TRY
+mine 18: a look takes the lock editors take~test TESTS=file_journal~~src/file/state.c~(look ? LOCK_SH : LOCK_EX)~LOCK_EX

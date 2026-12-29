@@ -4,10 +4,7 @@ src/file/file.c copy_fd: condition 0 never true alone: if (r < 0 && errno == EIN
 src/file/file.c copy_fd: condition 1 never false alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c copy_fd: condition 1 never true alone: if (r < 0 && errno == EINTR) continue;
 src/file/file.c file_id: condition 0 never false alone: if (stat(path, &st)) return errno == ENOENT ? 0 : -1;
-src/file/file.c file_open: condition 0 never true alone: if (fstat(fd, &st) || !S_ISREG(st.st_mode)) {
-src/file/file.c file_open: condition 0 never true alone: int e = S_ISREG(st.st_mode) ? errno : EINVAL;
 src/file/file.c file_save: condition 0 never false alone: if (!lstat(tmp, &st)) ident(&st, &out);
-src/file/file.c file_save: condition 0 never false alone: if (dfd >= 0) { fsync(dfd); close(dfd); }
 src/file/file.c file_save: condition 0 never false alone: if (now.exists && (errno == EACCES || errno == EPERM) && !access(real, W_OK))
 src/file/file.c file_save: condition 0 never true alone: else if (errno != ENOENT) return SAVE_ERR;
 src/file/file.c file_save: condition 0 never true alone: if (fchmod(fd, st.st_mode & 07777) || ((st.st_uid != geteuid() || st.st_gid != getegid())
@@ -40,24 +37,24 @@ src/file/file.c file_write_all: condition 0 never false alone: if (w > 0) i += (
 src/file/file.c file_write_all: condition 0 never true alone: if (w < 0 && errno != EINTR) return -1;
 src/file/file.c file_write_all: condition 1 never false alone: if (w < 0 && errno != EINTR) return -1;
 src/file/file.c file_write_all: condition 1 never true alone: if (w < 0 && errno != EINTR) return -1;
-src/file/file.c save_in_place: condition 0 never false alone: else if (backed) snprintf(kept, keptsz, "%s", bak);
+src/file/file.c save_in_place: condition 0 never false alone: else if (backed) name_copy(kept, keptsz, bak);
 src/file/file.c save_in_place: condition 0 never false alone: if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }
 src/file/file.c save_in_place: condition 0 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
 src/file/file.c save_in_place: condition 0 never false alone: if (b >= 0) close(b);
 src/file/file.c save_in_place: condition 0 never false alone: if (backed) b = open(bak, O_RDONLY | O_CLOEXEC);
 src/file/file.c save_in_place: condition 0 never false alone: if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
-src/file/file.c save_in_place: condition 0 never true alone: else if (backed) snprintf(kept, keptsz, "%s", bak);
+src/file/file.c save_in_place: condition 0 never true alone: else if (backed) name_copy(kept, keptsz, bak);
 src/file/file.c save_in_place: condition 0 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
 src/file/file.c save_in_place: condition 0 never true alone: if (b >= 0) close(b);
 src/file/file.c save_in_place: condition 0 never true alone: if (backed) b = open(bak, O_RDONLY | O_CLOEXEC);
-src/file/file.c save_in_place: condition 0 never true alone: if (copy_fd(fd, b) || fsync(b)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
+src/file/file.c save_in_place: condition 0 never true alone: if (copy_fd(fd, b) || fsync(b) || state_sync_dir(bak)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
 src/file/file.c save_in_place: condition 0 never true alone: if (fd < 0) return SAVE_ERR;
 src/file/file.c save_in_place: condition 0 never true alone: if (fstat(fd, &st)) goto err;
 src/file/file.c save_in_place: condition 0 never true alone: if (fstat(fd, &st)) { int e = errno; file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
 src/file/file.c save_in_place: condition 1 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
 src/file/file.c save_in_place: condition 1 never false alone: if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
 src/file/file.c save_in_place: condition 1 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
-src/file/file.c save_in_place: condition 1 never true alone: if (copy_fd(fd, b) || fsync(b)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
+src/file/file.c save_in_place: condition 1 never true alone: if (copy_fd(fd, b) || fsync(b) || state_sync_dir(bak)) { int e = errno; close(b); file_remove(bak); close(fd); errno = e; return SAVE_ERR; }
 src/file/file.c save_in_place: condition 2 never false alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
 src/file/file.c save_in_place: condition 2 never false alone: if (write_text(fd, t, n, dos, &w) == 0 && ftruncate(fd, w) == 0 && fsync(fd) == 0 && fstat(fd, &st) == 0) {
 src/file/file.c save_in_place: condition 2 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
@@ -68,7 +65,7 @@ src/file/file.c save_in_place: condition 4 never false alone: if (b >= 0 && lsee
 src/file/file.c save_in_place: condition 4 never true alone: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
 src/file/file.c save_in_place: not run: && ftruncate(fd, (off_t)before.size) == 0 && fsync(fd) == 0) file_remove(bak);
 src/file/file.c save_in_place: not run: close(fd);
-src/file/file.c save_in_place: not run: else if (backed) snprintf(kept, keptsz, "%s", bak);
+src/file/file.c save_in_place: not run: else if (backed) name_copy(kept, keptsz, bak);
 src/file/file.c save_in_place: not run: errno = e;
 src/file/file.c save_in_place: not run: if (b >= 0 && lseek(fd, 0, SEEK_SET) == 0 && copy_fd(b, fd) == 0
 src/file/file.c save_in_place: not run: if (b >= 0) close(b);

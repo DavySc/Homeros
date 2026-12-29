@@ -1,0 +1,25 @@
+NOT CAUGHT	mine 1: a window on a tool's buffer is kept
+NOT CAUGHT	mine 2: a text without a name is in the layout a quit leaves
+caught	mine 3: the current window is not written
+caught	mine 4: the current tab page is not written
+NOT CAUGHT	mine 5: the top line is not put back
+caught	mine 6: the cursor's column is not put back
+NOT CAUGHT	mine 7: a tab page's letter is not put back
+NOT CAUGHT	mine 8: homeros -t writes a layout (track)
+NOT CAUGHT	mine 9: homeros -t writes a layout (end)
+NOT CAUGHT	mine 10: a seventeenth layout is taken
+caught(build)	mine 11: the texts' message is lost behind a file's
+caught	mine 12: the current tab page is not entered
+caught	mine 13: a newer Homeros's layout is removed
+caught	mine 14: the unmarked beside a marked one are removed
+caught	mine 15: more buffers than the layout can hold are allocated
+NOT CAUGHT	mine 16: the start screen's selection past its last item
+NOT CAUGHT	mine 17: the picker previews a buffer not read
+caught	mine 18: a share of the frame's kept size, not of its children's
+NOT CAUGHT	mine 19: a file added that is unlisted stays so
+caught	mine 20: core_left says none were opened
+caught	mine 21: a split's kept size is not read
+NOT CAUGHT	mine 22: the folder is not gone back to
+NOT CAUGHT	mine 23: a new buffer's watch is 0
+caught	mine 24: the unmark is not written
+END

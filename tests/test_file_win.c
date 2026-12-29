@@ -348,8 +348,8 @@ static void holder(void)
 	FileId id = { 1, 2, 3, 4, 5 };
 	CHECK(journal_open(path, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
 	/* and a text without a name, and a journal with none in it */
-	CHECK(journal_nameless(0, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
-	CHECK(journal_nameless(0, &j, &x, &st, &id) == 0);
+	CHECK(journal_nameless(JOURNAL_TEXT, 0, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
+	CHECK(journal_nameless(JOURNAL_TEXT, 0, &j, &x, &st, &id) == 0);
 	printf("ready\n");
 	fflush(stdout);
 	Sleep(INFINITE);
@@ -370,12 +370,19 @@ static void locks(void)
 	FileId id;
 	errno = 0;
 	CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == EWOULDBLOCK);
-	CHECK(!journal_left(NULL, NULL));
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL));
 	kill_child(p);
 	CloseHandle(out);
+	/* a look writes nothing: what a crash tore stays, as it would where an
+	   editor writes on */
+	FILE *f = fopen(jname, "ab");
+	CHECK(f && fwrite("torn", 1, 4, f) == 4);
+	long n = ftell(f);
+	CHECK(!fclose(f));
 	int seen = 0;
-	CHECK(journal_left(list, &seen) == 2 && seen == 11);
-	CHECK(journal_nameless(1, &j, &t, &st, &id) == 1 && text_len(t) == 5);
+	CHECK(journal_left(JOURNAL_TEXT, list, &seen) == 2 && seen == 11);
+	CHECK((f = fopen(jname, "rb")) && !fseek(f, 0, SEEK_END) && ftell(f) == n && !fclose(f));
+	CHECK(journal_nameless(JOURNAL_TEXT, 1, &j, &t, &st, &id) == 1 && text_len(t) == 5);
 	text_free(t);
 	journal_close(j);
 	/* a reader of the leftover journal (a scanner, a backup) is not an

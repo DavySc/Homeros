@@ -1,0 +1,11 @@
+review4: a $tag$ string read on every server~test TESTS=sql_flow~~src/sql/flow.c~if (f->kind != 'p' || tsql_byte(&f->r, p) != '$') return 0;~if (tsql_byte(&f->r, p) != '$') return 0;
+review4: a $tag$ with any byte in its tag~test TESTS=sql_flow~~src/sql/flow.c~if (c < 0x80 && !isalnum(c) && c != '_') return 0;~if (0) return 0;
+review4: a value's nodes() taken for a table variable~test TESTS=sql_flow~~src/sql/flow.c~ && tsql_byte(&f->r, f->e) != '.';~;
+review4: the query's OPTION left off the counts~test TESTS=sql_flow~~src/sql/flow.c~if (opt) put(f, " "), bytes(f, opt, f->end);~
+review4: a second SELECT with no ; read as the first's~test TESTS=sql_flow~~src/sql/flow.c~int again = key && s.read && is(f, "select");~int again = 0;
+review4: a second SELECT keeps the first's WITH~test TESTS=sql_flow~~src/sql/flow.c~		f->w0 = f->w1;¶~
+review4: the statement's end at ; not taken~test TESTS=sql_flow~~src/sql/flow.c~if (more && punct(f, ';')) more = 0;~
+review4: a second SELECT's OPTION is the first's~test TESTS=sql_flow~~src/sql/flow.c~finish(f, q0, opt), q0 = f->q->n, opt = 0;~finish(f, q0, opt), q0 = f->q->n;
+review4: a table variable inside a WITH not seen~test TESTS=sql_flow~~src/sql/flow.c~f.w1 = f.e, f.var |= g.var;~f.w1 = f.e;
+review4: IS DISTINCT FROM @x taken for a table variable~test TESTS=sql_flow~~src/sql/flow.c~f->was = was, f->from = !was && f->trim~f->was = was, f->from = f->trim
+review4: joined() asked without a :Why~test TESTS=sql_flow~~src/sql/flow.c~int all = *f->why ? joined(f, s->from, fz) : 1,~int all = joined(f, s->from, fz),
