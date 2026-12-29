@@ -62,7 +62,8 @@ const char *snip_get(struct Editor *e, const char *q, size_t n, int i, const cha
    its $0 (surround-with).  0, or -1 with a message set. */
 int snip_insert(struct Editor *e, const char *name);
 /* The catalogue changed from the picker, as an edit to its buffer that :w
-   keeps, as :Connect does with its file: how SNIP_NEW puts a snippet at its
+   keeps, as :Connect's Edit and Save items do with the connections file
+   (that picker has no keys for them): how SNIP_NEW puts a snippet at its
    end with name selected (in Visual mode the selection its body), SNIP_EDIT
    goes to name's, SNIP_CUT takes it out.  A saved change is read when the
    snippets are next listed.  0, or -1 with a message set. */

@@ -1089,11 +1089,11 @@ static void manage(void)
 	/* Ctrl-X takes its block out with the blank line after it, and nothing
 	   else; u brings it back; gone from the list once saved */
 	picked(&e, "zzif", 5);
-	type(&e, "Gopure<Esc>");
+	type(&e, "Go<CR>pure<Esc>");
 	picked(&e, "zzif", 24);
 	CHECK(!*since(&e, "zzif") && !strcmp(since(&e, "-- ghlp"), "-- ghlp : h\nH\n```\n\npure\n"));
 	type(&e, "u");
-	CHECK(!strcmp(since(&e, "-- zzif"), "-- zzif : an if!\nif \\$1 = '\\}'\n  x \\\\\nend\n```\npure\n"));
+	CHECK(!strcmp(since(&e, "-- zzif"), "-- zzif : an if!\nif \\$1 = '\\}'\n  x \\\\\nend\n```\n\npure\n"));
 	picked(&e, "zzif", 24);
 	type(&e, ":w<CR>");
 	CHECK(!snip_get(&e, "zzif", 4, 0, &d, &b) && snip_get(&e, "ghlp", 4, 0, &d, &b));

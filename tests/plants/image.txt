@@ -6,12 +6,12 @@ image: laid over bg without rounding~test TESTS=image~~src/image/image.c~* (255 
 image: the padding past the image is black, not bg~test TESTS=image~~src/image/image.c~: 0xff000000 | bg;~: 0xff000000;
 image: red and blue swapped~test TESTS=image~~src/image/image.c~<< (16 - 8 * c);~<< (8 * c);
 image: the cache ignores bg~test TESTS=image~~src/image/image.c~ && s->bg == bg~
-image: the cache ignores mtime~test TESTS=image~~src/image/image.c~s->id.mtime_ns == id.mtime_ns && ~
+image: the cache ignores mtime~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.size == id.size
 image: the cache ignores the box~test TESTS=image~~src/image/image.c~ && s->mcols == cols~
 image: the cache ignores the cell's height~test TESTS=image~~src/image/image.c~ && s->ch == ch~
 image: the cache ignores the cell's width~test TESTS=image~~src/image/image.c~ && s->cw == cw~
 image: the cache ignores the box's height~test TESTS=image~~src/image/image.c~    && s->mrows == rows && s->cw~    && s->cw
-image: the cache ignores the file's size~test TESTS=image~~src/image/image.c~ && s->id.size == id.size~
+image: the cache ignores the file's size~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.mtime_ns == id.mtime_ns
 image: the cache ignores the path~test TESTS=image~~src/image/image.c~ && !strcmp(s->path, path)~
 image: a file that does not decode is read again at every lookup~test TESTS=image~~src/image/image.c~	if (!p || (rgba && !px)) {~	if (!p || !px) {
 image: a reused slot keeps its generation~test TESTS=image~~src/image/image.c~(unsigned char)(s->gen + 1)~s->gen
@@ -83,7 +83,7 @@ image: the wallpaper fully opaque~test TESTS=image~~src/image/image.c~onto(rgba 
 image: the wallpaper's cover cut from its top~test TESTS=image~~src/image/image.c~	src[1] = (wh - src[3]) / 2;~	src[1] = 0;
 image: the wallpaper's cover as wide as the picture~test TESTS=image~~src/image/image.c~	src[2] = wide ? ww : (int)((long long)wh * w / h);~	src[2] = ww;
 image: the wallpaper kept for another bg~test TESTS=image~~src/image/image.c~ || bg != wbg) {~) {
-image: the wallpaper kept after its file changed~test TESTS=image~~src/image/image.c~id.exists != was.exists || id.mtime_ns != was.mtime_ns || id.size != was.size~!was.exists
+image: the wallpaper kept after its file changed~test TESTS=image~~src/image/image.c~!file_same(&id, &was)~!was.exists
 win: text cells drawn opaque over the wallpaper~win WIN=win~~src/win/backend.c~paint(w->bits + at, w->dw, w->wbits ? w->wbits + at : NULL, w->dw, g,~paint(w->bits + at, w->dw, NULL, w->dw, g,
 win: rows copied on a scroll over the wallpaper~win WIN=win~~src/paint/paint.c~int k = all || (back && bs) || changed < 2 ? 0 : shift(g, b);~int k = all || changed < 2 ? 0 : shift(g, b);
 win: the wallpaper not laid at a new size~win WIN=win~~src/win/backend.c~	if (wp && (w->wdib = ~	if (0 && wp && (w->wdib =

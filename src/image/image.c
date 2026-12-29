@@ -94,7 +94,7 @@ int image_load(const char *path, int cols, int rows, int cw, int ch, uint32_t bg
 	rows = rows < 255 ? rows : 255;
 	if (cols < 1 || rows < 1 || cw < 1 || ch < 1 || file_id(path, &id) || !id.exists) return 0;
 	for (struct slot *s = slot + 1; s <= slot + SLOTS; s++)
-		if (s->path && s->id.mtime_ns == id.mtime_ns && s->id.size == id.size && s->mcols == cols
+		if (s->path && file_same(&s->id, &id) && s->mcols == cols
 		    && s->mrows == rows && s->cw == cw && s->ch == ch && s->bg == bg && !strcmp(s->path, path)) {
 			s->used = ++tick;
 			return s->px ? (int)(s - slot) : 0;
@@ -184,7 +184,7 @@ const uint32_t *image_wallpaper(int w, int h, uint32_t bg, int *iw, int *ih, int
 	FileId id;
 	file_stdpath(f, sizeof f, 2, "/wallpaper");
 	if (file_id(f, &id)) id.exists = 0;
-	if (id.exists != was.exists || id.mtime_ns != was.mtime_ns || id.size != was.size || bg != wbg) {
+	if (!file_same(&id, &was) || bg != wbg) {
 		free(wall);
 		unsigned char *rgba = id.exists ? decode(f, 96, &ww, &wh) : NULL;
 		uint32_t *px = rgba ? malloc((size_t)ww * (size_t)wh * sizeof *px) : NULL;
