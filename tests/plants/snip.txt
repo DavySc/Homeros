@@ -35,7 +35,7 @@ snip: a surrounded line keeps the first line's indent~test TESTS=snip~~src/snip/
 snip: no $0, the area is lost~test TESTS=snip~~src/snip/snip.c~		r = k < 0 || (sel && put_sel(&o, k));~		r = k < 0;
 snip: a line area includes its indent~test TESTS=snip~~src/snip/snip.c~		if (e->ks.visual != 'v') a += indent(e, e->ks.vline < e->win->line ? e->ks.vline : e->win->line), z--;~		if (e->ks.visual != 'v') z--;
 snip: a character area misses its last character~test TESTS=snip~~src/core/core.c~c2 + uni_glen(l, len, c2) : len + 1~c2 + uni_glen(l, len, c2) - 1 : len + 1
-snip: a saved catalogue is not read again~test TESTS=snip~~src/snip/snip.c~if (!file_id(f, &now) && file_same(&id, &now)) return;~if (id.exists) return;
+snip: a saved catalogue is not read again~test TESTS=snip~~src/snip/snip.c~if (!file_id(f, &now) && file_same(&id, &now)) return;~if (id.exists || (!file_id(f, &now) && file_same(&id, &now))) return;
 snip: a new snippet's $ read as a blank~test TESTS=snip~~src/snip/snip.c~if ((memchr("$}\\", t[i], 3) &&~if ((0 &&
 snip: a new snippet keeps its first line's indent~test TESTS=snip~~src/snip/snip.c~if (k < w && (t[i]~if (0 && (t[i]
 snip: Ctrl-X in the changed catalogue refused as :e is~test TESTS=snip~~src/snip/snip.c~(core_buf_path(e, f) != e->buf && core_edit_file(e, f, 0))~core_edit_file(e, f, 0)
