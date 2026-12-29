@@ -49,7 +49,10 @@ enum {
 	                  since is made again): nothing written */
 	SAVE_KEPT,     /* written, but what it replaced was not what we loaded; that
 	                  version is kept at the path written to kept */
-	SAVE_ERR       /* nothing replaced; errno set */
+	SAVE_ERR,      /* nothing replaced; errno set */
+	SAVE_UNSYNCED  /* written, but its directory would not sync, so a power loss
+	                  may still undo it; errno set.  Never on Windows, which
+	                  has no such sync */
 };
 /* Writes the first n bytes of t to path, each LF as CR LF if dos.  id is
    what we last loaded or saved there and is updated on success (its size is
@@ -122,16 +125,20 @@ typedef struct Journal Journal;
    -1: error; errno EWOULDBLOCK when another editor journals this file. */
 int  journal_open(const char *path, Journal **j, Text **t,
                   unsigned *state, FileId *id);
+/* What the journals of a text without a name are kept as: a buffer's text, or
+   a session's layout (session.h), in $XDG_STATE_HOME/homeros/<kind>/. */
+#define JOURNAL_TEXT "journal"
+#define JOURNAL_SESSION "session"
 /* The journal of a text without a name, which has a number for its path: n as
    journal_left gives it, or 0 for the first number that is free and holds no
    text.  Returns as journal_open. */
-int  journal_nameless(int n, Journal **j, Text **t, unsigned *state, FileId *id);
+int  journal_nameless(const char *kind, int n, Journal **j, Text **t, unsigned *state, FileId *id);
 /* The texts crashes left that no editor holds: fn (or NULL) gets the full
    path of each and n 0, or path NULL and the number n (above) of one without
    a name, and may open it.  Returns how many.  Journals without a text in
    them are removed.  None is locked while
    it is read, so no editor is kept from its own. */
-int  journal_left(void (*fn)(void *ctx, const char *path, int n), void *ctx);
+int  journal_left(const char *kind, void (*fn)(void *ctx, const char *path, int n), void *ctx);
 /* Before each change of the buffer (an edit, an undo or redo step): the first
    after journal_open or journal_saved records t, state and id as the base;
    later calls do nothing.  0 ok, -1 write error. */
@@ -146,5 +153,8 @@ int  journal_due(const Journal *j);   /* ms until journal_sync is due, -1 if not
 /* fdatasync what was appended.  0 ok, -1 not durable: warn, and call
    journal_base before the next change. */
 int  journal_sync(Journal *j);
+int  journal_nr(const Journal *j);    /* its number, 0 for a file's */
+/* lets go of it: it stays, for journal_left to find */
+void journal_leave(Journal *j);
 void journal_close(Journal *j);       /* clean exit: removes the journal */
 #endif

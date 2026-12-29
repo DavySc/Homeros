@@ -1,0 +1,37 @@
+# review of PR 363: files of a session that no window shows, used before they are read
+$ mkdir work && printf 'alpha one\n' > work/a.txt && printf 'bee\n' > work/b.txt && printf 'int main(void) { return 0; }\n' > work/c.c && printf 'SELECT 1\n' > work/q.sql
+cd work
+window
+see Find File
+keys :e a.txt<CR>:e b.txt<CR>:e c.c<CR>:e q.sql<CR>:e a.txt<CR>
+see alpha one
+$ sleep 1.2
+kill
+window
+see alpha one
+keys :wa<CR>
+keys <Space>,
+see b.txt
+keys <Down><Down><Down><Up><Up><Up><Esc><Esc>
+keys <Space>,
+see c.c
+keys b.txt<CR>
+see bee
+keys <Space>,q.sql<CR>
+see SELECT
+keys <Space>,c.c<CR>
+see int main
+keys <Space>/
+keys main
+see c.c
+keys <Esc><Esc>
+keys :e a.txt<CR>ix<Esc>:wa<CR>
+see xalpha one
+keys :q<CR>
+end
+window
+see Last Session
+keys s
+see xalpha one
+keys :q<CR>
+end

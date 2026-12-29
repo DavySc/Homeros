@@ -1,0 +1,33 @@
+diff --git a/src/core/session.c b/src/core/session.c
+index d4fde719..9147123d 100644
+--- a/src/core/session.c
++++ b/src/core/session.c
+@@ -206,6 +206,8 @@ static void get_name(In *in, char *out)
+ 	in->p += n; in->n -= n;
+ }
+ 
++static struct { Win *w; uint64_t top; } tops[256];
++static int ntops;
+ /* the splits into window w, which is split as :mksession's script does; NULL:
+    there was no room for it, so they are only read past */
+ static void get_splits(Editor *e, In *in, Win *w, int a, int depth)
+@@ -220,6 +222,7 @@ static void get_splits(Editor *e, In *in, Win *w, int a, int depth)
+ 		if (core_buf_enter(e, in->b[b])) return;
+ 		core_goto(e, line, col);
+ 		if (top <= w->line) core_set_top(w, top);
++		if (ntops < 256) tops[ntops].w = w, tops[ntops++].top = top;
+ 		return;
+ 	}
+ 	a = get(in) ? ROWS : COLS;
+@@ -269,8 +272,11 @@ static void open_layout(Editor *e, const char *s, size_t n, int first, int cd)
+ 		if (!t) e->tab->key = key;
+ 		/* the size it had, for its splits to fit; the next draw gives it its window's */
+ 		layout_resize(e, rows, cols);
++		ntops = 0;
+ 		get_splits(e, &in, e->win, ROWS, DEPTH);
+ 		layout_fit(e);
++		for (int q = 0; q < ntops; q++) if (tops[q].top <= tops[q].w->line) core_set_top(tops[q].w, tops[q].top);
++		ntops = 0;
+ 		e->layout->set = !even;   /* only now: the splits above need all the room */
+ 		core_win_goto(e, 'w', now + 1);
+ 		if (i == front) to = e->tab;

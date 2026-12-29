@@ -1,0 +1,178 @@
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	keys: :CMake not a command
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	keys: SPC m's keys all build
+caught: tests/test_tools_cmake.c:726: CHECK(0) failed	keys: F5 in a C or C++ file with no session does nothing
+caught: tests/test_tools_cmake.c:718: CHECK(0) failed	keys: F5 builds and debugs in any file
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	lsp: a symbol's range ending inside a line leaves that line out
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	lsp: a symbol's lines are its name's
+caught: tests/test_tools_cmake.c:1070: CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp) failed	lsp: framework code's definitions not asked as csharp:/ URIs
+caught: tests/test_tools_cmake.c:1070: CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp) failed	lsp: a csharp:/ place not moved to the decompiled file
+caught: tests/test_tools_cmake.c:1070: CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp) failed	lsp: the decompiled file gets a server of its own
+caught: FAIL test_tools_cmake	lsp: the first answer kept after csharp/metadata leaks
+caught: tests/test_tools_cmake.c:1070: CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28 && !e.buf->lsp) failed	lsp: the decompiled source not written
+caught: tests/test_tools_cmake.c:1080: CHECK(access(path, F_OK) && strstr(e.buf->full, "/V.cs")) failed	lsp: a decompiled file's assembly name may hold a separator
+caught: tests/test_tools_cmake.c:1088:29: runtime error: null pointer passed as argument 1, which is declared to never be null	lsp: a place in another framework file is moved to the first's source
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: the nearest CMakeLists.txt is the root, not the chain's top
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: the chain followed past a directory without CMakeLists.txt
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: one build type for every project
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: -G Ninja given again on an existing build directory
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: Ninja chosen without looking for it on $PATH
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: a build without a cache not configured first
+caught: tests/test_tools_cmake.c:755: CHECK(!stat("g/out/dbg/compile_commands.json", &st) && !stat("g/out/dbg/hi", &st) && stat("g/build", &st)) failed	cmake: .clangd's build directory not used
+caught: tests/test_tools_cmake.c:786: CHECK(0) failed	cmake: .clangd's build directory not checked before the shell
+caught: tests/test_tools_cmake.c:780: CHECK(0) failed	cmake: a comment after .clangd's build directory refused
+caught: tests/test_tools_cmake.c:786: CHECK(0) failed	cmake: a # inside .clangd's value taken as a comment
+caught: tests/test_tools_cmake.c:786: CHECK(0) failed	cmake: a quote left open in .clangd taken
+caught: tests/test_tools_cmake.c:759: CHECK(!has("Configuring done")) failed	cmake: the cache looked for in build, not in .clangd's directory
+caught: tests/test_tools_cmake.c:780: CHECK(0) failed	cmake: :CMake info always says build
+caught: tests/test_tools_cmake.c:786: CHECK(0) failed	cmake: .clangd's . builds among the sources
+caught: tests/test_tools_cmake.c:771: CHECK(0) failed	cmake: the target kept from another build directory
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: the picked build type not kept
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: a .c file compiled as C++
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	cmake: a ' in a file's name not escaped for sh
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	cmake: the first compiler of the list whatever is on $PATH
+caught: tests/test_tools_cmake.c:528: CHECK(!strcmp(m, want[i] + 2)) failed	cmake: an unknown subcommand builds
+caught: tests/test_tools_cmake.c:641: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->full + strlen(T), "/e/src/CMakeLists.txt") && e.win->line == 1) failed	make: a relative error path read in the editor's directory, not the command's
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	make: a command's directory not kept
+caught: tests/test_tools_cmake.c:518: CHECK(picking()) failed	cmake: the oldest index-*.json read, not the newest
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	cmake: every configuration's targets, not the build type's
+caught: tests/test_tools_cmake.c:528: CHECK(!strcmp(m, want[i] + 2)) failed	cmake: a library offered as a target
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	cmake: targets in the reply's order, not by name
+caught: tests/test_tools_cmake.c:528: CHECK(!strcmp(m, want[i] + 2)) failed	cmake: the target kept across a configure
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	cmake: one target picked from a list of one
+caught: tests/test_tools_cmake.c:528: CHECK(!strcmp(m, want[i] + 2)) failed	cmake: a missing executable run anyway
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	cmake: run without building first
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: the program run in the editor's directory, not the project's
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	cmake: a file alone run in the editor's directory, not its own
+caught: tests/test_tools_cmake.c:528: CHECK(!strcmp(m, want[i] + 2)) failed	cmake: SPC m t runs the target
+caught: tests/test_tools_cmake.c:663: CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed	make: a rerun calls the first run's callback
+caught: tests/test_tools_cmake.c:650: CHECK(!tools_term() && stat("e/ran", &st)) failed	make: the callback called after a failed command
+caught: tests/test_tools_cmake.c:657: CHECK(tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed	term: a program run without showing its pane
+caught: tests/test_tools_cmake.c:518: CHECK(picking()) failed	cmake: SPC m b configures instead of picking a build type
+caught: tests/test_tools_cmake.c:506: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed	cmake: SPC m t runs instead of picking the target
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: the same command again (SPC c c, Enter) runs in the editor's directory
+caught: tests/test_tools_cmake.c:535: CHECK(logged(got, 64) == j) failed	make: a plain :make keeps the callback of the run before it
+caught: tests/test_tools_cmake.c:809: CHECK(!core_modified(e.buf)) failed	cmake: SPC m r on a file alone does not write it first
+caught: tests/test_tools_cmake.c:518: CHECK(picking()) failed	cmake: SPC m t keeps the old target without asking
+caught: FAIL test_tools_cmake	cmake: a reply string longer than its buffer copied anyway
+caught: tests/test_tools_cmake.c:528: CHECK(!strcmp(m, want[i] + 2)) failed	cmake: a target named twice offered twice
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	cmake: an unnamed buffer has no project (not the current directory's)
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: clean without a cache configures first
+caught: tests/test_tools_cmake.c:632: CHECK(!stat("e/build/compile_commands.json", &st) && !stat("e/build/build.ninja", &st) && !stat("e/build/src/hi", &st)) 	cmake: on_path reads only the first directory of $PATH
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: on_path takes a directory of that name
+caught: tests/test_tools_cmake.c:606: CHECK(logged(got, 64) == 2 && !strcmp(got[1], path)) failed	cmake: the build's end runs the project looked at last, not its own
+caught: tests/test_tools_cmake.c:606: CHECK(logged(got, 64) == 2 && !strcmp(got[1], path)) failed	cmake: an absolute artifact path joined to build/
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	cmake: :CMake run's arguments not passed
+caught: tests/test_tools_cmake.c:528: CHECK(!strcmp(m, want[i] + 2)) failed	cmake: :CMake run outside a project compiles the file
+caught: tests/test_tools_cmake.c:815: CHECK(!system(path)) failed	cmake: a file alone's binary named without its path's hash
+caught: tests/test_tools_cmake.c:530: CHECK(logged(got, 64) > j) failed	cmake: :CMake reads its whole argument as the subcommand
+caught: tests/test_tools_cmake.c:657: CHECK(tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed	term: a failed program's terminal closes at once
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	term: a program that ended with 0 leaves its terminal open
+caught: tests/test_tools_cmake.c:705: CHECK(tools_term()) failed	term: an older program's end closes the new one
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: SPC c c with words added runs in the editor's directory
+caught: tests/test_tools_cmake.c:683: CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 4) failed	cmake: any :CMake during a run's build takes its arguments
+caught: tests/test_tools_cmake.c:700: CHECK(tools_term()) failed	term: Ctrl+. never brings the program's pane back
+caught: tests/test_tools_cmake.c:697: CHECK(kill(pid, 0)) failed	term: a second run leaves the first program running
+caught: tests/test_tools_cmake.c:726: CHECK(0) failed	cmake: SPC m d runs the program instead of debugging it
+caught: tests/test_tools_cmake.c:726: CHECK(0) failed	cmake: :CMake debug's arguments not passed to the debugger
+caught: tests/test_tools_cmake.c:823: CHECK(0) failed	cmake: F5 on a file alone says there is no project
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	tools: :CMake test builds only, no CTest
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	tools: :CMake test drops its arguments
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: any command with the same first letter runs where the last ran
+caught: tests/test_tools_cmake.c:737: CHECK(has("no arguments")) failed	cmake: ctest without --output-on-failure
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	cmake: ctest for another build type than the project's (PR 222's review, M18)
+caught: tests/test_tools_cmake.c:825: CHECK(!strcmp(e.msg, "debug: the program ended with code 0") && !core_modified(e.buf)) failed	cmake: F5 on a file alone does not write it first
+caught: tests/test_tools_cmake.c:506: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed	dotnet: a .sln is not a solution, only a .slnx
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: the nearest .csproj wins over the solution above it
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: of two solutions the last by name
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: the configuration picked is not passed
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: a test project is a startup project
+caught: tests/test_tools_cmake.c:932: CHECK(!cs[i].hides || !strstr(shown, cs[i].hides)) failed	dotnet: a library is a startup project
+caught: tests/test_tools_cmake.c:929: CHECK(picking()) failed	dotnet: a WinExe project is no startup project
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: a .sln's backslashes kept
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: run builds again (no --no-build)
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: run's arguments go to dotnet, not the program
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: the program runs in the solution's directory
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: SPC m d builds and runs
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: restore is given a configuration
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: :CMake test's arguments dropped
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: a .cs file outside a project is compiled alone
+caught: tests/test_tools_cmake.c:941: CHECK(logged(got, 64) > j) failed	dotnet: the build's end runs the program as the buffer looked at last says
+caught: tests/test_tools_cmake.c:941: CHECK(logged(got, 64) > j) failed	dotnet: SPC m T is not :CMake test
+caught: tests/test_tools_cmake.c:506: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed	dotnet: a C# buffer is not .NET's
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	dotnet: a test method's filter only contains its name
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	dotnet: a nested class after '.', not '+'
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	dotnet: a symbol's range ends after its end line
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	dotnet: a symbol starts where its name does
+caught: tests/test_tools_cmake.c:1059: CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor")) failed	dotnet: test at the cursor reads another buffer's text
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	dotnet: a class's filter takes the classes beginning with its name
+caught: tests/test_tools_cmake.c:1003: CHECK(!strcmp(got[j++], w)) failed	dotnet: a namespace's name only its last part
+caught: tests/test_tools_cmake.c:999: CHECK(!strcmp(e.msg, "dotnet: no test class or method at the cursor")) failed	dotnet: the namespace alone runs every test
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: OutputType compared with its case
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: a web project (no OutputType) is no startup project
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: a worker project (no OutputType) is no startup project
+caught: tests/test_tools_cmake.c:939: CHECK(!strcmp(m, cs[i].want + 2)) failed	dotnet: a web SDK's Library is a startup project
+caught: src/tools/cmake.c:285:108: runtime error: member access within null pointer of type 'struct Proj'	cmake: a file alone's run reads the project list (NULL before the first)
+caught: tests/test_tools_cmake.c:498: CHECK(!remove("a/ran1")) failed	cmake: a file alone's build end runs as the buffer looked at last says
+caught: tests/test_tools_cmake.c:941: CHECK(logged(got, 64) > j) failed	cmake: a CMake project and a solution in one root share one project
+caught: src/tools/cmake.c:456:2: runtime error: null pointer passed as argument 1, which is declared to never be null	dotnet: no startup project sorts a NULL list
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: a .sln wins over a .slnx beside it (review rv1)
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: the topmost solution, not the nearest (review rv2)
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: a root's solution kept from its first look (review rv3)
+caught: tests/test_tools_cmake.c:932: CHECK(!cs[i].hides || !strstr(shown, cs[i].hides)) failed	dotnet: the configurations are CMake's four (review rv8)
+caught: tests/test_tools_cmake.c:943: CHECK(!strcmp(got[j++], cs[i].want)) failed	dotnet: the topmost .csproj, not the nearest (review rv9)
+caught: tests/test_tools_cmake.c:931: CHECK(!cs[i].shows || strstr(shown, cs[i].shows)) failed	dotnet: the startup picker's title is CMake's (review rv12)
+caught: tests/test_tools_cmake.c:230: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed	zig: a test closed by its } still holds the lines after it
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: a } deeper than the test's closes it
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: a test's name keeps Zig's \" escapes, which zig test never matches
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: a decltest's name runs to the line's end
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: the cursor's own line is not looked at
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: a project's command runs in the editor's directory, not build.zig's
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: a file alone builds where the editor is
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: SPC m t builds and tests nothing
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: SPC m r runs nothing after the build
+caught: tests/test_tools_cmake.c:214: CHECK(f && fgets(l, sizeof l, f) && !strcmp(l, "const x = 1;\n") && !fclose(f)) failed	zig: the file is not written before zig reads it
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: SPC m in a Zig buffer drives CMake
+caught: tests/test_tools_cmake.c:230: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed	keys: a Zig buffer offers C++'s SPC m maps, not Zig's
+caught: tests/test_tools_cmake.c:230: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed	zig: a name with \t is passed on as t, so zig runs no test and says all passed
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: a test's { must end its line, so `test "c" { // why` is not found
+caught: tests/test_tools_cmake.c:230: CHECK(!strcmp(e.msg, m) && !*zlogged(0)) failed	zig: a test of one line, {}, holds the lines after it
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: the file's path reaches zig test unquoted
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: SPC m r on a file alone runs under the debugger after F5
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: SPC m r on a file alone runs with the last run's arguments
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	zig: zig build run after a C# key runs dotnet (net left on)
+caught: tests/test_tools_cmake.c:929: CHECK(picking()) failed	dotnet: Directory.Build.props not read
+caught: tests/test_tools_cmake.c:932: CHECK(!cs[i].hides || !strstr(shown, cs[i].hides)) failed	dotnet: the props' OutputType wins over the project's
+caught: tests/test_tools_cmake.c:932: CHECK(!cs[i].hides || !strstr(shown, cs[i].hides)) failed	dotnet: the props' IsTestProject ignored
+caught: tests/test_tools_cmake.c:929: CHECK(picking()) failed	dotnet: an Sdk element's web SDK not seen
+caught: tests/test_tools_cmake.c:726: CHECK(0) failed	cmake: F5 quotes the program for sh, which the debugger does not split
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a Run of one argument, as a server's, taken for a subtest
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a row whose name is its second field runs by the first
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a subtest whose name is computed is not run whole
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a name's parentheses are a regular expression's
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: SPC m r in a library builds the library
+caught: tests/test_tools_cmake.c:422: CHECK(!strcmp(e.msg, "go: not package main: SPC m r in the program's file first") && !*zlogged(0)) failed	go: SPC m r takes package mainly for main
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: SPC m m builds the buffer's package alone
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a file outside a module is built as a package
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a test's file goes to its own test's test
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a string of any list above a t.Run is run as a subtest
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a subtest in an untied row's function is run without the row
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a subtest outside a module lacks the file it tests
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: a row's name is taken from a loop over another list
+caught:     #0 0x7fb71e319d06 in __sanitizer::internal_strlen(char const*) ../../../../src/libsanitizer/sanitizer_common/sanitizer_libc.cpp:176	dotnet: SPC m n says the server's error as a format
+caught: tests/test_tools_cmake.c:1043: CHECK(!strcmp(got[j++], w)) failed	dotnet: a name outside ASCII ends at its first letter's first byte
+caught: tests/test_tools_cmake.c:1043: CHECK(!strcmp(got[j++], w)) failed	dotnet: a generic class's filter without its arity
+caught: tests/test_tools_cmake.c:1043: CHECK(!strcmp(got[j++], w)) failed	dotnet: a generic class's arity counts one too few
+caught: tests/test_tools_cmake.c:1043: CHECK(!strcmp(got[j++], w)) failed	dotnet: a class in an interface is no level
+caught: tests/test_tools_cmake.c:1041: CHECK(logged(got, 64) > j) failed	dotnet: SPC m n's filter not quoted, so a generic class's ` reaches the shell
+caught: tests/test_tools_cmake.c:1041: CHECK(logged(got, 64) > j) failed	dotnet: SPC m n asks about the cursor's line when the answer comes
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	tools: SPC m in a Lean file runs CMake's
+caught: tests/test_tools_cmake.c:271: CHECK(!strcmp(zlogged(1), "$T/lp|build") && !core_modified(e.buf)) failed	tools: Lean's SPC m m builds what is on disk, the buffer unwritten
+caught: tests/test_tools_cmake.c:269: CHECK(!strcmp(zlogged(1), "$T/lp|exe cache get") && core_modified(e.buf)) failed	tools: Lean's SPC m c writes the buffer first
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	tools: a Lean file outside a project run through lake
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	tools: a lakefile.lean is no Lean project's root
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	tools: Lean's SPC m c runs lake build
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	keys: no SPC m in a Lean file
+caught: tests/test_tools_cmake.c:285: CHECK(strstr(zlogged(3), "$T/it's|ran")) failed	tools: Lean's SPC m r takes a file alone's run owed its build
+caught: tests/test_tools_cmake.c:280: CHECK(strstr(zlogged(1), "$T/lp|env lean --run") && !core_modified(e.buf)) failed	tools: Lean's SPC m r runs the file as on disk, the buffer unwritten
+caught: tests/test_tools_cmake.c:146: CHECK(!strcmp(got, want)) failed	go: SPC m n reads the tree from before the last edit
+caught: tests/test_tools_cmake.c:506: CHECK(!strcmp(e.msg, "dotnet: no project here builds a program")) failed	keys: SPC m not mapped in a C# file
