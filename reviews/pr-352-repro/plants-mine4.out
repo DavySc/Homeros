@@ -1,0 +1,5 @@
+NOT CAUGHT    mine 12: s deletes the buffer it was pressed in, reusable or not [flow]   (make flows FLOWS=tests/flow_crash.txt passed)
+NOT CAUGHT    mine 16: a look cuts off a torn tail and syncs [win]   (make win WIN=file passed)
+caught        mine 18: a look takes the lock editors take [core]   (its test): tests/test_file_core.c:506: CHECK(!strncmp(e.msg, "E303: ", 6) && !e.buf->journal && !e.bufs->next) failed
+caught        win: journal without the lock   (make win WIN=file): tests/test_file_win.c:372: CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == EWOULDBLOCK) failed
+plants done

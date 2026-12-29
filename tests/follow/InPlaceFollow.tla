@@ -10,6 +10,7 @@ Act(e) == CASE e = "Start" -> Start [] e = "Copy" -> Copy [] e = "Check" -> Chec
             [] e = "Write" -> Write [] e = "Sync" -> Sync [] e = "Clean" -> Clean
             [] e = "ExtWrite" -> ExtWrite [] e = "ExtMove" -> ExtMove
             [] e = "Crash" -> IF pc = "idle" THEN Same ELSE Crash
+            [] e = "Failed" -> Fail
             [] e = "Saved"  -> pc = "idle" /\ Same
             [] e = "Refuse" -> pc = "idle" /\ id /= seen /\ Same
 TInit == Init /\ h \in T /\ n = 0

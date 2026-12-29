@@ -1,0 +1,15 @@
+# review of PR 363: a window on :make's output is left out of the layout
+$ mkdir work && printf 'alpha one\n' > work/a.txt && printf 'all:\n\t@echo built-it\n' > work/Makefile
+cd work
+window
+see Find File
+keys :e a.txt<CR>:make echo built-it<CR>
+see built-it
+$ sleep 1.5
+kill
+window
+see alpha one
+not built-it
+not Compilation
+keys :q<CR>
+end
