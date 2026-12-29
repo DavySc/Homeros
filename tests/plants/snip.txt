@@ -51,7 +51,7 @@ snip: Ctrl-E deletes~test TESTS=snip~~src/tools/pick.c~k == 5 ? SNIP_EDIT : SNIP
 snip: the picker lists no snippets~test TESTS=snip~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();¶~	if (what == PICK_SQL) snippets();¶
 snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, end, d, strlen(d), ATTR_DIM~c + 1, end, d, 0, ATTR_DIM
 snip: the picker previews no body~test TESTS=snip~~src/tools/pick.c~			snprintf(P.pv[P.pvn++], sizeof P.pv[0], "%.*s", k, b);~			P.pvn++;
-snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		close_picker();¶		snip_insert~	if (0) {¶		close_picker();¶		snip_insert
+snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		if (k~	if (0) {¶		if (k
 snip: SPC i s not in Visual mode~test TESTS=keys_map~~src/keys/keys.c~(e->mode != MODE_NORMAL || !normal_mappable(0))~(e->mode != MODE_NORMAL || e->ks.visual || !normal_mappable(0))
 snip: no SPC i s map~test TESTS=keys_map~~src/keys/keys.c~	{ " i", "+insert" }, { " is", "Snippet" },¶~¶
 snip: a surround takes the text's last line break~test TESTS=snip~~src/snip/snip.c~		if (z >= text_len(e->buf->text)) z = text_len(e->buf->text) - 1;¶~¶
@@ -66,7 +66,7 @@ snip: SPC i s runs git's leader~test TESTS=keys_map~~src/keys/keys.c~		case 's':
 snip: group() takes the last word, not the first~test TESTS=snip~~src/snip/snip.c~if (n == strlen(g[i]) && !strncmp(w, g[i], n)) return i == 8 ? "helpers" : g[i];~if (n == strlen(g[i]) && !strncmp(w, g[i], n) && !strchr(w + n, '_')) return i == 8 ? "helpers" : g[i];
 snip: a task file ranks no group first~test TESTS=snip~~src/snip/snip.c~"badge", "task", "trigger"~"badge", "tsk", "trigger"
 snip: a new prompt keeps the old preview~test TESTS=snip~~src/tools/pick.c~	P.pvfor = -1;¶	while ((n = sql ? sql_pick~	while ((n = sql ? sql_pick
-snip: Enter inserts the first snippet, not the selected one~test TESTS=snip~~src/tools/pick.c~		snip_insert(e, P.a + it.text);~		snip_insert(e, P.a + P.it[0].text);
+snip: Enter inserts the first snippet, not the selected one~test TESTS=snip~~src/tools/pick.c~KEY_ENTER) snip_insert(e, P.a + it.text);~KEY_ENTER) snip_insert(e, P.a + P.it[0].text);
 snip: the picker sorts by score again~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) snippets();¶	else rematch();~	if (P.what == PICK_SNIPPETS) snippets(), rematch();¶	else rematch();
 snip: the area takes the text's last byte on a V area too~test TESTS=snip~~src/snip/snip.c~ : e->win->line), z--;~ : e->win->line);
 snip: a new prompt keeps the old selection~test TESTS=snip~~src/tools/pick.c~	P.sel = P.top = 0;¶	P.pvfor = -1;¶	while ((n = sql~	P.pvfor = -1;¶	while ((n = sql
