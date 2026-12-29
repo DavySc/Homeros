@@ -2,8 +2,8 @@
 # An Oracle script in the editor (Davy, 2026-12-21), against the Oracle
 # test server (src/sql/README.md): written without Bombus, which has no
 # Oracle dialect, F5 with a block's output, Enter on an error, a
-# transaction, K, and the explorer's schemas.
-$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ora\n' "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+# transaction, K, and the explorer's schemas under a line it cannot read.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ora oracle 127.0.0.1 system FREEPDB1 trust pass=%s\ndir %s ora\nora2 ora h u\n' "$SQL_ORA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
 $ printf "begin dbms_output.put_line('said so'); end;\n/\nselect  1 one  from dual;\nselect  level*2 twice  from dual connect by level<3\n" > o.sql
 start o.sql
 see o.sql  ora 
@@ -34,6 +34,7 @@ keys ggdGirollback<Esc><F5>
 not TRAN
 keys <F8>
 see ora  127.0.0.1 Oracle
+see Line 3: its second word
 keys ljl
 see System schemas
 keys <F8>:q!<CR>:q!<CR>
