@@ -395,6 +395,9 @@ tools: Lean's SPC m r takes a file alone's run owed its build~test TESTS=tools_c
 tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (key == 'm' && core_modified(e->buf)
 oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
 oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
+picker: grep looks into submodules (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (s = mods.s; nm--;~	for (s = mods.s; 0 && nm--;
+picker: grep leaves out every folder with a submodule's name (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"--glob=!/%s"~"--glob=!**/%s"
+picker: grep looks into the last submodule of a .gitmodules without its last newline (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		if (part.n) module(&mods, part.s, part.n);¶~
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		core_parse(e, e->buf, NULL);¶~
 tools: a picker's right side in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x + b.w - 1, "│", FACE_NONE);
 tools: the selected row's borders on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~&& c > l.x && c < l.x + l.w - 1 ?~&& c >= l.x && c <= l.x + l.w - 1 ?

@@ -182,6 +182,30 @@ int main(void)
 	got = fmt(open, strlen(open), 0, strlen(open), &n);
 	CHECK(kept == 1 && eq(got, n, "select 1\nBEGIN\nselect 2\nSELECT 'x"));
 
+	/* ClickHouse's source: no dialect of Bombus's, so nothing changes and
+	   nothing is found, below any of its folders; next to it, as ever */
+	char ch[] = "/tmp/sqlfmtXXXXXX", mk[400];
+	const char *up = "SELECT 1\n";
+	CHECK(mkdtemp(ch));
+	snprintf(mk, sizeof mk, "mkdir -p %s/s/tests/queries && touch %s/s/tests/clickhouse-test %s/s/tests/queries/a.sql %s/a.sql", ch, ch, ch, ch);
+	CHECK(!system(mk));
+	/* 2: its path as typed in tests/, which names no folder of ClickHouse's */
+	char p[128], back[1024];
+	snprintf(p, sizeof p, "%s/s/tests", ch);
+	CHECK(getcwd(back, sizeof back) && !chdir(p));
+	for (int in = 0; in < 3; in++) {
+		snprintf(p, sizeof p, in == 2 ? "queries/a.sql" : in ? "%s/s/tests/queries/a.sql" : "%s/a.sql", ch);
+		path = p;
+		got = fmt(up, strlen(up), 0, strlen(up), &n);
+		CHECK(eq(got, n, in ? up : "select 1\n"));
+		CHECK((t = text_new(up, strlen(up))) && (nv = sqlfmt_check(p, t, &v)) == !in);
+		for (int i = 0; i < nv; i++) free(v[i].msg);
+		free(v), text_free(t);
+	}
+	path = NULL;
+	snprintf(mk, sizeof mk, "rm -r %s", ch);
+	CHECK(!chdir(back) && !system(mk));
+
 	/* the statements, each from its first token to its last */
 	const char *three = "select 1;\nif 1 = 1 begin select 2 end\n";
 	t = text_new(three, strlen(three));
