@@ -22,6 +22,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <errno.h>
+#include <io.h>
 #include <stdio.h>
 #include <string.h>
 #include "check.h"
@@ -29,6 +30,15 @@
 
 static char dir[MAX_PATH], path[MAX_PATH + 16], jname[3 * MAX_PATH];
 static wchar_t self[MAX_PATH];
+
+/* win.c's writev() writes with this one: at most so many bytes a call */
+static unsigned most = (unsigned)-1;
+static int __cdecl few(int fd, const void *b, unsigned n)
+{
+	DWORD w;
+	return WriteFile((HANDLE)_get_osfhandle(fd), b, n < most ? n : most, &w, NULL) ? (int)w : -1;
+}
+int (__cdecl *__imp__write)(int, const void *, unsigned) = few;
 
 static void put(const char *p, const char *s)
 {
@@ -408,9 +418,11 @@ static void locks(void)
 }
 
 /* base "abc\n" and k edits inserting "xy", then waits to be killed: the
-   journal is locked while it lives, so its bytes are read after */
+   journal is locked while it lives, so its bytes are read after.  k 4: as 3,
+   each write stopping short */
 static void writer(int k)
 {
+	if (k == 4) k = 3, most = 5;
 	Journal *j;
 	Text *t = text_new("abc\n", 4), *x;
 	unsigned st;
@@ -474,6 +486,8 @@ static void torn(void)
 	char full[512];
 	for (int i = 0; i < 4; i++) ends[i] = written(i, full, sizeof full);
 	size_t len = ends[3];
+	char same[sizeof full];
+	CHECK(written(4, same, sizeof same) == len && !memcmp(same, full, len));
 	for (size_t cut = 0; cut <= len; cut++) {
 		FILE *f = fopen(jname, "wb");
 		CHECK(f && fwrite(full, 1, cut, f) == cut);

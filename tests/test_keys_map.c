@@ -7,6 +7,7 @@
    motion, then the keys, each checked for a map again.  (Here SPC ff opens
    a picker, which would take the x, so x comes after it closes; SPC x is
    Davy's diagnostics group, so a lone Space is tried with X.) */
+#include <fcntl.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -616,6 +617,14 @@ int main(void)
 		feed(&d, "0lDa"), keys_input(&d, i ? 0x1F4BB : 0x597D, 0), feed(&d, "\0330\x16" "Ax\033");
 		CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1));
 	}
+	/* and gi where one has come to lie over the last insert's end */
+	feed(&d, "$ib\033xgix\033");
+	CHECK(at(&d, "\tx\xf0\x9f\x92\xbbx\n", 6));
+	/* where a byte that is not UTF-8 is a character of its own */
+	fd = open(path, O_WRONLY | O_TRUNC);
+	CHECK(fd >= 0 && write(fd, "25 \xb0\n", 5) == 5 && !close(fd));
+	feed(&d, ":e!\r$ib\033gic\033");
+	CHECK(at(&d, "25 bc\xb0\n", 4));
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");
