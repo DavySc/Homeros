@@ -70,6 +70,7 @@ static int trash(Repo *r, const char *rel)
 
 static void finish(Repo *r)
 {
+	r->refs |= !r->w.index;        /* not left to the watch: it may tell of our own write late, or never (Wine) */
 	git_write_free(&r->w);
 	r->busy = 0;
 	r->editing = 0;
@@ -104,8 +105,8 @@ void git_write_step_done(Repo *r)
 {
 	int rc = r->rc[SLOT_WRITE];
 	if (rc && !r->w.step[r->wstep].okfail) {
-		/* the last line git wrote to stderr says why */
-		Str *e = &r->err;
+		/* the last line git wrote says why: "nothing to commit" is on stdout */
+		Str *e = r->err.n ? &r->err : &r->out[SLOT_WRITE];
 		while (e->n && e->s[e->n - 1] == '\n') e->n--;
 		size_t a = e->n;
 		while (a && e->s[a - 1] != '\n') a--;

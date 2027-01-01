@@ -184,7 +184,9 @@ static int resized(void)
 static long rd(unsigned char *b, int room)
 {
 	ssize_t r = room > 0 ? read(0, b, (size_t)room) : 0;
-	return r > 0 ? r : 0;
+	/* VMIN is 0, so no key and no terminal both read as 0 bytes */
+	struct pollfd p = { .fd = 0 };
+	return r > 0 ? r : poll(&p, 1, 0) > 0 ? -1 : 0;
 }
 
 static int more(void)
@@ -337,7 +339,9 @@ static int tty_input(int *k, int *from, int max)
 	   slots: what is not read stays in the terminal and keeps poll waking */
 	int room = max - n - held;
 	if (room > (int)sizeof b - held) room = (int)sizeof b - held;
-	long r = rd(b + held, room) + held;
+	long r = rd(b + held, room);
+	if (r < 0) return -1;
+	r += held;
 	int i = 0, force = 0, x, len;
 	for (;;) {
 		while (i < r && n < max && (len = key(b + i, (int)(r - i), force, &x)) > 0) {

@@ -558,8 +558,11 @@ void core_pum(Editor *e, const PumItem *items, int n, int sel, size_t col);
 /* Neovim's LSP float (vim.lsp.util.open_floating_preview(), focusable
    false): the lines of s[0, n), Markdown when md (drawn as a Markdown
    buffer is) or plain text, in a window next to the cursor, replacing the
-   last one.  It closes when the cursor moves or leaves its window
-   (close_events CursorMoved, CursorMovedI, BufLeave) or s is NULL.
+   last one; on the other side of the cursor than the completion popup, or
+   beyond the popup, at that side's far end, where more rows are left, and
+   over its far half only where neither has five.  It
+   closes when the cursor moves or leaves its window (close_events
+   CursorMoved, CursorMovedI, BufLeave) or s is NULL.
    face: NULL, or one FACE_* per byte of s, 0 keeping the float's own
    (NormalFloat or Markdown's): the one way to colour a float. */
 void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face);

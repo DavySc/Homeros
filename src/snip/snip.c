@@ -889,11 +889,17 @@ static void close_pum(Editor *e)
 
 /* nvim-cmp's LSP source (cmp-nvim-lsp) in a buffer with a server, not
    SQL: the server is asked when a word starts (cmp's keyword \h\w*), at
-   one of its trigger characters, on C-Space, and on every key while its
-   last list was incomplete; else that list is filtered here.  Its items
-   are the cands (pri 0, of: the index in lv), the server's order last. */
+   one of its trigger characters, on C-Space, when Backspace goes before
+   the place asked about (VS Code's _context.column: that list lacks what
+   the shorter word matches), and as the word grows while its last list was
+   incomplete; else that list is filtered here.  A question about this word
+   that is still out is waited for, not cancelled by the next key as VS
+   Code does while a list is incomplete: clangd takes longer than a key,
+   and no list came until the typing stopped.  Its items are the cands
+   (pri 0, of: the index in lv), the server's order last. */
 static const LspItem *lv;
-static int linc;
+static int linc, grown;         /* linc: that list was incomplete, or none came yet; grown: the word has, unasked */
+static size_t from;             /* the column last asked about */
 
 static int lsp_on(const Buf *b) { return b->lsp && !ext(b, ".sql"); }
 
@@ -905,13 +911,33 @@ static void lsp_show(Editor *e)
 	core_pum(e, items, ok ? rank((const char *)l + a, e->win->col - a, 1) : 0, -1, a);
 }
 
+static void lsp_got(void *ctx, const LspItem *v, int n, int inc);
+
+/* asks at the cursor; more: about the same word, grown */
+static void lsp_ask(Editor *e, int trig, int more)
+{
+	from = e->win->col;
+	grown = lsp_complete(e->buf->lsp, cursor(e), trig, more, lsp_got, e) == 1;
+}
+
 static void lsp_got(void *ctx, const LspItem *v, int n, int inc)
 {
 	Editor *e = ctx;
 	pool.n = cands.n = 0;
 	for (int i = 0; i < n; i++) cand(&cands, v[i].word, strlen(v[i].word), (size_t)i, v[i].kind ? v[i].kind : "Text", v[i].menu, 0);
 	lv = v, linc = inc, W.ok = n > 0;
-	if (e->mode == MODE_INSERT && W.b == e->buf) lsp_show(e), core_changed = 1;
+	if (e->mode != MODE_INSERT || W.b != e->buf) return;
+	lsp_show(e), core_changed = 1;
+	if (!inc) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);   /* an older question's answer would lack what this list has */
+	else if (grown) lsp_ask(e, 0, 1);
+}
+
+/* C-s: all there is to say about the item picked, else the first; again
+   with on 0 takes it away */
+static void details(Editor *e, int on)
+{
+	const char *s = on ? lv[CAND(cands, pick[e->pumsel < 0 ? 0 : e->pumsel]).of].info : NULL;
+	core_float(e, s, s ? strlen(s) : 0, 1, NULL);
 }
 
 /* k: the key typed, 0 C-Space */
@@ -922,7 +948,9 @@ static void lsp_popup(Editor *e, int k)
 	int trig = lsp_trigger(e->buf->lsp, k) ? k : 0, new = fresh(e, a);
 	if (a == col && k && !trig) { close_pum(e); return; }
 	if (new) W.ok = 0, W.b = e->buf, W.nr = e->buf->nr, W.line = e->win->line, W.col = a;
-	if (new || trig || !k || linc) lsp_complete(e->buf->lsp, core_line_start(e, e->win->line) + col, trig, lsp_got, e);
+	if (!k) core_float(e, NULL, 0, 0, NULL);   /* C-s then shows the suggestion's, not only closes a signature's */
+	if (new || trig || !k || col < from) linc = 1, lsp_ask(e, trig, 0);
+	else if (linc) lsp_ask(e, 0, 1);
 	lsp_show(e);
 }
 
@@ -1005,13 +1033,20 @@ static int accept(Editor *e, int s)
 }
 
 /* The popup's keys (cmp's preset.insert and Davy's Tab, S-Tab and Enter):
-   1 taken, 0 not a popup key. */
+   1 taken, 0 not a popup key.  Once an item is picked or looked at the
+   list stays as it is: an answer still out would take the choice away. */
 static int pum_key(Editor *e, int k)
 {
-	int n = e->npum, s = e->pumsel;
+	int n = e->npum, s = e->pumsel, lsp = lsp_on(e->buf);
 	switch (k) {
-	case 14: case KEY_DOWN: case KEY_TAB: core_pum(e, items, n, s + 1 < n ? s + 1 : -1, e->pumcol); return 1;
-	case 16: case KEY_UP: case KEY_S_TAB: core_pum(e, items, n, s < 0 ? n - 1 : s - 1, e->pumcol); return 1;
+	case 14: case KEY_DOWN: case KEY_TAB: s = s + 1 < n ? s + 1 : -1; goto show;
+	case 16: case KEY_UP: case KEY_S_TAB: s = s < 0 ? n - 1 : s - 1; goto show;
+	case 19: if (!lsp) return 0;                             /* CTRL-S */
+	show:
+		if (lsp) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);
+		core_pum(e, items, n, s, e->pumcol);
+		if (lsp && (k == 19 || e->pop)) details(e, k != 19 || !e->pop);
+		return 1;
 	case 5: close_pum(e); return 1;                          /* CTRL-E */
 	case 25: if (s < 0) s = 0; break;                          /* CTRL-Y */
 	case KEY_ENTER: if (s >= 0) break; close_pum(e); return 0;   /* only a picked item */

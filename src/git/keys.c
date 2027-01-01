@@ -441,6 +441,7 @@ static void do_stage_modified(Editor *e, Repo *r, const char *a)
 {
 	(void)e; (void)a;
 	wgit("add", "-u", ".", NULL);
+	W.index = 1;
 	wsend(r, NULL, NULL);
 }
 
@@ -793,6 +794,7 @@ static void one_stage(Editor *e, const Foc *f, int un)
 			wpaths(un ? unstage_cmd(r) : wgit("add", "--", NULL), &q);
 			what(w, sizeof w, 0, &q, NULL);
 			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);
+			W.index = 1;
 			wsend(r, f, ok);
 		}
 	} else {
@@ -804,6 +806,7 @@ static void one_stage(Editor *e, const Foc *f, int un)
 			if (resolution(e, apply(src, h, hz, un ? "--reverse" : "--cached", un ? "--cached" : NULL))) goto out;
 			what(w, sizeof w, n, &p, file);
 			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);
+			W.index = 1;
 			wsend(r, f, ok);
 		}
 	}
@@ -1044,7 +1047,7 @@ void cmd_sh(Cmd *c, const char *script, const char *a)
 {
 	char s[2048];
 	snprintf(s, sizeof s, "alias.homeros=!s() { %s; }; s", script);
-	cmd_add(c, "git"); cmd_add(c, "-c"); cmd_add(c, s); cmd_add(c, "homeros"); cmd_add(c, a);
+	cmd_add(c, git_exe()); cmd_add(c, "-c"); cmd_add(c, s); cmd_add(c, "homeros"); cmd_add(c, a);
 }
 
 #define G "g() { git --no-pager --no-optional-locks -c color.ui=false -c diff.noPrefix=false \"$@\"; }; "
@@ -1353,8 +1356,21 @@ static void commit_run(const Foc *f, int editor, const char *a1, const char *a2,
 	W.slow = 1;
 	wsend(f->r, f, "Git finished");
 }
+static void commit_all(Editor *e, Repo *r, const char *a)
+{
+	Foc f;
+	(void)a;
+	if (focus(e, &f) && f.r == r) commit_run(&f, 1, "--all", "--verbose", NULL);
+}
 /* magit-commit-create, -extend, -amend, -reword */
-static void commit_c(Editor *e, const Foc *f) { (void)e; commit_run(f, 1, "--verbose", NULL, NULL); }
+static void commit_c(Editor *e, const Foc *f)
+{
+	const View *src = &f->r->src;
+	/* magit-commit-assert; a merge may end with nothing staged */
+	if (sec_top(src, T_STAGED) >= 0 || f->r->merging[0]) commit_run(f, 1, "--verbose", NULL, NULL);
+	else if (sec_top(src, T_UNSTAGED) >= 0) confirm(e, f->r, commit_all, "Nothing staged.  Commit all uncommitted changes? (y or n) ");
+	else core_msg(e, "Nothing staged%s", f->r->br.nuntracked ? ": s stages a new file" : "");
+}
 static void commit_e(Editor *e, const Foc *f) { (void)e; commit_run(f, 0, "--amend", "--no-edit", NULL); }
 static void commit_a(Editor *e, const Foc *f) { (void)e; commit_run(f, 1, "--amend", "--verbose", NULL); }
 static void commit_w(Editor *e, const Foc *f) { (void)e; commit_run(f, 1, "--amend", "--only", "--verbose"); }
@@ -1431,7 +1447,7 @@ static void refresh(const Foc *f)
 	git_unmark(f->r);
 	if (f->a && f->a->type >= T_PREVIEW) { page_read(git_ed(), f->a); return; }
 	if (f->a) git_aux_fill(f->a);
-	f->r->dirty = 1;
+	f->r->dirty = f->r->refs = 1;
 	git_schedule(f->r);
 }
 
