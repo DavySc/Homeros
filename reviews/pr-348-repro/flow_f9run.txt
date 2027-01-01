@@ -1,0 +1,27 @@
+# C#: F9 and Ctrl-C while the program runs (main's DebugPlace keys over an engine that ignores SESSION_HALT)
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :CMake debug spin<CR>
+see r 15
+keys :7<CR><F9>
+shot 1500
+keys <C-c>
+shot 1500
+keys <C-S-F9>
+shot 1000
+keys <S-F5>
+see debug: ended
+$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
+keys :7<CR><F9><F5>
+see Program.Main() Line 31
+keys :34<CR><F9>
+keys <F5>
+see Program.Main() Line 32
+keys <F5>
+see → App.dll!Program.Main() Line 34
+keys <C-c>
+keys <F5>
+see the program ended with code 0
+keys <C-w>o:q!<CR>
+end

@@ -1,0 +1,11 @@
+# F5 in an Odin file with no session (keys.c: fmt_kind() >= 4 takes Odin's 6 too)
+$ mkdir hello && printf 'package hello\n\nimport "core:fmt"\n\nmain :: proc() {\n\tfmt.println("hi")\n}\n' > hello/main.odin
+start hello/main.odin
+see NORMAL
+keys <F5>
+see Compilation finished
+$ sleep 8; ps -eo pid,ppid,stat,etime,args | grep -E "homeros|main-|odin" | grep -v grep | cut -c1-150 > /tmp/pr-348-odin-ps.txt; true
+shot 500
+keys :qa!<CR>
+$ sleep 5; ps -eo pid,ppid,stat,etime,args | grep -E "homeros|main-|odin" | grep -v grep | cut -c1-150 >> /tmp/pr-348-odin-ps.txt; true
+end

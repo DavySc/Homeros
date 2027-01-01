@@ -69,7 +69,8 @@ static char *log_read(size_t *n)
 {
 	char *t = NULL;
 	FileId id;
-	CHECK(!file_load(logf, &t, n, &id));
+	CHECK(!file_load(logf, &t, n, &id) && (t = realloc(t, *n + 1)));
+	t[*n] = 0;   /* it is searched as a string */
 	return t;
 }
 
@@ -589,6 +590,19 @@ int main(int argc, char **argv)
 				if (a < tn) str_addf(&got, " [%zu, %zu)", a, z);
 				free(t); free(fc);
 			} else str_addz(&got, e.msg);
+			/* C-s again: the next signature, the same float once around,
+			   and the active one again after the float was closed */
+			long s = 0, ns = 0;
+			char *title = e.pop ? strstr(got.s, " (") : NULL;
+			if (title && !strncmp(got.s, "# Signature Help", 16) && sscanf(title, " (%ld/%ld)", &s, &ns) == 2)
+				for (long i = 1; i <= ns + 1; i++) {
+					char w[40], h[256] = "";
+					snprintf(w, sizeof w, " (%ld/%ld)", i > ns ? s : (s + i - 1) % ns + 1, ns);
+					if (i > ns) core_float(&e, NULL, 0, 0, NULL);
+					keys_input(&e, 0x13, 0);
+					for (int t = 0; t < 1000 && !strstr(h, w); t++) { loop_once(10); h[e.pop ? text_read(e.pop->buf->text, 0, h, sizeof h - 1) : 0] = 0; }
+					if ((!strstr(h, w) || (i >= ns && strncmp(h, got.s, strlen(h)))) && bad++ < 5) fprintf(stderr, "case %ld: C-s again wants%s, core [%s]\n", k, w, h);
+				}
 			keys_input(&e, 0x1b, 0);
 			if (strcmp(got.s, want.s) && bad++ < 5) fprintf(stderr, "case %ld (signature help):\nnvim:\n%s\ncore:\n%s\n", k, want.s, got.s);
 			nsig++;
@@ -716,10 +730,31 @@ int main(int argc, char **argv)
 			/* the server's capabilities first (its trigger characters): a
 			   loaded runner starts it slower than the keys come */
 			for (int t = 0; t < 1000 && !lsp_trigger(e.buf->lsp, '.'); t++) loop_once(10);
+			table->lang = json_get(line, tk, 0, "lang") >= 0 ? "lua" : "c";
 			size_t n0, n;
 			free(log_read(&n0));
 			char *keys = str(line, json_get(line, tk, 0, "keys")), *w = str(line, json_get(line, tk, 0, "want"));
-			for (char *c = keys; *c; c++) { feed(&e, (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
+			for (char *c = keys; *c; c++) { feed(&e, *c == 0x1c ? 0 : (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
+			/* the float beside the list: what it holds, and where */
+			int pop = json_get(line, tk, 0, "pop"), row = e.win->y + (int)e.win->line - (int)e.win->top;
+			got.n = 0;
+			str_add(&got, "", 0);
+			if (e.pop) text_of(&got, e.pop->buf);
+			str_addz(&got, "");
+			for (int i = 0, x; (x = json_at(tk, pop, i)) >= 0; i++) {
+				char *p = str(line, x);
+				if ((!e.pop || !e.pum || !strstr(got.s, p) || (json_get(line, tk, 0, "bottom") >= 0 ? e.pop->y + e.pop->h != e.win->y + e.win->h : json_get(line, tk, 0, "under") >= 0 ? e.pop->y != row + 1 : e.pop->y + e.pop->h != row)) && bad++ < 5)
+					fprintf(stderr, "case %ld (completion %s): the float wants [%s], core [%s] at %d, cursor %d\n", k, keys, p, got.s, e.pop ? e.pop->y : -1, row);
+				free(p);
+			}
+			int rows = json_get(line, tk, 0, "rows");   /* of the text, where it is cut */
+			if (pop >= 0 && e.pop && e.pop->h != (rows >= 0 ? (int)json_int(line, tk, rows) : (int)text_lines(e.pop->buf->text)) && bad++ < 5) fprintf(stderr, "case %ld (completion %s): %d rows of [%s]\n", k, keys, e.pop->h, got.s);
+			if (pop >= 0 && e.pop) {   /* drawn over the list, where they share a place */
+				if (!wg.rows) CHECK(!grid_resize(&wg, 24, 80));
+				core_draw(&e, NULL, &wg);
+				if (e.pop && wg.c[(e.pop->y + e.pop->h - 1) * wg.cols + e.pop->x].bg != FACE_NORMAL_FLOAT && bad++ < 5) fprintf(stderr, "case %ld (completion %s): the float is not on the screen\n", k, keys);
+			}
+			if (json_get(line, tk, 0, "none") >= 0 && e.pop && bad++ < 5) fprintf(stderr, "case %ld (completion %s): a float\n", k, keys);
 			feed(&e, 0x1b);
 			/* the server logs a request when it reads it: wait for it (a
 			   loaded CI runner may take longer than the keys did) */

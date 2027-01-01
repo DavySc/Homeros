@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# The Windows half of package 17: builds tests/test_git_win.c and
+# tests/test_git.c (the magit traces) for Windows (winlink) and runs them
+# under Wine, as src/file/check.sh does for package 11, with MinGit, Git for
+# Windows' own minimal build, as the git.  UBSan traps; ASan has no runtime
+# for this target, so it runs without.  On Windows itself CI's winexe job
+# links test_git_win the same way and its windows job runs it: the traces
+# need the bridge below, which is Wine's.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+. tools/winpass.sh
+for t in zig wine; do
+	command -v $t >/dev/null || { echo "src/git/check.sh: $t is not on PATH"; exit 2; }
+done
+mkdir -p build/win
+[ -n "${XDG_RUNTIME_DIR:-}" ] || { export XDG_RUNTIME_DIR=$PWD/build/win/run; mkdir -p -m 700 "$XDG_RUNTIME_DIR"; }
+# a prefix of its own, as package 11's; Wine's Recycle Bin is the
+# freedesktop trash under XDG_DATA_HOME, kept here (test_git looks in it)
+export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" WINEPREFIX=$PWD/build/win/prefix-git
+# file names in UTF-8, as the bridge's shell writes them
+export LANG=C.UTF-8
+# a server left from an earlier run keeps that run's environment
+wineserver -k 2>/dev/null || true
+export XDG_DATA_HOME=$PWD/build/win/git-data TEST_TRASH=$PWD/build/win/git-data/Trash/files
+rm -rf "$XDG_DATA_HOME"
+# a prefix made now is made by a server without this environment: the
+# trash would go elsewhere on that first run (measured, 4 of 4 runs); make
+# it, and let that server end, first
+wine wineboot -i; wineserver -w
+for t in test_git_win; do winlink build/win/$t.exe tests/$t.c; done
+pass 300 build/win/test_git_win.exe wine || { echo "FAIL test_git_win"; exit 1; }

@@ -56,6 +56,11 @@ int  proc_spawn(char *const argv[], const char *dir, ProcFn fn, void *ctx);
    are overlapped too, so it must use overlapped I/O on them (a synchronous
    pipe cannot be waited on); elsewhere proc_spawn. */
 int  proc_spawn_ov(char *const argv[], const char *dir, ProcFn fn, void *ctx);
+/* A program of ours that runs beside the editor (homeros-infoview,
+   homeros-clr): into exe (n bytes) its path beside the editor's binary when
+   it is there and runs, else name alone, for PATH; on Windows always name,
+   since CreateProcess looks beside the editor first. */
+void proc_beside(char *exe, size_t n, const char *name);
 /* Opens a file or URL in the program the system gives it (a URL or an
    .html file in the browser): xdg-open, on Windows explorer; its output is
    dropped.  0 started, -1 not. */

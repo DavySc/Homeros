@@ -1,0 +1,7 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf '# c\nk5 pg 127.0.0.1 u d trust\ndir /tmp/my project folder one k5\n' > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select 1\n' > a.sql
+start a.sql
+see a.sql
+keys <F8>
+see k5
+see ZZZ-NEVER
