@@ -104,6 +104,10 @@ int file_move(const char *from, const char *to);
    a file not made yet keeps its name; GetFullPathNameW on Windows.  The
    directory must exist.  0 ok, -1 error. */
 int  file_full(const char *path, char *out);
+/* file_full, but a last part that is a symlink is resolved too (on Linux), as
+   by realpath: the file a save writes.  It may not exist yet; a full
+   path whose directory is gone stays as given.  0 ok, -1 error. */
+int  file_real(const char *path, char *out);
 /* The project of file (absolute, PATH_MAX): into out the nearest directory
    above it holding one of marks (".git": lspconfig's root_pattern,
    projectile's root); 0, or -1 with out the file's own directory. */

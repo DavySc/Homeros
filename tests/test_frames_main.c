@@ -55,9 +55,16 @@ static void t_suspend(void) {}
 static int t_clip_set(const char *s, size_t n) { (void)s; (void)n; return -1; }
 static long t_clip_get(char *buf, size_t max) { (void)buf; (void)max; return -1; }
 static void t_cell(int id, int *w, int *h) { (void)id; *w = *h = 0; }
-static char t_titles[NW][16];
-static int t_ntitle;
-static void t_title(int id, const char *s) { CHECK(id < NW && strlen(s) < 16); strcpy(t_titles[id], s); t_ntitle++; }
+static char t_titles[NW][1024], t_dir[] = "/tmp/homeros-frames-XXXXXX";
+/* a title is sent only when it changes */
+static void t_title(int id, const char *s) { CHECK(id < NW && strlen(s) < 1024 && strcmp(t_titles[id], s)); strcpy(t_titles[id], s); }
+/* window id shows a.txt, with the mark, and its tab page's letter */
+static int t_named(int id, const char *mark, char key)
+{
+	char s[1024];
+	snprintf(s, sizeof s, "a.txt%s (%s) - homeros [%c]", mark, t_dir, key);
+	return !strcmp(t_titles[id], s);
+}
 
 static void t_check(int n);
 
@@ -94,9 +101,9 @@ static int t_d0, t_d1;
 static void t_check(int n)
 {
 	switch (n) {
-	case 0: CHECK(t_open[0] == 1 && !t_open[1] && t_drawn[0] && !t_nraise && !strcmp(t_titles[0], "homeros [a]")); break;
+	case 0: CHECK(t_open[0] == 1 && !t_open[1] && t_drawn[0] && !t_nraise && t_named(0, "", 'a')); break;
 	/* SPC 5 2: a window for the new tab page, which is raised */
-	case 1: CHECK(t_open[1] == 1 && e.tab->id == 1 && t_nraise == 1 && t_raise[0] == 1 && t_drawn[1] && !strcmp(t_titles[1], "homeros [b]")); break;
+	case 1: CHECK(t_open[1] == 1 && e.tab->id == 1 && t_nraise == 1 && t_raise[0] == 1 && t_drawn[1] && t_named(1, "", 'b')); break;
 	/* two quick gt: the focus the first raise gives is dropped (InFrame) */
 	case 2: CHECK(t_nraise == 3 && t_raise[1] == 0 && t_raise[2] == 1 && e.tab->id == 1); break;
 	case 3: CHECK(e.tab->id == 1 && e.mode == MODE_INSERT); break;
@@ -123,10 +130,9 @@ static void t_check(int n)
 	/* the close button of frame 1: :tabclose for it, not :qa */
 	case 9: CHECK(t_open[1] == 2 && !e.quit && !e.tabs->next && e.tab->id == 0); break;
 	/* a third tab page: a window of its own, not the closed one's id */
-	case 12: CHECK(t_open[2] == 1 && t_open[1] == 2 && e.tab->id == 2 && !strcmp(t_titles[2], "homeros [b]")); break;
-	/* SPC 5 n: the new letter in its title; a title is sent only when
-	   it changes: a, b, b again, z */
-	case 16: CHECK(!strcmp(t_titles[2], "homeros [z]") && !strcmp(t_titles[0], "homeros [a]") && t_ntitle == 4); break;
+	case 12: CHECK(t_open[2] == 1 && t_open[1] == 2 && e.tab->id == 2 && t_named(2, " +", 'b')); break;
+	/* SPC 5 n: the new letter in its title */
+	case 16: CHECK(t_named(2, " +", 'z') && t_named(0, " +", 'a')); break;
 	/* a file handed over with the Enter of the last tab page's :q!: the
 	   editor stays, and the file is in a new frame, raised */
 	case 13: CHECK(!e.quit && e.tabs->next && e.tab->id && t_open[e.tab->id] == 1 && t_raise[t_nraise - 1] == e.tab->id
@@ -149,7 +155,7 @@ static void t_check(int n)
 
 int main(void)
 {
-	char dir[] = "/tmp/homeros-frames-XXXXXX", path[64];
+	char *dir = t_dir, path[64];
 	CHECK(mkdtemp(dir) && !setenv("XDG_STATE_HOME", dir, 1) && !setenv("XDG_DATA_HOME", dir, 1) && !setenv("XDG_CONFIG_HOME", dir, 1));
 	snprintf(path, sizeof path, "%s/a.txt", dir);
 	FILE *f = fopen(path, "w");

@@ -165,7 +165,8 @@ static int show(Editor *e, int go)
 {
 	M.e = e;
 	if (!buf()) M.nr = 0;
-	if (core_below(e, &M.nr, go)) return -1;
+	static ToolPane pane = { .how = 'j' };
+	if (core_pane(e, &M.nr, &pane, go)) return -1;
 	Buf *b = buf();
 	b->nonumber = b->nomodifiable = 1;
 	clear();

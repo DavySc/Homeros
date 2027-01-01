@@ -1,0 +1,23 @@
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq<LeftMouse:2,8>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq<PageDown>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq<C-d>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq999999999wx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | 999999999zq999999999jx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq0x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Vjzqzqx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqwvjd
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqjVd
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqjdd
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqjJ
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*cwX<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqjI- <Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | VGQA;<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | <C-v>GQIx<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*<C-l>u
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*xuu<C-r>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*gQ
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*<C-l>gQ]Cx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | w<C-n>zq*x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqwzqwx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqw2Qx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq*ncwY<Esc>

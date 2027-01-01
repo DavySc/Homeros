@@ -26,7 +26,7 @@ flows: a server's names never reach the popup (flow_sql)~flows FLOWS=tests/flow_
 flows: the editor is not its own child, so no names come at open (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/main.c~	int host = sql_host(argc, argv);   /* the editor's own child */~	int host = -1;
 flows: :Use no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~		else if (use) sql_use(E, a);~		else if (use) (void)a;
 flows: a Zig file finds no language server (ZLS's row not reached by its file type)~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~	{ "zig", "zig", zls_argv, zls_roots, 0 },~	{ "zon", "zig", zls_argv, zls_roots, 0 },
-flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text));~	;
+flows: :w no longer formats before it writes~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~	if (fmt_on(1)) buf_format(0, text_len(B->text), 1);~	;
 flows: ZLS gets no workspace folder, so the compiler's errors never come on :w~flows FLOWS=tests/flow_zig.txt~~src/lsp/lsp.c~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolders\"~str_addf(&o, ",\"rootUri\":\"%s\",\"workspaceFolder\"
 flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()]~"\0S\0CC.O\0G"[fmt_kind()]
 flows: SPC m r's build ends and nothing runs in the terminal~flows FLOWS=tests/flow_zig.txt~~src/tools/cmake.c~{ net = 0; exec(e, zroot, "zig"); }~{ (void)e; }
@@ -34,19 +34,20 @@ flows: see looks only at the screen after a whole read, so a frame inside it is 
 flows: F8 from the terminal does not reach the SQL explorer~flows FLOWS=tests/flow_sql.txt~~src/tty/tty.c~{ KEY_F5, KEY_F8, KEY_F9,~{ KEY_F5, KEY_F9, KEY_F9,
 flows: the terminal's wheel scrolls the current window, not the one under the pointer~flows FLOWS=tests/flow_browse.txt~~src/keys/mouse.c~core_wheel(E, w, 0, what == KEY_WHEEL_DOWN~core_wheel(E, W, 0, what == KEY_WHEEL_DOWN
 flows: the keys no longer run a typed edit at the other cursors~flows FLOWS=tests/flow_multicursor.txt~~src/keys/keys.c~	mc_clock_edge();¶~
-flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~0 && sql_dialect(t)
+flows: an Oracle buffer formatted as T-SQL on :w (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sqlfmt/sqlfmt.c~sql_dialect(t) == 'o'~sql_dialect(t) == 1
 flows: Enter on an explorer view no longer runs it (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~ || sql_key(e, key == 'K' ? 'K' : KEY_F5);~ || 1;
 flows: s on an explorer view offers no scripts (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~KEY_ENTER || key == 's') return xact(e, key);~KEY_ENTER) return xact(e, key);
 flows: odin's file(line:col) errors are not in the quickfix list~flows FLOWS=tests/flow_odin.txt~~src/tools/make.c~(*q == ',' || *q == ':')~*q == ','
 flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~!strcmp(ft, "odin")) return odin(e, key);~!strcmp(ft, "odix")) return odin(e, key);
 flows: SPC m r in a .odin file builds but runs nothing~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 'r' ? ran : NULL);¶}¶¶/* Davy's SPC m c~NULL);¶}¶¶/* Davy's SPC m c
 flows: a .odin file has no formatter, so gq is Vim's~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~is_ft(".odin") ? 6 : is_ft(".lua")~is_ft(".lua")
-flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~proc_spawn(argv, k == 6 ? dir : NULL, on_fmt~proc_spawn(argv, NULL, on_fmt
+flows: odinfmt runs in the editor's folder, missing the odinfmt.json beside the file~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~with : argv, k == 6 ? dir : NULL, ~with : argv, NULL, 
 flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~k == 6 ? "odinfmt.json" : ".slang"~".slang"
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn
 flows: a window function picked writes its label~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (c.of != (size_t)-1) return expand(~	if (0) return expand(
-flows: a name taken in a blank does not go on~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && name && k == KEY_ENTER) jump~	if (S.b && name && k == KEY_TAB) jump
+flows: a comma in a repeat is typed~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && COPY(S.s[S.cur].idx) && (k == ',' ||~	if (S.b && COPY(S.s[S.cur].idx) && (0 ||
+flows: a name taken in a blank does not go on~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && name && k == KEY_ENTER) go~	if (S.b && name && k == KEY_TAB) go
 flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7~if (k == 1 || k == 3 || k == 6 || k == 7
 flows: the SQL server's lint reads no file's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/lsp/lsp.c~sqlfmt_check(path, d->t, &v)~sqlfmt_check(NULL, d->t, &v)
@@ -103,6 +104,7 @@ flows: a list of comments the site cut looks whole~flows FLOWS=tests/flow_pr.txt
 flows: an outdated comment does not say where it was~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~		h->born = json_int(d->s.s, d->t, doc_at(d, t, "originalLine"));~
 flows: Azure DevOps' pending comment counts as settled~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~!strcmp(s, "active") || !strcmp(s, "pending")~!strcmp(s, "active")
 flows: a deleted Azure DevOps comment is shown~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~if (json_true(d->s.s, d->t, doc_at(d, c, "isDeleted")) || !strcmp~if (!strcmp
+flows: the SQL results forget the height they were given~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~	if (core_pane(E, &s->res, &results, 1)) return -1;~	results.size = 0;¶	if (core_pane(E, &s->res, &results, 1)) return -1;
 flows: eval asks the unwinder for no CFA, so the locals gcc places from it have none~flows FLOWS=tests/flow_project.txt~~src/debug/engine/eval.c~			if (!engine_unwind(e, &up, called)) return false;~			if (!engine_unwind(e, &up, called) || 1) return false;
 flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside)~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~	
 flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~loop_timer(recheck, (void *)(intptr_t)b->nr, 0);~recheck((void *)(intptr_t)b->nr);
@@ -110,6 +112,7 @@ flows: a see after a $ misses the frames read while the command ran (flow_zig's 
 flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
+flows: a delete does not reach the system clipboard (flow_rex)~flows FLOWS=tests/flow_rex.txt~~src/keys/ops.c~		if (did_yank) set_clipboard(oap->regname, reg);~		if (did_yank && 0) set_clipboard(oap->regname, reg);
 flows: after a lost answer the drafts that arrived stay drafts (Review.tla, blind)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (h->draft && arrived(r, h)) drop_draft~if (h->draft && arrived(r, h) && 0) drop_draft
 flows: a request is out and the drafts' file does not say so (Review.tla, nonote)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~	snprintf(r->sent, sizeof r->sent, "%s", r->head);¶	r->known = newest(r);¶	if (drafts_save(e, p)) return;~	if (drafts_save(e, p)) return;¶	snprintf(r->sent, sizeof r->sent, "%s", r->head);¶	r->known = newest(r);
 flows: a vote on a commit you had not read stands (Review.tla, plainvote)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~else if (strcmp(now, r->sent)) vote~else if (!*r->sent) vote
@@ -214,3 +217,4 @@ flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/l
 flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~
 flows: \Tab in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~
 flows: a Ctrl-C that ends an insert at the cursors stops its replays there~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;~	(void)0;
+flows: zq places its cursors nowhere, as nothing runs it once its command is over~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (!VIsual_active && !normal_pending()) mc_zq_steps();~	(void)mc_zq_steps;

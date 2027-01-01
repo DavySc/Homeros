@@ -62,6 +62,7 @@
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
 #define core_pum t_core_pum
+#define core_title t_core_title
 #include "../src/core/draw.c"
 
 static void *nothing(void *arg) { return arg; }
@@ -580,6 +581,10 @@ int main(void)
 	event((SessionEvent){.said = true}, "n is 3", 6);
 	event((SessionEvent){.said = true}, "n is 4", 6);
 	CHECK(state == BUSY && command() == (uint32_t)-1 && out && core_buf_shown(&e, out) && holds(&e, out, "n is 3\nn is 4\n", 1) && e.buf->path && !strcmp(e.buf->path, "f.c"));
+	/* its height set by hand is not the windows' */
+	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, out)));
+	core_resize(&e, 0, 4, 1);
+	CHECK(panes[1].size == 4 && !panes[0].size && !core_win_goto(&e, 'p', 1));
 	/* line 4's breakpoint taken away while it runs (line 2's moves into its place): the stop's hits still find theirs */
 	core_goto(&e, 3, 0);
 	CHECK(t_debug_key(&e, KEY_F9) && !t_debug_sign(e.buf, 3) && nbp == 1);

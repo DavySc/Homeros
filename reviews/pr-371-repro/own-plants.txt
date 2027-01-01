@@ -1,0 +1,4 @@
+own 1: a short write does not move the piece on~test TESTS=file_journal~~src/file/journal.c~		if (i < k) { v[i].iov_base = (char *)v[i].iov_base + w; v[i].iov_len -= (size_t)w; }~		if (i < k) { v[i].iov_len -= (size_t)w; }
+own 2: a short write counts as a failed one~test TESTS=file_journal~~src/file/journal.c~		if (i < k) { v[i].iov_base = (char *)v[i].iov_base + w; v[i].iov_len -= (size_t)w; }~		if (i < k) return -1;
+own 3: the base's sum leaves out the text's length~test TESTS=file_journal~~src/file/journal.c~	uint32_t s = sums(STR_HASH0, head, 7);~	uint32_t s = sums(STR_HASH0, head, 6);
+own 4: the sum taken first, but of the head's first piece only after it was written~test TESTS=file_journal~~src/file/journal.c~	if (append(j, head, 7)) goto fail;~	if (append(j, head, 7)) goto fail;¶	s = sums(STR_HASH0, head, 7);

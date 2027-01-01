@@ -1,0 +1,31 @@
+rv: a blank in a snippet in a blank: the outer's gravity not put back~test TESTS=snip~~src/snip/snip.c~set_gravity(S.s[i].idx), mirror(e, i), set_gravity(S.s[S.cur].idx);~set_gravity(S.s[i].idx), mirror(e, i);
+rv: a repeat's own numbers are its name only~test TESTS=snip~~src/snip/snip.c~own = g && i >= g && i - g < 256;~own = g && i == g;
+rv: a repeat inside a repeat's text is one~test TESTS=snip~~src/snip/snip.c~*d == '*' && !g && idx && (x~*d == '*' && idx && (x
+rv: a snippet goes in a blank whatever the count of numbers~test TESTS=snip~~src/snip/snip.c~ && z <= c.z.at && last < LASTG) cur~ && z <= c.z.at) cur
+rv: more numbers than LASTG taken~test TESTS=snip~~src/snip/snip.c~if (r || last + m > LASTG || core_edit~if (r || core_edit
+rv: a copy past the last one that fits~test TESTS=snip~~src/snip/snip.c~if (!last || COPY(last) == 0xfff) return 0;~if (!last) return 0;
+rv: what the last copy is in does not grow with a name more~test TESTS=snip~~src/snip/snip.c~		for (int j = S.s[i].up; j >= 0; j = S.s[j].up) S.s[j].z.right = 1;¶~
+rv: an outer number's text in a new copy without its gravity~test TESTS=snip~~src/snip/snip.c~if (S.s[j].idx > 0 && !COPY(S.s[j].idx)) set_gravity(S.s[j].idx), mirror(e, j);~if (S.s[j].idx > 0 && !COPY(S.s[j].idx)) mirror(e, j);
+rv: the cursor stays where the name that went was~test TESTS=snip~~src/snip/snip.c~		set_cursor(e, a);¶		for (int j = 0; j < S.n; j++) if (in(S.s, j, i)) S.s[j].idx = GONE;~		for (int j = 0; j < S.n; j++) if (in(S.s, j, i)) S.s[j].idx = GONE;
+rv: a name that went keeps the blanks in it~test TESTS=snip~~src/snip/snip.c~if (in(S.s, j, i)) S.s[j].idx = GONE;~if (j == i) S.s[j].idx = GONE;
+rv: S-Tab from an empty name takes it out too~test TESTS=snip~~src/snip/snip.c~if (dir > 0 && COPY(t.idx)~if (COPY(t.idx)
+rv: an empty second blank of a copy takes the copy out~test TESTS=snip~~src/snip/snip.c~ && !(t.idx & 0xff) && t.a.at == t.z.at) less~ && t.a.at == t.z.at) less
+rv: a column after @ counts as not written~test TESTS=snip~~src/snip/snip.c~(i && word(x[i - 1]) && x[i - 1] != '@')~(i && word(x[i - 1]))
+rv: a column that starts a longer word counts as written~test TESTS=snip~~src/snip/snip.c~ || (i + l < n && word(x[i + l]))) continue;~) continue;
+rv: a column written in other letters' case is not written~test TESTS=snip~~src/snip/snip.c~if (strncasecmp(x + i, nm, l) || (i &&~if (strncmp(x + i, nm, l) || (i &&
+rv: * after letters gives the columns~test TESTS=snip~~src/snip/snip.c~ || (k == '*' && !empty))) return 0;~)) return 0;
+rv: * takes every name the list holds, not columns~test TESTS=snip~~src/snip/snip.c~if (!strcmp(c->kind, "Column") && !(c->menu~if (!(c->menu
+rv: the list stays open over a name more~test TESTS=snip~~src/snip/snip.c~	close_pum(e);¶	jump(e, 1, to - 1);~	jump(e, 1, to - 1);
+rv: typed-ahead letters mirrored again by the next key~test TESTS=snip~~src/snip/snip.c~S.ti != S.tick) sync(e), S.ti = S.tick;~S.ti != S.tick) sync(e);
+rv: a snippet taken before its blank's start goes in the blank~test TESTS=snip~~src/snip/snip.c~if (c.idx && c.a.at <= a && z <= c.z.at~if (c.idx && z <= c.z.at
+rv: a snippet taken past its blank's end goes in the blank~test TESTS=snip~~src/snip/snip.c~if (c.idx && c.a.at <= a && z <= c.z.at~if (c.idx && c.a.at <= a
+rv: a taken snippet's places are the outer's~test TESTS=snip~~src/snip/snip.c~		if (t->place > 0) t->place += S.place;¶~
+rv: a bare stop's placeholder grows itself only~test TESTS=snip~~src/snip/snip.c~ || in(o->st, j, k) ? n : 0;~ || k == j ? n : 0;
+rv: a name over a placeholder leaves the stops in it~test TESTS=snip~~src/snip/snip.c~					for (int j = k + 1; j < o->nst; j++) o->st[j].a.at = o->st[j].z.at = o->n;¶~
+rv: a snippet in a blank starts at the outer's first~test TESTS=snip~~src/snip/snip.c~jump(e, 1, KEY(g + 1, 0, 0) - 1);~jump(e, 1, 0);
+rv: a comma on a selected placeholder is typed~test TESTS=snip~~src/snip/snip.c~if (!vis && (e->mode != MODE_INSERT~if ((e->mode != MODE_INSERT
+rv: numbers past LASTG are their own~test TESTS=snip~~src/snip/snip.c~int i = idx > LASTG ? LASTG : idx, own~int i = idx, own
+rv: an inner end is the outer's~test TESTS=snip~~src/snip/snip.c~*x = !*x ? KEY(g + m, 0, 1) : *x +~*x = !*x ? 0 : *x +
+rv: the next place after a taken snippet is its last~test TESTS=snip~~src/snip/snip.c~S.place += o->place + 1;~S.place += o->place;
+rv: a copy's stop keeps no place in S.rep~test TESTS=snip~~src/snip/snip.c~o.up = k, o.st[k].rep = S.s[i].rep, p++~o.up = k, p++
+rv: stop() keeps the repeats' text~test TESTS=snip~~src/snip/snip.c~free(S.s), str_free(&S.rep);~free(S.s);

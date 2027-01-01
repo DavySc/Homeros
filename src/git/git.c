@@ -24,10 +24,12 @@
 #include "sec.h"
 #include "gitint.h"
 
-/* magit-git-global-arguments */
+/* magit-git-global-arguments; and a submodule shows when its commit
+   changed, not for edits inside it: git would read every file of each
+   (ClickHouse's 121: SPC g g took 17 s, measured) */
 static const char *const GLOBAL[] = { "git", "--no-pager", "--literal-pathspecs", "-c", "core.preloadIndex=true",
 	"-c", "log.showSignature=false", "-c", "color.ui=false", "-c", "color.diff=false",
-	"-c", "diff.noPrefix=false", NULL };
+	"-c", "diff.noPrefix=false", "-c", "diff.ignoreSubmodules=dirty", NULL };
 #define LOGFMT "--format=%m%x1f%h%x1f%D%x1f%s%x1f%p"
 /* with-editor's sleeping editor: git runs it with the message file; it
    names the file and waits for a line: "y" finishes, anything else cancels */
@@ -77,6 +79,7 @@ void git_diff(Cmd *c, int dt)
 	else if (dt < 0) { cmd_add(c, "diff-index"); cmd_add(c, "-M"); cmd_add(c, "HEAD"); }
 	else cmd_add(c, "diff-files");
 	cmd_add(c, "-p");
+	cmd_add(c, "--ignore-submodules=dirty");   /* the plumbing reads no diff.ignoreSubmodules */
 }
 
 void cmd_free(Cmd *c) { str_free(&c->args); str_free(&c->in); c->argc = 0; }
@@ -251,7 +254,7 @@ static void start_reads(Repo *r)
 		cmd_git(&c, 1);
 		git_diff(&c, k ? T_STAGED : T_UNSTAGED);
 		cmd_add(&c, "--ita-visible-in-index"); cmd_add(&c, "--no-ext-diff");
-		cmd_add(&c, "--ignore-submodules=none"); cmd_add(&c, "--no-prefix"); cmd_add(&c, "--");
+		cmd_add(&c, "--no-prefix"); cmd_add(&c, "--");
 		git_spawn(r, k ? SLOT_CACHED : SLOT_DIFF, &c);
 		cmd_free(&c);
 	}

@@ -122,6 +122,9 @@ Not yet like Neovim:
 - > on a Visual block that ends past a shorter line's end (" x" over
   "-3 a", j 3l C-v k > h): Neovim's cursor stays on that line's end, so h
   goes to its last character; ours is there already and goes one more.
+- `] after [ Space or ] Space: the end of g@ and count l in Neovim, so count
+  - 1 characters on, or the line above from an empty line; ours is where the
+  cursor was.
 - a Visual block from a control character (two cells) up to an empty line,
   deleted: Neovim takes both cells, ours stops before the character.
 
@@ -170,6 +173,17 @@ Neovim's own oddities, not copied:
 - an operator with v over a sentence that ends the buffer in a multibyte
   character ("a b\nx \u10d0", gU v as; d v as leaves one byte of it), or typed before it:
   Neovim ends the motion inside the character.
+- gi where the text has changed since, so that the last insert's column is
+  inside a character now ("éa", i b Esc x g i X): Neovim inserts in the
+  middle of its bytes, ours after it. <Esc> with nothing typed ends alike;
+  <Right> or CTRL-O l first steps to that character's end in Neovim, one
+  character on in ours; <End> and CTRL-U or CTRL-W first delete past the
+  insert's start in Neovim, up to it in ours.
+- c, C or s on a Visual block, a cursor key while typing, then u ("abc",
+  "def": C-v j C x <Home> y Esc u): the key starts a new undo step, and
+  Neovim's op_change() repeats the text in the other lines without saving
+  them in it (op_insert(), for I and A, does), so u leaves "x" and "yx",
+  where the text at that step was "x" and ""; ours goes back to that.
 - Visual A over a 3-byte character ("∀" vAx), V A over a 2-byte one ("λ"
   V A 𐐀) or a cluster ("x" with U+0300 U+0301, V A .) and C-v $ ~ over a
   4-byte one ("-3 𐐀x"): Neovim writes a split character. Also when the
@@ -271,8 +285,9 @@ Choices:
   but Neovim's split characters and older bugs the wheel only reaches
   (the same with j, or on main).  Known: in a Visual block Neovim's
   'virtualedit' block keeps the cursor inside a Tab or past a line's end
-  (coladd), which ours lacks; in Insert mode with an autoindent pending, the
-  wheel over another window makes Neovim's ins_mousescroll() call
+  (coladd), which ours lacks; in Insert mode with an autoindent pending
+  (also after j c and the wheel sideways as c's motion), the wheel over
+  another window makes Neovim's ins_mousescroll() call
   start_arrow() with that window's cursor, deleting the whitespace at that
   position in the buffer being typed in, outside its undo (not copied: it
   changes a line the insert never touched); after the wheel sideways over another window, a click into it
@@ -334,12 +349,50 @@ Choices:
   0.12's): a BS or an arrow that did nothing is dropped, as it never
   reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
   the primary's span did.  It is one undo step.
+  zq{motion} (part 3, mcursor.c's mc_zq()): an operator whose motion
+  places a cursor at each step of it, from the cursor to the buffer's end
+  or, from Visual mode (which zq ends), in the area: whole lines for a
+  linewise motion, each line's part of a block (a short line's end, as
+  v_b_A).  The steps are the motion's keys, run silently with no jump
+  and the primary's curswant in the sandbox; a search (* # / ? n N g* g#
+  gn) steps from match to match ("/" Enter, around the end with
+  'wrapscan'); the first step is where the motion lands from just before
+  the start, on its line at the column it keeps, or from the start;
+  the run stops when the motion fails, stops advancing or passes the end
+  (around the buffer: the first step again).  A motion failing at the
+  cursor does not end it (clearopbeep()); a text object, : or no motion
+  beeps, as does zq in a replay or while a macro is recorded or run; it
+  is not in the redo buffer.  The primary goes to the first step when
+  it is not on one, its gv then selects its target (the match there, else
+  its character or line), and :nohlsearch shows the cursors.  Neovim runs
+  the steps inside the operator (exec_normal_cmd() saves its state);
+  ours runs them once the command is over (mc_clock_edge()), where
+  nothing typed waits; from Insert's CTRL-O that is as the insert
+  resumes, so the primary's step there is where the command left it (on
+  a line's last character, CTRL-O's end of line) and the target's v Esc
+  runs in Normal mode.  Not the same yet: CTRL-O then a Visual area that
+  ends a line's end, when the primary goes to its first step (Neovim
+  moves it past that line's end again: "A C-o vjzql"; with a block, no
+  step on the shorter line).  A match at a line's end ("zq/$"), where
+  Neovim's step is past the end and a second cursor goes on the last
+  character, is its oddity, not copied: ours stays on the character.
+  gm g$ gM g0 are not built, so zq takes them nowhere (Neovim: two
+  steps); zqgo places one cursor, Neovim none.  Visual Q is zqj (:normal! zqj); its 'follow' mode (q=), the
+  cursors' own Visual areas (their gv) and Visual mode at the cursors are
+  not built yet.  Davy's SPC M is zq* (my-nvim multicursor.lua).  / and
+  Enter now keep the last offset, as Neovim's do_search() does.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
-  tests/conform-mc-recorded.json, replayed by make test, holds 1,732
+  tests/conform-mc-recorded.json, replayed by make test, holds 2,595
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
   177 of the review's reduced Insert cases (part 2, measured 2026-12-21),
-  and 27 of a paste or a put at cursors and marks.  A paste goes in at
+  27 of a paste or a put at cursors and marks, and 836 of zq (part 3:
+  hand cases, random zq cases of seeds 1, 4 and 5, from Insert's CTRL-O
+  and the review's).  A paste goes in at
   each cursor in Insert mode, else at the primary only (measured).
+  A paste that ends in a line break, then more: Neovim puts what follows
+  at the start of the other cursors' old lines too (Q j Q j, o, "XY\n",
+  "Z": its preview's old place), which is not copied; nor its CTRL-U after
+  a paste, which takes the other cursors' whole line (A, paste, CTRL-U).
   Seeds 1 to 5, 300 cases each: 15 differ (part 1: 31, 33, 25 of seeds 1
   to 3 alone).  Reduced, 13 have no cursor left: Neovim 0.13's own
   changes to plain keys (the cursor after u: S é Esc X u, w d( u, a BS

@@ -332,6 +332,7 @@ static void writing(void)
 	CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !page_write(&e, p, "comment-7", "Hello", keep));
 	CHECK(!strcmp(e.msg, "Your text: Z Z to send, Z Q to drop"));
 	CHECK(windows() == 3 && !page_here(&e, &inbox_screen) && page_writing() && page_write(&e, p, "x", "", keep) < 0);
+	core_resize(&e, 0, 7, 1);          /* a height given it by hand is the next text's too (F1.10) */
 	type("ZZ");
 	CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !strcmp(wrote, "Hello"));
 	Str d = kept("repo/.git/homeros-comment-7.md");
@@ -339,7 +340,7 @@ static void writing(void)
 	str_free(&d);
 	*wrote = 0;
 	CHECK(!page_write(&e, p, "comment-7", "Another", keep));   /* the one not sent is there again */
-	CHECK(strstr(e.msg, "not sent yet"));
+	CHECK(strstr(e.msg, "not sent yet") && e.win->h == 7);
 	type("ZZ");
 	CHECK(!strcmp(wrote, "Hello"));
 	page_draft_done(p, "comment-7");

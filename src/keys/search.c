@@ -13,11 +13,21 @@ static int last_idx;
 static char used[sizeof spats[0].pat];   /* mr_pattern: the last compiled */
 static int used_ic;
 const char *get_search_pat(void) { return used; }
-static struct { int dir, line, end; long off; } off = { '/', 0, 0, 0 };
+static struct Off { int dir, line, end; long off; } off = { '/', 0, 0, 0 };
 int no_smartcase;   /* * and # take 'ignorecase' alone */
 int no_hlsearch;    /* :noh, CTRL-L: matches not shown until the next search */
 
 static void off_reset(void) { off.dir = '/', off.line = off.end = 0, off.off = 0; }
+
+/* what zq's steps change: / and Enter take the direction and offset
+   (which pattern was last and the highlight they change as zq's own
+   search motion did) */
+void search_keep(int keep)
+{
+	static struct Off o;
+	if (keep) o = off;
+	else off = o;
+}
 
 void search_reset(void)
 {
@@ -195,7 +205,7 @@ int do_search(Oparg *oap, int dirc, const char *pat, long count, int rev, int ma
 	if (dirc == '/' ? has_folding(pos.lnum, NULL, &pos.lnum) : has_folding(pos.lnum, &pos.lnum, NULL)) pos.col = dirc == '/' ? MAXCOL - 2 : 0;
 	char buf[sizeof used];
 	const char *sp = NULL;   /* the pattern typed, NULL for the last used */
-	if (pat) {
+	if (pat && *pat) {   /* none typed ("/" Enter): the last offset too */
 		/* the pattern is copied: skip_regexp_ex() may change "\?", and the
 		   caller keeps pat for redo */
 		snprintf(buf, sizeof buf, "%s", pat);

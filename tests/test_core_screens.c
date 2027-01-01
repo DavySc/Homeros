@@ -100,7 +100,7 @@ static long count_of(const char **t)
 	return n;
 }
 
-static void token(Editor *e, Grid *g, const char *t)
+static void token1(Editor *e, Grid *g, const char *t)
 {
 	Win *w = e->win;
 	int one = !e->wins->next && !e->tabs->next;
@@ -129,6 +129,11 @@ static void token(Editor *e, Grid *g, const char *t)
 	}
 	if (!strncmp(t, "k:", 2)) { feed(e, t + 2); return; }
 	if (!strncmp(t, "m:", 2)) { e->buf->mark[t[2] - 'a'] = (Mark){ w->line, w->col, 1 }; return; }
+	if (!strncmp(t, "fix", 3)) {   /* its windows keep their width (w) or height */
+		static ToolPane pane[2] = { { .how = 'j' }, { .how = 'l' } };
+		w->pane = &pane[t[3] == 'w'];
+		return;
+	}
 	if (!strncmp(t, "size:", 5)) {
 		int r, c;
 		CHECK(sscanf(t + 5, "%d:%d", &r, &c) == 2 && !grid_resize(g, r, c));
@@ -198,6 +203,19 @@ static void token(Editor *e, Grid *g, const char *t)
 	else for (; *ks; ks++) keys_feed(e, *ks, 0);
 upd:
 	core_update(e);
+}
+
+/* Neovim's 'winfixwidth' window has no core_pane() to go back from: with
+   no window before it, closing it goes where any window's closing does */
+static void token(Editor *e, Grid *g, const char *t)
+{
+	Win *prev = e->prev, *w;
+	int closes = e->win->pane && (!strcmp(t, "close") || !strcmp(t, "q") || !strcmp(t, "bd") || (t[0] == 'w' && strpbrk(t, "cq")));
+	if (closes) e->prev = NULL;
+	token1(e, g, t);
+	if (!closes || e->prev) return;
+	for (w = e->wins; w && w != prev; w = w->next) ;
+	e->prev = w;
 }
 
 int main(int argc, char **argv)
