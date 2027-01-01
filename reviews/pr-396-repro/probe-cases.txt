@@ -1,0 +1,5 @@
+{"files": {"m.c": "int x;\nint y;\n"}, "cur": [0, 0], "keys": "ox.\u0019", "events": [[2, 2, [{"label": "bb", "sortText": ""}, {"label": "aa", "sortText": "a5"}]]], "want": "int x;\nx.aa\nint y;\n", "kind": "comp", "k": 0}
+{"files": {"m.c": "int x;\nint y;\n"}, "cur": [0, 0], "keys": "ox.\u0019", "events": [[2, 2, [{"label": "cc", "sortText": "a"}, {"label": "bb", "sortText": "a"}]]], "want": "int x;\nx.cc\nint y;\n", "kind": "comp", "k": 1}
+{"files": {"m.c": "int x;\nint y;\n"}, "cur": [0, 0], "keys": "ox.\u0019", "events": [[2, 2, [{"label": "one", "sortText": "B"}, {"label": "two", "sortText": "a"}]]], "want": "int x;\nx.one\nint y;\n", "kind": "comp", "k": 2}
+{"files": {"m.c": "int x;\nint y;\n"}, "cur": [0, 0], "keys": "ox.\u0019", "events": [[2, 2, [{"label": "zz", "sortText": 5}, {"label": "yy", "sortText": "a"}]]], "want": "int x;\nx.yy\nint y;\n", "kind": "comp", "k": 3}
+{"files": {"m.c": "int x;\nint y;\n"}, "cur": [0, 0], "keys": "ox.\u0019", "events": [[2, 2, [{"label": "zz", "sortText": null}, {"label": "aa", "sortText": "b"}]]], "want": "int x;\nx.aa\nint y;\n", "kind": "comp", "k": 4}

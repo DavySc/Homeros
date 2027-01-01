@@ -1,0 +1,5 @@
+caught: tests/test_lsp.c:1325: CHECK(ok) failed
+caught: tests/test_lsp.c:1325: CHECK(ok) failed
+caught: tests/test_lsp.c:1325: CHECK(ok) failed
+caught: tests/test_lsp.c:1325: CHECK(ok) failed
+END

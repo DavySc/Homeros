@@ -1,0 +1,7 @@
+own: a server's equal sortTexts in the reverse of its order~test TESTS=lsp_locs~~src/snip/snip.c~	if (given) return s ? s : i - j;~	if (given) return s ? s : given == 2 ? j - i : i - j;
+own: sortText compared without regard to case~test TESTS=lsp_locs~~src/snip/snip.c~strcmp(lv[a->of].sort, lv[b->of].sort)~strcasecmp(lv[a->of].sort, lv[b->of].sort)
+own: an item's sortText never freed~test TESTS=lsp_locs~~src/lsp/lsp.c~free(items[i].info); free(items[i].sort); free(items[i].edits);~free(items[i].info); free(items[i].edits);
+own: an error is an empty list~test TESTS=lsp_locs~~src/lsp/lsp.c~a->it(a->ctx, NULL, -1, inc); ask_free(a); return; }~a->it(a->ctx, NULL, 0, inc); ask_free(a); return; }
+own: a dead server's list called incomplete~test TESTS=lsp_locs~~src/lsp/lsp.c~int inc = !!err || json_true~int inc = r < 0 || json_true
+own: nothing typed: the server's order, not sortText's~test TESTS=lsp_locs~~src/snip/snip.c~given = cmp == 2 ? 2 : cmp && !nq;~given = cmp == 2 && nq ? 2 : cmp && !nq;
+own: a skipped item's sortText leaks~test TESTS=lsp_locs~~src/lsp/lsp.c~free(it->info); free(it->sort); continue; }~free(it->info); continue; }

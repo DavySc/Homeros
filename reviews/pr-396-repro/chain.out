@@ -1,0 +1,41 @@
+ok compilers
+  (compilers took 148 s)
+ok dupes
+  (dupes took 5 s)
+ok unused
+  (unused took 9 s)
+ok trace
+  (trace took 0 s)
+FAIL flows
+  (flows took 91 s)
+FAIL test
+  (test took 760 s)
+ok tsan
+  (tsan took 185 s)
+ok debug-dirs
+  (debug-dirs took 2 s)
+ok fuzz
+  (fuzz took 1361 s)
+ok conform
+  (conform took 131 s)
+ok commands
+  (commands took 78 s)
+ok org-conform
+  (org-conform took 30 s)
+ok undo-diff
+  (undo-diff took 94 s)
+ok lean
+  (lean took 6 s)
+ok frama
+  (frama took 291 s)
+ok follow
+  (follow took 8 s)
+ok stack
+  (stack took 30 s)
+ok cost
+  (cost took 38 s)
+ok mcdc
+  (mcdc took 183 s)
+ok specs
+  (specs took 2582 s)
+END

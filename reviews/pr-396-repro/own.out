@@ -1,0 +1,8 @@
+NOT CAUGHT	own: a server's equal sortTexts in the reverse of its order
+NOT CAUGHT	own: sortText compared without regard to case
+caught	own: an item's sortText never freed
+caught	own: an error is an empty list
+NOT CAUGHT	own: a dead server's list called incomplete
+caught	own: nothing typed: the server's order, not sortText's
+NOT CAUGHT	own: a skipped item's sortText leaks
+END
