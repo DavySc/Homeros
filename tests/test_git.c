@@ -1106,9 +1106,9 @@ static void hold_check(void)
 static void refs_check(void)
 {
 	static const char *const cmd[] = { "git commit -qm Outside", "git tag index",
-		/* more changes than inotify holds, then a commit among those lost */
-		"seq -f n/%g 8000 | xargs touch && git commit -q --allow-empty -m Late" };
-	static const char *const line[] = { "Head:     main Outside", "Tag:      index", "Head:     main Late" };
+		/* more changes than inotify holds, then a tag among those lost: status tells of a commit, not of it */
+		"seq -f n/%g 8000 | xargs touch && git tag -d index && git tag late" };
+	static const char *const line[] = { "Head:     main Outside", "Tag:      index", "Tag:      late" };
 	static const char *const how[] = { "refs", "refs-blind", "refs-deaf" };
 	for (int blind = 0; blind < 3; blind++) {
 		free(run("sh src/git/mkrepo.sh '%s' 2>&1 && mkdir '%s/n' && touch '%s/n/0'", repo, repo, repo));
@@ -1120,7 +1120,7 @@ static void refs_check(void)
 		for (int i = 0; i < 3; i++) {
 			free(run("cd '%s' && %s", repo, cmd[i]));
 			if (blind == 2) R()->blind = 0;
-			if (blind == 2 && i == 1) { git_key(&e, 'g'); git_key(&e, 'r'); }
+			if (blind == 2 && i) { git_key(&e, 'g'); git_key(&e, 'r'); }
 			else if (blind) { R()->dirty = 1; git_schedule(R()); }
 			settle();
 			shows(how[blind], cmd[i], line[i]);
