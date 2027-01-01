@@ -533,8 +533,14 @@ keys: multiple cursors: J moves the cursors as one edit of the lines, not joint 
 keys: multiple cursors: an insert that typed nothing leaves the cursor the primary stood on behind (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!edit && ins && B == ob) sync(pos_byte(cur()));~
 keys: multiple cursors: the overlap cursor stays where the primary's own edit moved it (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!span) sync(pos_byte(cur()));¶	Sandbox s;~	Sandbox s;
 keys: multiple cursors: Page Down in an insert runs at the cursors too (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	return page(k) || (k >= KEY_MOUSE~	return (k >= KEY_MOUSE
-keys: multiple cursors: Page Down right after O runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (leaps()) nck--;¶~
-keys: multiple cursors: a page key that did nothing ends an insert's span (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || page(c) || ~c == 21 || 
+keys: multiple cursors: Page Down right after O, or a click after o, runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (none || sp.leap) nck--;~		if (none || (sp.leap && !sp.first)) nck--;
+keys: multiple cursors: an arrow right after a page key or a click runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~ || (sp.leap && arrow(k));~;
+keys: multiple cursors: the cursors stay after the typed text when a click went into the primary's (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (c >= a && c < tmp()[sp.k - 1].at)~	if (0)
+keys: multiple cursors: a click on a fresh indented line reads a preview that is not there (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~!sp.leap || sp.first || !live()~!sp.leap || !live()
+keys: multiple cursors: what was typed before a page key runs again at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	sp.from = nck, sp.leap = 0;~	sp.leap = 0;
+keys: multiple cursors: Home in an insert is previewed at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	    || k == KEY_DEL || arrow(k);~	    || k == KEY_DEL || (k >= KEY_UP && k <= KEY_RIGHT);
+keys: multiple cursors: a page key that did nothing ends an insert's span (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~int none = page(c) ? beeped :~int none = page(c) ? 0 :
+keys: multiple cursors: a page key that only scrolls does not end an insert's span (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~int none = page(c) ? beeped :~int none = page(c) ? beeped || pos_byte(cur()) == sp.at :
 keys: multiple cursors: g; goes to another cursor's change (conform-mc replay)~test TESTS=keys_mc~~src/core/core.c~	if (core_mc_replay) return;¶~
 keys: multiple cursors: g; goes to the text an insert shows at another cursor (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	core_mc_replay = 1;¶	for (size_t f = 0;~	for (size_t f = 0;
 keys: multiple cursors: a Normal mode paste goes in at every cursor (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	mc_edit = 0;   /* Neovim 0.13: at the primary~	/* Neovim 0.13: at the primary
@@ -579,7 +585,7 @@ keys: multiple cursors: a replay's keys are mapped (conform-mc replay)~test TEST
 keys: multiple cursors: a replayed BS joins lines the primary's did not (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!core_mc_replay) sp.joined = 1;¶	return sp.joined;~	return 1;
 keys: multiple cursors: an insert span's Esc takes the autoindent it began with (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~did_ai_flag && !mc_ins_replaying() && (esc~did_ai_flag && (esc
 keys: multiple cursors: a counted change runs in spans at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/edit.c~return count_s <= 1 && change_count <= 1 && !replacing();~return count_s <= 1 && !replacing();
-keys: multiple cursors: a BS that did nothing runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(c >= KEY_UP && c <= KEY_RIGHT))) nck--;~(c >= KEY_UP && c <= KEY_RIGHT))) (void)0;
+keys: multiple cursors: a BS that did nothing runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (none || sp.leap) nck--;~		if (sp.leap || (none && page(c))) nck--;
 keys: multiple cursors: Enter leaves a cursor after it on the line it split (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));~		if (splice) mc_hold(0), core_mc_follow(B, a, 0, 0);
 keys: multiple cursors: a replay runs in the primary's Insert mode state (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	ins_state(1);¶	E->mode = MODE_NORMAL;~	ins_state(1);
 keys: multiple cursors: an insert at the cursors is more than one undo step (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		core_u_save(E, W->line);~		(void)0;
@@ -681,10 +687,10 @@ keys: multiple cursors: an insert CTRL-O resumed without the cursors runs whole 
 keys: multiple cursors: an insert goes on after its cursors were dropped (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (sp.on && B->mclast.n < sp.k * sizeof(MCursor))~	if (0 && sp.on && B->mclast.n < sp.k * sizeof(MCursor))
 keys: multiple cursors: CTRL-R and CTRL-G run at the cursors without the key after them (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (ins_waiting()) return;¶~¶
 keys: multiple cursors: CTRL-A runs at the cursors as a key, not as what it inserted (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~else if (!w && (k == 1 || k == 0)) {~else if (!w && 0) {
-keys: multiple cursors: a click in an insert runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	return page(k) || (k >= KEY_MOUSE && k < KEY_PASTE);~	return page(k);
+keys: multiple cursors: a click in an insert runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	return page(k) || (k >= KEY_MOUSE && k < KEY_PASTE)~	return page(k)
 keys: multiple cursors: CTRL-G and its key run at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~if (w == 7 || (!w && k == 7)) n = 0;~if (0) n = 0;
-keys: multiple cursors: an arrow key in an insert is previewed at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~|| k == KEY_DEL || (k >= KEY_UP && k <= KEY_RIGHT);~|| k == KEY_DEL;
-keys: multiple cursors: an arrow key that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || page(c) || (c >= KEY_UP && c <= KEY_RIGHT))) nck--;~c == 21 || page(c))) nck--;
+keys: multiple cursors: an arrow key in an insert is previewed at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	    || k == KEY_DEL || arrow(k);~	    || k == KEY_DEL;
+keys: multiple cursors: an arrow key that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || (c >= KEY_UP && c <= KEY_RIGHT));~c == 21);
 keys: multiple cursors: a CTRL-W that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 8 || c == 23 || c == 21~c == 8 || c == 21
 keys: multiple cursors: a CTRL-U that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 23 || c == 21 ||~c == 23 ||
 keys: multiple cursors: a key that did nothing at the primary is dropped wherever the cursor is (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~B->tick == sp.tick && pos_byte(cur()) == sp.at~B->tick == sp.tick

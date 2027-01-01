@@ -32,7 +32,7 @@ static unsigned long tick0;  /* b:changedtick then */
    (the last two); tick, at: the text and the cursor before the last key;
    ctrl_o: 1 after i_CTRL-O, whose insert may begin another when its
    command is done; 2 when that insert does not run at the cursors */
-static struct { int on, first, joined, dead, ctrl_o; long from; size_t k, at; unsigned long tick; } sp;
+static struct { int on, first, joined, dead, ctrl_o, leap; long from; size_t k, at; unsigned long tick; } sp;
 
 static MCursor *at(void) { return (MCursor *)B->mc.s; }
 long mc_n(void) { return (long)(B->mc.n / sizeof(MCursor)); }
@@ -226,6 +226,16 @@ static void typed(int k)
 	ck[nck++] = k;
 }
 
+/* k takes the insert elsewhere (start_arrow()): a click, a page key, or an
+   arrow right after one */
+static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }
+static int arrow(int k) { return (k >= KEY_UP && k <= KEY_RIGHT) || k == KEY_HOME || k == KEY_END; }
+static int leap(int k)
+{
+	return page(k) || (k >= KEY_MOUSE && k < KEY_PASTE) || (sp.leap && arrow(k));
+}
+static void restart(void);
+
 /* keys_feed() tells every typed key; at a command's first, where the
    command begins */
 void mc_typed(int k, int start)
@@ -236,6 +246,7 @@ void mc_typed(int k, int start)
 	}
 	ins |= E->mode == MODE_INSERT;
 	vis |= VIsual_active;
+	if (!leap(k) && k != KEY_ESC && k != KEY_CTRL_C && k != 15) restart();
 	if (k >= KEY_PASTE) {   /* its text, which only a replay needs */
 		if (mc_n()) paste_each(typed);
 		return;
@@ -537,6 +548,27 @@ static void preview(const char *s, size_t n)
 	setcur(pos_at(((MCursor *)(B->mclast.s + B->mclast.n))->at));
 }
 
+/* mc_drop() (a reload, a buffer filled anew) took the temps with the
+   cursors: the session ends (Neovim's previews go with the namespace) */
+static int live(void)
+{
+	if (sp.on && B->mclast.n < sp.k * sizeof(MCursor)) sp.on = 0, sp.k = 0, sp.dead = 1;
+	return sp.on;
+}
+
+/* mc_ins_cascade_restart(): at the first key typed after a jump
+   (stop_arrow()) the previews' text stays, and with the primary inside its
+   own, each cursor goes to that place in its preview */
+static void restart(void)
+{
+	if (!sp.leap || sp.first || !live()) return;   /* first: no previews yet */
+	size_t c = pos_byte(cur()), a = tmp()[sp.k - 2].at;
+	if (c >= a && c < tmp()[sp.k - 1].at)
+		for (long i = 0, f = 0; i < mc_n(); i++) if (at()[i].id != over) move(i, tmp()[f].at + c - a), f += 2;
+	rebase();
+	sp.from = nck, sp.leap = 0;
+}
+
 /* the keys from the first not run yet, after i, as an insert span */
 static void flush(int esc)
 {
@@ -553,22 +585,12 @@ static void flush(int esc)
 	sp.first = 0;
 }
 
-static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }
-
-/* the last key takes the insert where no replay follows it (stop_arrow(),
-   mc_ins_cascade_restart()): a click or a page key */
-static int leaps(void)
-{
-	int k = ck[nck - 1];
-	return page(k) || (k >= KEY_MOUSE && k < KEY_PASTE);
-}
-
 /* keys a preview cannot show (kKeyInsFlush): ones that delete, shift an
    indent, or move the insertion point */
 static int nonliteral(int k)
 {
 	return k == KEY_BS || k == 8 || k == 23 || k == 21 || k == 4 || k == 20 || k == 18
-	    || k == KEY_DEL || (k >= KEY_UP && k <= KEY_RIGHT);
+	    || k == KEY_DEL || arrow(k);
 }
 
 /* mc_ins_cascade(): after each key in Insert mode; the first time, the
@@ -587,7 +609,7 @@ static void ins_step(void)
 			else ck[0] = 'i', nck = 1;
 		}
 		if (sp.dead || B != ob || !mc_n() || mc_ran_reg || vis || !ins_plain()) { sp.dead = 1; return; }
-		sp.on = sp.first = 1, sp.joined = 0, sp.k = 0;
+		sp.on = sp.first = 1, sp.joined = sp.leap = 0, sp.k = 0;
 		/* one undo step, which keeps the cursors' places from before the
 		   replays move them (u_save(lo - 1, hi + 1): the lines need no
 		   naming, each edit records its own bytes) */
@@ -595,7 +617,6 @@ static void ins_step(void)
 	}
 	if (sp.first) {
 		if (did_ai_flag) return;
-		if (leaps()) nck--;
 		int *k = malloc((size_t)(nck + 1) * sizeof *k);
 		if (!k) return;
 		memcpy(k, ck, (size_t)nck * sizeof *k);
@@ -610,13 +631,6 @@ static void ins_step(void)
 	/* not while CTRL-R or CTRL-V waits for its next key: the
 	   span would end inside it */
 	if (ins_waiting()) return;
-	/* what was typed before it runs at the cursors, which stay, and the
-	   next span starts there */
-	if (nck > sp.from && leaps()) {
-		if (--nck > sp.from) flush(1);
-		rebase();
-		return;
-	}
 	for (long i = sp.from; i < nck; i++)
 		if (nonliteral(ck[i])) { flush(1); rebase(); return; }
 	static Str t;
@@ -624,24 +638,20 @@ static void ins_step(void)
 	preview(t.s, t.n);
 }
 
-/* mc_drop() (a reload, a buffer filled anew) took the temps with the
-   cursors: the session ends (Neovim's previews go with the namespace) */
-static int live(void)
-{
-	if (sp.on && B->mclast.n < sp.k * sizeof(MCursor)) sp.on = 0, sp.k = 0, sp.dead = 1;
-	return sp.on;
-}
-
-/* a BS or an arrow key that did nothing never reached the redo buffer the
-   spans come from (ins_bs() and ins_left() beep first) */
+/* the redo buffer the spans come from has no jump, nor a BS, an arrow or a
+   page key that did nothing (ins_bs() and ins_left() beep first) */
 static void ins_cascade(void)
 {
 	live();
 	int c = nck ? ck[nck - 1] : 0;
-	if (sp.on && B->tick == sp.tick && pos_byte(cur()) == sp.at
-	    && (c == KEY_BS || c == 8 || c == 23 || c == 21 || page(c) || (c >= KEY_UP && c <= KEY_RIGHT))) nck--;
+	if (sp.on) {
+		int none = page(c) ? beeped : B->tick == sp.tick && pos_byte(cur()) == sp.at
+		    && (c == KEY_BS || c == 8 || c == 23 || c == 21 || (c >= KEY_UP && c <= KEY_RIGHT));
+		if (!none) sp.leap = leap(c);
+		if (none || sp.leap) nck--;
+	}
 	ins_step();
-	sp.tick = B->tick, sp.at = pos_byte(cur());
+	sp.tick = B->tick, sp.at = pos_byte(cur()), beeped = 0;
 }
 
 /* mc_ins_commit(): at the insert's end the rest of it runs at the cursors,

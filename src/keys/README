@@ -342,9 +342,10 @@ Choices:
   does; its command does not run at the cursors, and the insert it
   returns to does, from "i", only if the command edited.  CTRL-G and its
   key never reach them, CTRL-A and CTRL-@ reach them as what they
-  inserted, and a click, Page Up or Page Down runs what was typed before it
-  there, the cursors staying put (mc_ins_cascade_restart(); measured against
-  0.13 by hand, 2026-12-25 and 2027-01-01).  The spans come from the typed keys
+  inserted.  A click, Page Up, Page Down and the arrows right after one run
+  at none: with the next key typed the previews' text stays as it is, the
+  cursors after it, or as far into it as the primary is into its own
+  (mc_ins_cascade_restart(); measured against 0.13 by hand, 2027-01-01).  The spans come from the typed keys
   (Neovim's from its redo buffer, which keeps 0.13's arrows; ours keeps
   0.12's): a BS or an arrow that did nothing is dropped, as it never
   reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
@@ -417,10 +418,12 @@ Choices:
   with feedkeys, 2026-12-21).
   Also known: an insert at the cursors that changes nothing (QA Esc)
   leaves an undo step that changes nothing, which Neovim's commit drops
-  (u_forget_unchanged(): needs a function of src/undo/'s).  And u of an
-  edit at the cursors leaves `. and the change list's newest place on the
+  (u_forget_unchanged(): needs a function of src/undo/'s).  A cursor that
+  the end of an insert leaves at the primary's place goes, where Neovim's
+  can stay, drawn under the primary (6 of 250 random inserts with page
+  keys and arrows).  And u or CTRL-R of an edit at the cursors leaves `. and the change list's newest place on the
   first line it changed, where Neovim's is the block it undoes last, the
-  primary's (10 of 144 hand cases, all u then g;).
+  primary's (then g; and `. go elsewhere: 10 of 144 hand cases).
   :s moves the cursors of the lines it changes to
   the line's end, where Neovim's splice per match keeps them (:s does not
   run at the cursors in either); a register written alone (a yank) does

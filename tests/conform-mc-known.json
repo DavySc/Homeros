@@ -79,5 +79,23 @@
 ],
 "mc": 1
 }
+},
+{
+"why": "u or CTRL-R of an edit at the cursors, then g; or `.: Neovim's newest change is the block it undoes last, the primary's, ours the first line changed (src/keys/README, Also known)",
+"keys": "Q.*(u|<C-r>).*(g[;,]|['`]\\.)",
+"example": {
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"x",
+"u",
+"g",
+";"
+],
+"mc": 1
+}
 }
 ]
