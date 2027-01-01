@@ -1,0 +1,18 @@
+clr: the editor's Break is never taken (nothing sends SESSION_HALT)~src/debug/clr/clr.c~} else if (cmd.c.kind == SESSION_HALT && state == RUNNING) {~} else if (0 && cmd.c.kind == SESSION_HALT && state == RUNNING) {
+clr: Shift+F11 steps over the line instead of out~src/debug/clr/clr.c~return how == ENGINE_STEP_OUT || !range.z ? (HR)CALL0(stepper, 9)~return !range.z ? (HR)CALL0(stepper, 9)
+clr: the program's exit code is always 0~src/debug/clr/clr.c~(uint64_t)WEXITSTATUS(status) : 0;~0 : 0;
+clr: a step stops on a hidden line~src/debug/clr/clr.c~else if (e.kind == STEP_COMPLETE && m == app && p && p->line != PPDB_HIDDEN) stop.kind = TARGET_STEP;~else if (e.kind == STEP_COMPLETE && m == app && p) stop.kind = TARGET_STEP;
+clr: a breakpoint of an earlier run still stops~src/debug/clr/clr.c~if (e.kind == BREAKPOINT && mine) stop.kind = TARGET_TRAP;~if (e.kind == BREAKPOINT) stop.kind = TARGET_TRAP;
+clr: the program's output after Shift+F5 still sent~src/debug/clr/clr.c~				if (!quit) tell((SessionEvent){.said = true, .answer = (uint32_t)k});~				tell((SessionEvent){.said = true, .answer = (uint32_t)k});
+clr: a stop after Terminate waits for a Go (ClrStop quitstops)~src/debug/clr/clr.c~if (stop.kind == TARGET_RUNNING || (quit && stop.kind != TARGET_EXIT)) {~if (stop.kind == TARGET_RUNNING) {
+clr: a breakpoint's file matched by the end of its name, not part by part (xProgram.cs for Program.cs)~src/debug/clr/clr.c~ || (dl > (long)fl && doc[dl - fl - 1] != '/' && doc[dl - fl - 1] != '\\')) continue;~) continue;
+clr: an exception stops at its first chance~src/debug/clr/clr.c~else if (e.kind == EXCEPTION && e.b) stop.kind~else if (e.kind == EXCEPTION) stop.kind
+clr: F11 steps over~src/debug/clr/clr.c~how == ENGINE_STEP_INTO_LINE, &range, 1);~0, &range, 1);
+clr: a step's range runs to the method's end~src/debug/clr/clr.c~if (v[i].il > p->il && v[i].il < range.z) range.z = v[i].il;~if (0) range.z = v[i].il;
+clr: homeros-clr ends without its last word~src/debug/clr/clr.c~	tell((SessionEvent){.gone = true});¶	return 0;~	return 0;
+clr: the engine is not ended after the program's end~src/debug/clr/clr.c~	if (cordb) CALL0(cordb, 4);   /* Terminate */~	;
+clr: a first run with a step asked stays~src/debug/clr/clr.c~tell((SessionEvent){.stop = {.kind = TARGET_STEP, .thread = cmd.c.thread}});   /* no step from here: it stays */~;
+clr: the last line of output without its newline is dropped (had never reaches the line's size)~src/debug/clr/clr.c~(nl = memchr(line, '\n', had)) || had == sizeof line;) {~(nl = memchr(line, '\n', had));) {
+clr: a string of 64 characters or more shown without its dots~src/debug/clr/clr.c~n == 64 ? "..." : "\"");~"\"");
+clr: Call Stack's function without its type~src/debug/clr/clr.c~"%.40s%s%.50s", type, *type ? "." : "", name);~"%.40s%s%.50s", "", "", name);
+clr: Locals lists the compiler's hidden locals~src/debug/clr/clr.c~if (!(l[i].attrs & 1)) v = NULL~if (1) v = NULL

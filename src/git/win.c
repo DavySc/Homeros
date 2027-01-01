@@ -26,6 +26,26 @@ static int narrow(const wchar_t *w, int wn, char *s)
 	return 0;
 }
 
+/* Git for Windows puts cmd\\git.exe on PATH, which only starts the git
+   beside it and waits: two programs for each command (measured under Wine,
+   DESIGN.md).  That git sets PATH and HOME for its hooks itself. */
+const char *git_exe(void)
+{
+	static char exe[PATH_MAX + 32];
+	wchar_t w[PATH_MAX], *name;
+	char *s;
+	if (*exe) return exe;
+	DWORD n = SearchPathW(NULL, L"git.exe", NULL, PATH_MAX, w, &name);
+	if (n && n < PATH_MAX && !narrow(w, -1, exe) && (s = strrchr(exe, '/'))) {
+		*s = 0;
+		if ((s = strrchr(exe, '/'))) {
+			strcpy(s, "/mingw64/bin/git.exe");
+			if (!wide(exe, w) && GetFileAttributesW(w) != INVALID_FILE_ATTRIBUTES) return exe;
+		}
+	}
+	return strcpy(exe, "git");
+}
+
 /* realpath: the stored name of an existing file, as libuv's (Neovim's)
    uv_fs_realpath on Windows, drive letter upper case as git writes it */
 int git_random(unsigned v[2]) { return rand_s(v) || rand_s(v + 1) ? -1 : 0; }
@@ -73,19 +93,20 @@ static int arm(struct Root *t)
    out: Wine packs them without Windows's DWORD alignment (measured, 1 run) */
 int git_batch(Repo *r, const char *dir, const char *p, unsigned long n)
 {
-	if (!n) return 1;
+	int any = 0;
+	if (!n) return r->refs = 1;
 	for (;;) {
 		FILE_NOTIFY_INFORMATION f;
 		WCHAR w[PATH_MAX];
 		char name[PATH_MAX], path[2 * PATH_MAX];
 		size_t at = offsetof(FILE_NOTIFY_INFORMATION, FileName);
 		memcpy(&f, p, at);
-		if (f.FileNameLength >= sizeof w) return 1;
+		if (f.FileNameLength >= sizeof w) return r->refs = 1;
 		memcpy(w, p + at, f.FileNameLength);
-		if (narrow(w, (int)(f.FileNameLength / sizeof(WCHAR)), name)) return 1;
+		if (narrow(w, (int)(f.FileNameLength / sizeof(WCHAR)), name)) return r->refs = 1;
 		snprintf(path, sizeof path, "%s/%s", dir, name);
-		if (git_counts(r, path)) return 1;
-		if (!f.NextEntryOffset) return 0;
+		any |= git_counts(r, path);        /* each one: a later one may be a ref (Repo.refs) */
+		if (!f.NextEntryOffset) return any;
 		p += f.NextEntryOffset;
 	}
 }
@@ -98,7 +119,7 @@ void git_drain(Repo *r)
 		DWORD n = 0;
 		for (; GetOverlappedResult(t->dir, &t->ov, &n, FALSE) || GetLastError() != ERROR_IO_INCOMPLETE; n = 0) {
 			if (git_batch(r, t->path, (const char *)t->buf, n)) { r->ver++; r->dirty = 1; }
-			if (arm(t)) break;
+			if (arm(t)) { r->blind = 1; break; }
 		}
 	}
 }
@@ -127,8 +148,8 @@ void git_watch(Repo *r)
 {
 	if (!(r->wt = calloc(1, sizeof *r->wt))) return;
 	size_t tl = strlen(r->top);
-	root(r, r->top);
-	if (strncmp(r->common, r->top, tl) || r->common[tl] != '/') root(r, r->common);
+	r->blind = root(r, r->top) != 0;
+	if (strncmp(r->common, r->top, tl) || r->common[tl] != '/') r->blind |= root(r, r->common) != 0;
 }
 
 void git_unwatch(Repo *r)

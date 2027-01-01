@@ -26,6 +26,7 @@ typedef struct {
 	int n;
 	unsigned long ver;
 	int any;                   /* it acts on nothing the status shows: whatever changed since does not matter */
+	int index;                 /* moves nothing in .git but the index and objects: the log stays (GitLog.tla) */
 	int commit;                /* runs git's editor (git commit) */
 	int slow;                  /* may take long (a hook, the network): only the next command waits */
 	int trash;                 /* files to move to the trash first: in step[n] */
@@ -71,12 +72,15 @@ typedef struct Repo {
 	char name[80];             /* its name in the status line: "git: " and the work tree's */
 	size_t cur;                /* its cursor (visible line) when no window shows it */
 	/* Git.tla: busy is running > 0; ver is repo, shown is shown */
-	int busy, phase, left, nproc, logmode;
+	int busy, left, nproc, logmode;
 	char merging[48];          /* MERGE_HEAD's commit while a merge runs, else "" */
 	unsigned long ver, shown, pend;
 	int dirty;
 	int own;                   /* our command is chosen, its result not shown yet (git_hold) */
-	int failed;                /* a read of this refresh could not be started */
+	int failed;                /* a read of this refresh could not be started (1), or status failed (2) */
+	int refs;                  /* .git changed beyond the index since log and describe were read (GitLog.tla) */
+	uint32_t said;             /* the hash of what status said of the branch then, and of merging */
+	int blind;                 /* .git is not watched, or only in part: they are read every time */
 	Str out[NSLOT], err;
 	int rc[NSLOT], pid[NSLOT];   /* pid: the loop's id while the slot's git runs, else -1 */
 	Run run[NSLOT];
@@ -115,6 +119,7 @@ void  git_drain(Repo *r);           /* takes the changes seen: ver++ and dirty f
 int   git_counts(Repo *r, const char *path);   /* git.c: a change at path is the repository's */
 int   git_batch(Repo *r, const char *dir, const char *b, unsigned long n);   /* win.c: one ReadDirectoryChangesW batch of n bytes under dir counts */
 void  git_changed(void *r, int fd);   /* git.c: the loop_watch callback of a watch */
+const char *git_exe(void);          /* the git to run */
 int   git_real(const char *path, char *out);   /* realpath into PATH_MAX bytes; 0 ok */
 int   git_abs(const char *p);       /* "/x" or "C:/x" */
 int   git_trash(const char *path);  /* Emacs's move-file-to-trash; 0 ok */

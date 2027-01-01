@@ -1,0 +1,15 @@
+# F10 over a call that hits a breakpoint, then F5: Visual Studio runs on to the next breakpoint
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :31<CR><F9>:7<CR><F9>
+keys <F5>
+see Program.Main() Line 31
+keys <F10>
+see Program.Inner() Line 7
+keys <F5>
+shot 4000
+keys <S-F5>
+see debug: ended
+keys <C-w>o:q!<CR>
+end

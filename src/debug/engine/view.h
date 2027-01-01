@@ -20,6 +20,22 @@ void view_type(EvalType type, char *text, uint32_t n);
 typedef struct { uint64_t parent, child; uint32_t depth, label; char text[VIEW_TEXT]; } ViewRow;
 typedef struct { struct { uint64_t parent, child; } open[VIEW_OPEN]; uint32_t count; } View;
 
+/* The key of the child `child` of the row with the key `parent` (splitmix64's last step: every bit of both counts). */
+static inline uint64_t view_key(uint64_t parent, uint64_t child)
+{
+	uint64_t x = (parent ^ child) + 0x9e3779b97f4a7c15 * (child + 1);
+	x = (x ^ x >> 30) * 0xbf58476d1ce4e5b9;
+	x = (x ^ x >> 27) * 0x94d049bb133111eb;
+	return x ^ x >> 31;
+}
+/* A root row's child: from its text, so an open root stays open while the program runs on. Inline: homeros-clr keys its
+   rows the same way without the engine. */
+static inline uint64_t view_root(const char *text)
+{
+	uint64_t k = 0;
+	for (; *text; text += 1) k = view_key(k, (uint8_t)*text);
+	return k;
+}
 /* Where the child `child` of the row with key `parent` is among the open rows; view->count when it is not open. */
 static inline uint32_t view_opened(const View *view, uint64_t parent, uint64_t child)
 {
