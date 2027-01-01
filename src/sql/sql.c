@@ -756,7 +756,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 		/* a name no line has is a SQL Server's host, on the Windows login,
 		   alone: SSMS's Connect with Server name only (Davy, 2026-12-02) */
 		while ((fp && fgets(l, sizeof l, fp)) || (round && !all && !host++ && snprintf(l, sizeof l, "%.*s mssql %.*s - -%s", (int)wn, want, (int)wn, want, tr || ((kh = known(want, wn)) && *kh == 'T') ? " trust" : "") > 0)) {
-			char a[5][256] = {{0}}, x[2][256] = {""}, pass[256] = "", *pw = l, *g = l + strspn(l, " \t");
+			char a[5][256] = {{0}}, x[3][256] = {""}, pass[256] = "", *pw = l, *g = l + strspn(l, " \t");
 			ln++;
 			if (all && !strncmp(g, "# group ", 8)) {   /* the picker's heading for the lines below it */
 				g += 8 + strspn(g + 8, " \t");
@@ -768,17 +768,21 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 			   (Davy's password has them), but not a Windows editor's CR */
 			while ((pw = strstr(pw + 1, "pass=")) && !match_space(pw[-1]));
 			if (pw) pw[strcspn(pw, "\r\n")] = 0, snprintf(pass, sizeof pass, "%s", pw + 5), *pw = 0;
-			int k = sscanf(l, "%255s %255s %255s %255s %255s %255s %255s", a[0], a[1], a[2], a[3], a[4], x[0], x[1]);
-			int tr1 = !strcmp(x[0], "trust") || !strcmp(x[1], "trust"), co = 0;   /* trust and color= after the database, in any order */
-			for (int i = 0; i < 2 && !co; i++) co = strncmp(x[i], "color=", 6) ? 0 : color(x[i] + 6);
+			int k = sscanf(l, "%255s %255s %255s %255s %255s %255s %255s %255s", a[0], a[1], a[2], a[3], a[4], x[0], x[1], x[2]);
+			int tr1 = 0, co = 0, sp = 0, dir = !strcmp(a[0], "dir");
+			for (int i = 0; i < 3; i++) {   /* trust and color= after the database, in any order; sp: a pass = with a space */
+				tr1 |= !strcmp(x[i], "trust"), sp |= !strcmp(x[i], "pass");
+				if (!co && !strncmp(x[i], "color=", 6)) co = color(x[i] + 6);
+			}
+			if (k < 1 || a[0][0] == '#' || (dir ? k < 3 || !path : !round)) continue;
 			int hit = !strncmp(a[0], want, wn) && !a[0][wn];
-			const char *no = !round || k < 1 || a[0][0] == '#' || !strcmp(a[0], "dir") ? NULL
+			const char *no = dir ? NULL
 				: strcmp(a[1], "mssql") && strcmp(a[1], "pg") && strcmp(a[1], "db2") && strcmp(a[1], "oracle") ? "its second word is not mssql, pg, db2 or oracle"
-				: k < 5 ? "it needs name, kind, host, user and database" : !strcmp(x[0], "pass") || !strcmp(x[1], "pass") ? "pass= takes no space before its =" : NULL;
+				: k < 5 ? "it needs name, kind, host, user and database" : sp ? "pass= takes no space before its =" : NULL;
 			if (no && all && (str_addf(&bad, "gLine %d: %s", ln, no) || str_add(&bad, "", 1))) break;
 			if (no && !all && hit) { fclose(fp); core_msg(E, "sql: line %d of %s: %s", ln, f, no); return -1; }
-			if (no || k < 3 || a[0][0] == '#') continue;
-			if (round == 0 && !*name && !strcmp(a[0], "dir")) {   /* "dir folder name": the folder may hold spaces */
+			if (no) continue;
+			if (dir) {   /* "dir folder name": the folder may hold spaces */
 				char t[4096], d[PATH_MAX], *fs = l + strspn(l, " 	") + 3, *fe = fs + strlen(fs), *nm;
 				while (fe > fs && match_space(fe[-1])) fe--;
 				for (nm = fe; nm > fs && !match_space(nm[-1]);) nm--;   /* the name: the last word */
@@ -791,7 +795,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				if (file_full(t, d)) snprintf(d, sizeof d, "%s", t);   /* the buffer's name's form (C:\ on Windows) */
 				size_t n = strlen(d);
 				if (path && n > best && !strncmp(path, d, n) && (sep(path[n]) || sep(d[n - 1]))) best = n, snprintf(want, sizeof want, "%s", a[2]);
-			} else if (round == 1 && k >= 5 && (all || hit)) {
+			} else if (all || hit) {
 				if (all) {   /* its colour, its name; its kind, a password it lacks, its host */
 					if (str_addf(all, "%c%s", '0' + (co > 0 ? co : 0), a[0]) || str_add(all, "", 1)
 					    || str_addf(all, "%c%c%s", a[1][0], !*pass && strchr("mod", a[1][0]) && strcmp(a[3], "-") ? '1' : '0', a[2]) || str_add(all, "", 1)) break;
