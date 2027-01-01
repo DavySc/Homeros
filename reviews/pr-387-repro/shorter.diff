@@ -1,0 +1,2 @@
+45d44
+<   vim.treesitter.get_parser(0, 'c')
