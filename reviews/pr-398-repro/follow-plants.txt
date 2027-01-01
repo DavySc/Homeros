@@ -1,0 +1,13 @@
+passed control: nothing changed (35 s)
+FAILED mine: a move takes the identity of a buffer already marked (19 s): ReloadFollow_ok.cfg          want pass 11074 checks 3    got fail Follows Own Warned WRONG
+FAILED mine: no look after the load (17 s): ReloadFollow_ok.cfg          want pass 11074 checks 3    got fail Follows Own Warned WRONG
+FAILED mine: journal_saved keeps the old length (18 s): JournalFollow_ok.cfg         want pass 1797 checks 4     got fail Follows Kill Warned SyncTold WRONG
+FAILED mine: a lost record leaves the base counted (16 s): JournalFollow_ok.cfg         want pass 1797 checks 4     got fail Follows Kill Warned SyncTold WRONG
+FAILED mine: a failed sync is answered as a good one (17 s): JournalFollow_ok.cfg         want pass 1797 checks 4     got fail Follows Kill Warned SyncTold WRONG
+FAILED follow: a change between the load and the watch is marked, but never read (18 s): ReloadFollow_ok.cfg          want pass 11074 checks 3    got fail Follows Own Warned WRONG
+FAILED follow: a move takes a file of another length for the one it had (17 s): ReloadFollow_ok.cfg          want pass 11074 checks 3    got fail Follows Own Warned WRONG
+FAILED follow: a copy onto another file system counts as an outside change (17 s): ReloadFollow_ok.cfg          want pass 11074 checks 3    got fail Follows Own Warned WRONG
+FAILED follow: a new journal base goes behind what a refused sync may have lost (17 s): JournalFollow_ok.cfg         want pass 1797 checks 4     got fail Follows Kill Warned SyncTold WRONG
+FAILED follow: a new journal base goes over the old one (16 s): JournalFollow_ok.cfg         want pass 1797 checks 4     got fail Follows Kill Warned SyncTold WRONG
+FAILED follow: a torn record stays in the journal, before the next base (16 s): JournalFollow_ok.cfg         want pass 1797 checks 4     got fail Follows Kill Warned SyncTold WRONG
+FAILED follow: a Journal that keeps what a refused sync may have lost (16 s): JournalFollow_ok.cfg         want pass 1797 checks 4     got fail Follows Kill Warned SyncTold WRONG
