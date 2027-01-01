@@ -488,7 +488,7 @@ static void over(Flow f, size_t a, size_t z, FlowTable *h, size_t n)
 	bytes(&f, a, z);
 }
 
-int flow_over(const Text *t, size_t a, size_t z, int kind, const char *made, FlowTable *h, size_t n, Str *q)
+int flow_over(const Text *t, size_t a, size_t z, int kind, const char *made, FlowTable *h, size_t n, int cols, Str *q)
 {
 	enum { ODD = -3, TAKEN = -4 };
 	Flow f = { .r = { .t = t }, .kind = kind, .q = q, .e = a };
@@ -526,6 +526,7 @@ int flow_over(const Text *t, size_t a, size_t z, int kind, const char *made, Flo
 	put(&f, with || *made ? all ? "with recursive " : "with " : ""), put(&f, made);
 	if (with) put(&f, *made ? ", " : ""), over(f, w, m, h, n);
 	put(&f, sub ? "select * from (" : "("), over(f, m, cut && !sub ? order : opt ? opt : end, h, n), put(&f, sub ? "\n) q" : "\n)");
+	for (int i = 0; sub && i < cols && !f.bad; i++) f.bad |= str_addf(q, "%sc%d%s", i ? ", " : "(", i + 1, i == cols - 1 ? ")" : "");
 	if (opt) put(&f, " "), bytes(&f, opt, oz);
 	return f.bad ? -1 : f.var ? -2 : 0;
 }

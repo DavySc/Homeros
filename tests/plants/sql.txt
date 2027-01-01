@@ -481,21 +481,46 @@ sql: no NULL made up (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(x->nul
 sql: a key twice in a made-up table (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~int n = k->to < 0 ? i :~int n = k->to < 0 ? 0 :
 sql: a foreign key with a unique key's number read as part of it (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~ || l->to != to) {~) {
 sql: a foreign key's row not there (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (k->to < 0 ? j == n || match(m, k, i, j) < 0 : j < n~if (k->to < 0 ? j == n || match(m, k, i, j) < 0 : 1 || j < n
-sql: two NULLs of a key are two keys to SQL Server (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (!a && (k->to >= 0 || m->kind))~if (!a)
+sql: two NULLs of a key are two keys to SQL Server (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (!a && !k->nulls)~if (!a)
 sql: a constant's neighbours not tried (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(number(m, c, l, v - 1) || number(m, c, l, v) || number(m, c, l, v + 1))~number(m, c, l, v)
-sql: a date's neighbours not tried (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~for (int i = -1; i < 2; i += 2)~for (int i = 2; i < 2; i += 2)
+sql: a date's neighbours not tried (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~for (int j = -1; j < 2; j++)~for (int j = 0; j < 1; j++)
 sql: a number its column cannot hold (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~return v <= c->hi && v >= (c->hi == 255 ? 0 : -c->hi) && value~return value
-sql: a string longer than its column (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~n < c->len ? n : c->len)~n)
+sql: a string longer than its column (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(value(m, l, s, i) ||~(value(m, l, s, n) ||
 sql: a table no query reads sent (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~		if (!H(m)[t].used) continue;¶~
 sql: every made-up database of four rows at most (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~rnd(m, 2) ? ROWS + 1 : 5)~5)
 sql: two made-up tables of one name (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~!strcasecmp(H(m)[i].name, H(m)[j].name)) r = -5;~!strcasecmp(H(m)[i].name, H(m)[j].name)) r = 0;
 sql: the same rows in another order differ (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (n) qsort(r, n, sizeof *r, byrow);~if (0) qsort(r, n, sizeof *r, byrow);
 sql: a row that comes more often not seen (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~x = was > k ? was - k : k - was;~x = !was != !k;
-sql: an error's database counted as the same (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~*sets = -1;~(void)0;
+sql: an error's database counted as the same (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~a->ok[now] = -1, err = NULL;~err = NULL;
 sql: the first database that differs shown, not the smallest (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (!best || size < least) best~if (!best || size > least) best
 sql: a million differing rows shown (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~y < x && all + y < MOST~y < x
-sql: a made-up database that differs shown without its tables (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(d >= 0 && tables(m, d, show)) || str_addf~(0 && tables(m, d, show)) || str_addf
-sql: a comparison on PostgreSQL that may write (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~m->kind ? "set transaction read only;\n" : ""~""
+sql: a made-up database that differs shown without its tables (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(a.d >= 0 && tables(m, a.d, show)) || str_addf~(0 && tables(m, a.d, show)) || str_addf
+sql: a comparison on PostgreSQL that may write (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(m->kind && str_addz(q, "set tr~(0 && str_addz(q, "set tr
+sql: a comparison's error of one query alone left out (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(a.ok[0] == a.ok[1] ? 0 : ERR);~0;¶		if (a.ok[0] != a.ok[1]) continue;
+sql: a query that never ran differs from the other (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (least >= ERR && !(m->ok[0] && m->ok[1])) best~if (0) best
+sql: an error shown though rows differ elsewhere (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~size < least) best~size % ERR < least % ERR) best
+sql: a failed query's rows before its error shown (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (r[i].new != now) r[k++]~r[k++]
+sql: now never first, so an error of before's hides it (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~int i = k ^ (d > 0 && d % 2);~int i = k;
+sql: a TOP query's columns keep the names a FROM refuses (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~sub && i < cols && !f.bad~0 && i < cols && !f.bad
+sql: a text cut inside a character (test_sql)~test TESTS=sql~~src/sql/same.c~if ((s[i] & 0xC0) != 0x80 && k++~if (k++
+sql: a decimal one digit too long (test_sql)~test TESTS=sql~~src/sql/same.c~c->hi - (c->dec ? .5 : 1);~c->hi;
+sql: PostgreSQL's numeric(3, 5) up to 1 (test_sql)~test TESTS=sql~~src/sql/same.c~c->hi = p < 0 ? 0 : ~c->hi = 
+sql: a numeric's 500 decimals read past their buffer (test_sql)~test TESTS=sql~~src/sql/same.c~c->dec < 38 ? c->dec : 38~c->dec
+sql: -0 another key than 0 (test_sql)~test TESTS=sql~~src/sql/same.c~neg = *b == '-' && strtod(b, NULL) == 0;~neg = 0;
+sql: a year compared with a date column makes no date (test_sql)~test TESTS=sql~~src/sql/same.c~if (!str) return v > 1900~if (!str) return 0 && v > 1900
+sql: a date made up as its constant is written (test_sql)~test TESTS=sql~~src/sql/same.c~value(m, l, b, (size_t)snprintf(b, sizeof b, "%04d%02d%02d%s%s"~(j || !value(m, l, s, n)) && value(m, l, b, (size_t)snprintf(b, sizeof b, "%04d%02d%02d%s%s"
+sql: 30 February made up (test_sql)~test TESTS=sql~~src/sql/same.c~d + j <= last &&~d + j <= last + 9 &&
+sql: a string's neighbour not made up (test_sql)~test TESTS=sql~~src/sql/same.c~(str && k < c->len && value~(0 && k < c->len && value
+sql: a time constant not made up (test_sql)~test TESTS=sql~~src/sql/same.c~(d = clock_of(s, t)) && value~(d = clock_of(s, t)) && 0 && value
+sql: 25:00 made up (test_sql)~test TESTS=sql~~src/sql/same.c~|| h > 23 ||~|| h > 99 ||
+sql: a NOT NULL foreign key takes its unique column's NULL (test_sql)~test TESTS=sql~~src/sql/same.c~if (!hole && !match(m, k, i, p))~if (!match(m, k, i, p))
+sql: keys compared with their case (test_sql)~test TESTS=sql~~src/sql/same.c~all = all && !strcasecmp(~all = all && !strcmp(
+sql: no TOP query with an unnamed column compared (test_sql)~test TESTS=sql~~src/sql/same.c~{ m->cols[id != 0] = atoi(f[4]); continue; }~continue;
+sql: a filtered unique index read as a key (test_sql)~test TESTS=sql~~src/sql/names.c~ AND i.has_filter = 0~
+sql: a partial unique index read as a key (test_sql)~test TESTS=sql~~src/sql/names.c~indisunique AND indpred IS NULL AND~indisunique AND
+sql: PostgreSQL's NULLS NOT DISTINCT read as a plain key (test_sql)~test TESTS=sql~~src/sql/names.c~WHEN 'true' THEN '1' ELSE~WHEN 'true' THEN '0' ELSE
+sql: an enum's labels not made up (test_sql)~test TESTS=sql~~src/sql/names.c~WHERE enumtypid = y.b~WHERE enumtypid = y.b AND false
+sql: a domain's own type not looked up (test_sql)~test TESTS=sql~~src/sql/names.c~WHEN 'd' THEN typbasetype~WHEN 'x' THEN typbasetype
 sql: PostgreSQL's names asked for in capitals (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~c = (char)(c + 32);~c = (char)(c + 0);
 sql: a unique key not read from SQL Server (test_sql)~test TESTS=sql~~src/sql/names.c~i.is_unique = 1 AND~i.is_unique = 2 AND
 sql: a foreign key not read from PostgreSQL (test_sql)~test TESTS=sql~~src/sql/names.c~contype = 'f' AND~contype = 'g' AND

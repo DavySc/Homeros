@@ -23,7 +23,8 @@ int same_tables(Same *m, const Str *o);
 int same_db(Same *m, int d, Str *q);
 /* The answer to one or more of those batches.  1: some differ; show gets, as
    a client's text, the smallest such database and the rows only one of the
-   queries gives there.  0 none, -1 out of memory.  ran: the databases both
-   ran on, some: those where one gave a row. */
+   queries gives there, an error as a row (once each has run somewhere).
+   0 none, -1 out of memory.  ran: the databases both gave their rows on,
+   some: those where one gave any. */
 int same_judge(Same *m, const Str *o, Str *show, int *ran, int *some);
 #endif

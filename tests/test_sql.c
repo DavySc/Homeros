@@ -451,7 +451,7 @@ static int flows(int kind, char what)   /* flow, preview or over */
 		why = q + m + 1;
 		Text *t = text_new(q, m);
 		Str o = {0}, v = {0};
-		long k = what == 'p' ? preview(t, 0, m, kind, &o) : what == 'o' ? flow_over(t, 0, m, kind, "", NULL, 0, &o) : flow(t, 0, m, kind, why, &o, &v);
+		long k = what == 'p' ? preview(t, 0, m, kind, &o) : what == 'o' ? flow_over(t, 0, m, kind, "", NULL, 0, 0, &o) : flow(t, 0, m, kind, why, &o, &v);
 		printf("%ld %.*s%c", k, (int)o.n, o.n ? o.s : "", 0);
 		text_free(t), str_free(&o), str_free(&v);
 	}
@@ -483,7 +483,7 @@ static int sames(int kind, int own)
 			t.n = o.n = 0;
 			if (same_db(m, -1, &t) || batch(&d, t.s, 0) || str_add(&o, db_out(&d)->s, db_out(&d)->n)) return 1;
 			int k = same_judge(m, &o, &x, &a, &b);
-			printf("%d ", a ? k : -1), str_free(&x);
+			printf("%d ", k || a ? k : -1), str_free(&x);
 		}
 		printf("%d %d %d\n%.*s%c", r, ran, some, (int)show.n, show.n ? show.s : "", 0);
 		same_free(m), str_free(&t), str_free(&o), str_free(&show);

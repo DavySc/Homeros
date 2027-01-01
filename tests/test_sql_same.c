@@ -8,13 +8,15 @@
 #include "../src/sql/net.h"
 #include "../src/sql/same.h"
 
+static int cols;   /* flow_over's */
+
 /* q with made before it; used: 1 it reads dbo.t, 2 s2.u; or what it returns */
 static void over(const char *q, int kind, const char *made, int r, int used, const char *want)
 {
 	FlowTable h[] = { { "dbo", "t", 1, 0 }, { "s2", "u", 0, 0 } };
 	Str o = { 0 };
 	Text *t = text_new(q, strlen(q));
-	int k = flow_over(t, 0, strlen(q), kind, made, h, 2, &o);
+	int k = flow_over(t, 0, strlen(q), kind, made, h, 2, cols, &o);
 	CHECK(!str_add(&o, "", 1));
 	if (k != r || (!r && (strcmp(o.s, want) || h[0].used + 2 * h[1].used != used))) fprintf(stderr, "%s\nwant %d %d %s\ngot  %d %d%d %s\n", q, r, used, want, k, h[1].used, h[0].used, o.s);
 	CHECK(k == r && (r || (!strcmp(o.s, want) && h[0].used + 2 * h[1].used == used)));
@@ -26,8 +28,8 @@ static void over(const char *q, int kind, const char *made, int r, int used, con
 static const char KEYS[] = NET_HEAD "k\tt\tn\ta\tb\tc\n"
 	NET_ROW "1\t10\t0\tdbo\tc\t1\n" NET_ROW "1\t20\t0\tdbo\to\t1\n" NET_ROW "1\t30\t0\tdbo\tx\t1\n"
 	NET_ROW "2\t10\t1\tid\tint not null\t0\n" NET_ROW "2\t10\t2\tnm\tvarchar(3)\t0\n"
-	NET_ROW "2\t20\t1\tcid\tint\t0\n" NET_ROW "2\t20\t2\tnr\ttinyint not null\t0\n" NET_ROW "2\t20\t4\td\tdatetime2(0) not null\t0\n" NET_ROW "2\t20\t5\tp\tdecimal(3, 1) not null\t0\n" NET_ROW "2\t20\t6\tdoc\txml\t0\n"
-	NET_ROW "3\t10\t1\t1\t\t0\n" NET_ROW "3\t20\t1\t1\t\t0\n" NET_ROW "3\t20\t1\t2\t\t0\n" NET_ROW "4\t20\t1\t1\t10\t1\n(12 rows affected)\n";
+	NET_ROW "2\t20\t1\tcid\tint\t0\n" NET_ROW "2\t20\t2\tnr\ttinyint not null\t0\n" NET_ROW "2\t20\t4\td\tdatetime2(0) not null\t0\n" NET_ROW "2\t20\t5\tp\tdecimal(3, 1) not null\t0\n" NET_ROW "2\t20\t6\tdoc\timage\t0\n"
+	NET_ROW "3\t10\t1\t1\t\t1\n" NET_ROW "3\t20\t1\t1\t\t1\n" NET_ROW "3\t20\t1\t2\t\t1\n" NET_ROW "4\t20\t1\t1\t10\t1\n(12 rows affected)\n";
 
 static Same *two(int kind, const char *a, const char *b, const char *keys, int tables)
 {
@@ -67,6 +69,10 @@ int main(void)
 	over("select a from t order by a option (recompile);", 0, "", 0, 1, "(select a from t \n) option (recompile)");
 	over("select top 2 a from t order by a", 0, "", 0, 1, "select * from (select top 2 a from t order by a\n) q");
 	over("select a from t order by a offset 1 rows option (maxdop 1)", 0, "", 0, 1, "select * from (select a from t order by a offset 1 rows \n) q option (maxdop 1)");
+	cols = 2;
+	over("select top 2 a, 1 from t order by a", 0, "", 0, 1, "select * from (select top 2 a, 1 from t order by a\n) q(c1, c2)");
+	over("select a, 1 from t", 0, "", 0, 1, "(select a, 1 from t\n)");
+	cols = 0;
 	over("select top 2 a from t", 0, "", 0, 1, "(select top 2 a from t\n)");
 	over("select a from t order by a limit 2", 'p', "", 0, 1, "(select a from t order by a limit 2\n)");
 	over("select a, rank() over (order by a) from t for system_time as of '2026'", 0, "", 0, 1, "(select a, rank() over (order by a) from t for system_time as of '2026'\n)");
@@ -83,11 +89,10 @@ int main(void)
 	for (int d = 0; d < SAME_DBS; d++) {
 		q.n = again.n = 0;
 		CHECK(!same_db(m, d, &q) && !same_db(m, d, &again) && !strcmp(q.s, again.s));
-		for (char *p; (p = strstr(q.s, "cast(null as varchar(9))"));) memcpy(p, "null                    ", 24);   /* the first row's, which types the column */
 		char head[40];
-		snprintf(head, sizeof head, "select %d homeros_db;\nwith [c]", d);
+		snprintf(head, sizeof head, "select %d homeros_db;\nwith [c]", 2 * d + d % 2);   /* now first on every other one */
 		CHECK(!strncmp(q.s, head, strlen(head)));
-		CHECK(strstr(q.s, ", [o]([cid], [nr], [d], [p], [doc]) as (select cast(c2 as int), cast(c3 as tinyint), cast(c4 as datetime2(0)), cast(c5 as decimal(3, 1)), cast(null as xml) from (values ("));
+		CHECK(strstr(q.s, ", [o]([cid], [nr], [d], [p], [doc]) as (select cast(c2 as int), cast(c3 as tinyint), cast(c4 as datetime2(0)), cast(c5 as decimal(3, 1)), cast(null as image) from (values ("));
 		CHECK(!strstr(q.s, "[x]") && strstr(q.s, "(select cid from o where"));
 		const char *c = strstr(q.s, "(values ") + 7, *o = strstr(c, "(values ") + 7, *cz = strstr(c, ") v("), *oz = strstr(o, ") v(");
 		int nc = strncmp(cz + 11, " where 1 = 0", 12) != 0, no2 = !strstr(oz, " where 1 = 0)(select") || strstr(oz, " where 1 = 0)(select") > oz + 40;
@@ -111,7 +116,7 @@ int main(void)
 			most += !strcmp(b2, "N'255'"), less += !strcmp(b2, "N'254'");
 			CHECK(strcmp(b2, "N'256'") && strcmp(b2, "N'-1'"));
 			CHECK(val(p, 2, b) && !strncmp(b, "N'2026", 6) && val(p, 3, b2));
-			later += !strcmp(b, "N'20260318'"), half += !strcmp(b2, "N'8.5'"), seen += !strcmp(b, "N'2026-03-17'");
+			later += !strcmp(b, "N'20260318'"), half += !strcmp(b2, "N'8.5'"), seen += !strcmp(b, "N'20260317'");
 			CHECK(val(p, 3, b2) && !strncmp(b2, "N'", 2) && strchr(b2, '.'));
 		}
 		rows += n + k, big += n > 4 || k > 4;
@@ -119,17 +124,20 @@ int main(void)
 	if (!(rows > 600 && nulls > 50 && none > 20 && big > 5 && most && less && later && cut && half && seen)) fprintf(stderr, "%d rows %d %d %d %d %d %d %d %d %d\n", rows, nulls, none, big, most, less, later, cut, half, seen);
 	CHECK(rows > 600 && nulls > 50 && none > 20 && big > 5 && most && less && later && cut && half && seen);
 	q.n = 0;
-	CHECK(!same_db(m, -1, &q) && !strcmp(q.s, "select -1 homeros_db;\n(select id from c where nm = 'ab''cd'\n);\n(select cid from dbo.o where p > 7.5 and d < '2026-03-17' and nr = 255\n);\n"));
+	CHECK(!same_db(m, -1, &q) && !strcmp(q.s, "select -2 homeros_db;\n(select id from c where nm = 'ab''cd'\n);\nselect -1 homeros_db;\n(select cid from dbo.o where p > 7.5 and d < '2026-03-17' and nr = 255\n);\n"));
 
-	/* an answer: rows in any order are the same; how often one comes counts; an error there is no answer */
-#define DB(d) NET_HEAD "homeros_db\n" NET_ROW d "\n" NET_END
+	/* an answer: rows in any order are the same; how often one comes counts; an error of both is no answer, of one a row */
+#define DB(n) NET_HEAD "homeros_db\n" NET_ROW n "\n" NET_END
 #define SET(h, r) NET_HEAD h "\n" r NET_END
 	static const struct { const char *o; int r, ran, some; const char *show; } an[] = {
-		{ DB("3") SET("a", NET_ROW "1\n" NET_ROW "2\n") SET("b", NET_ROW "2\n" NET_ROW "1\n") DB("4") SET("a", "") SET("b", ""), 0, 2, 1, NULL },
-		{ DB("-1") SET("a\tx", NET_ROW "1\t1\n" NET_ROW "1\t1\n") SET("a", NET_ROW "1\t1\n"), 1, 1, 1, NET_HEAD "only in\ta\tx\n" NET_ROW "before\t1\t1\n" },
-		{ DB("-1") SET("a", NET_ROW "1\n") SET("b", NET_ROW NET_NULL "\n"), 1, 1, 1, NET_HEAD "only in\ta\n" NET_ROW "before\t1\n" NET_ROW "now\t" NET_NULL "\n" },
-		{ DB("3") SET("a", NET_ROW "1\n") NET_ERR "Msg 245" NET_ERR "\n" DB("4") SET("a", "") NET_ERR "x" NET_ERR "\n" SET("b", NET_ROW "1\n"), 0, 0, 0, NULL },
-		{ DB("-1") SET("a", NET_ROW "1\n" NET_ROW "2\n") SET("b", NET_ROW "1\n") DB("-1") SET("a", NET_ROW "3\n") SET("b", "") DB("-1") SET("a", NET_ROW "4\n") SET("b", ""), 1, 3, 3, NET_HEAD "only in\ta\n" NET_ROW "before\t3\n" } };
+		{ DB("-2") SET("a", NET_ROW "1\n") DB("-1") NET_ERR "x" NET_ERR "\n", 0, 0, 0, NULL },   /* never ran: its text is wrong */
+		{ DB("6") SET("a", NET_ROW "1\n" NET_ROW "2\n") DB("7") SET("b", NET_ROW "2\n" NET_ROW "1\n") DB("9") SET("b", "") DB("8") SET("a", ""), 0, 2, 1, NULL },
+		{ DB("-2") SET("a\tx", NET_ROW "1\t1\n" NET_ROW "1\t1\n") DB("-1") SET("a", NET_ROW "1\t1\n"), 1, 1, 1, NET_HEAD "only in\ta\tx\n" NET_ROW "before\t1\t1\n" },
+		{ DB("-2") SET("a", NET_ROW "1\n") DB("-1") SET("b", NET_ROW NET_NULL "\n"), 1, 1, 1, NET_HEAD "only in\ta\n" NET_ROW "before\t1\n" NET_ROW "now\t" NET_NULL "\n" },
+		{ DB("-2") NET_HEAD "a\n" NET_ROW "1\n" NET_ERR "Msg 245\nno number" NET_ERR "\n" DB("-1") NET_ERR "x" NET_ERR "\n", 0, 0, 0, NULL },
+		{ DB("-2") NET_ERR "x" NET_ERR "\n", 0, 0, 0, NULL },   /* now not reached */
+		{ DB("-2") SET("a", NET_ROW "4\n") DB("-1") NET_HEAD "b\n" NET_ROW "5\n" NET_ERR "Msg 8134\nby zero" NET_ERR "\n" NET_ERR "more" NET_ERR "\n" NET_ROW "6\n", 1, 0, 0, NET_HEAD "only in\ta\n" NET_ROW "before\t4\n" NET_ROW "now\tby zero\n" },
+		{ DB("-8") NET_ERR "x" NET_ERR "\n" DB("-7") SET("b", "") DB("-2") SET("a", NET_ROW "1\n" NET_ROW "2\n") DB("-1") SET("b", "") DB("-4") SET("a", NET_ROW "3\n") DB("-3") SET("b", "") DB("-6") SET("a", NET_ROW "4\n") DB("-5") SET("b", ""), 1, 3, 3, NET_HEAD "only in\ta\n" NET_ROW "before\t3\n" } };
 	for (size_t i = 0; i < sizeof an / sizeof *an; i++) {
 		Str o = { 0 }, s = { 0 };
 		int ran, some;
@@ -142,13 +150,13 @@ int main(void)
 	/* a made-up one that differs comes with its tables */
 	Str o = { 0 }, s = { 0 };
 	int ran, some;
-	CHECK(!str_addz(&o, DB("7") SET("a", NET_ROW "1\n") SET("b", "")) && same_judge(m, &o, &s, &ran, &some) == 1);
+	CHECK(!str_addz(&o, DB("15") SET("b", "") DB("14") SET("a", NET_ROW "1\n")) && same_judge(m, &o, &s, &ran, &some) == 1);
 	CHECK(!strncmp(s.s, NET_HEAD "c\tid\tnm\n" NET_ROW "\t", 11) && strstr(s.s, NET_HEAD "o\tcid\tnr\td\tp\tdoc\n") && strstr(s.s, NET_HEAD "only in\ta\n" NET_ROW "before\t1\n"));
 	/* 100 rows of many, no more */
 	o.n = s.n = 0;
-	CHECK(!str_addz(&o, DB("-1") NET_HEAD "a\n"));
+	CHECK(!str_addz(&o, DB("-2") NET_HEAD "a\n"));
 	for (int i = 0; i < 300; i++) CHECK(!str_addf(&o, NET_ROW "%d\n", i / 2));
-	CHECK(!str_addz(&o, NET_END SET("b", "")) && same_judge(m, &o, &s, &ran, &some) == 1);
+	CHECK(!str_addz(&o, NET_END DB("-1") SET("b", "")) && same_judge(m, &o, &s, &ran, &some) == 1);
 	int lines = 0;
 	for (size_t i = 0; i < s.n; i++) lines += s.s[i] == '\n';
 	CHECK(lines == 101);
@@ -157,7 +165,7 @@ int main(void)
 	/* PostgreSQL: its names, its strings, READ ONLY; no table; a table twice */
 	m = two('p', "SELECT ID from C", "select id from \"c\"", KEYS, 1);
 	q.n = 0;
-	CHECK(!same_db(m, 1, &q) && !strncmp(q.s, "set transaction read only;\nselect 1 homeros_db;\nwith \"c\"(\"id\", \"nm\") as (select cast(c0 as int), cast(c1 as varchar(3)) from (values (", 100) && !strstr(q.s, "N'"));
+	CHECK(!same_db(m, 1, &q) && !strncmp(q.s, "set transaction read only;\nselect 3 homeros_db;\nwith \"c\"(\"id\", \"nm\") as (select cast(c0 as int), cast(c1 as varchar(3)) from (values (", 100) && !strstr(q.s, "N'"));
 	same_free(m);
 	same_free(two(0, "select 1", "select 2", NET_HEAD "k\n", 0));
 	same_free(two(0, "select id from c", "with c as (select 1 id) select id from c", KEYS, -4));

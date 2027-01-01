@@ -30,6 +30,11 @@ see not the same
 keys <Space>rggdGiselect id from hsamea where id > 1;<CR>select id from hsamea where id >= 2;<CR>select 3;<Esc>ggVj<Space>ms
 see sql: no difference in 300 made-up databases
 see none on your own data
+keys <Esc>ggVG<Space>ms
+see select two statements to compare
+keys <Esc>2G:s/2/1/<CR>ggVj<Space>ms
+see not the same: a made-up database below shows it
+see │ now     │
 # what cannot be compared is said
 keys ggVGcselect id into hsamec from hsamea<Esc><Space>ms
 see each must be one SELECT
@@ -61,11 +66,21 @@ keys :s/>/>=/<CR><Space>ms
 see not the same: a made-up database below shows it
 see │ hsame │ id
 see 731
-# Ctrl-C ends it
+# an error only one of them gives is a row that differs; one both give is counted
+keys ggVGcselect id, n / (id - 1) from dbo.hsame where id > 0<Esc>:w<CR>
+see written
+keys :s/ where/ where 1 = 1 and/<CR><Space>ms
+see gave rows, 
+see more an error)
+see your own data: Msg
+keys :s/id - 1/nullif(id, 1) - 1/<CR><Space>ms
+see not the same: a made-up database below shows it
+see Divide by zero error encountered.
+# Ctrl-C ends it, and claims nothing of the comparison before
 keys ggVGcselect a.n from hsame a where 1 = (select count(*) from sys.all_columns x, sys.all_columns y, sys.all_columns z)<Esc><Space>ms
-see sql: comparing
+see comparing on made-up databases
 keys <C-c>
-see cancelled
+see sql: cancelled
 keys :Connect ora<CR><Space>ms
 see SQL Server and PostgreSQL only
 keys :Connect ms<CR>ggVGcdrop table hsame; print 'gone' + ' again';<Esc><F5>

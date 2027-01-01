@@ -1864,10 +1864,11 @@ static int versus(Sess *s, int vs)
 static void compared(Sess *s)
 {
 	Str o = { 0 };
-	char most[120] = "";
+	char most[120] = "", lost[40] = "";
 	int r = s->bad > 1 ? 0 : s->vs == KEYS ? 0 : same_judge(s->same, &s->raw, &o, &s->ran, &s->some), none = !r && s->vs != KEYS && !s->ran;
-	if (s->vs == MADE) s->made = s->ran, s->gave = s->some;
-	if (s->made) snprintf(most, sizeof most, "no difference in %d made-up databases (%d gave rows)", s->made, s->gave);
+	if (s->vs == MADE && s->bad <= 1) s->made = s->ran, s->gave = s->some;
+	if (s->made && s->made < SAME_DBS) snprintf(lost, sizeof lost, ", %d more an error", SAME_DBS - s->made);
+	if (s->made) snprintf(most, sizeof most, "no difference in %d made-up databases (%d gave rows%s)", s->made, s->gave, lost);
 	const char *v = s->bad > 1 ? "cancelled" : s->vs == KEYS || none || s->fd < 0 ? failure(&s->raw) : NULL;
 	if (r > 0) {
 		s->k = 1;
@@ -1894,10 +1895,12 @@ static void compared(Sess *s)
    number.  The first into s->old.  0 ok, -1 msg set. */
 static int pair(Sess *s, Buf *b, size_t *a, size_t *z)
 {
-	size_t (*u)[2], x = *a, y = *z, n = sqlfmt_units(b->path, b->text, &u), i = 0, no, sel = 0;
+	int lines = E->ks.visual;
+	size_t (*u)[2], x = *a, y = *z, i = 0, no, sel = 0;
+	if (lines) core_visual(E, &x, &y), keys_feed(E, KEY_ESC, 0);
+	size_t n = sqlfmt_units(b->path, b->text, &u);
 	s->old.n = 0;
-	if (E->ks.visual) {
-		core_visual(E, &x, &y), keys_feed(E, KEY_ESC, 0);
+	if (lines) {
 		for (size_t j = 0; j < n; j++) if (u[j][1] > x && u[j][0] < y && !sel++) i = j;
 		if (sel != 2) return core_msg(E, "sql: select two statements to compare"), -1;
 		*a = u[i + 1][0], *z = u[i + 1][1];

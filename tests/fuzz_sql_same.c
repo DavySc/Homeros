@@ -60,7 +60,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		FlowTable h = { "dbo", "t", 1, 0 };
 		Text *t = text_new(q[k].s, q[k].n - 1);
 		o.n = 0;
-		int r = t ? flow_over(t, 0, q[k].n - 1, kind, "", &h, 1, &o) : -1;
+		int r = t ? flow_over(t, 0, q[k].n - 1, kind, "", &h, 1, 0, &o) : -1;
 		if (r > 0 || r < -4) abort();
 		show.n = 0;
 		if (!r && !kind && frame(&o, &show)) {
@@ -75,9 +75,10 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		}
 		if (t) text_free(t);
 	}
-	/* rows of numbers and what is there, a table's name among them; then the same bytes as an answer */
+	/* rows of numbers and what is there, a table's name among them, columns of any type; then the same bytes as an answer */
 	for (size_t j = i; j < n; j++) if (d[j] < 32 ? str_addf(&rest, "%s", (const char *const[]){ "\xff" "1\t1\t0\tdbo\tt\t1\n", "\xff" "1\t2\t0\tdbo\ta\t1\n", "\xff" "2\t1\t1\ta\tint not null\t0\n", "\xff" "2\t1\t2\tt\tvarchar(2)\t0\n", "\xff" "2\t2\t1\tb\tdate not null\t0\n", "\xff" "2\t2\t2\ta\tint\t0\n",
-		"\xff" "3\t1\t1\t1\t\t0\n", "\xff" "3\t2\t1\t1\t\t0\n", "\xff" "4\t2\t5\t2\t1\t1\n", "\xff" "4\t1\t6\t1\t2\t2\n", "\xfe" "homeros_db\n", "\xff" "3\n", "\xfe" "a\tb\n", "\xff" "1\t2\n", "\xff" "1\t\xfdNULL\n", "\xfb\n" }[d[j] % 16]) : str_add(&rest, (const char *)d + j, 1)) abort();
+		"\xff" "3\t1\t1\t1\t\t0\n", "\xff" "3\t2\t1\t1\t\t0\n", "\xff" "4\t2\t5\t2\t1\t1\n", "\xff" "4\t1\t6\t1\t2\t2\n", "\xfe" "homeros_db\n", "\xff" "3\n", "\xfe" "a\tb\n", "\xff" "1\t2\n", "\xff" "1\t\xfdNULL\n", "\xfb\n",
+		"\xff" "2\t1\t3\tz\t", "\xff" "2\t2\t3\tz\t", "\t0\n", "numeric(", "decimal(", "varchar(", "datetime2", "time", "bit(8)", "uuid", "jsonb", "timestamp", "0", "\t", " not null", "\xfc" }[d[j]]) : str_add(&rest, (const char *)d + j, 1)) abort();
 	Same *m = same_new(kind, text_new(q[0].s, q[0].n - 1), text_new(q[1].s, q[1].n - 1), "DECLARE @a int = 3; ");
 	int ran, some;
 	o.n = show.n = 0;
@@ -86,7 +87,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		for (int k = 0; k < 24; k++) if (same_db(m, k, &o)) abort();
 	if (m && rest.n) {
 		int r = same_judge(m, &rest, &show, &ran, &some);
-		if (r < 0 || ran < 0 || some > ran || (r && (!some || !show.n))) abort();
+		if (r < 0 || ran < 0 || some > ran || (r && !show.n)) abort();
 	}
 	same_free(m), str_free(&q[0]), str_free(&q[1]), str_free(&o), str_free(&rest), str_free(&show);
 	return 0;
