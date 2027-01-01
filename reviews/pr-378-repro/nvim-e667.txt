@@ -1,0 +1,7 @@
+
+
+"a.txt" 
+Vim(write):E667: Fsync failed: i/o error
+modified after w: 1
+1 change; before #1  0 seconds ago
+modified after u: 0 one

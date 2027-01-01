@@ -237,6 +237,10 @@ lean: | build
 	for f in design/proofs/*.lean; do lean $$f || exit 1; done 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
+# the proofs down to machine code (design/proofs/c/README.md); not part of check
+proofs:
+	sh design/proofs/c/check.sh
+
 # kernels with result contracts: every goal must prove, and the number of goals
 # and the contracts' text stay as they are until a change says otherwise.  A
 # meant change (or a merge of two): `make contracts` writes the new sum, and the
@@ -368,4 +372,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs follow lean contracts frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs follow lean proofs contracts frama win wincc check planted install clean

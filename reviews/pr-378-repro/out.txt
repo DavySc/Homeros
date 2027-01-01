@@ -1,0 +1,90 @@
+caught	file: in place, the backup a crash left overwritten (SaveInPlace reuse)
+caught	file: in place without a durable backup
+caught	file: backup's directory not fsynced (review of PR 16, 6)
+caught	save: where rename knows no flags, a new file replaces one made meanwhile
+caught	save: a directory that would not sync goes unsaid (Save_quietdir)
+caught	save: a file system that syncs no directory cannot be saved on
+caught	save: a file in a directory we may not read cannot be saved
+caught	save: where rename knows no flags, a name that cannot be looked at is written over
+caught	file: a failed look at an open file reads what stood in memory
+caught	core: a save whose directory would not sync counts as saved
+NOT CAUGHT	R1 a directory that cannot be opened for any reason counts as synced
+NOT CAUGHT	R2 any failed directory sync counts as synced but EIO
+caught	R3 unsynced: the identity does not follow the text
+caught	R4 core: E667 cuts the journal
+NOT CAUGHT	R5 core: E667 does not say where the other program's version is
+caught	R6 core: E667 but the buffer counts as saved
+caught	R7 in place: the backup stays when its directory would not sync
+NOT CAUGHT	R8 unsynced: kept is emptied
+NOT CAUGHT	R9 file_open: a failed fstat leaks the descriptor
+caught	R10 file_move: errno of the failed look lost
+caught	R11 in place: errno of the failed directory sync lost
+caught	R12 unsynced: errno lost
+caught	R13 core: E667 runs on as a failed open (E212)
+caught	R14 in place: the directory sync of the backup after the file is written over
+caught	core: an undo back to no changes reads a file its writer has only truncated
+caught	file: no check before saving (Save_nocheck)
+caught	file: a file deleted since is refused
+caught	file: a deleted file made again over one that appeared meanwhile
+caught	file: rename without fsync (Save_nofsync)
+caught	file: identity by path after the swap (review 0, finding 3)
+caught	file: load identity taken after reading (review 0, finding 3)
+caught	load: a text's identity taken after reading
+caught	file: in place without the recheck after the copy
+caught	file: in place, torn file not put back
+caught	file: foreign owner lost (temp kept though fchown failed)
+caught	file: hard link split by the swap
+caught	file: read-only directory refused
+caught	file: watch on the file, not its directory
+caught	file: watch never reports
+caught	core wiring: journal kept after a save
+caught	core wiring: flags not journalled
+caught	core wiring: outside change never noted
+caught	core wiring: recovered identity replaced by the file's
+caught	file: dangling symlink saved over the link (review of PR 16, 4)
+caught	file: no :w! without a backup (review of PR 16, 5)
+caught	core wiring: recovery requires the old identity (review of PR 16, 3)
+caught	core wiring: an edit journalled with the state before it (review of PR 16, 7)
+caught	core wiring: no look after adding the watch (review of PR 16, 9)
+caught	core wiring: recovery ignores noeol in the bytes a buffer saves
+caught	core wiring: autoread off, a file changed outside only warned
+caught	core wiring: autoread reads a buffer with changes again, dropping them
+caught	core wiring: a buffer once warned (W11) never read again
+caught	core wiring: a reload keeps the old identity, so a plain :w is refused
+caught	core wiring: a reload leaves its records in the journal
+caught	core wiring: cursors past the end of a file cut short
+caught	core wiring: read at the event, a writer's O_TRUNC before its data
+caught	core wiring: an undo back to no changes leaves the file it missed unread
+caught	core wiring: the reload's own edit warns W11
+caught	core wiring: past 'undoreload' the reload keeps an undo step
+caught	core wiring: a file that keeps changing never read until it pauses
+caught	core wiring: W11 again at each outside change after the warning
+caught	core wiring: 'undoreload' drops the undo step at 10000 lines, not past them
+caught	core wiring: a file that only grew read with an undo step
+caught	core wiring: any longer file taken as grown, its start not compared
+caught	core wiring: :e! over changes that left the start of the file, with no undo step
+caught	core wiring: a file that only grew past 10000 lines drops the history
+caught	core wiring: undo_drop keeps the old history's marks (review of PR 249)
+caught	core wiring: an overdue cap waits 100 ms more (review of PR 249)
+caught	core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)
+caught	core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275)
+caught	core wiring: the start compared but for its last byte (review of PR 275)
+caught	core wiring: the follow path keeps the old noeol (review of PR 275)
+caught	save: a new file cannot be saved where rename knows no flags, as on NFS
+caught	save: a move refused by the kernel is tried again without the check
+caught	save: a file cannot be saved where rename knows no exchange
+caught	core wiring: a deleted file empties its buffer, past 10000 lines for good
+caught	core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it
+caught	core wiring: recovery compares only the length with the file's text
+caught	load: a read cut short by a signal fails the load
+caught	load: a failed read taken as a text's end
+caught	load: a failed read taken as the file's end
+caught	core: a text without a name asks for the journal it cannot have at every edit
+caught	core: what a crash left counts as opened when its journal is not
+caught	journal: an open does not wait for another's look
+caught	core: a tool's buffer gets a journal
+caught	core: a file whose journal another editor holds is journalled under a number
+caught	core: a filled buffer's journal goes on from its old text
+caught	core: the start screen's empty buffer stays in the list beside the text
+caught	core wiring: g- undoes, without undo_time()'s move
+END
