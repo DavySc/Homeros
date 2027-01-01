@@ -1,0 +1,15 @@
+# a breakpoint in a class library of the solution, and F11 into it
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :33<CR><F9>:e lib/Lib.cs<CR>:4<CR><F9>:e app/Program.cs<CR>
+keys <F5>
+see Program.Main() Line 33
+keys <F11>
+shot 3000
+keys <F5>
+shot 4000
+keys <S-F5>
+shot 1000
+keys <C-w>o:q!<CR>
+end

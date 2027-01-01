@@ -1,0 +1,18 @@
+# :wq and ZZ with a directory that would not sync: the editor stays
+$ echo one > a.txt
+start a.txt
+see one
+keys ccnew text<Esc>
+$ touch /tmp/rv-nosync
+keys :wq<CR>
+see E667
+keys ZZ
+see E667
+keys :wa<CR>
+see E667
+keys :x<CR>
+see E667
+$ rm /tmp/rv-nosync
+keys :wq<CR>
+end
+$ test "$(cat a.txt)" = "new text"

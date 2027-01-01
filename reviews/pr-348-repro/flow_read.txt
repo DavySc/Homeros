@@ -1,0 +1,10 @@
+# a program that reads its input
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :CMake debug read<CR>
+shot 25000
+keys <S-F5>
+shot 1000
+keys <C-w>o:q!<CR>
+end

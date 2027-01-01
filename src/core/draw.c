@@ -1470,6 +1470,11 @@ void core_pum(Editor *e, const PumItem *items, int n, int sel, size_t col)
 	}
 }
 
+int pum_side(const Editor *e)
+{
+	return !e->pum ? 0 : pum.row > e->win->y + e->win->frame->s.wrow ? pum.height : -pum.height;
+}
+
 /* pum_redraw(): word, kind and menu in columns, a space before the menu
    when it does not start at the screen's edge, '>' where text is cut, the
    scrollbar on the right */
@@ -1661,7 +1666,7 @@ static void draw_all(Editor *e, Grid *g, int cur)
 		draw_status(e, g, w);
 	}
 	if (cur && tabline_height(e)) draw_tabline(e, g);
-	if (cur) draw_pop(e, g);
+	if (cur && !e->pum) draw_pop(e, g);
 	/* the command line, or the mode and the last message (showmode) */
 	int r = e->layout->top + e->layout->size[ROWS];
 	Win *w = e->win;
@@ -1684,4 +1689,5 @@ static void draw_all(Editor *e, Grid *g, int cur)
 	if (m >= 0) grid_puts(g, e->rows - 1, 0, g->cols, mode[m], strlen(mode[m]), ATTR_NONE, FACE_NONE);
 	else grid_puts(g, r, 0, g->cols, e->msg, strlen(e->msg), ATTR_NONE, FACE_NONE);
 	draw_pum(e, g);
+	if (e->pum) draw_pop(e, g);   /* the suggestion's, over the list where it must be */
 }

@@ -1,0 +1,51 @@
+# outside changes between s and u: the log and tag lines stay true
+$ mkdir p && cd p && /usr/bin/git init -q -b main && /usr/bin/git config user.email t@t && /usr/bin/git config user.name t && seq 1 9 > f.txt && /usr/bin/git add f.txt && /usr/bin/git commit -qm init && sed -i 's/^2$/two/' f.txt && echo u > u.txt
+cd p
+start f.txt
+see two
+keys <Space>gs
+see Head:     main init
+$ sleep 1.5; : > /tmp/gw/log
+keys /modified<CR>s
+see Staged
+see Commit:   1 file staged
+$ sleep 1; test "$(grep -c . /tmp/gw/log)" = 4 || { cat /tmp/gw/log; exit 1; }
+# a commit outside of something else
+$ /usr/bin/git update-ref refs/heads/main $(/usr/bin/git commit-tree -m Outside1 -p HEAD HEAD^{tree})
+see Head:     main Outside1
+$ sleep 1.5
+keys /modified<CR>u
+see Unstaged
+# a tag outside, packed at once
+$ /usr/bin/git tag t1 && /usr/bin/git pack-refs --all
+see Tag:      t1
+$ sleep 1.5
+keys /modified<CR>s
+see Staged
+# update-ref alone: only a ref file moves
+$ /usr/bin/git update-ref refs/heads/main $(/usr/bin/git commit-tree -m Plumbing -p HEAD HEAD^{tree})
+see Head:     main Plumbing
+# a new branch in a new directory of refs, checked out by symbolic-ref
+$ /usr/bin/git update-ref refs/heads/a/b/c HEAD && /usr/bin/git symbolic-ref HEAD refs/heads/a/b/c
+see Head:     a/b/c Plumbing
+$ /usr/bin/git update-ref refs/heads/a/b/c $(/usr/bin/git commit-tree -m Deep -p HEAD HEAD^{tree})
+see Head:     a/b/c Deep
+$ sleep 1.5
+keys /modified<CR>u
+see Unstaged
+# reset --soft back
+$ /usr/bin/git reset -q --soft HEAD~1
+see Head:     a/b/c Plumbing
+# an upstream that moves
+$ /usr/bin/git update-ref refs/remotes/o/m HEAD~1 && /usr/bin/git config branch.a/b/c.remote . && /usr/bin/git config branch.a/b/c.merge refs/remotes/o/m
+see Unmerged into
+$ /usr/bin/git update-ref refs/remotes/o/m HEAD
+not Unmerged into
+# burst: index then ref in one go, many times, ending on a commit
+$ for i in 1 2 3 4 5 6 7 8 9; do /usr/bin/git add f.txt; /usr/bin/git commit -q -m "B$i"; echo $i >> f.txt; done
+see Head:     a/b/c B9
+$ sleep 1.5; : > /tmp/gw/log
+keys /modified<CR>s
+see Staged
+$ sleep 1; test "$(grep -c . /tmp/gw/log)" = 4 || { cat /tmp/gw/log; exit 1; }
+keys :q<CR>:q<CR>

@@ -107,6 +107,7 @@ unused: main.c no longer tells the tools the cursor moved, so nothing calls them
 debug-dirs: the engine's thread sets an editor variable through a declaration of its own~debug-dirs~~src/debug/engine/session.c~#include "session.h"~#include "session.h"¶extern int core_changed;¶void planted(void);¶void planted(void) { core_changed = 1; }
 conform: a mouse key that . replays runs at the next click's cell, where the harness moved Neovim's pointer before . (seed 102)~conform CONFORM_N=1000 SEED=102~~tools/conform.py~if k == '.': at = len(out)~pass
 debug-dirs: the editor calls the engine through a prototype of its own~debug-dirs~~src/core/core.c~int core_changed, core_changing;~int core_changed, core_changing;¶void engine_close(void);¶void planted(void);¶void planted(void) { engine_close(); }
+unused: homeros-clr no longer reads a frame's locals, so nothing calls ppdb_locals~unused~~src/debug/clr/clr.c~have_pdb ? ppdb_locals(&pdb, (uint32_t)(place >> 32), (uint32_t)place, l, 256) : 0;~0 ? ppdb_locals(&pdb, (uint32_t)(place >> 32), (uint32_t)place, l, 256) : 0;
 main: a key the git window holds spins the loop (tests/watch.py)~test TESTS=core_nomem~~src/main.c~loop_once(ready() || ~loop_once(qn || 
 main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn && !git_hold(&e, q[qh])
 follow: the undo hook told a change one place off~follow~~src/undo/undo.c~u->hook(u->ctx, t, e->pos, nd, ins, ni)~u->hook(u->ctx, t, e->pos + (e->pos > 0), nd, ins, ni)
