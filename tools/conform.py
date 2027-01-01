@@ -425,6 +425,11 @@ def gen_keys(r):
     return keys
 
 LUA = r'''
+-- an error on the screen makes Neovim wait 1 to 4 s before it draws the mode
+-- over it (msg_check_for_delay(), normal_redraw_mode_message()); not when a UI
+-- shows the messages, which sets 'cmdheight' to 0
+vim.ui_attach(vim.api.nvim_create_namespace('conform'), {ext_messages = true}, function() end)
+vim.o.cmdheight = 1
 local cases = vim.json.decode(io.open(IN):read('*a'))
 local out = {}
 -- each case opens its text as a file, as the editor does (an empty file is
@@ -619,7 +624,7 @@ def nvim1(cases):
 # Each case gets a fresh Neovim, as it gets a fresh driver: registers, the
 # redo buffer, the last insert and the last f/t are global in Neovim.
 def nvim(cases):
-    with ThreadPoolExecutor(6 * os.cpu_count()) as x:   # an error makes each sleep (msg_check_for_delay())
+    with ThreadPoolExecutor(os.cpu_count()) as x:
         return [w for r in x.map(lambda c: nvim1([dict(c, keys=nvim_keys(c['keys']), feed=mouse_feed(c['keys']))]), cases) for w in r]
 
 def code(t):
