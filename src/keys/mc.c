@@ -47,13 +47,14 @@ static long mark_at(size_t a, long i)
 static size_t id;            /* extmark ids: one more for every cursor placed */
 
 /* B->mc is in the marktree's order, which decides which of two cursors at
-   one place is first: by place, a moved mark before those at its new place
-   (marktree_move(): so in one leaf of the tree, hypothesis past a dozen
-   marks); a new one meets none there (mc_on_extmark_set()) */
+   one place is first: by place, and a moved one before those at its new
+   place, but after the overlap.  (marktree_put() puts it after the first
+   mark there, which at a cursor that ran is one of its own, '[, '] or '^:
+   ctx_save().)  A new one meets none there (mc_on_extmark_set()) */
 static void put(MCursor c)
 {
 	long j = 0, n = mc_n();
-	while (j < n && at()[j].at < c.at) j++;
+	while (j < n && (at()[j].at < c.at || (at()[j].at == c.at && at()[j].id == over))) j++;
 	if (str_add(&B->mc, (const char *)&c, sizeof c)) return;
 	memmove(at() + j + 1, at() + j, (size_t)(n - j) * sizeof c);
 	at()[j] = c;
@@ -229,10 +230,11 @@ static void typed(int k)
 /* k takes the insert elsewhere (start_arrow()): a click, a page key, or an
    arrow right after one */
 static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }
+static int mouse(int k) { return k >= KEY_MOUSE && k < KEY_PASTE; }
 static int arrow(int k) { return (k >= KEY_UP && k <= KEY_RIGHT) || k == KEY_HOME || k == KEY_END; }
 static int leap(int k)
 {
-	return page(k) || (k >= KEY_MOUSE && k < KEY_PASTE) || (sp.leap && arrow(k));
+	return page(k) || mouse(k) || (sp.leap && arrow(k));
 }
 static void restart(void);
 
@@ -335,7 +337,7 @@ static void cascade(const int *k, long n, int span)
 {
 	dedupe(NULL);
 	/* the overlap moves with the primary: its edit may have moved it */
-	if (!span) sync(pos_byte(cur()));
+	sync(pos_byte(cur()));
 	Sandbox s;
 	ow = W;
 	enter(&s);
@@ -561,12 +563,12 @@ static int live(void)
    own, each cursor goes to that place in its preview */
 static void restart(void)
 {
-	if (!sp.leap || sp.first || !live()) return;   /* first: no previews yet */
+	if (!sp.leap || !live()) return;
 	size_t c = pos_byte(cur()), a = tmp()[sp.k - 2].at;
 	if (c >= a && c < tmp()[sp.k - 1].at)
 		for (long i = 0, f = 0; i < mc_n(); i++) if (at()[i].id != over) move(i, tmp()[f].at + c - a), f += 2;
 	rebase();
-	sp.from = nck, sp.leap = 0;
+	sp.from = nck;
 }
 
 /* the keys from the first not run yet, after i, as an insert span */
@@ -638,15 +640,15 @@ static void ins_step(void)
 	preview(t.s, t.n);
 }
 
-/* the redo buffer the spans come from has no jump, nor a BS, an arrow or a
-   page key that did nothing (ins_bs() and ins_left() beep first) */
+/* the redo buffer the spans come from has no jump, nor a BS, an arrow, a
+   click or a page key that did nothing (ins_bs() and ins_left() beep first) */
 static void ins_cascade(void)
 {
 	live();
 	int c = nck ? ck[nck - 1] : 0;
 	if (sp.on) {
 		int none = page(c) ? beeped : B->tick == sp.tick && pos_byte(cur()) == sp.at
-		    && (c == KEY_BS || c == 8 || c == 23 || c == 21 || (c >= KEY_UP && c <= KEY_RIGHT));
+		    && (mouse(c) || c == KEY_BS || c == 8 || c == 23 || c == 21 || (c >= KEY_UP && c <= KEY_RIGHT));
 		if (!none) sp.leap = leap(c);
 		if (none || sp.leap) nck--;
 	}

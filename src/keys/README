@@ -326,7 +326,8 @@ Choices:
   buffer; undo takes it all in one step.  A replay that leaves the
   window or buffer the cascade began in ends the cascade there.  The
   cursors run in the order they were placed and are kept in the
-  marktree's, which decides which of two an edit puts on one place stays.
+  marktree's, which decides which of two an edit puts on one place stays
+  (put(): read in marktree.c and extmark.c of 0.13, and measured).
   Insert mode with cursors (part 2, mc_ins_cascade()): unless the insert
   has a count (3i, 3S, c2w), is Replace mode or began in Visual mode or a
   register, the command that began it runs at every cursor at once (two
@@ -342,8 +343,8 @@ Choices:
   does; its command does not run at the cursors, and the insert it
   returns to does, from "i", only if the command edited.  CTRL-G and its
   key never reach them, CTRL-A and CTRL-@ reach them as what they
-  inserted.  A click, Page Up, Page Down and the arrows right after one run
-  at none: with the next key typed the previews' text stays as it is, the
+  inserted.  A click, the wheel, Page Up, Page Down and the arrows right
+  after one run at none (one that left the cursor in place was none): with the next key typed the previews' text stays as it is, the
   cursors after it, or as far into it as the primary is into its own
   (mc_ins_cascade_restart(); measured against 0.13 by hand, 2027-01-01).  The spans come from the typed keys
   (Neovim's from its redo buffer, which keeps 0.13's arrows; ours keeps
@@ -383,13 +384,14 @@ Choices:
   not built yet.  Davy's SPC M is zq* (my-nvim multicursor.lua).  / and
   Enter now keep the last offset, as Neovim's do_search() does.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
-  tests/conform-mc-recorded.json, replayed by make test, holds 2,627
+  tests/conform-mc-recorded.json, replayed by make test, holds 2,686
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
   177 of the review's reduced Insert cases (part 2, measured 2026-12-21),
   27 of a paste or a put at cursors and marks, 836 of zq (part 3:
   hand cases, random zq cases of seeds 1, 4 and 5, from Insert's CTRL-O
   and the review's), 20 of page keys in an insert and of g; and `. after
-  an edit at the cursors, and 12 of zq with gn.  A paste goes in at
+  an edit at the cursors, 12 of zq with gn, and 59 of the reviews of page
+  keys, clicks and the wheel in an insert.  A paste goes in at
   each cursor in Insert mode, else at the primary only (measured).
   A paste that ends in a line break, then more: Neovim puts what follows
   at the start of the other cursors' old lines too (Q j Q j, o, "XY\n",
@@ -418,10 +420,13 @@ Choices:
   with feedkeys, 2026-12-21).
   Also known: an insert at the cursors that changes nothing (QA Esc)
   leaves an undo step that changes nothing, which Neovim's commit drops
-  (u_forget_unchanged(): needs a function of src/undo/'s).  A cursor that
-  the end of an insert leaves at the primary's place goes, where Neovim's
-  can stay, drawn under the primary (6 of 250 random inserts with page
-  keys and arrows).  And u or CTRL-R of an edit at the cursors leaves `. and the change list's newest place on the
+  (u_forget_unchanged(): needs a function of src/undo/'s).  After a click
+  or a page key in an insert, still different (41 of 700 random inserts
+  with clicks, 115 of 900 with page keys and arrows, most after . or u):
+  the cursors' columns after u, a . or p after it, two cursors on one line
+  and o, then a click into the new line (Q l l Q o XYZ, click, W: Neovim
+  leaves the other cursor at its text's end), and a click or a page key
+  and an arrow on a fresh auto-indented line.  And u or CTRL-R of an edit at the cursors leaves `. and the change list's newest place on the
   first line it changed, where Neovim's is the block it undoes last, the
   primary's (then g; and `. go elsewhere: 10 of 144 hand cases).
   :s moves the cursors of the lines it changes to

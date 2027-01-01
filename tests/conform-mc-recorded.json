@@ -97981,5 +97981,730 @@
 4
 ]
 }
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"I",
+"<PageUp>",
+"<End>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+7
+],
+[
+2,
+7
+]
+],
+"cursor": [
+1,
+7
+],
+"lines": [
+"abc defW",
+"ghi jklW",
+"mno pq",
+"rst"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"I",
+"<PageUp>",
+"<PageDown>",
+"<End>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+2,
+0
+],
+[
+4,
+3
+]
+],
+"lines": [
+"abc def",
+"Wghi jkl",
+"mno pq",
+"rstW"
+],
+"cursor": [
+4,
+3
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"I",
+"X",
+"<PageDown>",
+"<PageDown>",
+"<End>",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"Xabc def",
+"XYghi jkl",
+"mno pq",
+"rstY"
+],
+"cursor": [
+4,
+3
+],
+"mc": [
+[
+2,
+1
+],
+[
+4,
+3
+]
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"A",
+"X",
+"<PageDown>",
+"<Esc>",
+"g",
+"g",
+"I",
+"<End>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+2,
+8
+],
+[
+4,
+3
+]
+],
+"lines": [
+"abc defXW",
+"ghi jklXW",
+"mno pq",
+"rstW"
+],
+"cursor": [
+1,
+8
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"A",
+"X",
+"Y",
+"Z",
+"<LeftMouse:0,13>",
+"\u0003"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+8
+],
+"lines": [
+"abc defXYZ",
+"ghi jklXYZ",
+"mno pq",
+"rst"
+],
+"mc": [
+[
+1,
+8
+],
+[
+2,
+9
+]
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"A",
+"X",
+"Y",
+"Z",
+"<LeftMouse:0,12>",
+"<C-o>",
+"~",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+9
+],
+"mc": [
+[
+1,
+9
+],
+[
+2,
+9
+]
+],
+"lines": [
+"abc defXyWZ",
+"ghi jklXYWZ",
+"mno pq",
+"rst"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"Q",
+"g",
+"g",
+"A",
+"X",
+"Y",
+"Z",
+"<LeftMouse:0,12>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"abc defXWYZ",
+"ghi jklXWYZ",
+"mno pqXWYZ",
+"rst"
+],
+"mc": [
+[
+1,
+8
+],
+[
+2,
+8
+],
+[
+3,
+7
+]
+],
+"cursor": [
+1,
+8
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"A",
+"<LeftMouse:0,30>",
+"<Home>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"lines": [
+"Wabc def",
+"Wghi jkl",
+"mno pq",
+"rst"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"I",
+"<LeftMouse:0,4>",
+"<End>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"abc defW",
+"ghi jklW",
+"mno pq",
+"rst"
+],
+"cursor": [
+1,
+7
+],
+"mc": [
+[
+1,
+7
+],
+[
+2,
+7
+]
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"g",
+"g",
+"A",
+"<LeftRelease:0,30>",
+"<Home>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"lines": [
+"Wabc def",
+"Wghi jkl",
+"mno pq",
+"rst"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"j",
+"Q",
+"j",
+"Q",
+"G",
+"I",
+"X",
+"<LeftMouse:0,4>",
+"<BS>",
+"<End>",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+7
+],
+"mc": [
+[
+2,
+1
+],
+[
+3,
+1
+]
+],
+"lines": [
+"abc defY",
+"XYghi jkl",
+"XYmno pq",
+"Xrst"
+]
+}
+},
+{
+"text": "abc def\nghi jkl\nmno pq\nrst\n",
+"keys": [
+"j",
+"Q",
+"j",
+"Q",
+"G",
+"I",
+"X",
+"<LeftMouse:0,4>",
+"<C-w>",
+"<End>",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"abc defY",
+"XYghi jkl",
+"XYmno pq",
+"Xrst"
+],
+"mc": [
+[
+2,
+1
+],
+[
+3,
+1
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"Q",
+"g",
+"g",
+"A",
+"X",
+"<PageDown>",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+3,
+3
+],
+"lines": [
+"abX",
+"abXY",
+"abXY"
+],
+"mc": [
+[
+2,
+3
+],
+[
+3,
+3
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"Q",
+"g",
+"g",
+"A",
+"X",
+"<PageDown>",
+"<BS>",
+"Y",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+3,
+1
+],
+"lines": [
+"abX",
+"abY",
+"aY"
+],
+"mc": [
+[
+2,
+2
+],
+[
+3,
+1
+]
+]
+}
+},
+{
+"text": "ab\nab\nab\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"Q",
+"g",
+"g",
+"A",
+"X",
+"<PageDown>",
+"<Left>",
+"Y",
+"<Esc>",
+"x"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"abX",
+"abX",
+"abX"
+],
+"mc": [
+[
+2,
+2
+],
+[
+3,
+2
+]
+],
+"cursor": [
+3,
+2
+]
+}
+},
+{
+"text": "ab ab ab\n  cd\n\tef\nx\n",
+"keys": [
+"Q",
+"l",
+"Q",
+"l",
+"Q",
+"0",
+"i",
+"X",
+"Y",
+"Z",
+"<PageDown>",
+"<C-w>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+4,
+0
+]
+],
+"lines": [
+"W ab ab",
+"  cd",
+"\tef",
+"W"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "ab ab ab\n  cd\n\tef\nx\n",
+"keys": [
+"Q",
+"l",
+"Q",
+"l",
+"Q",
+"0",
+"i",
+"X",
+"Y",
+"Z",
+"<LeftMouse:3,8>",
+"<C-w>",
+"W",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+4,
+0
+]
+],
+"lines": [
+"W ab ab",
+"  cd",
+"\tef",
+"W"
+],
+"cursor": [
+4,
+0
+]
+}
+},
+{
+"text": "ab ab ab\n  cd\n\tef\nx\n",
+"keys": [
+"Q",
+"w",
+"Q",
+"0",
+"A",
+"<LeftMouse:1,8>",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+2,
+3
+],
+"mc": [
+[
+2,
+3
+]
+],
+"lines": [
+"ab ab ab",
+"  cd",
+"\tef",
+"x"
+]
+}
 }
 ]
