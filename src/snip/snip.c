@@ -948,6 +948,7 @@ static void lsp_popup(Editor *e, int k)
 	int trig = lsp_trigger(e->buf->lsp, k) ? k : 0, new = fresh(e, a);
 	if (a == col && k && !trig) { close_pum(e); return; }
 	if (new) W.ok = 0, W.b = e->buf, W.nr = e->buf->nr, W.line = e->win->line, W.col = a;
+	if (!k) core_float(e, NULL, 0, 0, NULL);   /* C-s then shows the suggestion's, not only closes a signature's */
 	if (new || trig || !k || col < from) linc = 1, lsp_ask(e, trig, 0);
 	else if (linc) lsp_ask(e, 0, 1);
 	lsp_show(e);

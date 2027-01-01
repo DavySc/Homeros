@@ -628,15 +628,17 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 	win_drawn(e);
 	int wrow = w->frame->s.wrow, wcol = w->frame->s.wcol, below = w->h - wrow > wrow, far = 0;
 	/* the other side of the cursor than the completion popup's; where the
-	   text does not fit there, the popup's side when that has more room, at
-	   its far end */
-	int pum = pum_side(e);
+	   text does not fit there, the popup's side when that has more room
+	   left beside the popup, at its far end */
+	int pum = pum_side(e), room = below ? w->h - wrow : wrow;
 	if (pum) {
-		int other = pum > 0 ? wrow : w->h - wrow - 1, its = w->h - 1 - other;
-		far = height > other && its > other;
+		int left = w->h - 1 - abs(pum);
+		room = pum > 0 ? wrow : w->h - wrow - 1;
+		left -= room;
+		far = height > room && left > room;
 		below = far == (pum > 0);
+		if (far) room = left;
 	}
-	int room = below ? w->h - wrow - (pum != 0) : wrow;
 	p->h = height < room ? height : room;
 	p->w = width;
 	p->lbr = 1;

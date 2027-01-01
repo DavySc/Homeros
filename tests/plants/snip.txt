@@ -399,3 +399,4 @@ snip: an answer after Tab takes the choice away (test_lsp_locs)~test TESTS=lsp_l
 snip: C-s again leaves the suggestion's float (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~details(e, k != 19 || !e->pop)~details(e, 1)
 snip: the suggestion's float stays the first one's as Tab goes on (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~(k == 19 || e->pop)) details~k == 19) details
 snip: C-s on a suggestion does nothing (flow_go)~flows FLOWS=tests/flow_go.txt~~src/snip/snip.c~case 19: if (!lsp) return 0; ~case 19: if (lsp) return 1; 
+snip: C-s after C-Space only closes the signature's float (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (!k) core_float(e, NULL, 0, 0, NULL);~	(void)0;

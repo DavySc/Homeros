@@ -69,7 +69,8 @@ static char *log_read(size_t *n)
 {
 	char *t = NULL;
 	FileId id;
-	CHECK(!file_load(logf, &t, n, &id));
+	CHECK(!file_load(logf, &t, n, &id) && (t = realloc(t, *n + 1)));
+	t[*n] = 0;   /* it is searched as a string */
 	return t;
 }
 
@@ -733,7 +734,7 @@ int main(int argc, char **argv)
 			size_t n0, n;
 			free(log_read(&n0));
 			char *keys = str(line, json_get(line, tk, 0, "keys")), *w = str(line, json_get(line, tk, 0, "want"));
-			for (char *c = keys; *c; c++) { feed(&e, (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
+			for (char *c = keys; *c; c++) { feed(&e, *c == 0x1c ? 0 : (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
 			/* the float beside the list: what it holds, and where */
 			int pop = json_get(line, tk, 0, "pop"), row = e.win->y + (int)e.win->line - (int)e.win->top;
 			got.n = 0;
@@ -742,11 +743,11 @@ int main(int argc, char **argv)
 			str_addz(&got, "");
 			for (int i = 0, x; (x = json_at(tk, pop, i)) >= 0; i++) {
 				char *p = str(line, x);
-				if ((!e.pop || !e.pum || !strstr(got.s, p) || (json_get(line, tk, 0, "bottom") >= 0 ? e.pop->y + e.pop->h != e.win->y + e.win->h : e.pop->y + e.pop->h != row)) && bad++ < 5)
+				if ((!e.pop || !e.pum || !strstr(got.s, p) || (json_get(line, tk, 0, "bottom") >= 0 ? e.pop->y + e.pop->h != e.win->y + e.win->h : json_get(line, tk, 0, "under") >= 0 ? e.pop->y != row + 1 : e.pop->y + e.pop->h != row)) && bad++ < 5)
 					fprintf(stderr, "case %ld (completion %s): the float wants [%s], core [%s] at %d, cursor %d\n", k, keys, p, got.s, e.pop ? e.pop->y : -1, row);
 				free(p);
 			}
-			if (pop >= 0 && e.pop && (size_t)e.pop->h != text_lines(e.pop->buf->text) && bad++ < 5) fprintf(stderr, "case %ld (completion %s): %d rows of [%s]\n", k, keys, e.pop->h, got.s);
+			if (pop >= 0 && e.pop && json_get(line, tk, 0, "under") < 0 && (size_t)e.pop->h != text_lines(e.pop->buf->text) && bad++ < 5) fprintf(stderr, "case %ld (completion %s): %d rows of [%s]\n", k, keys, e.pop->h, got.s);
 			if (json_get(line, tk, 0, "none") >= 0 && e.pop && bad++ < 5) fprintf(stderr, "case %ld (completion %s): a float\n", k, keys);
 			feed(&e, 0x1b);
 			/* the server logs a request when it reads it: wait for it (a

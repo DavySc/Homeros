@@ -595,7 +595,8 @@ def slow():
     """Completion from a server slower than the keys (Davy, 2026-12-29):
     events [n, i, result, ms]: once the n-th request came, ms later, request
     i is answered; one without is never.  pop: what the float beside the list
-    holds then, above the cursor or at the window's bottom; none: no float"""
+    holds then, above the cursor, at the window's bottom or under the cursor;
+    none: no float; sig: signatureHelp's answer; \x1c types C-Space"""
     it = lambda *w: [{'label': x} for x in w]
     inc = lambda *w: {'isIncomplete': True, 'items': it(*w)}
     t = 'int x;\nint y;\n'
@@ -627,6 +628,12 @@ def slow():
         sig('opr\x13\x13', none=1),
         # a language whose type does not go before the name: below it
         sig('opr\x13', pop=['print(int x)\nvoid\n'], bottom=1, lang='lua'),
+        # a list above the cursor is not covered, though more rows are there
+        dict(sig('opr\x13', pop=['line 0', 'line 29'], under=1), files={'m.c': '\n' * 30}, cur=[12, 0], want='\n' * 13 + 'pr\n' + '\n' * 17,
+             events=[[1, 1, [{'label': 'pr%d' % i, 'documentation': '\n'.join('line %d' % j for j in range(30))} for i in range(20)]]]),
+        # C-Space over a signature's float: C-s shows the suggestion's
+        c(keys='opr\x05\x13\x1c\x13', events=[[1, 1, doc], [2, 2, doc]], sig={'signatures': [{'label': 'pr(long z)'}]}, want='int x;\npr\nint y;\n', nreq=2,
+          pop=['void print(int x)', 'Prints x.'], bottom=1),
         dict(sig('opr\x13', pop=['void print(int x)', 'Prints x.']), files={'m.c': '\n' * 12}, cur=[9, 0], want='\n' * 10 + 'pr\n' + '\n' * 2),
     ]
 
@@ -761,6 +768,7 @@ def serve(path, log, nvim):
                         if n != len(ids): continue
                         time.sleep(ms[0] / 1000 if ms else 0)
                         send({'jsonrpc': '2.0', 'id': ids[w - 1], 'result': v})
+                elif 'sig' in c: send({'jsonrpc': '2.0', 'id': m['id'], 'result': c['sig']})
                 continue
             send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': -32603, 'message': c['error']}} if 'error' in c and c.get('errat', m['method']) == m['method'] else
                  {'jsonrpc': '2.0', 'id': m['id'], 'result': res})
