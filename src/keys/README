@@ -342,9 +342,9 @@ Choices:
   does; its command does not run at the cursors, and the insert it
   returns to does, from "i", only if the command edited.  CTRL-G and its
   key never reach them, CTRL-A and CTRL-@ reach them as what they
-  inserted, and a click runs what was typed before it there, the cursors
-  staying put (mc_ins_cascade_restart(); measured against 0.13 by hand,
-  2026-12-25).  The spans come from the typed keys
+  inserted, and a click, Page Up or Page Down runs what was typed before it
+  there, the cursors staying put (mc_ins_cascade_restart(); measured against
+  0.13 by hand, 2026-12-25 and 2027-01-01).  The spans come from the typed keys
   (Neovim's from its redo buffer, which keeps 0.13's arrows; ours keeps
   0.12's): a BS or an arrow that did nothing is dropped, as it never
   reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
@@ -382,12 +382,13 @@ Choices:
   not built yet.  Davy's SPC M is zq* (my-nvim multicursor.lua).  / and
   Enter now keep the last offset, as Neovim's do_search() does.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
-  tests/conform-mc-recorded.json, replayed by make test, holds 2,595
+  tests/conform-mc-recorded.json, replayed by make test, holds 2,615
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
   177 of the review's reduced Insert cases (part 2, measured 2026-12-21),
-  27 of a paste or a put at cursors and marks, and 836 of zq (part 3:
+  27 of a paste or a put at cursors and marks, 836 of zq (part 3:
   hand cases, random zq cases of seeds 1, 4 and 5, from Insert's CTRL-O
-  and the review's).  A paste goes in at
+  and the review's), and 20 of page keys in an insert and of g; and `. after
+  an edit at the cursors.  A paste goes in at
   each cursor in Insert mode, else at the primary only (measured).
   A paste that ends in a line break, then more: Neovim puts what follows
   at the start of the other cursors' old lines too (Q j Q j, o, "XY\n",
@@ -416,7 +417,10 @@ Choices:
   with feedkeys, 2026-12-21).
   Also known: an insert at the cursors that changes nothing (QA Esc)
   leaves an undo step that changes nothing, which Neovim's commit drops
-  (u_forget_unchanged(): needs a function of src/undo/'s).
+  (u_forget_unchanged(): needs a function of src/undo/'s).  And u of an
+  edit at the cursors leaves `. and the change list's newest place on the
+  first line it changed, where Neovim's is the block it undoes last, the
+  primary's (10 of 144 hand cases, all u then g;).
   :s moves the cursors of the lines it changes to
   the line's end, where Neovim's splice per match keeps them (:s does not
   run at the cursors in either); a register written alone (a yank) does

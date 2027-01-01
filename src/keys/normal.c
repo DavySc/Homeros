@@ -1535,7 +1535,7 @@ static void op_zq(Oparg *oap, Cmdarg *cap, Pos origin)
 {
 	int c = cap->cmdchar;
 	setcur(origin);
-	if (mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
+	if (core_mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
 	Zq q = { .search = has("*#/?nN", c) || (c == 'g' && has("*#nN", cap->nchar)), .lines = oap->motion_type == MLINE,
 	         .b = { origin, { MAXCOL, 0, 0 } }, .at = origin };
 	if (q.search) q.k[q.n++] = '/', q.k[q.n++] = '\n';

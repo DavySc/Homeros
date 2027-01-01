@@ -12,7 +12,6 @@
 #include "loop.h"
 #include "k.h"
 
-int mc_replay;              /* a cascade runs (v:cascading) */
 static Buf *ob;             /* the buffer the typed command began in */
 static Win *ow;             /* the window a cascade began in */
 static size_t over;         /* the id of the cursor the primary stood on then (the overlap), or 0 */
@@ -270,7 +269,7 @@ static void enter(Sandbox *s)
 	regs_keep(1);
 	ins_state(1);
 	E->mode = MODE_NORMAL;
-	mc_replay = 1;
+	core_mc_replay = 1;
 }
 
 /* a replay left the cascade's window or buffer (a register that closes
@@ -279,7 +278,7 @@ static int home(void) { return B == ob && W == ow; }
 
 static void leave(Sandbox *s)
 {
-	mc_replay = 0;
+	core_mc_replay = 0;
 	ins_state(0);
 	E->mode = s->mode;
 	regs_keep(0);
@@ -484,11 +483,11 @@ void mc_zq_steps(void)
    cursors' lines into one) */
 int mc_join(void)
 {
-	if (!mc_replay) sp.joined = 1;
+	if (!core_mc_replay) sp.joined = 1;
 	return sp.joined;
 }
 
-int mc_ins_replaying(void) { return mc_replay && sp.on; }
+int mc_ins_replaying(void) { return core_mc_replay && sp.on; }
 
 static MCursor *tmp(void) { return (MCursor *)(B->mclast.s + B->mclast.n) - sp.k; }
 
@@ -530,7 +529,9 @@ static void preview(const char *s, size_t n)
 	MCursor t = { pos_byte(cur()), 0 };
 	str_add(&B->mclast, (const char *)&t, sizeof t);
 	sp.k++;
+	core_mc_replay = 1;
 	for (size_t f = 0; f + 3 < sp.k; f += 2) core_edit(E, tmp()[f].at, tmp()[f + 1].at - tmp()[f].at, s, n);
+	core_mc_replay = 0;
 	B->mclast.n -= sizeof t;
 	sp.k--;
 	setcur(pos_at(((MCursor *)(B->mclast.s + B->mclast.n))->at));
@@ -550,6 +551,16 @@ static void flush(int esc)
 	cascade(k, n + 1, 1);
 	free(k);
 	sp.first = 0;
+}
+
+static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }
+
+/* the last key takes the insert where no replay follows it (stop_arrow(),
+   mc_ins_cascade_restart()): a click or a page key */
+static int leaps(void)
+{
+	int k = ck[nck - 1];
+	return page(k) || (k >= KEY_MOUSE && k < KEY_PASTE);
 }
 
 /* keys a preview cannot show (kKeyInsFlush): ones that delete, shift an
@@ -584,6 +595,7 @@ static void ins_step(void)
 	}
 	if (sp.first) {
 		if (did_ai_flag) return;
+		if (leaps()) nck--;
 		int *k = malloc((size_t)(nck + 1) * sizeof *k);
 		if (!k) return;
 		memcpy(k, ck, (size_t)nck * sizeof *k);
@@ -598,10 +610,9 @@ static void ins_step(void)
 	/* not while CTRL-R or CTRL-V waits for its next key: the
 	   span would end inside it */
 	if (ins_waiting()) return;
-	/* a click takes the insert where no replay follows it (stop_arrow(),
-	   mc_ins_cascade_restart()): what was typed before it runs at the
-	   cursors, which stay, and the next span starts there */
-	if (nck > sp.from && ck[nck - 1] >= KEY_MOUSE && ck[nck - 1] < KEY_PASTE) {
+	/* what was typed before it runs at the cursors, which stay, and the
+	   next span starts there */
+	if (nck > sp.from && leaps()) {
 		if (--nck > sp.from) flush(1);
 		rebase();
 		return;
@@ -628,7 +639,7 @@ static void ins_cascade(void)
 	live();
 	int c = nck ? ck[nck - 1] : 0;
 	if (sp.on && B->tick == sp.tick && pos_byte(cur()) == sp.at
-	    && (c == KEY_BS || c == 8 || c == 23 || c == 21 || (c >= KEY_UP && c <= KEY_RIGHT))) nck--;
+	    && (c == KEY_BS || c == 8 || c == 23 || c == 21 || page(c) || (c >= KEY_UP && c <= KEY_RIGHT))) nck--;
 	ins_step();
 	sp.tick = B->tick, sp.at = pos_byte(cur());
 }
