@@ -459,6 +459,8 @@ static int part(void)
 	exit(0);
 }
 
+static void no_answer(void *left, const LspItem *v, int n, int incomplete) { (void)v; ((int *)left)[0] = n, ((int *)left)[1] = incomplete; }
+
 int main(int argc, char **argv)
 {
 	int mine = part(), ncase = 0;
@@ -637,7 +639,7 @@ int main(int argc, char **argv)
 				int ts = json_get(line, tk, 0, "titles");
 				for (int i = 0, x; ts >= 0 && (x = json_at(tk, ts, i)) >= 0; i++) { char *t = str(line, x); str_addf(&want, "%s\n", t); free(t); }
 				done = 0;
-				CHECK(!lsp_actions(e.buf->lsp, at, offered, NULL));
+				CHECK(!lsp_actions(e.buf->lsp, at, at, at, offered, NULL));
 				for (int t = 0; t < 1000 && !done; t++) loop_once(10);
 				str_addz(&got, titles.s);
 			}
@@ -734,6 +736,46 @@ int main(int argc, char **argv)
 				bad++, fprintf(stderr, "case %ld (whole): want %s, core %s, %s\n", k, w, got.s, e.msg);
 			free(w);
 			nedit++;
+		} else if (!strcmp(kind, "pick")) {   /* a selection's code action, its new name typed in place */
+			int cur = json_get(line, tk, 0, "cur"), ds = json_get(line, tk, 0, "diags"), have = 0, mg = json_get(line, tk, 0, "msg");
+			for (int t = 0; ds >= 0 && t < 1000 && have < tk[ds].n; t++) { loop_once(10); lsp_diags(e.buf->lsp, &have); }
+			core_goto(&e, (size_t)json_int(line, tk, json_at(tk, cur, 0)), (size_t)json_int(line, tk, json_at(tk, cur, 1)));
+			char *keys = str(line, json_get(line, tk, 0, "keys")), *nm = str(line, json_get(line, tk, 0, "name")), *w = str(line, json_get(line, tk, 0, "want")), *rq = str(line, json_get(line, tk, 0, "req")),
+			     *ms = mg < 0 ? NULL : str(line, mg);
+			size_t n0;
+			free(log_read(&n0));
+			type(&e, keys, 0);
+			type(&e, k % 2 ? "gra" : " ca", 1);
+			int vis = e.ks.visual;
+			Str was = { 0 };
+			text_of(&was, e.buf);
+			want.n = 0;
+			type(&e, "\r", 0);
+			for (int t = 0; t < 1000 && (ms ? !*e.msg : !(log_since(&want, n0), strstr(want.s, "applyEdit answered"))); t++) loop_once(10);
+			int told = !ms || strstr(e.msg, ms);
+			type(&e, nm, 0);
+			type(&e, "\x1b", 0);
+			got.n = 0;
+			text_of(&got, e.buf);
+			want.n = 0;
+			log_since(&want, n0);
+			int hd = json_get(line, tk, 0, "head");   /* the header's text then */
+			if (hd >= 0) {
+				char *hw = str(line, hd);
+				Str h = { 0 };
+				snprintf(file, sizeof file, "%sm.h", sub);
+				Buf *b = core_buf_path(&e, file);
+				if (b) text_of(&h, b);
+				if ((!b || strcmp(h.s, hw)) && bad++ < 5) fprintf(stderr, "case %ld (pick): header want [%s], core [%s]\n", k, hw, b ? h.s : "");
+				free(hw); str_free(&h);
+			}
+			if ((strcmp(got.s, w) || !strstr(want.s, rq) || vis || !told) && bad++ < 5) fprintf(stderr, "case %ld (pick): want [%s], core [%s] [%s], asked %s\n", k, w, got.s, e.msg, want.s);
+			type(&e, "uu", 0);
+			got.n = 0;
+			text_of(&got, e.buf);
+			if (strcmp(got.s, was.s) && bad++ < 5) fprintf(stderr, "case %ld (pick): undone to [%s]\n", k, got.s);
+			free(keys); free(nm); free(w); free(rq); free(ms); str_free(&was);
+			nedit++;
 		} else if (!strcmp(kind, "comp")) {
 			/* cmp's completion: the text after the keys, how many
 			   completion requests went out, one of them */
@@ -746,6 +788,12 @@ int main(int argc, char **argv)
 			size_t n0, n;
 			free(log_read(&n0));
 			int nc = json_get(line, tk, 0, "cancels"), c0 = cancels();
+			int left[2] = { 0, 1 };
+			if (json_get(line, tk, 0, "gone") >= 0) {
+				CHECK(!lsp_complete(e.buf->lsp, 0, 0, 0, no_answer, left));
+				for (int t = 0; t < 1000 && !left[0]; t++) loop_once(10);
+				CHECK(left[0] == -1 && !left[1]);
+			}
 			char *keys = str(line, json_get(line, tk, 0, "keys")), *w = str(line, json_get(line, tk, 0, "want"));
 			for (char *c = keys; *c; c++) { if (*c == 0x1e) core_buf_alt(&e); else feed(&e, *c == 0x1c ? 0 : (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
 			/* the float beside the list: what it holds, and where */

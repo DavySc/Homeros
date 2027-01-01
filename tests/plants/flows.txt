@@ -130,6 +130,8 @@ flows: g; after a visit to another file starts from that file's place (flow_edit
 flows: LuaLS is not told the editor has settings, so vim is an unknown global~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~if (is_lua(s)) str_lit(~if (0) str_lit(
 flows: LuaLS gets no libraries, so K on Neovim's functions has no documentation~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~nvim_dirs.n ? nvim_dirs.s : "[]"~"[]"
 flows: LuaLS does not know Snacks~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~[\"vim\",\"Snacks\"]~[\"vim\"]
+flows: what clangd extracts is not named in place~flows FLOWS=tests/flow_cpp.txt~~src/keys/keys.c~kinds.s[i] == 'v' ? "placeholder" : ~
+flows: a method extracted keeps clangd's name in its header~flows FLOWS=tests/flow_cpp.txt~~src/keys/keys.c~		here |= b == B && at == named[i].at;~		here |= b == B && at + 1 == named[i].at;
 flows: LuaLS does not know vim.pack's plugins~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~/site/pack/core/opt' }~/site/pack/core/start' }
 flows: a .lua file has no formatter~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~is_ft(".lua") ? 7¶	     :~0 ? 7¶	     :
 flows: gq in a .lua file formats from the top~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"%zu", a);¶		snprintf(end~"%zu", (size_t)0);¶		snprintf(end

@@ -69,7 +69,7 @@ keys: i) and a) look for the unclosed bracket with quotes special, so from insid
 keys: i) and a) look for the closing bracket with quotes not special, as for the opening one (recorded traces)~test TESTS=~~src/keys/motion.c~	cpo_match = 0;¶~
 keys: a SPC that completes no map drops Space's own motion (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	keys_feed(e, l[0], 1);¶~
 keys: the keys after a failed map skip the pickers, git and the maps, so SPC SPC ff moves and the dashboard's q records a macro (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	for (int i = 1; i < n; i++) keys_input(e, l[i], i < n - 1);~	for (int i = 1; i < n; i++) keys_feed(e, l[i], i < n - 1);
-keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));~	    ;
+keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)) || ~	    && (1 || 
 keys: a map that runs leaves the count typed before it for the next command (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	if (drop) { npend = 0; opcount = 0; clearop(&oa); }~	if (drop) npend = 0;
 keys: SPC after an operator starts a map instead of being its motion (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~	if (win_mode || oa.op_type != OP_NOP) return 0;¶~
 keys: an incomplete map does not keep the next key, so a picker or git can take it (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		return e->ks.pending = 1;   /* keys_input()~		return 1;   /* keys_input()
@@ -499,9 +499,27 @@ keys: a refused edit not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys
 keys: an end past the last line taken as the text's end (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;~			if (0) ;
 keys: the last line an edit past the end left empty kept (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (!r && eol && core_lines(E) > 1~		if (0 && eol && core_lines(E) > 1
 keys: code actions: "No code actions available" not said (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (!n) core_msg(E, "No code actions available");~	if (!n) core_msg(E, "%s", "");
+keys: code actions: a selection's not asked for (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~if (E->ks.visual == 'v' || E->ks.visual == 'V') core_visual(E, &a, &z)~if (0) core_visual(E, &a, &z)
+keys: code actions: whole lines with the last one's break (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~, z -= E->ks.visual == 'V';~;
+keys: code actions: a block's area asked for (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~if (E->ks.visual == 'v' || E->ks.visual == 'V') core_visual~if (E->ks.visual) core_visual
+keys: code actions: Visual mode kept (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (E->ks.visual) keys_feed(E, KEY_ESC, 0);¶	if (lsp_actions~	if (lsp_actions
+keys: code actions: no gra in Visual mode (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ || !strcmp(m, "gra"));~);
+keys: code actions: no SPC c a in Visual mode (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ || !strncmp(m, " ca", strlen(m))~
+keys: extract: the new name not typed in place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	if (r || !k) core_goto(E, l, c);~	if (1) core_goto(E, l, c);
+keys: extract: another action's text taken for the name (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~strncmp(t[i], "Extract ", 8) ? "-" : ~
+keys: extract: the name's earlier place not moved by an edit above (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~named[i].at += m - (z - a);~named[i].at += 0;
+keys: extract: the variable left on the line that uses it (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	int var = e - t > 2 && !strcmp(e - 2, "; ");~	int var = 0;
+keys: extract: a formatted edit laid out again (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~if (v[k].c > w || ~if (
+keys: extract: the function's lines as deep as they were (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ ? from - deep : 0;~ ? 0 : 0;
+keys: extract: a string's lines moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ && !strstr(t, "R\"")~
+keys: extract: the laid out text freed while the cursor still needs it (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) { free(own); continue; }~			free(own); own = NULL; if (B != home) continue;
+keys: extract: a header's indent taken for the block's (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~!strcmp(v[i].path, v[k].path) && strstr(v[i].text, extracted)~strstr(v[i].text, extracted)
+keys: extract: the declaration's next line without indent (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	else if (!b[1]) str_addz(&o, t);~	else if (!b[1]) return free(ind), strdup(t);
+keys: extract: the name not changed in the header (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (k < nnamed) cmdline(~		if (0) cmdline(
+keys: extract: the header's name asked of the server, which does not know it (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~here |= b == B && at == named[i].at;~here = at == 1;
 keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	col = find_ident(1, &z, &i);¶	snprintf(c, sizeof c, "Rename~	col = find_ident(0, &z, &i);¶	snprintf(c, sizeof c, "Rename
 keys: a refused edit said but not drawn (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ask again", strrchr(v->text, '/') + 1);~ask again", strrchr(v->text, '/') + 1); if (0)
-keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) continue;~			if (B != home || (at <= a && at < z)) continue;
+keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) { free(own); continue; }~			if (B != home || (at <= a && at < z)) { free(own); continue; }
 keys: one file's edits at one place applied first to last (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~: b->i - a->i;~: a->i - b->i;
 keys: :Compare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~cmp = k == 7 && !strncmp(p, "Compare", 7)~cmp = 0
 keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;¶~

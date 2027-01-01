@@ -1,5 +1,5 @@
 # The check's tools: design/env.nix's, plus Wine, ZLS, Odin, ols, LuaLS,
-# StyLua, Go's, .NET and dbgshim.
+# StyLua, Go's, clangd, .NET and dbgshim.
 # C libraries and fonts are not here: nix's libraries need a newer glibc
 # than the system compiler links (packages 7 and 12, measured), so CI
 # installs them, and the fonts the font tests pin, from apt.
@@ -18,7 +18,8 @@ in {
       dbgshim
       pkgs.odin pkgs.ols              # Odin, its language server and odinfmt (flow_odin)
       pkgs.lua-language-server pkgs.stylua    # Lua's language server and formatter (flow_lua)
-      pkgs.go pkgs.gopls pkgs.gotools ];   # Go, its language server and goimports (flow_go)
+      pkgs.go pkgs.gopls pkgs.gotools     # Go, its language server and goimports (flow_go)
+      pkgs.llvmPackages_23.clang-tools ]; # clangd (flow_cpp), the release flake.nix gives Davy
     ignoreCollisions = true;
   };
 }

@@ -260,12 +260,12 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
    (C or C++, Zig, .NET, Odin, Go, SQL, Lean: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
-   agreed), and its group */
+   agreed), gra and SPC c a, and their groups */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
 	return (*m != 23 || win_mode) && (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))
-	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
+	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)) || !strncmp(m, " ca", strlen(m)) || !strcmp(m, "gra"));
 }
 
 /* Neovim 0.12's LSP maps, C-] (its tagfunc: the first definition, as a
@@ -394,6 +394,49 @@ static int later(const void *x, const void *y)
 	return a->l != b->l ? (a->l < b->l) - (a->l > b->l) : a->c != b->c ? (a->c < b->c) - (a->c > b->c) : b->i - a->i;
 }
 
+/* The name clangd gives what it extracts, while an Extract action of its is
+   being done: typed anew in place (snip_name).  NULL: none */
+static const char *extracted;
+/* where the last one's name is, in each buffer the later in the text first
+   (clangd's: the use, the definition, a method's declaration) */
+static struct { int nr; size_t at; } named[4];
+static int nnamed;
+
+/* Edit v[k] of an extraction as it goes in.  Without a .clang-format
+   clangd puts a new variable on the line that uses it, and a new function's
+   lines as they were, its first one without indent: here the variable gets
+   a line of its own, and the function starts at its place, its lines as
+   deep as the next function's (moved only when no string can hold a line
+   break) */
+static char *laid(const LspEdit *v, int n, int k)
+{
+	static const char blanks[] = " \t";
+	const char *t = v[k].text, *e = t + strlen(t), *b = strchr(t, '\n'), *l = ml_get((long)v[k].l);
+	size_t w = strspn(l, blanks), deep = w, from = 0;
+	Str o = { 0 };
+	int var = e - t > 2 && !strcmp(e - 2, "; ");
+	if (v[k].c > w || !strstr(t, extracted) || !(var || (b && (!b[1] || !strchr(blanks, b[1]))))) return strdup(t);
+	char *ind = strndup(l, w);   /* the place's */
+	if (var) str_add(&o, t, (size_t)(e - t) - 1), str_addz(&o, "\n");
+	else if (!b[1]) str_addz(&o, t);   /* the declaration in the header */
+	else {
+		for (int i = 0; i < n; i++) if (i != k && !strcmp(v[i].path, v[k].path) && strstr(v[i].text, extracted)) from = strspn(ml_get((long)v[i].l), blanks);
+		for (long j = (long)v[k].l; j < nlines() && deep <= w; j++) l = ml_get(j), deep = strspn(l, blanks);
+		size_t cut = from > deep && !strstr(t, "R\"") && !strstr(t, "\\\n") ? from - deep : 0;
+		str_add(&o, t, (size_t)(b - t) + 1);
+		str_add(&o, l, deep);
+		for (const char *q = b + 1, *z; (z = strchr(q, '\n')); q = z + 1) {   /* q: a line, its break at z */
+			size_t s = q == b + 1 ? 0 : strspn(q, blanks);
+			if (z + 1 == e) str_add(&o, ind, w);   /* its } */
+			if (s > cut) s = cut;
+			str_add(&o, q + s, (size_t)(z - q) + 1 - s);
+		}
+	}
+	str_add(&o, ind, w);
+	free(ind);
+	return o.s;
+}
+
 static int apply_edits(const LspEdit *v, int n)
 {
 	if (n < 0) {
@@ -411,6 +454,7 @@ static int apply_edits(const LspEdit *v, int n)
 		}
 	Span *s = r ? NULL : malloc((size_t)n * sizeof *s + 1);   /* with every file's place: no half a rename when it fails */
 	r |= !s;
+	nnamed = 0;
 	for (int i = 0, j; i < n && !r; i = j) {
 		for (j = i; j < n && !strcmp(v[j].path, v[i].path); j++) ;
 		if (core_buf_path(E, v[i].path) != B && (r = core_edit_file(E, v[i].path, 0))) break;
@@ -423,7 +467,8 @@ static int apply_edits(const LspEdit *v, int n)
 		int eol = 0;
 		for (int k = 0; k < j - i && !r; k++) {
 			const Span *p = &s[k];
-			const char *t = v[p->i].text;
+			char *own = extracted ? laid(v, n, p->i) : NULL;
+			const char *t = own ? own : v[p->i].text, *nm = extracted ? strstr(t, extracted) : NULL;
 			size_t a = lsp_byte(B->text, p->l, p->c), z = lsp_byte(B->text, p->el, p->ec), m = strlen(t), at = B == home ? core_line_start(E, l) + c : 0;
 			/* apply_text_edits(): an end past the last line is the last
 			   line's end, an edit starting there adds lines, and the last
@@ -434,7 +479,9 @@ static int apply_edits(const LspEdit *v, int n)
 			if (p->el >= core_lines(E)) eol = 1, z = text_len(B->text) - 1, a = add ? z : a;
 			else if (m && t[m - 1] == '\n' && p->ec > z - core_line_start(E, p->el)) m--;
 			r = core_edit(E, a, z - a, t, m) || (add && core_edit(E, a, 0, "\n", 1));
-			if (B != home) continue;
+			for (int i = 0; i < nnamed; i++) if (named[i].nr == B->nr) named[i].at += m - (z - a);
+			if (nm && nnamed < 4) named[nnamed].nr = B->nr, named[nnamed++].at = a + (size_t)(nm - t);
+			if (B != home) { free(own); continue; }
 			/* nvim_buf_set_text()'s fix_cursor_cols(): past the text
 			   replaced the cursor moves with it; inside, it keeps its line
 			   and column while the new text reaches them, else goes to the
@@ -447,6 +494,7 @@ static int apply_edits(const LspEdit *v, int n)
 			}
 			core_goto(E, l, c);
 			l = W->line, c = W->col;
+			free(own);
 		}
 		if (!r && eol && core_lines(E) > 1 && !core_line_len(E, core_lines(E) - 1)) r = core_delete_lines(E, core_lines(E) - 1, core_lines(E));
 	}
@@ -455,7 +503,18 @@ static int apply_edits(const LspEdit *v, int n)
 	   its "file" NL, NB message (PR 205's review) */
 	if (B != home) r |= core_buf_enter(E, home);
 	if (away && !r) core_msg(E, "");
-	core_goto(E, l, c);
+	size_t at[4];
+	int k = 0;
+	for (int i = 0; i < nnamed; i++) if (named[i].nr == B->nr) at[k++] = named[i].at;
+	if (r || !k) core_goto(E, l, c);
+	else {
+		undo_close(B->undo);
+		l = text_line_of(B->text, at[0]);
+		core_goto(E, l, at[0] - core_line_start(E, l));
+		if (k < nnamed) cmdline(':', "Rename ");   /* a header's place too: rename_new() */
+		else snip_name(E, at, k, strlen(extracted));
+	}
+	extracted = NULL;
 	core_changed = 1;
 	return r;
 }
@@ -483,22 +542,45 @@ static void rename_ask(void)
 static void renamed(void *ctx, const char *err)
 {
 	(void)ctx;
+	extracted = NULL;
 	core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");
 	core_changed = 1;
+}
+
+/* :Rename on a function just extracted whose declaration is in a header:
+   clangd knows it only once that is saved, so its places are changed here.
+   0: not there, or changed since */
+static int rename_new(const char *name)
+{
+	static const char old[] = "extracted";
+	size_t w = sizeof old - 1, l = W->line, c = W->col, at = core_line_start(E, l) + c;
+	char was[sizeof old];
+	Buf *home = B, *b;
+	int here = 0, r = 0;
+	for (int i = 0; i < nnamed; i++) {
+		if (!(b = core_buf_find(E, named[i].nr)) || text_read(b->text, named[i].at, was, w) != w || memcmp(was, old, w)) return 0;
+		here |= b == B && at == named[i].at;
+	}
+	for (int i = 0; here && i < nnamed && !r; i++) r = core_buf_enter(E, core_buf_find(E, named[i].nr)) || core_edit(E, named[i].at, w, name, strlen(name));
+	if (here) core_buf_enter(E, home), core_goto(E, l, c);
+	return here;
 }
 
 /* :Rename {name}: an empty name does nothing, as an empty input() */
 static void rename_to(const char *name)
 {
-	if (*name && lsp_rename(B->lsp, core_line_start(E, W->line) + W->col, name, renamed, NULL)) unsupported("textDocument/rename");
+	if (*name && !rename_new(name) && lsp_rename(B->lsp, core_line_start(E, W->line) + W->col, name, renamed, NULL)) unsupported("textDocument/rename");
 }
 
-/* gra and SPC ca: vim.lsp.buf.code_action() at the cursor, its actions
+/* gra and SPC ca: vim.lsp.buf.code_action() at the cursor or for the
+   Visual area (block-wise: at the cursor, as there), its actions
    picked in a list ("Code actions", snacks' ui_select) */
+static Str kinds;   /* each action's: v extracts a variable, f a function, - neither */
 static void chosen(Editor *e, int i)
 {
 	E = e;
-	const char *m = lsp_action(i);
+	extracted = kinds.s[i] == 'v' ? "placeholder" : kinds.s[i] == 'f' ? "extracted" : NULL;
+	const char *m = lsp_action(i, renamed, NULL);
 	if (m) core_msg(E, "%s", m);
 	core_changed = 1;
 }
@@ -506,6 +588,8 @@ static void chosen(Editor *e, int i)
 static void offered(void *ctx, const char *const *t, int n)
 {
 	(void)ctx;
+	kinds.n = 0;
+	for (int i = 0; i < n; i++) str_add(&kinds, strncmp(t[i], "Extract ", 8) ? "-" : strstr(t[i], "variable") ? "v" : "f", 1);
 	if (!n) core_msg(E, "No code actions available");
 	else tools_select(E, "Code actions", t, n, chosen);
 	core_changed = 1;
@@ -513,8 +597,10 @@ static void offered(void *ctx, const char *const *t, int n)
 
 static void code_action(void)
 {
-	size_t at = core_line_start(E, W->line) + W->col;
-	if (lsp_actions(B->lsp, at, offered, NULL)) unsupported("textDocument/codeAction");
+	size_t at = core_line_start(E, W->line) + W->col, a = at, z = at;
+	if (E->ks.visual == 'v' || E->ks.visual == 'V') core_visual(E, &a, &z), z -= E->ks.visual == 'V';
+	if (E->ks.visual) keys_feed(E, KEY_ESC, 0);
+	if (lsp_actions(B->lsp, at, a, z, offered, NULL)) unsupported("textDocument/codeAction");
 }
 
 /* how many of the typed keys m starts with */

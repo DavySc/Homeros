@@ -225,6 +225,7 @@ snip: windows: sums of a text function's~test TESTS=snip_scope~~src/snip/scope.c
 snip: windows: sums of a time~test TESTS=snip_scope~~src/snip/scope.c~str |= t->k == TQ_STRING || names~str |= names
 snip: windows: Select in capitals~test TESTS=snip_scope~~src/snip/scope.c~over.caps = c[0] == 'S' && c[1] == 'E';~over.caps = c[0] == 'S';
 snip: windows: WITHIN GROUP is a GROUP BY~test TESTS=snip_scope~~src/snip/scope.c~			if (is(q, i + 1, '(')) continue;   /* WITHIN GROUP ( */¶~
+snip: a name given in one place only (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	for (int i = 0; i < n; i++) {¶		int k = add(&o, KEY(1, 0, 0), at[i], 1);~	for (int i = 0; i < n; i++) {¶		int k = i ? -1 : add(&o, KEY(1, 0, 0), at[i], 1);
 snip: windows: a UNION's other half's aggregate leaves one row~test TESTS=snip_scope~~src/snip/scope.c~ && kw(q, i) != K_UNION && !(is(q, i, ')')~ && !(is(q, i, ')')
 snip: windows: an aggregate after the subquery's ) leaves one row~test TESTS=snip_scope~~src/snip/scope.c~ && !(is(q, i, ')') && TK(q, i)->m < b->sel); i++) {~; i++) {
 snip: windows: a WITH in parentheses is searched for aggregates~test TESTS=snip_scope~~src/snip/scope.c~if (kw(q, i + 1) == K_SELECT || kw(q, i + 1) == K_WITH) {~if (kw(q, i + 1) == K_SELECT) {
@@ -422,6 +423,8 @@ scope: ClickHouse's seven words bare~test TESTS=snip_scope~~src/snip/scope.c~if 
 snip: each key cancels the completion asked before (Complete cancel, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (linc) lsp_ask(e, 0, 1);¶	lsp_show(e);~	else if (linc) lsp_ask(e, 0, 0);¶	lsp_show(e);
 snip: a word that grew while two requests were out is not asked about (Complete noagain, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (grown) lsp_ask(e, 0, 1);¶~
 snip: a server's equal suggestions by length, not its sortText (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~given = cmp == 2 ? 2 : cmp && !nq;~given = cmp && !nq;
+snip: a server's equal sortTexts in the reverse of its order (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (given) return s ? s : i - j;~	if (given) return s ? s : given == 2 ? j - i : i - j;
+snip: sortText compared without regard to case (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~strcmp(lv[a->of].sort, lv[b->of].sort)~strcasecmp(lv[a->of].sort, lv[b->of].sort)
 snip: a server's sortText before how well the word matches (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (score[i] != score[j]) return~	if (given != 2 && score[i] != score[j]) return
 snip: the word typed in full not first in a server's list (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (ea != eb) return eb - ea;~	if (ea != eb && given != 2) return eb - ea;
 snip: a server's error takes the list shown away (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (n >= 0) {¶		pool.n = cands.n = 0;~	if (1) {¶		pool.n = cands.n = 0;

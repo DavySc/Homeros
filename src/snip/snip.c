@@ -514,6 +514,33 @@ static int take(Out *o, size_t at, int up)
 	return v ? 0 : -1;
 }
 
+/* a snippet of e's buffer, its text bytes [a, z) */
+static void begin(Editor *e, size_t a, size_t z)
+{
+	S.e = e;
+	S.b = e->buf;
+	S.nr = e->buf->nr;
+	S.ra = (Mark_){ a, 0 };
+	S.rz = (Mark_){ z, 1 };
+}
+
+void snip_name(Editor *e, const size_t *at, int n, size_t len)
+{
+	Out o = { .up = -1 };
+	size_t a = at[0], z = a;
+	stop();
+	for (int i = 0; i < n; i++) {
+		int k = add(&o, KEY(1, 0, 0), at[i], 1);
+		if (k >= 0) o.st[k].z.at += len;
+		if (at[i] < a) a = at[i];
+		if (at[i] + len > z) z = at[i] + len;
+	}
+	if (add(&o, 0, z, 1) < 0) { free(o.st); return; }
+	begin(e, a, z);
+	if (take(&o, 0, -1)) { stop(); return; }
+	jump(e, 1, 0);
+}
+
 /* M.expand(): the snippet replaces bytes [a, z) (the word typed, or the
    selection sel that goes to $0).  In the blank being filled of another it
    goes on inside that one: its numbers, its end last, come between the
@@ -549,11 +576,7 @@ static int expand(Editor *e, const char *body, size_t a, size_t z, const char *s
 			*x = !*x ? KEY(g + m, 0, 1) : *x + (*x > 0 ? KEY(g, 0, 0) : -KEY(g, 0, 0));
 		}
 	} else {
-		S.e = e;
-		S.b = e->buf;
-		S.nr = e->buf->nr;
-		S.ra = (Mark_){ a, 0 };
-		S.rz = (Mark_){ a + o.n, 1 };
+		begin(e, a, a + o.n);
 		S.tick = 1;   /* the expansion, which neither autocmd has seen */
 	}
 	set_cursor(e, a + o.n);
@@ -729,8 +752,11 @@ static int lsp_on(const Buf *b) { return b->lsp && !ext(b, ".sql"); }
 /* nvim-cmp's default comparators (exact, score, sort_text, length, order),
    pri before the score.  Its recently_used, locality and kind, between the
    score and sort_text, are left out: they would put their guess before
-   clangd's (Davy, 2027-01-01, the CLion plan).  A server's every item has a
-   sortText, so length is only for ours. */
+   clangd's (Davy, 2027-01-01, the CLion plan).  sort_text differs from cmp's
+   twice, for clangd's own order, whose sortText ends in the name: an item
+   without one goes by its label (LSP's rule; cmp skips the step unless both
+   have one), so length is only for ours, and bytes are compared (cmp:
+   vim.stricmp, without regard to case). */
 static int by_rank(const void *x, const void *y)
 {
 	int i = *(const int *)x, j = *(const int *)y;

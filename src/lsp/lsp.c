@@ -34,7 +34,7 @@ static const char *const lean_roots[] = { "lakefile.lean", "lakefile.toml", "lea
    covers usePlaceholders, and clangdFileStatus only feeds a status line) */
 static const char *const clangd_argv[] = { "clangd", "--background-index", "--clang-tidy", "--completion-style=detailed",
 	"--all-scopes-completion", "--function-arg-placeholders", "--header-insertion=iwyu", "--header-insertion-decorators",
-	"--fallback-style=llvm", "--enable-config", "--pch-storage=memory", NULL };
+	"--fallback-style=none", "--enable-config", "--pch-storage=memory", NULL };
 static const char *const clangd_roots[] = { "compile_commands.json", "compile_flags.txt", ".git", NULL };
 static const char *const ra_argv[] = { "rust-analyzer", NULL };
 static const char *const ra_roots[] = { "Cargo.toml", NULL };
@@ -1721,26 +1721,26 @@ static void acted(void *ctx, const char *m, size_t n)
 	free(t); free(err); ask_free(a);
 }
 
-int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx)
+int lsp_actions(LspDoc *d, size_t at, size_t a, size_t z, LspActionsFn fn, void *ctx)
 {
-	Ask *a = ask(d, ctx);
-	if (!a) return -1;
-	a->ac = fn;
+	Ask *k = ask(d, ctx);
+	if (!k) return -1;
+	k->ac = fn;
 	q.n = 0;
 	str_addf(&q, "{\"textDocument\":{\"uri\":\"%s\"},\"range\":{\"start\":", d->uri);
-	putpos(&q, d->t, at);
+	putpos(&q, d->t, a);
 	str_lit(&q, ",\"end\":");
-	putpos(&q, d->t, at);
-	/* code_action()'s: vim.diagnostic.get() on the cursor's line, those
-	   that hold the cursor (diagnostic_contains_cursor()), in the server's
-	   order, as it sent them */
+	putpos(&q, d->t, z);
+	/* code_action()'s: vim.diagnostic.get() on the cursor's line, without
+	   a selection those that hold the cursor (diagnostic_contains_cursor()),
+	   in the server's order, as it sent them */
 	str_lit(&q, "},\"context\":{\"diagnostics\":[");
 	size_t l = text_line_of(d->t, at);
 	for (int last = -1, c = 0;; c++) {
 		const LspDiag *g = NULL;
 		for (int i = 0; i < d->diag.n; i++) {
 			const LspDiag *x = &d->diag.v[i];
-			if (x->k > last && (!g || x->k < g->k) && x->raw && text_line_of(d->t, x->a) <= l && l <= text_line_of(d->t, x->z) && (x->a == x->z ? at == x->a : x->a <= at && at < x->z)) g = x;
+			if (x->k > last && (!g || x->k < g->k) && x->raw && text_line_of(d->t, x->a) <= l && l <= text_line_of(d->t, x->z) && (a < z || (x->a == x->z ? at == x->a : x->a <= at && at < x->z))) g = x;
 		}
 		if (!g) break;
 		last = g->k;
@@ -1748,11 +1748,19 @@ int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx)
 		str_addz(&q, g->raw);
 	}
 	str_lit(&q, "],\"triggerKind\":1}}");
-	return asked("textDocument/codeAction", acted, a);
+	return asked("textDocument/codeAction", acted, k);
 }
 
 /* the command answered: a later applyEdit was not asked for */
-static void ran(void *ctx, const char *m, size_t n) { (void)ctx; (void)m; (void)n; cmdat = -1; }
+static void ran(void *ctx, const char *m, size_t n)
+{
+	Ask *a = ctx;
+	char *err;
+	result(m, n, a, &err);
+	if (err) a->ed(a->ctx, err);
+	free(err); ask_free(a);
+	cmdat = -1;
+}
 
 /* the CodeAction's edit, then its command; an element that is a Command
    itself is run (Neovim's on_code_action_results(), Client:exec_cmd()) */
@@ -1762,7 +1770,7 @@ static int in(const Str *set, const char *s)   /* set: strings after each other,
 	for (size_t k = 0; k < set->n; k += strlen(set->s + k) + 1) if (!strcmp(set->s + k, s)) return 1;
 	return 0;
 }
-const char *lsp_action(int i)
+const char *lsp_action(int i, LspErrFn fn, void *ctx)
 {
 	int x = acts.n && json_parse(acts.s, acts.n, &tk, &ntk) >= 0 ? json_at(tk, 0, i) : -1;
 	if (x < 0) return "Code action failed";
@@ -1795,7 +1803,9 @@ const char *lsp_action(int i)
 	if (!ok) return "Code action failed";
 	if (c < 0) return NULL;   /* refused or not, the command runs (apply_action()) */
 	if (unknown) return said.s;
-	if (lsp_send(actsuri, "workspace/executeCommand", q.s, q.n, ran, NULL)) return "Code action failed";
+	Ask *a = ask(doc_of(actsuri), ctx);
+	if (a) a->ed = fn;
+	if (!a || asked("workspace/executeCommand", ran, a)) return "Code action failed";
 	cmdat = tick;
 	return NULL;
 }
@@ -1845,7 +1855,7 @@ static void completed(void *ctx, const char *m, size_t n)
 		it->word = str(m, json_get(m, tk, x, "filterText"));
 		if (!it->word && label) it->word = strdup(label);
 		int st = json_get(m, tk, x, "sortText");
-		it->sort = str(m, st >= 0 ? st : json_get(m, tk, x, "label"));
+		it->sort = str(m, st >= 0 && tk[st].z > tk[st].a ? st : json_get(m, tk, x, "label"));
 		/* clangd's detailed label holds the signature after the name, its
 		   decorator (•, an #include it will add) and indent before it */
 		while (l && (*l == ' ' || !strncmp(l, "\xE2\x80\xA2", 3))) l += *l == ' ' ? 1 : 3;
