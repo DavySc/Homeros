@@ -381,7 +381,7 @@ static void fill(Editor *e)
 		str_addz(&s, "\n");
 	}
 	if (dis && nframes) disassembly(&s);
-	if (s.s) core_buf_fill(e, b, s.s, s.n, SIZE_MAX);
+	if (s.s) core_buf_fill(e, b, s.s, s.n, nframes ? SIZE_MAX : 0);   /* with no program, from the top: the next run's Call Stack is in view */
 	str_free(&s);
 	core_changed = 1;
 }
