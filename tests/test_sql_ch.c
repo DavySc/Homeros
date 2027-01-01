@@ -152,7 +152,7 @@ int main(void)
 	CHECK(!ch_query(&c, "SELECT 1 FORMAT Vertical") && asked(0));
 	ANSWER(200, "X-ClickHouse-Format: Vertical\r\n" TOOK("9", "0", "0"), "Row 1:\n");
 	snprintf(w, sizeof w, "Row 1:\n" NET_END "(query #%u)\n", c.nq);
-	CHECK(out(w));
+	CHECK(out(w) && c.rows == 3 * 41);   /* lines of text are no rows */
 	CHECK(!ch_query(&c, "SELECT 1") && asked(0));
 	ANSWER(200, FMT TOOK("9", "0", "0"), "a\n1\n");
 	snprintf(w, sizeof w, NET_HEAD "a\n" NET_ROW "1\n" NET_END "(query #%u)\n", c.nq);
@@ -229,7 +229,8 @@ int main(void)
 	static const char nothing[] = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n";
 	CHECK(send(srv[1], nothing, sizeof nothing - 1, 0) == sizeof nothing - 1);
 	while (!c.again) CHECK(poll(&(struct pollfd){c.kill.net.fd, POLLIN, 0}, 1, 5000) == 1 && !ch_io(&c, 1));
-	CHECK(!ch_io(&c, 1) && !poll(&(struct pollfd){srv[1], POLLIN, 0}, 1, 50));
+	c.again = 2;   /* the caller's timer runs: no wake starts it anew */
+	CHECK(!ch_io(&c, 1) && c.again == 2 && !poll(&(struct pollfd){srv[1], POLLIN, 0}, 1, 50));
 	CHECK(strstr(asked(1), w) && c.state == CH_CANCEL);
 	answer(1, 200, "", "waiting\tx\n", 10, 9, 1);
 	CHECK(c.state == CH_CANCEL && c.kill.net.fd == -1);
@@ -239,6 +240,12 @@ int main(void)
 	CHECK(!ch_query(&c, "SELECT 1") && asked(0) && !ch_cancel(&c) && asked(1));
 	ANSWER(200, FMT, "a\n1\n");
 	CHECK(c.state == CH_READY && c.kill.net.fd == -1 && !c.out.n && !ch_cancel(&c) && cuts("SELECT 3", "SELECT 3@"));
+
+	/* it ends within the pause: nothing is left to kill */
+	CHECK(!ch_query(&c, "SELECT 1") && asked(0) && !ch_cancel(&c) && asked(1) && send(srv[1], nothing, sizeof nothing - 1, 0) == sizeof nothing - 1);
+	while (!c.again) CHECK(poll(&(struct pollfd){c.kill.net.fd, POLLIN, 0}, 1, 5000) == 1 && !ch_io(&c, 1));
+	ANSWER(200, FMT, "a\n1\n");
+	CHECK(c.state == CH_READY && !ch_io(&c, 0) && c.kill.net.fd == -1);
 
 	/* under SPC l: its plan came all the same, the pipeline is not asked for */
 	c.plan = 1;

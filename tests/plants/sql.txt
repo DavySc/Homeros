@@ -990,6 +990,9 @@ sql: ClickHouse: a statement goes on in a new session when the old one is lost~t
 sql: ClickHouse: the login asks for a session that is not there yet~test TESTS=sql_ch~~src/sql/ch.c~c->nq > 1 ? "&session_check=1" : ""~"&session_check=1"
 sql: ClickHouse: after the session is lost the next statement is sent~test TESTS=sql_ch~~src/sql/ch.c~ || (n > 10 && !memcmp(m, "Code: 372.", 10))~
 sql: ClickHouse: a KILL that found nothing is sent again at once~test TESTS=sql_ch~~src/sql/ch.c~if (!gone) k->in.n = 0, c->again = 1;~if (!gone && stop(c)) gone = 1;
+sql: ClickHouse: a KILL that waits goes out after the statement ended~test TESTS=sql_ch~~src/sql/ch.c~c->quiet = c->again = 0;~c->quiet = 0;
+sql: ClickHouse: each wake puts the next KILL off~test TESTS=sql_ch~~src/sql/ch.c~if (!gone) k->in.n = 0, c->again = 1;~if (!gone) c->again = 1;
+sql: ClickHouse: lines of text counted as rows~test TESTS=sql_ch~~src/sql/ch.c~c->rows += !!c->grid;~c->rows++;
 sql: ClickHouse: an IPv6 host without its brackets~test TESTS=sql_ch~~src/sql/ch.c~six = !!strchr(c->host, ':');~six = 0;
 sql: ClickHouse: a header's name in small letters not found~test TESTS=sql_ch~~src/sql/ch.c~!strncasecmp(p, w, k)~!strncmp(p, w, k)
 sql: ClickHouse: a cancel under SPC l still asks for the pipeline~test TESTS=sql_ch~~src/sql/ch.c~c->quiet = 1, c->pipe = 0;~c->quiet = 1;

@@ -1,8 +1,8 @@
-"""A ClickHouse server behind a proxy, for tests/flow_sql_ch.txt: the first
-KILL QUERY finds nothing, as when it reaches another server than the
-statement (PR 389's review) or comes before it.  Its port goes into the
-file chport."""
-import http.client, http.server
+"""A ClickHouse server behind a proxy, for tests/flow_sql_ch.txt: for half a
+second every KILL QUERY finds nothing, as when it reaches another server than
+the statement (PR 389's review) or comes before it.  Its port goes into the
+file chport, a byte for each KILL into chkills."""
+import http.client, http.server, time
 
 kills = []
 
@@ -12,9 +12,12 @@ class H(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"]))
-        if body.startswith(b"KILL") and not kills:
-            kills.append(1)
-            body = body.replace(b"homeros-", b"nobody-")
+        if body.startswith(b"KILL"):
+            kills.append(time.monotonic())
+            with open("chkills", "w") as f:
+                f.write("k" * len(kills))
+            if kills[-1] - kills[0] < 0.5:
+                body = body.replace(b"homeros-", b"nobody-")
         c = http.client.HTTPConnection("127.0.0.1", 8123)
         c.request("POST", self.path, body, {k: v for k, v in self.headers.items() if k.startswith("X-")})
         r = c.getresponse()

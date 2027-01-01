@@ -35,7 +35,7 @@ keys <C-w>k
 # SPC L: F5 brings what each step took, as the server's text, with no error before it
 keys <Space>L<F5>
 see Query summary:
-not Syntax error
+see ✓ Query executed successfully
 keys <Space>L
 # SPC m r: the rows after each step, as on the other servers
 keys Goselect 1 from hk_flow where id > 0<Esc><Space>mr
@@ -123,16 +123,17 @@ see MergeTree ORDER BY `a b`
 keys <Esc>hgd
 see CREATE TABLE default.`hk flow`
 keys <Esc>:q!<CR>
-# a cancel whose KILL finds nothing is sent again, after a pause
+# a cancel whose KILL finds nothing is sent again, each 100 ms
 $ python3 "$FLOW_SRC/chproxy.py" > proxy.log 2>&1 &
 $ for i in $(seq 100); do test -s chport && break; sleep 0.1; done; test -s chport
 $ mkdir -p p && printf 'select count(sleepEachRow(1)) from numbers(1000) settings max_block_size = 1\n' > p/k.sql && printf 'px clickhouse 127.0.0.1:%s default default trust\nbad clickhouse 127.0.0.1 nobody default trust pass=x\ndir %s/p px\n' "$(cat chport)" "$FLOW_DIR" >> "$XDG_CONFIG_HOME/homeros/sql"
 keys <Esc><C-w>o:e! p/k.sql<CR>
 see k.sql  px 
 keys <F5>
-see Executing
+$ for i in $(seq 100); do curl -sf --noproxy 127.0.0.1 http://127.0.0.1:8123 -d "select count() from system.processes where query like 'select count(sleepEachRow(1))%' and elapsed < 20" | grep -q 1 && exit; sleep 0.1; done; exit 1
 keys <C-c>
 see Query was canceled by user
+$ n=$(wc -c < chkills) && test "$n" -ge 2 && test "$n" -le 7
 # a login the server refuses, and what to change
 keys :Connect bad<CR><F5>
 see Check the user and pass= on its line

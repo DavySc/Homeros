@@ -222,6 +222,7 @@ flow sql_ch: Enter on an error goes nowhere~flows FLOWS=tests/flow_sql_ch.txt~~s
 flow sql_ch: SPC l runs the query, not its EXPLAIN~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.plan = s->plan % COUNTS, s->db.c.brief~s->db.c.brief
 flow sql_ch: :w lays its SQL out~flows FLOWS=tests/flow_sql_ch.txt~~src/sqlfmt/sqlfmt.c~return d == 'o' || d == 'c' ||~return d == 'o' ||
 flow sql_ch: a KILL that found nothing is never sent again~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~loop_timer(rekill, s, 100);~(void)0;
+flow sql_ch: no pause between KILLs~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~loop_timer(rekill, s, 100);~loop_timer(rekill, s, 0);
 flow sql_ch: a name in backticks is its last word~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~tsql_byte(&r, p) == '`') {~tsql_byte(&r, p) == '`' && 0) {
 flow sql_ch: a name's backticks are part of it~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~c == '`' ? c : '"') && (!~'"') && (!
 flow sql_ch: a view listed as a table~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/names.c~engine LIKE '%View'), 'V', 'T') k~engine LIKE '%View'), 'T', 'T') k
