@@ -1309,6 +1309,10 @@ static void answer(Editor *e, int yes)
 	if (C.discard && yes) render(e, C.discard, NULL, 1);
 	if (C.n && yes) {
 		const char *err = NULL;
+		/* a change not read yet is marked before a move hides whose it is
+		   (Reload.lean); on Linux one fd serves every buffer */
+		int fd = -1;
+		for (Buf *x = e->bufs; x; x = x->next) if (x->watch >= 0 && x->watch != fd) core_watch(e, fd = x->watch);
 		for (int i = 0, done; i < C.n && !err; i++) {
 			err = oil_apply(&C.a[i], 1, &done);
 			if (done) follow(e, &C.a[i]);

@@ -16,6 +16,7 @@
 #include "tools.h"
 #include "core.h"
 #include "dash.h"
+#include "file.h"
 #include "loop.h"
 #include "make.h"
 #include "match.h"
@@ -418,9 +419,20 @@ static int parse(char *s, char **pat, char **args)
 	}
 }
 
-/* source/grep.lua, live: the prompt is rg's pattern, then its arguments */
+/* a line of .gitmodules: "path = lib/x" as rg's argument to leave it out */
+static void module(void *ctx, char *s, size_t n)
+{
+	char p[PATH_MAX];
+	if (n < sizeof p && sscanf(s, " path = %[^\r]", p) == 1) str_addf(ctx, "--glob=!/%s", p), str_add(ctx, "", 1);
+}
+
+/* source/grep.lua, live: the prompt is rg's pattern, then its arguments.
+   Submodules are left out, as SPC ff's git ls-files does (ClickHouse's 121
+   hold 651,000 files to its own 112,000: 3 s a search, measured). */
 static void grep(void)
 {
+	static Str mods;
+	static char **argv;
 	char buf[PROMPT + 1], *pat, *pa[GREP_ARGS];
 	memcpy(buf, P.prompt, P.plen);
 	buf[P.plen] = 0;
@@ -430,10 +442,29 @@ static void grep(void)
 	P.an = 0;
 	P.sel = P.top = 0;
 	if (!P.plen) { P.done = 1; return; }     /* need_search */
-	char *argv[16 + GREP_ARGS + 4] = { "rg", "--color=never", "--no-heading", "--with-filename", "--line-number",
+	static char *const rg[] = { "rg", "--color=never", "--no-heading", "--with-filename", "--line-number",
 		"--column", "--smart-case", "--max-columns=500", "--max-columns-preview",
 		"--glob=!.bare", "--glob=!.git", "-0", "--no-hidden" };
-	int k = 13;
+	enum { RG = sizeof rg / sizeof *rg };
+	char f[PATH_MAX + 16], *s;
+	size_t n;
+	FileId id;
+	mods.n = 0;
+	snprintf(f, sizeof f, "%s/.gitmodules", P.cwd);
+	if (!file_load(f, &s, &n, &id)) {
+		Str part = { 0 };
+		str_lines(&part, s, n, module, &mods);
+		if (part.n) module(&mods, part.s, part.n);
+		str_free(&part);
+		free(s);
+	}
+	size_t k = RG, nm = 0;
+	for (size_t i = 0; i < mods.n; i++) nm += !mods.s[i];
+	char **v = realloc(argv, (RG + nm + GREP_ARGS + 4) * sizeof *v);
+	if (!v) { P.done = 1; return; }
+	argv = v;
+	memcpy(argv, rg, sizeof rg);
+	for (s = mods.s; nm--; s += strlen(s) + 1) argv[k++] = s;
 	for (int i = 0; i < na; i++) argv[k++] = pa[i];
 	argv[k++] = "--"; argv[k++] = pat; argv[k++] = "."; argv[k] = NULL;
 	if (spawn(argv) < 0) { P.done = 1; core_msg(P.e, "No supported finder found: `rg`"); }

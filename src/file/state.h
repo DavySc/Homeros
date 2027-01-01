@@ -33,9 +33,6 @@ void name_copy(char *out, size_t n, const char *name);   /* cut to n - 1 bytes *
 /* fn(ctx, name) for each file in the kind directory, by the name state_open
    takes as its abs too. */
 void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void *ctx);
-/* The absolute path of path (symlinks resolved on Linux), which may not exist
-   yet; a full path whose directory is gone stays as given.  0 ok, -1 error. */
-int state_abs(const char *path, char *out);
 /* Takes the exclusive lock on the file just opened as name: 0 held (*size
    its length), -1 another editor holds it (EWOULDBLOCK) or error, 1 the name
    was removed meanwhile by the holder before us: open it again.  look: a lock others may look under too, let go at
