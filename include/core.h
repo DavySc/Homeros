@@ -526,6 +526,9 @@ void core_equal(Editor *e);                   /* CTRL-W = */
    layout or the current window, or a look for a neighbour (CTRL-W h j k l),
    puts it back first.  Nothing with one window. */
 void core_zoom(Editor *e);
+/* the zoom over, if there is one: for a command whose output goes to a tool
+   pane that may be open and hidden */
+void core_unzoom(Editor *e);
 /* :set wrap (1), :set nowrap (0): even an unchanged value redoes the view
    (changed_window_setting()) and curswant, unless the cursor is after $. */
 void core_set_wrap(Editor *e, int on);

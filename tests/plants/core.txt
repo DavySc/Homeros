@@ -443,13 +443,13 @@ core: a title for a full name without a folder reads before it~test TESTS=core_s
 core: a folder that starts like $HOME is in it~test TESTS=core_status~~src/core/draw.c~ && (p[n] == '/' || !p[n]) ? n : 0~ ? n : 0
 core: the line memo keys a line's extra cursors by their count alone (test_core_memo)~test TESTS=core_memo~~src/core/draw.c~		if (memo_putz(m, in->mv[i] - ls)) return -1;~		(void)0;
 core: multiple cursors: a cursor past the end of a line the window's bottom cuts draws (test_keys_mc)~test TESTS=keys_mc~~src/core/draw.c~	if (mn && drawn == 1 && mc_on(mv, mn, ls + i)) {~	if (mn && mc_on(mv, mn, ls + i)) {
-core: a window left does not end the zoom (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (e->win) unzoom(e);¶~
+core: a window left does not end the zoom (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (e->win) core_unzoom(e);¶~
 core: a zoomed frame loses its window's line for good (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	f->vsep = t->zoom - 1;¶~
 core: a resized frame ends the zoom (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (zoom) core_zoom(e);~	if (zoom < 0) core_zoom(e);
-core: a window closed while zoomed takes its neighbour's line along (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	unzoom(e);¶	Frame *parent = w->frame->parent, *alt;~	Frame *parent = w->frame->parent, *alt;
-core: a layout changed under a zoom keeps it (test_core_drag)~test TESTS=core_drag~~src/core/win.c~{¶	unzoom(e);¶	e->drag = NULL;~{¶	e->drag = NULL;
-core: CTRL-W = evens a zoomed window (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	unzoom(e);¶	e->layout->set = 0;~	e->layout->set = 0;
-core: CTRL-W > works on the zoomed size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	unzoom(e);¶	e->layout->set |= !one_window(e);~	e->layout->set |= !one_window(e);
+core: a window closed while zoomed takes its neighbour's line along (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);¶	Frame *parent = w->frame->parent, *alt;~	Frame *parent = w->frame->parent, *alt;
+core: a layout changed under a zoom keeps it (test_core_drag)~test TESTS=core_drag~~src/core/win.c~{¶	core_unzoom(e);¶	e->drag = NULL;~{¶	e->drag = NULL;
+core: CTRL-W = evens a zoomed window (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);¶	e->layout->set = 0;~	e->layout->set = 0;
+core: CTRL-W > works on the zoomed size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);¶	e->layout->set |= !one_window(e);~	e->layout->set |= !one_window(e);
 core: the only window zooms (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (t->zoom || t->win) {~	if (t->zoom) {
 core: the windows hidden by a zoom are drawn (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~		if (e->layout->zoom && w != e->win) continue;¶~
 core: the pointer over a zoomed window finds the hidden ones (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (e->layout->zoom) return e->win;¶~
@@ -459,8 +459,8 @@ core: window mode ends after a key (test_core_drag)~test TESTS=core_drag~~src/ke
 core: window mode takes the mouse's keys (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~		if (k >= KEY_MOUSE) npend = 0;   /*~		if (0) npend = 0;   /*
 core: Esc does not end window mode (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~{ win_mode = npend = 0; return; }~{ npend = 0; return; }
 core: CTRL-W typed in window mode counts twice (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~!npend && k != 23) pend~!npend) pend
-core: CTRL-W j from a zoomed window looks from the zoomed place (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	unzoom(e);   /* from its own place, not the zoomed one */¶~
-core: a double click that zooms keeps the hidden line held (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (t->zoom || t->win) { unzoom(e); return; }¶	e->drag = NULL;~	if (t->zoom || t->win) { unzoom(e); return; }
+core: CTRL-W j from a zoomed window looks from the zoomed place (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);   /* from its own place, not the zoomed one */¶~
+core: a double click that zooms keeps the hidden line held (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (t->zoom || t->win) { core_unzoom(e); return; }¶	e->drag = NULL;~	if (t->zoom || t->win) { core_unzoom(e); return; }
 core: a zoomed window lies over the tabline (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->win->y = t->top;~	e->win->y = 0;
 core: the status line does not say zoomed (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (e->layout->zoom) stl_add(&t, "(zoomed) ", c, 0);¶~
 core: CTRL-O CTRL-W SPC starts window mode (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~win_mode = !win_mode && !restart_edit;~win_mode = !win_mode;
@@ -505,7 +505,7 @@ core: CTRL-W > leaves the splits even (test_core_drag)~test TESTS=core_drag~~src
 core: a size of the only window counts (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= !one_window(e);~	e->layout->set = 1;
 core: a drag leaves the splits even (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= by != 0;¶~
 core: one window left still has its sizes set (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (one_window(e)) e->layout->set = 0;~	if (0) e->layout->set = 0;
-core: CTRL-W = leaves the sizes set (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	unzoom(e);¶	e->layout->set = 0;¶	win_equal(~	unzoom(e);¶	win_equal(
+core: CTRL-W = leaves the sizes set (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);¶	e->layout->set = 0;¶	win_equal(~	core_unzoom(e);¶	win_equal(
 core: a close evens sizes set by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!e->layout->set) win_equal(e, e->win, e->win->frame->parent == parent, dir);~	win_equal(e, e->win, e->win->frame->parent == parent, dir);
 core: a split evens sizes set by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!do_equal && !e->layout->set && size == 0~	if (!do_equal && size == 0
 core: a split with no room evens sizes set by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!toplevel && e->layout->set) avail = of->size[a];   /* 'noequalalways': the room of the window split */¶	else if (!toplevel)~	if (!toplevel)

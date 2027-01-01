@@ -492,6 +492,18 @@ int main(void)
 	core_win_goto(&e, 'j', 1);
 	CHECK(!e.layout->zoom && e.win->x == 90 && e.win->y > 0);
 	snap(v);
+	/* a tool pane open under it: filled unasked (go 0) it stays hidden,
+	   entered it is seen (SQL's results, the explorer, git's text) */
+	static int below_nr;
+	fresh(50, 180);
+	CHECK(!core_pane(&e, &below_nr, &below, 0));
+	core_zoom(&e);
+	CHECK(!core_pane(&e, &below_nr, &below, 0) && e.layout->zoom);
+	CHECK(!core_pane(&e, &below_nr, &below, 1) && !e.layout->zoom && e.win->pane == &below);
+	CHECK(!core_close(&e, 0));
+	fresh(50, 180);
+	CHECK(!core_split(&e, 0, 0) && !core_split(&e, 1, 0) && !core_win_goto(&e, 'k', 1));
+	snap(v);
 	/* a line hidden under it is not held */
 	core_win_goto(&e, 'b', 1);
 	core_win_goto(&e, 'k', 1);

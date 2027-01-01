@@ -562,6 +562,7 @@ int debug_start(Editor *e, const char *cmdline)
 		return -1;
 	}
 	memcpy(m.text, cmdline, n);
+	core_unzoom(e);
 	tidy(e);   /* before it runs: two that met are one */
 	state = BUSY, loader = 2, sent = want = halted = 0;
 	for (int i = 0; i < nbp; i += 1) bp[i].hits = 0, bp[i].line = bp[i].m.line;   /* each session counts from 0, as Visual Studio's */
@@ -692,6 +693,7 @@ int debug_watch(Editor *e, const char *expression)
 	if (*expression && nwatch == WATCHES) { core_msg(e, "debug: %d watches are the most", WATCHES); return -1; }
 	if (*expression && !(watches[nwatch] = strdup(expression))) { core_msg(e, "debug: out of memory"); return -1; }
 	nwatch += *expression != 0;
+	core_unzoom(e);
 	if (show(e, &pane, &panes[0])) return -1;
 	if (state == STOPPED && nframes) look();
 	else fill(e);
