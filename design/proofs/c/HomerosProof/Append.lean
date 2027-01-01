@@ -119,7 +119,7 @@ structure Os (xi : ExternalCalls) (ge : genv) where
   errno : errFn xi ge err
   /-- A write puts down the front of what it was given, and says how much; of nothing it says so only when there
   was nothing.  A failed one may have put down some of it, but not all. -/
-  writev : ∀ (fd : Nat) vb vo ps, Calls xi ge (idOf 130) [tint, tptr tV, tint] tlong
+  writev : ∀ (fd : Nat) vb vo ps, Calls xi ge (idOf 135) [tint, tptr tV, tint] tlong
     { pre := fun args m => args = [.Vint (ir fd), .Vptr vb (ofs vo), .Vint (ir ps.length)] ∧ Vec m vb vo ps ∧ ps ≠ [] ∧ (cat ps).length < 2 ^ 63
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧
         ((∃ w : Nat, w ≤ (cat ps).length ∧ (w = 0 → cat ps = []) ∧ v = .Vlong (lr w) ∧ ops fd t = [.write ((cat ps).take w)] ∧ left m' ≤ left m) ∨
@@ -127,36 +127,36 @@ structure Os (xi : ExternalCalls) (ge : genv) where
          (v = .Vlong (lr (-1)) ∧ (∃ e, Mem.load .Mint32 m' err (zOfInt (0 : Nat)) = some (.Vint e) ∧ Lib.Integers.Int.eq e (ir 4) = false) ∧
            ∃ q, q <+: cat ps ∧ (q = [] ∨ q.length < (cat ps).length) ∧ ops fd t = [.write q])) }
   /-- the clock -/
-  now : Calls xi ge (idOf 129) [] tlong
+  now : Calls xi ge (idOf 134) [] tlong
     { pre := fun args _ => args = []
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ (∀ fd, ops fd t = []) ∧ ∃ n, v = .Vlong n }
 
 /-! ## The body -/
 
-abbrev WW := idOf 150
+abbrev WW := idOf 153
 abbrev wT : expr := .Etempvar WW tlong
 abbrev jf (i : Nat) (t : type) : expr := .Efield jE (idOf i) t
 abbrev setJ (i : Nat) (t : type) (a : expr) : statement := skip1 (.Sassign (jf i t) a)
 abbrev viB : expr := .Efield viE IB (tptr .Tvoid)
 abbrev viL : expr := .Efield viE IL tulong
-abbrev writeS : statement := .Ssequence (skip1 (.Scall (some (idOf 221)) (.Evar (idOf 130) (tfun [tint, tptr tV, tint] tlong)) [jf 15 tint, viP, .Ebinop .Osub kT iT tint])) (.Sset WW (tmp 221 tlong))
+abbrev writeS : statement := .Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 135) (tfun [tint, tptr tV, tint] tlong)) [jf 15 tint, viP, .Ebinop .Osub kT iT tint])) (.Sset WW (tmp 224 tlong))
 abbrev negW : expr := .Ebinop .Olt wT (ci 0 tint) tint
 abbrev intrS : statement := .Ssequence (skip1 (.Sifthenelse negW
-    (.Ssequence (skip1 (.Scall (some (idOf 223)) (.Evar (idOf 117) (tfun [] (tptr tint))) []))
-      (.Sset (idOf 222) (.Ecast (.Ebinop .Oeq (.Ederef (tmp 223 (tptr tint)) tint) (ci 4 tint) tint) tbool)))
-    (.Sset (idOf 222) (ci 0 tint)))) (.Sifthenelse (tmp 222 tint) .Scontinue .Sskip)
+    (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 121) (tfun [] (tptr tint))) []))
+      (.Sset (idOf 225) (.Ecast (.Ebinop .Oeq (.Ederef (tmp 226 (tptr tint)) tint) (ci 4 tint) tint) tbool)))
+    (.Sset (idOf 225) (ci 0 tint)))) (.Sifthenelse (tmp 225 tint) .Scontinue .Sskip)
 abbrev failS : statement := skip1 (.Sifthenelse negW (retS neg1) .Sskip)
 abbrev growS : statement := setJ 17 tulong (.Ebinop .Oadd (jf 17 tulong) (.Ecast wT tulong) tulong)
 abbrev passL : statement := .Sloop (.Ssequence (.Ssequence
-      (skip1 (.Sifthenelse (.Ebinop .Olt iT kT tint) (skip1 (.Sset (idOf 224) (.Ecast (.Ebinop .Oge (.Ecast wT tulong) viL tint) tbool))) (.Sset (idOf 224) (ci 0 tint))))
-      (.Sifthenelse (tmp 224 tint) .Sskip .Sbreak))
+      (skip1 (.Sifthenelse (.Ebinop .Olt iT kT tint) (skip1 (.Sset (idOf 227) (.Ecast (.Ebinop .Oge (.Ecast wT tulong) viL tint) tbool))) (.Sset (idOf 227) (ci 0 tint))))
+      (.Sifthenelse (tmp 227 tint) .Sskip .Sbreak))
     (skip1 (.Sset WW (.Ebinop .Osub wT (.Ecast viL tlong) tlong)))) incI
 abbrev restV : statement := skip1 (.Sifthenelse (.Ebinop .Olt iT kT tint)
     (.Ssequence (skip1 (.Sassign viB (.Ebinop .Oadd (.Ecast viB (tptr tschar)) wT (tptr tschar))))
       (skip1 (.Sassign viL (.Ebinop .Osub viL (.Ecast wT tulong) tulong)))) .Sskip)
 abbrev dirtyS : statement := skip1 (.Sifthenelse (.Eunop .Onotbool (jf 19 tint) tint)
-    (.Ssequence (setJ 19 tint (ci 1 tint)) (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 129) (tfun [] tlong)) []))
-      (.Sassign (jf 21 tlong) (.Ebinop .Odiv (tmp 225 tlong) (ci 1000000 tint) tlong)))) .Sskip)
+    (.Ssequence (setJ 19 tint (ci 1 tint)) (.Ssequence (skip1 (.Scall (some (idOf 228)) (.Evar (idOf 134) (tfun [] tlong)) []))
+      (.Sassign (jf 21 tlong) (.Ebinop .Odiv (tmp 228 tlong) (ci 1000000 tint) tlong)))) .Sskip)
 
 kernel_rfl append_body : jr.body.append = .Ssequence (.Ssequence (skip1 (.Sset II (ci 0 tint)))
     (.Sloop (.Ssequence testI (.Ssequence writeS (.Ssequence intrS (.Ssequence failS (.Ssequence growS (.Ssequence passL restV)))))) .Sskip))
@@ -249,7 +249,7 @@ theorem wp_pass (hl : VLayout ge) (hV : Vec m vb vo ps) (hs : (cat (ps.drop i)).
     have hS := S.to_; have hf := S.fits; have hle := S.len
     apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
     suffices H : ∀ le2 (b : Bool), (b = decide (∃ h : i' < ps.length, ps[i'].s.length ≤ w')) → AR le2 jb vb vo ps.length i' → PTree.get WW le2 = some (.Vlong (lr w')) →
-        PTree.get (idOf 224) le2 = some (Val.of_bool b) → Wp xi ge f (.Sifthenelse (tmp 224 tint) .Sskip .Sbreak) _ e' le2 m' by
+        PTree.get (idOf 227) le2 = some (Val.of_bool b) → Wp xi ge f (.Sifthenelse (tmp 227 tint) .Sskip .Sbreak) _ e' le2 m' by
       refine wp_if (v := Val.of_bool (decide (i' < ps.length))) (b := decide (i' < ps.length)) (eval_test hV g hS) (by simp [typeof]) ?_
       by_cases h : i' < ps.length
       · rw [decide_eq_true h]
@@ -527,10 +527,10 @@ theorem append_ok (O : Os xi ge) (hl : VLayout ge) (hj : JLayout ge) (jb : block
     have hV2 : Vec m2 vb vo ps' := keep0 hV (o2.mono fun _ _ h => h.elim .inl fun h => .inr (.inl h))
     have O2 := I.only.trans (wsys o2)
     refine wp_set (v := v2) (eval_tmp (temps_gss _ _ _)) ?_
-    have g2 := (g.set (idOf 221) v2 (by decide)).set WW v2 (by decide)
-    have gW : PTree.get WW (PTree.set WW v2 (PTree.set (idOf 221) v2 le1)) = some v2 := temps_gss _ _ _
-    show Wp xi ge _ _ _ empty_env (PTree.set WW v2 (PTree.set (idOf 221) v2 le1)) m2
-    revert g2 gW; generalize PTree.set WW v2 (PTree.set (idOf 221) v2 le1) = le2; intro g2 gW
+    have g2 := (g.set (idOf 224) v2 (by decide)).set WW v2 (by decide)
+    have gW : PTree.get WW (PTree.set WW v2 (PTree.set (idOf 224) v2 le1)) = some v2 := temps_gss _ _ _
+    show Wp xi ge _ _ _ empty_env (PTree.set WW v2 (PTree.set (idOf 224) v2 le1)) m2
+    revert g2 gW; generalize PTree.set WW v2 (PTree.set (idOf 224) v2 le1) = le2; intro g2 gW
     rcases hcase with ⟨w, hw, hw0, rfl, ht2, hleft⟩ | hbad
     · -- `w` bytes are down
       have hneg : ∀ {le3 m3}, PTree.get WW le3 = some (.Vlong (lr w)) → Exec.evalExpr ge empty_env le3 m3 negW = some (Val.of_bool false) := fun h3 =>
@@ -538,12 +538,12 @@ theorem append_ok (O : Os xi ge) (hl : VLayout ge) (hj : JLayout ge) (jb : block
       apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
       refine wp_if (v := Val.of_bool false) (b := false) (hneg gW) (by simp [typeof]) ?_
       refine wp_set (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) ?_
-      have g3 := g2.set (idOf 222) (.Vint (ir 0)) (by decide)
-      have gW3 : PTree.get WW (PTree.set (idOf 222) (.Vint (ir 0)) le2) = some (.Vlong (lr w)) := by rw [temps_gso _ _ (by decide)]; exact gW
+      have g3 := g2.set (idOf 225) (.Vint (ir 0)) (by decide)
+      have gW3 : PTree.get WW (PTree.set (idOf 225) (.Vint (ir 0)) le2) = some (.Vlong (lr w)) := by rw [temps_gso _ _ (by decide)]; exact gW
       refine wp_if (v := Val.of_bool false) (b := false) (eval_tmp (temps_gss _ _ _)) (by simp [typeof]) ?_
       apply wp_skip
-      show Wp xi ge _ _ _ empty_env (PTree.set (idOf 222) (.Vint (ir 0)) le2) m2
-      revert g3 gW3; generalize PTree.set (idOf 222) (.Vint (ir 0)) le2 = le3; intro g3 gW3
+      show Wp xi ge _ _ _ empty_env (PTree.set (idOf 225) (.Vint (ir 0)) le2) m2
+      revert g3 gW3; generalize PTree.set (idOf 225) (.Vint (ir 0)) le2 = le3; intro g3 gW3
       apply wp_seq; apply wp_seq; apply wp_skip
       refine wp_if (v := Val.of_bool false) (b := false) (hneg gW3) (by simp [typeof]) ?_
       apply wp_skip
@@ -610,10 +610,10 @@ theorem append_ok (O : Os xi ge) (hl : VLayout ge) (hj : JLayout ge) (jb : block
         · exact ⟨e, h1, .inr ⟨h2, h3⟩⟩
       refine wp_set (v := Val.of_bool (Lib.Integers.Int.eq e (ir 4))) (eval_cast (eval_bin (v := .Vint e) (w := .Vint (ir 4)) ?_ (by simp only [Exec.evalExpr]) rfl) (of_boolT _)) ?_
       · refine Eq.trans ?_ he
-        show Exec.evalExpr ge empty_env (PTree.set _ _ le2) m2 (.Ederef (tmp 223 (tptr tint)) tint) = _
+        show Exec.evalExpr ge empty_env (PTree.set _ _ le2) m2 (.Ederef (tmp 226 (tptr tint)) tint) = _
         simp only [Exec.evalExpr, temps_gss]
         rfl
-      have g3 := (g2.set (idOf 223) (.Vptr O.err (ofs 0)) (by decide)).set (idOf 222) (Val.of_bool (Lib.Integers.Int.eq e (ir 4))) (by decide)
+      have g3 := (g2.set (idOf 226) (.Vptr O.err (ofs 0)) (by decide)).set (idOf 225) (Val.of_bool (Lib.Integers.Int.eq e (ir 4))) (by decide)
       refine wp_if (v := Val.of_bool (Lib.Integers.Int.eq e (ir 4))) (b := Lib.Integers.Int.eq e (ir 4)) (eval_tmp (temps_gss _ _ _)) (by simp [typeof]) ?_
       rcases hbad with ⟨h4, ht2, hlt⟩ | ⟨h4, q, hq1, hq2, ht2⟩
       · -- by a signal: again

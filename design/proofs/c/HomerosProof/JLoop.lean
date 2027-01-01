@@ -28,7 +28,7 @@ termination_by a.length
 decreasing_by simp; omega
 
 /-- `text_read` (stage 4): a part of the text goes to the buffer. -/
-abbrev readFn (T : TextLib xi ge) : Prop := ∀ x t (p n : Nat) b (o : Nat), Calls xi ge (idOf 127) [tptr tT, tulong, tptr tschar, tulong] tulong
+abbrev readFn (T : TextLib xi ge) : Prop := ∀ x t (p n : Nat) b (o : Nat), Calls xi ge (idOf 131) [tptr tT, tulong, tptr tschar, tulong] tulong
   { pre := fun args m => args = [.Vptr x (ofs 0), .Vlong (lr p), .Vptr b (ofs o), .Vlong (lr n)] ∧ T.Is m x t ∧ p + n ≤ t.length ∧ Room m b o n ∧ ¬ T.foot m x b ∧ o + n < 2 ^ 64
     post := fun _ m tr v m' => tr = E0 ∧ v = .Vlong (lr n) ∧ Wrote b o n m m' ∧ Held m' b o ((t.drop p).take n) }
 
@@ -39,18 +39,18 @@ theorem BE.text {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B : 
 
 abbrev POS := idOf 36
 abbrev TX := idOf 33
-abbrev KV := idOf 112
+abbrev KV := idOf 117
 abbrev NV : ident := idOf 3
-abbrev BV : ident := idOf 109
-abbrev V1 : ident := idOf 148
+abbrev BV : ident := idOf 114
+abbrev V1 : ident := idOf 98
 abbrev bvE : expr := .Evar BV (tarray tschar 65536)
 abbrev szB : expr := .Esizeof (tarray tschar 65536) tulong
 abbrev leftE : expr := .Ebinop .Osub (.Evar NV tulong) (tmp 36 tulong) tulong
-abbrev readS : statement := .Ssequence (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt leftE szB tint) (skip1 (.Sset (idOf 226) (.Ecast leftE tulong))) (skip1 (.Sset (idOf 226) (.Ecast szB tulong)))))
-  (.Scall (some (idOf 227)) (.Evar (idOf 127) (tfun [tptr tT, tulong, tptr tschar, tulong] tulong)) [tmp 33 (tptr tT), tmp 36 tulong, bvE, tmp 226 tulong])) (.Sset KV (tmp 227 tulong))
-abbrev sumTS : statement := skip1 (.Scall none (.Evar (idOf 153) (tfun [tptr tulong, tptr tschar, tulong] .Tvoid)) [hvE, bvE, tmp 112 tulong])
+abbrev readS : statement := .Ssequence (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt leftE szB tint) (skip1 (.Sset (idOf 229) (.Ecast leftE tulong))) (skip1 (.Sset (idOf 229) (.Ecast szB tulong)))))
+  (.Scall (some (idOf 230)) (.Evar (idOf 131) (tfun [tptr tT, tulong, tptr tschar, tulong] tulong)) [tmp 33 (tptr tT), tmp 36 tulong, bvE, tmp 229 tulong])) (.Sset KV (tmp 230 tulong))
+abbrev sumTS : statement := skip1 (.Scall none (.Evar (idOf 156) (tfun [tptr tulong, tptr tschar, tulong] .Tvoid)) [hvE, bvE, tmp 117 tulong])
 abbrev loopS : statement := .Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 36 tulong) (.Evar NV tulong) tint) .Sskip .Sbreak))
-  (.Ssequence readS (slot1 V1 (.Ecast bvE (tptr .Tvoid)) (tmp 112 tulong) (.Ssequence sumTS (appS 228 (addr V1 tV) 1 (skip1 (.Sset POS (.Ebinop .Oadd (tmp 36 tulong) (tmp 112 tulong) tulong)))))))) .Sskip
+  (.Ssequence readS (slot1 V1 (.Ecast bvE (tptr .Tvoid)) (tmp 117 tulong) (.Ssequence sumTS (appS 231 (addr V1 tV) 1 (skip1 (.Sset POS (.Ebinop .Oadd (tmp 36 tulong) (tmp 117 tulong) tulong)))))))) .Sskip
 
 theorem iNV : (NV, tulong) ∈ bvs := by decide
 theorem iBV : (BV, tarray tschar 65536) ∈ bvs := by decide
@@ -120,8 +120,8 @@ theorem wp_loopS {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B :
     refine eval_bin (ln I.n) (eval_tmp I.pos) ?_
     simp only [typeof, sub_ll, lr_sub]; rw [Int.ofNat_sub hle]
   apply wp_seq; apply wp_seq; apply wp_seq
-  have count : Wp xi ge f (skip1 (.Sifthenelse (.Ebinop .Olt leftE szB tint) (skip1 (.Sset (idOf 226) (.Ecast leftE tulong))) (skip1 (.Sset (idOf 226) (.Ecast szB tulong)))))
-      { normal := fun t e2 le2 m2 => t = E0 ∧ e2 = e' ∧ m2 = m1 ∧ le2 = PTree.set (idOf 226) (.Vlong (lr c)) le1 } e' le1 m1 := by
+  have count : Wp xi ge f (skip1 (.Sifthenelse (.Ebinop .Olt leftE szB tint) (skip1 (.Sset (idOf 229) (.Ecast leftE tulong))) (skip1 (.Sset (idOf 229) (.Ecast szB tulong)))))
+      { normal := fun t e2 le2 m2 => t = E0 ∧ e2 = e' ∧ m2 = m1 ∧ le2 = PTree.set (idOf 229) (.Vlong (lr c)) le1 } e' le1 m1 := by
     apply wp_seq; apply wp_skip
     refine wp_if (v := Val.of_bool (decide (tx.length - k < 65536))) (b := decide (tx.length - k < 65536)) (eval_bin el (w := .Vlong (lr (65536 : Nat))) (by simp only [Exec.evalExpr]; rfl) (by
       simp only [typeof, Exec.lt_ll]; rw [lr_ltu (by omega) (by omega)])) (by simp [typeof]) ?_
@@ -141,28 +141,28 @@ theorem wp_loopS {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B :
   have hc3 : c ≤ 65536 := Nat.min_le_right _ _
   let p := (tx.drop k).take c
   have hp : p.length = c := by rw [List.length_take, List.length_drop]; omega
-  have g2 : ∀ {i v}, PTree.get i le1 = some v → i ≠ idOf 226 → PTree.get i (PTree.set (idOf 226) (.Vlong (lr c)) le1) = some v := fun h hn => (temps_gso _ _ hn).trans h
-  have g3 : PTree.get (idOf 226) (PTree.set (idOf 226) (.Vlong (lr c)) le1) = some (.Vlong (lr c)) := temps_gss _ _ _
+  have g2 : ∀ {i v}, PTree.get i le1 = some v → i ≠ idOf 229 → PTree.get i (PTree.set (idOf 229) (.Vlong (lr c)) le1) = some v := fun h hn => (temps_gso _ _ hn).trans h
+  have g3 : PTree.get (idOf 229) (PTree.set (idOf 229) (.Vlong (lr c)) le1) = some (.Vlong (lr c)) := temps_gss _ _ _
   obtain ⟨hT, hF⟩ := B.text I.only
   have rB : ∀ {m}, Only (BW O.toOs jb V) m₁ m → Room m (V BV) 0 65536 := fun w => B.L.room w iBV rfl
-  show Wp xi ge f _ _ e' (PTree.set (idOf 226) (Common.Values.val.Vlong (lr c)) le1) m1
+  show Wp xi ge f _ _ e' (PTree.set (idOf 229) (Common.Values.val.Vlong (lr c)) le1) m1
   have gT := g2 I.gx (by decide); have gP := g2 I.pos (by decide); have gJ := g2 I.j (by decide); have gL := g2 I.len (by decide)
   revert g3 gT gP gJ gL
-  generalize PTree.set (idOf 226) (Common.Values.val.Vlong (lr c)) le1 = le2
+  generalize PTree.set (idOf 229) (Common.Values.val.Vlong (lr c)) le1 = le2
   intro g3 gT gP gJ gL
   -- the bytes
   refine wp_calls' (hr xb tx k c (V BV) 0) (B.L.none _ (by decide)) (argsC (eval_tmp gT) rfl (argsC (eval_tmp gP) rfl (argsC (eval_array (B.L.get _ iBV)) rfl (args1 (eval_tmp g3) rfl))))
     ⟨rfl, hT, by omega, fun i hi => rB I.only i ⟨hi.1, by have := hi.2; omega⟩, fun h => B.L.new _ iBV (B.foot _ ((hF _).1 h)).1, by omega⟩ ?_
   rintro _ _ m2 ⟨rfl, rfl, w2, hB2⟩
   refine wp_set (v := .Vlong (lr c)) (eval_tmp (temps_gss _ _ _)) ?_
-  show Wp xi ge f _ _ e' (PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 227) (Common.Values.val.Vlong (lr c)) le2)) m2
-  have g4 : ∀ {i v}, PTree.get i le2 = some v → i ≠ idOf 227 → i ≠ KV → PTree.get i (PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 227) (Common.Values.val.Vlong (lr c)) le2)) = some v := fun h h1 h2 =>
+  show Wp xi ge f _ _ e' (PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 230) (Common.Values.val.Vlong (lr c)) le2)) m2
+  have g4 : ∀ {i v}, PTree.get i le2 = some v → i ≠ idOf 230 → i ≠ KV → PTree.get i (PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 230) (Common.Values.val.Vlong (lr c)) le2)) = some v := fun h h1 h2 =>
     (temps_gso _ _ h2).trans ((temps_gso _ _ h1).trans h)
   replace gT := g4 gT (by decide) (by decide); replace gP := g4 gP (by decide) (by decide); replace gJ := g4 gJ (by decide) (by decide); replace gL := g4 gL (by decide) (by decide)
-  have gK : PTree.get KV (PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 227) (Common.Values.val.Vlong (lr c)) le2)) = some (.Vlong (lr c)) := temps_gss _ _ _
+  have gK : PTree.get KV (PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 230) (Common.Values.val.Vlong (lr c)) le2)) = some (.Vlong (lr c)) := temps_gss _ _ _
   clear g4 g3
   revert gK gT gP gJ gL
-  generalize PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 227) (Common.Values.val.Vlong (lr c)) le2) = le3
+  generalize PTree.set KV (Common.Values.val.Vlong (lr c)) (PTree.set (idOf 230) (Common.Values.val.Vlong (lr c)) le2) = le3
   intro gT gP gJ gL gK
   obtain ⟨d, ms, G1, hdy⟩ := I.own
   have G2 := Gv iBV G1 w2
@@ -198,17 +198,17 @@ theorem wp_loopS {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B :
   have hd : tx.drop k = p ++ tx.drop (k + c) := by rw [← List.drop_drop]; exact (List.take_append_drop c _).symm
   -- it is written
   show Wp xi ge f _ _ e' le3 m4
-  refine wp_part B (v := (V1, tV)) (q := tx.drop (k + c) ++ q) (r := 228) iV1 (by decide) gJ gL (by rfl) (eval_addr' (B.L.get _ iV1)) rfl W4 G4 hdy sl4
+  refine wp_part B (v := (V1, tV)) (q := tx.drop (k + c) ++ q) (r := 231) iV1 (by decide) gJ gL (by rfl) (eval_addr' (B.L.get _ iV1)) rfl W4 G4 hdy sl4
     (fun p' hp' => by rw [List.mem_singleton.1 hp']; exact ok_var hB4 (by omega)) (fun p' hp' => by rw [List.mem_singleton.1 hp']; exact B.loose iV1 iBV (by decide)) (B.L.room W4 iV1 hsz) (by dsimp only [List.length]; decide)
     (by rw [c1]; omega) (by rw [c1]; omega) (by rw [c1, ← List.append_assoc, ← hd]; exact I.owe) fun t2 m5 ms' v' w5 W5 J H' P => ?_
   rw [c1, hp, Nat.add_assoc] at J
   have aw : ∀ {y : ident × type} {o n}, y ∈ bvs → y.1 ≠ V1 → ∀ i, Within o n i → ¬ AW O.toOs jb (V V1) 0 1 (V y.1) i := fun hy hn i _ hh =>
     hh.elim (B.L.old B.vs hy) fun hh => hh.elim (B.L.old B.ve hy) fun hh => hh.elim (fun hh => ne hy iV1 hn hh.1) fun hh => B.L.old B.vj hy hh.1
-  have g5 : ∀ {i v}, PTree.get i le3 = some v → i ≠ idOf 228 → PTree.get i (PTree.set (idOf 228) v' le3) = some v := fun h h1 => (temps_gso _ _ h1).trans h
+  have g5 : ∀ {i v}, PTree.get i le3 = some v → i ≠ idOf 231 → PTree.get i (PTree.set (idOf 231) v' le3) = some v := fun h h1 => (temps_gso _ _ h1).trans h
   apply wp_seq; apply wp_skip
   refine wp_set (v := .Vlong (lr (k + c : Nat))) (eval_bin (eval_tmp (g5 gP (by decide))) (eval_tmp (g5 gK (by decide))) (by
     refine (rfl : _ = some (Common.Values.val.Vlong (Lib.Integers.Int64.add (lr k) (lr c)))).trans ?_; rw [lr_add]; rfl)) ?_
-  have g6 : ∀ {i v}, PTree.get i le3 = some v → i ≠ idOf 228 → i ≠ POS → PTree.get i (PTree.set POS (.Vlong (lr (k + c : Nat))) (PTree.set (idOf 228) v' le3)) = some v := fun h h1 h2 => (temps_gso _ _ h2).trans (g5 h h1)
+  have g6 : ∀ {i v}, PTree.get i le3 = some v → i ≠ idOf 231 → i ≠ POS → PTree.get i (PTree.set POS (.Vlong (lr (k + c : Nat))) (PTree.set (idOf 231) v' le3)) = some v := fun h h1 h2 => (temps_gso _ _ h2).trans (g5 h h1)
   refine ⟨rfl, k + c, by omega, ⟨by omega, ?_, temps_gss _ _ _, g6 gT (by decide) (by decide), g6 gJ (by decide) (by decide), g6 gL (by decide) (by decide), W5, ⟨_, _, J, fun _ => rfl⟩, n4.only w5 (aw iNV (by decide)), s4.only w5 (aw iS2 (by decide)),
     h4.only w5 (aw iHV (by decide)), ?_⟩⟩
   · by_cases hc : tx.length - k < 65536

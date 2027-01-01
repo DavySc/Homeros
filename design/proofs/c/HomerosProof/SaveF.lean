@@ -132,7 +132,7 @@ theorem As.keep (h : As O a m₀ m₁ V rl now le m) (w : Only (Qs O V) m m') (e
 omit C in
 theorem Sy.qs (s : Sy O m m') : Only (Qs O V) m m' := s.only.mono fun _ _ h => h.elim .inl fun h => .inr (.inl h)
 omit C in
-theorem Sy'.qs {x : Nat} {n} (s : Sy' O (V (idOf x)) n m m') (hx : x = 121 ∨ x = 131 ∨ x = 155 ∨ x = 157 ∨ x = 159) : Only (Qs O V) m m' := s.only.mono fun b i h => by
+theorem Sy'.qs {x : ident} {n} (s : Sy' O (V x) n m m') (hx : x = idOf 121 ∨ x = idOf 131 ∨ x = idOf 155 ∨ x = idOf 157 ∨ x = idOf 159) : Only (Qs O V) m m' := s.only.mono fun b i h => by
   rcases h with (h | h) | h
   · exact .inl h
   · exact .inr (.inl h)

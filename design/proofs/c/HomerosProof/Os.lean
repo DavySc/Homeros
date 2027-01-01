@@ -68,9 +68,9 @@ end
 abbrev tV : type := .Tstruct (idOf 5) at0
 abbrev IB := idOf 6
 abbrev IL := idOf 7
-abbrev VV := idOf 148
-abbrev II := idOf 115
-abbrev KK := idOf 112
+abbrev VV := idOf 98
+abbrev II := idOf 100
+abbrev KK := idOf 117
 abbrev iT : expr := .Etempvar II tint
 abbrev kT : expr := .Etempvar KK tint
 /-- `v[i]` -/
@@ -126,7 +126,7 @@ theorem lt_ir {i k : Nat} (hi : i < 2 ^ 31) (hk : k < 2 ^ 31) : sem_binary_opera
 /-! ## `sums` -/
 
 abbrev hT' : expr := .Etempvar HH tuint
-abbrev hashI : statement := .Ssequence (skip1 (.Scall (some (idOf 221)) hashE [hT', .Efield viE IB (tptr .Tvoid), .Efield viE IL tulong])) (.Sset HH (tmp 221 tuint))
+abbrev hashI : statement := .Ssequence (skip1 (.Scall (some (idOf 224)) hashE [hT', .Efield viE IB (tptr .Tvoid), .Efield viE IL tulong])) (.Sset HH (tmp 224 tuint))
 abbrev testI : statement := skip1 (.Sifthenelse (.Ebinop .Olt iT kT tint) .Sskip .Sbreak)
 abbrev incI : statement := skip1 (.Sset II (.Ebinop .Oadd iT (ci 1 tint) tint))
 kernel_rfl sums_body : jr.body.sums = .Ssequence (.Ssequence (skip1 (.Sset II (ci 0 tint))) (.Sloop (.Ssequence testI hashI) incI)) (skip1 (.Sreturn (some hT')))
@@ -201,7 +201,7 @@ theorem sums_ok (hl : VLayout ge) (hh : hashFn xi ge) (h0 : hash0Fn xi ge) (vb :
       have a1 : Exec.evalExpr ge empty_env le' m' (.Efield viE IB (tptr .Tvoid)) = some ps[i].v := (eval_fld hl.base rfl ev rfl (by omega)).trans e1
       have a2 : Exec.evalExpr ge empty_env le' m' (.Efield viE IL tulong) = some (.Vlong (lr ps[i].s.length)) := (eval_fld hl.len rfl ev rfl (by omega)).trans e2
       have next : ∀ {w}, w = Common.Values.val.Vint (Hash.ofBV (Hash.hash k ps[i].s)) → ∃ i' k', ps.length - i = ps.length - i' ∧ i' < ps.length ∧
-          Hash.hash h (cat ps) = Hash.hash k' (cat (ps.drop (i' + 1))) ∧ G (PTree.set HH w (set_opttemp (some (idOf 221)) w le')) i' k' := fun {w} hw =>
+          Hash.hash h (cat ps) = Hash.hash k' (cat (ps.drop (i' + 1))) ∧ G (PTree.set HH w (set_opttemp (some (idOf 224)) w le')) i' k' := fun {w} hw =>
         ⟨i, Hash.hash k ps[i].s, rfl, hlt, by
           rw [hs, List.drop_eq_getElem_cons hlt, cat_cons, Hash.hash_append], by
           subst hw

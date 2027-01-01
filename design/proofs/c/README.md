@@ -27,11 +27,14 @@ Lean's kernel checks every step; no `sorry`, and only Lean's own three axioms (`
 `make proofs` (Lean 4.38 through elan, `lean-toolchain`; git and network for the first run). It is not part of `make check`; a nightly job runs it
 against main, with the syntax trees made again, and files an issue when a proof no longer holds or the trees are not the ones this C makes.
 
-When C named in `c/sources.sha256` changes, `make proofs` stops there. Then `nix-build front.nix -o front && python3 export.py front`
-makes the trees again, and what no longer proves turns red. A struct or a function added to a unit renumbers its identifiers.
+When C named in `c/sources.sha256` changes, `make proofs` stops there and the nightly turns red. Then, in this directory:
 
-Measured, 2026-12-28: from nothing, everything fetched, 16 minutes on 4 busy cores and 1.5 GB; after that about a minute and a half for all proofs of ours. Seven changed lines in `file.c` took 218 lines of Lean in 12 files; two functions
-added to `journal.c` that no theorem speaks of took 460 new numbers in 25 files and no other change.
+1. `nix-build front.nix -o front && python3 export.py front` makes the trees again.
+2. `python3 renumber.py` gives the proofs their new numbers: a struct, a function or a declaration added to a unit moves every number after it. It compares the trees with the last commit's, so run it once, before committing them (or name an older commit). `git checkout HomerosProof` undoes it. It does not do `u16.c`'s three files.
+3. `make proofs`: what is red now is a proof the change broke.
+
+Measured: from nothing, everything fetched, 14 minutes on GitHub's runner; after that about a minute and a half to three and a half for all proofs of ours. Seven changed lines in `file.c` took 218 lines of Lean in 12 files.
+Two changes of `journal.c` and `str.c` that no theorem speaks of took the script alone, about 440 numbers each; so did a function and a struct put in `eol.c` and `load.c` to try it, 1,806 numbers in 22 files.
 
 ## Licences
 

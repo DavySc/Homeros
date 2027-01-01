@@ -16,14 +16,14 @@ open NautyVerified NautyVerified.Logic NautyVerified.Word NautyVerified.Proofs N
 abbrev tTold : type := .Tstruct (idOf 31) at0
 abbrev cV : ident := idOf 92
 abbrev cf (i : Nat) (t : type) : expr := .Efield (.Evar cV tTold) (idOf i) t
-abbrev opT : expr := .Etempvar (idOf 200) tint
+abbrev opT : expr := .Etempvar (idOf 203) tint
 abbrev isOp (n : Int) (a b : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Oeq opT (ci n tint) tint) a b)
 abbrev callJ (i : ident) (ts : List type) (r : type) (as : List expr) : statement := skip1 (.Scall none (.Evar i (tfun ts r)) as)
 abbrev turnS : statement := isOp 1 (callJ jr.id.journal_edit [tptr tJ, tulong, tulong, tptr tschar, tulong, tuint] tint [cf 32 (tptr tJ), cf 36 tulong, cf 37 tulong, cf 39 (tptr tschar), cf 38 tulong, cf 40 tuint])
   (isOp 2 (callJ jr.id.journal_base [tptr tJ, tptr tT, tuint, tptr tId] tint [cf 32 (tptr tJ), cf 33 (tptr tT), cf 40 tuint, .Eaddrof (cf 35 tId) (tptr tId)])
     (isOp 3 (callJ jr.id.journal_saved [tptr tJ] .Tvoid [cf 32 (tptr tJ)]) (callJ jr.id.journal_sync [tptr tJ] tint [cf 32 (tptr tJ)])))
-abbrev askS : statement := .Ssequence (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 221)) (.Evar jr.id.told (tfun [tptr tTold] tint)) [.Eaddrof (.Evar cV tTold) (tptr tTold)]))
-  (.Sset (idOf 222) (.Ecast (tmp 221 tint) tint))) (.Sset (idOf 200) (tmp 222 tint))) (.Sifthenelse (tmp 222 tint) .Sskip .Sbreak)
+abbrev askS : statement := .Ssequence (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar jr.id.told (tfun [tptr tTold] tint)) [.Eaddrof (.Evar cV tTold) (tptr tTold)]))
+  (.Sset (idOf 225) (.Ecast (tmp 224 tint) tint))) (.Sset (idOf 203) (tmp 225 tint))) (.Sifthenelse (tmp 225 tint) .Sskip .Sbreak)
 kernel_rfl main_body' : jr.body.main = .Ssequence (.Ssequence (.Sloop (.Ssequence askS turnS) .Sskip) (retS (ci 0 tint))) (retS (ci 0 tint))
 
 structure TLayout (ge : genv) : Prop where
@@ -188,7 +188,7 @@ theorem main_ok (F : Funs O T) (D : World O T file w₀ cmds init) (hw : w₀.Ok
     refine wp_calls (D.told cb x w rest) (en _ (by decide)) (args1 (v := .Vptr cb (ofs 0)) (by simp only [Exec.evalExpr, Exec.evalLvalue, Exec.lvalOfVar, gC]; rfl) rfl) ⟨rfl, I.own, I.mem⟩ ?_
     rintro t1 v m1 ⟨hq, o1, hv⟩
     have ho : ∀ t2, O.ops D.x₀.fd (t ++ (t1 ++ t2)) = O.ops D.x₀.fd t ++ O.ops D.x₀.fd t2 := fun t2 => by rw [O.app, O.app, hq, List.nil_append]
-    have vcast : ∀ {k : Nat} {le' m}, PTree.get (idOf 221) le' = some (Common.Values.val.Vint (ir k)) → Exec.evalExpr ge e' le' m (.Ecast (tmp 221 tint) tint) = some (.Vint (ir k)) := fun h => eval_cast (eval_tmp h) rfl
+    have vcast : ∀ {k : Nat} {le' m}, PTree.get (idOf 224) le' = some (Common.Values.val.Vint (ir k)) → Exec.evalExpr ge e' le' m (.Ecast (tmp 224 tint) tint) = some (.Vint (ir k)) := fun h => eval_cast (eval_tmp h) rfl
     cases rest with
     | nil =>
       subst hv
@@ -227,7 +227,7 @@ theorem main_ok (F : Funs O T) (D : World O T file w₀ cmds init) (hw : w₀.Ok
       have hj := hA.j
       have ec : ∀ {le' m}, Exec.evalExpr ge e' le' m (.Evar cV tTold) = some (.Vptr cb (ofs 0)) := eval_c gC
       have ej : ∀ {le'}, Exec.evalExpr ge e' le' m1 (cf 32 (tptr tJ)) = some (.Vptr D.W.jb (ofs 0)) := (eval_fld F.lay.j rfl ec rfl (by omega)).trans hA.j
-      have eop : ∀ {k : Nat} (j : Nat) {le'}, PTree.get (idOf 200) le' = some (.Vint (ir k)) → Exec.evalExpr ge e' le' m1 (.Ebinop .Oeq opT (ci j tint) tint) = some (Val.of_bool (Lib.Integers.Int.eq (ir k) (ir j))) :=
+      have eop : ∀ {k : Nat} (j : Nat) {le'}, PTree.get (idOf 203) le' = some (.Vint (ir k)) → Exec.evalExpr ge e' le' m1 (.Ebinop .Oeq opT (ci j tint) tint) = some (Val.of_bool (Lib.Integers.Int.eq (ir k) (ir j))) :=
         by intro k j le' h; exact eval_bin (eval_tmp h) (w := .Vint (ir j)) rfl rfl
       cases c with
       | edit p k i s =>
@@ -242,10 +242,10 @@ theorem main_ok (F : Funs O T) (D : World O T file w₀ cmds init) (hw : w₀.Ok
         refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
         refine wp_if (v := .Vint (ir (1 : Nat))) (b := true) (eval_tmp ((temps_gso _ _ (by decide)).trans (temps_gss _ _ _))) rfl ?_
         apply wp_skip
-        have g : PTree.get (idOf 200) (PTree.set (idOf 200) (Common.Values.val.Vint (ir (1 : Nat))) (PTree.set (idOf 222) (.Vint (ir (1 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (1 : Nat))) le))) = some (.Vint (ir (1 : Nat))) := temps_gss _ _ _
+        have g : PTree.get (idOf 203) (PTree.set (idOf 203) (Common.Values.val.Vint (ir (1 : Nat))) (PTree.set (idOf 225) (.Vint (ir (1 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (1 : Nat))) le))) = some (.Vint (ir (1 : Nat))) := temps_gss _ _ _
         show Wp xi ge _ turnS _ e' _ m1
         revert g
-        generalize PTree.set (idOf 200) (Common.Values.val.Vint (ir (1 : Nat))) (PTree.set (idOf 222) (.Vint (ir (1 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (1 : Nat))) le)) = le1
+        generalize PTree.set (idOf 203) (Common.Values.val.Vint (ir (1 : Nat))) (PTree.set (idOf 225) (.Vint (ir (1 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (1 : Nat))) le)) = le1
         intro g
         apply wp_seq; apply wp_skip
         refine wp_if (b := true) (eop (1 : Nat) g) rfl ?_
@@ -265,10 +265,10 @@ theorem main_ok (F : Funs O T) (D : World O T file w₀ cmds init) (hw : w₀.Ok
         refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
         refine wp_if (v := .Vint (ir (2 : Nat))) (b := true) (eval_tmp ((temps_gso _ _ (by decide)).trans (temps_gss _ _ _))) rfl ?_
         apply wp_skip
-        have g : PTree.get (idOf 200) (PTree.set (idOf 200) (Common.Values.val.Vint (ir (2 : Nat))) (PTree.set (idOf 222) (.Vint (ir (2 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (2 : Nat))) le))) = some (.Vint (ir (2 : Nat))) := temps_gss _ _ _
+        have g : PTree.get (idOf 203) (PTree.set (idOf 203) (Common.Values.val.Vint (ir (2 : Nat))) (PTree.set (idOf 225) (.Vint (ir (2 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (2 : Nat))) le))) = some (.Vint (ir (2 : Nat))) := temps_gss _ _ _
         show Wp xi ge _ turnS _ e' _ m1
         revert g
-        generalize PTree.set (idOf 200) (Common.Values.val.Vint (ir (2 : Nat))) (PTree.set (idOf 222) (.Vint (ir (2 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (2 : Nat))) le)) = le1
+        generalize PTree.set (idOf 203) (Common.Values.val.Vint (ir (2 : Nat))) (PTree.set (idOf 225) (.Vint (ir (2 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (2 : Nat))) le)) = le1
         intro g
         apply wp_seq; apply wp_skip
         refine wp_if (b := false) (eop (1 : Nat) g) rfl ?_
@@ -287,10 +287,10 @@ theorem main_ok (F : Funs O T) (D : World O T file w₀ cmds init) (hw : w₀.Ok
         refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
         refine wp_if (v := .Vint (ir (3 : Nat))) (b := true) (eval_tmp ((temps_gso _ _ (by decide)).trans (temps_gss _ _ _))) rfl ?_
         apply wp_skip
-        have g : PTree.get (idOf 200) (PTree.set (idOf 200) (Common.Values.val.Vint (ir (3 : Nat))) (PTree.set (idOf 222) (.Vint (ir (3 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (3 : Nat))) le))) = some (.Vint (ir (3 : Nat))) := temps_gss _ _ _
+        have g : PTree.get (idOf 203) (PTree.set (idOf 203) (Common.Values.val.Vint (ir (3 : Nat))) (PTree.set (idOf 225) (.Vint (ir (3 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (3 : Nat))) le))) = some (.Vint (ir (3 : Nat))) := temps_gss _ _ _
         show Wp xi ge _ turnS _ e' _ m1
         revert g
-        generalize PTree.set (idOf 200) (Common.Values.val.Vint (ir (3 : Nat))) (PTree.set (idOf 222) (.Vint (ir (3 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (3 : Nat))) le)) = le1
+        generalize PTree.set (idOf 203) (Common.Values.val.Vint (ir (3 : Nat))) (PTree.set (idOf 225) (.Vint (ir (3 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (3 : Nat))) le)) = le1
         intro g
         apply wp_seq; apply wp_skip
         refine wp_if (b := false) (eop (1 : Nat) g) rfl ?_
@@ -309,10 +309,10 @@ theorem main_ok (F : Funs O T) (D : World O T file w₀ cmds init) (hw : w₀.Ok
         refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
         refine wp_if (v := .Vint (ir (4 : Nat))) (b := true) (eval_tmp ((temps_gso _ _ (by decide)).trans (temps_gss _ _ _))) rfl ?_
         apply wp_skip
-        have g : PTree.get (idOf 200) (PTree.set (idOf 200) (Common.Values.val.Vint (ir (4 : Nat))) (PTree.set (idOf 222) (.Vint (ir (4 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (4 : Nat))) le))) = some (.Vint (ir (4 : Nat))) := temps_gss _ _ _
+        have g : PTree.get (idOf 203) (PTree.set (idOf 203) (Common.Values.val.Vint (ir (4 : Nat))) (PTree.set (idOf 225) (.Vint (ir (4 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (4 : Nat))) le))) = some (.Vint (ir (4 : Nat))) := temps_gss _ _ _
         show Wp xi ge _ turnS _ e' _ m1
         revert g
-        generalize PTree.set (idOf 200) (Common.Values.val.Vint (ir (4 : Nat))) (PTree.set (idOf 222) (.Vint (ir (4 : Nat))) (set_opttemp (some (idOf 221)) (.Vint (ir (4 : Nat))) le)) = le1
+        generalize PTree.set (idOf 203) (Common.Values.val.Vint (ir (4 : Nat))) (PTree.set (idOf 225) (.Vint (ir (4 : Nat))) (set_opttemp (some (idOf 224)) (.Vint (ir (4 : Nat))) le)) = le1
         intro g
         apply wp_seq; apply wp_skip
         refine wp_if (b := false) (eop (1 : Nat) g) rfl ?_

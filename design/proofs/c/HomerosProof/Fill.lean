@@ -47,7 +47,7 @@ theorem Rd.keep (h : Rd O a m₀ m₁ V fd i k y le m) (s : Only (Qt O V) m m') 
   ⟨h.at_.keep C s er (fun g hg => hf g fun e => hg (e ▸ C.fresh)) ho, h.bk.keep C s, h.neg⟩
 
 omit C in
-theorem Sy'.qt {x : Nat} {n} (s : Sy' O (V (idOf x)) n m m') (hx : x = 121 ∨ x = 131 ∨ x = 143) : Only (Qt O V) m m' := s.only.mono fun b i h => by
+theorem Sy'.qt {x : ident} {n} (s : Sy' O (V x) n m m') (hx : x = idOf 121 ∨ x = idOf 131 ∨ x = idOf 143) : Only (Qt O V) m m' := s.only.mono fun b i h => by
   rcases h with (h | h) | h
   · exact .inl h
   · exact .inr (.inl h)

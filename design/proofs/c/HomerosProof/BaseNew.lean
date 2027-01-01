@@ -195,16 +195,16 @@ theorem wp_lastB {T : TextLib xi ge} (K : TextMake T) {D : Dst} (hD : DstOk D V 
   rintro tr q m2 ⟨rfl, hn, hq⟩
   have t2 := t1.new hn
   have hcast : sem_cast q (tptr tT) (tptr tT) m2 = some q := by rcases hq with h | ⟨x, h, -⟩ <;> rw [h] <;> rfl
-  have g231 : PTree.get (idOf 238) (set_opttemp (some (idOf 238)) q le) = some q := temps_gss _ _ _
+  have g231 : PTree.get (idOf 241) (set_opttemp (some (idOf 241)) q le) = some q := temps_gss _ _ _
   refine wp_set (eval_cast (eval_tmp g231) hcast) ?_
-  have gg : ∀ {i : ident} {w : val}, PTree.get i le = some w → i ≠ idOf 238 → i ≠ idOf 239 → PTree.get i (PTree.set (idOf 239) q (set_opttemp (some (idOf 238)) q le)) = some w :=
+  have gg : ∀ {i : ident} {w : val}, PTree.get i le = some w → i ≠ idOf 241 → i ≠ idOf 242 → PTree.get i (PTree.set (idOf 242) q (set_opttemp (some (idOf 241)) q le)) = some w :=
     fun h h1 h2 => by rw [temps_gso _ _ h2]; exact (temps_gso _ _ h1).trans h
   have gT := gg gT (by decide) (by decide)
   have gI := gg gI (by decide) (by decide)
   have gS := gg gS (by decide) (by decide)
-  have g232 : PTree.get (idOf 239) (PTree.set (idOf 239) q (set_opttemp (some (idOf 238)) q le)) = some q := temps_gss _ _ _
+  have g232 : PTree.get (idOf 242) (PTree.set (idOf 242) q (set_opttemp (some (idOf 241)) q le)) = some q := temps_gss _ _ _
   revert gT gI gS g232
-  generalize PTree.set (idOf 239) q (set_opttemp (some (idOf 238)) q le) = le2
+  generalize PTree.set (idOf 242) q (set_opttemp (some (idOf 241)) q le) = le2
   intro gT gI gS g232
   obtain ⟨m3, hs3, w3, l3, -⟩ := store_ok (m := m2) (b := D.t) (o := D.to) Mptr q (n := 8) rfl (t2.room rt vt hFt) hD.ta
   have hres : Val.load_result Mptr q = q := by rcases hq with h | ⟨x, h, -⟩ <;> rw [h] <;> rfl

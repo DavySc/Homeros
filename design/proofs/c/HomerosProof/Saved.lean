@@ -15,14 +15,14 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 /-- The other system calls: a failed cut leaves the file as it was, and so does a failed fdatasync, whose promise
 about the disk is Journal.lean's `PDo`. -/
 structure Sys (xi : ExternalCalls) (ge : genv) extends Os xi ge where
-  trunc : ∀ fd n : Nat, Calls xi ge (idOf 120) [tint, tlong] tint
+  trunc : ∀ fd n : Nat, Calls xi ge (idOf 124) [tint, tlong] tint
     { pre := fun args _ => args = [.Vint (ir fd), .Vlong (lr n)]
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ ((v = .Vint (ir 0) ∧ ops fd t = [.cut n]) ∨ (v = .Vint (ir (-1)) ∧ ops fd t = [])) }
-  fsync : ∀ fd : Nat, Calls xi ge (idOf 121) [tint] tint
+  fsync : ∀ fd : Nat, Calls xi ge (idOf 125) [tint] tint
     { pre := fun args _ => args = [.Vint (ir fd)]
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ ∃ ok : Bool, v = .Vint (ir (if ok then 0 else -1)) ∧ ops fd t = [.sync ok] }
   /-- syncs the directory that holds the named file -/
-  dirsync : ∀ (b : block) (o : Nat) (s : List UInt8), Calls xi ge (idOf 136) [tptr tschar] tint
+  dirsync : ∀ (b : block) (o : Nat) (s : List UInt8), Calls xi ge (idOf 140) [tptr tschar] tint
     { pre := fun args m => args = [.Vptr b (ofs o)] ∧ Held m b o (s ++ [0]) ∧ 0 ∉ s
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ (∀ fd, ops fd t = []) ∧ ∃ ok : Bool, v = .Vint (ir (if ok then 0 else -1)) }
 
@@ -71,8 +71,8 @@ def savedSpec (O : Os xi ge) (jb : block) (x : Jr) : FunSpec where
   pre args m := args = [.Vptr jb (ofs 0)] ∧ Jown O m jb x
   post _ m t _ m' := Only (JW O jb) m m' ∧ Jown O m' jb { x with len := 0, dur := 0, based := false } ∧ (O.ops x.fd t = [.cut 0] ∨ O.ops x.fd t = [])
 
-kernel_rfl saved_body : jr.body.journal_saved = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 221)) (.Evar (idOf 120) (tfun [tint, tlong] tint)) [jf 15 tint, ci 0 tint])) .Sskip)
-  (.Ssequence (.Ssequence (.Ssequence (skip1 (.Sset (idOf 222) (.Ecast (ci 0 tint) tulong))) (.Sassign (jf 18 tulong) (tmp 222 tulong))) (.Sassign (jf 17 tulong) (tmp 222 tulong)))
+kernel_rfl saved_body : jr.body.journal_saved = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 124) (tfun [tint, tlong] tint)) [jf 15 tint, ci 0 tint])) .Sskip)
+  (.Ssequence (.Ssequence (.Ssequence (skip1 (.Sset (idOf 225) (.Ecast (ci 0 tint) tulong))) (.Sassign (jf 18 tulong) (tmp 225 tulong))) (.Sassign (jf 17 tulong) (tmp 225 tulong)))
     (skip1 (.Sassign (jf 16 tint) (ci 0 tint))))
 
 theorem saved_ok (O : Sys xi ge) (hj : JLayout ge) (jb : block) (x : Jr) : Satisfies xi ge (.Internal jr.fn.journal_saved) (savedSpec O.toOs jb x) := by
@@ -93,7 +93,7 @@ theorem saved_ok (O : Sys xi ge) (hj : JLayout ge) (jb : block) (x : Jr) : Satis
   apply wp_skip
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (v := .Vlong (lr (0 : Nat))) (eval_cast (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) cast0) ?_
-  have g1 : PTree.get JJ (PTree.set (idOf 222) (.Vlong (lr (0 : Nat))) (set_opttemp (some (idOf 221)) v le0)) = some (.Vptr jb (ofs 0)) := by
+  have g1 : PTree.get JJ (PTree.set (idOf 225) (.Vlong (lr (0 : Nat))) (set_opttemp (some (idOf 224)) v le0)) = some (.Vptr jb (ofs 0)) := by
     rw [temps_gso _ _ (by decide)]; exact (temps_gso _ _ (by decide)).trans g0
   refine wp_setJ (n := 8) hj.dur G1 g1 rfl rfl (by decide) (by omega) (eval_tmp (temps_gss _ _ _)) rfl rfl (fun _ w l => G1.j.putDur (n := 0) w l) fun m2 w2 G2 => ?_
   refine wp_setJ (n := 8) hj.len G2 g1 rfl rfl (by decide) (by omega) (eval_tmp (temps_gss _ _ _)) rfl rfl (fun _ w l => G2.j.putLen (n := 0) w l) fun m3 w3 G3 => ?_
@@ -114,16 +114,16 @@ def syncSpec (O : Os xi ge) (jb : block) (x : Jr) (name : List UInt8) : FunSpec 
     else v = .Vint (ir 0) ∧ O.ops x.fd t = [] ∧ Jown O m' jb x
 
 abbrev syncTail : statement := .Ssequence (skip1 (.Sassign (jf 19 tint) (ci 0 tint)))
-      (.Ssequence (skip1 (.Sifthenelse (tmp 97 tint) (.Ssequence (skip1 (.Sassign (jf 17 tulong) (jf 18 tulong))) (.Sassign (jf 16 tint) (ci 0 tint))) (skip1 (.Sassign (jf 18 tulong) (jf 17 tulong)))))
-        (retS (tmp 97 tint)))
-abbrev syncRest : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 221)) (.Evar (idOf 121) (tfun [tint] tint)) [jf 15 tint])) (.Sset (idOf 97) (tmp 221 tint)))
+      (.Ssequence (skip1 (.Sifthenelse (tmp 102 tint) (.Ssequence (skip1 (.Sassign (jf 17 tulong) (jf 18 tulong))) (.Sassign (jf 16 tint) (ci 0 tint))) (skip1 (.Sassign (jf 18 tulong) (jf 17 tulong)))))
+        (retS (tmp 102 tint)))
+abbrev syncRest : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 125) (tfun [tint] tint)) [jf 15 tint])) (.Sset (idOf 102) (tmp 224 tint)))
   (.Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool (jf 20 tint) tint)
-      (.Ssequence (skip1 (.Scall (some (idOf 222)) (.Evar (idOf 136) (tfun [tptr tschar] tint)) [jf 22 (tarray tschar 4096)])) (.Sassign (jf 20 tint) (.Eunop .Onotbool (tmp 222 tint) tint))) .Sskip))
+      (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 140) (tfun [tptr tschar] tint)) [jf 22 (tarray tschar 4096)])) (.Sassign (jf 20 tint) (.Eunop .Onotbool (tmp 225 tint) tint))) .Sskip))
     syncTail)
 kernel_rfl sync_body : jr.body.journal_sync = .Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool (jf 19 tint) tint) (retS (ci 0 tint)) .Sskip)) syncRest
 
 theorem wp_syncTail {O : Os xi ge} (hj : JLayout ge) {jb : block} {y : Jr} {ok : Bool} (hf : f.fn_return = tint) (g : PTree.get JJ le = some (.Vptr jb (ofs 0)))
-    (r : PTree.get (idOf 97) le = some (.Vint (ir (if ok then 0 else -1)))) (G : Jown O m jb y)
+    (r : PTree.get (idOf 102) le = some (.Vint (ir (if ok then 0 else -1)))) (G : Jown O m jb y)
     (hq : ∀ m', Only (JW O jb) m m' → Jown O m' jb (if ok then { y with dur := y.len, dirty := false } else { y with len := y.dur, based := false, dirty := false }) →
       Q.ret E0 (.Vint (ir (if ok then 0 else -1))) m') : Wp xi ge f syncTail Q empty_env le m := by
   have ej : ∀ {m1}, Exec.evalExpr ge empty_env le m1 jE = some (.Vptr jb (ofs 0)) := by intro m1; simp only [Exec.evalExpr, g]; rfl
@@ -167,10 +167,10 @@ theorem sync_ok (O : Sys xi ge) (hj : JLayout ge) (hname : Fld ge tJ (idOf 22) 4
     rintro t1 _ m1 ⟨w1, ok, rfl, ht1⟩
     have G1 := G.sys w1
     refine wp_set (v := .Vint (ir (if ok then 0 else -1))) (eval_tmp (got_call _ _ _)) ?_
-    have g1 : PTree.get JJ (PTree.set (idOf 97) (.Vint (ir (if ok then 0 else -1))) (set_opttemp (some (idOf 221)) (.Vint (ir (if ok then 0 else -1))) le0)) = some (.Vptr jb (ofs 0)) := by
+    have g1 : PTree.get JJ (PTree.set (idOf 102) (.Vint (ir (if ok then 0 else -1))) (set_opttemp (some (idOf 224)) (.Vint (ir (if ok then 0 else -1))) le0)) = some (.Vptr jb (ofs 0)) := by
       rw [temps_gso _ _ (by decide)]; exact (temps_gso _ _ (by decide)).trans g0
-    have r1 : PTree.get (idOf 97) (PTree.set (idOf 97) (.Vint (ir (if ok then 0 else -1))) (set_opttemp (some (idOf 221)) (.Vint (ir (if ok then 0 else -1))) le0)) = some (.Vint (ir (if ok then 0 else -1))) := temps_gss _ _ _
-    revert g1 r1; generalize PTree.set (idOf 97) (Common.Values.val.Vint (ir (if ok then 0 else -1))) (set_opttemp (some (idOf 221)) (.Vint (ir (if ok then 0 else -1))) le0) = le1; intro g1 r1
+    have r1 : PTree.get (idOf 102) (PTree.set (idOf 102) (.Vint (ir (if ok then 0 else -1))) (set_opttemp (some (idOf 224)) (.Vint (ir (if ok then 0 else -1))) le0)) = some (.Vint (ir (if ok then 0 else -1))) := temps_gss _ _ _
+    revert g1 r1; generalize PTree.set (idOf 102) (Common.Values.val.Vint (ir (if ok then 0 else -1))) (set_opttemp (some (idOf 224)) (.Vint (ir (if ok then 0 else -1))) le0) = le1; intro g1 r1
     -- the directory, once
     apply wp_seq; apply wp_seq; apply wp_skip
     refine wp_if (v := Val.of_bool (!x.dirs)) (b := !x.dirs) (eval_un ((eval_fld hj.dirs rfl (ej g1) rfl (by omega)).trans G1.j.dirs) (by cases x.dirs <;> rfl)) (by simp [typeof]) ?_

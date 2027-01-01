@@ -59,9 +59,9 @@ abbrev at_ (p : expr) (i : expr) : expr := .Ederef (.Ebinop .Oadd p i (tptr tulo
 abbrev zeroW (k : Int) : statement := skip1 (.Sassign (at_ wA (ci k tint)) (ci 0 tint))
 abbrev restE : expr := .Ebinop .Osub nT ixT tulong
 abbrev copyW : statement := .Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt restE (ci 32 tint) tint)
-    (skip1 (.Sset (idOf 221) (.Ecast restE tulong))) (skip1 (.Sset (idOf 221) (.Ecast (ci 32 tint) tulong)))))
+    (skip1 (.Sset (idOf 224) (.Ecast restE tulong))) (skip1 (.Sset (idOf 224) (.Ecast (ci 32 tint) tulong)))))
   (.Scall none (.Evar jr.id.memcpy (tfun [tptr .Tvoid, tptr .Tvoid, tulong] (tptr .Tvoid)))
-    [wA, .Ebinop .Oadd (.Etempvar PP (tptr tschar)) ixT (tptr tschar), tmp 221 tulong])
+    [wA, .Ebinop .Oadd (.Etempvar PP (tptr tschar)) ixT (tptr tschar), tmp 224 tulong])
 abbrev setX : statement := skip1 (.Sset XX (.Ebinop .Oadd (at_ hT lxT) (.Ebinop .Omul (at_ wA lxT) (cl 14029467366897019727 tulong) tulong) tulong))
 abbrev setH : statement := skip1 (.Sassign (at_ hT lxT) (.Ebinop .Omul (.Ebinop .Oor (.Ebinop .Oshl xT (ci 31 tint) tulong)
   (.Ebinop .Oshr xT (ci 33 tint) tulong) tulong) (cl 11400714785074694791 tulong) tulong))
@@ -243,7 +243,7 @@ theorem wp_copyW {Q : Post} {sb : block} {so i : Nat} {s : List UInt8} (hc : Cop
     (he : PTree.get jr.id.memcpy e = none) (gP : PTree.get PP le1 = some (.Vptr sb (ofs so))) (gN : PTree.get N le1 = some (.Vlong (lr s.length)))
     (gI : PTree.get IX le1 = some (.Vlong (lr i))) (hs : Held m sb so s) (hi : i < s.length) (hf : so + s.length + 32 < 2 ^ 64) (hne : wb ≠ sb)
     (hr : Room m wb 0 32) (hz : Held m wb 0 (List.replicate 32 0))
-    (hq : ∀ le' m', (∀ i, i ≠ idOf 221 → PTree.get i le' = PTree.get i le1) → Wrote wb 0 32 m m' → Held m' wb 0 (blk (s.drop i)) → Q.normal E0 e le' m') :
+    (hq : ∀ le' m', (∀ i, i ≠ idOf 224 → PTree.get i le' = PTree.get i le1) → Wrote wb 0 32 m m' → Held m' wb 0 (blk (s.drop i)) → Q.normal E0 e le' m') :
     Wp xi ge f copyW Q e le1 m := by
   have hl : ((s.drop i).take 32).length = min 32 (s.length - i) := by simp
   have hsub : Lib.Integers.Int64.sub (lr s.length) (lr i) = lr ((s.length - i : Nat) : Int) := by
@@ -251,12 +251,12 @@ theorem wp_copyW {Q : Post} {sb : block} {so i : Nat} {s : List UInt8} (hc : Cop
   have hrest : ∀ {m}, Exec.evalExpr ge e le1 m restE = some (.Vlong (lr (s.length - i : Nat))) := fun {m} =>
     eval_bin (eval_tmp gN) (eval_tmp gI) (by simp only [typeof, sub_ll]; exact congrArg (fun v => some (val.Vlong v)) hsub)
   apply wp_seq
-  suffices h : ∀ {Q : Post}, Q.normal E0 e (PTree.set (idOf 221) (.Vlong (lr ((s.drop i).take 32).length)) le1) m →
+  suffices h : ∀ {Q : Post}, Q.normal E0 e (PTree.set (idOf 224) (.Vlong (lr ((s.drop i).take 32).length)) le1) m →
       Wp xi ge f (skip1 (.Sifthenelse (.Ebinop .Olt restE (ci 32 tint) tint)
-        (skip1 (.Sset (idOf 221) (.Ecast restE tulong))) (skip1 (.Sset (idOf 221) (.Ecast (ci 32 tint) tulong))))) Q e le1 m by
+        (skip1 (.Sset (idOf 224) (.Ecast restE tulong))) (skip1 (.Sset (idOf 224) (.Ecast (ci 32 tint) tulong))))) Q e le1 m by
     refine h ?_
     obtain ⟨b, fd, hsym, hfun, hty, hS⟩ := hc
-    have g' : ∀ {j v}, j ≠ idOf 221 → PTree.get j le1 = some v → PTree.get j (PTree.set (idOf 221) (.Vlong (lr ((s.drop i).take 32).length)) le1) = some v := fun h h' => by
+    have g' : ∀ {j v}, j ≠ idOf 224 → PTree.get j le1 = some v → PTree.get j (PTree.set (idOf 224) (.Vlong (lr ((s.drop i).take 32).length)) le1) = some v := fun h h' => by
       rw [temps_gso _ _ h]; exact h'
     have hsrc : Held m sb (so + i) ((s.drop i).take 32) := by
       have := hs.sub i (min 32 (s.length - i)) (by omega)
@@ -357,7 +357,7 @@ theorem wp_blocks {Q : Post} {le1 : temp_env} (hc : Copies xi ge) (hv : PTree.ge
     replace w5 := w4.trans w5
     refine wp_lanes hv (by rw [h5 _ (by decide)]; exact gh) (hG.only w5 fun i _ h => hne h.1) hGl b5 (blk_length _) hne ((hr.keep hO).keep w5) hal hfit
       fun le6 m6 h6 w6 g6 => ?_
-    have g : ∀ {i}, i ≠ LX → i ≠ XX → i ≠ idOf 221 → PTree.get i le6 = PTree.get i le' := fun a b c => by rw [h6 _ a b, h5 _ c]
+    have g : ∀ {i}, i ≠ LX → i ≠ XX → i ≠ idOf 224 → PTree.get i le6 = PTree.get i le' := fun a b c => by rw [h6 _ a b, h5 _ c]
     refine ⟨i, _, rfl, rfl, rfl, by rw [g (by decide) (by decide) (by decide)]; exact gI, hlt,
       ⟨by rw [g (by decide) (by decide) (by decide)]; exact gh, by rw [g (by decide) (by decide) (by decide)]; exact gp,
         by rw [g (by decide) (by decide) (by decide)]; exact gn, (hO.trans (toO w5)).trans (w6.mono fun _ _ h => .inl h), g6, by simp⟩, ?_⟩

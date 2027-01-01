@@ -12,8 +12,8 @@ open NautyVerified NautyVerified.Logic NautyVerified.Word NautyVerified.Proofs N
 
 variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {le : temp_env} {m m' : mem}
 
-abbrev appendFn {xi ge} (O : Os xi ge) : Prop := ∀ jb x vb vo ps, Calls xi ge (idOf 154) [tptr tJ, tptr tV, tint] tint (appendSpec O jb x vb vo ps)
-abbrev sumsFn (xi : ExternalCalls) (ge : genv) : Prop := ∀ vb vo ps qs h, Calls xi ge (idOf 149) [tuint, tptr tV, tint] tuint (sumsSpec vb vo ps qs h)
+abbrev appendFn {xi ge} (O : Os xi ge) : Prop := ∀ jb x vb vo ps, Calls xi ge (idOf 157) [tptr tJ, tptr tV, tint] tint (appendSpec O jb x vb vo ps)
+abbrev sumsFn (xi : ExternalCalls) (ge : genv) : Prop := ∀ vb vo ps qs h, Calls xi ge (idOf 152) [tuint, tptr tV, tint] tuint (sumsSpec vb vo ps qs h)
 
 /-- Through the freeing of the variables. -/
 theorem Jown.leave {O : Os xi ge} {jb : block} {x : Jr} {m₀ m3 : mem} (h : Jown O m jb x) (hv : Mem.valid_block m₀ jb) (hm : Mem.valid_block m jb) (hu : Mem.unchanged_on (fun b _ => Mem.valid_block m₀ b) m m3) : Jown O m3 jb x :=
@@ -45,17 +45,17 @@ def editSpec (O : Os xi ge) (jb : block) (x : Jr) (ip : val) (ins : List UInt8) 
       (v = .Vint (ir (-1)) ∧ ∃ q, Put O x.fd t q ∧ q <+: recB pos ndel ins st ∧ (q = [] ∨ q.length < (recB pos ndel ins st).length) ∧ Jown O m' jb { x with based := false })
     else v = .Vint (ir (-1)) ∧ O.ops x.fd t = [] ∧ Jown O m' jb x
 
-abbrev eV : ident := idOf 110
-abbrev stV : ident := idOf 160
-abbrev sV : ident := idOf 114
-abbrev vV : ident := idOf 148
+abbrev eV : ident := idOf 115
+abbrev stV : ident := idOf 163
+abbrev sV : ident := idOf 119
+abbrev vV : ident := idOf 98
 abbrev arrE : expr := .Evar eV (tarray tulong 3)
 abbrev noBase : statement := skip1 (.Sifthenelse (.Eunop .Onotbool (jf 16 tint) tint)
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 221)) (.Evar (idOf 117) (tfun [] (tptr tint))) [])) (.Sassign (.Ederef (tmp 221 (tptr tint)) tint) (ci 22 tint))) (retS neg1)) .Sskip)
-abbrev editTail : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 222)) (.Evar (idOf 149) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar vV (tarray tV 4), ci 3 tint])) (.Sassign (.Evar sV tuint) (tmp 222 tuint)))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 121) (tfun [] (tptr tint))) [])) (.Sassign (.Ederef (tmp 224 (tptr tint)) tint) (ci 22 tint))) (retS neg1)) .Sskip)
+abbrev editTail : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 152) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar vV (tarray tV 4), ci 3 tint])) (.Sassign (.Evar sV tuint) (tmp 225 tuint)))
   (.Ssequence (skip1 (.Sset (idOf 17) (jf 17 tulong)))
-    (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 223)) (.Evar (idOf 154) (tfun [tptr tJ, tptr tV, tint] tint)) [.Etempvar JJ (tptr tJ), .Evar vV (tarray tV 4), ci 4 tint]))
-        (.Sifthenelse (.Eunop .Onotbool (tmp 223 tint) tint) (retS (ci 0 tint)) .Sskip))
+    (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 157) (tfun [tptr tJ, tptr tV, tint] tint)) [.Etempvar JJ (tptr tJ), .Evar vV (tarray tV 4), ci 4 tint]))
+        (.Sifthenelse (.Eunop .Onotbool (tmp 226 tint) tint) (retS (ci 0 tint)) .Sskip))
       (.Ssequence (skip1 (.Sassign (jf 17 tulong) (tmp 17 tulong))) (.Ssequence (skip1 (.Sassign (jf 16 tint) (ci 0 tint))) (retS neg1)))))
 kernel_rfl edit_body : jr.body.journal_edit = .Ssequence (skip1 (.Sassign (at_ arrE (ci 0 tint)) (tmp 36 tulong))) (.Ssequence (skip1 (.Sassign (at_ arrE (ci 1 tint)) (tmp 37 tulong)))
   (.Ssequence (skip1 (.Sassign (at_ arrE (ci 2 tint)) (tmp 38 tulong))) (.Ssequence (skip1 (.Sassign (.Evar stV tuint) (tmp 40 tuint))) (.Ssequence noBase
@@ -196,9 +196,9 @@ theorem jedit_ok (O : Os xi ge) (hl : VLayout ge) (hj : JLayout ge) (ha : append
   have hT10 := hT9.only w10 fun _ _ hs => ne iT iS (by decide) hs.1
   have G10 := Gv iS G9 w10
   have s10 := s9.keep w10 fun _ _ hs => ne iV iS (by decide) hs.1
-  have g1 : PTree.get JJ (set_opttemp (some (idOf 222)) (.Vint (Hash.ofBV sm)) le0) = some (.Vptr jb (ofs 0)) := (temps_gso _ _ (by decide)).trans g0
-  show Wp xi ge _ _ _ e (set_opttemp (some (idOf 222)) (Common.Values.val.Vint (Hash.ofBV sm)) le0) m10
-  revert g1; generalize set_opttemp (some (idOf 222)) (Common.Values.val.Vint (Hash.ofBV sm)) le0 = le1; intro g1
+  have g1 : PTree.get JJ (set_opttemp (some (idOf 225)) (.Vint (Hash.ofBV sm)) le0) = some (.Vptr jb (ofs 0)) := (temps_gso _ _ (by decide)).trans g0
+  show Wp xi ge _ _ _ e (set_opttemp (some (idOf 225)) (Common.Values.val.Vint (Hash.ofBV sm)) le0) m10
+  revert g1; generalize set_opttemp (some (idOf 225)) (Common.Values.val.Vint (Hash.ofBV sm)) le0 = le1; intro g1
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (v := .Vlong (lr x.len)) ((eval_fld hj.len rfl (ej g1) rfl (by omega)).trans G10.j.len) ?_
   have g2 : PTree.get JJ (PTree.set (idOf 17) (.Vlong (lr x.len)) le1) = some (.Vptr jb (ofs 0)) := (temps_gso _ _ (by decide)).trans g1
@@ -249,8 +249,8 @@ theorem jedit_ok (O : Os xi ge) (hl : VLayout ge) (hj : JLayout ge) (ha : append
   · refine wp_if (v := Val.of_bool false) (b := false) (eval_un (eval_tmp (got_call _ _ _)) ((notI _).trans (by decide +kernel))) (by simp [typeof]) ?_
     apply wp_skip
     have G11 : Jown O m11 jb { x with len := l } := ⟨hJ, r11, G.js, G.je⟩
-    have g3 : PTree.get JJ (set_opttemp (some (idOf 223)) (.Vint (ir (-1))) le2) = some (.Vptr jb (ofs 0)) := (temps_gso _ _ (by decide)).trans g2
-    have n3 : PTree.get (idOf 17) (set_opttemp (some (idOf 223)) (.Vint (ir (-1))) le2) = some (.Vlong (lr x.len)) := (temps_gso _ _ (by decide)).trans n2
+    have g3 : PTree.get JJ (set_opttemp (some (idOf 226)) (.Vint (ir (-1))) le2) = some (.Vptr jb (ofs 0)) := (temps_gso _ _ (by decide)).trans g2
+    have n3 : PTree.get (idOf 17) (set_opttemp (some (idOf 226)) (.Vint (ir (-1))) le2) = some (.Vlong (lr x.len)) := (temps_gso _ _ (by decide)).trans n2
     apply wp_seq; apply wp_seq; apply wp_skip
     refine wp_setJ (n := 8) hj.len G11 g3 rfl rfl (by decide) (by omega) (eval_tmp n3) rfl rfl (fun _ w l => G11.j.putLen w l) fun m12 w12 G12 => ?_
     apply wp_seq; apply wp_seq; apply wp_skip

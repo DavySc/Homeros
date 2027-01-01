@@ -14,8 +14,8 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 
 abbrev idE (i : Nat) (t : type) : expr := .Efield (.Ederef (tmp 35 (tptr tId)) tId) (idOf i) t
 abbrev putF (k : Int) (a : expr) : statement := skip1 (.Sassign (at_ fvE (ci k tint)) a)
-abbrev lenAt : statement := .Ssequence (skip1 (.Scall (some (idOf 221)) (.Evar (idOf 91) (tfun [tptr tschar] tulong)) [nameE])) (.Sassign (.Evar PL tulong) (tmp 221 tulong))
-abbrev lenTx : statement := .Ssequence (skip1 (.Scall (some (idOf 222)) (.Evar (idOf 124) (tfun [tptr tT] tulong)) [tmp 33 (tptr tT)])) (.Sassign (.Evar NV tulong) (tmp 222 tulong))
+abbrev lenAt : statement := .Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 91) (tfun [tptr tschar] tulong)) [nameE])) (.Sassign (.Evar PL tulong) (tmp 224 tulong))
+abbrev lenTx : statement := .Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 128) (tfun [tptr tT] tulong)) [tmp 33 (tptr tT)])) (.Sassign (.Evar NV tulong) (tmp 225 tulong))
 
 kernel_rfl jbase_body : jr.body.journal_base = .Ssequence (skip1 (.Sifthenelse (jf 16 tint) (retS (ci 0 tint)) .Sskip)) (.Ssequence lenAt (.Ssequence (putF 0 (.Ecast (idE 9 tint) tulong)) (.Ssequence (putF 1 (idE 10 tulong))
   (.Ssequence (putF 2 (idE 11 tulong)) (.Ssequence (putF 3 (idE 12 tulong)) (.Ssequence (skip1 (.Sassign (.Evar MT tlong) (idE 13 tlong))) (.Ssequence (skip1 (.Sassign (.Evar ST tuint) (tmp 40 tuint))) (.Ssequence lenTx (headS writeJ)))))))))
@@ -106,12 +106,12 @@ theorem jbase_ok (O : Sys xi ge) (T : TextLib xi ge) (hl : VLayout ge) (hj : JLa
   refine wp_vset (n := 8) (v := .Vlong (lr p.length)) (L.get _ iPL) rfl rfl (L.room (Only.refl LW _) iPL rfl) (eval_tmp (got_call _ _ _)) rfl fun m2 w2 l2 => ?_
   have h2 := Held.of_store64 (by omega) l2
   have W2 : Only LW m₁ m2 := w2.mono fun _ _ => toL iPL
-  have g1 : ∀ {i v}, PTree.get i le0 = some v → i ≠ idOf 221 → PTree.get i (set_opttemp (some (idOf 221)) (.Vlong (lr p.length)) le0) = some v := fun h h1 => (temps_gso _ _ h1).trans h
+  have g1 : ∀ {i v}, PTree.get i le0 = some v → i ≠ idOf 224 → PTree.get i (set_opttemp (some (idOf 224)) (.Vlong (lr p.length)) le0) = some v := fun h h1 => (temps_gso _ _ h1).trans h
   have gJ := g1 g0 (by decide); have gX := g1 gX0 (by decide); have gS := g1 gS0 (by decide); have gI := g1 gI0 (by decide)
-  show Wp xi ge _ _ _ e (set_opttemp (some (idOf 221)) (Common.Values.val.Vlong (lr p.length)) le0) m2
+  show Wp xi ge _ _ _ e (set_opttemp (some (idOf 224)) (Common.Values.val.Vlong (lr p.length)) le0) m2
   clear g1
   revert gJ gX gS gI
-  generalize set_opttemp (some (idOf 221)) (Common.Values.val.Vlong (lr p.length)) le0 = le1
+  generalize set_opttemp (some (idOf 224)) (Common.Values.val.Vlong (lr p.length)) le0 = le1
   intro gJ gX gS gI
   have ei : ∀ {m}, Exec.evalExpr ge e le1 m (.Ederef (tmp 35 (tptr tId)) tId) = some (.Vptr ib (ofs io)) := by intro m; simp only [Exec.evalExpr, gI]; rfl
   -- the identity

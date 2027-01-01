@@ -134,12 +134,12 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 /-- `!*t || (r.n >= 8 && !memcmp(r.p, MAGIC, 7))` -/
 theorem wp_isB {rest : statement} (K : TextMake T) (hl : Layout ge) (hc : cmpFn xi ge) (hM : Genv.find_symbol ge.genv_genv jr.id.MAGIC = some P.g) (hv : Locals e P.r P.e P.st P.s)
     (H : Places P m₀ s fn) (I : Inv T m₀ m P s fn g k) (hg : Held m P.g 0 (NAME ++ [2])) (gT : PTree.get TP le = some (.Vptr P.t (ofs P.to)))
-    (hq : ∀ le', Params le le' → PTree.get (idOf 222) le' = some (Val.of_bool (isB g (s.drop k))) → Wp xi ge f rest Q e le' m) :
-    Wp xi ge f (.Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool tX tint) (.Sset (idOf 222) (ci 1 tint))
+    (hq : ∀ le', Params le le' → PTree.get (idOf 225) le' = some (Val.of_bool (isB g (s.drop k))) → Wp xi ge f rest Q e le' m) :
+    Wp xi ge f (.Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool tX tint) (.Sset (idOf 225) (ci 1 tint))
     (skip1 (.Sifthenelse (.Ebinop .Oge nX (ci 8 tint) tint)
-      (.Ssequence (.Ssequence (cmpS 223 pX magicA (ci 7 tint)) (.Sset (idOf 222) (.Ecast (.Eunop .Onotbool (tmp 223 tint) tint) tbool)))
-        (.Sset (idOf 222) (.Ecast (tmp 222 tint) tbool)))
-      (skip1 (.Sset (idOf 222) (.Ecast (ci 0 tint) tbool))))))) rest) Q e le m := by
+      (.Ssequence (.Ssequence (cmpS 226 pX magicA (ci 7 tint)) (.Sset (idOf 225) (.Ecast (.Eunop .Onotbool (tmp 226 tint) tint) tbool)))
+        (.Sset (idOf 225) (.Ecast (tmp 225 tint) tbool)))
+      (skip1 (.Sset (idOf 225) (.Ecast (ci 0 tint) tbool))))))) rest) Q e le m := by
   have htf := H.tf
   have hfit := H.fit
   have hrd : Rd m (P.blk P.r).r 0 (P.blk P.r).j (P.jo + k) (s.drop k) true := I.rd
@@ -173,7 +173,7 @@ theorem wp_isB {rest : statement} (K : TextMake T) (hl : Layout ge) (hc : cmpFn 
     · rw [decide_eq_true h]
       apply wp_seq
       have h7 : (r.take 7).length = 7 := by simp; omega
-      refine wp_cmpS hc (hv.none _ (by decide)) 223 (x := r.take 7) (y := NAME) (eval_p (B := P.blk P.r) hl hv' hrd) rfl (vb := .Vptr P.g (ofs 0)) ?_ rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr])
+      refine wp_cmpS hc (hv.none _ (by decide)) 226 (x := r.take 7) (y := NAME) (eval_p (B := P.blk P.r) hl hv' hrd) rfl (vb := .Vptr P.g (ofs 0)) ?_ rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr])
         (by rw [h7]; rfl) ?_ hg.split.1 h7 fun i hi => ?_
       · simp only [Exec.evalExpr, Exec.lvalOfVar, hv.none jr.id.MAGIC (by decide), hM]; rfl
       · have h3 := hrd.src

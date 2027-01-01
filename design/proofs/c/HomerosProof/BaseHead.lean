@@ -53,7 +53,7 @@ abbrev cmpFn (xi : ExternalCalls) (ge : genv) : Prop := ∀ ab ao bb bo x y, Cal
     post := fun _ m tr v m' => tr = E0 ∧ m' = m ∧ ∃ i, v = .Vint i ∧ Lib.Integers.Int.eq i Lib.Integers.Int.zero = decide (x = y) }
 
 /-- `errno` is a place of its own. -/
-abbrev errFn (xi : ExternalCalls) (ge : genv) (b : block) : Prop := Calls xi ge (idOf 117) [] (tptr tint)
+abbrev errFn (xi : ExternalCalls) (ge : genv) (b : block) : Prop := Calls xi ge (idOf 121) [] (tptr tint)
   { pre := fun args _ => args = []
     post := fun _ m tr v m' => tr = E0 ∧ m' = m ∧ v = .Vptr b (ofs 0) }
 
@@ -230,22 +230,22 @@ theorem eval_g7 (C : Ctx xi ge e V O m₁) (h : Only (Mine V O) m₁ m) : Exec.e
 def newerM (mb : List UInt8) : Bool := decide (mb.take 7 = NAME) && decide (2 < ver mb)
 
 theorem wp_newerS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_return = tint) (h : St m₁ V O m so s k vs) {mb : List UInt8} (hm : (.m, mb) ∈ vs) (hl : mb.length = 8)
-    (g : Tmp le ts) (hR : (R, .Vptr O.r (ofs O.ro)) ∈ ts) (h5 : (ts.map Prod.fst).contains (idOf 222) = false) (h6 : (ts.map Prod.fst).contains (idOf 223) = false)
-    (h7 : (ts.map Prod.fst).contains (idOf 224) = false)
+    (g : Tmp le ts) (hR : (R, .Vptr O.r (ofs O.ro)) ∈ ts) (h5 : (ts.map Prod.fst).contains (idOf 225) = false) (h6 : (ts.map Prod.fst).contains (idOf 226) = false)
+    (h7 : (ts.map Prod.fst).contains (idOf 227) = false)
     (hret : k = true → newerM mb = true → Rets ge e Q (-1) m)
     (hq : ∀ le', (k = true → newerM mb = false) → Tmp le' ts → Wp xi ge f rest Q e le' m) :
     Wp xi ge f (.Ssequence newerS rest) Q e le m := by
   have hH := h.vs _ hm
   apply wp_seq; apply wp_seq; apply wp_seq
   -- the first two
-  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 222) le' = some (Val.of_bool (k && decide (mb.take 7 = NAME))) → Q.normal E0 e le' m) →
-      Wp xi ge f (skip1 (.Sifthenelse kE (.Ssequence (cmpS 223 mA magicA (ci 7 tint)) (.Sset (idOf 222) (.Ecast (.Eunop .Onotbool (tmp 223 tint) tint) tbool)))
-        (.Sset (idOf 222) (ci 0 tint)))) Q e le m by
+  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 225) le' = some (Val.of_bool (k && decide (mb.take 7 = NAME))) → Q.normal E0 e le' m) →
+      Wp xi ge f (skip1 (.Sifthenelse kE (.Ssequence (cmpS 226 mA magicA (ci 7 tint)) (.Sset (idOf 225) (.Ecast (.Eunop .Onotbool (tmp 226 tint) tint) tbool)))
+        (.Sset (idOf 225) (ci 0 tint)))) Q e le m by
     refine H fun le1 g1 g5 => ?_
     refine wp_if (v := Val.of_bool (k && decide (mb.take 7 = NAME))) (b := k && decide (mb.take 7 = NAME)) (eval_tmp g5) (by simp [typeof]) ?_
-    suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 224) le' = some (Val.of_bool (k && newerM mb)) → Q.normal E0 e le' m) →
-        Wp xi ge f (if k && decide (mb.take 7 = NAME) then skip1 (.Sset (idOf 224) (.Ecast (.Ebinop .Ogt (atc mA (ci 7 tint)) (atc magicA (ci 7 tint)) tint) tbool))
-          else .Sset (idOf 224) (ci 0 tint)) Q e le1 m by
+    suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 227) le' = some (Val.of_bool (k && newerM mb)) → Q.normal E0 e le' m) →
+        Wp xi ge f (if k && decide (mb.take 7 = NAME) then skip1 (.Sset (idOf 227) (.Ecast (.Ebinop .Ogt (atc mA (ci 7 tint)) (atc magicA (ci 7 tint)) tint) tbool))
+          else .Sset (idOf 227) (ci 0 tint)) Q e le1 m by
       refine H fun le2 g2 g7 => ?_
       refine wp_thenRet g7 (fun hb => wp_neg1 hf ?_) fun hb => ?_
       · rw [Bool.and_eq_true] at hb; exact hret hb.1 hb.2
@@ -267,7 +267,7 @@ theorem wp_newerS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_retur
   cases k with
   | false => exact wp_set (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) (hQ _ (g.set _ _ h5) (temps_gss _ _ _))
   | true =>
-    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 223 (x := mb.take 7) (y := NAME) C.mA rfl C.gA rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr]) (by rw [List.length_take, hl]; rfl)
+    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 226 (x := mb.take 7) (y := NAME) C.mA rfl C.gA rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr]) (by rw [List.length_take, hl]; rfl)
       (hH.sub 0 7 (by show 0 + 7 ≤ mb.length; omega)) ((C.magicAt h.only).split.1) (by rw [List.length_take, hl]; rfl) fun i hi => ?_
     refine wp_set (v := Val.of_bool (decide (mb.take 7 = NAME))) (eval_cast (eval_un (eval_tmp (temps_gss _ _ _)) (notI i)) (by rw [hi]; exact of_boolT _)) ?_
     exact hQ _ ((g.set _ _ h6).set _ _ h5) (temps_gss _ _ _)
@@ -303,18 +303,18 @@ theorem eval_len (b : Bool) (h : PTree.get TOLD le = some (Val.of_bool b)) :
 theorem wp_magicS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_return = tint) (h : St m₁ V O m so s k vs) {mb pl : List UInt8} (hm : (.m, mb) ∈ vs) (hl : mb.length = 8)
     (hp : k = true → (.pl, pl) ∈ vs ∧ pl.length = 8)
     (g : Tmp le ts) (hR : (R, .Vptr O.r (ofs O.ro)) ∈ ts) (hO : (TOLD, Val.of_bool (decide (ver mb = 1))) ∈ ts)
-    (h8 : (ts.map Prod.fst).contains (idOf 225) = false) (h9 : (ts.map Prod.fst).contains (idOf 226) = false) (h0 : (ts.map Prod.fst).contains (idOf 227) = false)
+    (h8 : (ts.map Prod.fst).contains (idOf 228) = false) (h9 : (ts.map Prod.fst).contains (idOf 229) = false) (h0 : (ts.map Prod.fst).contains (idOf 230) = false)
     (hret : ¬ (k = true ∧ magicM mb = true ∧ num pl ≤ s.length) → Rets ge e Q 0 m)
     (hq : ∀ le', k = true → magicM mb = true → num pl ≤ s.length → Tmp le' ts → Wp xi ge f rest Q e le' m) :
     Wp xi ge f (.Ssequence magicS rest) Q e le m := by
   have hH := h.vs _ hm
   apply wp_seq; apply wp_seq; apply wp_seq
-  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 225) le' = some (Val.of_bool (!(k && magicM mb))) → Q.normal E0 e le' m) →
-      Wp xi ge f (skip1 (.Sifthenelse noOk (.Sset (idOf 225) (ci 1 tint))
-        (.Ssequence (cmpS 226 mA magicA (.Ecast (.Ebinop .Osub (ci 8 tint) oldT tint) tulong)) (.Sset (idOf 225) (.Ecast (tmp 226 tint) tbool))))) Q e le m by
+  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 228) le' = some (Val.of_bool (!(k && magicM mb))) → Q.normal E0 e le' m) →
+      Wp xi ge f (skip1 (.Sifthenelse noOk (.Sset (idOf 228) (ci 1 tint))
+        (.Ssequence (cmpS 229 mA magicA (.Ecast (.Ebinop .Osub (ci 8 tint) oldT tint) tulong)) (.Sset (idOf 228) (.Ecast (tmp 229 tint) tbool))))) Q e le m by
     refine H fun le1 g1 g8 => ?_
-    suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 227) le' = some (Val.of_bool (!(k && magicM mb && decide (num pl ≤ s.length)))) → Q.normal E0 e le' m) →
-        Wp xi ge f (.Sifthenelse (tmp 225 tint) (.Sset (idOf 227) (ci 1 tint)) (skip1 (.Sset (idOf 227) (.Ecast (.Ebinop .Ogt plV nE tint) tbool)))) Q e le1 m by
+    suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 230) le' = some (Val.of_bool (!(k && magicM mb && decide (num pl ≤ s.length)))) → Q.normal E0 e le' m) →
+        Wp xi ge f (.Sifthenelse (tmp 228 tint) (.Sset (idOf 230) (ci 1 tint)) (skip1 (.Sset (idOf 230) (.Ecast (.Ebinop .Ogt plV nE tint) tbool)))) Q e le1 m by
       refine H fun le2 g2 g0 => ?_
       refine wp_thenRet g0 (fun hb => wp_ret0 hf (hret fun ⟨a, b, c⟩ => ?_)) fun hb => ?_
       · rw [a, b, decide_eq_true c] at hb; cases hb
@@ -353,7 +353,7 @@ theorem wp_magicS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_retur
     have h1 := hH.sub 0 n (by show 0 + n ≤ mb.length; omega)
     have h2 := (C.magicAt h.only).sub 0 n (by rw [Nat.zero_add]; exact h7)
     rw [List.drop_zero] at h1 h2
-    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 226 C.mA rfl C.gA rfl hn (by rw [hx]; rfl) h1 h2 (hx.trans hy.symm) fun i hi => ?_
+    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 229 C.mA rfl C.gA rfl hn (by rw [hx]; rfl) h1 h2 (hx.trans hy.symm) fun i hi => ?_
     rw [hd] at hi
     refine wp_set (v := Val.of_bool (!magicM mb)) (eval_cast (eval_tmp (temps_gss _ _ _)) (by rw [← hi]; exact castT i)) ?_
     exact hQ _ ((g.set _ _ h9).set _ _ h8) (temps_gss _ _ _)

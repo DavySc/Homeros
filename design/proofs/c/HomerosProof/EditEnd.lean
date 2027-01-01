@@ -129,9 +129,9 @@ theorem edit_ok {f : function} {Q : Post} {e : env} {le : temp_env} {m : mem} {B
   refine wp_thenRet (p := decide (s.length - 28 < eLen s)) (temps_gss _ _ _) (fun h => wp_ret hf (by simp only [Exec.evalExpr]) rfl
       (hstop _ (fun h' => by have := h'.whole; have := of_decide_eq_true h; omega) hO2)) (fun hle => ?_)
   have hle : eLen s ≤ s.length - 28 := by have := of_decide_eq_false hle; omega
-  have hp2 := hp1.set (i := idOf 224) (Val.of_bool (false || decide (s.length - 28 < eLen s))) (by decide)
-  rw [← temps_gso (Val.of_bool (false || decide (s.length - 28 < eLen s))) le1 (show AT ≠ idOf 224 by decide)] at gA
-  generalize PTree.set (idOf 224) (Val.of_bool (false || decide (s.length - 28 < eLen s))) le1 = le2 at hp2 gA ⊢
+  have hp2 := hp1.set (i := idOf 227) (Val.of_bool (false || decide (s.length - 28 < eLen s))) (by decide)
+  rw [← temps_gso (Val.of_bool (false || decide (s.length - 28 < eLen s))) le1 (show AT ≠ idOf 227 by decide)] at gA
+  generalize PTree.set (idOf 227) (Val.of_bool (false || decide (s.length - 28 < eLen s))) le1 = le2 at hp2 gA ⊢
   -- ins = r.p
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (eval_p hl hv hr2) ?_
@@ -205,8 +205,8 @@ theorem edit_ok {f : function} {Q : Post} {e : env} {le : temp_env} {m : mem} {B
         rw [hlen]; show some (Common.Values.val.Vlong _) = _; congr 3; omega))))
     ⟨rfl, hsrc.bytes (by omega), by omega⟩ ?_
   rintro tr v m' ⟨rfl, rfl, rfl⟩
-  have hsum : Exec.evalExpr ge e (set_opttemp (some (idOf 226)) (.Vint (Hash.ofBV (sum0 (s.take (28 + eLen s))))) le3) m'
-      (.Ebinop .One (.Evar VS tuint) (tmp 226 tuint) tint) = some (Val.of_bool (!decide (BitVec.ofNat 32 (at4 s (28 + eLen s)) = sum0 (s.take (28 + eLen s))))) := by
+  have hsum : Exec.evalExpr ge e (set_opttemp (some (idOf 229)) (.Vint (Hash.ofBV (sum0 (s.take (28 + eLen s))))) le3) m'
+      (.Ebinop .One (.Evar VS tuint) (tmp 229 tuint) tint) = some (Val.of_bool (!decide (BitVec.ofNat 32 (at4 s (28 + eLen s)) = sum0 (s.take (28 + eLen s))))) := by
     refine eval_bin (v := .Vint (ir (at4 s (28 + eLen s)))) ?_ (eval_tmp (temps_gss _ _ _)) (by simp only [typeof, ne_uu, eq_sum])
     rw [eval_var hv.s]; exact hs5.load32 (by simp; omega) rfl
   refine wp_set (v := Val.of_bool (!decide (BitVec.ofNat 32 (at4 s (28 + eLen s)) = sum0 (s.take (28 + eLen s)))))
@@ -217,10 +217,10 @@ theorem edit_ok {f : function} {Q : Post} {e : env} {le : temp_env} {m : mem} {B
   clear h hsum
   generalize Val.of_bool (!decide (BitVec.ofNat 32 (at4 s (28 + eLen s)) = sum0 (s.take (28 + eLen s)))) = w1
   generalize Common.Values.val.Vint (Hash.ofBV (Hash.hash 2166136261#32 (s.take (28 + eLen s)))) = w2
-  have hp5 : Params le (PTree.set (idOf 225) w1 (set_opttemp (some (idOf 226)) w2 le3)) := (hp2.set _ (by decide)).set _ (by decide)
-  have gI5 : PTree.get INS (PTree.set (idOf 225) w1 (set_opttemp (some (idOf 226)) w2 le3)) = some (.Vptr B.j (ofs (so + 28))) := by
+  have hp5 : Params le (PTree.set (idOf 228) w1 (set_opttemp (some (idOf 229)) w2 le3)) := (hp2.set _ (by decide)).set _ (by decide)
+  have gI5 : PTree.get INS (PTree.set (idOf 228) w1 (set_opttemp (some (idOf 229)) w2 le3)) = some (.Vptr B.j (ofs (so + 28))) := by
     rw [temps_gso _ _ (by decide)]; show PTree.get INS (PTree.set _ _ _) = _; rw [temps_gso _ _ (by decide)]; exact gI
-  generalize PTree.set (idOf 225) w1 (set_opttemp (some (idOf 226)) w2 le3) = le5 at hp5 gI5 ⊢
+  generalize PTree.set (idOf 228) w1 (set_opttemp (some (idOf 229)) w2 le3) = le5 at hp5 gI5 ⊢
   -- does it apply?
   have hP := at8_lt s 0
   have hD := at8_lt s 8
@@ -231,12 +231,12 @@ theorem edit_ok {f : function} {Q : Post} {e : env} {le : temp_env} {m : mem} {B
   apply wp_seq; apply wp_seq; apply wp_seq
   refine wp_calls (T.len B.x t) (hv.none _ (by decide)) (args1 (eval_tX (gT5 hp5) (by have := ha.tfit; omega) tp5) rfl) ⟨rfl, hT.1⟩ ?_
   rintro tr v m' ⟨rfl, rfl, rfl⟩
-  have hp6 : Params le (set_opttemp (some (idOf 227)) (.Vlong (lr t.length)) le5) := hp5.set _ (by decide)
-  have gI6 : PTree.get INS (set_opttemp (some (idOf 227)) (.Vlong (lr t.length)) le5) = some (.Vptr B.j (ofs (so + 28))) := by
+  have hp6 : Params le (set_opttemp (some (idOf 230)) (.Vlong (lr t.length)) le5) := hp5.set _ (by decide)
+  have gI6 : PTree.get INS (set_opttemp (some (idOf 230)) (.Vlong (lr t.length)) le5) = some (.Vptr B.j (ofs (so + 28))) := by
     show PTree.get INS (PTree.set _ _ _) = _; rw [temps_gso _ _ (by decide)]; exact gI5
   refine wp_if (v := Val.of_bool (decide (t.length < ePos s))) (b := decide (t.length < ePos s))
     (eval_bin (e5 _ 0 (by omega)) (eval_tmp (temps_gss _ _ _)) (by simp only [typeof, Exec.gt_ll]; rw [lr_ltu hTl hP])) (by simp [typeof]) ?_
-  generalize set_opttemp (some (idOf 227)) (.Vlong (lr t.length)) le5 = le6 at hp6 gI6 ⊢
+  generalize set_opttemp (some (idOf 230)) (.Vlong (lr t.length)) le5 = le6 at hp6 gI6 ⊢
   by_cases hpos : t.length < ePos s
   · rw [decide_eq_true hpos]
     refine wp_set (v := .Vint (ir 1)) (by simp only [Exec.evalExpr]) ?_
@@ -258,10 +258,10 @@ theorem edit_ok {f : function} {Q : Post} {e : env} {le : temp_env} {m : mem} {B
   clear h
   generalize Val.of_bool (decide (t.length - ePos s < eDel s)) = w1
   generalize Common.Values.val.Vlong (lr t.length) = w2
-  have hp7 : Params le (PTree.set (idOf 228) w1 (set_opttemp (some (idOf 229)) w2 le6)) := (hp6.set _ (by decide)).set _ (by decide)
-  have gI7 : PTree.get INS (PTree.set (idOf 228) w1 (set_opttemp (some (idOf 229)) w2 le6)) = some (.Vptr B.j (ofs (so + 28))) := by
+  have hp7 : Params le (PTree.set (idOf 231) w1 (set_opttemp (some (idOf 232)) w2 le6)) := (hp6.set _ (by decide)).set _ (by decide)
+  have gI7 : PTree.get INS (PTree.set (idOf 231) w1 (set_opttemp (some (idOf 232)) w2 le6)) = some (.Vptr B.j (ofs (so + 28))) := by
     rw [temps_gso _ _ (by decide)]; show PTree.get INS (PTree.set _ _ _) = _; rw [temps_gso _ _ (by decide)]; exact gI6
-  generalize PTree.set (idOf 228) w1 (set_opttemp (some (idOf 229)) w2 le6) = le7 at hp7 gI7 ⊢
+  generalize PTree.set (idOf 231) w1 (set_opttemp (some (idOf 232)) w2 le6) = le7 at hp7 gI7 ⊢
   -- text_delete
   have hM5 : Moved T B m m' := Moved.ofOurs T hO H.text rfl fun b hb => H.clear b (.inl hb)
   have cl5 : ∀ b, B.ours b ∨ b = B.j ∨ b = B.t ∨ b = B.u → ¬ T.foot m' B.x b := fun b hb hf => H.clear b hb ((hT.2 b).1 hf)
@@ -293,11 +293,11 @@ theorem edit_ok {f : function} {Q : Post} {e : env} {le : temp_env} {m : mem} {B
   have hst6 : Held m6 B.st 0 ((s.drop 24).take 4) := hst5.keep hU6 fun i _ => cl5' _ (.inl (.inr (.inr (.inl rfl)))) i
   have hins6 : Held m6 B.j (so + 28) (eIns s) := hins5.keep hU6 fun i _ => cl5' _ (.inr (.inl rfl)) i
   have tp6 := load_keep tp5 hU6 (cl5' _ (.inr (.inr (.inl rfl))))
-  have hp8 : Params le (set_opttemp (some (idOf 230)) v le7) := hp7.set _ (by decide)
-  have gI8 : PTree.get INS (set_opttemp (some (idOf 230)) v le7) = some (.Vptr B.j (ofs (so + 28))) := by
+  have hp8 : Params le (set_opttemp (some (idOf 233)) v le7) := hp7.set _ (by decide)
+  have gI8 : PTree.get INS (set_opttemp (some (idOf 233)) v le7) = some (.Vptr B.j (ofs (so + 28))) := by
     show PTree.get INS (PTree.set _ _ _) = _; rw [temps_gso _ _ (by decide)]; exact gI7
-  have gv : PTree.get (idOf 230) (set_opttemp (some (idOf 230)) v le7) = some v := temps_gss _ _ _
-  generalize set_opttemp (some (idOf 230)) v le7 = le8 at hp8 gI8 gv ⊢
+  have gv : PTree.get (idOf 233) (set_opttemp (some (idOf 233)) v le7) = some v := temps_gss _ _ _
+  generalize set_opttemp (some (idOf 233)) v le7 = le8 at hp8 gI8 gv ⊢
   rcases hres with ⟨rfl, hI6⟩ | ⟨rfl, hbad⟩
   case inr =>
     refine wp_if (v := .Vint (ir (-1))) (b := true) (eval_tmp gv) rfl ?_
@@ -331,17 +331,17 @@ theorem edit_ok {f : function} {Q : Post} {e : env} {le : temp_env} {m : mem} {B
   have rt7 := Room.keep' (H.rst.keep hO) hUU (fun _ => .inl (.inr (.inr (.inl rfl))))
   have rs7 := Room.keep' (H.rs.keep hO) hUU (fun _ => .inl (.inr (.inr (.inr rfl))))
   have ru7 := Room.keep' (H.ru.keep hO) hUU (fun _ => .inr (.inr (.inr rfl)))
-  have hp9 : Params le (set_opttemp (some (idOf 232)) v le8) := hp8.set _ (by decide)
-  have gv : PTree.get (idOf 232) (set_opttemp (some (idOf 232)) v le8) = some v := temps_gss _ _ _
-  generalize set_opttemp (some (idOf 232)) v le8 = le9 at hp9 gv ⊢
+  have hp9 : Params le (set_opttemp (some (idOf 235)) v le8) := hp8.set _ (by decide)
+  have gv : PTree.get (idOf 235) (set_opttemp (some (idOf 235)) v le8) = some v := temps_gss _ _ _
+  generalize set_opttemp (some (idOf 235)) v le8 = le9 at hp9 gv ⊢
   rcases hres with ⟨rfl, hI7⟩ | ⟨rfl, hbad⟩
   case inr =>
     refine wp_set (v := .Vint (ir 1)) (eval_cast (eval_tmp gv) rfl) ?_
     exact wp_thenRet (p := true) (temps_gss _ _ _) (fun _ => wp_ret hf (by simp only [Exec.evalExpr]; rfl) rfl (hfail _ hE hM7 ⟨_, hbad⟩)) (fun h => by cases h)
   refine wp_set (v := .Vint (ir 0)) (eval_cast (eval_tmp gv) rfl) ?_
   refine wp_thenRet (p := false) (temps_gss _ _ _) (fun h => by cases h) (fun _ => ?_)
-  replace hp9 := hp9.set (i := idOf 231) (.Vint (ir 0)) (by decide)
-  generalize PTree.set (idOf 231) (.Vint (ir 0)) le9 = le10 at hp9 ⊢
+  replace hp9 := hp9.set (i := idOf 234) (.Vint (ir 0)) (by decide)
+  generalize PTree.set (idOf 234) (.Vint (ir 0)) le9 = le10 at hp9 ⊢
   rw [List.take_left' hpt, List.drop_left' hpt] at hI7
   -- *state = st
   obtain ⟨m8, hs8, hW8, hL8, -⟩ := store_ok .Mint32 (.Vint (ir (eSt s))) (n := 4) rfl ru7 ha.ualign

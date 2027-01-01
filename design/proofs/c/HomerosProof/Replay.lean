@@ -88,10 +88,10 @@ theorem wp_round (H : Places P m₀ s fn) (V : Mine4 P m₀) (K : TextMake T) (h
     rintro tr v m' ⟨rfl, i, rfl, hA⟩
     obtain ⟨ho, hr⟩ := I.after H V K hb hz hF hA
     refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
-    have p2 : Params le (PTree.set jr.id.k (.Vint (ir i)) (set_opttemp (some (idOf 221)) (.Vint (ir i)) le1)) := (p1.set _ (by decide)).set _ (by decide)
-    have gk : PTree.get jr.id.k (PTree.set jr.id.k (.Vint (ir i)) (set_opttemp (some (idOf 221)) (.Vint (ir i)) le1)) = some (.Vint (ir i)) := temps_gss _ _ _
+    have p2 : Params le (PTree.set jr.id.k (.Vint (ir i)) (set_opttemp (some (idOf 224)) (.Vint (ir i)) le1)) := (p1.set _ (by decide)).set _ (by decide)
+    have gk : PTree.get jr.id.k (PTree.set jr.id.k (.Vint (ir i)) (set_opttemp (some (idOf 224)) (.Vint (ir i)) le1)) = some (.Vint (ir i)) := temps_gss _ _ _
     revert p2 gk
-    generalize PTree.set jr.id.k (.Vint (ir i)) (set_opttemp (some (idOf 221)) (.Vint (ir i)) le1) = le2
+    generalize PTree.set jr.id.k (.Vint (ir i)) (set_opttemp (some (idOf 224)) (.Vint (ir i)) le1) = le2
     intro p2 gk
     have hi : InInt i := by rcases hA with _ | _ | _ | _ | _ <;> exact ⟨by omega, by omega⟩
     apply wp_seq; apply wp_seq; apply wp_skip

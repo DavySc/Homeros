@@ -78,16 +78,16 @@ theorem hash_args {b : block} {o : Nat} {s : List UInt8} {h : BitVec 32} (hh : h
 /-- `want`: the sum of the head, or of an older build's whole record. -/
 theorem wp_wantS {rest : statement} (C : Ctx xi ge e V O m₁) (hh : hashFn xi ge) (S : Src m₁ O so₀ s₀) (h : St m₁ V O m (so₀ + (a + n + 4)) s k vs) (ha : a + n + 4 ≤ s₀.length)
     (g : Tmp le ts) (hR : (R, .Vptr O.r (ofs O.ro)) ∈ ts) (hO : (TOLD, Val.of_bool old) ∈ ts) (hB : (TBASE, .Vptr O.j (ofs (so₀ + a))) ∈ ts) (hb : (TB, .Vptr O.j (ofs so₀)) ∈ ts)
-    (h2 : (ts.map Prod.fst).contains (idOf 229) = false) (h3 : (ts.map Prod.fst).contains (idOf 230) = false) (h4 : (ts.map Prod.fst).contains TWANT = false)
+    (h2 : (ts.map Prod.fst).contains (idOf 232) = false) (h3 : (ts.map Prod.fst).contains (idOf 233) = false) (h4 : (ts.map Prod.fst).contains TWANT = false)
     (hq : ∀ le', Tmp le' ((TWANT, .Vint (Hash.ofBV (sum0 (s₀.take (if old then a + n else a))))) :: ts) → Wp xi ge f rest Q e le' m) :
     Wp xi ge f (.Ssequence wantS rest) Q e le m := by
   have fit := S.fit
   have hj := S.at' C.far h.only
   have hle : (if old then a + n else a) ≤ s₀.length := by split <;> omega
   revert hq
-  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 229) le' = some (.Vptr O.j (ofs (so₀ + (if old then a + n else a)))) → Q.normal E0 e le' m) →
-      Wp xi ge f (skip1 (.Sifthenelse oldT (skip1 (.Sset (idOf 229) (.Ecast (.Ebinop .Osub pE (ci 4 tint) (tptr tschar)) (tptr tschar))))
-        (skip1 (.Sset (idOf 229) (.Ecast baseT (tptr tschar)))))) Q e le m by
+  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 232) le' = some (.Vptr O.j (ofs (so₀ + (if old then a + n else a)))) → Q.normal E0 e le' m) →
+      Wp xi ge f (skip1 (.Sifthenelse oldT (skip1 (.Sset (idOf 232) (.Ecast (.Ebinop .Osub pE (ci 4 tint) (tptr tschar)) (tptr tschar))))
+        (skip1 (.Sset (idOf 232) (.Ecast baseT (tptr tschar)))))) Q e le m by
     generalize (if old then a + n else a) = c at H hle
     intro hq
     have hc : (s₀.take c).length = c := by simp [hle]
@@ -119,17 +119,17 @@ theorem wp_wantS {rest : statement} (C : Ctx xi ge e V O m₁) (hh : hashFn xi g
 theorem wp_checkS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_return = tint) (hh : hashFn xi ge) (h : St m₁ V O m so s k vs) {sb hb : List UInt8} {w : BitVec 32}
     (hsb : (.s, sb) ∈ vs) (hsl : sb.length = 4) (hhb : (.h, hb) ∈ vs) (hhl : hb.length = 32)
     (g : Tmp le ts) (hO : (TOLD, Val.of_bool old) ∈ ts) (hW : (TWANT, .Vint (Hash.ofBV w)) ∈ ts)
-    (h4 : (ts.map Prod.fst).contains (idOf 231) = false) (h5 : (ts.map Prod.fst).contains (idOf 232) = false)
+    (h4 : (ts.map Prod.fst).contains (idOf 234) = false) (h5 : (ts.map Prod.fst).contains (idOf 235) = false)
     (hret : BitVec.ofNat 32 (num sb) ≠ (if old then w else Hash.hash w hb) → Rets ge e Q 0 m)
     (hq : ∀ le', BitVec.ofNat 32 (num sb) = (if old then w else Hash.hash w hb) → Tmp le' ts → Wp xi ge f rest Q e le' m) :
     Wp xi ge f (.Ssequence checkS rest) Q e le m := by
   have hsH : Held m (V .s) 0 sb := h.vs (.s, sb) hsb
   have hhH : Held m (V .h) 0 hb := h.vs (.h, hb) hhb
   revert hret hq
-  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 231) le' = some (.Vint (Hash.ofBV (if old then w else Hash.hash w hb))) → Q.normal E0 e le' m) →
-      Wp xi ge f (skip1 (.Sifthenelse oldT (skip1 (.Sset (idOf 231) (.Ecast (.Etempvar TWANT tuint) tuint)))
-        (.Ssequence (skip1 (.Scall (some (idOf 232)) hashE [.Etempvar TWANT tuint, hA, .Esizeof (tarray tulong 4) tulong]))
-          (.Sset (idOf 231) (.Ecast (tmp 232 tuint) tuint))))) Q e le m by
+  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 234) le' = some (.Vint (Hash.ofBV (if old then w else Hash.hash w hb))) → Q.normal E0 e le' m) →
+      Wp xi ge f (skip1 (.Sifthenelse oldT (skip1 (.Sset (idOf 234) (.Ecast (.Etempvar TWANT tuint) tuint)))
+        (.Ssequence (skip1 (.Scall (some (idOf 235)) hashE [.Etempvar TWANT tuint, hA, .Esizeof (tarray tulong 4) tulong]))
+          (.Sset (idOf 234) (.Ecast (tmp 235 tuint) tuint))))) Q e le m by
     generalize (if old then w else Hash.hash w hb) = W at H
     intro hret hq
     apply wp_seq; apply wp_seq
@@ -145,7 +145,7 @@ theorem wp_checkS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_retur
   cases old with
   | true => apply wp_seq; apply wp_skip; exact wp_set (eval_cast (eval_tmp (g _ hW)) rfl) (hQ _ (g.set _ _ h4) (temps_gss _ _ _))
   | false =>
-    refine hash_args hh C 232 (eval_tmp (g _ hW)) rfl (eval_array (C.inE.get .h)) rfl (vn := .Vlong (lr 32)) (by simp only [Exec.evalExpr]; rfl) (by rw [hhl]; rfl) hhH (by omega) ?_
+    refine hash_args hh C 235 (eval_tmp (g _ hW)) rfl (eval_array (C.inE.get .h)) rfl (vn := .Vlong (lr 32)) (by simp only [Exec.evalExpr]; rfl) (by rw [hhl]; rfl) hhH (by omega) ?_
     exact wp_set (eval_cast (eval_tmp (temps_gss _ _ _)) rfl) (hQ _ ((g.set _ _ h5).set _ _ h4) (temps_gss _ _ _))
 end
 

@@ -12,11 +12,11 @@ open NautyVerified NautyVerified.Logic NautyVerified.Word NautyVerified.Proofs N
 
 variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {le : temp_env} {m m' : mem}
 
-abbrev HD : ident := idOf 188
+abbrev HD : ident := idOf 191
 theorem iHD : (HD, tarray tV 7) ∈ bvs := by decide
 abbrev writeJ : statement := .Ssequence (skip1 (.Sset LEN (jf 17 tulong)))
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 120) (tfun [tint, tlong] tint)) [jf 15 tint, .Ecast (tmp 17 tulong) tlong])) (.Sifthenelse (tmp 224 tint) (retS neg1) .Sskip))
-    (appS 225 (.Evar HD (tarray tV 7)) 7 (.Ssequence (.Ssequence (skip1 (.Sset POS (.Ecast (ci 0 tint) tulong))) loopS) tailS)))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 227)) (.Evar (idOf 124) (tfun [tint, tlong] tint)) [jf 15 tint, .Ecast (tmp 17 tulong) tlong])) (.Sifthenelse (tmp 227 tint) (retS neg1) .Sskip))
+    (appS 228 (.Evar HD (tarray tV 7)) 7 (.Ssequence (.Ssequence (skip1 (.Sset POS (.Ecast (ci 0 tint) tulong))) loopS) tailS)))
 
 /-- All is ready to be written: `ps` the head's seven pieces. -/
 structure Ready (O : Sys xi ge) (jb xb : block) (tx : List UInt8) (m₁ : mem) (V : ident → block) (x : Jr) (ps : List Pc) (le : temp_env) (m : mem) : Prop where
@@ -73,12 +73,12 @@ theorem wp_write {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B :
     simpa only [append_E0, E0_append, Post.after, seqPost] using h4
   refine wp_if (v := .Vint (ir 0)) (b := false) (eval_tmp (got_call _ _ _)) ((rfl : _ = some (!Lib.Integers.Int.eq (ir 0) Lib.Integers.Int.zero)).trans (by decide +kernel)) ?_
   apply wp_skip
-  have g2 : ∀ {i v}, PTree.get i le1 = some v → i ≠ idOf 224 → PTree.get i (set_opttemp (some (idOf 224)) (.Vint (ir 0)) le1) = some v := fun h h1 => (temps_gso _ _ h1).trans h
+  have g2 : ∀ {i v}, PTree.get i le1 = some v → i ≠ idOf 227 → PTree.get i (set_opttemp (some (idOf 227)) (.Vint (ir 0)) le1) = some v := fun h h1 => (temps_gso _ _ h1).trans h
   replace gJ := g2 gJ (by decide); replace gX := g2 gX (by decide); replace gL := g2 gL (by decide)
-  show Wp xi ge f _ _ e (set_opttemp (some (idOf 224)) (Common.Values.val.Vint (ir 0)) le1) m1
+  show Wp xi ge f _ _ e (set_opttemp (some (idOf 227)) (Common.Values.val.Vint (ir 0)) le1) m1
   clear g2
   revert gJ gX gL
-  generalize set_opttemp (some (idOf 224)) (Common.Values.val.Vint (ir 0)) le1 = le2
+  generalize set_opttemp (some (idOf 227)) (Common.Values.val.Vint (ir 0)) le1 = le2
   intro gJ gX gL
   have hsz : intOfZ (sizeof ge.genv_cenv (tarray tV 7)) = 112 := by
     show intOfZ (ZArith.BinInt.Z.mul (sizeof ge.genv_cenv tV) _) = 112
@@ -89,11 +89,11 @@ theorem wp_write {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B :
   have z1 := I.h.only w1 (sv iHV)
   have sl1 := I.slots.keep w1 (sv iHD)
   have H1 := h1 t ho
-  refine wp_part B (v := (HD, tarray tV 7)) (l := x.len) (d := x.dirty) (ms := x.ms) (q := restB (cat ps) tx) (r := 225) (N := x.len + (cat ps ++ restB (cat ps) tx).length) iHD (by decide) gJ gL (by rw [h7]; rfl) (eval_array (B.L.get _ iHD)) rfl W1 G1 id sl1
+  refine wp_part B (v := (HD, tarray tV 7)) (l := x.len) (d := x.dirty) (ms := x.ms) (q := restB (cat ps) tx) (r := 228) (N := x.len + (cat ps ++ restB (cat ps) tx).length) iHD (by decide) gJ gL (by rw [h7]; rfl) (eval_array (B.L.get _ iHD)) rfl W1 G1 id sl1
     (I.ok m1 w1) I.loose (by rw [h7]; exact B.L.room W1 iHD hsz) (by omega) I.size.1 I.size.2 (by simpa only [append_E0, E0_append, Post.after, seqPost] using H1) fun t2 m2 ms v' w2 W2 J H2 P => ?_
   have aw : ∀ {y : ident × type} {o n}, y ∈ bvs → y.1 ≠ HD → ∀ i, Within o n i → ¬ AW O.toOs jb (V HD) 0 ps.length (V y.1) i := fun hy hn i _ hh =>
     hh.elim (B.L.old B.vs hy) fun hh => hh.elim (B.L.old B.ve hy) fun hh => hh.elim (fun hh => ne hy iHD hn hh.1) fun hh => B.L.old B.vj hy hh.1
-  have g3 : ∀ {i v}, PTree.get i le2 = some v → i ≠ idOf 225 → i ≠ POS → PTree.get i (PTree.set POS (.Vlong (lr (0 : Nat))) (PTree.set (idOf 225) v' le2)) = some v := fun h h1 h2 => (temps_gso _ _ h2).trans ((temps_gso _ _ h1).trans h)
+  have g3 : ∀ {i v}, PTree.get i le2 = some v → i ≠ idOf 228 → i ≠ POS → PTree.get i (PTree.set POS (.Vlong (lr (0 : Nat))) (PTree.set (idOf 228) v' le2)) = some v := fun h h1 h2 => (temps_gso _ _ h2).trans ((temps_gso _ _ h1).trans h)
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (v := .Vlong (lr (0 : Nat))) (eval_cast (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) cast0) ?_
   refine wp_loopS B hr hs (x := x) (l := x.len + (cat ps).length) (N := x.len + (cat ps ++ restB (cat ps) tx).length) (s := sum0 (cat ps)) (q := Homeros.le 4 (Hash.hash (sum0 (cat ps)) (sumText (List.replicate 32 0) tx)).toNat) hsh

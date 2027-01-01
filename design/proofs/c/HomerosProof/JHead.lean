@@ -12,10 +12,10 @@ open NautyVerified NautyVerified.Logic NautyVerified.Word NautyVerified.Proofs N
 
 variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {le : temp_env} {m m' : mem}
 
-abbrev PL : ident := idOf 157
-abbrev FV : ident := idOf 158
-abbrev MT : ident := idOf 159
-abbrev ST : ident := idOf 160
+abbrev PL : ident := idOf 160
+abbrev FV : ident := idOf 161
+abbrev MT : ident := idOf 162
+abbrev ST : ident := idOf 163
 theorem iPL : (PL, tulong) ∈ bvs := by decide
 theorem iFV : (FV, tarray tulong 4) ∈ bvs := by decide
 theorem iMT : (MT, tlong) ∈ bvs := by decide
@@ -29,7 +29,7 @@ abbrev headS (rest : statement) : statement :=
   slotS HD (zOfInt 7) 0 (vd magicA) (ci 8 tint) (slotS HD (zOfInt 7) 1 (vd (addr PL tulong)) (ci 8 tint) (slotS HD (zOfInt 7) 2 (vd nameE) (.Evar PL tulong)
     (slotS HD (zOfInt 7) 3 (vd fvE) (.Esizeof (tarray tulong 4) tulong) (slotS HD (zOfInt 7) 4 (vd (addr MT tlong)) (ci 8 tint) (slotS HD (zOfInt 7) 5 (vd (addr ST tuint)) (ci 4 tint)
       (slotS HD (zOfInt 7) 6 (vd (addr NV tulong)) (ci 8 tint)
-        (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 223)) (.Evar (idOf 149) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar HD (tarray tV 7), ci 7 tint])) (.Sassign (.Evar S2 tuint) (tmp 223 tuint)))
+        (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 152) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar HD (tarray tV 7), ci 7 tint])) (.Sassign (.Evar S2 tuint) (tmp 226 tuint)))
           (.Ssequence (zeroJ 0) (.Ssequence (zeroJ 1) (.Ssequence (zeroJ 2) (.Ssequence (zeroJ 3) rest)))))))))))
 
 /-- The head's pieces. -/
@@ -117,7 +117,7 @@ theorem wp_jhead {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B :
   refine wp_vset (n := 4) (v := .Vint (Hash.ofBV (sum0 (cat ps)))) (B.L.get _ iS2) rfl rfl (B.L.room W7 iS2 rfl) (eval_tmp (got_call _ _ _)) rfl fun m8 w8 h8 => ?_
   have W8 := W7.trans (w8.mono fun _ _ => toW iS2)
   have hS := Held.of_store32 (sum0 (cat ps)).isLt h8
-  have g1 : ∀ {i v}, PTree.get i le = some v → i ≠ idOf 223 → PTree.get i (set_opttemp (some (idOf 223)) (.Vint (Hash.ofBV (sum0 (cat ps)))) le) = some v := fun h h1 => (temps_gso _ _ h1).trans h
+  have g1 : ∀ {i v}, PTree.get i le = some v → i ≠ idOf 226 → PTree.get i (set_opttemp (some (idOf 226)) (.Vint (Hash.ofBV (sum0 (cat ps)))) le) = some v := fun h h1 => (temps_gso _ _ h1).trans h
   have rH : ∀ {m}, Only (BW O.toOs jb V) m₁ m → Room m (V HV) 0 (8 * 4) := fun w => B.L.room w iHV rfl
   apply wp_seq
   refine wp_put64 (k := 0) (K := 4) (n := 0) (w := .Vint (ir 0)) (B.L.get _ iHV) (by omega) (by omega) (rH W8) (by simp only [Exec.evalExpr]) cast0 (by omega) fun m9 w9 h9 => ?_

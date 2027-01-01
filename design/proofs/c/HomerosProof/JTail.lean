@@ -97,13 +97,13 @@ theorem wp_part {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B : 
     · omega
 
 abbrev S2 : ident := idOf 2
-abbrev HV : ident := idOf 114
-abbrev V2 : ident := idOf 189
+abbrev HV : ident := idOf 119
+abbrev V2 : ident := idOf 192
 abbrev hvE : expr := .Evar HV (tarray tulong 4)
 abbrev tailS : statement :=
-  .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 229)) (.Evar (idOf 116) (tfun [tuint, tptr .Tvoid, tulong] tuint)) [.Evar S2 tuint, hvE, .Esizeof (tarray tulong 4) tulong])) (.Sassign (.Evar S2 tuint) (tmp 229 tuint)))
+  .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 232)) (.Evar (idOf 120) (tfun [tuint, tptr .Tvoid, tulong] tuint)) [.Evar S2 tuint, hvE, .Esizeof (tarray tulong 4) tulong])) (.Sassign (.Evar S2 tuint) (tmp 232 tuint)))
     (slot1 V2 (.Ecast (addr S2 tuint) (tptr .Tvoid)) (ci 4 tint)
-      (appS 230 (addr V2 tV) 1 (.Ssequence (skip1 (.Sassign (jf 16 tint) (ci 1 tint))) (.Ssequence (retS (ci 0 tint)) (.Ssequence (.Slabel FAIL failJ) failR)))))
+      (appS 233 (addr V2 tV) 1 (.Ssequence (skip1 (.Sassign (jf 16 tint) (ci 1 tint))) (.Ssequence (retS (ci 0 tint)) (.Ssequence (.Slabel FAIL failJ) failR)))))
 
 theorem iS2 : (S2, tuint) ∈ bvs := by decide
 theorem iHV : (HV, tarray tulong 4) ∈ bvs := by decide
@@ -126,10 +126,10 @@ theorem wp_tail {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B : 
   refine wp_vset (n := 4) (v := .Vint (Hash.ofBV (Hash.hash s h))) (B.L.get _ iS2) rfl rfl (B.L.room w iS2 rfl) (eval_tmp (got_call _ _ _)) rfl fun m1 w1 h1 => ?_
   have hS1 : Held m1 (V S2) 0 (Homeros.le 4 (Hash.hash s h).toNat) := Held.of_store32 (Hash.hash s h).isLt h1
   have W1 := w.trans (w1.mono fun _ _ => toW iS2)
-  have g1 : PTree.get JJ (set_opttemp (some (idOf 229)) (.Vint (Hash.ofBV (Hash.hash s h))) le) = some (.Vptr jb (ofs 0)) := (temps_gso _ _ (by decide)).trans gJ
-  have g2 : PTree.get LEN (set_opttemp (some (idOf 229)) (.Vint (Hash.ofBV (Hash.hash s h))) le) = some (.Vlong (lr x.len)) := (temps_gso _ _ (by decide)).trans gL
-  show Wp xi ge _ _ _ e (set_opttemp (some (idOf 229)) (Common.Values.val.Vint (Hash.ofBV (Hash.hash s h))) le) m1
-  revert g1 g2; generalize set_opttemp (some (idOf 229)) (Common.Values.val.Vint (Hash.ofBV (Hash.hash s h))) le = le1; intro g1 g2
+  have g1 : PTree.get JJ (set_opttemp (some (idOf 232)) (.Vint (Hash.ofBV (Hash.hash s h))) le) = some (.Vptr jb (ofs 0)) := (temps_gso _ _ (by decide)).trans gJ
+  have g2 : PTree.get LEN (set_opttemp (some (idOf 232)) (.Vint (Hash.ofBV (Hash.hash s h))) le) = some (.Vlong (lr x.len)) := (temps_gso _ _ (by decide)).trans gL
+  show Wp xi ge _ _ _ e (set_opttemp (some (idOf 232)) (Common.Values.val.Vint (Hash.ofBV (Hash.hash s h))) le) m1
+  revert g1 g2; generalize set_opttemp (some (idOf 232)) (Common.Values.val.Vint (Hash.ofBV (Hash.hash s h))) le = le1; intro g1 g2
   have hsz : intOfZ (sizeof ge.genv_cenv tV) = 16 := by rw [B.hl.size]; rfl
   have Gv : ∀ {m m' y o n} {z : Jr}, y ∈ bvs → Jown O.toOs m jb z → Wrote (V y.1) o n m m' → Jown O.toOs m' jb z := fun hy h w =>
     ⟨h.j.keep w fun _ _ hs => B.L.old B.vj hy hs.1.symm, h.room.keep w, h.js, h.je⟩
@@ -138,7 +138,7 @@ theorem wp_tail {O : Sys xi ge} {T : TextLib xi ge} {jb xb tx m₀ m₁ V} (B : 
   have W2 := W1.trans (w2.mono fun _ _ => toW iV2)
   have hS2 := hS1.only w2 fun _ _ hs => (show V S2 ≠ V V2 from fun h => absurd (B.L.inj _ iS2 _ iV2 h) (by decide)) hs.1
   have c1 : cat [⟨.Vptr (V S2) (ofs 0), Homeros.le 4 (Hash.hash s h).toNat⟩] = Homeros.le 4 (Hash.hash s h).toNat := by simp [cat]
-  refine wp_part B (v := (V2, tV)) (q := []) (r := 230) iV2 (by decide) g1 g2 (by rfl) (eval_addr' (B.L.get _ iV2)) rfl W2 (Gv iV2 (Gv iS2 G w1) w2) hdy s2
+  refine wp_part B (v := (V2, tV)) (q := []) (r := 233) iV2 (by decide) g1 g2 (by rfl) (eval_addr' (B.L.get _ iV2)) rfl W2 (Gv iV2 (Gv iS2 G w1) w2) hdy s2
     (fun p hp => by rw [List.mem_singleton.1 hp]; exact ok_var hS2 (by rw [le_length]; decide)) (fun p hp => by rw [List.mem_singleton.1 hp]; exact B.loose iV2 iS2 (by decide)) (B.L.room W2 iV2 hsz) (by dsimp only [List.length]; decide)
     (by rw [c1, le_length]; decide) (by rw [c1, le_length]; decide) (by rw [c1, List.append_nil]; exact H) fun t m3 ms' v' w3 W3 J H' P => ?_
   rw [c1, le_length] at J

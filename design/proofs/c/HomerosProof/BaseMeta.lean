@@ -101,7 +101,7 @@ theorem wp_takes {rest : statement} (C : Ctx xi ge e V O m₁) (gR : PTree.get R
 /-! ## The name, the metadata and the text -/
 
 theorem wp_shortB {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_return = tint) (h : St m₁ V O m so s k vs) {n : List UInt8}
-    (hp : k = true → (.len, n) ∈ vs ∧ n.length = 8) (g : Tmp le ts) (hR : (R, .Vptr O.r (ofs O.ro)) ∈ ts) (h1 : (ts.map Prod.fst).contains (idOf 228) = false)
+    (hp : k = true → (.len, n) ∈ vs ∧ n.length = 8) (g : Tmp le ts) (hR : (R, .Vptr O.r (ofs O.ro)) ∈ ts) (h1 : (ts.map Prod.fst).contains (idOf 231) = false)
     (hret : ¬ (k = true ∧ num n ≤ s.length) → Rets ge e Q 0 m)
     (hq : ∀ le', k = true → num n ≤ s.length → Tmp le' ts → Wp xi ge f rest Q e le' m) :
     Wp xi ge f (.Ssequence shortB rest) Q e le m := by
@@ -129,7 +129,7 @@ read, the text passed and the sum read; when the bytes run out, 0. -/
 theorem wp_metaB (C : Ctx xi ge e V O m₁) (hf : f.fn_return = tint) {pl : List UInt8}
     (h : St m₁ V O m so s true vs) (hvs : vs.map Prod.fst = [.pl, .m, .h]) (hp : (.pl, pl) ∈ vs) (hpl : pl.length = 8) (hn : num pl ≤ s.length)
     (g : Tmp le ts) (hR : (R, .Vptr O.r (ofs O.ro)) ∈ ts) (h1 : (ts.map Prod.fst).contains FP = false) (h2 : (ts.map Prod.fst).contains TBASE = false)
-    (h3 : (ts.map Prod.fst).contains (idOf 228) = false)
+    (h3 : (ts.map Prod.fst).contains (idOf 231) = false)
     (hret : ∀ m, Only (Mine V O) m₁ m → ¬ (num pl + 52 + at8 s (num pl + 44) + 4 ≤ s.length) → Rets ge e Q 0 m)
     (hq : ∀ le' m', num pl + 52 + at8 s (num pl + 44) + 4 ≤ s.length →
       St m₁ V O m' (so + (num pl + 52 + at8 s (num pl + 44) + 4)) (s.drop (num pl + 52 + at8 s (num pl + 44) + 4)) true
@@ -148,7 +148,7 @@ theorem wp_metaB (C : Ctx xi ge e V O m₁) (hf : f.fn_return = tint) {pl : List
   have hR1 : (R, .Vptr O.r (ofs O.ro)) ∈ (FP, .Vptr O.j (ofs so)) :: ts := .tail _ hR
   have h21 : (((FP, .Vptr O.j (ofs so)) :: ts).map Prod.fst).contains TBASE = false := by
     rw [List.map_cons, List.contains_cons, h2]; rfl
-  have h31 : (((FP, .Vptr O.j (ofs so)) :: ts).map Prod.fst).contains (idOf 228) = false := by
+  have h31 : (((FP, .Vptr O.j (ofs so)) :: ts).map Prod.fst).contains (idOf 231) = false := by
     rw [List.map_cons, List.contains_cons, h3]; rfl
   have hw : ∀ m', Wrote O.r O.ro 24 m m' → Exec.evalExpr ge e le1 m' plV = some (.Vlong (lr (num pl))) := fun m' hW =>
     eval_v64 (C.inE.get .pl) (C.gone hpv hW) hpl

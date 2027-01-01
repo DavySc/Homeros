@@ -55,7 +55,7 @@ theorem notC (i : Int) (hi : InInt i) : sem_unary_operation .Onotbool (.Vint (ir
 theorem wp_fileS {rest : statement} (C : Ctx xi ge e V O m₁) (hc : Copies xi ge) (h : St m₁ V O m so s k vs) (hX : ∀ b i, ¬ O.X b i)
     (C' : Ctx xi ge e V (O.named fb fo) m₁) (hFl : File m fb fo fn) (hpl : (.pl, lb) ∈ vs) (hll : lb.length = 8) (hln : num lb = p.length)
     (hp : Held m O.j po p) (hpf : po + p.length < 2 ^ 64) (g : Tmp le ts) (hfile : (TFILE, .Vptr fb (ofs fo)) ∈ ts) (hP : (FP, .Vptr O.j (ofs po)) ∈ ts)
-    (hr : fb ≠ O.r) (h6 : (ts.map Prod.fst).contains (idOf 233) = false)
+    (hr : fb ≠ O.r) (h6 : (ts.map Prod.fst).contains (idOf 236) = false)
     (hq : ∀ le' m', St m₁ V (O.named fb fo) m' so s k vs → (∃ x y, Held m' fb fo (x ++ 0 :: y) ∧ 0 ∉ x ∧ x.length < 2 ^ 64 ∧ (p = x ↔ Named fn p)) → Tmp le' ts → Wp xi ge f rest Q e le' m') :
     Wp xi ge f (.Ssequence fileS rest) Q e le m := by
   have hfit := hFl.fit
@@ -79,9 +79,9 @@ theorem wp_fileS {rest : statement} (C : Ctx xi ge e V O m₁) (hc : Copies xi g
     refine eval_un hd ((notC _ (sval_in _)).trans ?_)
     rw [decide_eq_decide.2 ((sval_zero a).trans haz)]
   apply wp_seq; apply wp_seq
-  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 233) le' = some (Val.of_bool (decide (fn = []) && decide (p.length < 4096))) → Q.normal E0 e le' m) →
-      Wp xi ge f (skip1 (.Sifthenelse (.Eunop .Onotbool (.Ederef fileT tschar) tint) (skip1 (.Sset (idOf 233) (.Ecast (.Ebinop .Olt plV (ci 4096 tint) tint) tbool)))
-        (.Sset (idOf 233) (ci 0 tint)))) Q e le m by
+  suffices H : ∀ {Q : Post}, (∀ le', Tmp le' ts → PTree.get (idOf 236) le' = some (Val.of_bool (decide (fn = []) && decide (p.length < 4096))) → Q.normal E0 e le' m) →
+      Wp xi ge f (skip1 (.Sifthenelse (.Eunop .Onotbool (.Ederef fileT tschar) tint) (skip1 (.Sset (idOf 236) (.Ecast (.Ebinop .Olt plV (ci 4096 tint) tint) tbool)))
+        (.Sset (idOf 236) (ci 0 tint)))) Q e le m by
     refine H fun le1 g1 g6 => ?_
     refine wp_if (v := Val.of_bool (decide (fn = []) && decide (p.length < 4096))) (b := decide (fn = []) && decide (p.length < 4096)) (eval_tmp g6) (by simp [typeof]) ?_
     by_cases hd : fn = [] ∧ p.length < 4096
@@ -143,7 +143,7 @@ theorem wp_nameS {rest : statement} (C : Ctx xi ge e V O m₁) (hlen : lenFn xi 
     (hpl : (.pl, lb) ∈ vs) (hll : lb.length = 8) (hln : num lb = p.length)
     (hp : Held m O.j po p) (g : Tmp le ts) (hfile : (TFILE, .Vptr fb (ofs fo)) ∈ ts) (hP : (FP, .Vptr O.j (ofs po)) ∈ ts)
     {x y : List UInt8} (hx : Held m fb fo (x ++ 0 :: y)) (h0 : 0 ∉ x) (hxl : x.length < 2 ^ 64)
-    (h8 : (ts.map Prod.fst).contains (idOf 235) = false) (h9 : (ts.map Prod.fst).contains (idOf 236) = false) (h3 : (ts.map Prod.fst).contains (idOf 237) = false)
+    (h8 : (ts.map Prod.fst).contains (idOf 238) = false) (h9 : (ts.map Prod.fst).contains (idOf 239) = false) (h3 : (ts.map Prod.fst).contains (idOf 240) = false)
     (hret : p ≠ x → Rets ge e Q (-1) m) (hq : ∀ le', p = x → Tmp le' ts → Wp xi ge f rest Q e le' m) :
     Wp xi ge f (.Ssequence nameS rest) Q e le m := by
   have hln64 := num_lt lb
@@ -152,10 +152,10 @@ theorem wp_nameS {rest : statement} (C : Ctx xi ge e V O m₁) (hlen : lenFn xi 
   apply wp_seq; apply wp_seq; apply wp_seq
   refine wp_calls (hlen fb fo x y) (C.inE.none _ (by decide)) (args1 (eval_tmp (g _ hfile)) rfl) ⟨rfl, hx, h0⟩ ?_
   rintro t v m' ⟨rfl, rfl, rfl⟩
-  have g1 := g.set (idOf 235) (.Vlong (lr x.length)) h8
-  have e1 : PTree.get (idOf 235) (PTree.set (idOf 235) (.Vlong (lr x.length)) le) = some (.Vlong (lr x.length)) := temps_gss _ _ _
-  show Wp xi ge f _ _ e (PTree.set (idOf 235) (.Vlong (lr x.length)) le) m'
-  revert g1 e1; generalize PTree.set (idOf 235) (.Vlong (lr x.length)) le = le1; intro g1 e1
+  have g1 := g.set (idOf 238) (.Vlong (lr x.length)) h8
+  have e1 : PTree.get (idOf 238) (PTree.set (idOf 238) (.Vlong (lr x.length)) le) = some (.Vlong (lr x.length)) := temps_gss _ _ _
+  show Wp xi ge f _ _ e (PTree.set (idOf 238) (.Vlong (lr x.length)) le) m'
+  revert g1 e1; generalize PTree.set (idOf 238) (.Vlong (lr x.length)) le = le1; intro g1 e1
   refine wp_if (v := Val.of_bool (!decide (p.length = x.length))) (b := !decide (p.length = x.length)) (eval_bin (eval_v64 (C.inE.get .pl) hplv hll) (eval_tmp e1) ?_) (by simp [typeof]) ?_
   · rw [hln]; exact (rfl : _ = some (Val.of_bool (!Lib.Integers.Int64.eq (lr p.length) (lr x.length)))).trans (by rw [lr_eq (by omega) hxl])
   by_cases hd : p.length = x.length
@@ -164,7 +164,7 @@ theorem wp_nameS {rest : statement} (C : Ctx xi ge e V O m₁) (hlen : lenFn xi 
     refine wp_set (v := .Vint (ir 1)) (by simp only [Exec.evalExpr]) ?_
     exact wp_thenRet (p := true) (temps_gss _ _ _) (fun _ => wp_neg1 hf (hret fun h => hd (by rw [h]))) fun h => by cases h
   rw [decide_eq_true hd]
-  refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 237 (x := p) (y := x) (eval_tmp (g1 _ hP)) rfl (eval_tmp (g1 _ hfile)) rfl (eval_v64 (C.inE.get .pl) hplv hll) (by rw [hln]; rfl) hp hx.split.1 hd fun i hi => ?_
+  refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 240 (x := p) (y := x) (eval_tmp (g1 _ hP)) rfl (eval_tmp (g1 _ hfile)) rfl (eval_v64 (C.inE.get .pl) hplv hll) (by rw [hln]; rfl) hp hx.split.1 hd fun i hi => ?_
   refine wp_set (v := Val.of_bool (!decide (p = x))) (eval_cast (eval_tmp (temps_gss _ _ _)) (by rw [← hi]; exact castT i)) ?_
   refine wp_thenRet (temps_gss _ _ _) (fun hb => wp_neg1 hf (hret (by simpa using hb))) fun hb => hq _ (by simpa using hb) ((g1.set _ _ h3).set _ _ h9)
 end

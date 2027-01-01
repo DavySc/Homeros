@@ -55,7 +55,7 @@ abbrev O := jr.id.out
 abbrev N := jr.id.n
 abbrev FP := idOf 25
 abbrev FK := idOf 26
-abbrev T := idOf 221
+abbrev T := idOf 224
 abbrev tRd : type := .Tstruct (idOf 24) at0
 
 abbrev fld (i : ident) (t : type) : expr := .Efield (.Ederef (.Etempvar R (tptr tRd)) tRd) i t

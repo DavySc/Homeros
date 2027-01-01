@@ -171,10 +171,10 @@ theorem wp_cnt (g : Tmp le ((idOf 93, .Vlong (lr (0 : Nat))) :: (idOf 92, .Vlong
 
 /-- Each byte moves to its place, from the end, and each LF gets its CR. -/
 theorem wp_spread {cap : Nat} (g : Tmp le ((idOf 93, .Vlong (lr (s.count 10 : Nat))) :: (idOf 92, .Vlong (lr s.length)) :: L)) (hBL : (BP, .Vptr b (ofs 0)) ∈ L)
-    (hL : ∀ i ∈ [83, 94, 192, 193, 194], (L.map Prod.fst).contains (idOf i) = false) (hH : Held m b 0 s) (hr : Room m b 0 cap) (hc : s.length + s.count 10 ≤ cap) (hcap : cap < 2 ^ 62)
+    (hL : ∀ i ∈ [idOf 83, idOf 94, idOf 192, idOf 193, idOf 194], (L.map Prod.fst).contains i = false) (hH : Held m b 0 s) (hr : Room m b 0 cap) (hc : s.length + s.count 10 ≤ cap) (hcap : cap < 2 ^ 62)
     (hq : ∀ le' m', Tmp le' ((idOf 93, .Vlong (lr (s.count 10 : Nat))) :: (idOf 92, .Vlong (lr s.length)) :: L) → Wrote b 0 cap m m' → Held m' b 0 (crlf true s) → Q.normal E0 e le' m') : Wp xi ge f spreadL Q e le m := by
   let B : List (ident × val) := (idOf 93, .Vlong (lr (s.count 10 : Nat))) :: (idOf 92, .Vlong (lr s.length)) :: L
-  have cB : ∀ i ∈ [83, 94, 192, 193, 194], (B.map Prod.fst).contains (idOf i) = false := fun i hi => by
+  have cB : ∀ i ∈ [idOf 83, idOf 94, idOf 192, idOf 193, idOf 194], (B.map Prod.fst).contains i = false := fun i hi => by
     simp only [B, List.map_cons, List.contains_cons, hL i hi, Bool.or_false]
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hi
     rcases hi with rfl | rfl | rfl | rfl | rfl <;> decide
@@ -182,19 +182,19 @@ theorem wp_spread {cap : Nat} (g : Tmp le ((idOf 93, .Vlong (lr (s.count 10 : Na
     Held m' b 0 (s.take i) ∧ Held m' b (i + (s.take i).count 10) (crlf true (s.drop i))
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (eval_tmp g.tail.head) ?_
-  have g1 := g.put (idOf 94) (.Vlong (lr s.length)) (cB 94 (by simp))
+  have g1 := g.put (idOf 94) (.Vlong (lr s.length)) (cB _ (by simp))
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (v := .Vlong (lr (s.length + s.count 10 : Nat))) (eval_bin (eval_tmp g1.tail.tail.head) (eval_tmp g1.tail.head) ?_) ?_
   · refine (rfl : _ = some (Common.Values.val.Vlong (Lib.Integers.Int64.add _ _))).trans ?_
     rw [lr_add]; rfl
-  have g2 := g.put (idOf 83) (.Vlong (lr (s.length + s.count 10 : Nat))) (cB 83 (by simp))
+  have g2 := g.put (idOf 83) (.Vlong (lr (s.length + s.count 10 : Nat))) (cB _ (by simp))
   have sw : ∀ {le' : temp_env} {i j : Nat} {v w : val}, i ≠ j → idOf j ≠ idOf i → PTree.get (idOf i) le' = some v → Tmp le' B → (B.map Prod.fst).contains (idOf j) = false →
       Tmp (PTree.set (idOf j) w le') ((idOf i, v) :: (idOf j, w) :: B) := fun {le' i j v w} _ hn hv hB hj x hx => by
     cases hx with
     | head => rw [temps_gso _ _ hn.symm]; exact hv
     | tail _ hx => exact hB.put _ _ hj x hx
   refine wp_loop (I := I) (J := fun n t e' le' m' => ∃ n' < n, I n' t e' le' m') ?_ ?_ (n := s.length)
-    ⟨rfl, rfl, Only.refl _ _, s.length, rfl, Nat.le_refl _, by rw [List.take_length]; exact sw (by decide) (by decide) g1.head g1.tail (cB 83 (by simp)), by rwa [List.take_length], by rw [List.drop_length]; exact Held.nil _ _ _⟩
+    ⟨rfl, rfl, Only.refl _ _, s.length, rfl, Nat.le_refl _, by rw [List.take_length]; exact sw (by decide) (by decide) g1.head g1.tail (cB _ (by simp)), by rwa [List.take_length], by rw [List.drop_length]; exact Held.nil _ _ _⟩
   case refine_2 =>
     rintro n t e' le' m' ⟨n', hn, h⟩
     exact wp_skip ⟨n', hn, by rw [append_E0]; exact h⟩
@@ -220,7 +220,7 @@ theorem wp_spread {cap : Nat} (g : Tmp le ((idOf 93, .Vlong (lr (s.count 10 : Na
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (hdec (by omega) g3.tail.head) ?_
   rw [show i + 1 + q - 1 = i + q by omega]
-  have g4 := (g3.tail.tail.set (idOf 192) (.Vlong (lr (i + q : Nat))) (cB 192 (by simp)))
+  have g4 := (g3.tail.tail.set (idOf 192) (.Vlong (lr (i + q : Nat))) (cB _ (by simp)))
   refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
   refine wp_set (hdec (by omega) (?_ : PTree.get (idOf 94) _ = some (Common.Values.val.Vlong (lr (i + 1 : Nat))))) ?_
   · rw [temps_gso _ _ (by decide), temps_gso _ _ (by decide)]; exact g3.head
@@ -234,7 +234,7 @@ theorem wp_spread {cap : Nat} (g : Tmp le ((idOf 93, .Vlong (lr (s.count 10 : Na
     | head => exact temps_gss _ _ _
     | tail _ hx => cases hx with
       | head => simp (config := {decide := true}) only [le5, temps_gso, temps_gss]
-      | tail _ hx => exact ((((g3.tail.tail.set (idOf 192) _ (cB 192 (by simp))).set (idOf 83) _ (cB 83 (by simp))).set (idOf 193) _ (cB 193 (by simp))).set (idOf 94) _ (cB 94 (by simp))) x hx
+      | tail _ hx => exact ((((g3.tail.tail.set (idOf 192) _ (cB _ (by simp))).set (idOf 83) _ (cB _ (by simp))).set (idOf 193) _ (cB _ (by simp))).set (idOf 94) _ (cB _ (by simp))) x hx
   have t251 : PTree.get (idOf 192) le5 = some (.Vlong (lr (i + q : Nat))) := by simp (config := {decide := true}) only [le5, temps_gso, temps_gss]
   have t252 : PTree.get (idOf 193) le5 = some (.Vlong (lr i)) := by simp (config := {decide := true}) only [le5, temps_gso, temps_gss]
   clear_value le5
@@ -272,7 +272,7 @@ theorem wp_spread {cap : Nat} (g : Tmp le ((idOf 93, .Vlong (lr (s.count 10 : Na
     refine wp_set (hdec (by omega) g5.tail.head) ?_
     refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
     have g6 : Tmp (PTree.set (idOf 83) (.Vlong (lr (i + q - 1 : Nat))) (PTree.set (idOf 194) (.Vlong (lr (i + q - 1 : Nat))) le5)) ((idOf 94, .Vlong (lr i)) :: (idOf 83, .Vlong (lr (i + q - 1 : Nat))) :: B) :=
-      sw (by decide) (by decide) (by rw [temps_gso _ _ (by decide)]; exact g5.head) (g5.tail.tail.set (idOf 194) _ (cB 194 (by simp))) (cB 83 (by simp))
+      sw (by decide) (by decide) (by rw [temps_gso _ _ (by decide)]; exact g5.head) (g5.tail.tail.set (idOf 194) _ (cB _ (by simp))) (cB _ (by simp))
     refine wp_store8 (c := 13) (g6 _ (.tail _ (.tail _ (.tail _ (.tail _ hBL))))) (eval_tmp (by rw [temps_gso _ _ (by decide)]; exact temps_gss _ _ _)) rfl
       (rm W2 (by omega)) (by omega) (w := .Vint (ir 13)) (by simp only [Exec.evalExpr]) (by rfl) fun m3 w3 hC => ?_
     refine ⟨i, by omega, rfl, rfl, W2.trans (w3.mono fun _ _ h => ⟨h.1, by have := h.2.1; omega, by have := h.2.2; omega⟩), i, rfl, by omega, ?_, ?_, ?_⟩
