@@ -124,6 +124,7 @@ def insert(r, keys, cmd=True, sure=True, typed=False):
     if cmd:
         keys.append(r.choice(['i', 'a', 'I', 'A', 'o', 'O', 'gI', 'gi', 'R', 's', 'S', 'C']))
         # 3S and 3C fail past the last line
+        if typed and keys[-1] == 'gi': keys[-1] = 'i'
         if keys[-1] in ('S', 'C') and len(keys) > 1 and keys[-2].isdigit(): sure = False
     if typed:
         keys += [r.choice(TYPED) for _ in range(r.randint(1, 5))] + ['<Esc>']
@@ -369,10 +370,10 @@ def gen_line(r):
 # cursors are compared too; zq{motion} places them too.  Not built yet,
 # so not sent: Visual mode at the cursors (so no v_zq: the cursors move
 # with a Visual motion) and v_Q (its 'follow' mode),
-# yanks and puts (each cursor's own registers), : and macros at the cursors,
+# yanks and puts (each cursor's own registers), gi (its own '^), : and macros at the cursors,
 # g- and g+ (they take the cursors back too: Q j Q j g- leaves none).
 MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>', 'zq', 'zq']
-MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.')]
+MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.', ']p', '[p', ']P')]
 def mc_command(r, keys):
     x = r.random()
     if x < .3:
