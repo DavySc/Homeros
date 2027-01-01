@@ -1632,3 +1632,7 @@ debug front: the start's time never taken, so every file opened since counts as 
 debug front: a file first opened since the start always waits (review of PR 364, S6)~test TESTS=debug_front~~src/debug/debug.c~	return core_modified(b) || (~	return 1 || core_modified(b) || (
 clr: Shift+F5 ends the engine and leaves the program (the flow's check for this run's program)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~HR hr = state == HELD ? CALL(process, 10, HR (*)(Obj *, uint32_t), 0) : 0;   /* Terminate */~HR hr = 0; state = DONE;
 debug front: with no program the windows show from the top (flow_cs_debug's second run)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/debug.c~core_buf_fill(e, b, s.s, s.n, nframes ? SIZE_MAX : 0);~core_buf_fill(e, b, s.s, s.n, SIZE_MAX);
+clr: Ctrl-C while the program runs does nothing~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~cmd.c.kind == SESSION_HALT && state == RUNNING~cmd.c.kind == SESSION_HALT && state == DONE
+clr: Break All's Stop without its Continue at the next run~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~			state = HELD, owed = 1;¶			while (i < k~			state = HELD;¶			while (i < k
+clr: Break All's stop on the first thread, which may be the runtime's with no frame~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~.thread = i < k ? t[i] : 0}~.thread = t[0]}
+specs: ClrStop with Break All's Stop not continued at the Go~specs~find design/specs -name '*.cfg' ! -name ClrStop_ok.cfg -delete~design/specs/ClrStop_ok.cfg~ Variant = "ok"~ Variant = "breakowes"

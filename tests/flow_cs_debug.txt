@@ -87,9 +87,20 @@ see debug: ended
 keys :CMake debug caught<CR>
 see caught 1
 see the program ended with code 7
-# Shift+F5 while the program runs ends it, and the engine with it; F5 then starts a new session
+# Ctrl-C while the program runs stops it where it is (Break All); F9 while it runs is in force at once;
+# Shift+F5 while it runs ends it, and the engine with it; F5 then starts a new session
 keys :CMake debug spin<CR>
 see spinning
+keys <C-c>
+see debug: halted
+see App.dll!Modes.Run() Line 28
+keys <F5>
+$ sleep 1
+keys <C-w>k:28<CR><F9>
+see debug: breakpoint
+see → 28
+keys <C-S-F9><F5>
+$ sleep 1
 keys <S-F5>
 see debug: ended
 $ d=$(pwd -P); for i in $(seq 100); do { pgrep -f "$d/.*[A]pp[.]dll" || pgrep -x homeros-clr | xargs -rI{} readlink /proc/{}/cwd | grep -qxF "$d"; } || exit 0; sleep 0.1; done; exit 1

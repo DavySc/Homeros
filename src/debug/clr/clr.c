@@ -13,7 +13,7 @@
    offset in it: its MethodDef row times 2^32 plus the offset.  Lines and names come from the
    assembly's Portable PDB (../engine/ppdb.c) beside it; methods of other assemblies have none.
 
-   First slice: launch, F5 to breakpoints, F10, F11, Shift+F11, Shift+F5, the Call Stack, the
+   First slice: launch, F5 to breakpoints, F10, F11, Shift+F11, Shift+F5, Ctrl-C, the Call Stack, the
    threads, Locals and Watch; Set Next Statement, Run To Cursor, conditions, Memory and the
    Disassembly are not here yet (an ask of them has an empty answer). */
 #include <dlfcn.h>
@@ -567,6 +567,8 @@ static void locals(Obj *fr, Obj *il, uint32_t k, void *ctx)
 	RELEASE(md), RELEASE(m);
 }
 
+static void none(Obj *fr, Obj *il, uint32_t n, void *ctx) { (void)fr, (void)il, (void)n, (void)ctx; }
+
 static uint32_t threads(uint32_t *ids, uint32_t cap)
 {
 	Obj *e = NULL, *t = NULL;
@@ -803,6 +805,15 @@ int main(void)
 			state = RUNNING;
 			if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */
 		} else if (cmd.c.kind == SESSION_ASK) answer(n, state == HELD);
+		else if (cmd.c.kind == SESSION_HALT && state == RUNNING && !quit && !CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) {
+			/* Ctrl-C (Break All), or F9 while it runs: Stop, which owes a Continue as a stop does (ClrStop.tla, Halt); a step
+			   it cuts short ends at the next run, as after a breakpoint.  The stop is the first thread's with a frame of IL (the
+			   runtime's own threads have none; before a first stop the editor has no thread).  One that comes while nothing runs is dropped, as the engine thread's (DebugPlace.tla) */
+			uint32_t t[64], k = threads(t, 64), i = 0;
+			state = HELD, owed = 1;
+			while (i < k && !frames(t[i], 0, 1, none, NULL)) i += 1;
+			tell((SessionEvent){.stop = {.kind = TARGET_HALT, .thread = i < k ? t[i] : 0}});
+		}
 		else if (cmd.c.kind == SESSION_QUIT) {
 			/* Terminate, which the runtime takes only from a stopped process (0x80131302 from a running one, measured): one that runs
 			   is stopped first, which owes a Continue as a stop does; its ExitProcess comes (DONE), the events before it continued
