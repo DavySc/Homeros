@@ -1,0 +1,109 @@
+caught	snip: the core never tells the stops of an edit	==23802==ERROR: AddressSanitizer: requested allocation size 0xfffffffffffffff2 (0x7f8 after adjustments for alignment, red zones etc.) exceeds maximum supported
+caught	snip: the stops jumped to do not grow at their start	FAIL test_snip
+caught	snip: a stop next to the stops jumped to is pushed on (no lock)	FAIL test_snip
+caught	snip: text inside a placeholder counted as a placement	FAIL test_snip
+caught	snip: mirrors never set	FAIL test_snip
+caught	snip: TextChanged forgotten when a typed key leaves Insert mode	FAIL test_snip
+caught	snip: the cursor may leave the stops	FAIL test_snip
+caught	snip: a join spliced as its whole lines	FAIL test_snip
+caught	snip: a mirror spliced as only what changed	FAIL test_snip
+caught	snip: Enter at the end of a line spliced after the break	FAIL test_snip
+caught	snip: Enter in a line moves the rest of it whole	FAIL test_snip
+caught	snip: CTRL-W in select mode a window command	FAIL test_snip
+caught	snip: Enter with nothing picked takes the first item	FAIL test_snip
+caught	snip: the popup's Tab does not pick	FAIL test_snip
+caught	snip: the popup opens in any buffer	FAIL test_snip
+caught	snip: a block with no name line taken as a snippet	FAIL test_snip
+caught	snip: a bare stop left empty	FAIL test_snip
+caught	snip: unmapped S-Tab does nothing in Insert mode	FAIL test_snip
+caught	snip: an unnamed buffer asks for its .sql ending	src/snip/snip.c:114:13: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught	snip: a cursor inside a rewritten mirror stays past its text	FAIL test_snip
+caught	snip: a cursor on a line a rewritten mirror lost stays there	FAIL test_snip
+caught	snip: a blank that Esc emptied is read before its start	src/snip/snip.c:263:17: runtime error: index 18446744073709551615 out of bounds for type 'unsigned char [4]'
+caught	snip: a jump's mirror write comes after its keys (its own undo step)	FAIL test_snip
+caught	snip: a change on the cursor's line does not rerun CursorMoved	FAIL test_snip
+caught	snip: a stop ending at a line start selects up to its last byte	FAIL test_snip
+caught	snip: the file's group not ranked first	FAIL test_snip
+caught	snip: task snippets outside task files	FAIL test_snip
+caught	snip: proc files ranked by the word proc, not the helpers	FAIL test_snip
+caught	snip: a later word of the file name wins	FAIL test_snip
+caught	snip: a surrounded line keeps the first line's indent	FAIL test_snip
+caught	snip: no $0, the area is lost	FAIL test_snip
+caught	snip: a line area includes its indent	FAIL test_snip
+caught	snip: a character area misses its last character	FAIL test_snip
+caught	snip: a saved catalogue is not read again	FAIL test_snip
+caught	snip: a new snippet's $ read as a blank	FAIL test_snip
+caught	snip: a new snippet keeps its first line's indent	FAIL test_snip
+caught	snip: Ctrl-X in the changed catalogue refused as :e is	FAIL test_snip
+caught	snip: Ctrl-X takes a snippet whose name starts so	FAIL test_snip
+caught	snip: a snippet taken out leaves its blank line	FAIL test_snip
+caught	snip: a first snippet's directory not made	tests/test_snip.c:1121:2: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught	snip: a first snippet after an empty line	FAIL test_snip
+caught	snip: New snippet hidden by what is typed	FAIL test_snip
+caught	snip: Ctrl-X on New snippet makes one	FAIL test_snip
+caught	snip: a new snippet not named as typed	FAIL test_snip
+caught	snip: the picker does not name its keys	FAIL test_snip
+caught	snip: Ctrl-E deletes	FAIL test_snip
+caught	snip: Ctrl-E misses a snippet without a description	FAIL test_snip
+caught	snip: a less indented line of a new snippet loses blanks between words	FAIL test_snip
+caught	snip: a new snippet keeps its lines' tabs	FAIL test_snip
+caught	snip: a new snippet's indent is its last line's	FAIL test_snip
+caught	snip: Ctrl-X leaves the cursor where it was	FAIL test_snip
+caught	snip: a new snippet's name scrolled out of view	FAIL test_snip
+caught	snip: a new snippet does not say that :w keeps it	FAIL test_snip
+caught	snip: New snippet does not say what names it	FAIL test_snip
+caught	snip: New snippet shows what was behind it as its body	FAIL test_snip
+caught	snip: a catalogue that cannot be looked at empties the list	tests/test_snip.c:1124:2: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught	snip: the picker lists no snippets	FAIL test_snip
+caught	snip: the picker shows no description	FAIL test_snip
+caught	snip: the picker previews no body	FAIL test_snip
+caught	snip: the picker opens a file on Enter	FAIL test_snip
+caught	snip: a surround takes the text's last line break	FAIL test_snip
+caught	snip: a block surrounded corner to corner	FAIL test_snip
+caught	snip: a blank first line's indent counted one short	FAIL test_snip
+caught	snip: the list is not ranked again for a new buffer or prompt	FAIL test_snip
+caught	snip: a heading's words after its '(' count	FAIL test_snip
+caught	snip: later lines of the area are not indented as the $0 line	FAIL test_snip
+caught	snip: the picker's prompt filters the first list, not the popup's order	FAIL test_snip
+caught	snip: the preview shows the description	FAIL test_snip
+caught	snip: group() takes the last word, not the first	FAIL test_snip
+caught	snip: a task file ranks no group first	FAIL test_snip
+caught	snip: a new prompt keeps the old preview	FAIL test_snip
+caught	snip: Enter inserts the first snippet, not the selected one	FAIL test_snip
+caught	snip: the picker sorts by score again	FAIL test_snip
+caught	snip: the area takes the text's last byte on a V area too	FAIL test_snip
+caught	snip: a new prompt keeps the old selection	FAIL test_snip
+caught	snip: a comma in parentheses starts a name	FAIL test_snip
+caught	snip: letters typed ahead of a comma or Tab not in the copies	FAIL test_snip
+caught	snip: a name more without the text of a number from outside	FAIL test_snip
+caught	snip: a second comma is typed	FAIL test_snip
+caught	snip: a comma leaves the name chosen	FAIL test_snip
+caught	snip: a comma after the word, not the text, of a blank	FAIL test_snip
+caught	snip: * takes a column the snippet writes	FAIL test_snip
+caught	snip: * takes a table's name for its column	FAIL test_snip
+caught	snip: * reads the type of a column of none	src/snip/snip.c:1170:40: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught	snip: * keeps the blank it was typed in	FAIL test_snip
+caught	snip: an empty name's lines stay	FAIL test_snip
+caught	snip: an empty name goes, its join stays	FAIL test_snip
+caught	snip: a first name goes, the join after it stays	FAIL test_snip
+caught	snip: a name more in one repeat only	FAIL test_snip
+caught	snip: a name more is not indented	FAIL test_snip
+caught	snip: a name more grows the one before it	FAIL test_snip
+caught	snip: what a blank is in does not grow	FAIL test_snip
+caught	snip: the copy of a blank misses the snippet in it	FAIL test_snip
+caught	snip: a snippet in a blank ends the outer	FAIL test_snip
+caught	snip: a snippet's blanks after the outer's next	FAIL test_snip
+caught	snip: a repeat's name by its number in the inner snippet	FAIL test_snip
+caught	snip: names at the end of a snippet in a blank	FAIL test_snip
+caught	snip: an outer number in a repeat is one of its own	FAIL test_snip
+caught	snip: no names at a blank	FAIL test_snip
+caught	snip: a mirror's place not asked	FAIL test_snip
+caught	snip: words and functions among a blank's names	FAIL test_snip
+caught	snip: Enter on a name stays in its blank	FAIL test_snip
+caught	snip: Enter on a function leaves its blank	FAIL test_snip
+caught	snip: a name picked goes before the placeholder	FAIL test_snip
+caught	snip: Backspace in a blank ends the snippet	FAIL test_snip
+caught	snip: Esc leaves a blank's list open	FAIL test_snip
+caught	snip: names at a blank while a macro is recorded	FAIL test_snip
+caught	snip: a variable is no name for a blank	FAIL test_snip
+END

@@ -1,0 +1,78 @@
+caught	image: laid over bg without rounding	FAIL test_image
+caught	image: the padding past the image is black, not bg	FAIL test_image
+caught	image: red and blue swapped	FAIL test_image
+caught	image: the cache ignores bg	FAIL test_image
+caught	image: the cache ignores mtime	FAIL test_image
+caught	image: the cache ignores the box	FAIL test_image
+caught	image: the cache ignores the cell's height	FAIL test_image
+caught	image: the cache ignores the cell's width	FAIL test_image
+caught	image: the cache ignores the box's height	FAIL test_image
+caught	image: the cache ignores the file's size	FAIL test_image
+caught	image: the cache takes another file of the same size and mtime	FAIL test_image
+caught	image: a file that does not decode is read again at every lookup	FAIL test_image
+caught	image: a reused slot keeps its generation	FAIL test_image
+caught	image: draw ignores the generation	FAIL test_image
+caught	image: stretched to the box, not fitted	FAIL test_image
+caught	image: scaled up to the box	FAIL test_image
+caught	image: put ignores skip	FAIL test_image
+caught	image: put past the grid's right edge	FAIL test_image
+caught	image: draw copies a cell too wide	==25527==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x523000003600 at pc 0x7f2b756fb42e bp 0x7ffcae811740 sp 0x7ffcae810ee8
+caught	image: a frame allocates	FAIL test_image
+caught	image: a lookup that hits allocates	FAIL test_image
+caught	image: the least recently used slot is never reused	FAIL test_image
+caught	image: a picture the budget took out is not read again	FAIL test_image
+caught	image: no budget: every image kept	FAIL test_image
+caught	latex: the colour is not part of the name	FAIL test_image
+caught	latex: the #+LATEX_HEADER lines are not part of the name	FAIL test_image
+caught	latex: one batch for two preambles	FAIL test_image
+caught	latex: one batch for two directories	FAIL test_image
+caught	latex: a fresh fragment joins one to go alone	FAIL test_image
+caught	latex: a fragment given up is tried again	FAIL test_image
+caught	latex: a failed batch gives up all its fragments	FAIL test_image
+caught	latex: a fragment in error goes again with the rest	FAIL test_image
+caught	latex: the rest of a failed batch each alone	FAIL test_image
+caught	latex: an error in the preamble not given up at once	FAIL test_image
+caught	latex: an error past the last fragment blamed on it	FAIL test_image
+caught	latex: the lines of a fragment not counted	FAIL test_image
+caught	latex: the #+LATEX_HEADER lines not counted	FAIL test_image
+caught	latex: a queued fragment queued again	FAIL test_image
+caught	latex: an extra page goes unnoticed	FAIL test_image
+caught	latex: page numbers padded past 9 pages	FAIL test_image
+caught	latex: the pages of a failed batch stay	FAIL test_image
+caught	latex: what latex leaves stays	FAIL test_image
+caught	latex: a batch past its size	src/image/latex.c:218:9: runtime error: index 65 out of bounds for type 'int [65]'
+caught	latex: one run at a time	FAIL test_image
+caught	latex: a fragment TeX never finishes runs for ever	FAIL test_image
+caught	latex: the timeout left armed after the batch	FAIL test_image
+caught	latex: done without a redraw	FAIL test_image
+caught	latex: TeX's input left open	FAIL test_image
+caught	latex: the fragment read to its NUL	FAIL test_image
+caught	latex: latex given a name from where it does not run	FAIL test_image
+caught	latex: the batch never started	FAIL test_image
+caught	latex: the #+LATEX_HEADER lines left out	FAIL test_image
+caught	latex: the fragment in black, not its colour	FAIL test_image
+caught	latex: a directory too long for the batch's names	==22390==ERROR: AddressSanitizer: global-buffer-overflow on address 0x55de56cd6840 at pc 0x7f361b2a7923 bp 0x7ffc84b97890 sp 0x7ffc84b97038
+caught	image: an SVG of no size rasterised	FAIL test_image
+caught	image: an SVG drawn at a fixed size, not from the cell	FAIL test_image
+caught	image: a TikZ diagram drawn without its edges	FAIL test_image
+caught	image: an SVG too big to hold rasterised	==23790==ERROR: AddressSanitizer: out of memory: allocator is trying to allocate 0x8cd8f7490 bytes
+caught	image: a new picture keeps its version	FAIL test_image
+caught	image: the wallpaper fully opaque	FAIL test_image
+caught	image: the wallpaper's cover cut from its top	FAIL test_image
+caught	image: the wallpaper's cover as wide as the picture	FAIL test_image
+caught	image: the wallpaper kept for another bg	FAIL test_image
+caught	image: the wallpaper kept after its file changed	FAIL test_image
+caught	latex: equation numbers run on from the fragment before	FAIL test_image
+caught	latex: a batch that made a page too few kept	FAIL test_image
+caught	own: a slot taken again is not dropped first	==6372==ERROR: LeakSanitizer: detected memory leaks
+NOAPPLY	own: a dropped slot still counts as in use	
+NOAPPLY	own: a dropped slot's file still hits	
+caught(build)	own: the budget drops free slots	src/image/image.c:78:32: error: unused parameter 'held_only' [-Werror=unused-parameter]
+NOT CAUGHT	own: out of memory is remembered	
+caught	own: the budget drops free slots too	FAIL test_image
+caught	flows: a window function picked writes its label	tests/flow_complete.txt:19: FAIL see ver (partition by region order by sold_on rows between unbounded preceding and current row) as
+caught	flows: a comma in a repeat is typed	tests/flow_complete.txt:35: FAIL see insert into parcel (height, weight) values (@height, @weight);
+caught	flows: a name taken in a blank does not go on	tests/flow_complete.txt:29: FAIL see Column
+caught	flows: New snippet inserts itself	tests/flow_complete.txt:43: FAIL see -- hkmine : what it does
+caught	flows: the popup never opens as you type	tests/flow_complete.txt:12: FAIL see one row
+END
