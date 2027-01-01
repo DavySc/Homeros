@@ -1,0 +1,6 @@
+$ printf 'l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\n' > a.txt
+start a.txt
+see l8
+keys <C-w>s<C-w><Space><Space>
+keys <Esc>G<C-w><Space>5<Esc>k
+$ sleep 1
