@@ -847,6 +847,32 @@ static void kinds_check(void)
 	git_free();
 }
 
+/* a submodule is listed when its commit moved, not for edits inside it
+   (which git reads every file of it to find: with an index it can't read
+   it fails, and no untracked file is listed), and SPC g d on the work
+   tree says the same */
+static void submodule_check(void)
+{
+	for (int moved = 0; moved < 2; moved++) {
+		free(run("rm -rf '%s' && mkdir -p '%s/lib' && cd '%s' && git init -q -b main --template= . && git config user.name T "
+		         "&& git config user.email t@e && echo a > a.txt && cd lib && git init -q -b main --template= . && git config user.name T "
+		         "&& git config user.email t@e && echo l > l.txt && git add . && git commit -qm l && cd .. && git add . 2>/dev/null "
+		         "&& git commit -qm init && echo b >> a.txt && echo n > new.txt && cd lib && echo m >> l.txt && if [ %d = 1 ]; then git commit -qam m; else echo x > .git/index; fi",
+		         repo, repo, repo, moved));
+		git_free();
+		CHECK(git_status(&e, repo) == 0);
+		settle();
+		if (!*heading("a.txt") || !*heading("new.txt") || !*heading("lib") != !moved)
+			fail("submodule", moved ? "commit in it" : "edit in it", "new.txt's heading: %s, lib's: %s", heading("new.txt"), heading("lib"));
+		git_key(&e, 'd'); git_key(&e, 'w');
+		settle();
+		while (git_ha && git_ha->busy) CHECK(loop_once(20) == 0);
+		if (!git_ha || !strstr(git_ha->v.text.s, "a.txt") || !strstr(git_ha->v.text.s, "lib") != !moved)
+			fail("submodule", "d w", "%s", moved ? "lib not in the diff" : "lib in the diff");
+	}
+	git_free();
+}
+
 /* a conflict whose file the other side deleted: listed, with who did what
    (the cached diff's "* Unmerged path", magit's note) */
 static void conflict_check(void)
@@ -1535,6 +1561,7 @@ int main(void)
 		diff_region_check();
 		visual_check();
 		kinds_check();
+		submodule_check();
 		conflict_check();
 #endif
 		unmerged_check();

@@ -127,6 +127,7 @@ picker: git's / names kept on Windows, a buffer's file listed twice~win WIN=tool
 file manager: the cursor not kept on the name (constrain_cursor)~test TESTS=tools_oilbuf~~src/tools/oil.c~if (oil_head(l, n, &q) >= 0 && e->win->col < q) core_goto(e, e->win->line, q);~if (oil_head(l, n, &q) >= 0 && 0) core_goto(e, e->win->line, q);
 file manager: the cursor not put on the name it came from~test TESTS=tools_oilbuf~~src/tools/oil.c~if (v > 0 && !strcmp(E[v].name, name)) line = l;~if (v > 0 && !strcmp(E[v].name, name)) line = SIZE_MAX;
 file manager: n runs the actions too~test TESTS=tools_oilbuf~~src/tools/oil.c~	if (C.n && yes) {~	if (C.n) {
+file manager: a change no loop has read is taken for ours by a move~test TESTS=tools_oilbuf~~src/tools/oil.c~if (x->watch >= 0 && x->watch != fd) core_watch(e, fd = x->watch);~if (x->watch >= 0 && x->watch != fd) fd = x->watch;
 file manager: q to the oldest buffer before it, not the newest~test TESTS=tools_oilbuf~~src/tools/oil.c~const Orig *o = &orig[(norig - k) % 16];~const Orig *o = &orig[(k - 1) % 16];
 file manager: a changed buffer listed again when shown~test TESTS=tools_oilbuf~~src/tools/oil.c~	} else if (core_modified(b)) return 0;   /* a changed one stays as it is */~	}
 file manager: Enter opens a renamed line by its old name~test TESTS=tools_oilbuf~~src/tools/oil.c~&& !strcmp(E[v].name, name));~&& 1);
@@ -394,6 +395,9 @@ tools: Lean's SPC m r takes a file alone's run owed its build~test TESTS=tools_c
 tools: Lean's SPC m r runs the file as on disk, the buffer unwritten~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key != 'c' && core_modified(e->buf)~	if (key == 'm' && core_modified(e->buf)
 oil: what a buffer with edits missed does not show after u~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!core_modified(b)
 oil: a change it missed warns W11 at the next edit~test TESTS=tools_oilbuf~~src/tools/oil.c~!(b->changed = 2 * core_modified(b))~!(b->changed = core_modified(b))
+picker: grep looks into submodules (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (s = mods.s; nm--;~	for (s = mods.s; 0 && nm--;
+picker: grep leaves out every folder with a submodule's name (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"--glob=!/%s"~"--glob=!**/%s"
+picker: grep looks into the last submodule of a .gitmodules without its last newline (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		if (part.n) module(&mods, part.s, part.n);¶~
 go: SPC m n reads the tree from before the last edit~test TESTS=tools_cmake~~src/tools/cmake.c~		core_parse(e, e->buf, NULL);¶~
 tools: a picker's right side in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x + b.w - 1, "│", FACE_NONE);
 tools: the selected row's borders on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~&& c > l.x && c < l.x + l.w - 1 ?~&& c >= l.x && c <= l.x + l.w - 1 ?

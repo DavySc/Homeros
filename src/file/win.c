@@ -264,7 +264,7 @@ void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void 
 	FindClose(h);
 }
 
-int state_abs(const char *path, char *out)
+int file_real(const char *path, char *out)
 {
 	wchar_t full[PATH_MAX];
 	DWORD n = fullw(path, full);

@@ -238,7 +238,7 @@ fail:
 int journal_open(const char *path, Journal **j, Text **t, unsigned *state, FileId *id)
 {
 	char file[PATH_MAX];
-	return state_abs(path, file) ? -1 : open_as(JOURNAL_TEXT, file, file, WAIT, j, t, state, id);
+	return file_real(path, file) ? -1 : open_as(JOURNAL_TEXT, file, file, WAIT, j, t, state, id);
 }
 
 int journal_nr(const Journal *j) { return atoi(j->file); }   /* a path starts with no digit */

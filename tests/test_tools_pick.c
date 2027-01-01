@@ -181,6 +181,15 @@ static void projects(void)
 	unsetenv("GIT_DIR");
 	/* grep and the preview in the project too, not in the cwd */
 	expect_grep("needle", "sub/b.c:1|");
+	/* not in a submodule, as the file list; its name alone does not hide
+	   another folder's */
+	CHECK(!system("cd proj && mkdir -p ext/lib sub/ext/lib && echo needle | tee ext/lib/l.c > sub/ext/lib/m.c"
+	              " && printf '[submodule \"l\"]\\n\\tpath = ext/lib\\n\\turl = x\\n[submodule \"k\"]\\n\\tpath = ext/none\\n' > .gitmodules"));
+	expect_grep("needle", "sub/b.c:1|sub/ext/lib/m.c:1|");
+	expect_grep("needle -- -g *.c", "sub/b.c:1|sub/ext/lib/m.c:1|");
+	CHECK(!system("cd proj && printf '[submodule \"l\"]\\n\\tpath = ext/lib' > .gitmodules"));
+	expect_grep("needle", "sub/b.c:1|sub/ext/lib/m.c:1|");
+	CHECK(!system("cd proj && rm -r .gitmodules ext sub/ext"));
 	CHECK(!tools_pick(&e, PICK_FILES));
 	type("sub/p");
 	CHECK(drawn("previewme"));

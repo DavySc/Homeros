@@ -27,6 +27,8 @@ keys \r\i
 see ⊢ q
 keys ciwhq<Esc>
 see No goals.
+# Lean sends the goals first; the error's sign goes when its message does
+see   4     exact hq
 not Type mismatch
 keys :q!<CR>:q!<CR>
 end

@@ -1262,7 +1262,8 @@ int core_buf_rename(Editor *e, Buf *b, const char *path)
 	b->path = name;
 	b->full = full;
 	/* a copy, as a move to another file system makes, is another file; one that
-	   changed keeps the old identity, so that the watch sees it */
+	   changed keeps the old identity, so that the watch sees it.  One of the
+	   same length cannot be told from a copy here: the caller looks first */
 	FileId id;
 	if (!b->changed && !file_id(path, &id) && id.size == b->id.size && (id.dev != b->id.dev || id.ino != b->id.ino)) b->id = id;
 	/* the unsaved text is in the new journal before the old one goes; what

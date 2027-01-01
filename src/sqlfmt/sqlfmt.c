@@ -5,11 +5,13 @@
    a Text and Bombus's bytes-in, bytes-out calls, and turns its findings
    into diagnostics as Bombus's own VS Code extension shows them
    (editors/vscode/extension.js). */
+#include <limits.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include "bombus.h"
 #include "../tools/config.h"
+#include "file.h"
 #include "sql.h"
 #include "sqlfmt.h"
 #include "str.h"
@@ -61,12 +63,19 @@ static const char *load(const Text *t, size_t *n)
 	return src;
 }
 
-/* Bombus has no Oracle dialect yet: that text is left as it is */
-static int foreign(const Text *t) { return sql_dialect(t) == 'o'; }
+/* Bombus has no Oracle and no ClickHouse dialect yet: that text is left as
+   it is.  ClickHouse's is any .sql in its source (its tests, 1,244 of 1,498
+   of which :w would change, measured). */
+static int foreign(const char *path, const Text *t)
+{
+	static const char *const mark[] = { "tests/clickhouse-test", NULL };
+	char full[PATH_MAX], root[PATH_MAX];
+	return sql_dialect(t) == 'o' || (path && !file_full(path, full) && !file_root(full, mark, root));
+}
 
 int sqlfmt(const char *path, const Text *t, size_t *a, size_t *z, const char **res, size_t *n)
 {
-	if (foreign(t)) return *a = *z = *n = 0, *res = "", 0;
+	if (foreign(path, t)) return *a = *z = *n = 0, *res = "", 0;
 	size_t len, on, nf, oa, oz, at = SIZE_MAX;
 	BmFinding *f;
 	const char *s = load(t, &len);
@@ -106,7 +115,7 @@ static int word(unsigned char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' &&
 
 int sqlfmt_check(const char *path, const Text *t, LspDiag **v)
 {
-	if (foreign(t)) return *v = NULL, 0;
+	if (foreign(path, t)) return *v = NULL, 0;
 	size_t len, nf;
 	BmFinding *f;
 	const char *s = load(t, &len);

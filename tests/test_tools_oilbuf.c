@@ -414,6 +414,14 @@ int main(void)
 	CHECK(!core_modified(mv) && !strstr(e.msg, "E13"));
 	type("u");
 	CHECK(!strcmp(line(0), "select 1"));
+	/* another program's text of the same length, saved over the file while
+	   the float waits, is not taken for ours (review of PR 372) */
+	CHECK(!tools_oil(&e, NULL));
+	at("brand.txt");
+	type("Cbrand2.txt\x1b:w\r");
+	CHECK(!system("tr a-z A-Z <brand.txt >t && mv t brand.txt"));
+	type("y");
+	CHECK(exists("brand2.txt") && core_write(&e, mv, 0) && strstr(e.msg, "E13"));
 	(void)a;
 	return 0;
 }

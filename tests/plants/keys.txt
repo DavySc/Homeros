@@ -33,12 +33,10 @@ keys: CTRL-D and CTRL-U that cannot scroll do not beep, so a macro goes on (reco
 keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return !u_save(W->line, W->line) && open_line(dir);
 keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ?~if (0 ?
 keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	return n > k && !memcmp(B->path + n - k, ext, k);~	return n > k && 0;
-keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1));~(size_t)oap->end.lnum));
 keys: gqq is not gqgq (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~	if (cap->oap->op_type == OP_FORMAT) { cap->cmdchar~	if (0) { cap->cmdchar
 keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/normal.c~ && oap->op_type != OP_FORMAT && oap->op_type != OP_INDENT && oap->end.lnum~ && oap->op_type != OP_INDENT && oap->end.lnum
 keys: the save looks for .slang only in the file's own directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~			if (n <= 1 || (n == 3 && d[1] == ':')) break;~			break;
 keys: a relative path looks for .slang from the root, not the working directory (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (B->path[0] != '/' && B->path[0] != '\\' && B->path[1] != ':') {~	if (0) {
-keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text));~case 8: ;
 keys: gq breaks before the blank at textwidth, not at it (recorded traces)~test TESTS=~~src/keys/ops.c~				if (i > wantcol) {~				if (i >= wantcol) {
 keys: gq leaves the cursor on the last paragraph line, not the last line it went over (recorded traces)~test TESTS=~~src/keys/ops.c~	}¶	W->line = (size_t)l;¶}~	}¶}
 keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)~test TESTS=~~src/keys/ops.c~if (need_set_indent) set_indent(~if (need_set_indent && 0) set_indent(
@@ -216,7 +214,6 @@ keys: verible without Davy's 4-space indent (test_keys_gq)~test TESTS=keys_gq~~s
 keys: gq sends verible the whole text, not its lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (0) snprintf(
 keys: :Format sends verible --lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (k == 2) snprintf(
 keys: :w formats a .sv buffer with no .slang above it (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~: ".slang";~: ".";
-keys: a failed verible's output is applied, emptying the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (id < 0 || bad) {~	if (id < 0) {
 keys: verible's edit runs to the end of the text, so the cursor below it moves onto other text (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~			while (q < len - p && q < n - p && in[len - 1 - q] == res[n - 1 - q]) q++;¶~
 keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~30000 : 1000)~30000 : 1 << 30)
 keys: verible's stderr goes into the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (stream == 1 && b)~	if (stream && b)
@@ -362,13 +359,27 @@ keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)~test
 keys: K with an operator pending asks for hover (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/normal.c~case 'K': if (!checkclearopq(cap->oap)) {~case 'K': if (1) {
 keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7 || k == 8 || !k || (!save && k != 4)) return k;~if (k == 1 || k == 3 || !k || !save) return k;
 keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
+keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1), 0);~(size_t)oap->end.lnum), 0);
+keys: :Format does nothing on a .sql buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~case 8: if (fmt_on(0)) buf_format(0, text_len(B->text), 0);~case 8: ;
+keys: a failed verible's output is applied, emptying the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (bad) { core_msg(E, none ?~	if (none) { core_msg(E, none ?
+keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~k == 5 ? 30000 : 1000)~1000)
+keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~real : B->full, *b~real : B->path, *b
+keys: :w lays out all of a C file in a repository, not only the lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~int nc = k == 4 && save ?~int nc = 0 && save ?
+keys: :w runs clang-format on a file with no line changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (!nc) { *res = in, *n = len; return 0; }~	if (!nc) nc = -1;
+keys: :Format of a C file in a repository lays out only the lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~int nc = k == 4 && save ?~int nc = k == 4 && (save || 1) ?
+keys: a CR LF file's lines all count as changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"\r\n", z < len ? 2 : 0)~"\n", z < len)
+keys: a C file new since HEAD is not laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (bad) return -1;¶	/* "<object>~	if (bad) return 0;¶	/* "<object>
+keys: clang-format is told only the first lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~for (int i = 0; i < nc; i++, s +=~for (int i = 0; i < 1; i++, s +=
+keys: an unchanged last line without its newline is laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	len -= B->noeol != 0;¶~
+keys: an unchanged CR LF file's last line without its newline is laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"\r\n", z < len ? 2 : 0)~"\r\n", 2)
+keys: :w through a symlink lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~!file_real(B->full, real)~!file_full(B->full, real)
+keys: a blame.ignoreRevsFile the repository lacks lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--no-ignore-revs-file", ~
+keys: git that ends before the text is sent leaves the file unformatted (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~if (in && proc_write(id, in, len)) bad = 1;~if (in) bad |= proc_write(id, in, len);
 keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 :~is_ft(".odin") ? 6 :
 keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
-keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~proc_wait(id, k == 5 ? 30000 : 1000)~proc_wait(id, 1000)
 keys: :w formats C# under a .slang (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 5 && save) return 0;¶~
 keys: dotnet format's CRs reach the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), ~
 keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~file_save(name, B->text, len, 0, &fid~file_save(name, B->text, len, B->dos, &fid
-keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~const char *f = B->full, *b~const char *f = B->path, *b
 keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
 keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
 keys: a second click on the same cell is one click, so a double click selects no word (recorded traces)~test TESTS=~~src/keys/mouse.c~clicks != 4 ? clicks + 1 : 1;~clicks != 4 ? 1 : 1;
@@ -702,8 +713,8 @@ keys: a delete over lines forgets the change on its last line for g; (recorded t
 keys: ZZ becomes the last command line (recorded traces)~test TESTS=~~src/keys/normal.c~write_close(); break;   /* nv_Zet() */~stuff_str(":x\n", 3); break;
 keys: ZZ runs after an operator and in Visual mode (recorded traces)~test TESTS=~~src/keys/normal.c~else if (!checkclearopq(cap->oap)) write_close();~else if (clearop(cap->oap), 1) write_close();
 keys: Z then another key runs :x (recorded traces)~test TESTS=~~src/keys/normal.c~case 'Z': if (cap->nchar != 'Z') clearopbeep~case 'Z': if (0) clearopbeep
-keys: gi keeps a column past the line's end (recorded traces)~test TESTS=~~src/keys/normal.c~(long)m.col < n ? (long)m.col : n, 0 });~(long)m.col + 0 * n, 0 });
-keys: gi in a block keeps the cursor's virtual column (recorded traces)~test TESTS=~~src/keys/normal.c~(long)m.col < n ? (long)m.col : n, 0 });~(long)m.col < n ? (long)m.col : n, cur().coladd });
+keys: gi keeps a column past the line's end (recorded traces)~test TESTS=~~src/keys/normal.c~c = (long)m.col < n ? (long)m.col : n;~c = (long)m.col;
+keys: gi in a block keeps the cursor's virtual column (recorded traces)~test TESTS=~~src/keys/normal.c~			setcur((Pos){ l, i, 0 });~			setcur((Pos){ l, i, cur().coladd });
 keys: g, at the newest change jumps to it again (recorded traces)~test TESTS=~~src/keys/normal.c~if (!B->nchange || to == w->changeidx) {~if (!B->nchange || (to == w->changeidx && n < 0)) {
 keys: Home after A CTRL-O keeps the end-of-line flag (recorded traces)~test TESTS=~~src/keys/normal.c~case KEY_HOME: cap->count0 = 1, ins_at_eol = 0;~case KEY_HOME: cap->count0 = 1;
 keys: . after c2gn forgets the count (recorded traces)~test TESTS=~~src/keys/normal.c~prep_redo(oap->regname, cap->count0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type), 0, 'g', cap->nchar);~prep_redo(oap->regname, 0, get_op_char(oap->op_type), get_extra_op_char(oap->op_type), 0, 'g', cap->nchar);
@@ -739,6 +750,11 @@ keys: the column of a block's 12| inside a Tab is kept after Esc (recorded trace
 keys: curs_columns() keeps the unknown column wherever the cursor went (recorded traces)~test TESTS=~~src/keys/buf.c~	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col && vc_coladd == coladd) return;~	if (W->vc.ok == 2) return;
 keys: core_set_want() takes a column that coladvance() left unknown (recorded traces)~test TESTS=~~src/core/core.c~	if (w->vc.ok & 1 && w->vc.line~	if (w->vc.ok && w->vc.line
 keys: a block A on a Tab replaces the wide character after it with spaces (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~(col
+keys: gi inserts inside a character that has come there since (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~while (i < c) i += (long)uni_len((const unsigned char *)ml_get(l), (size_t)n, (size_t)i);~i = c;
+keys: gi goes before a character it lands in, so <Esc> steps off it (recorded traces)~test TESTS=~~src/keys/normal.c~while (i < c) i += (long)uni_len((const unsigned char *)ml_get(l), (size_t)n, (size_t)i);~i = c; while (i && i < n && (ml_get(l)[i] & 0xC0) == 0x80) i--;
+keys: gi goes past a byte that is not UTF-8, a letter of its own (test_keys_map)~test TESTS=keys_map~~src/keys/normal.c~while (i < c) i += (long)uni_len((const unsigned char *)ml_get(l), (size_t)n, (size_t)i);~i = c; while (i < n && (ml_get(l)[i] & 0xC0) == 0x80) i++;
+keys: . after ] Space repeats the change before it (recorded traces)~test TESTS=~~src/keys/normal.c~		prep_redo_cmd(cap);¶		long n = cap->count1, l = (long)W->line;~		long n = cap->count1, l = (long)W->line;
+keys: [ Space leaves the '[ mark at the change before it (recorded traces)~test TESTS=~~src/keys/normal.c~		b_op_start = b_op_end = c;   /* the maps are g@l */~		(void)0;
 keys: a block A on a Tab splits a 3-byte character after it (test_keys_map)~test TESTS=keys_map~~src/keys/buf.c~[idx] < 0x80 && (col~[idx] < 0xf0 && (col
 keys: a block A on a Tab leaves a control character after it whole (recorded traces)~test TESTS=~~src/keys/buf.c~(unsigned char)ml_get(l)[idx] < 0x80 && (col~ml_get(l)[idx] == '\t' && (col
 keys: a block insert is repeated though a Delete joined its lines (recorded traces)~test TESTS=~~src/keys/ops.c~		if (oap->end.lnum < nlines()) block_insert(~		block_insert(

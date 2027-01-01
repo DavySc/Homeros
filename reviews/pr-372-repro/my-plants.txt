@@ -1,0 +1,9 @@
+review: the load's timer without the mark~test TESTS=file_core~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			loop_timer(settle, e, 100);
+review: the load's timer far off~test TESTS=file_core~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;¶			loop_timer(settle, e, 100000);
+review: the load reads at once, mid-write~test TESTS=file_core~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;¶			loop_timer(settle, e, 0);
+review: the load's look marks an unchanged file~test TESTS=file_core~~src/core/core.c~file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) {~file_watch_read(b->watch, path, &b->id) >= 0 && !b->changed) {
+review: a moved copy on the same device is not taken~test TESTS=core_rename~~src/core/core.c~(id.dev != b->id.dev || id.ino != b->id.ino)) b->id = id;~(id.dev != b->id.dev)) b->id = id;
+review: only the inode tells a copy~test TESTS=core_rename~~src/core/core.c~(id.dev != b->id.dev || id.ino != b->id.ino)) b->id = id;~(id.ino != b->id.ino)) b->id = id;
+review: a moved buffer takes a shorter file for its own~test TESTS=core_rename~~src/core/core.c~id.size == b->id.size && (id.dev~id.size <= b->id.size && (id.dev
+review: a moved buffer takes a longer file for its own~test TESTS=core_rename~~src/core/core.c~id.size == b->id.size && (id.dev~id.size >= b->id.size && (id.dev
+review: the move takes the identity of a file it cannot stat~test TESTS=core_rename~~src/core/core.c~if (!b->changed && !file_id(path, &id) && id.size~if (!b->changed && (file_id(path, &id), 1) && id.size
