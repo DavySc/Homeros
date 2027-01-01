@@ -20,7 +20,7 @@ Neovim (--replay).  Exit 1 on any difference.
 tests/conform-known.json lists known differences: each entry has a "why",
 a "keys" regex (and optionally a "text" regex) matched against a case's
 keys as typed (''.join) and its text, and an "example" case; with "split" 1
-it holds only where Neovim's text has a part of a character.  A live case
+it holds only where Neovim wrote a part of a character.  A live case
 that differs and matches an entry counts as known, not as a failure; every
 example must still differ from Neovim and match its own entry, so a fixed
 difference fails the run until its entry is removed.  A driver that
@@ -452,6 +452,15 @@ local function run(i)
   if old ~= b then vim.api.nvim_buf_delete(old, {force = true}) end
   vim.api.nvim_win_set_cursor(0, {1, 0})   -- :edit puts it on the first non-blank
   vim.cmd('clearjumps')                    -- and left a jump, which a file named at the start has not
+  -- a part of a character that Neovim writes: looked for at each change, as
+  -- later keys may delete or replace it (iconv() writes ?? for a byte that is
+  -- no character, and a typed ? as ?\0\0\0)
+  local split
+  vim.api.nvim_buf_attach(b, false, {on_lines = function(_, _, _, from, _, to)
+    for _, l in ipairs(vim.api.nvim_buf_get_lines(b, from, to, false)) do
+      split = split or vim.iconv(l, 'utf-8', 'ucs-4le'):find('??', 1, true)
+    end
+  end})
   -- go is gg (Davy, FEATURES.md): sent as gg, since after a beep Neovim
   -- drops the next mapped key, which a map would make go; Go's ]] [[ ][ []
   -- are its file type's maps, so a key that does nothing goes first
@@ -472,7 +481,7 @@ local function run(i)
   local ns = mouse and vim.on_key(function(_, typed) if typed ~= '' then vim.api.nvim__redraw({flush = true}) end end)
   local function done()
     if ns then vim.on_key(nil, ns) end
-    out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = vim.api.nvim_win_get_cursor(0)}
+    out[#out + 1] = {split = split, lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = vim.api.nvim_win_get_cursor(0)}
     if c.layout then   -- tools/commands.py's
       vim.cmd('redraw')
       out[#out].layout = {vim.fn.line('w0'), vim.fn.winsaveview().leftcol, vim.fn.winnr('$'), vim.fn.winnr(), vim.fn.tabpagenr('$')}
@@ -610,7 +619,7 @@ def nvim1(cases):
 # Each case gets a fresh Neovim, as it gets a fresh driver: registers, the
 # redo buffer, the last insert and the last f/t are global in Neovim.
 def nvim(cases):
-    with ThreadPoolExecutor(os.cpu_count()) as x:
+    with ThreadPoolExecutor(6 * os.cpu_count()) as x:   # an error makes each sleep (msg_check_for_delay())
         return [w for r in x.map(lambda c: nvim1([dict(c, keys=nvim_keys(c['keys']), feed=mouse_feed(c['keys']))]), cases) for w in r]
 
 def code(t):
@@ -639,7 +648,7 @@ def ours(drv, c):
     g['mc'].sort()
     return g
 
-def split(w): return any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l)   # Neovim wrote a part of a character
+def split(w): return 'split' in w   # Neovim wrote a part of a character
 
 # a known entry with "crash" names a case where Neovim itself dies; any
 # other case Neovim gives no answer to fails the run
