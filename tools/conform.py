@@ -19,7 +19,8 @@ Neovim (--replay).  Exit 1 on any difference.
 
 tests/conform-known.json lists known differences: each entry has a "why",
 a "keys" regex (and optionally a "text" regex) matched against a case's
-keys as typed (''.join) and its text, and an "example" case.  A live case
+keys as typed (''.join) and its text, and an "example" case; with "split" 1
+it holds only where Neovim's text has a part of a character.  A live case
 that differs and matches an entry counts as known, not as a failure; every
 example must still differ from Neovim and match its own entry, so a fixed
 difference fails the run until its entry is removed.  A driver that
@@ -452,8 +453,10 @@ local function run(i)
   vim.api.nvim_win_set_cursor(0, {1, 0})   -- :edit puts it on the first non-blank
   vim.cmd('clearjumps')                    -- and left a jump, which a file named at the start has not
   -- go is gg (Davy, FEATURES.md): sent as gg, since after a beep Neovim
-  -- drops the next mapped key, which a map would make go
-  local ks = table.concat(vim.tbl_map(function(k) return k == '<' and '<lt>' or k == 'go' and 'gg' or k end, c.keys))
+  -- drops the next mapped key, which a map would make go; Go's ]] [[ ][ []
+  -- are its file type's maps, so a key that does nothing goes first
+  local go = c.ext == '.go' and '<Ignore>' or ''
+  local ks = table.concat(vim.tbl_map(function(k) return k == '<' and '<lt>' or k == 'go' and 'gg' or k:match('^[][][][]$') and go .. k or k end, c.keys))
   -- the core always shows numbers; with the mouse they place the cells
   local mouse = c.feed ~= nil and c.feed ~= vim.NIL
   vim.wo.number, vim.wo.relativenumber = mouse, mouse
@@ -636,12 +639,14 @@ def ours(drv, c):
     g['mc'].sort()
     return g
 
+def split(w): return any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l)   # Neovim wrote a part of a character
+
 # a known entry with "crash" names a case where Neovim itself dies; any
 # other case Neovim gives no answer to fails the run
-def known_rule(known, c, crash=False):
+def known_rule(known, c, crash=False, w={}):
     ks = ''.join(c['keys'])
     for k in known:
-        if bool(k.get('crash')) == crash and re.search(k['keys'], ks) and re.search(k.get('text', ''), c['text']):
+        if bool(k.get('crash')) == crash and re.search(k['keys'], ks) and re.search(k.get('text', ''), c['text']) and split(w) >= k.get('split', 0):
             return k
     return None
 
@@ -687,7 +692,7 @@ def main():
     got, kgot = got[:len(cases)], got[len(cases):]
     for k, w, g in zip(known, kwant, kgot):
         crash = bool(k.get('crash'))
-        if known_rule([k], k['example'], crash) is not k or crash != ('crashed' in w) or (not crash and (same(g, w) or 'error' in g)):
+        if known_rule([k], k['example'], crash, w) is not k or (k.get('split') and known_rule([k], k['example'])) or crash != ('crashed' in w) or (not crash and (same(g, w) or 'error' in g)):
             bad += 1
             print('KNOWN ENTRY STALE (its example now matches Neovim, not its rule, or the driver failed): %s' % k['why'])
     keep, crashed, noans = [], 0, 0
@@ -699,7 +704,7 @@ def main():
             print('NEOVIM GAVE NO ANSWER text=%s keys=%s' % (json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False)))
         elif same(g, w):
             keep.append(dict(c, nvim=w))
-        elif 'error' not in g and known_rule(known, c):
+        elif 'error' not in g and known_rule(known, c, w=w):
             nknown += 1
         else:
             bad += 1
@@ -708,10 +713,10 @@ def main():
                     json.dumps(c['text'], ensure_ascii=False), json.dumps(c['keys'], ensure_ascii=False), ' ' + c['ext'] if 'ext' in c else '', w['lines'], w['cursor'],
                     ' %r' % w['mc'] if 'mc' in w else '', w.get('view'), g.get('lines'), g.get('cursor') or g,
                     ' %r' % g.get('mc') if 'mc' in w else '', g.get('view')))
-    split = sum(1 for w in want if any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l))
+    nsplit = sum(map(split, want))
     print('%d sequences%s: %d differ from Neovim%s%s%s' % (len(cases), '' if seed is None else ' (seed %d)' % seed, bad,
           ' (%d crashed Neovim, a known crash, not compared)' % crashed if crashed else '',
-          ' (%d where Neovim wrote a split character)' % split if split else '',
+          ' (%d where Neovim wrote a split character)' % nsplit if nsplit else '',
           ', %d more are known differences (tests/conform-known.json)' % nknown if nknown else ''))
     if mode == 'record' and not noans:   # a Neovim that never answers records nothing
         json.dump(keep, open(path, 'w'), ensure_ascii=False, indent=0)

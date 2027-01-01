@@ -474,7 +474,7 @@ static void before_watch(void)
 	late = 1;
 	CHECK(!core_open(&e, path) && !late);
 	settle();
-	CHECK(text_len(e.buf->text) != 6 && !e.buf->changed);
+	CHECK(text_has(e.buf->text, 0, "late\n", 5) && !e.buf->changed);
 	core_free(&e);
 	puts("  an outside change between the load and the watch: read once quiet, W11 at an edit before that");
 }
