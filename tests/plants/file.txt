@@ -174,6 +174,7 @@ save: a directory that would not sync goes unsaid (Save_quietdir)~test TESTS=fil
 save: a file system that syncs no directory cannot be saved on~test TESTS=file_save~~src/file/state.c~	int r = fsync(fd) && errno != EINVAL && errno != ENOTSUP && errno != ENOSYS ? -1 : 0;~	int r = fsync(fd);
 save: a mount that answers ENOTSUP to a directory's sync cannot be saved on (review of PR 378, B1)~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOSYS
 save: a mount that answers ENOSYS to a directory's sync cannot be saved on~test TESTS=file_save~~src/file/state.c~ && errno != ENOTSUP && errno != ENOSYS~ && errno != ENOTSUP
+save: a directory that is a file by now counts as synced (review of PR 378)~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return errno != ENOENT ? 0 : -1;
 save: a directory that cannot be opened counts as synced~test TESTS=file_save~~src/file/state.c~	if (fd < 0) return errno == EACCES ? 0 : -1;~	if (fd < 0) return 0;
 save: unsynced, the other program's version goes unsaid~test TESTS=file_save~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real) ? (void)(*kept = 0), SAVE_UNSYNCED : r;
 file: a failed look at an open file leaves it open~test TESTS=file_save~~src/file/file.c~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	close(fd);~	else if (S_ISREG(st.st_mode)) { ident(&st, id); return fd; }¶	if (e == EINVAL) close(fd);

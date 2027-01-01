@@ -485,8 +485,8 @@ keys: :Compare is not a command (test_keys_map)~test TESTS=keys_map~~src/keys/ke
 keys: SPC l and SPC L fall to git's SPC defaults, not the SQL plans (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~		case 'l': case 'L': sql_plan(e, m[1] == 'L'); break;¶~
 keys: :CMake not a command~test TESTS=tools_cmake~~src/keys/keys.c~	    cmk = k == 5 && !strncmp(p, "CMake", 5),~	    cmk = 0,
 keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);
-keys: F5 in a C or C++ file with no session does nothing~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;~	if (0) return tools_cmake(e, 'd', NULL), 1;
-keys: F5 builds and debugs in any file~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return~	if (!nlead && k == KEY_F5) return
+keys: F5 in a C or C++ file with no session does nothing~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && (fmt_kind() == 4 || fmt_kind() == 5)) return tools_cmake(e, 'd', NULL), 1;~	if (0) return tools_cmake(e, 'd', NULL), 1;
+keys: F5 builds and debugs in any file~test TESTS=tools_cmake~~src/keys/keys.c~	if (!nlead && k == KEY_F5 && (fmt_kind() == 4 || fmt_kind() == 5)) return~	if (!nlead && k == KEY_F5) return
 keys: SPC x x names a severity by the next one's word~test TESTS=lsp_locs~~src/keys/keys.c~type[d[i].sev - 1]~type[d[i].sev % 4]
 keys: SPC x x keeps a message's line breaks~test TESTS=lsp_locs~~src/keys/keys.c~				if (*m != '\n') str_add(&t, m, 1);~				if (1) str_add(&t, m, 1);
 keys: SPC x x keeps the blanks after a message's line break~test TESTS=lsp_locs~~src/keys/keys.c~m[1] == ' ' || m[1] == '\t' || m[1] == '\n'; m++) {}~0; m++) {}
@@ -807,6 +807,7 @@ keys: a double click's release selects the text the line left (test_core_drag)~t
 keys: letting go of the button keeps the line held (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~		core_drag_end(E);¶~
 keys: a key that ends a drag gives the tool pane no size (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		core_drag_end(e);~		e->drag = NULL;
 keys: the window losing the focus lets go of the line (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~k < KEY_MOUSE && k != KEY_FOCUS)~k < KEY_MOUSE)
+keys: F5 in an Odin file builds and debugs nothing (PR 348's review, 13)~test TESTS=tools_cmake~~src/keys/keys.c~(fmt_kind() == 4 || fmt_kind() == 5)) return tools_cmake~fmt_kind() >= 4) return tools_cmake
 keys: r CTRL-V Tab goes through Replace mode, as a typed Tab (recorded traces)~test TESTS=~~src/keys/normal.c~			if (ca.nchar < KEY_UP) ca.nchar = -ca.nchar;¶~
 keys: r CTRL-V CR on a block breaks its lines (recorded traces)~test TESTS=~~src/keys/ops.c~if (cr || (c != '\r' && c != '\n')) {~if (c != '\r' && c != '\n') {
 keys: . after r CTRL-V CR breaks the line (recorded traces)~test TESTS=~~src/keys/normal.c~'r', 0, 0, cap->nchar);~'r', 0, 0, abs(cap->nchar));
@@ -889,3 +890,5 @@ keys: a Visual put up to a line's end keeps the offset a block left (recorded tr
 keys: an operator on whole Visual lines keeps the offset a block left (recorded traces)~test TESTS=~~src/keys/normal.c~oap->start.col = oap->start.coladd = 0;~oap->start.col = 0;
 keys: Visual r CR from inside a Tab stops one character early (recorded traces)~test TESTS=~~src/keys/ops.c~			if (gchar_cursor() == '\t') setcur((Pos){ p.lnum, p.col, 0 });~			
 keys: gg that only drops a block's offset leaves the column the next block starts at unknown (recorded traces)~test TESTS=~~src/keys/buf.c~W->vc.col == W->col && vc_coladd == coladd) return;~W->vc.col == W->col) return;
+keys: C-s again shows the same signature (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~again ? asked.turn + 1 : 0~again ? asked.turn : 0
+keys: C-s after its float was closed goes on, not from the active signature (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~asked.k == 6 && E->pop && ~asked.k == 6 && 

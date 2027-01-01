@@ -28,7 +28,7 @@ static void watch_dir(Repo *r, const char *path, int depth)
 	if (!w || depth > 64) return;
 	int wd = inotify_add_watch(w->fd, path, IN_CREATE | IN_DELETE | IN_MODIFY | IN_MOVED_FROM
 	                           | IN_MOVED_TO | IN_ATTRIB | IN_CLOSE_WRITE | IN_ONLYDIR);
-	if (wd < 0) return;
+	if (wd < 0) { r->blind |= errno != ENOENT && errno != ENOTDIR; return; }
 	if (wd >= (int)w->n) {
 		size_t n = (size_t)wd + 64;
 		char **q = realloc(w->path, n * sizeof *q);
@@ -65,6 +65,7 @@ void git_drain(Repo *r)
 		for (char *p = buf; p < buf + n; ) {
 			struct inotify_event *ev = (struct inotify_event *)p;
 			p += sizeof *ev + ev->len;
+			if (ev->mask & IN_Q_OVERFLOW) { r->refs = r->dirty = 1; r->ver++; continue; }   /* changes were lost */
 			const char *dir = ev->wd >= 0 && (size_t)ev->wd < w->n ? w->path[ev->wd] : NULL;
 			if (!dir) continue;
 			if (ev->mask & IN_IGNORED) { free(w->path[ev->wd]); w->path[ev->wd] = NULL; continue; }
@@ -83,6 +84,7 @@ void git_watch(Repo *r)
 	struct Watch *w = calloc(1, sizeof *w);
 	if (!w || (w->fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC)) < 0) { free(w); return; }
 	r->wt = w;
+	r->blind = 0;
 	loop_watch(w->fd, git_changed, r);
 	watch_dir(r, r->top, 0);
 	watch_dir(r, r->common, 0);
@@ -101,6 +103,8 @@ void git_unwatch(Repo *r)
 }
 
 int git_random(unsigned v[2]) { return getentropy(v, 2 * sizeof *v); }
+
+const char *git_exe(void) { return "git"; }
 
 int git_real(const char *path, char *out) { return realpath(path, out) ? 0 : -1; }
 

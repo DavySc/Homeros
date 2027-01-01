@@ -15,9 +15,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
-      # a schedule runs on the default branch, which is not main here
       - uses: actions/checkout@v4
-        with: { ref: main }
       - uses: cachix/install-nix-action@v31
       - run: >
           sudo apt-get update && sudo apt-get install -y clang libclang-rt-18-dev pkg-config libssl-dev
@@ -34,11 +32,32 @@ jobs:
       - if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+        run: >
+          bash tools/nightly-issue.sh "nightly: fresh-seed differences" nightly.log 'differ|DIFF|STALE|FAIL|Error'
+  # the proofs down to machine code (design/proofs/c/README.md), against the C as it is now:
+  # its syntax trees made again, then every proof checked.  Red when a proof no longer
+  # holds, or when the trees in the repository are not the ones this C makes
+  proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - uses: actions/cache@v4
+        with:
+          path: design/proofs/c/.lake
+          key: proofs-${{ hashFiles('design/proofs/c/lake-manifest.json', 'design/proofs/c/lean-toolchain') }}
+      - run: nix-build -E '(import ./nixpkgs.nix).elan' -o elan && echo "$PWD/elan/bin" >> "$GITHUB_PATH"
+      - run: |
+          exec > >(tee nightly.log) 2>&1
+          (cd design/proofs/c && lake env true && nix-build front.nix -o front && python3 export.py front) || exit 1
+          a=0; make proofs || a=1
+          git diff --stat --exit-code design/proofs/c/c || { echo "STALE: the C no longer makes these"; a=1; }
+          exit $a
         shell: bash
-        run: |
-          t="nightly: fresh-seed differences"
-          body=$(printf 'Seed %s, run %s/%s/actions/runs/%s, commit %s\n\n```\n%s\n```\n' \
-            "${{ github.run_id }}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "${{ github.run_id }}" "$(git rev-parse HEAD)" \
-            "$(grep -E 'differ|DIFF|STALE|FAIL|Error' nightly.log | tail -40)")
-          n=$(gh issue list --state open --search "\"$t\" in:title" --json number --jq '.[0].number')
-          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "$t" --body "$body"; fi
+        timeout-minutes: 170
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          bash tools/nightly-issue.sh "nightly: proofs down to machine code" nightly.log '^error|^✖|STALE|csyntax|sources.sha256'
