@@ -1,0 +1,2 @@
+{"files": {"m.c": "int x;\nint y;\n"}, "cur": [0, 0], "kind": "comp", "keys": "opri\u0019", "events": [[2, 1, {"ERR": -32801}], [2, 2, {"isIncomplete": true, "items": [{"label": "printf"}]}]], "want": "int x;\nprintf\nint y;\n", "nreq": 2, "k": 1303}
+{"files": {"m.c": "int x;\nint y;\n"}, "cur": [0, 0], "kind": "comp", "keys": "opri", "events": [[2, 1, "DIE"]], "want": "int x;\npri\nint y;\n", "nreq": 2, "k": 1304}
