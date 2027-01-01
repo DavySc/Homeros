@@ -480,13 +480,12 @@ int  core_new(Editor *e, int vertical);
    *nr becomes its number.  The one way a tool gets a buffer: nobody's text
    (nofile: no journal, never unsaved, never taken for a file opened in its
    window), read-only and without line numbers.  The one exception: Racket's
-   interactions are typed in, so racket.c takes nomodifiable back.  split: the window was split
-   for it, as :new's.  0 ok, -1 msg set. */
+   interactions are typed in, so racket.c takes nomodifiable back.  split:
+   the window was split for it, as :new's.  0 ok, -1 msg set. */
 int  core_tool(Editor *e, int *nr, int split);
 /* Buffer *nr in tool pane p: the window that shows it, else a split where
-   p->how says that shows it (core_tool);
-   *nr becomes the window's buffer.  The split has p's size as far as the
-   other window keeps room.
+   p->how says that shows it (core_tool).  The split has p's size as far as
+   the other window keeps room.
    go 0 comes back to the window the call started in (and a buffer already
    shown is left alone), go 1 stays in the new one; go -1 (SPC r) closes
    the window when it is shown, the cursor back where it was (above, when
