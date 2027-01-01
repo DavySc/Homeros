@@ -1,7 +1,7 @@
 /* requirements (design/FEATURES.md): F1.6
    Undo across restarts (UndoKeep.tla): an editor edits, undoes and saves at
-   random, then quits, crashes, or crashes with its undo file torn, another
-   program may write the file, and the next editor opens it.  Its u must walk
+   random, then quits, crashes, or crashes with its undo file torn or gone, another
+   program may write the file, while it is open too, and the next editor opens it.  Its u must walk
    back through exactly the texts the last save could reach, below the text a
    crash left, and Ctrl-R forth again. */
 #include <errno.h>
@@ -65,16 +65,24 @@ int main(void)
 	snprintf(undo, sizeof undo, "%s/homeros/undo/%%var%%tmp%%%s%%a.txt", dir, dir + strlen("/var/tmp/"));
 	snprintf(journal, sizeof journal, "%s/homeros/journal/%%var%%tmp%%%s%%a.txt", dir, dir + strlen("/var/tmp/"));
 	List kept = { 0 }, now = { 0 };
-	int crashes = 0, deep = 0, torn = 0, others = 0;
+	int crashes = 0, deep = 0, torn = 0, others = 0, again = 0;
 	put("start\n");
 	push(&kept, strdup("start\n"));
 	Editor e;
 	CHECK(!core_open(&e, path));
 	for (int s = 0; s < 1000; s++) {
+		char o[32];
 		for (int i = (int)rnd(8); i--;)
 			switch (rnd(5)) {
 			case 0: core_undo(&e, 0); break;
 			case 1: if (core_modified(e.buf)) { CHECK(!core_write(&e, e.buf, 0)); walk(&e, &kept); } break;
+			case 2:   /* written by another program and read again */
+				if (rnd(4)) break;
+				snprintf(o, sizeof o, "theirs %d\n", again++);
+				put(o);
+				CHECK(!core_edit_file(&e, NULL, 1));
+				walk(&e, &kept);
+				break;
 			default: change(&e);
 			}
 		if (kept.n > MAX / 2) {   /* a new file now and then: the next start has nothing */
@@ -85,18 +93,18 @@ int main(void)
 			continue;
 		}
 		char *left = core_modified(e.buf) && rnd(3) ? text(&e) : NULL;
+		if (left && !strcmp(left, kept.s[0])) free(left), left = NULL;   /* typed back to the file's: nothing is lost */
 		if (left) CHECK(!rename(journal, aside));
 		core_free(&e);
 		crashes += !!left;
 		if (left) CHECK(!rename(aside, journal));
 		struct stat st;
 		if (!rnd(8) && !stat(undo, &st)) {
-			CHECK((st.st_mode & 0777) == 0600 && !truncate(undo, (off_t)rnd((unsigned)st.st_size)));
+			CHECK((st.st_mode & 0777) == 0600 && !(rnd(2) ? truncate(undo, (off_t)rnd((unsigned)st.st_size)) : unlink(undo)));
 			while (kept.n > 1) free(kept.s[--kept.n]);
 			torn++;
 		}
 		if (!rnd(8)) {
-			char o[32];
 			snprintf(o, sizeof o, "other %d\n", s);
 			put(o);
 			clear(&kept), push(&kept, strdup(o));
@@ -105,6 +113,10 @@ int main(void)
 		CHECK(!core_open(&e, path));
 		/* the text on the screen, unsaved if it is not the file's (Mine, Honest) */
 		CHECK(core_modified(e.buf) == !!left);
+		if (left) {   /* the next typing is a change of its own */
+			change(&e);
+			CHECK(core_undo(&e, 0) >= 0);
+		}
 		walk(&e, &now);
 		if (left) {
 			CHECK(!strcmp(now.s[0], left));
@@ -120,7 +132,7 @@ int main(void)
 		}
 	}
 	core_free(&e);
-	CHECK(crashes > 100 && deep > 300 && torn > 50 && others > 50);
+	CHECK(crashes > 100 && deep > 300 && torn > 50 && others > 50 && again > 50);
 
 	/* no place for it: the file is saved, and the message says so */
 	put("x\n");
@@ -135,13 +147,15 @@ int main(void)
 	CHECK(!rmdir(undo) && !link(path, conns) && !core_open(&e, path));
 	change(&e);
 	CHECK(!core_write(&e, e.buf, 0) && access(undo, F_OK) == -1 && errno == ENOENT);
+	/* nor once both names are gone, when nothing tells it was that file */
+	CHECK(!unlink(path) && !unlink(conns) && !core_edit_file(&e, NULL, 1) && access(undo, F_OK) == -1 && errno == ENOENT);
 	core_free(&e);
 
 	clear(&kept), clear(&now);
 	char rm[64];
 	snprintf(rm, sizeof rm, "rm -r %s", dir);
 	CHECK(!system(rm));
-	printf("test_core_undo_kept: 1000 editors one after another, %d crashed with unsaved text, %d undo files torn, %d files written by others: "
-	       "%d had a history, each walked back and forth exactly; a full place said, the connections file left out\n", crashes, torn, others, deep);
+	printf("test_core_undo_kept: 1000 editors one after another, %d crashed with unsaved text, %d undo files torn or gone, %d files written by others, %d read again: "
+	       "%d had a history, each walked back and forth exactly; a full place said, the connections file left out\n", crashes, torn, others, again, deep);
 	return 0;
 }

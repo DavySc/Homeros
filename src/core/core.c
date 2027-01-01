@@ -295,13 +295,14 @@ static void jdone(Editor *e, Buf *b, unsigned before)
 }
 
 /* 'undofile' (F1.6): whether b's undo is kept.  Not for the connections file,
-   under whatever name: its passwords stay in it alone. */
+   under whatever name, nor for a file that is gone, which may have been it:
+   its passwords stay in it alone. */
 static int undo_keeps(const Buf *b)
 {
 	char f[PATH_MAX];
 	FileId id;
 	file_stdpath(f, sizeof f, 2, "/sql");
-	return b->full && !(!file_id(f, &id) && id.exists && id.dev == b->id.dev && id.ino == b->id.ino);
+	return b->full && b->id.exists && !(!file_id(f, &id) && id.exists && id.dev == b->id.dev && id.ino == b->id.ino);
 }
 
 /* u_read_undo(): NULL if none is kept that leads to b's text */
@@ -315,7 +316,7 @@ static Undo *undo_kept(const Buf *b)
 	return u;
 }
 
-/* u_write_undo(), after the file (UndoKeep.tla): 0 ok or not kept */
+/* u_write_undo(), once b's text is the file's (UndoKeep.tla): 0 ok or not kept */
 static int undo_keep(const Buf *b)
 {
 	Str s = { 0 };
@@ -1170,6 +1171,9 @@ static long long buf_reload(Editor *e, Buf *b, int follow)
 	b->noeol = noeol;
 	b->dos = dos;
 	b->saved_seq = undo_seq(b->undo);
+	/* as after a :w, which says so when it fails; not for a log only looked
+	   at, which would be summed at each growth */
+	if (b->saved_seq) undo_keep(b);
 	b->changed = 0;                    /* the file as it is now */
 	if (b->journal) journal_saved(b->journal);
 	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);

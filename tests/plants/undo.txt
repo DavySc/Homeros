@@ -30,3 +30,12 @@ core: the connections file's undo is kept, passwords and all~test TESTS=core_und
 core: an undo file that cannot be written is not said~test TESTS=core_undo_kept~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (undo_keep(b) && 0) 
 core: the changes of a history read back reach nobody, the journal neither~test TESTS=core_undo_kept~~src/core/core.c~	undo_hook(b->undo, undo_seen, b);¶	if (!path) return 0;~	if (!path) return undo_hook(b->undo, undo_seen, b), 0;
 core: a history read back counts as changes to save~test TESTS=core_undo_kept~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = b->jerr = 0;~	b->saved_seq = 0;¶	b->changed = b->jerr = 0;
+core: a file read again keeps no undo (UndoKeep_noreload)~test TESTS=core_undo_kept~~src/core/core.c~	if (b->saved_seq) undo_keep(b);~	(void)0;
+core: the connections file's undo is kept once the file is gone, passwords and all~test TESTS=core_undo_kept~~src/core/core.c~	return b->full && b->id.exists && ~	return b->full && 
+core: the first typing after a crash's text joins its change~test TESTS=core_undo_kept~~src/core/core.c~	undo_close(b->undo);¶	text_free(b->text);¶~	text_free(b->text);¶
+core: a crash's empty text comes back by Ctrl-R as an empty line~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~(UndoCursor){ 0, 0, b->flags }, st & CORE_EMPTY);~(UndoCursor){ 0, 0, b->flags }, 0);
+core: u below a crash's text in an empty file gives an empty line~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~(UndoCursor){ 0, 0, b->flags }, st & CORE_EMPTY);~(UndoCursor){ 0, 0, 0 }, st & CORE_EMPTY);
+core: :e refused for want of memory leaves the empty buffer half made~test TESTS=core_nomem~~src/core/core.c~			*b = was;¶~			(void)was;¶
+core: an undo file that cannot be written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (undo_keep(b)) 
+core: no undo kept when another program's version was set aside~test TESTS=keys_gq~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (r == SAVE_OK && undo_keep(b) && !*said) 
+file: an undo file in a folder there already is readable by all~test TESTS=core_undo_kept~~src/file/state.c~	int fd = open(out, flags | O_CLOEXEC, 0600);~	int fd = open(out, flags | O_CLOEXEC, 0644);
