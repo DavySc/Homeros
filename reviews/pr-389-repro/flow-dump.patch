@@ -1,0 +1,10 @@
+--- tests/flow.c	2027-01-01 06:11:09.104019280 +0000
++++ /tmp/rv/flowd.c	2027-01-01 06:23:55.572471031 +0000
+@@ -228,6 +228,7 @@
+ 			if (status) fail("end", status < 0 ? "still running" : w);
+ 			pid = 0;
+ 		}
++		else if (!strncmp(line, "dump", 4)) { for (long long z = now_ms() + (line[4] ? atoi(line + 5) : 400); now_ms() < z; ) pump(50); printf("---- dump line %d\n%s\n", lineno, screen()); fflush(stdout); }
+ 		else if (!strcmp(line, "kill")) {
+ 			CHECK(!kill(pid, SIGKILL) && waitpid(pid, NULL, 0) == pid);
+ 			close(fd), fd = -1, pid = 0;
