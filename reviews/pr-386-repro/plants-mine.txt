@@ -1,0 +1,11 @@
+mine: the picker's heading shows the line's kind word~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&bad, "gLine %d: %s", ln, no)~str_addf(&bad, "gLine %d: %s (%s)", ln, no, a[3])
+mine: :Connect's message shows the line~test TESTS=sql_editor~~src/sql/sql.c~core_msg(E, "sql: line %d of %s: %s", ln, f, no); return -1; }~core_msg(E, "sql: line %d of %s: %s: %s", ln, f, no, l); return -1; }
+mine: four words count as a whole line~test TESTS=sql_editor~~src/sql/sql.c~: k < 5 ? "it needs name~: k < 4 ? "it needs name
+mine: round 0 not left out of the refusal~test TESTS=sql_editor~~src/sql/sql.c~const char *no = !round || k < 1~const char *no = k < 1
+mine: the second round counts on from the first~test TESTS=sql_editor~~src/sql/sql.c~round++, ln = 0, fp~round++, fp
+mine: the refusals' list never freed~test TESTS=sql_editor~~src/sql/sql.c~		str_free(&bad);¶~
+mine: the refusals come before the connections~test TESTS=sql_editor~~src/sql/sql.c~if (no && all && (str_addf(&bad, "gLine %d: %s", ln, no) || str_add(&bad, "", 1))) break;~if (no && all && (str_addf(all, "gLine %d: %s", ln, no) || str_add(all, "", 1))) break;
+mine: only the first pass word place read~test TESTS=sql_editor~~src/sql/sql.c~!strcmp(x[0], "pass") || !strcmp(x[1], "pass") ? "pass=~!strcmp(x[0], "pass") ? "pass=
+mine: a refused line's name matched by its start~test TESTS=sql_editor~~src/sql/sql.c~if (no && !all && hit) { fclose(fp);~if (no && !all && !strncmp(a[0], want, wn)) { fclose(fp);
+mine: a dir line of five words not a connection (the fix I propose)~test TESTS=sql_editor~~src/sql/sql.c~if (no || k < 3 || a[0][0] == '#') continue;~if (no || k < 3 || a[0][0] == '#' || (round && !strcmp(a[0], "dir"))) continue;
+mine: the made file's comment says server again~test TESTS=sql_editor~~src/sql/sql.c~fputs("# name  mssql|pg|db2|oracle  host~fputs("# name  server  host

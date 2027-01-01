@@ -1,0 +1,8 @@
+# a comment longer than the reader's 1023 bytes, a BOM, a tab-indented comment
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && { printf '\357\273\277# name  mssql|pg|db2|oracle  host\n# '; head -c 1500 /dev/zero | tr '\0' 'x'; printf ' and more words here\n\t# indented\nk5 pg 127.0.0.1 u d trust\nk9 ora h u\n'; } > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select 1\n' > a.sql
+start a.sql
+see a.sql
+keys :Connect<CR>
+see Edit connections
+see ZZZ-NEVER

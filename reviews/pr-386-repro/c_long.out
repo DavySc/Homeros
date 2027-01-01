@@ -1,0 +1,9 @@
+/home/claude/probe/c_long.txt:8: FAIL see ZZZ-NEVER
+screen:
+1   select╭──────────────────────────────── Connections ─────────────────────────────────╮
+          │ >                                                                        5/5 │
+          ├──────────────────────────────────────────────────────────────────────────────┤
+          │    k5                 127.0.0.1          PostgreSQL                          │
+          │ Line 1: its second word is not mssql, pg, db2 or oracle                      │
+          │ Line 3: its second word is not mssql, pg, db2 or oracle                      │
+          │ Line 6: its second word is not mssql, pg, db2 or oracle                      │

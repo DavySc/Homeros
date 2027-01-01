@@ -1,0 +1,8 @@
+# pass = as the eighth word, after trust and color=
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'k6 mssql 127.0.0.1 sa master trust color=red pass =Homeros_Test1\nk7 mssql 127.0.0.1 sa master trust pass =Homeros_Test1\n' > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select 1\n' > a.sql
+start a.sql
+see a.sql
+keys :Connect<CR>
+see Edit connections
+see ZZZ-NEVER
