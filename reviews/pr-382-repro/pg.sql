@@ -1,0 +1,11 @@
+drop schema if exists rv cascade; create schema rv;
+create table rv.cal (d date primary key, wk int not null);
+insert into rv.cal values ('2025-06-01', 1), ('2025-06-02', 1);
+create table rv.m (id int primary key, a int not null, b int not null, payload jsonb not null, raw bytea not null, u int, nm varchar(3), constraint mu unique nulls not distinct (u));
+insert into rv.m values (1, 10, 2, '{}', 'x', 1, 'abc'), (2, 20, 5, '{}', 'y', 2, 'def');
+create table rv.par (k int unique, v int);
+create table rv.chi (id int primary key, k int not null references rv.par (k));
+insert into rv.par values (1, 1); insert into rv.chi values (1, 1);
+create view rv.bigm as select id, a from rv.m where a > 15;
+create table rv.g (id int primary key, a int not null, twice int generated always as (a * 2) stored, f float8, c char(3), ts timestamptz, flag boolean not null);
+insert into rv.g (id, a, f, c, ts, flag) values (1, 1, 1.5, 'ab', now(), true);
