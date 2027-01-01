@@ -1,0 +1,8 @@
+/home/claude/probe/a_dir_x.txt:7: FAIL see ZZZ-NEVER
+screen:
+▸  k5  127.0.0.1 PostgreSQL            │1   select 1
+▸  dir  project SQL Server             │
+                                        │
+                                        │
+                                        │
+                                        │

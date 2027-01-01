@@ -1,0 +1,8 @@
+/home/claude/probe/a_dir.txt:8: FAIL see ZZZ-NEVER
+screen:
+1   select╭──────────────────────────────── Connections ─────────────────────────────────╮
+          │ >                                                                        3/3 │
+          ├──────────────────────────────────────────────────────────────────────────────┤
+          │    k5                 127.0.0.1          PostgreSQL                          │
+          │    dir                project            SQL Server                          │
+          │    Edit connections                                                          │

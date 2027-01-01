@@ -1,0 +1,7 @@
+/home/claude/probe/b_pass8.txt:8: FAIL see ZZZ-NEVER
+screen:
+1   select╭──────────────────────────────── Connections ─────────────────────────────────╮
+          │ >                                                                        3/3 │
+          ├──────────────────────────────────────────────────────────────────────────────┤
+          │  ● k6                 127.0.0.1          SQL Server  password needed         │
+          │ Line 2: pass= takes no space before its =                                    │
