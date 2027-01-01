@@ -124,7 +124,8 @@ int main(void)
 		memcpy(b, &o1, 4); memcpy(b + 8, &l1, 4); memcpy(b + 12, n1, l1);
 		memcpy(b + o1, &z, 4); memcpy(b + o1 + 8, &l2, 4); memcpy(b + o1 + 12, n2, l2);
 		CHECK(o1 % 4 && git_batch(r, top, b, o1 + 12 + l2));
-		CHECK(git_batch(r, top, b, 0));        /* empty: too large for the buffer */
+		r->refs = 0;
+		CHECK(git_batch(r, top, b, 0) && r->refs);   /* empty: too large for the buffer */
 		memcpy(b, &z, 4);
 		CHECK(!git_batch(r, top, b, o1));      /* the ignored entry alone */
 	}
@@ -150,6 +151,11 @@ int main(void)
 		snprintf(want, sizeof want, "%s/Git x/mingw64/bin/git.exe", top);
 		_putenv(path);
 		CHECK(!strcmp(git_exe(), want));
+		Cmd c = { 0 };
+		cmd_sh(&c, "true", "");
+		CHECK(!strcmp(c.args.s, want));
+		cmd_free(&c);
+		seen(r, 300);                          /* these changes count: none left for the drain below */
 	}
 	put("build/y.o", "y");
 	Sleep(200);
@@ -172,7 +178,17 @@ int main(void)
 	r->top = wt;
 	git_watch(r);
 	put("main.git/packed-refs", "x\n");
-	CHECK(seen(r, 5000));
+	CHECK(seen(r, 5000) && !r->blind);
+	/* a watch that cannot go on: what it would have told is read every time.
+	   Its directory's handle (in win.c's struct Watch, after the count) is
+	   away for one change, as Wine goes on watching a removed directory
+	   (measured, 1 run) */
+	HANDLE h, *dirp = (HANDLE *)r->wt + 1;
+	h = *dirp;
+	*dirp = NULL;
+	put("wt/a.txt", "a\n");
+	CHECK(seen(r, 5000) && r->blind);
+	*dirp = h;
 	git_unwatch(r);
 
 	/* 3: the bin of the file's drive holds one more */

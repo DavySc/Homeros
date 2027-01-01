@@ -239,13 +239,23 @@ static void start_refresh(Repo *r)
 /* The log's range from status's ahead/behind (magit-insert-unpushed-to-
    upstream-or-recent, magit-insert-unpulled-from-upstream): one log covers
    the recent, unmerged and unpulled commits and the two headers' subjects.
-   Read again only when something but the index moved in .git (git_counts):
-   after s and u it would only make the screen wait (GitLog.tla). */
-static void start_reads(Repo *r)
+   Read again only when something but the index moved in .git (git_counts),
+   or when status's first hl bytes, its branch lines, or a merge say so
+   where the watch is late or hears nothing (a network folder): after s and
+   u it would only make the screen wait (GitLog.tla). */
+static void start_reads(Repo *r, size_t hl)
 {
 	Branch *b = &r->br;
 	Cmd c;
-	if (!r->refs && !r->blind) return;
+	char p[PATH_MAX + 16];
+	snprintf(p, sizeof p, "%s/MERGE_HEAD", r->gitdir);
+	FILE *f = fopen(p, "r");
+	r->merging[0] = 0;
+	if (f) { if (!fgets(r->merging, sizeof r->merging, f)) r->merging[0] = 0; fclose(f); }
+	r->merging[strcspn(r->merging, "\n")] = 0;
+	uint32_t said = str_hash(str_hash(STR_HASH0, r->out[SLOT_STATUS].s, hl), r->merging, strlen(r->merging));
+	if (said == r->said && !r->refs && !r->blind) return;
+	r->said = said;
 	r->refs = 0;
 	r->out[SLOT_LOG].n = r->out[SLOT_DESCRIBE].n = 0;
 	r->logmode = LOG_NONE;
@@ -272,12 +282,6 @@ static void start_reads(Repo *r)
 		cmd_free(&c);
 	}
 	r->rc[SLOT_DESCRIBE] = 1;
-	char p[PATH_MAX + 16];
-	snprintf(p, sizeof p, "%s/MERGE_HEAD", r->gitdir);
-	FILE *f = fopen(p, "r");
-	r->merging[0] = 0;
-	if (f) { if (!fgets(r->merging, sizeof r->merging, f)) r->merging[0] = 0; fclose(f); }
-	r->merging[strcspn(r->merging, "\n")] = 0;
 	if (r->merging[0]) {
 		/* magit-insert-merge-log, in describe's place: a refresh stays at
 		   5 processes, and the Tag header waits for the merge's end */
@@ -305,10 +309,12 @@ static void done(Repo *r, int slot)
 		/* the ignored entries, for the watches */
 		r->ignp.n = 0; r->nign = 0;
 		const char *s = r->out[SLOT_STATUS].s;
+		size_t hl = 0;
 		for (size_t i = 0, n = r->out[SLOT_STATUS].n; i < n; ) {
 			const char *p = s + i;
 			size_t len = strlen(p);
 			i += len + 1;
+			if (*p == '#') hl = i;
 			if (len > 2 && p[0] == '!' && p[1] == ' ') {
 				size_t *q = realloc(r->ign, (r->nign + 1) * sizeof *q);
 				if (!q) break;
@@ -319,7 +325,7 @@ static void done(Repo *r, int slot)
 		}
 		if (!r->watched) { r->watched = 1; git_watch(r); }
 		if (r->nproc == 1) start_diffs(r);
-		start_reads(r);
+		start_reads(r, hl);
 	}
 	if (r->left) return;
 	if (r->failed) {

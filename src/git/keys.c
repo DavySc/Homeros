@@ -1047,7 +1047,7 @@ void cmd_sh(Cmd *c, const char *script, const char *a)
 {
 	char s[2048];
 	snprintf(s, sizeof s, "alias.homeros=!s() { %s; }; s", script);
-	cmd_add(c, "git"); cmd_add(c, "-c"); cmd_add(c, s); cmd_add(c, "homeros"); cmd_add(c, a);
+	cmd_add(c, git_exe()); cmd_add(c, "-c"); cmd_add(c, s); cmd_add(c, "homeros"); cmd_add(c, a);
 }
 
 #define G "g() { git --no-pager --no-optional-locks -c color.ui=false -c diff.noPrefix=false \"$@\"; }; "

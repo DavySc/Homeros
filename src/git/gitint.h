@@ -79,6 +79,7 @@ typedef struct Repo {
 	int own;                   /* our command is chosen, its result not shown yet (git_hold) */
 	int failed;                /* a read of this refresh could not be started (1), or status failed (2) */
 	int refs;                  /* .git changed beyond the index since log and describe were read (GitLog.tla) */
+	uint32_t said;             /* the hash of what status said of the branch then, and of merging */
 	int blind;                 /* .git is not watched, or only in part: they are read every time */
 	Str out[NSLOT], err;
 	int rc[NSLOT], pid[NSLOT];   /* pid: the loop's id while the slot's git runs, else -1 */

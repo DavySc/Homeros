@@ -119,7 +119,7 @@ void git_drain(Repo *r)
 		DWORD n = 0;
 		for (; GetOverlappedResult(t->dir, &t->ov, &n, FALSE) || GetLastError() != ERROR_IO_INCOMPLETE; n = 0) {
 			if (git_batch(r, t->path, (const char *)t->buf, n)) { r->ver++; r->dirty = 1; }
-			if (arm(t)) break;
+			if (arm(t)) { r->blind = 1; break; }
 		}
 	}
 }
