@@ -1,0 +1,4 @@
+own: Ctrl-E and Ctrl-X confirm in every picker~test TESTS=tools_pick~~src/tools/pick.c~		if (P.what == PICK_SNIPPETS) confirm(e, k);¶		return 1;¶	case KEY_DOWN~		confirm(e, k);¶		return 1;¶	case KEY_DOWN
+own: a new snippet's name is not escaped~test TESTS=snip~~src/snip/snip.c~plain(&b, name, strlen(name), 0)~str_addz(&b, name)
+own: the area's text has no 0 at its end~test TESTS=snip~~src/snip/snip.c~if (t) t[text_read(e->buf->text, a, t, z - a)] = 0;~if (t) text_read(e->buf->text, a, t, z - a);
+own: New snippet offered in :Connect~test TESTS=sql_editor~~src/tools/pick.c~if (!sql && !add("New snippet"~if (!add("New snippet"

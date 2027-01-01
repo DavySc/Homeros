@@ -1,0 +1,35 @@
+# probe 1: tabs, a line with less indent, charwise area, a fence in the text, CRLF catalogue
+$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '## 1. Plain\r\n\r\n```sql\r\n-- hkping : one row\r\nselect 1 as pong;\r\n```\r\n\r\n```sql\r\n-- hknod\r\nselect 2;\r\n```\r\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+$ printf '\t\tselect 1\n\t\t\tfrom x\n\twhere y = 2\n    a b  c\n  d e\nselect q,\n```\nafter\n' > a.sql
+start a.sql
+see select 1
+keys Vjj<Space>istabs<CR>
+see -- tabs : what it does
+keys <Esc>:w<CR>
+keys :e a.sql<CR>
+see select 1
+keys 4GVj<Space>isless<CR>
+see -- less : what it does
+keys <Esc>:w<CR>:e a.sql<CR>
+see select 1
+keys 6GVjj<Space>isfence<CR>
+see -- fence : what it does
+keys <Esc>:w<CR>:e a.sql<CR>
+see select 1
+keys 1Gwvjl<Space>ischarw<CR>
+see -- charw : what it does
+keys <Esc>:w<CR>
+$ cp "$XDG_CONFIG_HOME/homeros/snippets/sql.md" /home/claude/rv/out/f1.md
+keys :e a.sql<CR>
+see select 1
+keys <Space>ishknod<C-x>
+see hknod is out
+keys :w<CR>
+$ cp "$XDG_CONFIG_HOME/homeros/snippets/sql.md" /home/claude/rv/out/f1b.md
+keys :e a.sql<CR>
+see select 1
+keys Go<Esc><Space>is
+see fence
+$ sleep 1
+keys <Esc>q:qa!<CR>
+end

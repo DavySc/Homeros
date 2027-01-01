@@ -1,0 +1,100 @@
+caught	scope: a subquery after UPDATE read as a column list	FAIL test_snip
+caught	scope: a join's parenthesis read as a column list	FAIL test_snip
+caught	snip: a blank's names from another blank's cursor	==2666==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000526a0d at pc 0x5625dc4000b5 bp 0x7ffff77d8940 sp 0x7ffff77d8930
+caught	snip: a taken snippet keeps its own places	FAIL test_snip
+caught	snip: a taken snippet is next to the outer's last blank	FAIL test_snip
+caught	snip: an outer number in a new copy without its gravity	==4681==ERROR: AddressSanitizer: requested allocation size 0xffffffffffffffff (0x800 after adjustments for alignment, red zones etc.) exceeds maximum supported 
+caught	snip: a repeat at a blank's end does not grow the blank	FAIL test_snip
+caught	snip: a bare number's text not in the placeholder it is in	FAIL test_snip
+caught	snip: the blanks in a placeholder a name replaced stay	FAIL test_snip
+caught	snip: a snippet in a blank before the one being filled goes in it	FAIL test_snip
+caught	snip: a snippet in a blank after the one being filled goes in it	FAIL test_snip
+caught	snip: * takes tables	FAIL test_snip
+caught	snip: a repeat in a repeat	FAIL test_snip
+caught	snip: S-Tab takes an empty name out	FAIL test_snip
+caught	snip: a name that went keeps its blanks	FAIL test_snip
+caught	snip: a repeat has the blank of its name only	FAIL test_snip
+caught	snip: * misses a column in other letters' case	FAIL test_snip
+caught	snip: * takes the start of a longer word for a column	FAIL test_snip
+caught	snip: * takes a variable for no column	FAIL test_snip
+caught	snip: * after text gives the columns	FAIL test_snip
+caught	snip: * in a macro takes the last list's columns	FAIL test_snip
+caught	snip: a blank's number is two digits at most	FAIL test_snip
+caught	snip: a macro's comma leaves the list open	FAIL test_snip
+caught	snip: a bare number's text before the one after it in a placeholder	FAIL test_snip
+caught	snip: a blank's names not kept when nothing else fits	FAIL test_snip
+caught	snip: a blank's names taken for its word's list	FAIL test_snip
+caught	snip: INSERT INTO (: its columns read as tables	FAIL test_snip
+caught	snip: the popup matches inside word parts (snacks' fuzzy)	FAIL test_snip
+caught	snip: snippets ranked with the words	FAIL test_snip
+caught	snip: no shorter word first	FAIL test_snip
+caught	snip: the popup matches case as snacks' smartcase	FAIL test_snip
+caught	snip: an alias not taken to its table	FAIL test_snip
+caught	snip: a column list not read	FAIL test_snip
+caught	snip: an alias after AS not read	FAIL test_snip
+caught	snip: a CTE not a table	FAIL test_snip
+caught	snip: after FROM the words too	FAIL test_snip
+caught	snip: the word typed is a name of the file	FAIL test_snip
+caught	snip: the popup in a comment	FAIL test_snip
+caught	snip: a keyword typed in capitals comes in small letters	FAIL test_snip
+caught	snip: Tab in a snippet picks in the popup	FAIL test_snip
+caught	snip: a word's first key reads the file to its end	FAIL test_snip
+caught	snip: an exact match not first	FAIL test_snip
+caught	snip: the list kept for an empty word	FAIL test_snip
+caught	snip: the file walked at every word start	FAIL test_snip
+caught	snip: no popup yet taken for an open one: the timer wakes every second	FAIL test_snip
+caught	snip: the index's statements stay where an edit moved the text	FAIL test_snip
+caught	snip: the file read again at a key that edits nothing	FAIL test_snip
+caught	snip: no timer after an edit	FAIL test_snip
+caught	snip: schema.table: the schema a table	FAIL test_snip
+caught	snip: [x] loses brackets it needs	FAIL test_snip
+caught	snip: DECLARE @t TABLE (...) gives no columns	FAIL test_snip
+caught	snip: a name picked in a blank does not reach its mirrors	FAIL test_snip
+caught	snip: a word of a kind listed once per table	FAIL test_snip
+caught	snip: after @ the @@ words with the variables	FAIL test_snip
+caught	snip: DELETE offers no words	FAIL test_snip
+caught	snip: @@rowcount is a variable of the file	FAIL test_snip
+caught	snip: FROM a, b: b no table	FAIL test_snip
+caught	snip: columns of a #temp matched by case	FAIL test_snip
+caught	snip: a word after a pause outside its statement	FAIL test_snip
+caught	snip: the list kept after the popup closes	FAIL test_snip
+caught	snip: T-SQL's words after @ too	FAIL test_snip
+caught	snip: no bare name a column	FAIL test_snip
+caught	snip: a bare name a column of any statement's first table	FAIL test_snip
+caught	snip: f( a bare name	FAIL test_snip
+caught	snip: an alias without AS a bare name	FAIL test_snip
+caught	snip: a variable a bare name	FAIL test_snip
+caught	snip: Q of Q.x a bare name	FAIL test_snip
+caught	snip: every T-SQL word at one rank (sel: self before select)	FAIL test_snip
+caught	snip: the file's group's snippets among T-SQL's other words	FAIL test_snip
+caught	snip: a buffer without an index waits a second for it	FAIL test_snip
+caught	snip: the file's own T-SQL words ranked with the rest	FAIL test_snip
+caught	snip: a T-SQL word a bare name anywhere (NOLOCK, int, NEXT)	FAIL test_snip
+caught	snip: SELECT y = x: y a bare name	FAIL test_snip
+caught	snip: SET a = 1, b = 2: b taken for an alias	FAIL test_snip
+caught	snip: a T-SQL word after an operator no column	FAIL test_snip
+caught	snip: a T-SQL word after a comma no column	FAIL test_snip
+caught	snip: the popup opens while a macro is recorded	FAIL test_snip
+caught	snip: a mark at an edge of the change ignores its gravity	FAIL test_snip
+caught	snippets: a paste over a placeholder does not replace it	FAIL test_snip
+caught	snip: a paste of 96 bytes opens the popup	FAIL test_snip
+caught	snip: a reserved word loses its brackets	FAIL test_snip
+caught	snip: a table after FROM without its schema	FAIL test_snip
+caught	snip: dbo's tables with their schema	FAIL test_snip
+caught	snip: a name in brackets ranks by its bracket	FAIL test_snip
+caught	snip: a [ typed before a picked name doubled	FAIL test_snip
+caught	snip: a ] after a picked name kept	FAIL test_snip
+caught	snip: a name that starts with a digit without brackets	FAIL test_snip
+caught	snip: a ] in a name not doubled	FAIL test_snip
+caught	snip: the name being typed between [ and ] offered	FAIL test_snip
+caught	snip: Ctrl-Space in SQL only where a word is typed	FAIL test_snip
+caught	snip: a table with its schema not found by its own name	FAIL test_snip
+caught	scope: a star of stars read without end	FAIL test_snip
+caught	scope: a word Oracle and Db2 alone reserve quoted in T-SQL	FAIL test_snip
+caught	snip: a table's [ left before its own	FAIL test_snip
+caught	snip: a [ before a word goes	FAIL test_snip
+caught	scope: a plain table is every schema's	FAIL test_snip
+caught	scope: a schema's table by its case	FAIL test_snip
+caught	snip: two tables of one name share the columns after Q.	FAIL test_snip
+caught	scope: a PIVOT begun gives its nothing a name	FAIL test_snip
+END
