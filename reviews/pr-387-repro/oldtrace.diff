@@ -1,0 +1,2 @@
+46a47
+>   local f = io.open(_G.arg[3] .. ".trace", "w") f:write(vim.v.errmsg) f:close()
