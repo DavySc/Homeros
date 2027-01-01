@@ -76,7 +76,7 @@ static void load(void)
 	size_t n;
 	FileId now;
 	catalogue(f, sizeof f);
-	if (!file_id(f, &now) && file_same(&id, &now)) return;
+	if (file_id(f, &now) || file_same(&id, &now)) return;   /* one that cannot be looked at: the last list stays */
 	free(cat), free(sn);
 	cat = NULL, sn = NULL, nsn = 0;
 	if (file_load(f, &cat, &n, &id)) return;
@@ -973,7 +973,7 @@ static char *area(Editor *e, size_t *ap, size_t *zp)
 		keys_feed(e, KEY_ESC, 0);
 	}
 	char *t = malloc(z - a + 1);
-	if (t) t[text_read(e->buf->text, a, t, z - a)] = 0;
+	if (t) text_read(e->buf->text, a, t, z - a);
 	*ap = a, *zp = z;
 	return t;
 }

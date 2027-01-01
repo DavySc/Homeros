@@ -35,7 +35,7 @@ snip: a surrounded line keeps the first line's indent~test TESTS=snip~~src/snip/
 snip: no $0, the area is lost~test TESTS=snip~~src/snip/snip.c~		r = k < 0 || (sel && put_sel(&o, k));~		r = k < 0;
 snip: a line area includes its indent~test TESTS=snip~~src/snip/snip.c~		if (e->ks.visual != 'v') a += indent(e, e->ks.vline < e->win->line ? e->ks.vline : e->win->line), z--;~		if (e->ks.visual != 'v') z--;
 snip: a character area misses its last character~test TESTS=snip~~src/core/core.c~c2 + uni_glen(l, len, c2) : len + 1~c2 + uni_glen(l, len, c2) - 1 : len + 1
-snip: a saved catalogue is not read again~test TESTS=snip~~src/snip/snip.c~if (!file_id(f, &now) && file_same(&id, &now)) return;~if (id.exists || (!file_id(f, &now) && file_same(&id, &now))) return;
+snip: a saved catalogue is not read again~test TESTS=snip~~src/snip/snip.c~if (file_id(f, &now) || file_same(&id, &now))~if (id.exists || file_id(f, &now) || file_same(&id, &now))
 snip: a new snippet's $ read as a blank~test TESTS=snip~~src/snip/snip.c~if ((memchr("$}\\", t[i], 3) &&~if ((0 &&
 snip: a new snippet keeps its first line's indent~test TESTS=snip~~src/snip/snip.c~if (k < w && (t[i]~if (0 && (t[i]
 snip: Ctrl-X in the changed catalogue refused as :e is~test TESTS=snip~~src/snip/snip.c~(core_buf_path(e, f) != e->buf && core_edit_file(e, f, 0))~core_edit_file(e, f, 0)
@@ -48,6 +48,16 @@ snip: Ctrl-X on New snippet makes one~test TESTS=snip~~src/tools/pick.c~if (k !=
 snip: a new snippet not named as typed~test TESTS=snip~~src/tools/pick.c~P.plen ? P.prompt : "name"~"name"
 snip: the picker does not name its keys~test TESTS=snip~~src/tools/pick.c~P.what == PICK_SNIPPETS ? " Ctrl-E edits, Ctrl-X deletes " : NULL~NULL
 snip: Ctrl-E deletes~test TESTS=snip~~src/tools/pick.c~k == 5 ? SNIP_EDIT : SNIP_CUT~SNIP_CUT
+snip: Ctrl-E misses a snippet without a description~test TESTS=snip~~src/snip/snip.c~ && p[s.n] != '\n' && strncmp~ && strncmp
+snip: a less indented line of a new snippet loses blanks between words~test TESTS=snip~~src/snip/snip.c~k = t[i] == '\n' ? 0 : w;~k = t[i] == '\n' ? 0 : k;
+snip: a new snippet keeps its lines' tabs~test TESTS=snip~~src/snip/snip.c~(t[i] == ' ' || t[i] == '\t')~(t[i] == ' ')
+snip: a new snippet's indent is its last line's~test TESTS=snip~~src/snip/snip.c~	if (!t) return -1;¶	set_cursor(e, a);~	if (!t) return -1;
+snip: Ctrl-X leaves the cursor where it was~test TESTS=snip~~src/snip/snip.c~core_goto(e, text_line_of(e->buf->text, (size_t)(p - t)), 0), core_msg~core_msg
+snip: a new snippet's name scrolled out of view~test TESTS=snip~~src/snip/snip.c~		e->win->left = 0;~		
+snip: a new snippet does not say that :w keeps it~test TESTS=snip~~src/snip/snip.c~if (!(r = insert(e, b.s + (n < 2), n < 2 ? 0 : n, n, s.s, s.n))) core_msg(e, ":w keeps the snippet");~r = insert(e, b.s + (n < 2), n < 2 ? 0 : n, n, s.s, s.n);
+snip: New snippet does not say what names it~test TESTS=snip~~src/tools/pick.c~: "named as typed";~: "";
+snip: New snippet shows what was behind it as its body~test TESTS=snip~~src/tools/pick.c~&& !put(d, strlen(d) + 1, &at)) put("", 1, &at);~&& !put(d, strlen(d) + 1, &at)) {}
+snip: a catalogue that cannot be looked at empties the list~test TESTS=snip~~src/snip/snip.c~if (file_id(f, &now) || file_same(&id, &now))~if ((file_id(f, &now), file_same(&id, &now)))
 snip: the picker lists no snippets~test TESTS=snip~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();¶~	if (what == PICK_SQL) snippets();¶
 snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, end, d, strlen(d), ATTR_DIM~c + 1, end, d, 0, ATTR_DIM
 snip: the picker previews no body~test TESTS=snip~~src/tools/pick.c~			snprintf(P.pv[P.pvn++], sizeof P.pv[0], "%.*s", k, b);~			P.pvn++;
