@@ -1,0 +1,2 @@
+S2: what status said is never kept~test TESTS=git~~src/git/git.c~	r->said = said;¶~
+S5: only status's first line (the commit) is compared~test TESTS=git~~src/git/git.c~			if (*p == '#') hl = i;~			if (*p == '#' && !hl) hl = i;
