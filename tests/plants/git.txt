@@ -196,3 +196,6 @@ build: 40 failed tests and more shown as 40~test TESTS=forge~~src/git/build.c~		
 git: edits inside a submodule list it (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=none");
 git: a submodule at another commit is not listed (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=all");
 git: git status reads every submodule's files (test_git)~test TESTS=git~~src/git/git.c~"-c", "diff.ignoreSubmodules=dirty", NULL~NULL
+git: a file opened while the log loads goes in the log's buffer (loading check)~test TESTS=git~~src/core/core.c~!b->path && !b->nofile && !b->nomodifiable && core_buf_nwindows~!b->path && core_buf_nwindows
+git: the log takes typing, which a crash brings back (loading check)~test TESTS=git~~src/git/keys.c~e->buf->status = name, e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->status = name, e->buf->nofile = 1;
+git: the status takes typing, which a crash brings back (loading check)~test TESTS=git~~src/git/keys.c~		e->buf->nomodifiable = e->buf->nofile = 1;   /*~		e->buf->nofile = 1;   /*

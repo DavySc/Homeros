@@ -672,6 +672,38 @@ static void bury_check(void)
 	free(o);
 	git_free();
 }
+
+/* a file opened while Git's buffer is still empty gets a buffer of its own: in
+   Git's, :w would write the log over the file.  And Git's buffers take no
+   typing, which a crash would bring back as a text of the person's */
+static void loading_check(void)
+{
+	char file[PATH_MAX + 16];
+	snprintf(file, sizeof file, "%s/b.txt", repo);
+	git_headless = 0;   /* in windows, as the person sees it */
+	for (int log = 0; log < 2; log++) {
+		fresh();
+		char *was = run("cat '%s'", file);
+		if (log) git_key(&e, 'l'), git_key(&e, 'l');
+		else {
+			git_free();
+			CHECK(!git_status(&e, repo));
+		}
+		Buf *git = e.buf;
+		CHECK(!core_edit_file(&e, file, 0));
+		settle();
+		if (e.buf == git || !core_buf_find(&e, git->nr)) fail("opened-while-loading", log ? "l l" : "", "the file is in Git's buffer");
+		CHECK(!core_write(&e, e.buf, 0));
+		char *now = run("cat '%s'", file);
+		if (strcmp(was, now)) fail("opened-while-loading", "", "saved over the file: %s", now);
+		CHECK(!core_buf_goto(&e, git->nr) && core_edit(&e, 0, 0, "x", 1) && !core_modified(git));
+		CHECK(!core_buf_delete(&e, core_buf_path(&e, file)->nr, 1));
+		free(was); free(now);
+		git_free();
+	}
+	git_headless = 1;
+}
+
 /* discarding a staged file while another is unmerged (a merge stopped on
    a conflict): magit discards it */
 static void unmerged_check(void)
@@ -1554,6 +1586,7 @@ int main(void)
 		worktree_check();
 		again_check();
 		bury_check();
+	loading_check();
 #ifndef _WIN32
 		full_check();
 		top_check();

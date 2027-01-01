@@ -1375,10 +1375,10 @@ static int buf_empty(const Buf *b)
 static int edit_file(Editor *e, const char *path, int force, int split);
 
 /* curbuf_reusable(): an empty, unchanged buffer without a name that no other
-   window shows */
+   window shows, and not a tool's: Git's answer would land in the file */
 static int reusable(Editor *e, const Buf *b)
 {
-	return !b->path && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
+	return !b->path && !b->nofile && !b->nomodifiable && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
 }
 
 typedef struct { Editor *e; int opened; } Crashed;
