@@ -1,0 +1,11 @@
+conform_new 1 rc=0 13.186454933 500 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-
+conform_main 1 rc=1 77.882760192 500 sequences (seed 1): 1 differ from Neovim, 1 more are known differences (tests/conform-
+conform_new 2 rc=0 9.742217181 500 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-
+conform_main 2 rc=1 75.523699333 500 sequences (seed 1): 1 differ from Neovim, 1 more are known differences (tests/conform-
+conform_new 3 rc=0 10.068761573 500 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-
+conform_main 3 rc=1 76.742553931 500 sequences (seed 1): 1 differ from Neovim, 1 more are known differences (tests/conform-
+conform_new 4 rc=0 9.703279572 500 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-
+conform_main 4 rc=1 75.559483603 500 sequences (seed 1): 1 differ from Neovim, 1 more are known differences (tests/conform-
+conform_new 5 rc=0 12.096360800 500 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-
+conform_main 5 rc=1 73.868343147 500 sequences (seed 1): 1 differ from Neovim, 1 more are known differences (tests/conform-
+finished
