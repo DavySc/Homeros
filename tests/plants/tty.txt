@@ -76,4 +76,5 @@ tty: the button's release report read as a press (test_tty_input)~test TESTS=tty
 tty: the terminal not asked for mouse reports (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049h\x1b[?1002h\x1b[?1006h~\x1b[?1049h
 tty: the mouse reports left on at the end (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?25h\x1b[?1002l\x1b[?1006l~\x1b[?25h
 tty: a mouse report with a field too many read as a key (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~c > 0 && r > 0 && p == e ?~c > 0 && r > 0 ?
-tty: a terminal that is gone reads as no key, without end (hup.py)~test TESTS=tty_input~~src/tty/tty.c~room > 0 && poll(&p, 1, 0) > 0 ? -1 : 0;~room > 0 && poll(&p, 1, 0) > 1 ? -1 : 0;
+tty: a terminal that is gone reads as no key, without end (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~poll(&p, 1, 0) > 0 ? -1 : 0;~poll(&p, 1, 0) > 1 ? -1 : 0;
+tty: a terminal that is gone is not said to the main loop (test_tty_input)~test TESTS=tty_input~~src/tty/tty.c~	if (r < 0) return -1;¶~

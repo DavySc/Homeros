@@ -186,7 +186,7 @@ static long rd(unsigned char *b, int room)
 	ssize_t r = room > 0 ? read(0, b, (size_t)room) : 0;
 	/* VMIN is 0, so no key and no terminal both read as 0 bytes */
 	struct pollfd p = { .fd = 0 };
-	return r > 0 ? r : room > 0 && poll(&p, 1, 0) > 0 ? -1 : 0;
+	return r > 0 ? r : poll(&p, 1, 0) > 0 ? -1 : 0;
 }
 
 static int more(void)
