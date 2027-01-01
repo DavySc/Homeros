@@ -1,0 +1,18 @@
+caught	own: the old count kept over a new catalogue	src/snip/snip.c:95:11: runtime error: store to address 0x5340000dc9d8 with insufficient space for an object of type 'const char *'
+caught	own: snip_insert does not look at the file	FAIL test_snip
+caught	own: the window stays scrolled sideways	FAIL test_snip
+caught	own: no word that :w keeps the snippet	FAIL test_snip
+caught	own: a snippet without a description is not found	FAIL test_snip
+caught	own: New snippet always says of the selection	FAIL test_snip
+caught	own: the cursor stays where it was after Ctrl-X	FAIL test_snip
+caught	own: a line with less indent loses blanks between its words	FAIL test_snip
+caught	own: the indent taken off is the cursor's line's	FAIL test_snip
+caught	own: New snippet has no body in the arena	FAIL test_snip
+caught	own: Ctrl-E goes to the fence, not the name	FAIL test_snip
+caught	own: a tab is not a blank of the indent	FAIL test_snip
+NOAPPLY	own: an unreadable catalogue keeps the old snippets	
+caught	own: Ctrl-E and Ctrl-X confirm in every picker	FAIL test_tools_pick
+caught	own: a new snippet's name is not escaped	FAIL test_snip
+NOAPPLY	own: the area's text has no 0 at its end	
+caught	own: New snippet offered in :Connect	FAIL test_sql_editor
+END
