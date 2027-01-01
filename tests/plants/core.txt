@@ -325,6 +325,8 @@ core: a drag past the window's top scrolls a line too many (recorded traces)~tes
 core: while dragging on the last line the top row does not scroll back (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.topvalid = 0;   /* the top row scrolls back once the text is up as far as it goes */~		(void)0;
 core: a nofile buffer counts as unsaved (test_core_contract)~test TESTS=core_contract~~src/core/core.c~b->undo && !b->nofile && undo_seq~b->undo && undo_seq
 core: core_pane goes into a buffer already shown (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (w && !go) return 0;¶~
+core: a late answer fills a file's buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (b->id.exists) { core_msg(~	if (0) { core_msg(
+core: core_tool makes a new buffer each time (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr);¶	if (edit_file(~	if (edit_file(
 core: no room for a tool pane below a window of one line (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);¶~
 core: a tool pane at the side narrows the window of one line it is asked from (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3)~	if (e->layout->set && e->win->h < 3)
 core: the room a one-line tool pane gives another is a size given it by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);~e->win->h < 3) core_resize(e, 0, e->rows / 3, 1);
@@ -565,5 +567,4 @@ session: of two texts without a name the first is shown for both~test TESTS=core
 core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need = did_sub ?~need = 0 && did_sub ?
 core: a line cut back to the window keeps every row it had skipped (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need > 0 ? (size_t)(need * w2) : 0;~need > 0 ? w->skipcol : 0;
 core: a drag below the window counts its columns from the old cursor's row (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.bv = w->vc.ok = 0;~		w->frame->s.bv = 0;
-core: a file opened in :make's empty pane takes its buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~!b->nofile && !b->nomodifiable && core_buf_nwindows~!b->nofile && core_buf_nwindows
-core: a file opened in Racket's empty window takes its buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~!b->nofile && !b->nomodifiable && core_buf_nwindows~!b->nomodifiable && core_buf_nwindows
+core: a file opened in a tool's empty window takes its buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~!b->path && !b->nofile && core_buf_nwindows~!b->path && core_buf_nwindows

@@ -971,11 +971,10 @@ Aux *git_aux_open(Editor *e, Repo *r, int type, int split, const char *name)
 		int made = split && !core_split(e, split == 'l', split == 'l' ? e->win->w * 2 / 5 : 0);
 		if (made && split == 'k') core_win_goto(e, 'k', 1);
 		split = made;
-		if (git_buf(a->bufnr) ? core_buf_goto(e, a->bufnr) : core_edit_file(e, "", 0)) { if (split) core_close(e, 1); return NULL; }
-		a->bufnr = e->buf->nr;
+		if (core_tool(e, &a->bufnr, split)) { if (split) core_close(e, 1); return NULL; }
 		a->split = split;
 	}
-	if (!git_headless) e->buf->status = name, e->buf->nomodifiable = e->buf->nofile = 1;
+	if (!git_headless) e->buf->status = name;
 	return a;
 }
 
@@ -1833,12 +1832,10 @@ int git_status(Editor *e, const char *dir)
 	if (git_headless) { hr = r; ha = NULL; }
 	else if (git_buf(r->bufnr)) { if (!git_on(r->bufnr) && core_buf_goto(e, r->bufnr)) return -1; }
 	else {
-		if (core_edit_file(e, "", 0)) return -1;
-		r->bufnr = e->buf->nr;
+		if (core_tool(e, &r->bufnr, 0)) return -1;
 		const char *base = strrchr(r->top, '/');
 		snprintf(r->name, sizeof r->name, "git: %s", base ? base + 1 : r->top);
 		e->buf->status = r->name;
-		e->buf->nomodifiable = e->buf->nofile = 1;   /* as Neogit's */
 		if (r->st.nvis) git_fill(r->bufnr, &r->st, r->cur);
 	}
 	r->dirty = 1;                      /* magit-status refreshes the buffer */

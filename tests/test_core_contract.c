@@ -175,14 +175,14 @@ int main(void)
 	CHECK(!core_close(&e, 1) && e.quit);
 
 	/* a tool's empty buffer is not taken for a file, which the tool would then
-	   fill: a nomodifiable one (:make's) and a nofile one (Racket's) */
+	   fill; one you type into (Racket's) neither */
 	for (int i = 0; i < 2; i++) {
 		Buf *was = e.buf, *tool;
-		const char *file = i ? "not-rackets" : "not-makes";
-		CHECK(!core_edit_file(&e, "", 1) && (tool = e.buf) != was && text_len(tool->text) == 1);
-		*(i ? &tool->nofile : &tool->nomodifiable) = 1;
-		CHECK(!core_edit_file(&e, file, 0) && e.buf != tool && !tool->path);
-		CHECK(!core_buf_goto(&e, was->nr) && !core_buf_delete(&e, core_buf_path(&e, file)->nr, 1) && !core_buf_delete(&e, tool->nr, 1));
+		int nr = 0;
+		CHECK(!core_tool(&e, &nr, 0) && (tool = e.buf) != was && tool->nr == nr && text_len(tool->text) == 1);
+		if (i) tool->nomodifiable = 0;
+		CHECK(!core_edit_file(&e, "not-a-tools", 0) && e.buf != tool && !tool->path);
+		CHECK(!core_buf_goto(&e, was->nr) && !core_buf_delete(&e, core_buf_path(&e, "not-a-tools")->nr, 1) && !core_buf_delete(&e, nr, 1));
 	}
 
 	/* another buffer's changes keep it open: that one is shown (Neovim's
@@ -566,6 +566,16 @@ int main(void)
 	static ToolPane tp = { .how = 'j' };
 	Win *top = e.win;
 	CHECK(!core_pane(&e, &bn, &tp, 1) && bn && e.win != top && e.buf->nr == bn);
+	/* core_tool: nobody's text, read-only, without numbers; the same buffer
+	   the next time.  An answer that lands on a file's buffer leaves it
+	   alone, saying so (test_git: a file opened in a tool's window) */
+	CHECK(e.buf->nofile && e.buf->nomodifiable && e.buf->nonumber);
+	CHECK(!core_edit_file(&e, wf[1], 0) && e.buf->nr != bn);
+	size_t was = text_len(e.buf->text);
+	core_buf_fill(&e, e.buf, "log\n", 4, 0);
+	CHECK(text_len(e.buf->text) == was && strstr(e.msg, "is a file"));
+	int again = bn;
+	CHECK(!core_tool(&e, &again, 0) && again == bn && e.buf->nr == bn);
 	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && !core_split(&e, 0, 0));
 	Win *mid = e.win;
 	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && e.prev == mid);
@@ -601,7 +611,9 @@ int main(void)
 	   text, the current window on another buffer is untouched, and u
 	   undoes it as one step (nvim_buf_set_text()) */
 	Buf *ib = core_buf_find(&e, bn);
-	CHECK(ib && !core_buf_edit(&e, ib, 0, 0, "1\n2\n3", 5));
+	CHECK(ib);
+	ib->nomodifiable = 0;   /* as racket.c does */
+	CHECK(!core_buf_edit(&e, ib, 0, 0, "1\n2\n3", 5));
 	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && !core_split(&e, 0, 0));
 	Win *at2 = e.win, *end = e.prev;
 	at2->line = 1, end->line = 2;

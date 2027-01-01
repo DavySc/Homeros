@@ -265,4 +265,4 @@ lsp: \S: a line of blanks counted as one with text~test TESTS=lsp~~src/lsp/lsp.c
 lsp: \S: the sorry not drawn until a key~test TESTS=lsp~~src/lsp/lsp.c~	core_changed = 1;                         /* no key comes to draw it, */¶~
 lsp: \S: a sorry put in another buffer at the same line~test TESTS=lsp~~src/lsp/lsp.c~	if (!ng || e->buf != S.b || ~	if (!ng || ~
 lsp: \S asks at the line's start, not the cursor~test TESTS=lsp~~src/lsp/lsp.c~		putpos(&q, d->t, core_line_start(e, e->win->line) + e->win->col);¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"~		putpos(&q, d->t, core_line_start(e, e->win->line));¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"
-lsp: a file opened in the empty goals window is overwritten with the goals (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~gbuf()->nonumber = gbuf()->nomodifiable = gbuf()->nofile = 1;~gbuf()->nonumber = 1;
+lsp: a file opened in the empty goals window is overwritten with the goals (test_lsp)~test TESTS=lsp~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nomodifiable = e->buf->nonumber = 1;

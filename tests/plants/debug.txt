@@ -1204,7 +1204,7 @@ debug front: a table's answer shown after a key ran the program on (test_debug_f
 debug front: the Value column as wide as its first row (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~wide = k > wide ? k : wide, value = v > value ? v : value;~wide = k > wide ? k : wide, value = v > 5 ? 5 : value;
 debug front: Watch 1's rows taken from the wrong lines (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~		line += table[t].n;¶~
 debug front: the end leaves the windows as they were (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~			nframes = 0, empty(e);~			nframes = 0, fill(e);
-debug front: :Watch alone does not show the windows (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (show(e, &pane, &panes[0])) return -1;¶~
+debug front: :Watch alone does not show the windows (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (core_pane(e, &pane, &panes[0], 0)) return -1;¶~
 debug front: a look sent while one is out (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~	if (looking) { again = 1; return; }¶~
 debug front: the look asked while one was out never goes (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~			if (!looking && again && state == STOPPED) look();¶~
 debug front: R1 the arrow on the innermost frame always (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~i == cur ? "\xe2\x86\x92" : " "~i == 0 ? "\xe2\x86\x92" : " "
@@ -1219,14 +1219,14 @@ debug front: columns of any width (R10) (test_debug_front, PR 204's review)~test
 debug front: the windows' keys in insert mode (R11) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~&& e->mode == MODE_NORMAL && !e->ks.visual) return pane_key~&& !e->ks.visual) return pane_key
 debug front: the windows' keys in Visual mode (R11) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~&& e->mode == MODE_NORMAL && !e->ks.visual) return pane_key~&& e->mode == MODE_NORMAL) return pane_key
 debug front: a frame without a name has no address (R12) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~else str_addf(&s, "0x%llx", (unsigned long long)f->addr);~
-debug front: the windows' buffer can be changed (R13) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	b->nonumber = b->nomodifiable = 1;~	b->nonumber = 1;
-debug front: the windows' buffer has numbers (R13) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	b->nonumber = b->nomodifiable = 1;~	b->nomodifiable = 1;
+debug front: the windows' buffer can be changed (R13) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nonumber = 1;
+debug front: the windows' buffer has numbers (R13) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nomodifiable = 1;
 debug front: a frame without a line says Line 0 (R14) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~		if (f->line) str_addf(&s, " Line %u", f->line);~		str_addf(&s, " Line %u", f->line);
 debug front: more frames than ASK_MOST taken (R15) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~nframes = n / sizeof *frames < ASK_MOST ? n / (uint32_t)sizeof *frames : ASK_MOST, cur = 0;~nframes = n / (uint32_t)sizeof *frames, cur = 0;
 debug front: the open rows full: a look asked all the same (R16) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~if (!a->parts || !view_toggle(v, r)) return 1;~if (!a->parts || (view_toggle(v, r), 0)) return 1;
 debug front: Delete on a part of a watch takes the watch of its text (R17) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~(r->depth || !t || strcmp(watches[w], r->text))~(!t || strcmp(watches[w], r->text))
-debug front: a stop does not show the windows (R18) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	stood(e, nframes ? frames : NULL);¶	show(e, &pane, &panes[0]);~	stood(e, nframes ? frames : NULL);
-debug front: Output shares the windows' height (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~show(e, &out, &panes[1])~show(e, &out, &panes[0])
+debug front: a stop does not show the windows (R18) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	stood(e, nframes ? frames : NULL);¶	core_pane(e, &pane, &panes[0], 0);~	stood(e, nframes ? frames : NULL);
+debug front: Output shares the windows' height (test_debug_front)~test TESTS=debug_front~~src/debug/debug.c~core_pane(e, &out, &panes[1], 0)~core_pane(e, &out, &panes[0], 0)
 debug front: a stop keeps the frame looked at (R19) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~ : ASK_MOST, cur = 0;~ : ASK_MOST;
 debug front: :Watch at a stop does not ask (R20) (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	if (state == STOPPED && nframes) look();¶	else fill(e);~	fill(e);
 debug front: a stop without a frame leaves the count of rows past them (test_debug_front, PR 204's review)~test TESTS=debug_front~~src/debug/debug.c~	else empty(e);~	else table[0].n = table[1].n = 0, fill(e);

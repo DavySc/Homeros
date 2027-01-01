@@ -183,8 +183,7 @@ static int show(int go)
 {
 	static ToolPane pane = { .how = 'j' };
 	if (core_pane(R.e, &R.nr, &pane, go)) return -1;
-	Buf *b = ibuf();
-	b->nonumber = b->nofile = 1;
+	ibuf()->nomodifiable = 0;   /* an expression is typed at its prompt */
 	return 0;
 }
 
