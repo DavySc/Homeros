@@ -19,7 +19,8 @@ int mc_ran_reg;             /* it ran a register (do_execreg()) */
 int mc_anchor;              /* an insert span starts at its anchor, which may be past the line's end (Neovim's State = MODE_INSERT) */
 static int *ck, nck, cck;   /* its typed keys */
 static int ins;             /* one of them was typed in Insert mode */
-static int vis;             /* one of them in Visual mode */
+static int vis;             /* one of them in Visual mode; bit 2: the mouse or a scroll made or moved the selection (Neovim's kVatomVoid) */
+static size_t was;          /* the cursor before the last one */
 int mc_edit;                /* it set the redo buffer (prep_redo()) */
 static unsigned long tick0;  /* b:changedtick then */
 /* the insert-cascade (mc_ins_span): what is typed shows at every cursor as
@@ -231,6 +232,7 @@ static void typed(int k)
    arrow right after one */
 static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }
 static int mouse(int k) { return k >= KEY_MOUSE && k < KEY_PASTE; }
+static int scroll(int k) { return page(k) || mouse(k) || k == 2 || k == 4 || k == 5 || k == 6 || k == 21 || k == 25; }   /* CTRL-B D E F U Y */
 static int arrow(int k) { return (k >= KEY_UP && k <= KEY_RIGHT) || k == KEY_HOME || k == KEY_END; }
 static int leap(int k)
 {
@@ -248,6 +250,7 @@ void mc_typed(int k, int start)
 	}
 	ins |= E->mode == MODE_INSERT;
 	vis |= VIsual_active;
+	was = pos_byte(cur());
 	if (!leap(k) && k != KEY_ESC && k != KEY_CTRL_C && k != 15) restart();
 	if (k >= KEY_PASTE) {   /* its text, which only a replay needs */
 		if (mc_n()) paste_each(typed);
@@ -662,7 +665,10 @@ static void ins_cascade(void)
    all along) is the command's to cascade whole.  0: that, 1: done */
 static int commit(void)
 {
-	int c = nck > sp.from ? ck[nck - 1] : 0, esc = c == KEY_ESC || c == KEY_CTRL_C || c == 15, first = sp.first;
+	int c = nck > sp.from ? ck[nck - 1] : 0, v = VIsual_active, esc = (c && v) || c == KEY_ESC || c == KEY_CTRL_C || c == 15, first = sp.first;
+	/* the replays begin in Normal mode (in Neovim 0.13 the first cursor's
+	   begins in the primary's Visual mode, which loses its text) */
+	VIsual_active = 0;
 	sp.on = 0;   /* the commit's replays are not a session's spans (i_CTRL-O ends one as Esc does) */
 	if (!first && esc) {
 		ck[nck - 1] = KEY_ESC;
@@ -674,6 +680,8 @@ static int commit(void)
 		}
 	}
 	B->mclast.n -= sp.k * sizeof(MCursor);
+	VIsual_active = v;
+	check_visual_pos();
 	return !first;
 }
 
@@ -685,6 +693,14 @@ void mc_clock_edge(void)
 	   there, as mc_cascade() takes got_int; one typed before it or while
 	   the replays run still stops them */
 	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;
+	/* what the mouse or a scroll selected is the primary's alone: no
+	   command on it runs at the cursors.  From Insert mode a drag or a
+	   double click ends the insert as i_CTRL-O does, and the one that
+	   resumes does not run there either */
+	if (VIsual_active && nck && scroll(ck[nck - 1]) && (!vis || pos_byte(cur()) != was)) {
+		vis |= 2;
+		if (live()) commit();
+	}
 	/* zq's motion has run, from Insert's CTRL-O too: the insert resumed
 	   (Neovim places them in the operator, before it does) */
 	if (!VIsual_active && !normal_pending()) mc_zq_steps();
@@ -706,7 +722,7 @@ void mc_clock_edge(void)
 	/* an insert that changed nothing: the overlap still follows the
 	   primary, which Esc moved (mc_ins_cascade_end()) */
 	if (!edit && ins && B == ob) sync(pos_byte(cur()));
-	if (!edit || !mc_n()) return;
+	if (!edit || !mc_n() || vis & 2) return;
 	const int *k = ck;
 	long n = nck;
 	/* a Visual command runs again as typed: its redo buffer holds the

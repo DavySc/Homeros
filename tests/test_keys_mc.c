@@ -430,6 +430,18 @@ int main(void)
 	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 0, 4), 0);
 	feed("y\x1b");
 	CHECK(is("yabxy\nabxy\nabx\n", 0, 2));
+	/* a drag ends the insert, whose text stays at every cursor (Neovim
+	   0.13 loses it at the first), and begins a selection, which starts
+	   on the text: at the cursor the Tab is narrower than it was shown */
+	fresh("abc\nefgh");
+	feed("QjA\tx");
+	keys_feed(&e, key_mouse(KEY_MOUSE_LEFT, 0, 11), 0);
+	keys_feed(&e, key_mouse(KEY_MOUSE_DRAG, 0, 4), 0);
+	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 0, 4), 0);
+	CHECK(is("abc x\nefgh    x\n", 0, 1) && cursor(0) == 4);
+	feed("o");
+	CHECK(e.win->col == 5);
+	feed("\x1b\x1b");
 	/* CTRL-G u never reaches the cursors: their text before it is in the
 	   undo step before it */
 	fresh("ab\nab");
