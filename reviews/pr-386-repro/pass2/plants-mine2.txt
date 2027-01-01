@@ -1,0 +1,10 @@
+mine2: the picker's heading shows a word of the line~test TESTS=sql_editor~~src/sql/sql.c~str_addf(&bad, "gLine %d: %s", ln, no)~str_addf(&bad, "gLine %d: %s (%s)", ln, no, a[3])
+mine2: :Connect's message shows the line~test TESTS=sql_editor~~src/sql/sql.c~core_msg(E, "sql: line %d of %s: %s", ln, f, no); return -1; }~core_msg(E, "sql: line %d of %s: %s: %s", ln, f, no, l); return -1; }
+mine2: a blank line said not to be readable~test TESTS=sql_editor~~src/sql/sql.c~if (k < 1 || a[0][0] == '#' || (dir ?~if (a[0][0] == '#' || (dir ?
+mine2: dir lines not read again in round 1 (meant to pass)~test TESTS=sql_editor~~src/sql/sql.c~(dir ? k < 3 || !path : !round)~(dir ? round || k < 3 || !path : !round)
+mine2: a dir line read without a path (meant to pass)~test TESTS=sql_editor~~src/sql/sql.c~(dir ? k < 3 || !path : !round)~(dir ? k < 3 : !round)
+mine2: a dir line of two words read~test TESTS=sql_editor~~src/sql/sql.c~(dir ? k < 3 || !path : !round)~(dir ? !path : !round)
+mine2: a refused line goes on as a connection~test TESTS=sql_editor~~src/sql/sql.c~			if (no) continue;~			if (no && all) continue;
+mine2: trust not read in the third place~test TESTS=sql_editor~~src/sql/sql.c~tr1 |= !strcmp(x[i], "trust"), sp~tr1 |= i < 2 && !strcmp(x[i], "trust"), sp
+mine2: the second round counts on from the first~test TESTS=sql_editor~~src/sql/sql.c~round++, ln = 0, fp~round++, fp
+mine2: four words count as a whole line~test TESTS=sql_editor~~src/sql/sql.c~: k < 5 ? "it needs name~: k < 4 ? "it needs name
