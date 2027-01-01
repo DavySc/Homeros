@@ -678,6 +678,7 @@ static void bury_check(void)
 		if (i == 2) R()->cur = vis_line(&R()->st, "\xe2\x97\x8b modified   a.txt");
 		for (const char *k = keys[i]; *k; k++) git_key(&e, *k);
 		settle();
+		CHECK(R()->nproc == 3);                /* of them the refresh's */
 #ifndef _WIN32
 		char *o = run("grep -c . '%s'", gitlog);
 		if (atoi(o) != 4) fail("buried-log", keys[i], "%d git processes for the write and its refresh, not 4", atoi(o));
@@ -1107,8 +1108,10 @@ static void refs_check(void)
 {
 	static const char *const cmd[] = { "git commit -qm Outside", "git tag index",
 		/* more changes than inotify holds, then a tag among those lost: status tells of a commit, not of it */
-		"seq -f n/%g 8000 | xargs touch && git tag -d index && git tag late" };
-	static const char *const line[] = { "Head:     main Outside", "Tag:      index", "Tag:      late" };
+		"seq -f n/%g 8000 | xargs touch && git tag -d index && git tag late",
+		/* the same commit, no longer ahead */
+		"git update-ref refs/remotes/origin/main HEAD" };
+	static const char *const line[] = { "Head:     main Outside", "Tag:      index", "Tag:      late", "Recent commits" };
 	static const char *const how[] = { "refs", "refs-blind", "refs-deaf" };
 	for (int blind = 0; blind < 3; blind++) {
 		free(run("sh src/git/mkrepo.sh '%s' 2>&1 && mkdir '%s/n' && touch '%s/n/0'", repo, repo, repo));
@@ -1117,10 +1120,10 @@ static void refs_check(void)
 		CHECK(R()->nproc == 1);        /* the first diffs wait for the watch, or a change before it is missed */
 		if (blind) R()->watched = 1;   /* never starts watching */
 		settle();
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 4; i++) {
 			free(run("cd '%s' && %s", repo, cmd[i]));
 			if (blind == 2) R()->blind = 0;
-			if (blind == 2 && i) { git_key(&e, 'g'); git_key(&e, 'r'); }
+			if (blind == 2 && (i == 1 || i == 2)) { git_key(&e, 'g'); git_key(&e, 'r'); }
 			else if (blind) { R()->dirty = 1; git_schedule(R()); }
 			settle();
 			shows(how[blind], cmd[i], line[i]);

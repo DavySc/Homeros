@@ -216,6 +216,8 @@ git: S reads the log again (buried log check)~test TESTS=git~~src/git/keys.c~	wg
 git: a watch that cannot go on leaves the log as it was (Windows watch)~win WIN=git~~src/git/win.c~{ r->blind = 1; break; }~break;
 git: the first refresh starts its diffs before the watch (refs_check)~test TESTS=git~~src/git/git.c~	else if (r->watched) start_diffs(r); ~	else start_diffs(r); 
 git: a batch too large for the buffer leaves the log as it was (Windows watch)~win WIN=git~~src/git/win.c~	if (!n) return r->refs = 1;~	if (!n) return 1;
+git: an upstream no watch told of is shown with the old log (refs_check)~test TESTS=git~~src/git/git.c~			if (*p == '#') hl = i;~			if (*p == '#' && !hl) hl = i;
+git: Windows reads the log at every refresh (Windows watch)~win WIN=git~~src/git/win.c~	r->blind = root(r, r->top) != 0;~	r->blind = 1 | root(r, r->top);
 git: a shell's commands start git through cmd\git.exe (Windows)~win WIN=git~~src/git/keys.c~	cmd_add(c, git_exe()); cmd_add(c, "-c"); cmd_add(c, s);~	cmd_add(c, "git"); cmd_add(c, "-c"); cmd_add(c, s);
 git: edits inside a submodule list it (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=none");
 git: a submodule at another commit is not listed (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=all");
