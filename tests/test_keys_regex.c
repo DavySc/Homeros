@@ -39,6 +39,8 @@ static const char *const FIXED[][2] = {
 	{ "x\xcc\x81\xcc\x80", "xx\xcc\x81x\xcc\x80\xcc\x81" "x" },
 	{ "a\xcc\x80", "ba\xcc\x81\xcc\x80" "b" },
 	{ "\xcc\x81", "ax\xcc\x81" "b" },
+	{ "xe\xcc\x81", "xa\xcc\x81" "xe\xcc\x81" },
+	{ "\\*\xcc\x81", "b *\xcc\x81 b" },   /* an escaped one takes none */
 	{ "\\t", "\t\xcc\x81x\ty" },   /* a tab and its accent are two characters; no match ends between them */
 	{ "a\\{2}b", "aaab" },
 	{ "\\ck", "a\xe2\x84\xaa" },                         /* the Kelvin sign folds to k: a match may begin on a byte past 0x7f */

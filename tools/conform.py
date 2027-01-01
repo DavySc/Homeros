@@ -410,10 +410,12 @@ def gen_star(r):
     count(r, keys)
     keys.append(r.choice('*#'))
     keys += r.choice([[], ['n'], ['N'], ['d', 'w'], ['g', 'v', 'x'], ['i', 'x', '<Esc>', 'n']])
-    # not a mark on a blank: Neovim's NFA engine misses a pattern whose first
-    # character comes again with a mark on it; nor two cases of one letter that
-    # do not fold together there (src/keys/README)
-    return {'text': gen_text(r).replace(' \u0301', ' ').replace('\u1e9e', '\u00df'), 'keys': keys}
+    # no character both with a mark and without: Neovim's NFA engine misses a
+    # pattern whose first character comes again with a mark on it; nor two
+    # cases of one letter that do not fold together there (src/keys/README)
+    t = gen_text(r).replace('\u1e9e', '\u00df')
+    bare = set(re.sub('.[\u0300\u0301]+', '', t).lower())
+    return {'text': re.sub('(.)[\u0300\u0301]+', lambda m: m[0] if m[1].lower() not in bare else m[1], t), 'keys': keys}
 
 def gen_mc(r):
     keys = []

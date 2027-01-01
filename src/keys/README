@@ -17,6 +17,9 @@ Not built (FEATURES.md section 2), part two of package 5:
   Not built yet: ";" between searches (/x/;/y), 'incsearch', the search
   history, * and # on a Visual block (v and V search for the selected
   text, Neovim's default maps, up to the 255 bytes of a pattern here),
+  . or a class with a combining mark after it as one atom, a part of a
+  character alone (a flag's first half, the man in a family, a thumb
+  without its skin tone),
   register "/, and case folding: a search that ignores case compares lower
   case letters, so ß finds ẞ and ς misses σ, each the other way in Neovim.
   'hlsearch' (keys_hl(), next_search_hl() from the window's top line),
@@ -143,7 +146,10 @@ Neovim's own oddities, not copied:
   Neovim uses unless a pattern needs the other: a class or collection
   matches the letter by its base, a repeated character takes the e and
   leaves the accent, a match never ends before an accent, and a character
-  typed with its accents matches one that has them all.  But the NFA engine
+  typed with its accents matches one that has them all (Neovim looks at six
+  of the text's).  A combining mark is what joins a space: 553 code points
+  more than in Neovim's patterns (vowel signs of Indic scripts, U+200D, the
+  skin tones), which alone find the character that carries them.  But the NFA engine
   misses a match whose first character comes again with an accent (a\u0301
   after an a: /aa\u0301), which the other finds, and ours.  The random test
   takes either engine's answer (and none where Neovim loops or gives E363);

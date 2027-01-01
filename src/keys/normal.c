@@ -1295,20 +1295,22 @@ long ident_pat(char buf[IDENT_PAT], int g, int c)
 static void visual_search(Cmdarg *cap)
 {
 	char buf[sizeof E->cmd + 1] = "\\V";   /* as long as a pattern gets */
-	size_t k = 2, a, z;
-	int back = cap->cmdchar == '#';
-	core_visual(E, &a, &z);
+	int back = cap->cmdchar == '#', V = VIsual_mode == 'V', down = lt(VIsual, cur());
+	Pos s = down ? VIsual : cur(), e = down ? cur() : VIsual;
+	if (V) s.col = 0, e.col = ml_len(e.lnum);
+	/* not core_visual(), which a register's keys have not refreshed; the
+	   last line's own break is none of it */
+	size_t k = 2, a = pos_byte(s), z = pos_byte(e) + (e.col < ml_len(e.lnum) ? (size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);
 	for (char c; a < z && k < sizeof buf - 2 && text_read(B->text, a, &c, 1); a++) {
-		if (c == '\n' && a + 1 == z) break;   /* the last line's own */
 		if (c == '\n' || c == '\\') buf[k++] = '\\';
 		buf[k++] = c == '\n' ? 'n' : c;
 	}
 	buf[k] = 0;
 	/* back from a selection's end finds the selection itself first */
-	cap->count1 += back && ((long)W->line > VIsual.lnum || (VIsual_mode == 'V' ? W->col > 0 : lt(VIsual, cur())));
+	cap->count1 += back && ((long)W->line > VIsual.lnum || (V ? W->col > 0 : down));
 	nv_esc(cap);
 	if (k == 2) { core_msg(E, "E348: No string under cursor"); return; }
-	if (a + 1 < z) { core_msg(E, "The selection is too long to search for"); return; }
+	if (a < z) { core_msg(E, "The selection is too long to search for"); return; }
 	search_set(buf, back ? '?' : '/');
 	nv_next(cap);
 }

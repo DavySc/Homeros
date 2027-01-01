@@ -233,13 +233,6 @@ static int collection(int *neg, int *nl)
 	return 1;
 }
 
-/* utf_iscomposing_legacy(): it joins a space, whatever is before it in the text */
-static int composes(int c)
-{
-	unsigned char t[5] = " ";
-	return uni_glen(t, 1 + (size_t)uni_put(t + 1, (unsigned)c), 0) > 1;
-}
-
 static Frag atom(int *simple)
 {
 	const char *at = rp;
@@ -336,7 +329,7 @@ static Frag atom(int *simple)
 	Frag ch = one_node(CHAR, c);
 	/* nfa_do_multibyte: with composing characters it is one atom
 	   (NFA_COMPOSING); one alone is on any character (a = -1) */
-	const char *s = at + (*at == '\\' && at[1]), *z = s + (*s ? uni_glen((const unsigned char *)s, strlen(s), 0) : 0);
+	const char *z = at + clen(at, (long)strlen(at), 0);
 	int alone = composes(c);
 	if (alone || rp < z) {
 		prog[ch.first].b = nrng;

@@ -194827,5 +194827,268 @@
 "́x "
 ]
 }
+},
+{
+"text": "ab cd ab cd ab\n",
+"keys": [
+"q",
+"a",
+"v",
+"l",
+"*",
+"q",
+"@",
+"a"
+],
+"nvim": {
+"cursor": [
+1,
+12
+],
+"lines": [
+"ab cd ab cd ab"
+]
+}
+},
+{
+"text": "ab cd ab cd ab\nab\n",
+"keys": [
+"q",
+"a",
+"v",
+"l",
+"#",
+"q",
+"@",
+"a"
+],
+"nvim": {
+"cursor": [
+1,
+12
+],
+"lines": [
+"ab cd ab cd ab",
+"ab"
+]
+}
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n",
+"keys": [
+"V",
+"*"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+]
+}
+},
+{
+"text": "foo\nbar\nfoo\nfoo\n",
+"keys": [
+"3",
+"G",
+"w",
+"l",
+"V",
+"#"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"foo",
+"bar",
+"foo",
+"foo"
+]
+}
+},
+{
+"text": "foo\nbar\nfoo\nfoo\n",
+"keys": [
+"4",
+"G",
+"l",
+"V",
+"#"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"foo",
+"bar",
+"foo",
+"foo"
+]
+}
+},
+{
+"text": "foo\nbar\nfoo\nbar\nfoo\nbar\n",
+"keys": [
+"4",
+"G",
+"v",
+"k",
+"#"
+],
+"nvim": {
+"lines": [
+"foo",
+"bar",
+"foo",
+"bar",
+"foo",
+"bar"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "foo\nbar\nfoo\nbar\nfoo\nbar\n",
+"keys": [
+"6",
+"G",
+"V",
+"k",
+"#"
+],
+"nvim": {
+"lines": [
+"foo",
+"bar",
+"foo",
+"bar",
+"foo",
+"bar"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "a$ b a$ a$\n",
+"keys": [
+"v",
+"l",
+"*"
+],
+"nvim": {
+"cursor": [
+1,
+5
+],
+"lines": [
+"a$ b a$ a$"
+]
+}
+},
+{
+"text": "^a b ^a\n",
+"keys": [
+"v",
+"l",
+"*"
+],
+"nvim": {
+"cursor": [
+1,
+5
+],
+"lines": [
+"^a b ^a"
+]
+}
+},
+{
+"text": "foo food foo\n",
+"keys": [
+"v",
+"l",
+"g",
+"*"
+],
+"nvim": {
+"lines": [
+"foo food foo"
+],
+"cursor": [
+1,
+4
+]
+}
+},
+{
+"text": "foo food foo\n",
+"keys": [
+"w",
+"v",
+"l",
+"g",
+"*"
+],
+"nvim": {
+"cursor": [
+1,
+4
+],
+"lines": [
+"foo food foo"
+]
+}
+},
+{
+"text": "b \\́ b \\́\n",
+"keys": [
+"w",
+"v",
+"*"
+],
+"nvim": {
+"cursor": [
+1,
+2
+],
+"lines": [
+"b \\́ b \\́"
+]
+}
+},
+{
+"text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxa\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxb\n",
+"keys": [
+"v",
+"$",
+"h",
+"*",
+"0"
+],
+"nvim": {
+"lines": [
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxa",
+"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxb"
+],
+"cursor": [
+1,
+0
+]
+}
 }
 ]

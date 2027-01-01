@@ -42,7 +42,7 @@ keys: gq leaves the cursor on the last paragraph line, not the last line it went
 keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)~test TESTS=~~src/keys/ops.c~if (need_set_indent) set_indent(~if (need_set_indent && 0) set_indent(
 keys: u after gq puts the cursor at the start of the lines, not where gq was typed (recorded traces)~test TESTS=~~src/keys/ops.c~	setcur(oap->cursor_start);¶	u_save(~	u_save(
 keys: gq} stays on the paragraph's last line instead of going to the next (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->end_adjusted && (long)W->line < nlines() - 1) W->line++;~	if (0) W->line++;
-keys: a blank with a combining mark on it is a break for gq (recorded traces)~test TESTS=~~src/keys/buf.c~	return clen(b, k + 1, 0) == 1;~	return 1;
+keys: a blank with a combining mark on it is a break for gq (recorded traces)~test TESTS=~~src/keys/buf.c~&& !composes(char_at(s, n, i + 1));~&& char_at(s, n, i + 1) != -1;
 keys: gq joins a nroff paragraph macro line into the paragraph (recorded traces)~test TESTS=~~src/keys/ops.c~return linewhite(l) || startPS(l, 0, 0);~return linewhite(l);
 keys: gq breaks a line in its indent (recorded traces)~test TESTS=~~src/keys/ops.c~			if (w && prev) {~			if (w && (prev || 1)) {
 keys: gq after ^ CTRL-D does not give the first broken line the indent back (recorded traces)~test TESTS=~~src/keys/ops.c~		if (!ind) ind = old_indent;~
@@ -94,6 +94,8 @@ keys: an empty pass fails the match instead of ending the loop, so .\(\|\k\)\+ t
 keys: a repeated character does not match a letter with a composing character, so e\{3,1}\k misses e + U+0301 (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~(rep || cp == len) ? cp : -1;~(rep > 1 || cp == len) ? cp : -1;
 keys: a character typed with its composing characters is looked for one code point at a time (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	if (alone || rp < z) {~	if (0) {
 keys: a composing character typed alone is not on any character (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~		if (alone) prog[ch.first].a = -1, range~		if (alone) range
+keys: a composing character after \* is the asterisk's (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~	const char *z = at + clen(at, (long)strlen(at), 0);~	const char *q = at + (*at == '\\' && at[1]), *z = q + clen(q, (long)strlen(q), 0);
+keys: a character typed with composing characters matches them on any other (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~return n->a < 0 || ch == n->a ? len : -1;~return len;
 keys: only the first composing character typed counts (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~for (int i = n->b; i < n->c; i++) {~for (int i = n->b; i < n->b + 1; i++) {
 keys: a search passes by a line where a composing character lies in the pattern's first letters (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~prog[i].op == CHAR && !prog[i].c && ~prog[i].op == CHAR && 
 keys: \& makes what is before it a negative look-ahead (test_keys_regex)~test TESTS=keys_regex~~src/keys/regex.c~prog[n].b = '=';~prog[n].b = '=', prog[n].neg = 1;
@@ -117,9 +119,15 @@ keys: * on a blank line says nothing instead of E348 (test_keys_ex)~test TESTS=k
 keys: Visual * searches for the word under the cursor (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && !g && VIsual_mode != 22) {~	if (0) {
 keys: Visual # from a selection's end finds the selection itself (recorded traces)~test TESTS=~~src/keys/normal.c~	cap->count1 += back && (~	cap->count1 += 0 && back && (
 keys: Visual * takes a backslash in the text as the pattern's (recorded traces)~test TESTS=~~src/keys/normal.c~		if (c == '\n' || c == '\\') buf[k++]~		if (c == '\n') buf[k++]
-keys: Visual V * wants the last line's break too (recorded traces)~test TESTS=~~src/keys/normal.c~		if (c == '\n' && a + 1 == z) break;~		if (0) break;
+keys: Visual V * wants the last line's break too (recorded traces)~test TESTS=~~src/keys/normal.c~s.col = 0, e.col = ml_len(e.lnum);~s.col = 0, e.lnum++, e.col = 0;
+keys: Visual * in a register searches for an older selection (recorded traces)~test TESTS=~~src/keys/normal.c~(size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);~(size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);¶	core_visual(E, &a, &z);
+keys: Visual * searches for a text one byte too long cut short (recorded traces)~test TESTS=~~src/keys/normal.c~	if (a < z) { co~	if (a + 1 < z) { co
+keys: V # finds its own line once from a later column (recorded traces)~test TESTS=~~src/keys/normal.c~(V ? W->col > 0 : down));~(V ? 0 : down));
+keys: Visual # from a selection made upwards skips a match (recorded traces)~test TESTS=~~src/keys/normal.c~back && ((long)W->line > VIsual.lnum~back && ((long)W->line != VIsual.lnum
+keys: Visual * reads the text's ^ and $ as the pattern's (recorded traces)~test TESTS=~~src/keys/normal.c~= "\\V";   /* as long~= "\\M";   /* as long
+keys: Visual g* searches for the selected text too (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && !g && V~	if (VIsual_active && V
 keys: Visual * on an empty line searches for nothing (recorded traces)~test TESTS=~~src/keys/normal.c~	if (k == 2) { core_msg(E, "E348~	if (0) { core_msg(E, "E348
-keys: Visual * searches for the start of a text too long for a pattern (recorded traces)~test TESTS=~~src/keys/normal.c~	if (a + 1 < z) { core_msg(E, "The sel~	if (0) { core_msg(E, "The sel
+keys: Visual * searches for the start of a text too long for a pattern (recorded traces)~test TESTS=~~src/keys/normal.c~	if (a < z) { core_msg(E, "The sel~	if (0) { core_msg(E, "The sel
 keys: after Visual #, n goes forward (recorded traces)~test TESTS=~~src/keys/normal.c~	search_set(buf, back ? '?' : '/');~	search_set(buf, '/'); cap->arg = back;
 keys: a block's yank flash takes byte columns, not screen columns, so a Tab's block flashes too little (test_keys_flash)~test TESTS=keys_flash~~src/keys/ops.c~		if (t == 22) {~		if (0) {
 keys: a block's yank flash starts at a Tab's first cell, not where the cursor stood on it (test_keys_flash)~test TESTS=keys_flash~~src/keys/ops.c~getvvcol(b_op_start, &a, NULL)~a = vcol_of(b_op_start.lnum, b_op_start.col)

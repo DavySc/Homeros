@@ -34,6 +34,7 @@ int  gchar(Pos p);                    /* code point at p, NUL at the end of line
 int  gchar_cursor(void);
 int  clen(const char *s, long n, long i);   /* bytes of the character at s[i] */
 long head(const char *s, long i);           /* start of the character holding s[i] */
+int  composes(int c);
 int  whitechar(const char *s, long n, long i);
 int  inc(Pos *p);
 int  dec(Pos *p);
