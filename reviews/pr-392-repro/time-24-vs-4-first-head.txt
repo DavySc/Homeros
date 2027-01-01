@@ -1,0 +1,11 @@
+conform 1 rc=0 33.360567198 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform_p4 1 rc=0 139.496767140 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform 2 rc=0 33.715593304 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform_p4 2 rc=0 140.288627228 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform 3 rc=0 33.622247188 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform_p4 3 rc=0 139.471337923 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform 4 rc=0 33.688724357 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform_p4 4 rc=0 140.689130557 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform 5 rc=0 34.065511870 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+conform_p4 5 rc=0 141.183107793 1000 sequences (seed 1): 0 differ from Neovim, 1 more are known differences (tests/conform-known.json)
+finished
