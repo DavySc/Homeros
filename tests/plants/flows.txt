@@ -46,7 +46,8 @@ flows: :w looks for a .slang, not an odinfmt.json, above a .odin file~flows FLOW
 flows: SPC m t runs odin build, not odin test~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~key == 't' ? "odin test ." : "odin build ."~"odin build ."
 flows: the main loop does not keep the keys the Git window holds~flows FLOWS=tests/flow_git.txt~~src/main.c~qn && (tools_open() || !git_hold(&e, q[qh]))~qn
 flows: a window function picked writes its label~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (c.of != (size_t)-1) return expand(~	if (0) return expand(
-flows: a name taken in a blank does not go on~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && name && k == KEY_ENTER) jump~	if (S.b && name && k == KEY_TAB) jump
+flows: a comma in a repeat is typed~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && COPY(S.s[S.cur].idx) && (k == ',' ||~	if (S.b && COPY(S.s[S.cur].idx) && (0 ||
+flows: a name taken in a blank does not go on~flows FLOWS=tests/flow_complete.txt~~src/snip/snip.c~	if (S.b && name && k == KEY_ENTER) go~	if (S.b && name && k == KEY_TAB) go
 flows: the popup never opens as you type~flows FLOWS=tests/flow_complete.txt~~src/main.c~else keys_input(&e, k, qn > 0);~else keys_input(&e, k, 1);
 flows: odinfmt on every :w of a .odin file, odinfmt.json or not~flows FLOWS=tests/flow_odin.txt~~src/keys/keys.c~if (k == 1 || k == 3 || k == 7~if (k == 1 || k == 3 || k == 6 || k == 7
 flows: the SQL server's lint reads no file's bombus.toml~flows FLOWS=tests/flow_sql_style.txt~~src/lsp/lsp.c~sqlfmt_check(path, d->t, &v)~sqlfmt_check(NULL, d->t, &v)
@@ -103,6 +104,7 @@ flows: a list of comments the site cut looks whole~flows FLOWS=tests/flow_pr.txt
 flows: an outdated comment does not say where it was~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~		h->born = json_int(d->s.s, d->t, doc_at(d, t, "originalLine"));~
 flows: Azure DevOps' pending comment counts as settled~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~!strcmp(s, "active") || !strcmp(s, "pending")~!strcmp(s, "active")
 flows: a deleted Azure DevOps comment is shown~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~if (json_true(d->s.s, d->t, doc_at(d, c, "isDeleted")) || !strcmp~if (!strcmp
+flows: the SQL results forget the height they were given~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~	if (core_pane(E, &s->res, &results, 1)) return -1;~	results.size = 0;¶	if (core_pane(E, &s->res, &results, 1)) return -1;
 flows: eval asks the unwinder for no CFA, so the locals gcc places from it have none~flows FLOWS=tests/flow_project.txt~~src/debug/engine/eval.c~			if (!engine_unwind(e, &up, called)) return false;~			if (!engine_unwind(e, &up, called) || 1) return false;
 flows: a script the SQL explorer writes keeps the old text's colours (flow_sql_db2, the full draw beside)~flows FLOWS=tests/flow_sql_db2.txt~~src/core/core.c~	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);~	
 flows: a buffer is checked in its dialect while the status line is drawn (flow_sql_ora, the full draw beside)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~loop_timer(recheck, (void *)(intptr_t)b->nr, 0);~recheck((void *)(intptr_t)b->nr);
@@ -110,6 +112,7 @@ flows: a see after a $ misses the frames read while the command ran (flow_zig's 
 flows: a Db2 for i error's place is the script's start, not its statement's (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->sql.s, d->from, d->sql.n~d->sql.s, 0, d->sql.n
 flows: Enter on a Db2 for i error goes nowhere (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->spec.ora || s->spec.db2;¶	long c~s->spec.ora;¶	long c
 flows: F5 on a script of only comments never ends (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~	if (db_state(&s->db) == DB_READY) loop_timer(none, s, 0);~	if (0) loop_timer(none, s, 0);
+flows: a delete does not reach the system clipboard (flow_rex)~flows FLOWS=tests/flow_rex.txt~~src/keys/ops.c~		if (did_yank) set_clipboard(oap->regname, reg);~		if (did_yank && 0) set_clipboard(oap->regname, reg);
 flows: after a lost answer the drafts that arrived stay drafts (Review.tla, blind)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~if (h->draft && arrived(r, h)) drop_draft~if (h->draft && arrived(r, h) && 0) drop_draft
 flows: a request is out and the drafts' file does not say so (Review.tla, nonote)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~	snprintf(r->sent, sizeof r->sent, "%s", r->head);¶	r->known = newest(r);¶	if (drafts_save(e, p)) return;~	if (drafts_save(e, p)) return;¶	snprintf(r->sent, sizeof r->sent, "%s", r->head);¶	r->known = newest(r);
 flows: a vote on a commit you had not read stands (Review.tla, plainvote)~flows FLOWS=tests/flow_review.txt~~src/git/pr.c~else if (strcmp(now, r->sent)) vote~else if (!*r->sent) vote
@@ -214,3 +217,4 @@ flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/l
 flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~
 flows: \Tab in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~
 flows: a Ctrl-C that ends an insert at the cursors stops its replays there~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;~	(void)0;
+flows: zq places its cursors nowhere, as nothing runs it once its command is over~flows FLOWS=tests/flow_multicursor.txt~~src/keys/mc.c~	if (!VIsual_active && !normal_pending()) mc_zq_steps();~	(void)mc_zq_steps;

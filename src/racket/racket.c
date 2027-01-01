@@ -181,7 +181,8 @@ static int send(const char *cmd, const char *s, size_t n)
    the cursor stays */
 static int show(int go)
 {
-	if (core_below(R.e, &R.nr, go)) return -1;
+	static ToolPane pane = { .how = 'j' };
+	if (core_pane(R.e, &R.nr, &pane, go)) return -1;
 	Buf *b = ibuf();
 	b->nonumber = b->nofile = 1;
 	return 0;

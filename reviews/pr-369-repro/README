@@ -1,0 +1,12 @@
+Repro files of the review of PR 369 (reviews/pr-369.md).  The scripts hold the
+paths of the review's container (/tmp/rv, /home/claude/Homeros, Neovim 0.13's
+release tarball under /tmp/nv13); change them at the top to run elsewhere.
+
+hf.py       python3 hf.py HOMEROS TEXT STEP [STEP ...]: the steps typed into the editor through
+            build/san/flow, one write each, 0.4 s apart (@0.1 as a step sets the gap after the next steps); prints the file
+nv.py       python3 nv.py TEXT STEP [STEP ...]: the same in Neovim 0.13 through a terminal (steps with \x escapes)
+cmp.py      python3 cmp.py cases1.txt: each case in the head (/tmp/rv/h-pr), the head without the fix line
+            (/tmp/rv/h-main) and Neovim 0.13
+cases1.txt, cases2.txt   the 49 cases (steps apart by " | ")
+big.py      python3 big.py HOMEROS 1501 Ax @0.1 '<C-c>' @0.4 '<C-c>': a cursor on each of 1,501 lines, a second Ctrl-C while the replays run
+mut.sh      the six planted bugs: mut.sh NAME 'old text' 'new text' in a second checkout (/tmp/rv/wt)

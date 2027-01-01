@@ -340,6 +340,145 @@ static void cascade(const int *k, long n, int span)
 	sync(p);
 }
 
+/* ---- zq{motion}: a cursor at each step of a motion (mc_zq()) ---- */
+
+static Zq zq;   /* what zq asked for, once its command is over */
+static int zq_on;
+void mc_zq(const Zq *q) { zq = *q, zq_on = 1; }
+
+/* mc_zq_step(): keys k from p, silently, leaving no jump and with the
+   primary's curswant; 0 when they beeped */
+static int step_at(Pos *p, const int *k, long n)
+{
+	setcur(*p);
+	set_curswant = 0;
+	int b = beeped;
+	beeped = 0, keepjumps++;
+	keys_run(k, n, 0);
+	keepjumps--;
+	*p = cur();
+	int ok = !beeped;
+	beeped = b;
+	return ok;
+}
+
+static int step(Pos *p) { return step_at(p, zq.k, zq.n); }
+
+/* mc_zq_target()'s start for a search: the match gn selects at p */
+static int match(Pos *p)
+{
+	if (!step_at(p, (const int[]){ 'g', 'n', KEY_ESC }, 3)) return 0;
+	getmark('<', p);
+	return 1;
+}
+
+static int le(Pos a, Pos b) { return !lt(b, a); }
+
+/* mc_zq_first(): where the motion lands from just before b[0] ("w", "l"),
+   or on its line at the column it keeps ("j"), else from b[0] itself;
+   0 for none in b */
+static int first(const Pos *b, Pos *st)
+{
+	Pos start = b[0], s = start;
+	long want = curswant();
+	int bof = dec(&s) < 0, got = 0, ok;
+	if (!bof) {
+		ww_right = 1;   /* just before a line's start is the line above */
+		ok = step(&s);
+		ww_right = 0;
+		W->want = (size_t)want;
+		if (ok && le(start, s) && le(s, b[1])) *st = s, got = 1;
+	}
+	setcur(start);
+	check_cursor_col();
+	Pos from = cur();
+	s = from;
+	ok = step(&s);
+	if (ok && s.lnum > from.lnum && !set_curswant) {
+		Pos c = { from.lnum, col_of_vcol(from.lnum, curswant(), 0), 0 };
+		if (le(start, c) && le(c, b[1]) && (!got || lt(c, *st))) *st = c, got = 1;
+	}
+	W->want = (size_t)want;
+	if (got) return 1;
+	if (!ok && !zq.lines && eq(from, start)) return 0;   /* fails from the start ("fx" with no x) */
+	Pos m = start;
+	if ((bof && (!zq.search || (match(&m) && eq(m, start)))) || !ok || eq(s, from)) { *st = start; return 1; }
+	*st = s;
+	return le(start, s) && le(s, b[1]);
+}
+
+/* mc_zq_run(): a cursor at f, then at each repeat of the motion, until it
+   fails, stops advancing, passes end or (around the buffer) f again */
+static long run(Pos end, Pos f)
+{
+	int wrapped = 0;
+	long placed = 0;
+	size_t want = W->want;
+	for (Pos st = f; !loop_breakcheck();) {
+		if (mark_at(pos_byte(st), 0) < 0) add(pos_byte(st));
+		placed++;
+		Pos prev = st, from = st;
+		int ok = step(&st);
+		if (ok && eq(st, from) && inc(&from) != -1) st = from, ok = step(&st);   /* "ti" before an i: again from the next character */
+		if (!ok || eq(st, prev) || eq(st, from)) break;
+		if (lt(st, prev)) {   /* around the end ('wrapscan'), or backward */
+			if (end.lnum < MAXCOL || wrapped) break;
+			wrapped = 1;
+		}
+		if (wrapped ? le(f, st) : lt(end, st)) break;
+	}
+	W->want = want;   /* the next block line's from the primary's */
+	return placed;
+}
+
+void mc_zq_steps(void)
+{
+	if (!zq_on) return;
+	zq_on = 0;
+	char msg[sizeof E->msg];
+	memcpy(msg, E->msg, sizeof msg);
+	int err = core_error;
+	Pos o = cur(), f = { -1, 0, 0 }, st;
+	long placed = 0;
+	Sandbox s;
+	ow = W, ob = B;
+	enter(&s);
+	search_keep(1);
+	if (zq.b[1].lnum == MAXCOL && zq.search) {
+		if (st = o, match(&st)) f = st, placed = run(zq.b[1], f);
+	} else if (!zq.block) {
+		if (first(zq.b, &f)) placed = run(zq.b[1], f);
+	} else for (long l = zq.b[0].lnum; l <= zq.b[1].lnum; l++) {
+		/* each line's part of the block: from its left column, or a short
+		   line's end, as v_b_A */
+		long c = col_of_vcol(l, zq.vc[0], 1);
+		Pos ln[2] = { { l, c, 0 }, { l, zq.vc[1] == MAXCOL || c >= ml_len(l) ? MAXCOL : col_of_vcol(l, zq.vc[1], 0), 0 } };
+		if (first(ln, &st)) {
+			if (f.lnum < 0) f = st;
+			placed += run(ln[1], st);
+		}
+	}
+	search_keep(0);
+	leave(&s);
+	if (placed) {
+		/* not on a step: to the first; where the command ran, as Insert's
+		   CTRL-O puts a line's end back past its last character */
+		if (mark_at(pos_byte(zq.at), 0) < 0) o = f, set_curswant = 1;
+		/* gv selects its target: the match there, else its character or line */
+		int t[] = { 'g', 'n', KEY_ESC }, sc = set_curswant;
+		if (!zq.search) t[0] = zq.lines ? 'V' : 'v', t[1] = KEY_ESC;
+		Pos p = o;
+		int md = E->mode;   /* from Insert's CTRL-O, the keys are Normal mode's */
+		E->mode = MODE_NORMAL, ins_state(1);
+		step_at(&p, t, 3 - !zq.search);
+		ins_state(0), E->mode = md;
+		setcur(o), set_curswant = sc;
+		no_hlsearch = 1;   /* :nohlsearch, so the cursors show (#41629) */
+	}
+	memcpy(E->msg, msg, sizeof msg);
+	core_error = err;
+}
+
 /* mc_ins_join() and mc_ins_replay_can_join(): a replayed BS or Del joins
    lines only if the primary's own span did (it could collapse other
    cursors' lines into one) */
@@ -523,6 +662,9 @@ void mc_clock_edge(void)
 	   there, as mc_cascade() takes got_int; one typed before it or while
 	   the replays run still stops them */
 	if (nck && ck[nck - 1] == KEY_CTRL_C) loop_int = 0;
+	/* zq's motion has run, from Insert's CTRL-O too: the insert resumed
+	   (Neovim places them in the operator, before it does) */
+	if (!VIsual_active && !normal_pending()) mc_zq_steps();
 	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }
 	if (E->mode != MODE_NORMAL || VIsual_active || normal_pending()) return;   /* not the command's end yet */
 	/* atom_cmd_end()'s effect: a redoable command that edited (Neovim's

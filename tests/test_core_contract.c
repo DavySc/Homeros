@@ -548,28 +548,42 @@ int main(void)
 	for (long long t = loop_now(); loop_now() - t < 2000000000 && text_len(e.buf->text) != 4; ) loop_once(10);
 	CHECK(text_len(e.buf->text) == 4);
 
-	/* core_below: a buffer shown below is left alone with go 0, the
+	/* core_pane: a buffer shown below is left alone with go 0, the
 	   previous window too; go -1 closes it, the cursor back above; *nr 0
 	   or gone gives a new buffer below; go 1 stays in it */
 	int bn = 0;
+	static ToolPane tp = { .how = 'j' };
 	Win *top = e.win;
-	CHECK(!core_below(&e, &bn, 1) && bn && e.win != top && e.buf->nr == bn);
+	CHECK(!core_pane(&e, &bn, &tp, 1) && bn && e.win != top && e.buf->nr == bn);
 	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && !core_split(&e, 0, 0));
 	Win *mid = e.win;
 	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && e.prev == mid);
-	CHECK(!core_below(&e, &bn, 0) && e.win == top && e.prev == mid && core_buf_shown(&e, bn));
-	CHECK(!core_below(&e, &bn, -1) && e.win == top && !core_buf_shown(&e, bn));
-	CHECK(!core_below(&e, &bn, 0) && e.win == top && core_buf_shown(&e, bn));
+	CHECK(!core_pane(&e, &bn, &tp, 0) && e.win == top && e.prev == mid && core_buf_shown(&e, bn));
+	CHECK(!core_pane(&e, &bn, &tp, -1) && e.win == top && !core_buf_shown(&e, bn));
+	CHECK(!core_pane(&e, &bn, &tp, 0) && e.win == top && core_buf_shown(&e, bn));
 	CHECK(!core_win_goto(&e, 'w', core_buf_shown(&e, bn)) && e.buf->nr == bn);
-	CHECK(!core_below(&e, &bn, -1) && !core_buf_shown(&e, bn) && e.win->buf->nr != bn);
+	CHECK(!core_pane(&e, &bn, &tp, -1) && !core_buf_shown(&e, bn) && e.win->buf->nr != bn);
+	/* closed, a pane gives the cursor back to the pane it was opened from,
+	   not to the window that gets its space */
+	int n2 = 0;
+	static ToolPane tp2 = { .how = 'j' };
+	CHECK(!core_pane(&e, &bn, &tp, 1) && !core_pane(&e, &n2, &tp2, 1) && e.buf->nr == n2);
+	CHECK(!core_close(&e, 0) && e.buf->nr == bn && e.prev && !e.prev->pane && !core_pane(&e, &bn, &tp, -1));   /* CTRL-W p: the window that got the space */
+	/* only panes left, each closed in turn: the window freed is never
+	   where the cursor came from (ASan) */
+	int n3 = 0;
+	static ToolPane tp3 = { .how = 'j' };
+	CHECK(!core_only(&e) && !core_pane(&e, &bn, &tp, 1) && !core_pane(&e, &n2, &tp2, 1) && !core_pane(&e, &n3, &tp3, 1));
+	CHECK(!core_win_goto(&e, 't', 1) && !core_close(&e, 0) && !core_win_goto(&e, 't', 1) && !core_win_goto(&e, 'j', 1) && !core_win_goto(&e, 'j', 1) && e.buf->nr == n3);
+	CHECK(!core_close(&e, 0) && e.buf->nr == n2 && !core_close(&e, 0) && e.buf->nr == bn && !e.wins->next);
 	int gone = bn;
 	CHECK(!core_buf_delete(&e, bn, 1));
-	CHECK(!core_below(&e, &bn, 0) && bn != gone && core_buf_shown(&e, bn) && e.buf->nr != bn);
+	CHECK(!core_pane(&e, &bn, &tp, 0) && bn != gone && core_buf_shown(&e, bn) && e.buf->nr != bn);
 	/* from a window of one line, with a size set by hand: it gets room
 	   (test_sql_explore's F5 in Windows's leftover results, E36 once) */
-	CHECK(!core_below(&e, &bn, -1) && e.wins->next);
+	CHECK(!core_pane(&e, &bn, &tp, -1) && !core_split(&e, 0, 0) && !e.win->pane);
 	core_resize(&e, 0, 1, 1);
-	CHECK(e.win->h == 1 && !core_below(&e, &bn, 0) && core_buf_shown(&e, bn) && e.buf->nr != bn);
+	CHECK(e.win->h == 1 && !core_pane(&e, &bn, &tp, 0) && core_buf_shown(&e, bn) && e.buf->nr != bn);
 
 	/* core_buf_edit on a buffer that is not current (Racket's output):
 	   the window at its end follows it, one above the edit stays on its

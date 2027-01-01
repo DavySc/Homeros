@@ -1,0 +1,20 @@
+caught  1 a pane's kept size counts its line or separator: tests/test_core_drag.c:295: CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127)) failed
+NOT CAUGHT  2 a left pane's room is the current window's, not the frame's
+caught  3 a window made smaller by hand gives nothing to the panes alone: tests/test_core_drag.c:384: CHECK(area == full) failed
+NOT CAUGHT  4 evening: a pane holding the current window may stay under winwidth
+NOT CAUGHT  5 a double click gives a pane without a usual size nothing
+NOT CAUGHT  6 a pane closed: the previous window is not the one that got the space
+NOT CAUGHT  7 go 1 into a pane already shown splits again
+caught  8 a pane may take all but a column of a small window: tests/test_core_drag.c:295: CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127)) failed
+NOT CAUGHT  9 a closed window's space goes to a frame of several windows past the panes
+(10: planted with an unused variable left, a compile error and no catch; run again as 10b)
+caught  11 the new pane's window is no pane: tests/test_core_drag.c:275: CHECK(!core_pane(&e, &ln, &left, 1) && e.win == e.wins && e.prev == cw && WIDTHS(40, 69, 69)) failed
+NOT CAUGHT  12 Lean goals: a width kept as a height
+caught  13 Lean goals: half, not a third: tests/test_lsp.c:1409: CHECK(iv->buf == b && iv->x > lean->x && iv->w == 160 / 3) failed
+caught  14 the explorer opens right of the window: tests/test_sql_explore.c:318: CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiable && e.buf->nonumber && e.buf->nofile) 
+caught  15 the explorer 30 columns: tests/test_sql_explore.c:320: CHECK((draw(), e.win->w == 40)) failed
+NOT CAUGHT  16 debugger: Output shares the windows' size
+caught  17 a pane's frame beside its own kind counts as fixed across: tests/test_core_drag.c:281: CHECK(WIDTHS(40, 39, 40)) failed
+NOT CAUGHT  18 a pane's size is kept though it spans the frame
+caught  19 a split takes room from a pane's neighbours for any window: tests/test_core_drag.c:315: CHECK(e.wins->next->pane && WIDTHS(108, 40, 30) && !core_close(&e, 0) && WIDTHS(138, 41)) failed
+NOT CAUGHT  20 results: each query its own pane size (Cell value's)

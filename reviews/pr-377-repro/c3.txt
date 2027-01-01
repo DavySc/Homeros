@@ -1,0 +1,26 @@
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/$<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/$<CR>ix<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/$<CR>ax<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/$<CR>rx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/o$<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/o\zs$<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/foo\zs<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/\n<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq/foo/e+1<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Vjzq/$<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Gi<C-o>zqj<BS><Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Gi<C-o>zqj<BS><Esc>x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | i<C-o>zqjY<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | A<C-o>zqjY<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | jA<C-o>zqwY<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | i<C-o>zqwabc<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqgm
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqg$
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | wzqg0
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqgM
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqgo
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zq5go
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | :normal zqw<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | :normal! zqj<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Vj:normal! zqj<CR>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | Vj:normal x<CR>

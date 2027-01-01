@@ -136,6 +136,17 @@ typedef struct Buf {
 	struct Buf *next;          /* by number */
 } Buf;
 
+/* A tool pane: one a kind, its module's static.  size: the one it was last
+   given by hand, 0 none yet.  By hand: CTRL-W's + - _ < > | while it is the
+   current window, or a line beside it dragged and let go of.  What squeezes
+   it from another window, CTRL-W =, a drag Esc puts back and the frame's own
+   size do not count; a double click on the line at its side forgets the size */
+typedef struct {
+	char how;                  /* it opens below the current window ('j'), right of it ('l') or left of all ('H') */
+	int usual;                 /* the size it opens with until one is set by hand; 0: half the window */
+	int size;
+} ToolPane;
+
 /* A window shows a buffer.  The cursor is per window; top, left and
    skipcol say what is in view (Neovim's w_topline, w_leftcol, w_skipcol).
    y, x, h and w are its text area on the screen, without the status line
@@ -160,6 +171,9 @@ typedef struct Win {
 	int y, x, h, w;
 	int set_want;              /* w_set_curswant left by the wheel while not current: keys takes it when it is */
 	struct Frame *frame;       /* its leaf in the layout */
+	ToolPane *pane;            /* set by core_pane(): the window keeps its width ('winfixwidth') or,
+	                              with how 'j', its height ('winfixheight') when others are split,
+	                              closed or evened out; NULL: an ordinary window */
 	/* CTRL-O CTRL-I, oldest first.  :bd forgets the buffer's entries in the
 	   current window only (do_buffer_ext); other windows may keep a buffer
 	   :bd deleted, which stays allocated (unlisted) */
@@ -441,6 +455,9 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
    (a double click) instead makes the windows along the line equal. */
 void core_drag_start(Editor *e, Win *w, int vertical, int even);
 void core_drag(Editor *e, int by);
+/* The line is let go of where it is: a tool pane beside it, if it moved,
+   has a size given by hand. */
+void core_drag_end(Editor *e);
 /* changed_lines(): the text changed from line, byte col on, with xtra
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls
@@ -457,16 +474,15 @@ int  core_split(Editor *e, int vertical, int size);
    step, so the new window records no position in the buffer it split from
    (do_ecmd runs with oldwin NULL). */
 int  core_new(Editor *e, int vertical);
-/* Buffer *nr in a window below the current one, as :belowright split and
-   :buffer: the window that shows it, else a split showing it, or a new empty
-   buffer (core_new) when *nr is 0 or gone; *nr becomes the window's buffer.
+/* Buffer *nr in tool pane p: the window that shows it, else a split where
+   p->how says that shows it, or a new empty buffer when *nr is 0 or gone;
+   *nr becomes the window's buffer.  The split has p's size as far as the
+   other window keeps room.
    go 0 comes back to the window the call started in (and a buffer already
    shown is left alone), go 1 stays in the new one; go -1 (SPC r) closes
    the window when it is shown, the cursor back where it was (above, when
-   it was in it), else is go 0.  :make's buffer, SQL's
-   results and Racket's interactions (thread 0's, agreed 2026-12-02).  0 ok,
-   -1 msg set. */
-int  core_below(Editor *e, int *nr, int go);
+   it was in it), else is go 0.  0 ok, -1 msg set. */
+int  core_pane(Editor *e, int *nr, ToolPane *p, int go);
 /* A new tab page after the current one, made current (win_new_tabpage()):
    path NULL copies the current window into it (SPC 5 2, Emacs's make-frame,
    Neovim's :tab split); "" is :tabnew's empty buffer; a name is SPC 5 f and
@@ -548,6 +564,10 @@ void core_pum(Editor *e, const PumItem *items, int n, int sel, size_t col);
    (NormalFloat or Markdown's): the one way to colour a float. */
 void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face);
 
+/* Tab page t's window title into b[0, max), max at least 64: Neovim's default
+   'titlestring', then the page's SPC 5 letter, "main.c + (~/app) - homeros [a]".
+   UTF-8 without control characters, whatever the file's name holds. */
+void core_title(const Editor *e, const Tab *t, char *b, size_t max);
 /* Draw tab page t's windows (NULL: the current one's) with their status
    lines, the command line and the popup into g; the layout takes g's size.
    Allocates nothing. */

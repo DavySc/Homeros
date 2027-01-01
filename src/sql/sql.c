@@ -313,6 +313,7 @@ static void take(void *ctx, char *p, size_t n)
    (core_buf_append: a window on the last line follows); with no run
    going, what is held goes out */
 static void opendef(Sess *s), counted(Sess *s);
+static ToolPane results = { .how = 'j' };   /* every query's results: one size */
 static int xbuf, askx, xsplit;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below); xopen's query in a window it opened */
 static int xact(Editor *e, int key);
 
@@ -660,6 +661,7 @@ static int whole(Sess *s)
 {
 	static const char *const name = "Cell value";
 	static int nr;
+	static ToolPane pane = { .how = 'j' };
 	size_t l = E->win->line, ls = core_line_start(E, l), n, k, lo = 0, hi = s->ncut;
 	struct Grid *g = grid(s, l);
 	char *t = g && l - g->line >= 2 ? text(E->buf, l, &n) : NULL;
@@ -678,7 +680,7 @@ static int whole(Sess *s)
 		i = str_add(&v, t + k, e - k);
 	}
 	if ((i = i || str_add(&v, "", 1))) core_msg(E, "sql: out of memory");
-	if (i || core_below(E, &nr, 1)) return str_free(&v), 1;
+	if (i || core_pane(E, &nr, &pane, 1)) return str_free(&v), 1;
 	E->buf->nomodifiable = 1;
 	v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';   /* a line, as a file's */
 	core_buf_fill(E, E->buf, v.s, v.n, 0);
@@ -1223,7 +1225,7 @@ static int show(Sess *s, int any)
 	for (size_t i = 0; i < nS; i++)
 		if (S[i]->res && (k = core_buf_shown(E, S[i]->res)) && (!one++ || (S[i]->cmp && S[i]->nr == s->nr)) && (core_win_goto(E, 'w', k) || core_close(E, 0))) return -1;
 	if (one && core_win_goto(E, 'w', core_buf_shown(E, s->nr))) return -1;
-	if (core_below(E, &s->res, 1)) return -1;
+	if (core_pane(E, &s->res, &results, 1)) return -1;
 	dress(s);
 	return core_win_goto(E, 'p', 1);
 }
@@ -1852,7 +1854,7 @@ int sql_results(Editor *e)
 	E = e;
 	Sess *s = sess(e->buf->nr, 0);
 	if (!s || !s->res || !core_buf_find(e, s->res)) { core_msg(e, "sql: no results yet (F5 runs the query)"); return -1; }
-	return core_buf_shown(E, s->res) ? core_below(e, &s->res, -1) : show(s, 0);
+	return core_buf_shown(E, s->res) ? core_pane(e, &s->res, &results, -1) : show(s, 0);
 }
 
 /* the length of full's folder with its last separator, 0 none */
@@ -2013,7 +2015,7 @@ int sql_compare(Editor *e, const char *names)
 	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
 	for (int i = 0; i < n; i++) {
 		Sess *s = G.s[i];
-		if (!i ? core_below(E, &s->res, 1) : s->res && core_buf_find(E, s->res) ? core_split(E, 1, 0) || core_buf_goto(E, s->res) : core_new(E, 1)) return -1;
+		if (!i ? core_pane(E, &s->res, &results, 1) : s->res && core_buf_find(E, s->res) ? core_split(E, 1, 0) || core_buf_goto(E, s->res) : core_new(E, 1)) return -1;
 		s->res = E->buf->nr;
 		dress(s);
 	}
@@ -2775,17 +2777,12 @@ static void xrefresh(size_t i)
 static int xtoggle(Editor *e)
 {
 	long w = xbuf ? core_buf_shown(e, xbuf) : 0;
-	if (w && e->buf->nr == xbuf) {   /* back to the window F8 came from (CTRL-W p), one up once this one is gone */
-		long p = 0, me = 0, n = 0;
-		for (Win *v = e->wins; v; v = v->next) n++, p = v == e->prev ? n : p, me = v == e->win ? n : me;
-		if (n == 1) return core_msg(e, "sql: the explorer is the only window"), 0;
-		return core_close(e, 0) || (p && core_win_goto(e, 'w', p - (me < p)));
-	}
+	if (w && e->buf->nr == xbuf)   /* core_close() goes back to the window F8 came from */
+		return e->wins->next ? core_close(e, 0) : (core_msg(e, "sql: the explorer is the only window"), 0);
 	if (w) return core_win_goto(e, 'w', w);
 	if (xroots()) return core_msg(e, "sql: out of memory"), -1;
-	if (xbuf && core_buf_find(e, xbuf) ? core_split(e, 1, 0) || core_buf_goto(e, xbuf) : core_new(e, 1)) return -1;
-	core_win_move(e, 'H', 0), core_resize(e, 1, 40, 1);
-	xbuf = e->buf->nr;
+	static ToolPane pane = { .how = 'H', .usual = 40 };
+	if (core_pane(e, &xbuf, &pane, 1)) return -1;
 	e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;
 	e->buf->faces = xfaces, e->buf->status = "Objects";
 	xshow();

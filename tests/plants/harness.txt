@@ -53,10 +53,6 @@ main: the remote window stops after the backend closed (Remote "late")~test TEST
 main: a file handed over with no key is not parsed~test TESTS=frames_main~~src/main.c~free(p), dirty = 1) {~free(p)) {
 main: a file handed over opens after the window system is lost~test TESTS=frames_main~~src/main.c~for (char *p; !lost && (p = remote_next());~for (char *p; (p = remote_next());
 main: a file handed over keeps half-done Visual mode~test TESTS=frames_main~~src/main.c~			keys_input(&e, KEY_FOCUS, 0);~
-main: a new window gets no title (test_frames_main)~test TESTS=frames_main~~src/main.c~		title(nfr, t);¶~
-main: SPC 5 n leaves the old title (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (i < nfr) title(i, e.tab);   /* SPC 5 n */~	(void)i;
-main: a title sent after every key (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (fr[i].key == t->key) return;~	if (0) return;
-main: the first window gets no title (test_frames_main)~test TESTS=frames_main~~src/main.c~	fr[nfr++].id = 0;¶	title(0, e.tab);~	fr[nfr++].id = 0;
 tsan: a queue read outside its lock~tsan~~src/debug/engine/queue.c~	pthread_mutex_lock(&q->lock);¶	/* test and wait~	if (!wait && q->used == 0) return 0;¶	pthread_mutex_lock(&q->lock);¶	/* test and wait
 debug-dirs: the engine includes the editor's core~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "core.h"¶#include <assert.h>
 debug-dirs: the engine includes an editor header by a path~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "../../../include/loop.h"¶#include <assert.h>
@@ -90,6 +86,11 @@ status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~desi
 status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
 status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶
 main loop: a paste's bytes are dropped (tests/paste.py -b)~test TESTS=~~src/main.c~{ keys_input(&e, k, 0); i--; continue; }~{ i--; continue; }
+main: no window gets a title (test_frames_main)~test TESTS=frames_main~~src/main.c~			title(i, t);¶~			if (0) title(i, t);¶
+main: a title sent with every frame (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (!strcmp(now, fr[i].title)) return;~	if (0) return;
+main: the title is not sent again after Ctrl-Z (test_tty_render)~test TESTS=tty_render~~src/main.c~				fr[0].title[0] = 0;¶~
+str: base64 drops the bits left at the end (test_str)~test TESTS=str~~src/str/str.c~i < n || bits; i++~i < n; i++
+dupes: base64's digits written again~dupes~~src/tty/tty.c~static void tty_none(~static const char again[] = "xyz0123456789+/";¶static void tty_none(
 main: a failed poll exits as :qa does, every journal removed~test TESTS=exit_main~~src/main.c~draw || core_changed ? 0 : due)) { lost = 1; break; }~draw || core_changed ? 0 : due)) break;
 dupes: a thread outside the debugger's engine~dupes~~src/loop/timer.c~long long timer_run(void)~int pthread_create(unsigned long *, const void *, void *(*)(void *), void *);¶int timer_thread(unsigned long *id, void *(*f)(void *)) { return pthread_create(id, NULL, f, NULL); }¶¶long long timer_run(void)
 dupes: a thread in a deeper directory~dupes~~src/font/win/modules.h~FT_USE_MODULE( FT_Module_Class, autofit_module_class )~FT_USE_MODULE( FT_Module_Class, autofit_module_class )¶static inline void warm(void *(*f)(void *)) { unsigned long t; pthread_create(&t, 0, f, 0); }

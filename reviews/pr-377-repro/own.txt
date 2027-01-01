@@ -1,0 +1,38 @@
+own 1: a step starts with set_curswant as it was (replay)~test TESTS=keys_mc~~src/keys/mc.c~	setcur(*p);¶	set_curswant = 0;~	setcur(*p);
+own 2: a step's beep stays (replay)~test TESTS=keys_mc~~src/keys/mc.c~	beeped = b;~	(void)b;
+own 3: the first step from before the start keeps the column it left (replay)~test TESTS=keys_mc~~src/keys/mc.c~		W->want = (size_t)want;¶		if (ok && le(start, s) && le(s, b[1])) *st = s, got = 1;~		if (ok && le(start, s) && le(s, b[1])) *st = s, got = 1;
+own 4: the first step from before the start may pass the end (replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (ok && le(start, s) && le(s, b[1])) *st = s, got = 1;~		if (ok && le(start, s)) *st = s, got = 1;
+own 5: the kept column's step never wins over the one from before (replay)~test TESTS=keys_mc~~src/keys/mc.c~(!got || lt(c, *st))~!got
+own 6: a linewise motion failing from the start gives no step (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!ok && !zq.lines && eq(from, start)) return 0;~	if (!ok && eq(from, start)) return 0;
+own 7: at the buffer's start a search's start is a step whatever matches (replay)~test TESTS=keys_mc~~src/keys/mc.c~(match(&m) && eq(m, start))~match(&m)
+own 8: a first step that stays is not the start (replay)~test TESTS=keys_mc~~src/keys/mc.c~ || !ok || eq(s, from)) { *st = start; return 1; }~ || !ok) { *st = start; return 1; }
+own 9: a first step out of the bounds counts (replay)~test TESTS=keys_mc~~src/keys/mc.c~	return le(start, s) && le(s, b[1]);~	return 1;
+own 10: a step on a cursor adds a second one (replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (mark_at(pos_byte(st), 0) < 0) add(pos_byte(st));~		add(pos_byte(st));
+own 11: a step that stays after its retry goes on (replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (!ok || eq(st, prev) || eq(st, from)) break;~		if (!ok || eq(st, prev)) break;
+own 12: a block line's run leaves its column to the next (replay)~test TESTS=keys_mc~~src/keys/mc.c~	W->want = want;   /* the next block line's from the primary's */~
+own 13: a short block line's end bound is the block's column (replay)~test TESTS=keys_mc~~src/keys/mc.c~zq.vc[1] == MAXCOL || c >= ml_len(l) ? MAXCOL~zq.vc[1] == MAXCOL ? MAXCOL
+own 14: a block's first step is its last line's (replay)~test TESTS=keys_mc~~src/keys/mc.c~			if (f.lnum < 0) f = st;~			f = st;
+own 15: the search's direction and offset stay as the steps left them (replay)~test TESTS=keys_mc~~src/keys/mc.c~	search_keep(0);¶	leave(&s);~	leave(&s);
+own 16: set_curswant after the target's keys (replay)~test TESTS=keys_mc~~src/keys/mc.c~		setcur(o), set_curswant = sc;~		setcur(o);
+own 17: the cursor stays where the motion took it (replay)~test TESTS=keys_mc~~src/keys/normal.c~	int c = cap->cmdchar;¶	setcur(origin);~	int c = cap->cmdchar;
+own 18: zq runs in a replay (replay)~test TESTS=keys_mc~~src/keys/normal.c~	if (mc_replay || oap->motion_type < 0~	if (oap->motion_type < 0
+own 19: zq takes a : (replay)~test TESTS=keys_mc~~src/keys/normal.c~ || c == ':') { beep(); return; }   /* not a motion~) { beep(); return; }   /* not a motion
+own 20: the motion's second key is dropped from the steps (replay)~test TESTS=keys_mc~~src/keys/normal.c~		if (cap->nchar) q.k[q.n++] = cap->nchar;~
+own 21: a block's left column is its start's (replay)~test TESTS=keys_mc~~src/keys/normal.c~		if (s < q.vc[0]) q.vc[0] = s;~		(void)s;
+own 22: a block's right column is its start's (replay)~test TESTS=keys_mc~~src/keys/normal.c~e > q.vc[1] ? e : q.vc[1];~q.vc[1];
+own 23: the steps take the column W->want had (replay)~test TESTS=keys_mc~~src/keys/normal.c~	update_curswant();   /* the steps take the primary's column */~
+own 24: a linewise motion in a block goes line by line (replay)~test TESTS=keys_mc~~src/keys/normal.c~b_visual.mode == 22 && !q.lines;~b_visual.mode == 22;
+own 25: Visual zq leaves the cursor past a short line's end (replay)~test TESTS=keys_mc~~src/keys/normal.c~		if (VIsual_active) end_visual_mode(), check_cursor_col();~		if (VIsual_active) end_visual_mode();
+own 26: zq's motion type is not reset (replay)~test TESTS=keys_mc~~src/keys/normal.c~		cap->oap->motion_type = -1;   /* kMTUnknown: set by a motion, else it was none */~
+own 27: the last pattern's index is not kept (replay)~test TESTS=keys_mc~~src/keys/search.c~	if (keep) o = off, li = last_idx, nh = no_hlsearch;~	if (keep) o = off, nh = no_hlsearch;
+own 28: zq never beeps for what is no motion (replay)~test TESTS=keys_mc~~src/keys/normal.c~	if (oap->op_type == OP_ZQ && oap->motion_type >= 0) return;~	if (oap->op_type == OP_ZQ) return;
+own 29: zq runs while a register is executed (replay)~test TESTS=keys_mc~~src/keys/normal.c~		if (E->ks.recording || E->ks.executing) { clearopbeep(cap->oap); return; }~		if (E->ks.recording) { clearopbeep(cap->oap); return; }
+own 30: the primary's gv is not set (replay)~test TESTS=keys_mc~~src/keys/mc.c~		step_at(&p, t, 3 - !zq.search);~		(void)p, (void)t;
+own 31: the cascade's home is not set for zq (replay)~test TESTS=keys_mc~~src/keys/mc.c~	ow = W, ob = B;¶	enter(&s);¶	search_keep(1);~	enter(&s);¶	search_keep(1);
+own 32: a search's steps go to the buffer's end only (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (zq.b[1].lnum == MAXCOL && zq.search) {~	if (0) {
+own 33: the match's start is the cursor (replay)~test TESTS=keys_mc~~src/keys/mc.c~	getmark('<', p);¶	return 1;~	return 1;
+own 34: check_cursor_col before the second first step (replay)~test TESTS=keys_mc~~src/keys/mc.c~	setcur(start);¶	check_cursor_col();¶	Pos from = cur();~	setcur(start);¶	Pos from = cur();
+own 35: Visual zq's area is forgotten by the next zq (replay)~test TESTS=keys_mc~~src/keys/normal.c~		zq_vis = VIsual_active;~		zq_vis |= VIsual_active;
+own 36: zq q is no second key (replay)~test TESTS=keys_mc~~src/keys/normal.c~	case OP_FORMAT: case OP_ZQ: return 'q';~	case OP_FORMAT: return 'q';
+own 12b: a block line's run leaves its column to the next (replay)~test TESTS=keys_mc~~src/keys/mc.c~	W->want = want;   /* the next block line's from the primary's */~	(void)want;
+own 16b: set_curswant after the target's keys (replay)~test TESTS=keys_mc~~src/keys/mc.c~		setcur(o), set_curswant = sc;~		setcur(o), (void)sc;

@@ -1,0 +1,18 @@
+Repro files of the review of PR 377 (reviews/pr-377.md).  The scripts hold the
+paths of the review's container: /tmp/rv (a copy of build/san/conform_drv as
+/tmp/rv/drv, since the check relinks the driver), /tmp/n13 (Neovim 0.13's
+release tarball), /home/claude/Homeros.
+
+t.py CASES [DRIVER]   each "text | keys" line in Neovim 0.13 and the driver (V=1 prints the same ones too)
+o.py TEXT KEYS [DRV]  the driver alone
+mut.py CASES DRV...   the cases in several drivers; prints where a later one differs from the first
+red.py FILE [N...]    shrinks the N-th DIFF of a conform.py run while it still differs (KEEP=zq keeps that key)
+rp.sh TREE LIST OUT   plants in a kept tree; FAST=1 runs the test's own line and the cursor replay only
+once.py               every plant's text occurs once in its file
+perf.py               zqj, zqw, zq* on 1,000 to 8,000 lines in both editors
+c1.txt .. c10.txt     my cases (c2 and c3 hold the Insert CTRL-O ones)
+flow_crash.txt        finding 1 in the editor: build/san/flow build/san/homeros flow_crash.txt
+own.txt, own.out      my 36 planted bugs (12 and 16 broke the build; 12b and 16b are those again) and their results
+pr-plants.out         the PR's 28 plants
+keys-map-plants.out   the 118 plants aimed at tests/test_keys_map.c
+seed11.txt, seed12.txt  the differing cases of tools/conform.py --mc, 300 cases each

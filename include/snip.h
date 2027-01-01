@@ -5,7 +5,10 @@
    with the same number mirror each other live.  In a .sql buffer the popup
    opens at each blank with the names that fit; Enter on one takes it and
    goes on to the next blank; Backspace empties a blank and stays in it
-   (Davy's choice; Neovim ends the snippet).  The catalogue is
+   (Davy's choice; Neovim ends the snippet).  A repeat, ${2*JOIN:TEXT},
+   writes TEXT once for each name given to 2 ("," one more, "*" the
+   columns the snippet lacks, none and Tab: its lines go); a snippet put
+   in a blank goes on inside it.  The catalogue is
    Markdown: each ```sql block whose first line is "-- name : description"
    is a snippet in VS Code's syntax.  Completion: one popup while typing in
    a .sql buffer, offering what fits where the cursor is in its statement

@@ -1,0 +1,7 @@
+7b go 1 into a pane already shown splits again~forge racket tools_make sql_run sql_editor~src/core/win.c~	if (w) return core_win_goto(e, 'w', w);¶~
+10b go -1 from another window always goes to the previous one~core_contract core_drag sql_run sql_explore racket tools_make~src/core/win.c~		return in || e->win == from ? 0 : core_win_goto(e, 'p', 1);~		return (void)from, in ? 0 : core_win_goto(e, 'p', 1);
+6b a pane closed: the previous window is not the one that got the space~sql_run sql_explore sql_editor forge~src/core/win.c~		e->prev = to;¶~
+21 a pane closed by another window's key remembers nothing~core_drag core_contract forge~src/core/win.c~	pane_keep(e, w);¶	Frame *parent~	if (w == e->win) pane_keep(e, w);¶	Frame *parent
+22 a pane opened where sizes are set is evened all the same~core_drag core_contract core_screens~src/core/win.c~	if (!e->layout->set) core_equal(e);¶	p->shown~	core_equal(e);¶	p->shown
+23 a one-line window gets no room for a pane to the side either~core_drag core_contract~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3 && !fixed(e->win->frame, a))~	if (e->layout->set && e->win->h < 3 && !fixed(e->win->frame, a))
+24 a one-line pane is made taller before a pane opens from it~core_drag core_contract sql_run sql_explore~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3 && !fixed(e->win->frame, a))~	if (a == ROWS && e->layout->set && e->win->h < 3)
