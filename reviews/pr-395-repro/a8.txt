@@ -1,0 +1,14 @@
+# second pass: the selection lies on text that the insert, run at the cursors when the drag begins, replaces
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>~
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQj<C-v>lcXY<LeftMouse:0,4><LeftDrag:1,5><LeftRelease:1,5>~
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftRelease:0,4><LeftMouse:0,4><LeftRelease:0,4>d
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>rZ
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>d
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5><Esc><Esc>
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>U
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>u
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcxy<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>~
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjvecxy<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>~
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjvecxy<LeftMouse:0,7><LeftDrag:0,8><LeftRelease:0,8>~
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjvecxyz<LeftMouse:0,7><LeftDrag:0,8><LeftRelease:0,8>~
+ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXYZ<LeftMouse:2,4><LeftDrag:2,5><LeftRelease:2,5>d

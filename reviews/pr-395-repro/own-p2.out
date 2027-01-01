@@ -1,0 +1,7 @@
+NOT CAUGHT	p2 own 1: the selection's kind is not given back after the cursors ran (replay)	150s
+caught: FAIL test_keys_mc	p2 own 2: the key that began the selection is not made an Esc (replay)	6s
+caught: 2714 sequences: 1 differ from Neovim	p2 own 3: an insert from Visual mode runs at the cursors again at a later scroll key (replay)	87s
+caught: FAIL test_keys_mc	p2 own 4: a preview's edit loop takes the primary's own pair too (replay)	5s
+NOT CAUGHT	p2 own 5: an insert from Visual mode runs at the cursors at a drag though it did not edit (replay)	67s
+NOT CAUGHT	p2 own 6: the selection is given back in a window the cursors' run left (replay)	40s
+END

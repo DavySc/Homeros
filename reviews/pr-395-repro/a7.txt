@@ -1,0 +1,16 @@
+# second pass: each Insert key that scroll() names, in an insert that runs at the cursors as typed
+\tab cd\n\tef gh\n\tij kl\n | QjQjwvcX<C-d>Z<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjwvcX<C-t><C-d><C-d>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-d>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-e>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-y>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-b>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-f>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<C-r><C-r>.Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX Y<C-u><C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvjcXY<C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcXY<C-u>Z<Esc>.
+ab cd\nef gh\nij kl\n | QjQjvcXY<C-u>Z<Esc>u
+ab cd\nef gh\nij kl\n | QjQjvlcXY<C-w>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjgvcXY<C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjv<Esc>iXY<C-u>Z<Esc>

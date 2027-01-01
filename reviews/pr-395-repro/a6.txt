@@ -1,0 +1,43 @@
+# second pass: keys that are scroll keys in Normal mode but edit in Insert mode, in an insert that runs at the cursors as typed
+ab cd\nef gh\nij kl\n | QjQjvcXY<C-u>Z<Esc>
+  ab cd\n  ef gh\n  ij kl\n | QjQjwvcX<C-d>Z<Esc>
+ab cd\nef gh\nij kl\nmn op\n | jQjQjvcX<C-y>Z<Esc>
+ab cd\nef gh\nij kl\nmn op\n | QjQjvcX<C-e>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvAXY<C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjviwsXY<C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQj<C-v>IXY<C-u>Z<Esc>
+iXY\nab cd\nef gh\nij kl\n | "qy$jQjQj@q<C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<PageDown>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<LeftMouse:0,6>Y<Esc>
+ab cd\nef gh\nij kl\n | QjQjiXY<C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQj3iXY<C-u>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjRXY<C-u>Z<Esc>
+# CTRL-O without a drag
+a b c\nd e f\ng h i\n | QjQjiX<C-o>vdY<Esc>
+# the selection while the insert runs at the cursors: the cursors before it, at its start and inside it, on its line
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,15><LeftDrag:0,12><LeftRelease:0,12>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,15><LeftDrag:0,12><LeftRelease:0,12>d
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,12><LeftDrag:0,15><LeftRelease:0,15>d
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,12><LeftDrag:0,4><LeftRelease:0,4>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,10><LeftDrag:0,13><LeftRelease:0,13>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,9><LeftDrag:0,13><LeftRelease:0,13>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,13><LeftDrag:0,10><LeftRelease:0,10>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<BS><LeftMouse:0,14><LeftDrag:0,11><LeftRelease:0,11>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<BS><LeftMouse:0,8><LeftDrag:0,11><LeftRelease:0,11>d
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<BS><LeftMouse:0,8><LeftDrag:0,11><LeftRelease:0,11>dZ<Esc>
+ab cd ef gh\nab cd ef gh\n | QwQwvcXY<LeftMouse:0,13><LeftDrag:0,10><LeftRelease:0,10>~
+ab cd ef gh\nab cd ef gh\n | QwQwvcXY<LeftMouse:0,7><LeftDrag:0,11><LeftRelease:0,11>d
+ab cd ef gh\nab cd ef gh\n | QwQwvecXY<LeftMouse:0,5><LeftDrag:1,8><LeftRelease:1,8>d
+ab cd ef gh\nab cd ef gh\n | QjQjkVcXY<LeftMouse:0,5><LeftDrag:1,8><LeftRelease:1,8>d
+ab cd ef gh\nab cd ef gh\n | QwQwoXY<LeftMouse:0,5><LeftDrag:1,5><LeftRelease:1,5>d
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:1,5><LeftDrag:0,5><LeftRelease:0,5>V~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftRelease:0,7><LeftMouse:0,7><LeftRelease:0,7>~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftRelease:0,7><LeftMouse:0,7><LeftRelease:0,7><LeftMouse:0,7><LeftRelease:0,7>d
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9>ogv<Esc>gv~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>gv~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>u
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9>d<Esc>u
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9>d<Esc>uu
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9>d<Esc>uu<C-r><C-r>

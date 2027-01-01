@@ -1,0 +1,16 @@
+caught: 2706 sequences: 2 differ from Neovim	own 1: Page Up and Page Down in Visual mode are no scroll keys (replay)	62s
+caught: FAIL test_keys_mc	own 2: the mouse is no scroll key (replay)	4s
+caught: 2706 sequences: 1 differ from Neovim	own 3: CTRL-E in Visual mode runs at the cursors (replay)	77s
+caught: 2706 sequences: 1 differ from Neovim	own 4: CTRL-F in Visual mode runs at the cursors (replay)	94s
+caught: 2706 sequences: 1 differ from Neovim	own 5: CTRL-U in Visual mode runs at the cursors (replay)	94s
+NOT CAUGHT	own 6: CTRL-Y in Visual mode runs at the cursors (replay)	71s
+caught: 2706 sequences: 4 differ from Neovim	own 7: the place before the last key is never noted (replay)	85s
+caught: FAIL test_keys_mc	own 8: commit leaves Visual mode off (replay)	6s
+caught: 2706 sequences: 12 differ from Neovim	own 9: a drag commits an insert that is not live (replay)	80s
+NOT CAUGHT	own 10: any key ends the insert at the cursors while Visual mode is on (replay)	87s
+caught: FAIL test_keys_mc	own 11: a scroll key outside Visual mode makes the command the primary's alone (replay)	5s
+NOT CAUGHT	own 12: an edit in Visual mode no longer keeps the selection's start on the text (replay)	107s
+NOT CAUGHT	own 13: the mouse's selection lasts for one key only (replay)	104s
+caught: 2706 sequences: 7 differ from Neovim	own 14: a selection a scroll key moved runs at the cursors when Visual mode was on before (replay)	98s
+caught: FAIL test_keys_mc	own 15: the check of the selection's start runs while Visual mode is off (replay)	6s
+END
