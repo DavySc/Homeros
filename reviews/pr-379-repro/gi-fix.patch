@@ -1,0 +1,13 @@
+diff --git a/src/keys/normal.c b/src/keys/normal.c
+index 5f42bfd7..f52c9446 100644
+--- a/src/keys/normal.c
++++ b/src/keys/normal.c
+@@ -1442,7 +1442,7 @@ static void nv_g_cmd(Cmdarg *cap)
+ 			/* not inside a character that has come there since, as Neovim's may
+ 			   be: the text would not be UTF-8 any more; past it, as <Esc>
+ 			   then ends on that character, as Neovim's does */
+-			while (c < n && (ml_get(l)[c] & 0xC0) == 0x80) c++;
++			for (long i = c > 3 ? c - 3 : 0, e; c < n && i < c; i++) if ((e = i + (long)uni_len((const unsigned char *)ml_get(l), (size_t)n, (size_t)i)) > c) c = e;
+ 			setcur((Pos){ l, c, 0 });
+ 		}
+ 		cap->cmdchar = 'i';
