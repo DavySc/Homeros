@@ -1,0 +1,8 @@
+NOT CAUGHT	control: no change (replay)	254s
+caught: FAIL test_keys_mc	own3 a: a moved cursor goes after every cursor but the overlap (replay)	3s
+caught: 2686 sequences: 209 differ from Neovim	own3 d: every key restarts (replay)	81s
+caught: 2686 sequences: 3 differ from Neovim	own3 e: the cursors never go into their text (replay)	54s
+caught: 2686 sequences: 13 differ from Neovim	own3 f: an arrow is always a jump (replay)	60s
+caught: 2686 sequences: 3 differ from Neovim	own3 g: a jump key restarts too (replay)	84s
+NOT CAUGHT	own3 h: a mouse key in place is nothing even if the text changed (replay)	79s
+END
