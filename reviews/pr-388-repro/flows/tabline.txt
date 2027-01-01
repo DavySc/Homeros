@@ -1,0 +1,7 @@
+$ printf 'alpha one\nbeta two\ngamma three\n' > a.txt && printf 'other file\n' > b.txt
+start a.txt
+see alpha one
+keys <Space>52:e b.txt<CR>
+see other file
+keys <C-w>v:e a.txt<CR><C-w>m
+$ sleep 1

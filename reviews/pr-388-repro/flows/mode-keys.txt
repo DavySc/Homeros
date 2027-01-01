@@ -1,0 +1,23 @@
+$ printf 'alpha one\nbeta two\ngamma three\n' > a.txt && printf 'other file\n' > b.txt
+start a.txt
+see alpha one
+keys <C-w>v:e b.txt<CR>
+see other file
+keys <C-w><Space>:
+see Zoom (toggle)
+keys <Esc>
+see Zoom (toggle)
+keys <Esc>
+not Zoom (toggle)
+keys <C-w><Space>
+see Zoom (toggle)
+keys <BS>
+see Zoom (toggle)
+keys <Space>
+not Zoom (toggle)
+keys <C-w><Space>3
+see Zoom (toggle)
+keys <LeftMouse:3,10><LeftRelease:3,10>
+see Zoom (toggle)
+keys v
+not ZZTOP

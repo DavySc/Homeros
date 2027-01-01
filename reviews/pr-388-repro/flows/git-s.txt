@@ -1,0 +1,9 @@
+$ printf 'alpha one\n' > a.txt && printf 'other file\n' > b.txt && git init -q . && git add a.txt
+start a.txt
+see alpha one
+keys <Space>gg
+see Changes (
+keys <C-w><Space>
+see Zoom (toggle)
+keys s
+$ sleep 1
