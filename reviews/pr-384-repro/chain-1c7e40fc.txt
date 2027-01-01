@@ -1,0 +1,24 @@
+tests left out: snip_sql sql sql_db2 sql_editor sql_explore sql_flow sql_names sql_open sql_plan sql_run sql_vars sql_wake tsql 
+ok compilers
+ok test
+ok flows
+ok dupes
+ok unused
+ok trace
+ok stack
+ok cost
+ok mcdc
+ok undo-diff
+ok lean
+ok frama
+ok commands
+ok conform
+ok org-conform
+ok tsan
+ok debug-dirs
+ok specs
+ok fuzz
+ok fuzz_core
+ok follow
+ok win_file
+done

@@ -1,0 +1,27 @@
+$ printf 'x\n' > a.txt && : > b.txt
+start a.txt
+see 1   x
+keys dd
+$ sleep 1.2
+kill
+start a.txt
+see recovered
+keys u
+see 1   x
+keys <C-r>:w<CR>
+see written
+keys :e b.txt<CR>
+see 0L
+keys ix<Esc>
+$ sleep 1.2
+kill
+start b.txt
+see recovered
+see 1   x
+keys u
+$ sleep 0.3
+keys :w<CR>
+see written
+keys :q<CR>
+end
+$ wc -c a.txt b.txt; test $(wc -c < a.txt) = 0 && test $(wc -c < b.txt) = 0

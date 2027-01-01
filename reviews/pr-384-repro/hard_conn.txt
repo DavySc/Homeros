@@ -1,0 +1,12 @@
+$ mkdir -p $XDG_CONFIG_HOME/homeros && printf 'lab mssql lab.invalid me shop\n' > $XDG_CONFIG_HOME/homeros/sql && ln $XDG_CONFIG_HOME/homeros/sql hard
+start hard
+see lab.invalid
+keys A pass=secret<Esc>:w<CR>
+$ sleep 0.3
+keys A2<Esc>:w<CR>
+$ sleep 0.3
+keys A3<Esc>:w<CR>
+$ sleep 0.5
+keys :q!<CR>
+end
+$ ls -la $XDG_CONFIG_HOME/homeros/ . ; find $XDG_STATE_HOME -type f | xargs ls -la; ! grep -rq secret $XDG_STATE_HOME
