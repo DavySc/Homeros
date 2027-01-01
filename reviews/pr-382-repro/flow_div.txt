@@ -1,0 +1,7 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\ndir %s ms\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select a / nullif(b, 0) from dbo.rvm\n' > s.sql
+start s.sql
+see s.sql  ms 
+keys :s/nullif(b, 0)/b/<CR><Space>ms
+see your own data
+see ZZZZ

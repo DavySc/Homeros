@@ -1,0 +1,12 @@
+use tempdb; drop table if exists dbo.rvchi, dbo.rvpar, dbo.rvm, dbo.rvcal;
+create table dbo.rvcal (d date primary key, wk int not null);
+insert into dbo.rvcal values ('2025-06-01', 1), ('2025-06-02', 1);
+create table dbo.rvm (id int primary key, a int not null, b int not null, raw varbinary(8) not null, doc xml not null, nm varchar(3), dt datetime not null);
+insert into dbo.rvm values (1, 10, 2, 0x01, '<a/>', 'abc', '20250601'), (2, 20, 5, 0x02, '<a/>', 'def', '20250602');
+create table dbo.rvpar (k int unique, v int);
+create table dbo.rvchi (id int primary key, k int not null references dbo.rvpar (k));
+insert into dbo.rvpar values (1, 1); insert into dbo.rvchi values (1, 1);
+drop view if exists dbo.rvbig; drop table if exists dbo.rvg;
+exec('create view dbo.rvbig as select id, a from dbo.rvm where a > 15');
+create table dbo.rvg (id int identity primary key, a int not null, twice as (a * 2), f float, c char(3), rv rowversion, m money, n nvarchar(10), s sql_variant, h hierarchyid, dto datetimeoffset, sd smalldatetime);
+insert into dbo.rvg (a, f, c, m, n) values (1, 1.5, 'ab', 2, N'x');
