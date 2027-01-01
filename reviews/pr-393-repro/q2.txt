@@ -1,0 +1,1000 @@
+  ab\n  cd\n  ef\n | $QjQjA<LeftMouse:0,7><LeftRelease:1,5><ScrollWheelUp:1,1><ScrollWheelUp:1,1><LeftMouse:3,4><LeftRelease:1,5>W<Esc>.
+  ab\n  cd\n  ef\n | $QjQjAX<Down><LeftMouse:2,8><ScrollWheelDown:1,1>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | $QjQjIXYZ<Down><LeftMouse:4,6><PageDown><LeftMouse:1,9><LeftRelease:1,5>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | $QjQjIXYZ<PageUp><PageUp><PageDown>W<Esc>p
+  ab\n  cd\n  ef\n | $QjQjO<ScrollWheelDown:1,1>V<Left>W<Esc>Q
+  ab\n  cd\n  ef\n | $QjQjOXYZ<LeftMouse:2,9><LeftRelease:1,5><LeftMouse:0,30><PageUp><Tab>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | $QjQjOXYZ<Right><LeftMouse:0,30><LeftMouse:2,13>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | $QjQjR<PageDown>W<Esc>p
+  ab\n  cd\n  ef\n | $QjQjRX Y<Down><LeftMouse:1,13><LeftMouse:0,30><Esc>
+  ab\n  cd\n  ef\n | $QjQjS<CR><Esc>
+  ab\n  cd\n  ef\n | $QjQjS<LeftMouse:4,12>W<Esc>u
+  ab\n  cd\n  ef\n | $QjQjaX Y<PageUp><Esc>x
+  ab\n  cd\n  ef\n | $QjQjcwX Y<LeftMouse:0,30><ScrollWheelUp:1,1>V<Left>W<Esc>p
+  ab\n  cd\n  ef\n | $QjQjcwX<Right><LeftMouse:3,13><LeftRelease:1,5>W<Esc>Q
+  ab\n  cd\n  ef\n | $QjQjiX Y<Tab><LeftMouse:0,4><LeftRelease:1,5><PageUp><End>W<Esc>Q
+  ab\n  cd\n  ef\n | $QjQjiX<PageUp><CR><Esc>u
+  ab\n  cd\n  ef\n | $QjQjoX<Del><PageDown><ScrollWheelDown:1,1><LeftMouse:2,11>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | $QjQjoX<LeftMouse:2,6><LeftMouse:1,12><LeftMouse:2,12><LeftMouse:0,30>W<Esc>dd
+  ab\n  cd\n  ef\n | $QjQjoX<LeftMouse:4,13><LeftRelease:1,5><LeftMouse:3,5><LeftMouse:0,30><LeftMouse:1,5>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | $QjQjsX<PageDown><LeftMouse:0,10><Up><Esc>dd
+  ab\n  cd\n  ef\n | GQkQkAXYZ<PageUp><Right><LeftMouse:4,13><LeftRelease:1,5><Esc>
+  ab\n  cd\n  ef\n | GQkQkR<PageDown>W<Esc>u
+  ab\n  cd\n  ef\n | GQkQkRXYZ<LeftMouse:1,11>W<Esc>
+  ab\n  cd\n  ef\n | GQkQkRXYZ<ScrollWheelUp:1,1><ScrollWheelDown:1,1><LeftMouse:2,5><Esc>u
+  ab\n  cd\n  ef\n | GQkQkSX Y<ScrollWheelUp:1,1><ScrollWheelDown:1,1><ScrollWheelDown:1,1><ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n | GQkQkSX<PageUp><LeftMouse:0,4>W<Esc>Q
+  ab\n  cd\n  ef\n | GQkQkaX Y<LeftMouse:0,12><ScrollWheelDown:1,1><Up>W<Esc>p
+  ab\n  cd\n  ef\n | GQkQkaXYZ<PageUp>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | GQkQkcw<ScrollWheelDown:1,1><Esc>.
+  ab\n  cd\n  ef\n | GQkQkcw<ScrollWheelDown:1,1><PageUp><Esc>u
+  ab\n  cd\n  ef\n | GQkQkcwX<LeftMouse:0,30><PageUp><Home>V<Left>W<Esc>x
+  ab\n  cd\n  ef\n | GQkQko<LeftMouse:0,30><LeftMouse:0,30><PageUp>W<Esc>
+  ab\n  cd\n  ef\n | GQkQko<ScrollWheelUp:1,1><C-w>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | GQkQkoX<PageUp><LeftMouse:4,5><LeftRelease:1,5><LeftMouse:0,30><BS><Esc>
+  ab\n  cd\n  ef\n | GQkQksX<ScrollWheelUp:1,1><LeftMouse:3,9><LeftRelease:1,5>W<Esc>
+  ab\n  cd\n  ef\n | QjQjAX<LeftMouse:1,5><CR><LeftMouse:2,9><ScrollWheelUp:1,1>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjGAX Y<PageDown><PageUp><LeftMouse:4,9><PageUp>W<Esc>
+  ab\n  cd\n  ef\n | QjQjGIX Y<ScrollWheelUp:1,1><C-u>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjGIXYZ<PageDown><LeftMouse:3,7><PageUp><LeftMouse:3,12>W<Esc>
+  ab\n  cd\n  ef\n | QjQjGIXYZ<ScrollWheelDown:1,1><LeftMouse:2,13>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QjQjGRX Y<PageUp><ScrollWheelDown:1,1><ScrollWheelUp:1,1>W<Esc>p
+  ab\n  cd\n  ef\n | QjQjGSX Y<C-u><LeftMouse:4,5><LeftRelease:1,5>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QjQjGaX Y<LeftMouse:1,13><LeftRelease:1,5>V<Left>W<Esc>x
+  ab\n  cd\n  ef\n | QjQjGaX<PageDown><PageUp><ScrollWheelUp:1,1>W<Esc>u
+  ab\n  cd\n  ef\n | QjQjGcw<ScrollWheelUp:1,1><PageDown><Esc>
+  ab\n  cd\n  ef\n | QjQjGcwX<ScrollWheelDown:1,1><LeftMouse:4,12><LeftRelease:1,5>V<Left>W<Esc>u
+  ab\n  cd\n  ef\n | QjQjGi<LeftMouse:1,12><LeftMouse:1,8>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QjQjGi<PageDown><LeftMouse:0,30><ScrollWheelUp:1,1>W<Esc>x
+  ab\n  cd\n  ef\n | QjQjGoX<Down><CR>W<Esc>p
+  ab\n  cd\n  ef\n | QjQjGsXYZ<Up><PageDown><LeftMouse:0,7>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QjQjOXYZ<Down><End><PageUp><LeftMouse:0,30>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjQggOX Y<PageDown>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QjQjQggOX<LeftMouse:0,9><LeftMouse:2,13>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjQggOXYZ<LeftMouse:0,30><Home><C-w>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjQggR<LeftMouse:0,11><Right><End>W<Esc>
+  ab\n  cd\n  ef\n | QjQjQggR<PageUp><ScrollWheelUp:1,1><Tab><Right>W<Esc>
+  ab\n  cd\n  ef\n | QjQjQggRX Y<Home>V<Left>W<Esc>u
+  ab\n  cd\n  ef\n | QjQjQggRX<ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n | QjQjQggRXYZ<LeftMouse:4,5><PageDown><PageDown>W<Esc>Q
+  ab\n  cd\n  ef\n | QjQjQggS<Up>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | QjQjQggcw<LeftMouse:0,30><LeftMouse:1,10><C-u><ScrollWheelUp:1,1><Esc>p
+  ab\n  cd\n  ef\n | QjQjQggcw<ScrollWheelUp:1,1>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjQggcwX Y<BS>W<Esc>u
+  ab\n  cd\n  ef\n | QjQjQggcwX Y<PageDown><ScrollWheelDown:1,1><Home><LeftMouse:4,7><Esc>dd
+  ab\n  cd\n  ef\n | QjQjQggcwX<LeftMouse:0,30><Tab><Esc>u
+  ab\n  cd\n  ef\n | QjQjQggiX<C-u>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjQggiXYZ<PageDown><LeftMouse:0,30>W<Esc>.
+  ab\n  cd\n  ef\n | QjQjQggoX Y<PageUp>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjQggoXYZ<LeftMouse:0,30><PageDown><Esc>p
+  ab\n  cd\n  ef\n | QjQjQggsX Y<LeftMouse:0,4><Esc>.
+  ab\n  cd\n  ef\n | QjQjQggsX Y<LeftMouse:0,6><LeftRelease:1,5><LeftMouse:4,14><LeftMouse:0,30><LeftMouse:4,5>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjQggsX Y<PageDown><CR><LeftMouse:3,10><LeftRelease:1,5><LeftMouse:1,5><LeftRelease:1,5><Esc>p
+  ab\n  cd\n  ef\n | QjQjQggsXYZ<Down><PageDown><Esc>Q
+  ab\n  cd\n  ef\n | QjQjRXYZ<CR><LeftMouse:4,5><LeftRelease:1,5>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QjQjSX<PageUp><Right>W<Esc>x
+  ab\n  cd\n  ef\n | QjQjSXYZ<LeftMouse:3,4><LeftMouse:3,7><LeftRelease:1,5>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQja<LeftMouse:0,30><Tab><LeftMouse:0,30>W<Esc>dd
+  ab\n  cd\n  ef\n | QjQja<LeftMouse:0,4><End>W<Esc>p
+  ab\n  cd\n  ef\n | QjQja<ScrollWheelDown:1,1><Home><LeftMouse:0,30><LeftMouse:0,30>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjcw<LeftMouse:1,9><LeftRelease:1,5><LeftMouse:1,7><LeftRelease:1,5>V<Left>W<Esc>Q
+  ab\n  cd\n  ef\n | QjQjcwX Y<Home><PageDown><LeftMouse:3,12><ScrollWheelDown:1,1><Esc>.
+  ab\n  cd\n  ef\n | QjQjcwX Y<LeftMouse:2,10><LeftMouse:0,30><ScrollWheelUp:1,1><ScrollWheelDown:1,1>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QjQjggAXYZ<PageDown><ScrollWheelUp:1,1><PageDown><PageDown>V<Left>W<Esc>Q
+  ab\n  cd\n  ef\n | QjQjggIX<LeftMouse:1,12><ScrollWheelDown:1,1><ScrollWheelUp:1,1><PageUp>W<Esc>
+  ab\n  cd\n  ef\n | QjQjggIXYZ<PageUp><LeftMouse:0,30>V<Left>W<Esc>u
+  ab\n  cd\n  ef\n | QjQjggO<Tab>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QjQjggOX Y<PageDown><LeftMouse:1,7><LeftRelease:1,5>V<Left>W<Esc>x
+  ab\n  cd\n  ef\n | QjQjggR<CR><ScrollWheelUp:1,1>W<Esc>
+  ab\n  cd\n  ef\n | QjQjggRXYZ<LeftMouse:3,14><LeftMouse:1,9><LeftMouse:3,14>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QjQjggRXYZ<LeftMouse:4,4><LeftRelease:1,5><BS>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | QjQjggRXYZWW<Esc>u
+  ab\n  cd\n  ef\n | QjQjggS<LeftMouse:2,11><LeftMouse:4,6><LeftRelease:1,5>W<Esc>u
+  ab\n  cd\n  ef\n | QjQjgga<ScrollWheelUp:1,1><CR><C-w><Esc>
+  ab\n  cd\n  ef\n | QjQjggaXYZ<Left><PageDown><Del>W<Esc>Q
+  ab\n  cd\n  ef\n | QjQjggaXYZ<LeftMouse:3,12><LeftRelease:1,5><PageUp><ScrollWheelDown:1,1>W<Esc>p
+  ab\n  cd\n  ef\n | QjQjggcwX Y<ScrollWheelUp:1,1><PageDown><Up><C-w>V<Left>W<Esc>x
+  ab\n  cd\n  ef\n | QjQjggcwXYZ<PageUp><PageDown><Esc>dd
+  ab\n  cd\n  ef\n | QjQjggi<LeftMouse:3,14>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QjQjggiX<LeftMouse:0,8><LeftMouse:3,5><LeftRelease:1,5><PageUp>W<Esc>Q
+  ab\n  cd\n  ef\n | QjQjggoX Y<PageUp><LeftMouse:1,9>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | QjQjggoX<ScrollWheelUp:1,1><Esc>p
+  ab\n  cd\n  ef\n | QjQjggoXYZ<PageUp><PageUp><C-w>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QjQjggsX<CR><PageUp><LeftMouse:1,6><LeftMouse:2,12><Esc>u
+  ab\n  cd\n  ef\n | QjQjggsX<LeftMouse:2,13><LeftMouse:3,12><PageDown><LeftMouse:0,30>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QjQjiXYZ<LeftMouse:0,30>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | QjQjoXYZ<C-w><LeftMouse:3,6><Del><ScrollWheelDown:1,1>W<Esc>x
+  ab\n  cd\n  ef\n | QjQjsX Y<Up><LeftMouse:0,30><Esc>u<C-r>
+  ab\n  cd\n  ef\n | QlQlQ0A<PageDown><LeftMouse:3,10><Esc>
+  ab\n  cd\n  ef\n | QlQlQ0AX<LeftMouse:3,14><Del>W<Esc>p
+  ab\n  cd\n  ef\n | QlQlQ0IX Y<PageUp><Esc>u<C-r>
+  ab\n  cd\n  ef\n | QlQlQ0IXYZ<Left>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QlQlQ0O<BS><PageDown><Esc>.
+  ab\n  cd\n  ef\n | QlQlQ0OX<PageUp><LeftMouse:2,12><LeftMouse:0,8><LeftRelease:1,5><LeftMouse:3,11>V<Left>W<Esc>u
+  ab\n  cd\n  ef\n | QlQlQ0cwX<PageDown>V<Left>W<Esc>u
+  ab\n  cd\n  ef\n | QlQlQ0iX<ScrollWheelUp:1,1><LeftMouse:3,14>W<Esc>.
+  ab\n  cd\n  ef\n | QlQlQ0iXYZ<PageUp><LeftMouse:3,9>W<Esc>
+  ab\n  cd\n  ef\n | QlQlQ0oX Y<Right><PageDown><Tab>V<Left>W<Esc>p
+  ab\n  cd\n  ef\n | QlQlQ0s<PageDown><LeftMouse:0,30><LeftMouse:2,8><PageUp>W<Esc>
+  ab\n  cd\n  ef\n | QlQlQ0sX Y<Down><PageDown><PageUp>V<Left>W<Esc>p
+  ab\n  cd\n  ef\n | QlQlQ0sX Y<PageDown><LeftMouse:1,13><PageDown><LeftMouse:2,12>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QllQAX Y<LeftMouse:2,13><Esc>
+  ab\n  cd\n  ef\n | QllQIX Y<ScrollWheelDown:1,1><LeftMouse:2,4><PageUp>V<Left>W<Esc>x
+  ab\n  cd\n  ef\n | QllQO<LeftMouse:0,30><ScrollWheelDown:1,1><LeftMouse:3,13>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | QllQO<PageUp><PageDown><LeftMouse:4,4><LeftRelease:1,5><Esc>dd
+  ab\n  cd\n  ef\n | QllQOX Y<PageDown><LeftMouse:1,12><PageDown>W<Esc>u
+  ab\n  cd\n  ef\n | QllQOX Y<ScrollWheelUp:1,1>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QllQOX<PageUp><LeftMouse:0,30><C-w>W<Esc>Q
+  ab\n  cd\n  ef\n | QllQRXYZ<PageUp><Home>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QllQS<ScrollWheelUp:1,1><Esc>dd
+  ab\n  cd\n  ef\n | QllQSX Y<LeftMouse:1,13><LeftRelease:1,5><ScrollWheelUp:1,1><PageUp>W<Esc>Q
+  ab\n  cd\n  ef\n | QllQSX YW<Esc>x
+  ab\n  cd\n  ef\n | QllQaX<Right><ScrollWheelDown:1,1><LeftMouse:3,9>W<Esc>u
+  ab\n  cd\n  ef\n | QllQcw<LeftMouse:0,30><Home><Esc>
+  ab\n  cd\n  ef\n | QllQcwX Y<ScrollWheelUp:1,1><CR><LeftMouse:0,30><Left>W<Esc>
+  ab\n  cd\n  ef\n | QllQiX Y<LeftMouse:3,6>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | QllQiX Y<PageDown><LeftMouse:1,13>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QllQiX<ScrollWheelDown:1,1><PageDown>W<Esc>.
+  ab\n  cd\n  ef\n | QllQo<ScrollWheelUp:1,1><ScrollWheelUp:1,1><PageUp><LeftMouse:0,11><Esc>Q
+  ab\n  cd\n  ef\n | QllQoX<LeftMouse:0,30><LeftMouse:0,5><ScrollWheelDown:1,1>W<Esc>dd
+  ab\n  cd\n  ef\n | QllQoXYZ<End><Left><PageDown><PageUp>W<Esc>
+  ab\n  cd\n  ef\n | QllQsX Y<LeftMouse:0,12><Tab><LeftMouse:2,14><Esc>u<C-r>
+  ab\n  cd\n  ef\n | QllQsX<PageUp><LeftMouse:0,30>W<Esc>x
+  ab\n  cd\n  ef\n | QwQ0A<BS><PageDown>WV<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QwQ0IX<PageUp><ScrollWheelUp:1,1><LeftMouse:3,8><LeftRelease:1,5>V<Left>W<Esc>p
+  ab\n  cd\n  ef\n | QwQ0OX<PageDown><LeftMouse:3,9><LeftMouse:1,13><LeftRelease:1,5>W<Esc>x
+  ab\n  cd\n  ef\n | QwQ0OXYZ<C-u><LeftMouse:0,30><PageDown><PageDown><Esc>Q
+  ab\n  cd\n  ef\n | QwQ0RXYZ<PageUp><PageUp><Del><LeftMouse:1,6>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QwQ0RXYZ<Right><C-w>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QwQ0S<PageDown><LeftMouse:0,30>V<Left>W<Esc>.
+  ab\n  cd\n  ef\n | QwQ0S<ScrollWheelUp:1,1><Esc>x
+  ab\n  cd\n  ef\n | QwQ0SX Y<ScrollWheelDown:1,1><PageUp><ScrollWheelUp:1,1>W<Esc>u
+  ab\n  cd\n  ef\n | QwQ0SX<Left><Home><LeftMouse:3,4>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | QwQ0SX<Up><PageDown><PageDown><PageUp>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QwQ0SXYZ<PageDown><Esc>x
+  ab\n  cd\n  ef\n | QwQ0a<LeftMouse:0,30><LeftMouse:2,8><LeftRelease:1,5>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QwQ0aX Y<LeftMouse:1,9><ScrollWheelUp:1,1><LeftMouse:0,30>W<Esc>.
+  ab\n  cd\n  ef\n | QwQ0aXYZ<PageDown>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QwQ0cwXYZ<PageUp><PageDown>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QwQ0i<LeftMouse:0,30><ScrollWheelUp:1,1><LeftMouse:0,30>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QwQ0o<Right><ScrollWheelUp:1,1><LeftMouse:0,30><PageUp>W<Esc>Q
+  ab\n  cd\n  ef\n | QwQ0oX Y<LeftMouse:0,30><LeftMouse:4,4><PageUp>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | QwQ0oX Y<PageUp><ScrollWheelUp:1,1><ScrollWheelUp:1,1><CR>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | QwQ0oXYZ<LeftMouse:0,30><CR><Esc>x
+  ab\n  cd\n  ef\n | QwQ0oXYZ<LeftMouse:2,5><LeftRelease:1,5><Left><PageDown><PageUp>W<Esc>Q
+  ab\n  cd\n  ef\n | QwQ0oXYZ<LeftMouse:4,13>V<Left>W<Esc>Q
+  ab\n  cd\n  ef\n | QwQ0s<LeftMouse:0,11><LeftMouse:4,4><PageUp><Up>W<Esc>.
+  ab\n  cd\n  ef\n | QwQ0s<ScrollWheelDown:1,1><End><LeftMouse:4,7><ScrollWheelUp:1,1>V<Left>W<Esc>p
+  ab\n  cd\n  ef\n | jQjQggA<PageDown><LeftMouse:2,11>V<Left>W<Esc>p
+  ab\n  cd\n  ef\n | jQjQggIXYZ<LeftMouse:1,13><LeftRelease:1,5><LeftMouse:2,7>V<Left>W<Esc>
+  ab\n  cd\n  ef\n | jQjQggO<BS><CR>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | jQjQggO<ScrollWheelDown:1,1><PageDown><ScrollWheelUp:1,1><LeftMouse:1,6><LeftRelease:1,5>W<Esc>.
+  ab\n  cd\n  ef\n | jQjQggOX<PageDown>W<Esc>x
+  ab\n  cd\n  ef\n | jQjQggOXYZ<CR><LeftMouse:0,30><PageDown>W<Esc>
+  ab\n  cd\n  ef\n | jQjQggOXYZ<LeftMouse:2,13>W<Esc>dd
+  ab\n  cd\n  ef\n | jQjQggR<Left><LeftMouse:0,30><Esc>
+  ab\n  cd\n  ef\n | jQjQggRX Y<CR><CR><LeftMouse:0,4><LeftRelease:1,5><Esc>u<C-r>
+  ab\n  cd\n  ef\n | jQjQggRX Y<LeftMouse:2,9><Esc>p
+  ab\n  cd\n  ef\n | jQjQggSX<Down><LeftMouse:4,8><LeftRelease:1,5><LeftMouse:2,12><LeftRelease:1,5><PageUp>V<Left>W<Esc>u<C-r>
+  ab\n  cd\n  ef\n | jQjQggaX Y<ScrollWheelDown:1,1><LeftMouse:0,30><LeftMouse:1,9><PageDown>W<Esc>dd
+  ab\n  cd\n  ef\n | jQjQggaX<LeftMouse:0,7><LeftMouse:0,30><PageUp><LeftMouse:0,30>W<Esc>
+  ab\n  cd\n  ef\n | jQjQggcwX<Home><PageDown>V<Left>W<Esc>dd
+  ab\n  cd\n  ef\n | jQjQggcwXYZ<LeftMouse:3,6><LeftRelease:1,5><ScrollWheelUp:1,1><Up><LeftMouse:4,11>W<Esc>
+  ab\n  cd\n  ef\n | jQjQggi<ScrollWheelDown:1,1><CR><Left><PageUp>W<Esc>p
+  ab\n  cd\n  ef\n | jQjQggi<ScrollWheelDown:1,1><ScrollWheelDown:1,1>W<Esc>
+  ab\n  cd\n  ef\n | jQjQggo<PageUp><LeftMouse:0,12><Esc>x
+  ab\n  cd\n  ef\n | jQjQggoX Y<PageDown><Right><ScrollWheelUp:1,1><PageDown>W<Esc>x
+  ab\n  cd\n  ef\n | jQjQggoX Y<PageUp><LeftMouse:2,9><Esc>p
+  ab\n  cd\n  ef\n | jQjQggoX<ScrollWheelDown:1,1><CR><LeftMouse:3,5>V<Left>W<Esc>x
+  ab\n  cd\n  ef\n | jQjQggs<Left><LeftMouse:0,6><LeftRelease:1,5>W<Esc>x
+  ab\n  cd\n  ef\n | jQjQggsX Y<LeftMouse:0,30>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | $QjQjAX Y<CR><Tab><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | $QjQjAXYZ<LeftMouse:2,5><ScrollWheelDown:1,1><PageDown><LeftMouse:0,7>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | $QjQjIXYZW<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | $QjQjOX<End>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | $QjQjOX<ScrollWheelDown:1,1>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | $QjQjR<PageUp><PageDown><Esc>
+ab ab ab\n  cd\n\tef\nx\n | $QjQjRX Y<ScrollWheelUp:1,1><PageUp><C-w><PageUp>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | $QjQjRXYZ<LeftMouse:3,14><PageUp><PageUp>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | $QjQjS<PageDown><LeftMouse:4,4><PageUp><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | $QjQja<LeftMouse:0,5><LeftRelease:1,5><Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | $QjQjaX Y<LeftMouse:3,13><PageUp><LeftMouse:3,6><Esc>
+ab ab ab\n  cd\n\tef\nx\n | $QjQjaXYZ<Home><LeftMouse:0,13><Up>V<Left>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | $QjQjaXYZ<LeftMouse:4,10><LeftRelease:1,5><End><ScrollWheelDown:1,1><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | $QjQjcw<Left>V<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | $QjQjiXYZ<LeftMouse:0,11><LeftMouse:0,13>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | $QjQjoX Y<LeftMouse:0,4><LeftRelease:1,5><LeftMouse:0,7><LeftRelease:1,5><PageUp><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | $QjQjoXYZ<LeftMouse:4,6><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | $QjQjs<LeftMouse:2,6><LeftRelease:1,5><ScrollWheelDown:1,1>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | $QjQjsX Y<ScrollWheelUp:1,1><LeftMouse:0,30>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | GQkQkAXYZ<PageDown><PageUp><Down><LeftMouse:3,5><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | GQkQkAXYZ<PageUp><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | GQkQkI<LeftMouse:0,30><LeftMouse:1,14><PageUp><LeftMouse:0,30><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | GQkQkI<LeftMouse:0,30><PageDown><PageDown><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | GQkQkIXYZ<Up><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | GQkQkOX<Home>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | GQkQkR<LeftMouse:0,30><LeftMouse:0,30><ScrollWheelUp:1,1><PageUp>V<Left>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | GQkQkR<PageDown><PageDown>V<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | GQkQkR<Right><ScrollWheelUp:1,1>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | GQkQkRX<End><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | GQkQkRX<LeftMouse:1,13><ScrollWheelUp:1,1><Tab><LeftMouse:1,5><LeftRelease:1,5>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | GQkQkSX<PageUp><Esc>u
+ab ab ab\n  cd\n\tef\nx\n | GQkQkSXYZ<LeftMouse:4,7><PageDown><ScrollWheelUp:1,1>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | GQkQkaX Y<ScrollWheelUp:1,1>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | GQkQkcw<ScrollWheelDown:1,1><LeftMouse:1,13><LeftRelease:1,5>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | GQkQkiX Y<Left>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | GQkQkiX Y<PageUp>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | GQkQkiX<PageDown><PageDown><Down>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | GQkQkiXYZ<ScrollWheelDown:1,1><Home>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | GQkQko<LeftMouse:3,14>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | GQkQkoX<LeftMouse:3,14><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | GQkQksX<LeftMouse:1,7><LeftMouse:4,13>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | GQkQksX<ScrollWheelUp:1,1>WV<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | GQkQksXYZ<ScrollWheelUp:1,1><LeftMouse:0,8><PageDown><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjA<LeftMouse:1,8><PageUp>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjAXYZ<End><BS><LeftMouse:0,4><LeftRelease:1,5><CR>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjAXYZ<PageUp><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjGAXYZ<ScrollWheelDown:1,1><CR><PageDown><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjGIX<ScrollWheelDown:1,1><ScrollWheelDown:1,1><PageUp>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QjQjGIXYZ<C-w><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjGRXYZ<Tab><LeftMouse:2,8><LeftRelease:1,5><CR><Home>V<Left>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QjQjGSX Y<ScrollWheelUp:1,1><LeftMouse:1,9><PageUp>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjGSXYZ<LeftMouse:2,4><LeftRelease:1,5><LeftMouse:0,14><LeftRelease:1,5><Del><PageUp><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjGcwX<LeftMouse:3,13>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjGiX<Home><C-w><LeftMouse:0,30>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjGiXYZ<LeftMouse:0,13><ScrollWheelUp:1,1><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QjQjGs<PageDown><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjGsX<LeftMouse:2,5><LeftMouse:0,30>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjGsX<PageUp><CR><LeftMouse:4,8><PageUp><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjIXYZ<LeftMouse:2,4><LeftRelease:1,5><LeftMouse:0,30><Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QjQjO<PageDown>V<Left>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjOX Y<Left><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QjQjOXYZ<PageDown>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggA<LeftMouse:0,12><LeftRelease:1,5>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggAX<ScrollWheelUp:1,1><Home>V<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggIXYZ<ScrollWheelDown:1,1><Down><ScrollWheelDown:1,1><LeftMouse:0,5><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggR<LeftMouse:3,8>V<Left>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggRX Y<PageDown><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggS<LeftMouse:0,30><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggS<Tab>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggSX Y<PageUp>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjQgga<ScrollWheelUp:1,1><ScrollWheelUp:1,1><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggaX<LeftMouse:1,13><ScrollWheelDown:1,1><Right>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggcwXYZ<LeftMouse:0,30><LeftMouse:0,30><LeftMouse:0,30><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggiX Y<PageDown><Tab><PageUp>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggiX<PageDown><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggoX Y<LeftMouse:0,8>V<Left>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggoX Y<LeftMouse:1,12>V<Left>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggoX<BS>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjR<PageUp><PageDown>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QjQjS<Down>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QjQjS<LeftMouse:4,8><LeftMouse:4,5><LeftRelease:1,5><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QjQjSX Y<PageDown><ScrollWheelUp:1,1><LeftMouse:2,14>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QjQjSX<PageDown><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjSXYZ<Down><LeftMouse:1,10><LeftRelease:1,5>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QjQjSXYZ<PageDown><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjaX<LeftMouse:0,30><PageUp><PageDown><PageUp>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjaXYZ<PageDown><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjcw<CR><PageUp><LeftMouse:4,12><LeftRelease:1,5><PageUp>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjggI<LeftMouse:2,14><LeftMouse:0,14><LeftMouse:0,30>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggI<LeftMouse:3,12><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjggO<LeftMouse:4,6><LeftRelease:1,5><PageDown><PageUp>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QjQjggOX<PageUp><LeftMouse:0,30><PageUp><C-u><Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QjQjggRXYZ<LeftMouse:4,13><ScrollWheelDown:1,1><PageUp><PageUp><Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QjQjggS<Up>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QjQjgga<C-u><C-w><LeftMouse:4,8><LeftRelease:1,5><LeftMouse:0,5><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjgga<LeftMouse:1,8><LeftRelease:1,5><LeftMouse:4,8><LeftRelease:1,5><LeftMouse:0,30><ScrollWheelUp:1,1>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjggaX<PageDown><Tab><Del><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QjQjggcw<LeftMouse:0,30><End><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjggcw<LeftMouse:3,8><ScrollWheelDown:1,1><Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QjQjggcw<PageUp><PageDown><LeftMouse:3,14><BS>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjggcwX Y<Down><Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QjQjggiX Y<PageDown><LeftMouse:0,30><C-u><PageUp>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjggiX Y<PageDown>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggiX Y<ScrollWheelDown:1,1><PageDown>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggiX<LeftMouse:2,4><ScrollWheelUp:1,1><LeftMouse:2,5><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggiXYZ<ScrollWheelUp:1,1><LeftMouse:4,8><PageDown>V<Left>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjggo<PageDown><PageUp><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QjQjggo<PageUp><LeftMouse:2,8><LeftMouse:2,11>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggoX<LeftMouse:0,12>V<Left>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QjQjggs<ScrollWheelDown:1,1><PageUp>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QjQjiXYZ<LeftMouse:0,14><LeftRelease:1,5><LeftMouse:1,14><LeftRelease:1,5>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjiXYZ<LeftMouse:0,9><LeftRelease:1,5><PageUp><ScrollWheelDown:1,1>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QjQjoX Y<LeftMouse:0,30><BS><LeftMouse:0,4>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QjQjsX<PageUp><LeftMouse:0,30><PageDown><ScrollWheelDown:1,1>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QjQjsXYZ<LeftMouse:3,9><ScrollWheelDown:1,1><LeftMouse:2,12>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0A<LeftMouse:0,30><LeftMouse:2,9><Left>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0AX<LeftMouse:0,6><LeftRelease:1,5><Up>V<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0IXYZ<PageDown><Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0O<LeftMouse:1,11><LeftRelease:1,5><LeftMouse:1,8><LeftRelease:1,5><PageUp>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0O<LeftMouse:1,11><ScrollWheelDown:1,1>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0O<ScrollWheelUp:1,1><Home><PageUp>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0SX Y<LeftMouse:0,10><LeftMouse:0,30><End><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0SX Y<PageDown><PageUp><LeftMouse:0,30><LeftMouse:3,4><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0aX<LeftMouse:2,13><ScrollWheelDown:1,1><LeftMouse:0,30><Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0aX<LeftMouse:4,9><PageUp>V<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0cwXYZ<C-w><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0cwXYZ<LeftMouse:0,30><LeftMouse:0,30><PageUp>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0i<LeftMouse:0,30>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0i<LeftMouse:2,14><LeftRelease:1,5><LeftMouse:4,4><PageDown><PageDown><Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<LeftMouse:3,10><LeftMouse:3,11><PageDown><CR>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0o<PageUp><ScrollWheelDown:1,1><PageUp>V<Left>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0o<ScrollWheelUp:1,1><PageDown><PageUp><LeftMouse:2,14><LeftRelease:1,5><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0oX Y<ScrollWheelDown:1,1><PageUp><LeftMouse:1,9><LeftRelease:1,5><ScrollWheelUp:1,1><Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0s<PageUp><Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0sX<Down><ScrollWheelUp:1,1><PageUp>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0sXYZ<PageDown>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0sXYZ<PageUp><LeftMouse:3,6><LeftRelease:1,5><LeftMouse:2,6><LeftRelease:1,5><PageDown>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQAX<LeftMouse:3,7><LeftRelease:1,5><PageUp>W<LeftMouse:0,30>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQAX<PageUp><PageUp><LeftMouse:2,9>V<Left>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QllQAXYZ<LeftMouse:2,8><LeftRelease:1,5>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QllQI<PageUp><ScrollWheelDown:1,1><PageUp><LeftMouse:0,30><Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QllQI<PageUp><ScrollWheelUp:1,1>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QllQIX Y<PageDown><ScrollWheelUp:1,1>V<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QllQIXYZ<LeftMouse:4,8>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QllQOXYZ<Left><ScrollWheelUp:1,1><LeftMouse:1,13><Left><Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QllQOXYZ<LeftMouse:4,8><Del>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQRXYZ<End><LeftMouse:0,30><LeftMouse:0,30><LeftMouse:3,6><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQRXYZ<PageUp><PageDown><ScrollWheelDown:1,1>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QllQRXYZ<ScrollWheelUp:1,1><ScrollWheelDown:1,1><LeftMouse:0,30><Esc>.
+ab ab ab\n  cd\n\tef\nx\n | QllQS<LeftMouse:3,14><CR><ScrollWheelUp:1,1>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQSX Y<LeftMouse:0,30><LeftMouse:1,12>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QllQSX Y<ScrollWheelUp:1,1><PageUp><PageUp>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QllQa<LeftMouse:4,7><LeftMouse:0,30>WV<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QllQaX<LeftMouse:4,14><ScrollWheelUp:1,1>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQaX<PageDown><Del><Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QllQaX<PageDown><LeftMouse:2,11><LeftMouse:0,6><LeftRelease:1,5><Del>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QllQaXYZ<PageUp><ScrollWheelDown:1,1><Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QllQcwX Y<PageDown>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QllQcwX<LeftMouse:4,6><LeftRelease:1,5>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQiXYZ<Down>V<Left>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QllQoXWV<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QllQoXYZ<LeftMouse:0,6><LeftRelease:1,5><LeftMouse:1,14><LeftRelease:1,5><PageUp><C-w>V<Left>W<Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QllQoXYZ<ScrollWheelDown:1,1>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | QllQs<LeftMouse:0,12>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QllQs<ScrollWheelUp:1,1><Tab><C-w><PageDown>V<Left>W<Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QllQsX<BS><PageDown><PageDown><LeftMouse:2,9>V<Left>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0AX<PageUp><PageDown>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QwQ0AXYZ<LeftMouse:4,10><LeftMouse:0,30>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QwQ0I<PageDown><LeftMouse:4,7><LeftRelease:1,5><PageDown>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0IX Y<PageDown><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QwQ0OX<LeftMouse:0,30><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0R<Right>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0RX Y<LeftMouse:4,10><LeftMouse:0,9><ScrollWheelDown:1,1><LeftMouse:3,4><LeftRelease:1,5><Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0RX Y<ScrollWheelDown:1,1><ScrollWheelUp:1,1>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QwQ0RXYZ<ScrollWheelDown:1,1><PageUp><LeftMouse:1,9>V<Left>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0SX Y<LeftMouse:3,10><Esc>p
+ab ab ab\n  cd\n\tef\nx\n | QwQ0a<LeftMouse:2,4>W<Esc>u<C-r>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0aXYZ<PageUp>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QwQ0i<LeftMouse:4,4><LeftMouse:0,30><PageDown><Esc>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0i<Up><LeftMouse:3,13><LeftMouse:3,6><LeftRelease:1,5><ScrollWheelDown:1,1>V<Left>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | QwQ0oX Y<LeftMouse:2,11><ScrollWheelUp:1,1>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QwQ0sX<Del>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QwQ0sX<PageDown><LeftMouse:0,10><LeftRelease:1,5><ScrollWheelUp:1,1><Down>V<Left>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | QwQ0sX<PageUp><Esc>Q
+ab ab ab\n  cd\n\tef\nx\n | QwQ0sXYZ<PageDown><PageUp><ScrollWheelDown:1,1><LeftMouse:3,14>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | jQjQggAX<PageDown><LeftMouse:4,7><PageDown><LeftMouse:0,10>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | jQjQggAXYZ<BS><LeftMouse:2,6><LeftMouse:4,5><Esc>
+ab ab ab\n  cd\n\tef\nx\n | jQjQggIX Y<PageDown><LeftMouse:0,30><ScrollWheelDown:1,1>V<Left>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | jQjQggIX<PageUp><LeftMouse:0,30><ScrollWheelUp:1,1><LeftMouse:1,11>V<Left>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | jQjQggOX Y<PageDown><PageUp><PageUp>W<Esc>x
+ab ab ab\n  cd\n\tef\nx\n | jQjQggOX<ScrollWheelUp:1,1><LeftMouse:0,30><LeftMouse:0,30><ScrollWheelDown:1,1>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | jQjQggS<LeftMouse:1,5><LeftMouse:4,13>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | jQjQggSX Y<LeftMouse:0,10><ScrollWheelUp:1,1><LeftMouse:4,4><LeftRelease:1,5><Esc>x
+ab ab ab\n  cd\n\tef\nx\n | jQjQggSXYZ<C-w><LeftMouse:0,12><PageDown><LeftMouse:0,8>W<Esc>u
+ab ab ab\n  cd\n\tef\nx\n | jQjQggSXYZ<Right><LeftMouse:0,10><PageDown><LeftMouse:1,10>W<Esc>.
+ab ab ab\n  cd\n\tef\nx\n | jQjQgga<LeftMouse:2,7><PageUp><LeftMouse:0,30>W<Esc>dd
+ab ab ab\n  cd\n\tef\nx\n | jQjQggaX Y<LeftMouse:3,10><Tab><C-w><LeftMouse:0,30><Esc>u
+ab ab ab\n  cd\n\tef\nx\n | jQjQggcwX<PageDown><LeftMouse:2,8><LeftMouse:0,30>V<Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | jQjQggcwX<PageUp>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | jQjQggsX<LeftMouse:0,30>V<Left>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjAX<LeftMouse:0,30>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjAXYZ<LeftMouse:3,11><PageUp>V<Left>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjIX Y<Home>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjRX Y<LeftMouse:0,7><PageDown><PageDown>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjRX<LeftMouse:1,4>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjS<LeftMouse:0,30>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | $QjQja<LeftMouse:0,30><C-w><PageUp><ScrollWheelDown:1,1><Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | $QjQja<PageUp><LeftMouse:3,13><LeftMouse:2,6><LeftRelease:1,5><ScrollWheelUp:1,1>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | $QjQja<ScrollWheelDown:1,1><Down>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjcwXYZ<LeftMouse:2,12><LeftRelease:1,5><PageDown><Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | $QjQji<PageDown><ScrollWheelDown:1,1><PageUp><LeftMouse:4,8><LeftRelease:1,5>V<Left>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjiXYZ<PageDown><LeftMouse:4,11><ScrollWheelUp:1,1>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjoX Y<LeftMouse:4,4><LeftMouse:2,14>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjoX YW<LeftMouse:1,13><PageUp><LeftMouse:0,30><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjs<LeftMouse:0,9><LeftRelease:1,5><LeftMouse:2,12><ScrollWheelDown:1,1><End>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjsX Y<Del><Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | $QjQjsX Y<Right>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkAX Y<LeftMouse:0,4><LeftMouse:1,14><LeftRelease:1,5>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkAX<LeftMouse:1,13><PageUp><Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkAX<LeftMouse:2,7><Home><LeftMouse:0,30><PageDown>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkAXYZ<LeftMouse:0,5><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkAXYZ<PageUp><LeftMouse:2,6><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkI<ScrollWheelUp:1,1><C-w><BS>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkIXYZ<LeftMouse:1,4><LeftRelease:1,5><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkIXYZ<PageDown><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkOX Y<ScrollWheelUp:1,1><PageUp><PageUp>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkOX<LeftMouse:0,30><BS><PageDown><ScrollWheelDown:1,1>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkOX<LeftMouse:3,8><LeftMouse:4,13><LeftRelease:1,5><C-u><ScrollWheelDown:1,1>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkOXYZ<LeftMouse:0,30><PageDown><PageDown>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkOXYZ<ScrollWheelDown:1,1><ScrollWheelDown:1,1><End>V<Left>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkRX<LeftMouse:0,7><LeftRelease:1,5><PageUp><LeftMouse:0,5><LeftMouse:0,4>V<Left>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkRXYZ<LeftMouse:1,12>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkSX Y<LeftMouse:2,6><PageDown><LeftMouse:2,7><PageUp>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkcw<PageUp>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkcwX Y<LeftMouse:0,30>V<Left>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkcwXYZ<LeftMouse:3,5><LeftRelease:1,5><BS>WW<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkiX Y<PageUp><LeftMouse:0,30><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkiX<LeftMouse:0,9><LeftMouse:3,7><LeftMouse:3,12>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkoX<ScrollWheelUp:1,1><Down><Left>V<Left>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | GQkQkoXYZ<PageUp><LeftMouse:2,11><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | GQkQks<BS><PageDown><LeftMouse:3,13><PageUp>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | GQkQksX Y<ScrollWheelUp:1,1><LeftMouse:3,13>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjAX Y<LeftMouse:1,6><LeftMouse:0,30>V<Left>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjAX Y<ScrollWheelUp:1,1><ScrollWheelUp:1,1><CR><LeftMouse:0,13><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QjQjAX<LeftMouse:0,30><Up><LeftMouse:0,30><LeftMouse:2,12>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGAX<CR><LeftMouse:0,30><PageDown>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGAXYZ<LeftMouse:0,14><ScrollWheelUp:1,1><LeftMouse:0,30><PageUp>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGIX<LeftMouse:4,12><PageDown><PageDown><LeftMouse:0,30><Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGIX<PageDown><LeftMouse:3,7><LeftRelease:1,5><LeftMouse:2,10><LeftMouse:2,10><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGO<PageUp><C-u><Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGOX<PageDown>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGRX Y<Home><PageUp><ScrollWheelUp:1,1>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGRX Y<PageDown><ScrollWheelUp:1,1><PageDown>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGRXYZ<C-u><PageUp><LeftMouse:3,7>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGS<C-u><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGS<Tab><LeftMouse:3,10><LeftRelease:1,5><Down><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGSXYZ<PageDown><LeftMouse:2,14><LeftMouse:4,14><ScrollWheelUp:1,1><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGaXYZ<PageDown><C-w><LeftMouse:3,10><LeftRelease:1,5>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGcw<LeftMouse:3,9><Del><End><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGcw<PageDown><ScrollWheelDown:1,1><LeftMouse:2,6>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGcwX Y<PageUp><Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGcwX<PageUp>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGiX<PageDown>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjGo<PageUp>V<Left>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QjQjI<ScrollWheelDown:1,1>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjIX Y<PageDown><PageDown><LeftMouse:0,4>V<Left>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggIX Y<LeftMouse:2,6><LeftRelease:1,5><LeftMouse:2,11><LeftRelease:1,5><LeftMouse:0,30><LeftMouse:4,12>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggO<LeftMouse:0,11><LeftMouse:4,6><LeftRelease:1,5><BS>V<Left>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggOX Y<LeftMouse:1,8><LeftRelease:1,5>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggOX<LeftMouse:4,7>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggR<ScrollWheelDown:1,1><LeftMouse:0,30>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggRX Y<ScrollWheelUp:1,1><PageDown><ScrollWheelDown:1,1><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggRX<Home><LeftMouse:3,8>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggS<LeftMouse:1,11>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggSX<PageDown><C-u><PageDown><PageUp>V<Left>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQgga<LeftMouse:0,8><LeftMouse:0,10><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggaX Y<LeftMouse:3,14><PageUp><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggaX Y<ScrollWheelUp:1,1><Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggaX<LeftMouse:1,12><ScrollWheelUp:1,1><LeftMouse:0,9><LeftMouse:0,13><LeftRelease:1,5><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggcw<C-u><LeftMouse:0,30><LeftMouse:4,6><C-u>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggcwX<PageDown><Home>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggcwX<PageUp><LeftMouse:4,14><LeftRelease:1,5><LeftMouse:2,5><LeftRelease:1,5><Del><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggsX<LeftMouse:1,13><PageDown><LeftMouse:1,5>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggsX<LeftMouse:1,7><C-w><PageUp>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggsXYZ<LeftMouse:4,14><LeftMouse:0,12><Left><ScrollWheelDown:1,1>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggsXYZ<PageDown><PageDown><LeftMouse:1,8><PageDown><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjQggsXYZ<ScrollWheelDown:1,1><LeftMouse:4,6><LeftRelease:1,5>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjR<PageDown><ScrollWheelUp:1,1><LeftMouse:3,13><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjRX Y<Del><BS><PageDown>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjRXYZ<Right><LeftMouse:1,10><LeftMouse:0,5>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjSXYZ<LeftMouse:0,30><LeftMouse:0,30><ScrollWheelUp:1,1><ScrollWheelDown:1,1><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjaXYZ<PageUp><PageDown><Left><ScrollWheelUp:1,1>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjcw<C-u><PageUp><LeftMouse:0,30><LeftMouse:0,14>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjcw<LeftMouse:1,7><PageDown><End><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggAX Y<C-w><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggAX Y<LeftMouse:1,10><LeftMouse:1,10><BS><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggAXYZ<C-w>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggAXYZ<PageDown><PageUp><LeftMouse:3,7><LeftMouse:0,30>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggI<PageDown><PageUp>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggIXYZ<LeftMouse:2,7>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggIXYZ<LeftMouse:4,12><LeftRelease:1,5><C-u><LeftMouse:1,14>V<Left>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggSX Y<C-w><LeftMouse:2,7><PageDown><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggSXYZ<C-u><PageDown><LeftMouse:3,9><LeftMouse:3,11>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggSXYZ<Home><ScrollWheelDown:1,1><LeftMouse:0,12>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggaX Y<PageDown><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggaXYZ<Right><LeftMouse:0,5><LeftMouse:3,8>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggcwX<Up><Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggiX Y<C-u><Left><PageDown><LeftMouse:2,10>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggoX<LeftMouse:2,10><LeftMouse:1,4><LeftMouse:1,12>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggoX<Right>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggoXYZ<ScrollWheelUp:1,1><ScrollWheelUp:1,1><ScrollWheelDown:1,1>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggsX Y<LeftMouse:2,14><LeftMouse:0,30><PageDown><LeftMouse:0,30><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggsX<PageUp><ScrollWheelDown:1,1><ScrollWheelUp:1,1><PageDown>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggsX<ScrollWheelUp:1,1>V<Left>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggsXYZ<BS><ScrollWheelDown:1,1><ScrollWheelUp:1,1>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggsXYZ<LeftMouse:0,9><LeftMouse:4,14><LeftMouse:3,7><LeftRelease:1,5><PageUp>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggsXYZ<LeftMouse:2,14><PageDown>WV<Left>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiXYZ<C-u><LeftMouse:4,4><LeftRelease:1,5><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QjQjoX Y<Right><LeftMouse:1,7><LeftRelease:1,5><ScrollWheelDown:1,1><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjs<LeftMouse:1,5><PageDown>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjsX Y<ScrollWheelDown:1,1><ScrollWheelUp:1,1><LeftMouse:2,10><LeftRelease:1,5><LeftMouse:0,30><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QjQjsXYZ<LeftMouse:3,12><LeftMouse:0,11>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0A<LeftMouse:1,7><LeftMouse:1,11><LeftRelease:1,5>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0AX<LeftMouse:3,11><LeftMouse:3,9><LeftRelease:1,5><LeftMouse:3,11><LeftMouse:0,6><LeftRelease:1,5>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0AX<ScrollWheelDown:1,1><LeftMouse:1,8><LeftMouse:2,5><LeftMouse:0,30><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0O<ScrollWheelUp:1,1><ScrollWheelDown:1,1>V<Left>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0OX Y<LeftMouse:0,30><LeftMouse:3,14><LeftRelease:1,5><LeftMouse:0,30>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0OX<LeftMouse:2,8><Right><LeftMouse:0,30>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0SX Y<LeftMouse:0,4><LeftMouse:0,30>V<Left>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0SXYZ<PageDown><Down>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0iX Y<LeftMouse:2,11><C-u><Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0iX Y<LeftMouse:4,5><LeftRelease:1,5><PageUp><LeftMouse:3,13><ScrollWheelDown:1,1>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0iX Y<ScrollWheelUp:1,1><Left>W<Left><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0iXYZ<ScrollWheelUp:1,1><LeftMouse:0,30><LeftMouse:1,9><LeftRelease:1,5><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0oX Y<LeftMouse:0,30><ScrollWheelUp:1,1><ScrollWheelDown:1,1>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0oX<LeftMouse:4,10><ScrollWheelUp:1,1><ScrollWheelDown:1,1>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0sX Y<ScrollWheelDown:1,1><LeftMouse:0,30><LeftMouse:0,30><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QlQlQ0sXYZ<ScrollWheelUp:1,1><ScrollWheelDown:1,1><LeftMouse:0,4><Down>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QllQAX<PageDown><PageDown><PageUp>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QllQAX<PageUp><LeftMouse:4,12>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QllQAXYZ<LeftMouse:0,30>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QllQIX Y<LeftMouse:3,11><LeftMouse:0,7>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QllQIX Y<PageDown>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QllQIX Y<ScrollWheelDown:1,1><ScrollWheelDown:1,1><LeftMouse:3,6><LeftMouse:1,8>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QllQIXYZ<LeftMouse:0,30><LeftMouse:0,30><LeftMouse:0,30><LeftMouse:0,9><LeftRelease:1,5>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QllQO<PageUp><PageDown>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QllQOX Y<ScrollWheelUp:1,1><Tab>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QllQR<Down>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QllQRX<LeftMouse:4,9><LeftRelease:1,5><ScrollWheelDown:1,1><LeftMouse:1,5><LeftRelease:1,5>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QllQRX<ScrollWheelDown:1,1>V<Left>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QllQRXYZ<LeftMouse:2,7>V<Left>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QllQSX<LeftMouse:4,10><ScrollWheelDown:1,1><ScrollWheelUp:1,1>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QllQSXYZ<Home><LeftMouse:0,9><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QllQSXYZ<ScrollWheelUp:1,1>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QllQaX Y<ScrollWheelUp:1,1><Left><Up>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QllQcw<End><PageDown><PageDown><ScrollWheelDown:1,1>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QllQcwXYZ<LeftMouse:0,30><CR><LeftMouse:0,30><LeftMouse:4,8><LeftRelease:1,5>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QllQoX<LeftMouse:1,6><BS><Down><LeftMouse:3,4><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QllQoX<PageDown><LeftMouse:2,11>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QllQsX<PageUp><PageUp><PageDown><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0A<LeftMouse:3,6><LeftRelease:1,5><PageUp><ScrollWheelUp:1,1><C-w>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0AX Y<PageUp><ScrollWheelDown:1,1><LeftMouse:3,9><LeftMouse:1,8><LeftRelease:1,5>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0OX Y<ScrollWheelUp:1,1><PageUp><ScrollWheelUp:1,1><PageDown>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0OXYZ<LeftMouse:2,14><PageUp><LeftMouse:3,11><Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0OXYZ<LeftMouse:4,5><PageUp><LeftMouse:3,5><LeftRelease:1,5><End><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0R<PageDown><LeftMouse:2,10><LeftRelease:1,5><PageUp>V<Left>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0RX Y<PageUp><PageDown><PageDown>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0RXYZ<Home><PageUp><ScrollWheelDown:1,1><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0RXYZ<ScrollWheelUp:1,1><ScrollWheelDown:1,1><Home>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0S<CR><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0S<LeftMouse:0,7><LeftRelease:1,5><LeftMouse:4,7>V<Left>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0a<ScrollWheelUp:1,1><ScrollWheelDown:1,1><ScrollWheelUp:1,1>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0a<Up><LeftMouse:2,9>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0aX Y<Up><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0aX<Del><CR><PageDown><Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0aX<PageDown><PageDown><LeftMouse:0,12><LeftRelease:1,5><LeftMouse:0,30><Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0cw<LeftMouse:1,7><Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0cwX Y<PageUp><ScrollWheelDown:1,1><Del><Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0cwX<LeftMouse:2,12><LeftRelease:1,5>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0cwXYZ<Left><LeftMouse:4,7><LeftRelease:1,5>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0cwXYZ<LeftMouse:0,30><LeftMouse:2,6><PageUp>V<Left>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0i<LeftMouse:0,30><Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0o<Home><Del>W<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0oX Y<LeftMouse:0,30>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0oXYZ<ScrollWheelDown:1,1><LeftMouse:0,30><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | QwQ0sX Y<PageUp>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggI<LeftMouse:1,11><LeftRelease:1,5><Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggI<ScrollWheelUp:1,1>W<Esc>u<C-r>
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggIXW<LeftMouse:0,6><BS><End>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggIXYZ<LeftMouse:2,7><LeftMouse:0,8><LeftRelease:1,5>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggO<LeftMouse:2,10><C-u><LeftMouse:1,7><Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggOX<LeftMouse:4,7><LeftMouse:3,6><LeftRelease:1,5>V<Left>W<Esc>dd
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggOX<PageDown><ScrollWheelUp:1,1><ScrollWheelUp:1,1>V<Left>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggRX Y<LeftMouse:4,13><LeftMouse:2,14><LeftRelease:1,5><Down>W<Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggRX<Tab><ScrollWheelDown:1,1><LeftMouse:1,7><ScrollWheelUp:1,1><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggSX<LeftMouse:0,9><ScrollWheelUp:1,1>V<Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggaX Y<PageDown><CR><PageUp><LeftMouse:3,5>V<Left>W<Esc>Q
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggaXYZ<LeftMouse:4,6><LeftRelease:1,5><ScrollWheelUp:1,1><ScrollWheelDown:1,1><PageDown><Esc>x
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggcw<LeftMouse:1,5>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggcwX Y<ScrollWheelUp:1,1><ScrollWheelUp:1,1><ScrollWheelUp:1,1><PageDown><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggcwX<LeftMouse:0,30><LeftMouse:2,8><PageDown>V<Left>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggcwXYZ<LeftMouse:0,30><ScrollWheelDown:1,1><PageDown><Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggiX Y<LeftMouse:0,14><PageUp><ScrollWheelDown:1,1>W<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggiX<ScrollWheelDown:1,1><PageUp><C-u><PageUp>W<Esc>p
+abc def\nghi jkl\nmno pq\nrst\n | jQjQggiXYZ<PageUp><PageUp><LeftMouse:0,14><ScrollWheelDown:1,1>V<Left>W<Esc>
+abcdefgh\n | $QjQjAXYZ<ScrollWheelDown:1,1>V<Left>W<Esc>p
+abcdefgh\n | $QjQjIX Y<PageUp>W<Esc>Q
+abcdefgh\n | $QjQjIXYZ<LeftMouse:4,9><ScrollWheelDown:1,1>W<Esc>
+abcdefgh\n | $QjQjIXYZ<ScrollWheelDown:1,1>V<Left>W<Esc>u<C-r>
+abcdefgh\n | $QjQjIXYZ<ScrollWheelUp:1,1><Esc>u
+abcdefgh\n | $QjQjO<LeftMouse:4,6><C-u>V<Left>W<Esc>x
+abcdefgh\n | $QjQjRX Y<PageDown><LeftMouse:0,10><LeftRelease:1,5><Esc>.
+abcdefgh\n | $QjQjSX<LeftMouse:0,5><Esc>.
+abcdefgh\n | $QjQjSXYZ<LeftMouse:3,11><LeftMouse:0,30><LeftMouse:0,30><LeftMouse:0,30>W<Esc>.
+abcdefgh\n | $QjQja<End><LeftMouse:0,14>W<Esc>.
+abcdefgh\n | $QjQjaX Y<LeftMouse:2,4><LeftRelease:1,5>W<Esc>Q
+abcdefgh\n | $QjQjaX<PageDown><LeftMouse:4,8><ScrollWheelDown:1,1><PageUp><Esc>x
+abcdefgh\n | $QjQjcw<PageDown><CR><Esc>u
+abcdefgh\n | $QjQjcwX Y<LeftMouse:1,6>V<Left>W<Esc>p
+abcdefgh\n | $QjQjcwX Y<PageDown><Tab><LeftMouse:0,30>V<Left>W<Esc>.
+abcdefgh\n | $QjQjcwX<PageUp><PageDown>V<Left>W<Esc>Q
+abcdefgh\n | $QjQjcwXYZ<PageUp><PageUp><Esc>
+abcdefgh\n | $QjQjiXYZW<LeftMouse:0,9><LeftRelease:1,5><Tab><Esc>u
+abcdefgh\n | $QjQjo<CR>W<Esc>dd
+abcdefgh\n | $QjQjoX<C-u><BS><Esc>.
+abcdefgh\n | $QjQjoXYZ<ScrollWheelDown:1,1><PageDown><PageDown>V<Left>W<Esc>p
+abcdefgh\n | GQkQkAX<PageUp><PageDown><PageDown><LeftMouse:4,6>V<Left>W<Esc>u<C-r>
+abcdefgh\n | GQkQkAXYZ<ScrollWheelUp:1,1><PageUp><LeftMouse:0,30><ScrollWheelUp:1,1>V<Left>W<Esc>
+abcdefgh\n | GQkQkIX Y<LeftMouse:0,14><PageDown><LeftMouse:0,30><LeftMouse:0,4><LeftRelease:1,5><Esc>dd
+abcdefgh\n | GQkQkO<PageDown><LeftMouse:2,9><C-u><Esc>u
+abcdefgh\n | GQkQkR<Del><LeftMouse:1,7>W<Esc>p
+abcdefgh\n | GQkQkR<LeftMouse:0,30><Home><LeftMouse:2,13><LeftRelease:1,5><Esc>p
+abcdefgh\n | GQkQkR<PageUp><LeftMouse:1,5><PageDown><Esc>
+abcdefgh\n | GQkQkaXYZ<LeftMouse:2,5><ScrollWheelDown:1,1><LeftMouse:2,4><LeftRelease:1,5><PageUp><Esc>u
+abcdefgh\n | GQkQkcw<LeftMouse:0,30><PageDown>W<Esc>u
+abcdefgh\n | GQkQkcwWW<Esc>x
+abcdefgh\n | GQkQko<LeftMouse:3,9><LeftRelease:1,5><LeftMouse:0,9><Right>W<Esc>u
+abcdefgh\n | GQkQkoX Y<C-u><LeftMouse:1,13><LeftMouse:4,5>W<Esc>x
+abcdefgh\n | GQkQkoX<PageDown><PageDown><Home><Esc>
+abcdefgh\n | GQkQkoXYZ<BS><PageUp><LeftMouse:3,5>V<Left>W<Esc>Q
+abcdefgh\n | GQkQkoXYZ<PageUp><Esc>x
+abcdefgh\n | GQkQkoXYZ<ScrollWheelDown:1,1><PageDown><LeftMouse:2,13>V<Left>W<Esc>p
+abcdefgh\n | GQkQksX<PageDown><Esc>
+abcdefgh\n | QjQjA<LeftMouse:1,10><LeftRelease:1,5><PageUp><LeftMouse:0,30><PageDown><Esc>x
+abcdefgh\n | QjQjA<PageDown><Down><C-u><Esc>dd
+abcdefgh\n | QjQjAXYZ<ScrollWheelUp:1,1><LeftMouse:0,30><ScrollWheelUp:1,1>W<Esc>u<C-r>
+abcdefgh\n | QjQjGAX Y<ScrollWheelDown:1,1><LeftMouse:4,11><Esc>u
+abcdefgh\n | QjQjGIX Y<ScrollWheelUp:1,1><Down>V<Left>W<Esc>
+abcdefgh\n | QjQjGIX<LeftMouse:2,14><PageDown><PageUp><LeftMouse:0,8><LeftRelease:1,5><Esc>.
+abcdefgh\n | QjQjGIXYZ<ScrollWheelUp:1,1>W<Esc>u
+abcdefgh\n | QjQjGO<PageDown><ScrollWheelDown:1,1><Tab><ScrollWheelDown:1,1>W<Esc>
+abcdefgh\n | QjQjGOXYZ<LeftMouse:1,10><PageDown>WV<Left>W<Esc>
+abcdefgh\n | QjQjGR<LeftMouse:0,30>W<Esc>
+abcdefgh\n | QjQjGR<Tab><Esc>
+abcdefgh\n | QjQjGRXYZ<LeftMouse:0,7><PageUp><PageDown><LeftMouse:3,6><Esc>
+abcdefgh\n | QjQjGRXYZ<PageUp><LeftMouse:1,13><LeftRelease:1,5><ScrollWheelUp:1,1><LeftMouse:3,6><LeftRelease:1,5>W<Esc>dd
+abcdefgh\n | QjQjGSXYZ<ScrollWheelDown:1,1><Down>W<Esc>
+abcdefgh\n | QjQjGaX<LeftMouse:0,9><LeftMouse:0,30><LeftMouse:0,7><ScrollWheelUp:1,1>W<Esc>u<C-r>
+abcdefgh\n | QjQjGcwX Y<PageDown>V<Left>W<Esc>
+abcdefgh\n | QjQjGcwXYZ<PageUp><LeftMouse:0,11><LeftRelease:1,5><LeftMouse:2,4><LeftMouse:2,8>W<Esc>Q
+abcdefgh\n | QjQjGcwXYZ<Right><ScrollWheelUp:1,1><ScrollWheelUp:1,1><Esc>x
+abcdefgh\n | QjQjGiXYZ<LeftMouse:0,30>W<Esc>u
+abcdefgh\n | QjQjGoX<CR>V<Left>W<Esc>
+abcdefgh\n | QjQjGsX Y<LeftMouse:0,30><Home><Esc>Q
+abcdefgh\n | QjQjGsX<PageDown><PageDown><PageDown>V<Left>W<Esc>u<C-r>
+abcdefgh\n | QjQjIX Y<PageUp><ScrollWheelDown:1,1><PageDown><PageDown><Esc>Q
+abcdefgh\n | QjQjIX<PageDown><ScrollWheelUp:1,1><PageUp><Esc>
+abcdefgh\n | QjQjOX Y<End><PageDown><LeftMouse:0,30><Esc>Q
+abcdefgh\n | QjQjOXYZ<LeftMouse:4,13><End><Esc>dd
+abcdefgh\n | QjQjQggA<PageDown><PageDown>V<Left>W<Esc>.
+abcdefgh\n | QjQjQggAXYZ<Del><LeftMouse:0,6>V<Left>W<Esc>p
+abcdefgh\n | QjQjQggAXYZ<ScrollWheelDown:1,1><BS><ScrollWheelDown:1,1><LeftMouse:0,30>W<Esc>u<C-r>
+abcdefgh\n | QjQjQggIX Y<C-w><LeftMouse:0,10><LeftRelease:1,5>WW<Esc>.
+abcdefgh\n | QjQjQggIX Y<LeftMouse:3,5><LeftMouse:0,30>W<Esc>
+abcdefgh\n | QjQjQggIX YW<End><ScrollWheelUp:1,1><LeftMouse:1,9><LeftRelease:1,5>V<Left>W<Esc>u<C-r>
+abcdefgh\n | QjQjQggRX Y<PageUp><C-u>W<Esc>dd
+abcdefgh\n | QjQjQggRXYZ<PageUp><PageUp><PageUp>V<Left>W<Esc>u
+abcdefgh\n | QjQjQggSX YWV<Left>W<Esc>.
+abcdefgh\n | QjQjQggaX<LeftMouse:0,13><LeftMouse:1,9><PageUp>W<Esc>
+abcdefgh\n | QjQjQggcw<PageUp><PageDown>W<Esc>u
+abcdefgh\n | QjQjQggcwX<Left><LeftMouse:1,6><LeftRelease:1,5><ScrollWheelDown:1,1><LeftMouse:4,10><LeftRelease:1,5>W<Esc>Q
+abcdefgh\n | QjQjQggi<LeftMouse:4,6><LeftRelease:1,5>V<Left>W<Esc>u
+abcdefgh\n | QjQjQggiX Y<ScrollWheelDown:1,1>W<PageUp>V<Left>W<Esc>
+abcdefgh\n | QjQjQggiXYZ<ScrollWheelUp:1,1>V<Left>W<Esc>dd
+abcdefgh\n | QjQjQggoX Y<LeftMouse:2,4><Up><Right>WV<Left>W<Esc>p
+abcdefgh\n | QjQjQggoX<LeftMouse:0,30><ScrollWheelUp:1,1><LeftMouse:4,9><LeftMouse:0,30>V<Left>W<Esc>p
+abcdefgh\n | QjQjQggoX<PageUp>V<Left>W<Esc>.
+abcdefgh\n | QjQjQggoX<ScrollWheelUp:1,1>V<Left>W<Esc>dd
+abcdefgh\n | QjQjRX Y<PageUp><LeftMouse:2,14><C-w><LeftMouse:3,11>V<Left>W<Esc>dd
+abcdefgh\n | QjQjRX<Down><LeftMouse:0,30>V<Left>W<Esc>dd
+abcdefgh\n | QjQjRXYZ<PageUp>W<PageDown>WW<Esc>x
+abcdefgh\n | QjQjRXYZ<ScrollWheelDown:1,1><LeftMouse:2,8><Home>W<Esc>dd
+abcdefgh\n | QjQja<LeftMouse:0,30><Esc>p
+abcdefgh\n | QjQja<ScrollWheelUp:1,1><PageUp>W<Esc>.
+abcdefgh\n | QjQjaX<LeftMouse:4,7><LeftMouse:0,30><LeftMouse:3,10><Esc>
+abcdefgh\n | QjQjggA<C-u><Right>V<Left>W<Esc>dd
+abcdefgh\n | QjQjggAXYZ<LeftMouse:0,30><BS><C-u><LeftMouse:3,4><LeftRelease:1,5>W<Esc>p
+abcdefgh\n | QjQjggI<LeftMouse:0,12><LeftMouse:0,5><LeftMouse:3,12><LeftRelease:1,5><Esc>dd
+abcdefgh\n | QjQjggIX Y<LeftMouse:3,11>V<Left>W<Esc>.
+abcdefgh\n | QjQjggIXYZ<PageDown><LeftMouse:0,30><ScrollWheelDown:1,1>V<Left>W<Esc>dd
+abcdefgh\n | QjQjggO<LeftMouse:3,6><LeftMouse:0,30>W<Esc>.
+abcdefgh\n | QjQjggOX Y<LeftMouse:0,13><LeftMouse:3,14><LeftMouse:3,7><LeftMouse:3,9><LeftRelease:1,5>W<Esc>p
+abcdefgh\n | QjQjggOX<Down><Esc>p
+abcdefgh\n | QjQjggOX<PageDown>V<Left>W<Esc>p
+abcdefgh\n | QjQjggRX Y<LeftMouse:4,7><PageDown><PageUp>W<Esc>dd
+abcdefgh\n | QjQjggRX<LeftMouse:1,11><LeftMouse:0,30>W<Esc>p
+abcdefgh\n | QjQjggS<LeftMouse:1,10><ScrollWheelUp:1,1><CR>V<Left>W<Esc>Q
+abcdefgh\n | QjQjggSX Y<BS>W<Esc>u<C-r>
+abcdefgh\n | QjQjggSX<LeftMouse:4,4>W<LeftMouse:0,12><LeftRelease:1,5><PageDown><Esc>p
+abcdefgh\n | QjQjggSXYZ<LeftMouse:1,12><LeftRelease:1,5><ScrollWheelDown:1,1>W<Esc>dd
+abcdefgh\n | QjQjgga<End><LeftMouse:1,14><LeftRelease:1,5><PageDown><LeftMouse:0,30>W<Esc>
+abcdefgh\n | QjQjggaX<LeftMouse:3,6><LeftMouse:0,30><LeftMouse:0,12><Left><Esc>p
+abcdefgh\n | QjQjggcwX<ScrollWheelDown:1,1>W<Esc>dd
+abcdefgh\n | QjQjggiX Y<LeftMouse:3,11><ScrollWheelUp:1,1><ScrollWheelUp:1,1><PageUp>W<Esc>.
+abcdefgh\n | QjQjggiXYZ<ScrollWheelDown:1,1><LeftMouse:0,30><PageDown>W<Esc>dd
+abcdefgh\n | QjQjggiXYZ<ScrollWheelDown:1,1><ScrollWheelDown:1,1><PageDown>V<Left>W<Esc>u
+abcdefgh\n | QjQjggiXYZ<ScrollWheelUp:1,1><LeftMouse:2,4><LeftRelease:1,5>V<Left>W<Esc>u<C-r>
+abcdefgh\n | QjQjggoXYZ<PageDown>W<Esc>
+abcdefgh\n | QjQjggs<LeftMouse:0,30><Right><PageDown><PageDown><Esc>Q
+abcdefgh\n | QjQjggsXYZ<Right><PageDown><LeftMouse:0,11><Esc>.
+abcdefgh\n | QjQjiX Y<LeftMouse:0,4><LeftRelease:1,5>W<Esc>u<C-r>
+abcdefgh\n | QjQjoX Y<PageDown><LeftMouse:4,10>V<Left>W<Esc>
+abcdefgh\n | QjQjs<LeftMouse:0,5><LeftMouse:3,6><LeftRelease:1,5><ScrollWheelDown:1,1>W<Esc>u
+abcdefgh\n | QjQjsX Y<Home><PageDown>V<Left>W<Esc>x
+abcdefgh\n | QlQlQ0A<C-u><ScrollWheelDown:1,1><PageDown><Del><Esc>
+abcdefgh\n | QlQlQ0AX Y<ScrollWheelDown:1,1><PageUp><LeftMouse:3,13>V<Left>W<Esc>
+abcdefgh\n | QlQlQ0AX<PageDown><PageUp><PageDown>W<Esc>Q
+abcdefgh\n | QlQlQ0IXYZ<LeftMouse:0,5><Esc>u<C-r>
+abcdefgh\n | QlQlQ0IXYZ<LeftMouse:1,5><PageDown><LeftMouse:1,11><LeftRelease:1,5><LeftMouse:0,7>V<Left>W<Esc>.
+abcdefgh\n | QlQlQ0O<ScrollWheelUp:1,1>V<Left>W<Esc>x
+abcdefgh\n | QlQlQ0OX Y<LeftMouse:1,11><LeftRelease:1,5><LeftMouse:1,6><ScrollWheelUp:1,1><PageUp><Esc>u
+abcdefgh\n | QlQlQ0OXYZ<LeftMouse:0,12><LeftMouse:1,11><LeftRelease:1,5><Down><PageDown><Esc>Q
+abcdefgh\n | QlQlQ0OXYZ<LeftMouse:4,7><PageUp><PageUp><BS>W<Esc>
+abcdefgh\n | QlQlQ0SXYZ<Down><Esc>x
+abcdefgh\n | QlQlQ0i<LeftMouse:0,30><C-w><Esc>u
+abcdefgh\n | QlQlQ0i<ScrollWheelUp:1,1>W<Esc>u
+abcdefgh\n | QlQlQ0oX Y<PageUp>W<Esc>u
+abcdefgh\n | QlQlQ0s<PageDown><LeftMouse:1,10>V<Left>W<Esc>x
+abcdefgh\n | QlQlQ0sX<LeftMouse:0,8><LeftRelease:1,5><Esc>u
+abcdefgh\n | QlQlQ0sX<PageDown><Right><Home><PageUp>V<Left>W<Esc>
+abcdefgh\n | QlQlQ0sX<ScrollWheelDown:1,1><ScrollWheelUp:1,1><LeftMouse:0,30>W<Esc>p
+abcdefgh\n | QllQA<LeftMouse:0,30><PageUp><C-w>W<Esc>
+abcdefgh\n | QllQAX Y<ScrollWheelDown:1,1><LeftMouse:0,5><LeftRelease:1,5><LeftMouse:3,4><LeftRelease:1,5><C-u>W<Esc>p
+abcdefgh\n | QllQAXYZ<PageDown><PageDown><Esc>dd
+abcdefgh\n | QllQI<PageDown>V<Left>W<Esc>u<C-r>
+abcdefgh\n | QllQIXYZ<LeftMouse:3,7><LeftMouse:0,30><Del><Esc>
+abcdefgh\n | QllQO<LeftMouse:4,7><Down><LeftMouse:1,6>V<Left>W<Esc>u
+abcdefgh\n | QllQOX Y<ScrollWheelDown:1,1><LeftMouse:2,13><LeftMouse:0,7><LeftRelease:1,5><Esc>Q
+abcdefgh\n | QllQRX<CR><Esc>
+abcdefgh\n | QllQSX Y<PageDown><ScrollWheelDown:1,1><LeftMouse:0,30>W<Esc>
+abcdefgh\n | QllQSX<PageDown><End><LeftMouse:2,4><ScrollWheelUp:1,1>V<Left>W<Esc>u
+abcdefgh\n | QllQSX<PageUp><ScrollWheelDown:1,1><LeftMouse:3,12>W<Esc>dd
+abcdefgh\n | QllQa<PageDown>V<Left>W<Esc>x
+abcdefgh\n | QllQaXYZ<LeftMouse:4,14><LeftRelease:1,5><LeftMouse:0,10><PageDown><Esc>u
+abcdefgh\n | QllQcwX Y<LeftMouse:0,30><LeftMouse:4,8><LeftRelease:1,5><LeftMouse:0,30><Up>W<Esc>
+abcdefgh\n | QllQcwX<PageUp><ScrollWheelUp:1,1>V<Left>W<Esc>x
+abcdefgh\n | QllQcwXYZ<Del><PageDown><PageUp><PageDown><Esc>p
+abcdefgh\n | QllQcwXYZ<End><PageDown><Esc>Q
+abcdefgh\n | QllQcwXYZ<LeftMouse:1,13><LeftRelease:1,5><PageUp><PageUp><CR>V<Left>W<Esc>.
+abcdefgh\n | QllQiXYZ<Right><PageDown>W<Esc>
+abcdefgh\n | QllQoXYZ<LeftMouse:3,8><PageDown><LeftMouse:0,30><PageUp>V<Left>W<Esc>u<C-r>
+abcdefgh\n | QllQsX Y<LeftMouse:4,14><LeftRelease:1,5>W<Esc>.
+abcdefgh\n | QllQsXYZ<LeftMouse:0,9>W<Esc>p
+abcdefgh\n | QwQ0AX<PageUp><Del>W<Esc>
+abcdefgh\n | QwQ0AXW<LeftMouse:1,14><LeftRelease:1,5><ScrollWheelDown:1,1>W<Esc>.
+abcdefgh\n | QwQ0I<LeftMouse:2,7><End>W<Esc>
+abcdefgh\n | QwQ0IX Y<PageUp><LeftMouse:0,30>W<Esc>
+abcdefgh\n | QwQ0OX Y<LeftMouse:3,12>V<Left>W<Esc>
+abcdefgh\n | QwQ0OX<Home>W<Esc>p
+abcdefgh\n | QwQ0OX<Tab><LeftMouse:0,30><LeftMouse:4,7><LeftRelease:1,5><End>V<Left>W<Esc>u
+abcdefgh\n | QwQ0OXYZ<LeftMouse:0,14>W<Esc>.
+abcdefgh\n | QwQ0OXYZ<PageDown>V<Left>W<Esc>p
+abcdefgh\n | QwQ0R<ScrollWheelUp:1,1><PageDown>W<Esc>u<C-r>
+abcdefgh\n | QwQ0RX Y<Down><PageUp>V<Left>W<Esc>Q
+abcdefgh\n | QwQ0RXYZ<LeftMouse:4,13><ScrollWheelUp:1,1><LeftMouse:3,12><LeftRelease:1,5>W<Esc>Q
+abcdefgh\n | QwQ0SX Y<C-w><PageUp><LeftMouse:0,30><Esc>dd
+abcdefgh\n | QwQ0SX<LeftMouse:1,11>W<Esc>
+abcdefgh\n | QwQ0SXYZ<LeftMouse:4,6><LeftRelease:1,5><LeftMouse:2,9><LeftRelease:1,5>W<Esc>x
+abcdefgh\n | QwQ0a<Right>V<Left>W<Esc>dd
+abcdefgh\n | QwQ0aX Y<Home><LeftMouse:0,30><LeftMouse:1,14>W<Esc>dd
+abcdefgh\n | QwQ0aX<LeftMouse:3,5><LeftMouse:1,12><LeftMouse:4,14><LeftRelease:1,5>V<Left>W<Esc>u
+abcdefgh\n | QwQ0aX<Tab>V<Left>W<Esc>
+abcdefgh\n | QwQ0cwX Y<LeftMouse:4,8>V<Left>W<Esc>u
+abcdefgh\n | QwQ0cwX<PageUp><LeftMouse:1,12><PageUp><C-u>V<Left>W<Esc>p
+abcdefgh\n | QwQ0iW<PageUp><PageDown>W<Esc>.
+abcdefgh\n | QwQ0iXYZ<Down><ScrollWheelUp:1,1><BS><LeftMouse:2,9><LeftRelease:1,5>W<Esc>u
+abcdefgh\n | QwQ0oX Y<BS><LeftMouse:4,9><LeftMouse:2,7><Esc>.
+abcdefgh\n | QwQ0oX Y<ScrollWheelDown:1,1><Esc>u
+abcdefgh\n | QwQ0s<ScrollWheelDown:1,1><LeftMouse:1,5><Esc>
+abcdefgh\n | QwQ0sX<PageDown>W<Esc>dd
+abcdefgh\n | jQjQggAX Y<LeftMouse:4,8><LeftMouse:0,30><PageDown><LeftMouse:2,14>W<Esc>.
+abcdefgh\n | jQjQggAX Y<ScrollWheelDown:1,1><LeftMouse:4,4><PageUp><LeftMouse:3,6><Esc>p
+abcdefgh\n | jQjQggIX Y<ScrollWheelUp:1,1><Esc>Q
+abcdefgh\n | jQjQggIXYZ<PageDown><Right><C-w>W<Esc>
+abcdefgh\n | jQjQggR<LeftMouse:0,30><Up><LeftMouse:0,30>V<Left>W<Esc>
+abcdefgh\n | jQjQggRX<LeftMouse:4,8><LeftMouse:0,30><Esc>dd
+abcdefgh\n | jQjQggaX Y<LeftMouse:0,30>V<Left>W<Esc>u
+abcdefgh\n | jQjQggaXYZ<LeftMouse:0,13><ScrollWheelDown:1,1><Esc>x
+abcdefgh\n | jQjQggcw<PageDown><ScrollWheelDown:1,1>W<Esc>
+abcdefgh\n | jQjQggcwX Y<End><PageUp><PageDown>V<Left>W<Esc>dd
+abcdefgh\n | jQjQggcwX<LeftMouse:0,30><LeftMouse:0,30>V<Left>W<Esc>u<C-r>
+abcdefgh\n | jQjQggcwXYZ<LeftMouse:1,9><ScrollWheelDown:1,1>V<Left>W<Esc>.
+abcdefgh\n | jQjQggi<PageDown><LeftMouse:3,11><LeftRelease:1,5><Esc>p
+abcdefgh\n | jQjQggoX Y<LeftMouse:2,6><LeftMouse:1,8>V<Left>W<Esc>u
+abcdefgh\n | jQjQggsX Y<LeftMouse:1,10><PageUp>V<Left>W<Esc>.
+abcdefgh\n | jQjQggsX<Del><PageUp>W<Esc>.
+abcdefgh\n | jQjQggsX<Up><PageUp><Esc>u
+abcdefgh\n | jQjQggsXYZ<LeftMouse:4,10><LeftRelease:1,5><PageUp><PageDown><ScrollWheelUp:1,1>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjAX Y<LeftMouse:1,6><PageDown><PageUp>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjAX<PageUp><ScrollWheelUp:1,1><PageDown><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjAXYZ<ScrollWheelUp:1,1><ScrollWheelUp:1,1><LeftMouse:1,7>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjIX Y<ScrollWheelDown:1,1><Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjOX Y<ScrollWheelUp:1,1><LeftMouse:0,30><LeftMouse:2,14><LeftMouse:0,30>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjOXYZ<LeftMouse:4,10><PageDown><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjSX Y<LeftMouse:4,11><LeftMouse:4,6>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjSX Y<PageUp><Home><CR>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjSX Y<ScrollWheelDown:1,1><ScrollWheelDown:1,1><LeftMouse:0,30>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjaX Y<PageUp>W<ScrollWheelDown:1,1>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjcw<LeftMouse:2,11><Up><LeftMouse:3,7><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjcwX Y<LeftMouse:0,30>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQji<Tab><ScrollWheelDown:1,1><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQji<Up>V<Left>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjiX Y<LeftMouse:0,6><LeftRelease:1,5><LeftMouse:3,9><LeftMouse:0,30><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjiX Y<LeftMouse:2,9><Right><PageDown><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjiX Y<Tab><Left>V<Left>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjo<Up>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjoX Y<LeftMouse:4,12><LeftMouse:1,14><LeftRelease:1,5><ScrollWheelUp:1,1>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjoX Y<PageDown><LeftMouse:2,10><ScrollWheelDown:1,1><LeftMouse:0,30><Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjoXYZ<Down><Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjsX Y<LeftMouse:0,30><LeftMouse:3,6><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjsX<LeftMouse:0,30>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | $QjQjsX<LeftMouse:4,7><LeftMouse:1,7><ScrollWheelDown:1,1><CR>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkAXYZ<CR><Right><LeftMouse:3,5><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkIX Y<LeftMouse:0,4><Home><ScrollWheelDown:1,1><LeftMouse:2,13><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkIX Y<LeftMouse:1,5><PageDown><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkIX Y<LeftMouse:3,13><LeftMouse:2,4><LeftRelease:1,5><PageDown>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkIX<LeftMouse:0,30><PageDown><LeftMouse:0,30>V<Left>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkIXYZ<Tab><PageUp>V<Left>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkOX<Right>V<Left>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkR<ScrollWheelDown:1,1><Tab><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkRX Y<LeftMouse:0,9><LeftRelease:1,5><LeftMouse:1,4><PageUp><Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkRX Y<ScrollWheelDown:1,1><PageUp><LeftMouse:0,30>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkRX<PageDown>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkSX Y<PageUp>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkSXYZ<BS><ScrollWheelDown:1,1><PageUp><LeftMouse:4,8>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkcw<Down><LeftMouse:4,9><LeftRelease:1,5><LeftMouse:2,6><PageDown><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkiX Y<PageUp>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkiXYZ<PageUp>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkiXYZ<Tab>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQkoX Y<ScrollWheelUp:1,1><Del><LeftMouse:0,30><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQksX Y<LeftMouse:2,7>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQksX Y<PageDown><ScrollWheelDown:1,1><Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQksX Y<Tab><LeftMouse:3,8><PageDown>V<Left>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | GQkQksX<PageDown><LeftMouse:0,7><LeftMouse:3,4>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjA<LeftMouse:3,10><LeftRelease:1,5><PageUp><LeftMouse:1,13>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjA<ScrollWheelUp:1,1><Right><ScrollWheelUp:1,1><ScrollWheelDown:1,1>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjAX Y<LeftMouse:0,30><LeftMouse:3,14><LeftRelease:1,5><ScrollWheelUp:1,1><ScrollWheelUp:1,1>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjAXYZ<LeftMouse:0,30><Up><ScrollWheelUp:1,1><LeftMouse:1,11>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGA<PageUp><LeftMouse:0,30><Home><LeftMouse:2,9><LeftRelease:1,5><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGAX<LeftMouse:3,13><Del><LeftMouse:4,7><LeftMouse:0,30>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGIXYZ<LeftMouse:0,7><LeftMouse:1,14><PageUp><C-w><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGIXYZ<ScrollWheelDown:1,1><ScrollWheelDown:1,1><PageDown><Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGRX Y<LeftMouse:1,5><LeftRelease:1,5><LeftMouse:0,7><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGRX<ScrollWheelUp:1,1>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGS<PageUp><Up><Tab><PageDown>V<Left>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGSXYZ<LeftMouse:3,13><LeftRelease:1,5>V<Left>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGSXYZ<ScrollWheelDown:1,1><LeftMouse:3,6><PageDown><Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGSXYZ<ScrollWheelUp:1,1>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGaX<ScrollWheelUp:1,1><Home><LeftMouse:3,5><LeftRelease:1,5><LeftMouse:4,6>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGcw<ScrollWheelDown:1,1><PageDown><Right>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGcwX<ScrollWheelDown:1,1><PageDown><LeftMouse:2,10><End><Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGcwXYZ<ScrollWheelUp:1,1><PageUp>V<Left>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGi<LeftMouse:4,10><LeftRelease:1,5><ScrollWheelDown:1,1><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGiXYZ<LeftMouse:3,9><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGoX Y<LeftMouse:1,13><ScrollWheelDown:1,1><Del><LeftMouse:1,6><LeftRelease:1,5>V<Left>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjGoXYZ<PageDown><LeftMouse:1,4><LeftRelease:1,5><LeftMouse:0,30><PageDown>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjI<LeftMouse:3,8>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjIX<LeftMouse:2,8><ScrollWheelUp:1,1><PageDown>V<Left>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjO<LeftMouse:0,11>W<ScrollWheelUp:1,1>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggI<LeftMouse:4,13>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggI<ScrollWheelDown:1,1><ScrollWheelDown:1,1><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggIX Y<BS><LeftMouse:1,13>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggO<BS><Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggO<LeftMouse:0,8><LeftRelease:1,5>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggOX Y<Home><LeftMouse:1,4>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggOX<LeftMouse:0,30><LeftMouse:0,4><PageDown><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggOXYZ<PageDown><Down><Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggR<LeftMouse:4,9><LeftRelease:1,5><LeftMouse:0,30>V<Left>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggR<ScrollWheelUp:1,1><PageDown><Right><ScrollWheelDown:1,1><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggRX<ScrollWheelUp:1,1><Right><PageUp><LeftMouse:4,4>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggSX Y<LeftMouse:0,8><LeftRelease:1,5>V<Left>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggSX<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggSX<ScrollWheelUp:1,1>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQgga<LeftMouse:1,7><LeftMouse:0,30>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggaX Y<LeftMouse:0,30>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggaXYZ<LeftMouse:0,13><LeftRelease:1,5><LeftMouse:1,14>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggcw<PageDown><PageDown><PageUp>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggcwX<PageUp><LeftMouse:1,14><LeftMouse:2,9><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggcwX<ScrollWheelDown:1,1><PageUp><LeftMouse:0,30><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggcwXYZ<End><BS><End><Del><Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggiX Y<C-u><LeftMouse:4,11>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggiX Y<PageDown><Down><LeftMouse:1,7><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggiX<LeftMouse:0,7><LeftRelease:1,5><LeftMouse:0,30>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggiXYZ<ScrollWheelDown:1,1><BS><PageDown><ScrollWheelDown:1,1>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggo<Up><Right><ScrollWheelDown:1,1>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggsX Y<LeftMouse:0,30><LeftMouse:0,8><LeftRelease:1,5><LeftMouse:4,5>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjQggsX<PageDown>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjR<LeftMouse:4,8><LeftRelease:1,5><Up><PageUp><PageUp>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjRXYZ<Down>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjRXYZ<LeftMouse:0,4><Down>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjSX Y<LeftMouse:0,30><ScrollWheelUp:1,1><LeftMouse:1,14>V<Left>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjSX<LeftMouse:4,11><LeftRelease:1,5><LeftMouse:3,7><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjSXYZ<PageUp><LeftMouse:0,4><LeftMouse:2,10><LeftRelease:1,5><Del>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQja<LeftMouse:1,7><LeftMouse:0,13><LeftMouse:0,5>V<Left>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjaX<LeftMouse:0,30><LeftMouse:1,8>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjaXYZ<LeftMouse:0,30><PageUp><LeftMouse:3,13>V<Left>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjaXYZ<LeftMouse:2,5><PageDown><LeftMouse:1,11><Right><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjcwX Y<BS><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjcwX Y<PageDown><ScrollWheelUp:1,1>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggA<LeftMouse:2,12><CR><PageDown>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggA<PageDown><LeftMouse:0,30><Del><Down><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggAX<PageDown><Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggAX<PageUp><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggOX Y<LeftMouse:2,8><LeftRelease:1,5><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggOXYZ<PageDown><Tab><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggR<LeftMouse:1,9><LeftRelease:1,5><ScrollWheelDown:1,1>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjgga<LeftMouse:2,9><PageUp><PageDown>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggaX Y<ScrollWheelUp:1,1><PageUp><PageDown>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggcwXYZ<CR><PageUp><ScrollWheelUp:1,1>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggi<PageDown><PageUp><PageUp><LeftMouse:3,8><Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggiX Y<PageUp><ScrollWheelDown:1,1><PageDown>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggiXYZ<Home><ScrollWheelUp:1,1>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggoX<LeftMouse:1,9><LeftMouse:2,12><LeftRelease:1,5><ScrollWheelDown:1,1><Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggs<LeftMouse:0,30><LeftMouse:2,12><LeftMouse:3,14><LeftMouse:2,4><LeftRelease:1,5>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggsX Y<PageDown>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjggsX<LeftMouse:0,30><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQji<PageUp><ScrollWheelUp:1,1><ScrollWheelDown:1,1><LeftMouse:4,12>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjiX Y<PageUp><LeftMouse:0,12><LeftMouse:0,6>V<Left>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjiX<ScrollWheelUp:1,1><LeftMouse:3,8><Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjiXYZ<PageDown>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjs<LeftMouse:3,4><LeftMouse:2,6><LeftMouse:0,30><ScrollWheelDown:1,1>V<Left>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjsX Y<C-w>W<C-u><PageDown>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QjQjsXYZ<Down><Home><LeftMouse:0,30><LeftMouse:1,12>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0I<LeftMouse:4,10><ScrollWheelUp:1,1>V<Left>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0IX Y<LeftMouse:3,10><LeftRelease:1,5><PageUp>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0IX<PageUp><C-u>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0OX Y<LeftMouse:1,5><LeftMouse:0,30><Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0OX<LeftMouse:2,13><LeftMouse:2,5>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0OX<LeftMouse:3,13><LeftRelease:1,5><LeftMouse:4,7><LeftRelease:1,5>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0OXYZ<PageDown><LeftMouse:4,5><ScrollWheelDown:1,1><LeftMouse:0,30><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0OXYZ<PageUp><C-w><Up>V<Left>W<Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0S<LeftMouse:0,11><LeftMouse:2,6><Del><ScrollWheelDown:1,1><Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0aX<PageDown><ScrollWheelUp:1,1><LeftMouse:3,8>V<Left>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0cwX Y<ScrollWheelDown:1,1><LeftMouse:2,6><LeftRelease:1,5><LeftMouse:0,30>V<Left>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0i<PageUp><LeftMouse:4,8><LeftMouse:1,5><LeftRelease:1,5><PageUp>V<Left>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0iX<LeftMouse:4,4><LeftMouse:4,14>V<Left>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0iX<PageUp><LeftMouse:2,6><LeftMouse:3,10><LeftRelease:1,5><PageDown>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0oX<LeftMouse:0,30><PageDown><ScrollWheelUp:1,1><CR>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0oXYZ<PageDown><Down><LeftMouse:3,8>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0oXYZ<PageDown><LeftMouse:0,30><LeftMouse:0,30>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0s<LeftMouse:0,13><PageUp>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0sX Y<PageUp><Right><LeftMouse:0,30><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0sX<LeftMouse:4,14><BS><Down><ScrollWheelDown:1,1>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QlQlQ0sXYZ<LeftMouse:1,4><End><LeftMouse:0,7><LeftMouse:3,9><LeftRelease:1,5>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQAX Y<LeftMouse:2,9><Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQAX<LeftMouse:3,11><LeftRelease:1,5>V<Left>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQI<Tab><End><ScrollWheelDown:1,1>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQR<BS><CR><C-u><Del><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQR<ScrollWheelDown:1,1><ScrollWheelDown:1,1><PageDown>V<Left>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQRX Y<LeftMouse:1,9>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQRX<ScrollWheelUp:1,1><PageUp>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQS<LeftMouse:4,9><LeftRelease:1,5><ScrollWheelDown:1,1>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQaXYZ<PageUp>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQaXYZ<ScrollWheelUp:1,1><PageDown>V<Left>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQcwX Y<LeftMouse:0,30><C-w><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQcwX<LeftMouse:0,30>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQi<CR><LeftMouse:0,30><LeftMouse:4,7>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQiX<LeftMouse:3,7>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQiXYZ<LeftMouse:4,5><LeftMouse:3,4><LeftRelease:1,5><BS><Up>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQo<LeftMouse:3,11><LeftRelease:1,5><ScrollWheelUp:1,1><LeftMouse:0,30><LeftMouse:2,8><Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQoXYZ<LeftMouse:1,4>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QllQoXYZ<ScrollWheelUp:1,1><Tab><PageUp>V<Left>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0AXYZ<PageDown><LeftMouse:2,8><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0RXYZ<LeftMouse:0,30><LeftMouse:0,30><Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0RXYZ<PageDown><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0SXYZ<LeftMouse:3,5><ScrollWheelDown:1,1><LeftMouse:0,30><LeftMouse:1,11>V<Left>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0i<PageUp><Del><PageUp><LeftMouse:0,10>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0iX<PageUp><PageDown>V<Left>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0iX<PageUp><PageUp><LeftMouse:1,13><Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0iXYZ<PageDown><PageDown><LeftMouse:0,30><LeftMouse:2,8>W<Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0iXYZ<ScrollWheelDown:1,1><LeftMouse:0,12>V<Left>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0oX Y<Right>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | QwQ0sX<ScrollWheelDown:1,1>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggI<CR><Tab><Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggOX Y<LeftMouse:4,11><PageUp><ScrollWheelUp:1,1><LeftMouse:0,30>V<Left>W<Esc>.
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggRX<PageDown><PageUp>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggS<ScrollWheelDown:1,1><BS><Del><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggaX<LeftMouse:0,7><PageUp><PageUp>V<Left>W<Esc>Q
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggcw<LeftMouse:0,30><ScrollWheelUp:1,1><LeftMouse:4,10><LeftMouse:0,30>V<Left>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggcw<LeftMouse:3,13><PageUp><PageDown><Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggcwX<LeftMouse:1,8><CR><PageUp><ScrollWheelUp:1,1>W<Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggcwX<LeftMouse:4,7><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggi<LeftMouse:2,14><LeftMouse:4,5><LeftMouse:0,5><LeftRelease:1,5><Esc>dd
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggiX Y<LeftMouse:1,9><PageUp><Esc>x
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggoX<PageDown><LeftMouse:2,4><LeftMouse:0,9><C-u>W<Esc>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggoXYZ<PageDown><LeftMouse:3,6><LeftMouse:0,14><LeftMouse:4,13><Esc>p
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggsX<LeftMouse:0,12><LeftRelease:1,5><ScrollWheelUp:1,1>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggsX<PageUp><LeftMouse:4,10><LeftRelease:1,5><LeftMouse:1,13><Right>W<Esc>u<C-r>
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggsX<PageUp><LeftMouse:4,10><LeftRelease:1,5><ScrollWheelDown:1,1>V<Left>W<Esc>u
+line\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\nline\n | jQjQggsXYZ<Left><PageDown>W<Esc>u
