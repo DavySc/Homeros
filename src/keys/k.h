@@ -260,7 +260,7 @@ void normal_reset(void), ops_reset(void), edit_reset(void), motion_reset(void);
 extern int finish_op;
 extern int redo_busy;
 void redo_keep(int keep);   /* save (1) and restore (0) the redo buffers around a cascade */
-void search_set(const char *pat);   /* setreg('/') */
+void search_set(const char *pat, int dir);   /* setreg('/') and v:searchforward: '/' or '?' */
 
 /* multiple cursors (mc.c) */
 extern int mc_replay, mc_edit, mc_ran_reg, mc_anchor;

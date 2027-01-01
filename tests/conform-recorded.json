@@ -194019,5 +194019,813 @@
 "日本"
 ]
 }
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"*"
+],
+"nvim": {
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+],
+"cursor": [
+1,
+8
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"#"
+],
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"o",
+"#"
+],
+"nvim": {
+"cursor": [
+6,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"w",
+"v",
+"e",
+"*"
+],
+"nvim": {
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+],
+"cursor": [
+1,
+4
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"2",
+"*"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"2",
+"#"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"V",
+"*"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"6",
+"G",
+"V",
+"#"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"3",
+"G",
+"$",
+"v",
+"b",
+"*",
+"i",
+"x",
+"<Esc>"
+],
+"nvim": {
+"cursor": [
+3,
+1
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"ax\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"3",
+"G",
+"v",
+"e",
+"*",
+"x"
+],
+"nvim": {
+"cursor": [
+3,
+4
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b \\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"4",
+"G",
+"V",
+"*"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"4",
+"G",
+"v",
+"*"
+],
+"nvim": {
+"cursor": [
+4,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"*",
+"n",
+"n"
+],
+"nvim": {
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+],
+"cursor": [
+6,
+0
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"#",
+"n"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"#",
+"N"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"2",
+"G",
+"*",
+"N"
+],
+"nvim": {
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"5",
+"G",
+"v",
+"3",
+"l",
+"*"
+],
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"5",
+"G",
+"v",
+"3",
+"l",
+"#"
+],
+"nvim": {
+"cursor": [
+5,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"/",
+"foo",
+"/",
+"e",
+"<CR>",
+"v",
+"b",
+"*",
+"n"
+],
+"nvim": {
+"cursor": [
+2,
+4
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"$",
+"*"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"foo bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"*",
+"d",
+"w"
+],
+"nvim": {
+"lines": [
+"foo bar ",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+],
+"cursor": [
+1,
+7
+]
+}
+},
+{
+"text": "foo bar foo\na.c foo abc\na\\b a\\b\n\n/x? /x?\nfoo\n",
+"keys": [
+"v",
+"e",
+"*",
+"g",
+"v",
+"x"
+],
+"nvim": {
+"lines": [
+" bar foo",
+"a.c foo abc",
+"a\\b a\\b",
+"",
+"/x? /x?",
+"foo"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "xkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkka\nxkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkb\n",
+"keys": [
+"v",
+"$",
+"h",
+"o",
+"*",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkka",
+"xkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkb"
+]
+}
+},
+{
+"text": "éa b éa\n",
+"keys": [
+"v",
+"*",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"éa b a"
+]
+}
+},
+{
+"text": "éa b éa\n",
+"keys": [
+"/",
+"é",
+"<CR>",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"éa b a"
+]
+}
+},
+{
+"text": "éa b éa\n",
+"keys": [
+"v",
+"l",
+"#",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+7
+],
+"lines": [
+"éa b a"
+]
+}
+},
+{
+"text": "éa b éa\n",
+"keys": [
+":",
+"s",
+"/",
+"é",
+"/",
+"y",
+"/",
+"g",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"ya b ya"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "👩‍💻a b 👩‍💻a\n",
+"keys": [
+"v",
+"*",
+"x"
+],
+"nvim": {
+"lines": [
+"👩‍💻a b a"
+],
+"cursor": [
+1,
+15
+]
+}
+},
+{
+"text": "👩‍💻a b 👩‍💻a\n",
+"keys": [
+"/",
+"👩‍💻",
+"<CR>",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+15
+],
+"lines": [
+"👩‍💻a b a"
+]
+}
+},
+{
+"text": "👩‍💻a b 👩‍💻a\n",
+"keys": [
+"v",
+"l",
+"#",
+"x"
+],
+"nvim": {
+"lines": [
+"👩‍💻a b a"
+],
+"cursor": [
+1,
+15
+]
+}
+},
+{
+"text": "👩‍💻a b 👩‍💻a\n",
+"keys": [
+":",
+"s",
+"/",
+"👩‍💻",
+"/",
+"y",
+"/",
+"g",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"ya b ya"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "🇳🇱a b 🇳🇱a\n",
+"keys": [
+"v",
+"*",
+"x"
+],
+"nvim": {
+"lines": [
+"🇳🇱a b a"
+],
+"cursor": [
+1,
+12
+]
+}
+},
+{
+"text": "🇳🇱a b 🇳🇱a\n",
+"keys": [
+"/",
+"🇳🇱",
+"<CR>",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+12
+],
+"lines": [
+"🇳🇱a b a"
+]
+}
+},
+{
+"text": "🇳🇱a b 🇳🇱a\n",
+"keys": [
+"v",
+"l",
+"#",
+"x"
+],
+"nvim": {
+"lines": [
+"🇳🇱a b a"
+],
+"cursor": [
+1,
+12
+]
+}
+},
+{
+"text": "🇳🇱a b 🇳🇱a\n",
+"keys": [
+":",
+"s",
+"/",
+"🇳🇱",
+"/",
+"y",
+"/",
+"g",
+"<CR>"
+],
+"nvim": {
+"lines": [
+"ya b ya"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "a é\nb\na é\n",
+"keys": [
+"V",
+"*",
+"x"
+],
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"a é",
+"b",
+" é"
+]
+}
+},
+{
+"text": "́x á\n",
+"keys": [
+"/",
+"́",
+"<CR>",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+3
+],
+"lines": [
+"́x "
+]
+}
 }
 ]

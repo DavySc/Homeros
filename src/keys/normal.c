@@ -1290,9 +1290,33 @@ long ident_pat(char buf[IDENT_PAT], int g, int c)
 	return col;
 }
 
+/* Neovim's default maps of * and # in Visual mode (_visual_search()): n
+   for the selected text as it is */
+static void visual_search(Cmdarg *cap)
+{
+	char buf[sizeof E->cmd + 1] = "\\V";   /* as long as a pattern gets */
+	size_t k = 2, a, z;
+	int back = cap->cmdchar == '#';
+	core_visual(E, &a, &z);
+	for (char c; a < z && k < sizeof buf - 2 && text_read(B->text, a, &c, 1); a++) {
+		if (c == '\n' && a + 1 == z) break;   /* the last line's own */
+		if (c == '\n' || c == '\\') buf[k++] = '\\';
+		buf[k++] = c == '\n' ? 'n' : c;
+	}
+	buf[k] = 0;
+	/* back from a selection's end finds the selection itself first */
+	cap->count1 += back && ((long)W->line > VIsual.lnum || (VIsual_mode == 'V' ? W->col > 0 : lt(VIsual, cur())));
+	nv_esc(cap);
+	if (k == 2) { core_msg(E, "E348: No string under cursor"); return; }
+	if (a + 1 < z) { core_msg(E, "The selection is too long to search for"); return; }
+	search_set(buf, back ? '?' : '/');
+	nv_next(cap);
+}
+
 static void nv_ident(Cmdarg *cap)
 {
 	int g = cap->cmdchar == 'g', c = g ? cap->nchar : cap->cmdchar;
+	if (VIsual_active && !g && VIsual_mode != 22) { visual_search(cap); return; }   /* a block's columns: not built */
 	char buf[IDENT_PAT];
 	long col = ident_pat(buf, g, c);
 	if (col < 0) { core_msg(E, "E348: No string under cursor"); clearop(cap->oap); return; }
