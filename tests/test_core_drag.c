@@ -483,6 +483,15 @@ int main(void)
 		CHECK(how == 5 || same(v, w));
 		snap(v);
 	}
+	/* from the top right one the window below is the right one's, its place
+	   and not the zoomed one decides */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 0, 0) && !core_split(&e, 1, 0) && !core_win_goto(&e, 't', 1) && !core_split(&e, 1, 0));
+	draw();
+	core_zoom(&e);
+	core_win_goto(&e, 'j', 1);
+	CHECK(!e.layout->zoom && e.win->x == 90 && e.win->y > 0);
+	snap(v);
 	/* a line hidden under it is not held */
 	core_win_goto(&e, 'b', 1);
 	core_win_goto(&e, 'k', 1);
@@ -494,7 +503,10 @@ int main(void)
 	/* a double click on a status line, and one on the zoomed window's */
 	draw();
 	Win *z = e.wins;
-	press(48, 30); release(48, 30); press(48, 30); release(48, 30);
+	int line = z->y + z->h;
+	press(line, 30); release(line, 30); press(line, 30);
+	drag(line - 6, 30);   /* the line under the pointer went with the zoom */
+	release(line - 6, 30);
 	CHECK(e.win == z && z->w == 180 && z->h == 48);
 	press(48, 100); release(48, 100); press(48, 100); release(48, 100);
 	snap(w);
@@ -509,11 +521,26 @@ int main(void)
 	core_zoom(&e);
 	CHECK(!e.layout->zoom);
 
+	/* under the terminal's tabline; the status line says so */
+	e.tabline = 1;
+	CHECK(!core_tabnew(&e, NULL) && !core_split(&e, 0, 0));
+	core_zoom(&e);
+	draw();
+	int c = 0;
+	while (c < 180 && memcmp(at(48, c)->ch, "(", 1)) c++;
+	CHECK(e.win->y == 1 && e.win->h == 47 && c < 180);
+	CHECK(!core_tabonly(&e));
+	e.tabline = 0;
+	fresh(50, 180);
+
 	/* window mode: every key is CTRL-W's, with its count, until Esc */
 	static const char *const seq = "\x17 v>>>3<h>\x17w";
-	for (const char *s = seq; *s; s++) keys_input(&e, *s, 0);
-	draw();
-	keys_draw(&e, &g);
+	for (const char *s = seq; *s; s++) {
+		keys_input(&e, *s, 0);
+		CHECK(e.ks.pending);   /* a tool's buffer leaves the keys alone (git_key()) */
+		draw();
+		keys_draw(&e, &g);
+	}
 	CHECK(WIDTHS(90, 89) && e.win == e.wins->next && at(46, 1)->bg == FACE_NORMAL_FLOAT);
 	core_goto(&e, 0, 0);
 	keys_input(&e, KEY_ESC, 0);
@@ -528,6 +555,17 @@ int main(void)
 	keys_input(&e, KEY_ESC, 0);
 	keys_input(&e, 'k', 0);
 	CHECK(e.win->line == 0 && WIDTHS(100, 79));
+	/* Backspace ends it too, and the command line; CTRL-O does not start it */
+	static const char *const ends[] = { "\x17 \x7f", "\x17 :\x1b", "i\x0f\x17 \x1b" };
+	for (int i = 0; i < 3; i++) {
+		for (const char *s = ends[i]; *s; s++) {
+			keys_input(&e, *s, 0);
+			draw();
+			keys_draw(&e, &g);
+			CHECK((at(46, 1)->bg == FACE_NORMAL_FLOAT) == (i < 2 && s == ends[i] + 1));
+		}
+		CHECK(!e.ks.pending && e.mode == MODE_NORMAL);
+	}
 
 	/* every command that changes the windows or enters one, zoomed at
 	   random: the windows tile the screen, or the current one has it */

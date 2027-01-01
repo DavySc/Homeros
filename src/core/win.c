@@ -853,6 +853,7 @@ static Win *neighbor(Editor *e, Win *w, int vert, int back, long count)
 {
 	Frame *found = w->frame;
 	int wrow, wcol;
+	unzoom(e);   /* from its own place, not the zoomed one */
 	win_cursor_pos(e, w, &wrow, &wcol);
 	while (count--) {
 		Frame *f = found, *nf;

@@ -1678,7 +1678,7 @@ static void nv_window(Cmdarg *cap)
 {
 	int c = cap->nchar;
 	long n = cap->count0, n1 = n ? n : 1;
-	if (c == ':') { cap->cmdchar = ':'; cap->nchar = 0; nv_colon(cap); return; }
+	if (c == ':') { win_mode = 0; cap->cmdchar = ':'; cap->nchar = 0; nv_colon(cap); return; }
 	if (checkclearop(cap->oap)) return;
 	int one = E->wins->next == NULL, r = 0;
 	Win *ow = E->win;
@@ -2162,9 +2162,9 @@ void normal_key(int k)
 {
 	if (k >= KEY_PASTE && cnt_from < 0) npend = 0;   /* no key's argument: the command half typed goes */
 	if (win_mode) {
-		if (k == KEY_ESC || k >= KEY_MOUSE) npend = 0;   /* the mouse works as outside it */
+		if (k == KEY_ESC || k == KEY_BS) { win_mode = npend = 0; return; }   /* the panel's "close" and "back" */
+		if (k >= KEY_MOUSE) npend = 0;   /* the mouse works as outside it */
 		else if (!npend && k != 23) pend[npend++] = 23;
-		if (k == KEY_ESC) { win_mode = 0; return; }
 	}
 	if (npend < (int)(sizeof pend / sizeof *pend)) pend[npend++] = k;
 	cnt_from = -1;
