@@ -92,7 +92,7 @@ int state_sync_dir(const char *name)
 	return r;
 }
 
-int state_abs(const char *path, char *out)
+int file_real(const char *path, char *out)
 {
 	/* a new file (or a dangling link): its directory exists */
 	if (realpath(path, out)) return 0;

@@ -775,6 +775,7 @@ static void nv_brackets(Cmdarg *cap)
 		/* Neovim 0.12's default mappings "[<Space>" and "]<Space>": count
 		   empty lines above or below; the cursor stays on its text */
 		if (checkclearopq(oap)) return;
+		prep_redo_cmd(cap);
 		long n = cap->count1, l = (long)W->line;
 		char *b = calloc((size_t)n, 1);
 		if (!b) return;
@@ -782,6 +783,7 @@ static void nv_brackets(Cmdarg *cap)
 		Pos c = cur();
 		append_lines(cap->cmdchar == '[' ? l - 1 : l, b, n - 1);
 		free(b);
+		b_op_start = b_op_end = c;   /* the maps are g@l */
 		if (cap->cmdchar == '[') c.lnum += n;
 		setcur(c);
 		return;
@@ -1442,8 +1444,14 @@ static void nv_g_cmd(Cmdarg *cap)
 	case 'i': {   /* nv_gi_cmd(): insert where the last insert ended */
 		Mark m = B->mark[MARK_CARET];
 		if (m.set) {
-			long l = (long)m.line < nlines() ? (long)m.line : nlines() - 1, n = ml_len(l);
-			setcur((Pos){ l, (long)m.col < n ? (long)m.col : n, 0 });
+			long l = (long)m.line < nlines() ? (long)m.line : nlines() - 1, n = ml_len(l), c = (long)m.col < n ? (long)m.col : n;
+			/* not inside a character that has come there since, as Neovim's may
+			   be: the text would not be UTF-8 any more; past it, as <Esc>
+			   then ends on that character, as Neovim's does.  A byte that is
+			   not UTF-8 (Latin-1's) is a character itself */
+			long i = c > 3 ? c - 3 : 0;
+			while (i < c) i += (long)uni_len((const unsigned char *)ml_get(l), (size_t)n, (size_t)i);
+			setcur((Pos){ l, i, 0 });
 		}
 		cap->cmdchar = 'i';
 		nv_edit(cap);

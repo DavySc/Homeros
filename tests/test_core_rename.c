@@ -84,9 +84,9 @@ int main(void)
 	for (int i = 0; i < 200 && !text_has(b->text, 0, "outside\n", 8); i++) loop_once(20);
 	CHECK(text_has(b->text, 0, "outside\n", 8));
 	/* so does one the loop has not read before a move, of the file, as long
-	   as it was, or of a copy */
-	for (int copy = 0; copy < 2; copy++) {
-		const char *s = copy ? "unseen, a copy\n" : "unseen!\n";
+	   as it was, or of a longer and a shorter copy */
+	for (int copy = 0; copy < 3; copy++) {
+		const char *s = (const char *[]){ "unseen!\n", "unseen, a copy\n", "short\n" }[copy];
 		put("repo/a.txt", s);
 		CHECK(!system(copy ? "cp repo/a.txt b.txt" : "mv repo/a.txt b.txt") && !core_buf_rename(&e, b, "b.txt"));
 		for (int i = 0; i < 100 && !text_has(b->text, 0, s, strlen(s)); i++) loop_once(20);
@@ -95,7 +95,7 @@ int main(void)
 	/* one the buffer has not taken is still refused after a move, also by a
 	   copy of the same length */
 	CHECK(!core_edit(&e, 0, 0, "x", 1));
-	put("repo/a.txt", "theirs, a copy\n");
+	put("repo/a.txt", "other\n");   /* as long as the last one */
 	for (int i = 0; i < 200 && !b->changed; i++) loop_once(20);
 	CHECK(b->changed && !system("cp repo/a.txt c.txt") && !core_buf_rename(&e, b, "c.txt"));
 	CHECK(core_write(&e, b, 0));
