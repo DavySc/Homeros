@@ -1,0 +1,11 @@
+# a project in a folder whose name is not ASCII
+$ mkdir bücher && cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. bücher/
+cd bücher
+start app/Program.cs
+see class Program
+keys :31<CR><F9><F5>
+shot 30000
+keys <S-F5>
+shot 1000
+keys <C-w>o:q!<CR>
+end

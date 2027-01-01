@@ -1,0 +1,15 @@
+R1: a failed refresh does not ask for the log again~test TESTS=git~~src/git/git.c~		r->refs = 1;¶		r->busy = 0;~		r->busy = 0;
+R2: g r leaves the log unread~test TESTS=git~~src/git/keys.c~	f->r->dirty = f->r->refs = 1;~	f->r->dirty = 1;
+R3: the first refresh starts its diffs before the watch~test TESTS=git~~src/git/git.c~	else if (r->watched) start_diffs(r); ~	else start_diffs(r); 
+R4: a merge with nothing staged cannot be committed~test TESTS=git~~src/git/keys.c~	if (sec_top(src, T_STAGED) >= 0 || f->r->merging[0]) commit_run~	if (sec_top(src, T_STAGED) >= 0) commit_run
+R5: a watch that cannot be made is not told (Repo.blind)~test TESTS=git~~src/git/os.c~	if (wd < 0) { r->blind |= errno != ENOENT && errno != ENOTDIR; return; }~	if (wd < 0) return;
+R6: staging lines reads the log again~test TESTS=git~~src/git/keys.c~			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);¶			W.index = 1;¶			wsend(r, f, ok);¶		}¶	}¶out:~			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);¶			wsend(r, f, ok);¶		}¶	}¶out:
+R7: S (stage all modified) reads the log again~test TESTS=git~~src/git/keys.c~	wgit("add", "-u", ".", NULL);¶	W.index = 1;~	wgit("add", "-u", ".", NULL);
+R8: index.lock counts as a ref~test TESTS=git~~src/git/git.c~ && strcmp(path + gl, "/index.lock")))) r->refs = 1;~))) r->refs = 1;
+R9: a new object counts as a ref~test TESTS=git~~src/git/git.c~		if (strncmp(path + cl, "/objects", 8)¶~		if (1¶
+R10: the first refresh never starts its diffs~test TESTS=git~~src/git/git.c~		if (r->nproc == 1) start_diffs(r);¶~
+R11: c c y commits the staged only~test TESTS=git~~src/git/keys.c~commit_run(&f, 1, "--all", "--verbose", NULL);~commit_run(&f, 1, "--verbose", NULL, NULL);
+R12: s on a file reads the log again~test TESTS=git~~src/git/keys.c~			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);¶			W.index = 1;¶			wsend(r, f, ok);¶		}¶	} else {~			snprintf(ok, sizeof ok, "%s %s", un ? "Unstaged" : "Staged", w);¶			wsend(r, f, ok);¶		}¶	} else {
+R13: only untracked files: c c asks to commit all~test TESTS=git~~src/git/keys.c~	else if (sec_top(src, T_UNSTAGED) >= 0) confirm(~	else if (sec_top(src, T_UNSTAGED) >= 0 || f->r->br.nuntracked) confirm(
+R14: the log is kept when refs is set during its read (GitLog late)~test TESTS=git~~src/git/git.c~	if (!r->refs && !r->blind) return;¶	r->refs = 0;¶~	if (!r->refs && !r->blind) return;¶
+R15: flows: c c with nothing staged runs git commit~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~	if (sec_top(src, T_STAGED) >= 0 || f->r->merging[0]) commit_run~	if (1) commit_run

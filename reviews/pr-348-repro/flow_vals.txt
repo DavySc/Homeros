@@ -1,0 +1,13 @@
+# Locals of values Visual Studio writes otherwise (run with the -O2 build: the sanitizer build stops at the first long string)
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :26<CR><F9>
+keys :CMake debug vals<CR>
+see debug: breakpoint
+keys <C-w>j<C-w>o
+shot 2000
+keys <S-F5>
+see debug: ended
+keys :q!<CR>
+end

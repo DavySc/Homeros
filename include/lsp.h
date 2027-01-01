@@ -105,7 +105,8 @@ typedef void (*LspLocFn)(void *ctx, const LspLoc *v, int n);
    line 1 for Markdown, 0 for plain text; n 0 an empty answer, -1 none; fn
    is not called once d's text changed (ctx_is_valid()).
    textDocument/signatureHelp (vim.lsp.buf.signature_help(), insert C-s)
-   answers as hover does, its text the active signature as
+   answers as hover does, once for each signature, from the active one on
+   and around (C-s again shows the next), its text the signature as
    convert_signature_help_to_markdown_lines() makes it (under
    signature_help()'s title when there are several), a and z its active
    parameter.  callHierarchy/incomingCalls and outgoingCalls
@@ -141,8 +142,10 @@ extern int (*lsp_apply)(const LspEdit *v, int n);
    the detail; insert goes in (textEdit's newText, insertText or the
    label), a snippet in VS Code's syntax when snippet; with range,
    edits[0] is the textEdit (its start replaced to the cursor); the
-   additionalTextEdits follow (clangd's #include). */
-typedef struct { char *word, *menu, *insert; const char *kind; int snippet, range, nedits; LspEdit *edits; } LspItem;
+   additionalTextEdits follow (clangd's #include).  info: Markdown, the
+   label with its detail (C's type before it, as declared) as a code block,
+   then the documentation. */
+typedef struct { char *word, *menu, *insert, *info; const char *kind; int snippet, range, nedits; LspEdit *edits; } LspItem;
 /* fn gets the items in the server's order (not sortText's: Davy's cmp
    comparators leave it out), n -1 when there are
    none (an error, a later request cancelled it, the server died), and
@@ -151,9 +154,14 @@ typedef struct { char *word, *menu, *insert; const char *kind; int snippet, rang
    the last list locally (DESIGN.md, the LSP row). */
 typedef void (*LspItemsFn)(void *ctx, const LspItem *v, int n, int incomplete);
 /* textDocument/completion at byte pos of d, typed trigger character trig
-   (0: invoked); the last one still pending is cancelled.  The items stay
-   valid until the next answer.  0 asked, -1 no server. */
-int lsp_complete(LspDoc *d, size_t pos, int trig, LspItemsFn fn, void *ctx);
+   (0: invoked).  When to ask is nvim-cmp's rule: at a new word, and as it
+   grows only while the last list was incomplete; a complete one the caller
+   filters.  Homeros differs where cmp sends while an answer is out: with
+   more (the same word has grown) those pending are answered too, unless a
+   later one was first, and none is asked past two (1); without it they are
+   cancelled (design/specs/Complete.tla).  The items stay valid until the
+   next answer.  0 asked, -1 no server; fn NULL only cancels. */
+int lsp_complete(LspDoc *d, size_t pos, int trig, int more, LspItemsFn fn, void *ctx);
 /* whether d's server lists c among its completionProvider.triggerCharacters */
 int lsp_trigger(const LspDoc *d, int c);
 

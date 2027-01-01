@@ -17,7 +17,7 @@
      window ARGS   HOMEROS ARGS there: with no display it falls back to the
                    terminal, but is itself as in its own window
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
-                   <F8> <F9> <F10> <F11> <Up> <Down> <Home> <End>
+                   <F8> <F9> <F10> <F11> <S-F11> <C-S-F9> <Up> <Down> <Home> <End>
                    <PageUp> <PageDown>), and the mouse at a
                    cell as tools/conform.py writes it, <ScrollWheelDown:ROW,COL>,
                    sent as the SGR report a terminal sends; <PasteStart> and
@@ -132,7 +132,7 @@ static void type(const char *s)
 {
 	static const struct { const char *n, *b; } named[] = {
 		{ "<F5>", "\x1b[15~" }, { "<S-F5>", "\x1b[15;2~" }, { "<F8>", "\x1b[19~" }, { "<F9>", "\x1b[20~" }, { "<F10>", "\x1b[21~" },
-		{ "<F11>", "\x1b[23~" }, { "<Up>", "\x1b[A" }, { "<Down>", "\x1b[B" }, { "<Left>", "\x1b[D" }, { "<Right>", "\x1b[C" },
+		{ "<F11>", "\x1b[23~" }, { "<S-F11>", "\x1b[23;2~" }, { "<C-S-F9>", "\x1b[20;6~" }, { "<Up>", "\x1b[A" }, { "<Down>", "\x1b[B" }, { "<Left>", "\x1b[D" }, { "<Right>", "\x1b[C" },
 		{ "<Home>", "\x1b[H" }, { "<End>", "\x1b[F" }, { "<PageUp>", "\x1b[5~" }, { "<PageDown>", "\x1b[6~" },
 		{ "<Esc>", "\x1b" }, { "<CR>", "\r" }, { "<Tab>", "\t" }, { "<BS>", "\x7f" }, { "<Space>", " " },
 		{ "<PasteStart>", "\x1b[200~" }, { "<PasteEnd>", "\x1b[201~" },

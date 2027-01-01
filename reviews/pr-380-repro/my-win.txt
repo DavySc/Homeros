@@ -1,0 +1,2 @@
+W1: Windows reads the log on every refresh (Repo.blind always set)~win WIN=git~~src/git/win.c~	r->blind = root(r, r->top) != 0;~	r->blind = 1 | root(r, r->top);
+W2: a batch too large for the buffer leaves the log unread~win WIN=git~~src/git/win.c~	if (!n) return r->refs = 1;~	if (!n) return 1;

@@ -395,3 +395,12 @@ scope: ClickHouse's names in capitals~test TESTS=snip_scope~~src/snip/scope.c~di
 scope: a ClickHouse name with small letters quoted~test TESTS=snip_scope~~src/snip/scope.c~: d == 'c' ? (unsigned char)*p > 127 : d &&~: d &&
 scope: a ClickHouse name that starts with _ quoted~test TESTS=snip_scope~~src/snip/scope.c~d == 'p' || d == 'c' : alpha(*w)~d == 'p' : alpha(*w)
 scope: ClickHouse's seven words bare~test TESTS=snip_scope~~src/snip/scope.c~if (d == 'c') return !!bsearch(w, ch_all~if (d == 'c') return 0 && !!bsearch(w, ch_all
+snip: each key cancels the completion asked before (Complete cancel, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (linc) lsp_ask(e, 0, 1);¶	lsp_show(e);~	else if (linc) lsp_ask(e, 0, 0);¶	lsp_show(e);
+snip: a word that grew while two requests were out is not asked about (Complete noagain, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (grown) lsp_ask(e, 0, 1);¶~
+snip: an answer still out replaces a complete list (Complete late, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (!inc) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);~	if (!inc) (void)0;
+snip: Backspace before the place asked about only filters (Complete noback, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~!k || col < from)~!k)
+snip: an answer after Tab takes the choice away (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (lsp) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);¶~
+snip: C-s again leaves the suggestion's float (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~details(e, k != 19 || !e->pop)~details(e, 1)
+snip: the suggestion's float stays the first one's as Tab goes on (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~(k == 19 || e->pop)) details~k == 19) details
+snip: C-s on a suggestion does nothing (flow_go)~flows FLOWS=tests/flow_go.txt~~src/snip/snip.c~case 19: if (!lsp) return 0; ~case 19: if (lsp) return 1; 
+snip: C-s after C-Space only closes the signature's float (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (!k) core_float(e, NULL, 0, 0, NULL);~	(void)0;

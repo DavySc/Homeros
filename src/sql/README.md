@@ -259,7 +259,7 @@ names it, and `:Connect name` sets another one, `:Connect name/db` that
 one with database db:
 
 ```
-# name  server  host[\INSTANCE][:port]  user  database  [trust] [color=red]  [pass=...]
+# name  mssql|pg|db2|oracle|clickhouse  host[\INSTANCE][:port]  user  database  [trust] [color=red]  [pass=...]
 # group Production
 work    mssql   sql01.corp   davy  Sales     trust color=red  pass=secret
 # group Local
@@ -473,6 +473,12 @@ the query cannot reach a comparison's sessions, so a guard there could
 only refuse; they are the comparison's, and `:Disconnect`, quitting and
 the next `:Compare` with other names end them, the server rolling back
 (a comparison is for reading: SSMS has none to copy).
+
+A line of the file that cannot be read (its second word none of the five, a
+word missing, `pass =` with a space) comes after the connections in the
+picker and the explorer as `Line 3: ` and why, never what is in it, since
+it may hold a password; `:Connect` with its name says the same (Davy,
+2026-12-29: his `ora` for `oracle` showed nothing anywhere).
 
 `:Connect` alone opens the connections picker, as drawn in the Connect
 design (Davy, 2026-12-18: SSMS's Connect dialog and pgAdmin's tree as

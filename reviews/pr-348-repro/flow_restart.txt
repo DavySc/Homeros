@@ -1,0 +1,15 @@
+# a second F5 before the first engine's process has ended (run with slow-homeros-clr.sh beside the editor as homeros-clr)
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys <F5>
+see the program ended with code 0
+keys :31<CR><F9><F5>
+see Program.Main() Line 31
+shot 6000
+keys <F10>
+shot 3000
+keys <S-F5>
+shot 1000
+keys <C-w>o:q!<CR>
+end

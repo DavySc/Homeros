@@ -159,7 +159,7 @@ lsp: relatedInformation is not declared (test_core_diag)~test TESTS=core_diag~~s
 lsp: a related place shows its whole path (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~		b = b ? b + 1 : p;~		b = p;
 lsp: a related place of another scheme than file shows no name (test_core_diag)~test TESTS=core_diag~~src/lsp/lsp.c~f ? f : u ? u : ""~f ? f : ""
 lsp: a late edit applied to the text that moved on (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~!current(d, named) : at >= 0 && (d->at > at || d->chg.n)) ? d->uri~0 : at > 1e15) ? d->uri
-lsp: signature help: "---" before empty documentation (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (doc >= 0 && !(dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");~	if (doc >= 0 && !(0 && dv >= 0 && tk[dv].type == 's' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\n");
+lsp: signature help: "---" before empty documentation (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~!(v >= 0 && tk[v].type == 's' && tk[v].z == tk[v].a)~!(0 && v >= 0 && tk[v].type == 's' && tk[v].z == tk[v].a)
 lsp: signature help: the active parameter from the last trigger character (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~				if (x && (f == t || x < f)) f = x;~				if (x) f = x;
 lsp: code action titles' line breaks kept (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~			else if (*c == '\n') str_lit(&f, "\\n");~			else if (0) ;
 lsp: code action: a disabled action not marked (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		if (json_get(m, tk, x, "disabled") >= 0) str_lit(&f, " (disabled)");~
@@ -176,7 +176,7 @@ lsp: a code action's own late edit applied (test_lsp_locs)~test TESTS=lsp_locs~~
 lsp: workspace/applyEdit not checked against the command's version (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~cmdat) != 0 : -1;~-1) != 0 : -1;
 lsp: a refused file's neighbours edited (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~int ok = u || !neds ||~int ok = !neds ||
 lsp: a code action's command not run after its edit was refused (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!ok) return "Code action failed";~	if (ok < 1) return ok ? NULL : "Code action failed";
-lsp: completion: a cancelled request's answer taken (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || d->compid != a->id) { ask_free(a); return; }~	if (!d) { ask_free(a); return; }
+lsp: completion: a cancelled request's answer taken (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || !d->compid || a->id < d->compid) { ask_free(a); return; }~	if (!d) { ask_free(a); return; }
 lsp: calls sorted, not in the server's order (make_call_hierarchy_handler)~test TESTS=lsp_locs~~src/lsp/lsp.c~w->sort = !tag && !w->calls;~w->sort = !tag;
 lsp: an outgoing call's range in the callee's file, not the asking one~test TESTS=lsp_locs~~src/lsp/lsp.c~w->calls == -1 ? str(m, json_get(m, tk, f, "uri")) : strdup(w->uri)~str(m, json_get(m, tk, f, "uri"))
 lsp: an outgoing call read as incoming ("from" for "to")~test TESTS=lsp_locs~~src/lsp/lsp.c~w->calls == -1 ? "from" : "to"~"from"
@@ -220,13 +220,15 @@ lsp: other servers' files are capped too (test_lsp_park)~test TESTS=lsp_park~~sr
 lsp: a parked file is asked for semantic tokens (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~|| !d->s->ready || d->parked) return;~|| !d->s->ready) return;
 lsp: one Lean worker more than the cap (test_lsp_park)~test TESTS=lsp_park~~src/lsp/lsp.c~enum { WORKERS = 5 };~enum { WORKERS = 6 };
 lsp: a .odin file has no ols (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "odin", "odin", ols_argv~{ "odix", "odin", ols_argv
+lsp: a decompiled file's assembly name may hold a separator~test TESTS=tools_cmake~~src/lsp/lsp.c~ && !strpbrk(as, "/\\") && !strpbrk(sy~ && !strpbrk(sy
+lsp: a decompiled file's symbol name may hold a separator~test TESTS=tools_cmake~~src/lsp/lsp.c~ && !strpbrk(sy, "/\\") && strcmp(as~ && strcmp(as
+lsp: a decompiled file's assembly may be ..~test TESTS=tools_cmake~~src/lsp/lsp.c~ && strcmp(as, "..") && snprintf~ && snprintf
+lsp: a .lua file has no LuaLS (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "lua", "lua", luals_argv~{ "lux", "lua", luals_argv
 lsp: a rename does not see a change in its other file, sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(d->at > at || d->chg.n)~d->chg.n
 lsp: a rename does not see a change in its other file, not sent (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~(d->at > at || d->chg.n)~d->at > at
 keys: a rename stops half done at a file that cannot change (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~if (!r && B->nomodifiable)~if (0)
 lsp: a rename does not see that a file was changed and opened again~test TESTS=lsp_park~~src/lsp/lsp.c~	d->ver++, d->at = ++tick;¶	d->floor~	d->ver++;¶	d->floor
-lsp: a .lua file has no LuaLS (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "lua", "lua", luals_argv~{ "lux", "lua", luals_argv
 lsp: a .go file has no gopls (test_syntax)~test TESTS=syntax~~src/lsp/lsp.c~{ "go", "go", gopls_argv~{ "gx", "go", gopls_argv
-lsp: a decompiled file's assembly name may hold a separator~test TESTS=tools_cmake~~src/lsp/lsp.c~ && !strpbrk(as, "/\\") && !strpbrk(sy, "/\\") && strcmp(as, "..")~
 lsp: a place in another framework file is moved to the first's source~test TESTS=tools_cmake~~src/lsp/lsp.c~if (*w->file && !strcmp(hits[i].uri, w->meta))~if (*w->file)
 lsp: goals: a pin does not follow the edits~test TESTS=lsp~~src/lsp/lsp.c~		if (G.v[k].d == d) G.v[k].pos = shift_start(~		if (0) G.v[k].pos = shift_start(
 lsp: goals: pins drawn below the cursor's part~test TESTS=lsp~~src/lsp/lsp.c~		View *v = &G.v[k % G.nv];~		View *v = &G.v[k - 1];
@@ -265,3 +267,11 @@ lsp: \S: a line of blanks counted as one with text~test TESTS=lsp~~src/lsp/lsp.c
 lsp: \S: the sorry not drawn until a key~test TESTS=lsp~~src/lsp/lsp.c~	core_changed = 1;                         /* no key comes to draw it, */¶~
 lsp: \S: a sorry put in another buffer at the same line~test TESTS=lsp~~src/lsp/lsp.c~	if (!ng || e->buf != S.b || ~	if (!ng || ~
 lsp: \S asks at the line's start, not the cursor~test TESTS=lsp~~src/lsp/lsp.c~		putpos(&q, d->t, core_line_start(e, e->win->line) + e->win->col);¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"~		putpos(&q, d->t, core_line_start(e, e->win->line));¶		str_lit(&q, "}");¶		lsp_send(d->uri, "$/lean/plainGoal"
+lsp: completion: one request out at most (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~enum { COMPS = 2 };~enum { COMPS = 1 };
+lsp: completion: no limit on the requests out (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~enum { COMPS = 2 };~enum { COMPS = 99 };
+lsp: completion: cancelled requests count as out (Complete dead, test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	for (Raw *r = raws; d && d->compid && r; r = r->link)¶		if (r->fn == completed && r->id >= d->compid && ~	for (Raw *r = raws; d && r; r = r->link)¶		if (r->fn == completed && 
+lsp: completion: an older answer replaces a newer one (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	d->compid = a->id;¶	items_free();~	items_free();
+lsp: completion: C's type left out of a suggestion's signature (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~c ? t : "", c ? " " : ""~"", ""
+lsp: completion: another language's type before the name (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~int c = det && (!strcmp(lang, "c") || !strcmp(lang, "cpp"));~int c = det && lang;
+lsp: completion: a suggestion's documentation left out (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~		documented(&o, m, json_get(m, tk, x, "documentation"));¶~
+lsp: signature help: only the active signature is there to cycle to (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~i++, k = (k + 1) % n)~i++)

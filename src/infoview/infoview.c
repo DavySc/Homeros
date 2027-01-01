@@ -588,16 +588,7 @@ int bridge_open(Editor *e)
 		if (root(r, sizeof r)) { core_msg(e, "Infoview: no place for it"); return -1; }
 		snprintf(dist, sizeof dist, "%s/dist/index.production.min.js", r);
 		if (access(dist, R_OK)) { core_msg(e, "Infoview: none in %s (src/infoview/install.sh)", r); return -1; }
-		/* the child beside the editor's binary, else on PATH */
-#ifdef _WIN32
-		strcpy(exe, "homeros-infoview");   /* CreateProcess looks beside the editor first */
-#else
-		ssize_t k = readlink("/proc/self/exe", exe, sizeof exe - 20);
-		exe[k > 0 ? k : 0] = 0;
-		char *slash = strrchr(exe, '/');
-		if (slash) strcpy(slash, "/homeros-infoview");
-		if (!slash || access(exe, X_OK)) strcpy(exe, "homeros-infoview");
-#endif
+		proc_beside(exe, sizeof exe, "homeros-infoview");
 		char *argv[] = { exe, r, NULL };
 		if ((proc = proc_spawn_ov(argv, NULL, out, (void *)++children)) < 0) { core_msg(e, "Infoview: %s does not start", exe); return -1; }
 		lsp_tap = tap;

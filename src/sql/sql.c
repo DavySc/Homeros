@@ -704,7 +704,8 @@ static int whole(Sess *s)
    clickhouse: port 8443, or 8123 with trust, which has no TLS but on 8443; user - : the Windows login, SQL Server's from Windows; database - :
    the server alone, its default database), and name/db is name's with
    database db.  With all, every connection's name goes there, each ended by
-   a 0 (the picker's list), and o is not set
+   a 0 (the picker's list), and o is not set; a line that is none of these
+   comes after them as a heading that says why, never what is in it
      dir folder name
    A password in the file makes it refused unless only its owner can read
    it (libpq's rule for ~/.pgpass).  0 found, -1 msg set. */
@@ -752,16 +753,18 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 	struct stat st;
 	int open = fp && !fstat(fileno(fp), &st) && !(st.st_mode & 077);
 #endif
-	int host = 0;
+	int host = 0, ln = 0;
+	Str bad = { 0 };
 	const char *kh;
 	size_t best = 0, wl = (snprintf(want, sizeof want, "%s", name), strlen(want));
 	/* ":Connect host trust": the word a line has after its database */
 	int tr = wl > 6 && !strcmp(want + wl - 6, " trust") && (want[wl - 6] = 0, 1);
-	for (int round = !!all; round < 2; round++, fp ? rewind(fp) : (void)0) {   /* the dir lines, then the connection */
+	for (int round = !!all; round < 2; round++, ln = 0, fp ? rewind(fp) : (void)0) {   /* the dir lines, then the connection */
 		/* a name no line has is a SQL Server's host, on the Windows login,
 		   alone: SSMS's Connect with Server name only (Davy, 2026-12-02) */
 		while ((fp && fgets(l, sizeof l, fp)) || (round && !all && !host++ && snprintf(l, sizeof l, "%.*s mssql %.*s - -%s", (int)wn, want, (int)wn, want, tr || ((kh = known(want, wn)) && *kh == 'T') ? " trust" : "") > 0)) {
-			char a[5][256] = {{0}}, x[2][256] = {""}, pass[256] = "", *pw = l, *g = l + strspn(l, " \t");
+			char a[5][256] = {{0}}, x[3][256] = {""}, pass[256] = "", *pw = l, *g = l + strspn(l, " \t");
+			ln++;
 			if (all && !strncmp(g, "# group ", 8)) {   /* the picker's heading for the lines below it */
 				g += 8 + strspn(g + 8, " \t");
 				for (size_t n = strlen(g); n && match_space(g[n - 1]);) g[--n] = 0;
@@ -772,11 +775,21 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 			   (Davy's password has them), but not a Windows editor's CR */
 			while ((pw = strstr(pw + 1, "pass=")) && !match_space(pw[-1]));
 			if (pw) pw[strcspn(pw, "\r\n")] = 0, snprintf(pass, sizeof pass, "%s", pw + 5), *pw = 0;
-			int k = sscanf(l, "%255s %255s %255s %255s %255s %255s %255s", a[0], a[1], a[2], a[3], a[4], x[0], x[1]);
-			int tr1 = !strcmp(x[0], "trust") || !strcmp(x[1], "trust"), co = 0;   /* trust and color= after the database, in any order */
-			for (int i = 0; i < 2 && !co; i++) co = strncmp(x[i], "color=", 6) ? 0 : color(x[i] + 6);
-			if (k < 3 || a[0][0] == '#') continue;
-			if (round == 0 && !*name && !strcmp(a[0], "dir")) {   /* "dir folder name": the folder may hold spaces */
+			int k = sscanf(l, "%255s %255s %255s %255s %255s %255s %255s %255s", a[0], a[1], a[2], a[3], a[4], x[0], x[1], x[2]);
+			int tr1 = 0, co = 0, sp = 0, dir = !strcmp(a[0], "dir");
+			for (int i = 0; i < 3; i++) {   /* trust and color= after the database, in any order; sp: a pass = with a space */
+				tr1 |= !strcmp(x[i], "trust"), sp |= !strcmp(x[i], "pass");
+				if (!co && !strncmp(x[i], "color=", 6)) co = color(x[i] + 6);
+			}
+			if (k < 1 || a[0][0] == '#' || (dir ? k < 3 || !path : !round)) continue;
+			int hit = !strncmp(a[0], want, wn) && !a[0][wn];
+			const char *no = dir ? NULL
+				: strcmp(a[1], "mssql") && strcmp(a[1], "pg") && strcmp(a[1], "db2") && strcmp(a[1], "oracle") && strcmp(a[1], "clickhouse") ? "its second word is not mssql, pg, db2, oracle or clickhouse"
+				: k < 5 ? "it needs name, kind, host, user and database" : sp ? "pass= takes no space before its =" : NULL;
+			if (no && all && (str_addf(&bad, "gLine %d: %s", ln, no) || str_add(&bad, "", 1))) break;
+			if (no && !all && hit) { fclose(fp); core_msg(E, "sql: line %d of %s: %s", ln, f, no); return -1; }
+			if (no) continue;
+			if (dir) {   /* "dir folder name": the folder may hold spaces */
 				char t[4096], d[PATH_MAX], *fs = l + strspn(l, " 	") + 3, *fe = fs + strlen(fs), *nm;
 				while (fe > fs && match_space(fe[-1])) fe--;
 				for (nm = fe; nm > fs && !match_space(nm[-1]);) nm--;   /* the name: the last word */
@@ -789,7 +802,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				if (file_full(t, d)) snprintf(d, sizeof d, "%s", t);   /* the buffer's name's form (C:\ on Windows) */
 				size_t n = strlen(d);
 				if (path && n > best && !strncmp(path, d, n) && (sep(path[n]) || sep(d[n - 1]))) best = n, snprintf(want, sizeof want, "%s", a[2]);
-			} else if (round == 1 && k >= 5 && (all || (!strncmp(a[0], want, wn) && !a[0][wn])) && (!strcmp(a[1], "mssql") || !strcmp(a[1], "pg") || !strcmp(a[1], "db2") || !strcmp(a[1], "oracle") || !strcmp(a[1], "clickhouse"))) {
+			} else if (all || hit) {
 				if (all) {   /* its colour, its name; its kind, a password it lacks, its host */
 					if (str_addf(all, "%c%s", '0' + (co > 0 ? co : 0), a[0]) || str_add(all, "", 1)
 					    || str_addf(all, "%c%c%s", a[1][0], !*pass && strchr("mod", a[1][0]) && strcmp(a[3], "-") ? '1' : '0', a[2]) || str_add(all, "", 1)) break;
@@ -810,7 +823,7 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 				long port = p ? match_num(&p, p + strlen(p)) : o->pg ? 5432 : o->db2 ? 9471 : o->ora ? 1521 : o->ch ? tr1 ? 8123 : 8443 : 1433;
 				if (fp) fclose(fp);
 				if (port <= 0 || port > 65535 || (p && *p)) { core_msg(E, "sql: %s: the port in %s is not a number from 1 to 65535", a[0], a[2]); return -1; }
-				if (bs && (o->pg || o->ora || o->ch || !il)) { core_msg(E, il ? "sql: %s: only SQL Server has named instances" : "sql: %s: no instance name after the \\", a[0]); return -1; }
+				if (bs && (o->pg || o->ora || o->ch || !il)) { core_msg(E, o->ora ? "sql: %s: Oracle has no named instances: write host[:port], and the service name after the user" : il ? "sql: %s: only SQL Server has named instances" : "sql: %s: no instance name after the \\", a[0]); return -1; }
 				if (p) *o->inst = 0;   /* a port given is used as it is, the Browser not asked (SqlClient's) */
 				if (c && a[2][0] != '[') *c = 0;
 				o->port = (int)port;
@@ -831,7 +844,11 @@ static int lookup(const char *name, const char *path, Spec *o, Str *all)
 		if (round == 0) db = strchr(want, '/'), wn = db ? (size_t)(db++ - want) : strlen(want);
 	}
 	if (fp) fclose(fp);
-	if (all) return 0;
+	if (all) {
+		if (bad.n) str_add(all, bad.s, bad.n);
+		str_free(&bad);
+		return 0;
+	}
 	if (*want) core_msg(E, "sql: no connection %s in %s", want, f);
 	else core_msg(E, "sql: no connection for this folder: :Connect name, or a dir line in %s", f);
 	return -1;
@@ -1934,7 +1951,7 @@ static int own(const char *name)
 	if (fp) fclose(fp);
 	else {   /* x: a file there that could not be read is not made again */
 		file_mkdirs(f);
-		int w = !(fp = fopen(f, "wx")) || fputs("# name  server  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
+		int w = !(fp = fopen(f, "wx")) || fputs("# name  mssql|pg|db2|oracle|clickhouse  host[\\INSTANCE][:port]  user  database  [trust]  [pass=...]\n# dir folder name\n", fp) == EOF;
 		if (fp && fclose(fp)) w = 1;
 		if (w) { core_msg(E, "sql: %s could not be made", f); return -1; }
 	}
