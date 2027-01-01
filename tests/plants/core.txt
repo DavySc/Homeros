@@ -467,6 +467,8 @@ core: CTRL-O CTRL-W SPC starts window mode (test_core_drag)~test TESTS=core_drag
 core: window mode is not a half typed command (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~{ return win_mode || npend > 0 ||~{ return npend > 0 ||
 core: the command line from window mode keeps the panel (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~{ win_mode = 0; cap->cmdchar~{ cap->cmdchar
 core: Backspace does not end window mode (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~k == KEY_ESC || k == KEY_BS) { win_mode~k == KEY_ESC) { win_mode
+core: SPC in window mode starts a map (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~	if (win_mode || oa.op_type != OP_NOP) return 0;~	if (oa.op_type != OP_NOP) return 0;
+core: Esc in window mode keeps a half typed count (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~{ win_mode = npend = 0; return; }~{ win_mode = 0; return; }
 core: window mode shows no keys (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~	if (win_mode) {¶~	if (0) {¶
 core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
 core: the change list never grows (recorded traces)~test TESTS=~~src/core/core.c~	b->change_new = 1;¶~

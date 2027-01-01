@@ -567,14 +567,15 @@ int main(void)
 	keys_input(&e, KEY_ESC, 0);
 	keys_input(&e, 'k', 0);
 	CHECK(e.win->line == 0 && WIDTHS(100, 79));
-	/* Backspace ends it too, and the command line; CTRL-O does not start it */
-	static const char *const ends[] = { "\x17 \x7f", "\x17 :\x1b", "i\x0f\x17 \x1b" };
-	for (int i = 0; i < 3; i++) {
-		for (const char *s = ends[i]; *s; s++) {
+	/* what ends it, a half typed count too; the panel shows while it is on;
+	   CTRL-O does not start it */
+	static const struct { const char *keys; int on; } ends[] = { { "\x17 \x7f", 1 }, { "\x17  ", 1 }, { "\x17 :\x1b", 1 }, { "\x17 5\x1b", 2 }, { "i\x0f\x17 \x1b", 0 } };
+	for (int i = 0; i < 5; i++) {
+		for (const char *s = ends[i].keys; *s; s++) {
 			keys_input(&e, *s, 0);
 			draw();
 			keys_draw(&e, &g);
-			CHECK((at(46, 1)->bg == FACE_NORMAL_FLOAT) == (i < 2 && s == ends[i] + 1));
+			CHECK((at(46, 1)->bg == FACE_NORMAL_FLOAT) == (s > ends[i].keys && s <= ends[i].keys + ends[i].on));
 		}
 		CHECK(!e.ks.pending && e.mode == MODE_NORMAL);
 	}
