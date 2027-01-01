@@ -279,11 +279,15 @@ static void settle(void *e);
 
 static const char NOJOURNAL[] = "E303: Unable to open journal, recovery impossible";
 
+/* a text without a name that is empty again is nothing for a crash to bring back */
+static void emptied(Buf *b) { if (b->journal && !b->path && text_len(b->text) == 1) journal_saved(b->journal); }
+
 /* After a command's change: its new state for the journal, and the
    warnings (W11 for an outside change, once; E297 if the journal failed). */
 static void jdone(Editor *e, Buf *b, unsigned before)
 {
 	if (b->journal && jstate(b) != before && journal_edit(b->journal, 0, 0, "", 0, jstate(b))) b->jerr = 1;
+	emptied(b);
 	if (b->jerr > 0) { core_msg(e, b->jerr > 1 ? NOJOURNAL : "E297: Write error in journal"); b->jerr = b->jerr > 1 ? -1 : 0; }
 	else if (b->changed == 1 && !reloading) {
 		b->changed = 2;
@@ -1487,7 +1491,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 			win_folds(w, NULL);
 			w->line = w->col = w->top = w->skipcol = w->left = 0;
 			w->vc.ok = w->frame->s.sideok = 0;   /* w_valid = 0: the cached column was the empty buffer's */
-		}
+		} else journal_close(b->journal), b->journal = NULL;   /* or the file manager's list goes in it */
 		w->alt = prev_alt ? prev_alt : b;
 		beginline_white(e);
 		win_ecmd_topline(e, w);
@@ -1957,6 +1961,7 @@ int core_undo(Editor *e, int redo)
 	if (undo_seq(b->undo) > seq) seq = undo_seq(b->undo);   /* the group redone */
 	if (r <= 0) {
 		if (r || redo < 2) core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
+		emptied(b);   /* based() may have written it */
 		return -1;
 	}
 	/* u_undoredo(): a step that does something marks the jump before it
