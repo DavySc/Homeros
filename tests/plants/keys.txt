@@ -853,3 +853,5 @@ keys: a Visual put up to a line's end keeps the offset a block left (recorded tr
 keys: an operator on whole Visual lines keeps the offset a block left (recorded traces)~test TESTS=~~src/keys/normal.c~oap->start.col = oap->start.coladd = 0;~oap->start.col = 0;
 keys: Visual r CR from inside a Tab stops one character early (recorded traces)~test TESTS=~~src/keys/ops.c~			if (gchar_cursor() == '\t') setcur((Pos){ p.lnum, p.col, 0 });~			
 keys: gg that only drops a block's offset leaves the column the next block starts at unknown (recorded traces)~test TESTS=~~src/keys/buf.c~W->vc.col == W->col && vc_coladd == coladd) return;~W->vc.col == W->col) return;
+keys: C-s again shows the same signature (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~again ? asked.turn + 1 : 0~again ? asked.turn : 0
+keys: C-s after its float was closed goes on, not from the active signature (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~asked.k == 6 && E->pop && ~asked.k == 6 && 
