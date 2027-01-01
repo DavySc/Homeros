@@ -1,0 +1,16 @@
+49a50
+> function T(s) local f = io.open(_G.arg[3] .. ".trace", "a") f:write(s .. " " .. vim.fn.mode(1) .. " " .. vim.v.errmsg .. "\n") f:close() end
+50a52
+>   if T then T("finish") end
+96c98
+<     parser:parse()
+---
+> T("settled");     parser:parse()
+100c102
+<     i = i + 1
+---
+>     i = i + 1; T("step " .. i)
+107c109
+<     vim.cmd('clearjumps')
+---
+>     vim.cmd('clearjumps'); T("VimEnter")

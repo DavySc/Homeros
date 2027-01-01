@@ -1,0 +1,5 @@
+keys: u after :s goes back to an undo step the oracle's text load made (test_keys_ex)~test TESTS=keys_ex~~src/keys/ex_oracle.lua~vim.bo.undolevels = -1¶~
+review 387: the oracle does not parse before the next step, so its folds are the old ones~test TESTS=keys_ex~~src/keys/ex_oracle.lua~    parser:parse()¶~
+review 387: zc with no fold there gives no E490 (the error the flake lost)~test TESTS=keys_ex~~src/keys/normal.c~cap->count1) < 0 && i < 3) core_msg(E, "E490: No fold found");~cap->count1) < 0 && i < 0) core_msg(E, "E490: No fold found");
+review 387: the oracle's folds start closed~test TESTS=keys_ex~~src/keys/ex_oracle.lua~  vim.o.foldlevel = 99~  vim.o.foldlevel = 0
+review 387: the oracle has no tree-sitter folds at all~test TESTS=keys_ex~~src/keys/ex_oracle.lua~  vim.wo.foldmethod = 'expr'~  vim.wo.foldmethod = 'manual'
