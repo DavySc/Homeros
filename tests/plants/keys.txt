@@ -414,6 +414,8 @@ keys: c in Visual mode begun from Insert mode goes back to Insert mode after its
 keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)~test TESTS=~~src/keys/ops.c~	if (did) changed(oap->start.lnum, oap~	if (0 && did) changed(oap->start.lnum, oap
 keys: "." after an operator with a click counts the repeated click as a second one and selects a word (recorded traces)~test TESTS=~~src/keys/mouse.c~	int n = key_stuffed ? 1 : clicks;~	int n = clicks;
 keys: "." after an operator with a click clicks the cell of that click, not where the mouse was last (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (key_stuffed) row = mrow, col = mcol;~	if (key_stuffed) (void)0;
+keys: "." after an operator with a click forgets where the wheel turned since (recorded traces)~test TESTS=~~src/keys/mouse.c~	mrow = row, mcol = col;   /* where "." puts a click again */¶~
+keys: a click where the wheel turned counts as a double click (recorded traces)~test TESTS=~~src/keys/mouse.c~row == orow && col == ocol && t - t0~row == mrow && col == mcol && t - t0
 keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)~test TESTS=~~src/keys/normal.c~		op_insert(oap, cap->count1);¶		edit_restart(r);~		op_insert(oap, cap->count1);¶		(void)r;
 keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();¶		else insert_check(1);~		if (!ins_esc(0)) insert_check(1);
 keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum))~	else if (0)
@@ -810,6 +812,7 @@ keys: a typed } does not move back in Go (recorded traces)~test TESTS=~~src/keys
 keys: a : typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~	return c == ':' || (white~	return (white
 keys: else typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~(c == 'e' && W->col >= 4 &&~(c == 'e' && W->col >= 4000 &&
 keys: an indent made by hand in Go is redone by the } after it (recorded traces)~test TESTS=~~src/keys/edit.c~		if (white && (c == ' ' || c == '\t')) can_cindent = 0;¶~
+keys: a page key in Insert mode leaves Go's { where a hand-made indent put it (recorded traces)~test TESTS=~~src/keys/edit.c~1 : -1, 1))) start_arrow(t), can_cindent = 1;~1 : -1, 1))) start_arrow(t);
 keys: Enter in Go keeps the line above's indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if ((lisp() && !lead) || go_buf()) {~	if (lisp() && !lead) {
 keys: BS deletes back to a tab stop in a Go line's text (recorded traces)~test TESTS=~~src/keys/edit.c~(in_indent || go_buf() ? in_indent :~(in_indent ? in_indent :
 keys: = does nothing in Go (recorded traces)~test TESTS=~~src/keys/normal.c~return lisp() || go_buf() ? OP_INDENT~return lisp() ? OP_INDENT
@@ -882,6 +885,10 @@ keys: multiple cursors: a drag does not end the insert at the cursors (conform-m
 keys: multiple cursors: an insert from Visual mode that a drag ends is lost at the cursors~test TESTS=keys_mc~~src/keys/mc.c~			if (vis == 1 && ins && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);~			(void)0;
 keys: multiple cursors: a drag's selection of text that the insert takes away ends past the line~test TESTS=keys_mc~~src/keys/mc.c~	if (!eol && !gchar_cursor() && p.col) dec(&p);~	(void)eol;
 keys: multiple cursors: a drag's selection becomes the kind the cursors selected (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~, VIsual_mode = s->vmode~
+keys: multiple cursors: a drag that ends past the line comes back onto its last character (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~int pe = !gchar_cursor(), ve~int pe = 0, ve
+keys: multiple cursors: a drag's selection that starts past the line comes back onto its last character (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~ve = (setcur(v), !gchar_cursor());~ve = (setcur(v), 0);
+keys: multiple cursors: a drag's selection on a line that the insert emptied goes to the line before (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!eol && !gchar_cursor() && p.col) dec(&p);~	if (!eol && !gchar_cursor()) dec(&p);
+keys: multiple cursors: a drag's selection starts past the line when its end is (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		VIsual = onto(v, ve);~		VIsual = onto(v, pe), (void)ve;
 keys: multiple cursors: a click in an insert from Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	} else if (roll) nck--;~	}
 keys: multiple cursors: a click that CTRL-G took drops a key before it, or one before the first~test TESTS=keys_mc~~src/keys/mc.c~ n = roll = 0;~ n = 0;
 keys: multiple cursors: the text typed before a drag is lost at the first cursor~test TESTS=keys_mc~~src/keys/mc.c~	VIsual_active = 0;   /* in Neovim~	/* in Neovim

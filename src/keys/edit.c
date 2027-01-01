@@ -949,7 +949,7 @@ void insert_key(int k, int pending)
 	}
 	case KEY_PGUP: case KEY_PGDN: {
 		Pos t = cur();
-		if (!page_done(core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1))) start_arrow(t);
+		if (!page_done(core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1))) start_arrow(t), can_cindent = 1;
 		break;
 	}
 	case 10: case 13: ins_eol(); inserted_space = 0; break;
