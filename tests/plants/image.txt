@@ -12,8 +12,8 @@ image: the cache ignores the cell's height~test TESTS=image~~src/image/image.c~ 
 image: the cache ignores the cell's width~test TESTS=image~~src/image/image.c~ && s->cw == cw~
 image: the cache ignores the box's height~test TESTS=image~~src/image/image.c~    && s->mrows == rows && s->cw~    && s->cw
 image: the cache ignores the file's size~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.mtime_ns == id.mtime_ns
-image: the cache ignores the path~test TESTS=image~~src/image/image.c~ && !strcmp(s->path, path)~
-image: a file that does not decode is read again at every lookup~test TESTS=image~~src/image/image.c~	if (!p || (rgba && !px)) {~	if (!p || !px) {
+image: the cache takes another file of the same size and mtime~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.size == id.size && s->id.mtime_ns == id.mtime_ns
+image: a file that does not decode is read again at every lookup~test TESTS=image~~src/image/image.c~	if (rgba && !px) return 0;~	if (!px) return 0;
 image: a reused slot keeps its generation~test TESTS=image~~src/image/image.c~(unsigned char)(s->gen + 1)~s->gen
 image: draw ignores the generation~test TESTS=image~~src/image/image.c~s->gen != x->ch[3] || ~
 image: stretched to the box, not fitted~test TESTS=image~~src/image/image.c~		if (W * mh > H * mw) { H = H * mw / W; W = mw; }~		if (W * mh > H * mw) { H = mh; W = mw; }
@@ -23,7 +23,7 @@ image: put past the grid's right edge~test TESTS=image~~src/image/image.c~ && c 
 image: draw copies a cell too wide~test TESTS=image~~src/image/image.c~(size_t)s->cw * sizeof *px);~(size_t)(s->cw + 1) * sizeof *px);
 image: a frame allocates~test TESTS=image~~src/image/image.c~	const struct slot *s = &slot[x->ch[0]];~	const struct slot *s = &slot[x->ch[0]];¶	free(strdup(""));
 image: a lookup that hits allocates~test TESTS=image~~src/image/image.c~			s->used = ++tick;¶			return~			s->used = ++tick;¶			free(strdup(""));¶			return
-image: the least recently used slot is never reused~test TESTS=image~~src/image/image.c~		if ((s->path || !held_only) && (!o || s->used < o->used)) o = s;~		if ((s->path || !held_only) && !o) o = s;
+image: the least recently used slot is never reused~test TESTS=image~~src/image/image.c~		if ((s->used || !held_only) && (!o || s->used < o->used)) o = s;~		if ((s->used || !held_only) && !o) o = s;
 image: no budget: every image kept~test TESTS=image~~src/image/image.c~	for (struct slot *o; held + bytes > BUDGET && (o = oldest(1));) drop(o);~
 latex: the colour is not part of the name~test TESTS=image~~src/image/latex.c~(size_t)snprintf(c, sizeof c, "%06X", (unsigned)fg)), tex, n);~0 * snprintf(c, sizeof c, "%06X", (unsigned)fg)), tex, n);
 latex: the #+LATEX_HEADER lines are not part of the name~test TESTS=image~~src/image/latex.c~fnv(14695981039346656037ULL, head, strlen(head));~fnv(14695981039346656037ULL, head, 0);

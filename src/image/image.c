@@ -19,13 +19,12 @@ enum { SLOTS = 255, BUDGET = 256 << 20 };
 enum { WALL_OPACITY = 51 };
 
 static struct slot {
-	char *path;           /* NULL: free */
 	FileId id;
 	int mcols, mrows;     /* the space asked for */
 	int cols, rows, cw, ch;
 	uint32_t bg, *px;     /* cols * cw by rows * ch */
 	unsigned char gen;
-	unsigned long long used;
+	unsigned long long used;   /* when last; 0: free */
 } slot[SLOTS + 1];
 static size_t held;
 static unsigned long long tick;
@@ -71,9 +70,7 @@ static uint32_t onto(const unsigned char *q, uint32_t bg, unsigned o)
 static void drop(struct slot *s)
 {
 	held -= (size_t)s->cols * (size_t)s->cw * (size_t)s->rows * (size_t)s->ch * 4;
-	free(s->path);
 	free(s->px);
-	s->path = NULL;
 	s->px = NULL;
 	s->used = 0;
 }
@@ -83,7 +80,7 @@ static struct slot *oldest(int held_only)
 {
 	struct slot *o = NULL;
 	for (struct slot *s = slot + 1; s <= slot + SLOTS; s++)
-		if ((s->path || !held_only) && (!o || s->used < o->used)) o = s;
+		if ((s->used || !held_only) && (!o || s->used < o->used)) o = s;
 	return o;
 }
 
@@ -94,8 +91,8 @@ int image_load(const char *path, int cols, int rows, int cw, int ch, uint32_t bg
 	rows = rows < 255 ? rows : 255;
 	if (cols < 1 || rows < 1 || cw < 1 || ch < 1 || file_id(path, &id) || !id.exists) return 0;
 	for (struct slot *s = slot + 1; s <= slot + SLOTS; s++)
-		if (s->path && file_same(&s->id, &id) && s->mcols == cols
-		    && s->mrows == rows && s->cw == cw && s->ch == ch && s->bg == bg && !strcmp(s->path, path)) {
+		if (s->used && file_same(&s->id, &id) && s->mcols == cols
+		    && s->mrows == rows && s->cw == cw && s->ch == ch && s->bg == bg) {
 			s->used = ++tick;
 			return s->px ? (int)(s - slot) : 0;
 		}
@@ -120,9 +117,8 @@ int image_load(const char *path, int cols, int rows, int cw, int ch, uint32_t bg
 	size_t bytes = (size_t)tc * (size_t)cw * (size_t)tr * (size_t)ch * 4;
 	for (struct slot *o; held + bytes > BUDGET && (o = oldest(1));) drop(o);
 	struct slot *s = oldest(0);
-	if (s->path) drop(s);
+	if (s->used) drop(s);
 	uint32_t *px = fit ? malloc(bytes) : NULL;
-	char *p = strdup(path);
 	if (px) {   /* over bg, as the window shows it: drawing then only copies */
 		int pw = tc * cw;
 		for (long long y = 0; y < (long long)tr * ch; y++)
@@ -132,12 +128,8 @@ int image_load(const char *path, int cols, int rows, int cw, int ch, uint32_t bg
 	}
 	if (fit != rgba) free(fit);
 	stbi_image_free(rgba);
-	if (!p || (rgba && !px)) {   /* out of memory: not remembered */
-		free(p);
-		free(px);
-		return 0;
-	}
-	*s = (struct slot){ p, id, cols, rows, px ? tc : 0, px ? tr : 0, cw, ch, bg, px, (unsigned char)(s->gen + 1), ++tick };
+	if (rgba && !px) return 0;   /* out of memory: not remembered */
+	*s = (struct slot){ id, cols, rows, px ? tc : 0, px ? tr : 0, cw, ch, bg, px, (unsigned char)(s->gen + 1), ++tick };
 	held += bytes;
 	return px ? (int)(s - slot) : 0;
 }
