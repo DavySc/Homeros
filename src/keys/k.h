@@ -77,7 +77,6 @@ extern int set_curswant;
 long re_line(long l, long z);   /* the first line of [l, z) where a match can start, else z */
 int  replace_bytes(long l, long col, long ndel, const char *ins, long nins);
 void replace_text(long l, long col, long ndel, const char *s, long n);   /* by core_put() */
-void check_visual_pos(void);   /* the selection's start on the text */
 int  append_lines(long after, const char *s, long n);   /* lines s (joined by '\n') below line after (-1: at the top) */
 int  del_lines(long l, long n);
 int  set_indent(long l, long cols);

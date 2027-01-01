@@ -346,7 +346,15 @@ Choices:
   inserted.  A click, the wheel, Page Up, Page Down and the arrows right
   after one run at none (one that left the cursor in place was none): with the next key typed the previews' text stays as it is, the
   cursors after it, or as far into it as the primary is into its own
-  (mc_ins_cascade_restart(); measured against 0.13 by hand, 2027-01-01).  The spans come from the typed keys
+  (mc_ins_cascade_restart(); measured against 0.13 by hand, 2027-01-01).
+  A drag or a double click ends the insert there before its selection
+  begins, and the insert it returns to runs at the primary only; one from
+  Visual mode runs whole there then, one with a count or of R not at all
+  (as in Neovim).  Not copied: 0.13 runs this at its first cursor in the
+  primary's Visual mode, so the text is lost there or lines go (Q j Q j
+  A, XY, a drag, Esc).  A command on a selection that the mouse or a
+  scroll key (CTRL-B D E F U Y, a page key) made or moved runs at the
+  primary only (kVatomVoid, input_cmdatom.c).  The spans come from the typed keys
   (Neovim's from its redo buffer, which keeps 0.13's arrows; ours keeps
   0.12's): a BS or an arrow that did nothing is dropped, as it never
   reached Neovim's redo buffer.  A replayed BS or Del joins lines only if
@@ -384,14 +392,15 @@ Choices:
   not built yet.  Davy's SPC M is zq* (my-nvim multicursor.lua).  / and
   Enter now keep the last offset, as Neovim's do_search() does.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
-  tests/conform-mc-recorded.json, replayed by make test, holds 2,686
+  tests/conform-mc-recorded.json, replayed by make test, holds 2,714
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
   177 of the review's reduced Insert cases (part 2, measured 2026-12-21),
   27 of a paste or a put at cursors and marks, 836 of zq (part 3:
   hand cases, random zq cases of seeds 1, 4 and 5, from Insert's CTRL-O
   and the review's), 20 of page keys in an insert and of g; and `. after
-  an edit at the cursors, 12 of zq with gn, and 59 of the reviews of page
-  keys, clicks and the wheel in an insert.  A paste goes in at
+  an edit at the cursors, 12 of zq with gn, 59 of the reviews of page
+  keys, clicks and the wheel in an insert, and 28 of drags and of what
+  the mouse or a scroll selected.  A paste goes in at
   each cursor in Insert mode, else at the primary only (measured).
   A paste that ends in a line break, then more: Neovim puts what follows
   at the start of the other cursors' old lines too (Q j Q j, o, "XY\n",
