@@ -4,6 +4,7 @@
 cd "$1" || exit 1
 export HOME=/home/claude/h-$(basename $1); mkdir -p $HOME; export TMPDIR=$HOME/tmp; mkdir -p $TMPDIR
 [ -e $HOME/.why3.conf ] || cp /root/.why3.conf $HOME/ 2>/dev/null
+export XDG_STATE_HOME=$PWD/build/state   # as the Makefile exports it: without it test_tools_pick fails unplanted
 touch "$3"
 while IFS='~' read -r name target prep file old new; do
   [ -z "$name" ] && continue
@@ -18,6 +19,8 @@ if s.count(old) != 1: sys.exit(1)
 open(p, 'w').write(s.replace(old, new))
 PY
   why=""
+  # a failed run can leave a journal that the next run recovers (false catches)
+  case $PWD in /home/claude/t1) rm -f /home/claude/t1/build/state/homeros/journal/*;; /home/claude/tm) rm -f /home/claude/tm/build/state/homeros/journal/*;; esac
   case $target in
     dupes|unused|trace) if timeout 900 make -s $target >$TMPDIR/rp.run 2>&1; then r="NOT CAUGHT"; else r="caught"; fi;;
     *)
