@@ -1,0 +1,12 @@
+# c c with nothing staged, in states the PR's test does not name
+$ mkdir p && cd p && /usr/bin/git init -q -b main && /usr/bin/git config user.email t@t && /usr/bin/git config user.name t && seq 1 9 > f.txt && seq 1 9 > g.txt && /usr/bin/git add . && /usr/bin/git commit -qm init && sed -i 's/^2$/two/' f.txt && /usr/bin/git commit -qam second && sed -i 's/^5$/five/' f.txt && /usr/bin/git commit -qam third
+# a rebase stopped for an edit: nothing staged, nothing unstaged
+$ cd p && GIT_SEQUENCE_EDITOR="sed -i '1s/^pick/edit/'" /usr/bin/git rebase -q -i HEAD~2 2>/dev/null; true
+cd p
+start f.txt
+see two
+keys <Space>gs
+see Head:
+$ sleep 1.5
+keys cc
+see NOSUCH

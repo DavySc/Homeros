@@ -1,0 +1,2 @@
+caught: 5 differences from magit	S2: what status said is never kept	67s
+NOT CAUGHT	S5: only status's first line (the commit) is compared	65s
