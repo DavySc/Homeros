@@ -426,8 +426,8 @@ def gen_keys(r):
 
 LUA = r'''
 -- an error on the screen makes Neovim wait 1 to 4 s before it draws the mode
--- over it (msg_check_for_delay(), normal_redraw_mode_message()); not when a UI
--- shows the messages, which sets 'cmdheight' to 0
+-- over it (os_delay(), from insert_enter() and normal_execute()); not when a
+-- UI shows the messages (ext_messages), which sets 'cmdheight' to 0
 vim.ui_attach(vim.api.nvim_create_namespace('conform'), {ext_messages = true}, function() end)
 vim.o.cmdheight = 1
 local cases = vim.json.decode(io.open(IN):read('*a'))
