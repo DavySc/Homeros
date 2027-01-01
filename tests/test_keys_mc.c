@@ -446,7 +446,7 @@ int main(void)
 	drag(11, 4);
 	CHECK(is("abc x\nefgh    x\n", 0, 1) && cursor(0) == 4);
 	feed("o");
-	CHECK(e.win->col == 5);
+	CHECK(e.win->col == 4);
 	feed("\x1b\x1b");
 	/* and keeps to the text selected, after what the insert put there */
 	fresh("abcd\nefgh");
@@ -455,6 +455,17 @@ int main(void)
 	feed("d");
 	CHECK(is("xyab\nxyefgh\n", 4, 1));
 	feed("\x1b");
+	/* both ends in text just typed at a cursor: what showed selected */
+	fresh("ab cd ef gh");
+	feed("QwQwiXY");
+	drag(4, 9);
+	feed("~\x1b");
+	CHECK(is("xyAB xYcd XYef gh\n", 0, e.buf->mc.n / sizeof(MCursor)));
+	fresh("ab cd ef gh");
+	feed("QwQwiXY");
+	drag(13, 10);
+	feed("~\x1b");
+	CHECK(is("XYab XyCD XYef gh\n", 5, e.buf->mc.n / sizeof(MCursor)));
 	/* an insert from Visual mode runs whole at the cursors then: a double
 	   click on the character the cursor is at, so that nothing moves */
 	fresh("a b\nd e\ng h");
@@ -463,6 +474,12 @@ int main(void)
 	drag(6, 6);
 	feed("\x1bW\x1b");
 	CHECK(is("X Wb\nX e\nX h\n", 2, 2) && cursor(0) == 0 && cursor(1) == 5);
+	/* which leaves the text selected, wherever it goes */
+	fresh("abcd\nefgh");
+	feed("QjvcXY");
+	drag(7, 6);
+	feed("d\x1b");
+	CHECK(is("XYb\nXYfgh\n", 2, 1));
 	/* a click that CTRL-G took is none of its keys: with nothing else
 	   typed since CTRL-O there is none to drop */
 	fresh("a b\nd e");

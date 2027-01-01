@@ -233,7 +233,11 @@ static void typed(int k)
    arrow right after one */
 static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }
 static int mouse(int k) { return k >= KEY_MOUSE && k < KEY_PASTE; }
-static int scroll(int k) { return page(k) || mouse(k) || k == 2 || k == 4 || k == 5 || k == 6 || k == 21 || k == 25; }   /* CTRL-B D E F U Y */
+/* (in Insert mode CTRL-D and the like are editing keys) */
+static int scroll(int k)
+{
+	return mouse(k) || page(k) || (E->mode == MODE_NORMAL && (k == 2 || k == 4 || k == 5 || k == 6 || k == 21 || k == 25));   /* CTRL-B D E F U Y */
+}
 static int arrow(int k) { return (k >= KEY_UP && k <= KEY_RIGHT) || k == KEY_HOME || k == KEY_END; }
 static int leap(int k)
 {
@@ -539,24 +543,22 @@ static void rebase(void)
 }
 
 /* mc_ins_preview_set(): text s, n bytes, as every preview (the first
-   one's text tells whether it changed), the primary cursor and its
-   selection kept on their text; a cursor goes only in a cascade, which a rebase() follows */
+   one's text tells whether it changed), the primary cursor kept on its
+   text; a cursor goes only in a cascade, which a rebase() follows */
 static void preview(const char *s, size_t n)
 {
 	static Str was;
 	region(&was, tmp()[0].at, tmp()[1].at);
 	if (was.n == n && !memcmp(was.s, s, n)) return;
-	MCursor t[2] = { { pos_byte(cur()), 0 }, { VIsual_active ? pos_byte(VIsual) : 0, 0 } };
-	str_add(&B->mclast, (const char *)t, sizeof t);
-	sp.k += 2;
+	MCursor t = { pos_byte(cur()), 0 };
+	str_add(&B->mclast, (const char *)&t, sizeof t);
+	sp.k++;
 	core_mc_replay = 1;
-	for (size_t f = 0; f + 4 < sp.k; f += 2) core_edit(E, tmp()[f].at, tmp()[f + 1].at - tmp()[f].at, s, n);
+	for (size_t f = 0; f + 3 < sp.k; f += 2) core_edit(E, tmp()[f].at, tmp()[f + 1].at - tmp()[f].at, s, n);
 	core_mc_replay = 0;
 	B->mclast.n -= sizeof t;
-	sp.k -= 2;
-	MCursor *e = (MCursor *)(B->mclast.s + B->mclast.n);
-	setcur(pos_at(e[0].at));
-	if (VIsual_active) VIsual = pos_at(e[1].at);
+	sp.k--;
+	setcur(pos_at(((MCursor *)(B->mclast.s + B->mclast.n))->at));
 }
 
 /* mc_drop() (a reload, a buffer filled anew) took the temps with the
@@ -686,6 +688,16 @@ static int commit(void)
 	return !first;
 }
 
+/* p on a character of its line, or at the line's end if it was there (eol) */
+static Pos onto(Pos p, int eol)
+{
+	setcur(p);
+	check_cursor();
+	p = cur();
+	if (!eol && !gchar_cursor() && p.col) dec(&p);
+	return p;
+}
+
 /* mc_clock_edge(): at a typed command's end, one that changed the text
    runs again at every cursor; in Insert mode, mc_ins_cascade() */
 void mc_clock_edge(void)
@@ -699,8 +711,19 @@ void mc_clock_edge(void)
 	   double click ends the insert, which runs there first */
 	if (VIsual_active && roll && pos_byte(cur()) != was) {
 		ck[nck - 1] = KEY_ESC;
+		Pos p = cur(), v = VIsual;
+		int pe = !gchar_cursor(), ve = (setcur(v), !gchar_cursor());
+		setcur(p);
+		/* what shows at the cursors is typed again in its place: the
+		   selection keeps its lines and columns; else it keeps to its
+		   text */
 		if (live()) commit();
-		else if (vis == 1 && ins && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);
+		else {
+			if (vis == 1 && ins && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);
+			p = cur(), v = VIsual;
+		}
+		VIsual = onto(v, ve);
+		setcur(onto(p, pe));
 		vis |= 2;
 	}
 	/* zq's motion has run, from Insert's CTRL-O too: the insert resumed

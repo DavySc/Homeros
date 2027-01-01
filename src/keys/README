@@ -392,15 +392,16 @@ Choices:
   not built yet.  Davy's SPC M is zq* (my-nvim multicursor.lua).  / and
   Enter now keep the last offset, as Neovim's do_search() does.
   tools/conform.py --mc runs random keys against nvim 0.13 ($NVIM);
-  tests/conform-mc-recorded.json, replayed by make test, holds 2,714
+  tests/conform-mc-recorded.json, replayed by make test, holds 2,722
   cases that matched: 963 of seed 2 (part 1), 592 of seeds 4 and 5 and
   177 of the review's reduced Insert cases (part 2, measured 2026-12-21),
   27 of a paste or a put at cursors and marks, 836 of zq (part 3:
   hand cases, random zq cases of seeds 1, 4 and 5, from Insert's CTRL-O
   and the review's), 20 of page keys in an insert and of g; and `. after
   an edit at the cursors, 12 of zq with gn, 59 of the reviews of page
-  keys, clicks and the wheel in an insert, and 28 of drags and of what
-  the mouse or a scroll selected.  A paste goes in at
+  keys, clicks and the wheel in an insert, and 36 of drags, of what the
+  mouse or a scroll selected and of CTRL-U and the like in an insert from
+  Visual mode.  A paste goes in at
   each cursor in Insert mode, else at the primary only (measured).
   A paste that ends in a line break, then more: Neovim puts what follows
   at the start of the other cursors' old lines too (Q j Q j, o, "XY\n",

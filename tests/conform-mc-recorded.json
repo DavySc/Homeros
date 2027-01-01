@@ -99883,5 +99883,311 @@
 "a"
 ]
 }
+},
+{
+"text": "ab cd\nef gh\nij kl\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"c",
+"X",
+"Y",
+"<C-u>",
+"Z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"lines": [
+"Zb cd",
+"Zf gh",
+"Zj kl"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "ab cd\nef gh\nij kl\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"<C-v>",
+"I",
+"X",
+"Y",
+"<C-u>",
+"Z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+],
+"cursor": [
+3,
+0
+],
+"lines": [
+"Zab cd",
+"Zef gh",
+"Zij kl"
+]
+}
+},
+{
+"text": "ab cd\nef gh\nij kl\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"c",
+"X",
+"<C-v>",
+"<C-d>",
+"Z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+2
+],
+[
+2,
+2
+]
+],
+"lines": [
+"X\u0004Zb cd",
+"X\u0004Zf gh",
+"X\u0004Zj kl"
+],
+"cursor": [
+3,
+2
+]
+}
+},
+{
+"text": "ab cd\nef gh\nij kl\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"v",
+"c",
+"X",
+"<C-v>",
+"\u0005",
+"Z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"X\u0005Zb cd",
+"X\u0005Zf gh",
+"X\u0005Zj kl"
+],
+"cursor": [
+3,
+2
+],
+"mc": [
+[
+1,
+2
+],
+[
+2,
+2
+]
+]
+}
+},
+{
+"text": "iXY\nab cd\nef gh\n",
+"keys": [
+"\"",
+"q",
+"y",
+"y",
+"j",
+"Q",
+"j",
+"@",
+"q",
+"<C-u>",
+"Z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+2,
+2
+]
+],
+"lines": [
+"iXY",
+"XYZab cd",
+"XYZef gh"
+],
+"cursor": [
+3,
+2
+]
+}
+},
+{
+"text": "\tab cd\n\tef gh\n\tij kl\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"w",
+"v",
+"c",
+"X",
+"<C-t>",
+"<C-d>",
+"<C-d>",
+"Z",
+"<Esc>"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"XZab cd",
+"XZef gh",
+"    XZj kl"
+],
+"mc": [
+[
+1,
+1
+],
+[
+2,
+1
+]
+],
+"cursor": [
+3,
+5
+]
+}
+},
+{
+"text": "ab cd ef gh\nab cd ef gh\nab cd ef gh\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"V",
+"c",
+"X",
+"Y",
+"<LeftMouse:0,4>",
+"<LeftDrag:0,5>",
+"<LeftRelease:0,5>",
+"U"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+1,
+0
+],
+"mc": [
+[
+1,
+1
+],
+[
+2,
+1
+]
+],
+"lines": [
+"XY",
+"XY",
+"XY"
+]
+}
+},
+{
+"text": "ab cd ef gh\nab cd ef gh\nab cd ef gh\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"V",
+"c",
+"X",
+"Y",
+"Z",
+"<LeftMouse:2,4>",
+"<LeftDrag:2,5>",
+"<LeftRelease:2,5>",
+"d"
+],
+"mc": 1,
+"nvim": {
+"cursor": [
+3,
+0
+],
+"lines": [
+"XYZ",
+"XYZ",
+"Z"
+],
+"mc": [
+[
+1,
+2
+],
+[
+2,
+2
+]
+]
+}
 }
 ]

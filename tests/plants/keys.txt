@@ -856,14 +856,18 @@ keys: multiple cursors: a scroll key that moves nothing makes a selection the pr
 keys: multiple cursors: a double click that leaves the cursor in place in an insert from Visual mode runs at the cursors~test TESTS=keys_mc~~src/keys/mc.c~	was = VIsual_active ? pos_byte(cur()) : SIZE_MAX;~	was = vis ? pos_byte(cur()) : SIZE_MAX;
 keys: multiple cursors: CTRL-D after f in Visual mode is taken as a scroll (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	roll = scroll(k) && normal_mappable(0);~	roll = scroll(k);
 keys: multiple cursors: CTRL-D in Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~|| k == 4 || k == 5 || k == 6~|| k == 5 || k == 6
-keys: multiple cursors: CTRL-B in Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~|| k == 2 || k == 4~|| k == 4
+keys: multiple cursors: CTRL-B in Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(k == 2 || k == 4~(k == 4
 keys: multiple cursors: CTRL-Y in Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~|| k == 21 || k == 25~|| k == 21
-keys: multiple cursors: a drag does not end the insert at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (live()) commit();¶		else if (vis == 1~		if (0) commit();¶		else if (vis == 1
-keys: multiple cursors: an insert from Visual mode that a drag ends is lost at the cursors~test TESTS=keys_mc~~src/keys/mc.c~		else if (vis == 1 && ins && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);~		(void)0;
+keys: multiple cursors: a drag does not end the insert at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (live()) commit();¶		else {~		if (!live()) {
+keys: multiple cursors: an insert from Visual mode that a drag ends is lost at the cursors~test TESTS=keys_mc~~src/keys/mc.c~			if (vis == 1 && ins && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);~			(void)0;
+keys: multiple cursors: a drag's selection of text that the insert takes away ends past the line~test TESTS=keys_mc~~src/keys/mc.c~	if (!eol && !gchar_cursor() && p.col) dec(&p);~	(void)eol;
+keys: multiple cursors: a drag's selection becomes the kind the cursors selected (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~, VIsual_mode = s->vmode~
 keys: multiple cursors: a click in an insert from Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	} else if (roll) nck--;~	}
 keys: multiple cursors: a click that CTRL-G took drops a key before it, or one before the first~test TESTS=keys_mc~~src/keys/mc.c~ n = roll = 0;~ n = 0;
 keys: multiple cursors: the text typed before a drag is lost at the first cursor~test TESTS=keys_mc~~src/keys/mc.c~	VIsual_active = 0;   /* in Neovim~	/* in Neovim
-keys: multiple cursors: the previews' end moves a drag's selection off its text~test TESTS=keys_mc~~src/keys/mc.c~	if (VIsual_active) VIsual = pos_at(e[1].at);~	(void)e;
+keys: multiple cursors: a drag's selection starts past what the insert typed at a cursor~test TESTS=keys_mc~~src/keys/mc.c~			p = cur(), v = VIsual;¶		}¶		VIsual = onto(v, ve);~			p = cur();¶		}¶		v = VIsual;¶		VIsual = onto(v, ve);
+keys: multiple cursors: a drag's selection ends past what the insert typed at a cursor~test TESTS=keys_mc~~src/keys/mc.c~			p = cur(), v = VIsual;¶		}~			v = VIsual;¶		}¶		p = cur();
+keys: multiple cursors: CTRL-U in an insert from Visual mode or a register is skipped at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(E->mode == MODE_NORMAL && (k == 2~(1 && (k == 2
 keys: multiple cursors: the insert that a drag ends moves the selection off its text~test TESTS=keys_mc~~src/keys/mc.c~, VIsual = pos_at(t[2].at);~;
 keys: multiple cursors: zq from Insert's CTRL-O places its cursors only once the insert ends (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!VIsual_active && !normal_pending()) mc_zq_steps();¶	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }~	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }¶	if (!VIsual_active && !normal_pending()) mc_zq_steps();
 keys: multiple cursors: zq's target from Insert's CTRL-O is typed as text (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		E->mode = MODE_NORMAL, ins_state(1);~		ins_state(1);
