@@ -74,6 +74,18 @@ static char *log_read(size_t *n)
 	return t;
 }
 
+/* the requests cancelled so far, each an id on a line of its own */
+static int cancels(void)
+{
+	char p[PATH_MAX + 40];
+	int n = 0;
+	snprintf(p, sizeof p, "%s.cancel", logf);
+	FILE *f = fopen(p, "r");
+	for (int c; f && (c = getc(f)) != EOF; ) n += c == '\n';
+	if (f) fclose(f);
+	return n;
+}
+
 static int indented;   /* a list's text had indent (the list shows it without) */
 
 /* the lines of the log after n0, each as recorded (the case's directory
@@ -733,8 +745,9 @@ int main(int argc, char **argv)
 			table->lang = json_get(line, tk, 0, "lang") >= 0 ? "lua" : "c";
 			size_t n0, n;
 			free(log_read(&n0));
+			int nc = json_get(line, tk, 0, "cancels"), c0 = cancels();
 			char *keys = str(line, json_get(line, tk, 0, "keys")), *w = str(line, json_get(line, tk, 0, "want"));
-			for (char *c = keys; *c; c++) { feed(&e, *c == 0x1c ? 0 : (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
+			for (char *c = keys; *c; c++) { if (*c == 0x1e) core_buf_alt(&e); else feed(&e, *c == 0x1c ? 0 : (unsigned char)*c); for (int t = 0; t < 10; t++) loop_once(10); }
 			/* the float beside the list: what it holds, and where */
 			int pop = json_get(line, tk, 0, "pop"), row = e.win->y + (int)e.win->line - (int)e.win->top;
 			got.n = 0;
@@ -773,6 +786,7 @@ int main(int argc, char **argv)
 			if ((strcmp(got.s, w) || (nr >= 0 && asks != json_int(line, tk, nr)) || (rs && !strstr(l + n0, rs))) && bad++ < 5)
 				fprintf(stderr, "case %ld (completion %s): want [%s] %ld asks%s%s, core [%s] %d asks\n", k, keys, w, nr >= 0 ? json_int(line, tk, nr) : -1L,
 				        rs ? " with " : "", rs ? rs : "", got.s, asks);
+			if (nc >= 0 && (c0 = cancels() - c0) != json_int(line, tk, nc) && bad++ < 5) fprintf(stderr, "case %ld (completion %s): %d requests cancelled\n", k, keys, c0);
 			free(keys); free(w); free(l); free(rs);
 			ncomp++;
 		} else {

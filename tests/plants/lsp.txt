@@ -270,6 +270,11 @@ lsp: \S asks at the line's start, not the cursor~test TESTS=lsp~~src/lsp/lsp.c~	
 lsp: completion: one request out at most (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~enum { COMPS = 2 };~enum { COMPS = 1 };
 lsp: completion: no limit on the requests out (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~enum { COMPS = 2 };~enum { COMPS = 99 };
 lsp: completion: cancelled requests count as out (Complete dead, test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	for (Raw *r = raws; d && d->compid && r; r = r->link)¶		if (r->fn == completed && r->id >= d->compid && ~	for (Raw *r = raws; d && r; r = r->link)¶		if (r->fn == completed && 
+lsp: completion: an item without sortText left out (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~st >= 0 ? st : json_get(m, tk, x, "label")~st
+lsp: completion: an error ends the asking (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~int inc = !!err || json_true~int inc = json_true
+lsp: completion: an older answer not taken after an error (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (r < 0) { a->it(~	if (r < 0) { d->compid = a->id; a->it(
+lsp: completion: a server's death takes the list shown away (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (r < 0) { a->it(~	if (r < 0 && m) { a->it(
+lsp: completion: another file's requests cancelled too (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~r->id >= d->compid && !strcmp(((Ask *)r->ctx)->uri, d->uri)) {~r->id >= d->compid) {
 lsp: completion: an older answer replaces a newer one (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~	d->compid = a->id;¶	items_free();~	items_free();
 lsp: completion: C's type left out of a suggestion's signature (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~c ? t : "", c ? " " : ""~"", ""
 lsp: completion: another language's type before the name (test_lsp_locs)~test TESTS=lsp_locs~~src/lsp/lsp.c~int c = det && (!strcmp(lang, "c") || !strcmp(lang, "cpp"));~int c = det && lang;

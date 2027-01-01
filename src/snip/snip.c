@@ -709,7 +709,7 @@ static int parts(const char *q, size_t n, const char *w)
 
 static const char *qs;           /* the query rank() sorts for */
 static size_t nqs;
-static int given;               /* the popup with nothing typed */
+static int given;               /* 1: the popup with nothing typed, in the given order (a table's columns); 2: a server's, by sortText */
 
 /* [x] and "x" match as x does */
 static const char *inner(const char *w) { return w + (*w == '[' || *w == '"'); }
@@ -719,8 +719,14 @@ static int exact(const char *w)
 	return nqs && !strncasecmp(x, qs, nqs) && (!x[nqs] || (x > w && !x[nqs + 1]));
 }
 
-/* nvim-cmp's comparators (exact, score, length, order), pri before the
-   score */
+static const LspItem *lv;        /* the server's items, kept until its next answer */
+static int lsp_on(const Buf *b) { return b->lsp && !ext(b, ".sql"); }
+
+/* nvim-cmp's default comparators (exact, score, sort_text, length, order),
+   pri before the score.  Its recently_used, locality and kind, between the
+   score and sort_text, are left out: they would put their guess before
+   clangd's (Davy, 2027-01-01, the CLion plan).  A server's every item has a
+   sortText, so length is only for ours. */
 static int by_rank(const void *x, const void *y)
 {
 	int i = *(const int *)x, j = *(const int *)y;
@@ -728,14 +734,16 @@ static int by_rank(const void *x, const void *y)
 	int ea = exact(pool.s + a->w), eb = exact(pool.s + b->w);
 	if (ea != eb) return eb - ea;
 	if (a->pri != b->pri) return a->pri - b->pri;
-	if (given) return i - j;   /* nothing typed: the given order, a table's columns in theirs */
 	if (score[i] != score[j]) return score[j] > score[i] ? 1 : -1;
+	int s = given == 2 ? strcmp(lv[a->of].sort, lv[b->of].sort) : 0;
+	if (given) return s ? s : i - j;
 	size_t la = strlen(pool.s + a->w), lb = strlen(pool.s + b->w);
 	return la != lb ? la < lb ? -1 : 1 : i - j;
 }
 
 /* items: the cands that match the n bytes of q (n 0: all), best first;
-   cmp: by nvim-cmp's word parts (the popup), else as snacks' picker */
+   cmp: by nvim-cmp's word parts (the popup; 2: the server's items), else
+   as snacks' picker */
 static int rank(const char *q, size_t nq, int cmp)
 {
 	int n = NCAND(cands);
@@ -757,7 +765,7 @@ static int rank(const char *q, size_t nq, int cmp)
 		score[i] = nq ? !cmp || parts(q, nq, w) || (d && parts(q, nq, d + 1)) ? match_score(&m, w, strlen(w), NULL, 0) : 0 : 1;
 		if (score[i] > 0) pick[npick++] = i;
 	}
-	qs = q, nqs = cmp ? nq : 0, given = cmp && !nq;   /* the picker keeps snip_get's order */
+	qs = q, nqs = cmp ? nq : 0, given = cmp == 2 ? 2 : cmp && !nq;   /* the picker keeps snip_get's order */
 	if (npick) qsort(pick, npick, sizeof *pick, by_rank);
 	for (int i = 0; i < npick; i++) {
 		const Cand *c = &CAND(cands, pick[i]);
@@ -896,19 +904,16 @@ static void close_pum(Editor *e)
    that is still out is waited for, not cancelled by the next key as VS
    Code does while a list is incomplete: clangd takes longer than a key,
    and no list came until the typing stopped.  Its items are the cands
-   (pri 0, of: the index in lv), the server's order last. */
-static const LspItem *lv;
+   (pri 0, of: the index in lv). */
 static int linc, grown;         /* linc: that list was incomplete, or none came yet; grown: the word has, unasked */
 static size_t from;             /* the column last asked about */
-
-static int lsp_on(const Buf *b) { return b->lsp && !ext(b, ".sql"); }
 
 static void lsp_show(Editor *e)
 {
 	const unsigned char *l;
 	size_t a = word_start(e, &l, 0);
 	int ok = W.ok && !fresh(e, a);
-	core_pum(e, items, ok ? rank((const char *)l + a, e->win->col - a, 1) : 0, -1, a);
+	core_pum(e, items, ok ? rank((const char *)l + a, e->win->col - a, 2) : 0, -1, a);
 }
 
 static void lsp_got(void *ctx, const LspItem *v, int n, int inc);
@@ -923,9 +928,11 @@ static void lsp_ask(Editor *e, int trig, int more)
 static void lsp_got(void *ctx, const LspItem *v, int n, int inc)
 {
 	Editor *e = ctx;
-	pool.n = cands.n = 0;
-	for (int i = 0; i < n; i++) cand(&cands, v[i].word, strlen(v[i].word), (size_t)i, v[i].kind ? v[i].kind : "Text", v[i].menu, 0);
-	lv = v, linc = inc, W.ok = n > 0;
+	if (n >= 0) {
+		pool.n = cands.n = 0;
+		for (int i = 0; i < n; i++) cand(&cands, v[i].word, strlen(v[i].word), (size_t)i, v[i].kind ? v[i].kind : "Text", v[i].menu, 0);
+		lv = v, linc = inc, W.ok = n > 0;
+	}
 	if (e->mode != MODE_INSERT || W.b != e->buf) return;
 	lsp_show(e), core_changed = 1;
 	if (!inc) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);   /* an older question's answer would lack what this list has */
