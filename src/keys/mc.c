@@ -201,7 +201,7 @@ int mc_next(void)
 {
 	char pat[IDENT_PAT];
 	if (ident_pat(pat, 0, '*') < 0) return 0;
-	search_set(pat);
+	search_set(pat, '/');
 	if (mark_at(pos_byte(cur()), 0) < 0) add(pos_byte(cur()));
 	return 1;
 }
