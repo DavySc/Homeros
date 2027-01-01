@@ -747,7 +747,13 @@ int main(int argc, char **argv)
 					fprintf(stderr, "case %ld (completion %s): the float wants [%s], core [%s] at %d, cursor %d\n", k, keys, p, got.s, e.pop ? e.pop->y : -1, row);
 				free(p);
 			}
-			if (pop >= 0 && e.pop && json_get(line, tk, 0, "under") < 0 && (size_t)e.pop->h != text_lines(e.pop->buf->text) && bad++ < 5) fprintf(stderr, "case %ld (completion %s): %d rows of [%s]\n", k, keys, e.pop->h, got.s);
+			int rows = json_get(line, tk, 0, "rows");   /* of the text, where it is cut */
+			if (pop >= 0 && e.pop && e.pop->h != (rows >= 0 ? (int)json_int(line, tk, rows) : (int)text_lines(e.pop->buf->text)) && bad++ < 5) fprintf(stderr, "case %ld (completion %s): %d rows of [%s]\n", k, keys, e.pop->h, got.s);
+			if (pop >= 0 && e.pop) {   /* drawn over the list, where they share a place */
+				if (!wg.rows) CHECK(!grid_resize(&wg, 24, 80));
+				core_draw(&e, NULL, &wg);
+				if (e.pop && wg.c[(e.pop->y + e.pop->h - 1) * wg.cols + e.pop->x].bg != FACE_NORMAL_FLOAT && bad++ < 5) fprintf(stderr, "case %ld (completion %s): the float is not on the screen\n", k, keys);
+			}
 			if (json_get(line, tk, 0, "none") >= 0 && e.pop && bad++ < 5) fprintf(stderr, "case %ld (completion %s): a float\n", k, keys);
 			feed(&e, 0x1b);
 			/* the server logs a request when it reads it: wait for it (a

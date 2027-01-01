@@ -595,7 +595,8 @@ def slow():
     """Completion from a server slower than the keys (Davy, 2026-12-29):
     events [n, i, result, ms]: once the n-th request came, ms later, request
     i is answered; one without is never.  pop: what the float beside the list
-    holds then, above the cursor, at the window's bottom or under the cursor;
+    holds then, above the cursor, at the window's bottom or under the cursor,
+    rows of it where cut;
     none: no float; sig: signatureHelp's answer; \x1c types C-Space"""
     it = lambda *w: [{'label': x} for x in w]
     inc = lambda *w: {'isIncomplete': True, 'items': it(*w)}
@@ -603,6 +604,7 @@ def slow():
     c = lambda **o: dict({'files': {'m.c': t}, 'cur': [0, 0]}, **o)
     doc = [{'label': ' print(int x)', 'filterText': 'print', 'insertText': 'print', 'detail': 'void', 'documentation': 'Prints x.'},
            {'label': ' printf(char *f)', 'filterText': 'printf', 'insertText': 'printf', 'detail': 'int', 'documentation': {'kind': 'markdown', 'value': 'Prints *f*.'}}]
+    many = [{'label': 'pr%d' % i, 'documentation': '\n'.join('line %d' % j for j in range(30))} for i in range(20)]
     sig = lambda keys, **o: c(keys=keys, events=[[1, 1, doc]], want='int x;\npr\nint y;\n', nreq=1, **o)
     return [
         # the first letter's answer is shown, though the word has grown
@@ -629,8 +631,10 @@ def slow():
         # a language whose type does not go before the name: below it
         sig('opr\x13', pop=['print(int x)\nvoid\n'], bottom=1, lang='lua'),
         # a list above the cursor is not covered, though more rows are there
-        dict(sig('opr\x13', pop=['line 0', 'line 29'], under=1), files={'m.c': '\n' * 30}, cur=[12, 0], want='\n' * 13 + 'pr\n' + '\n' * 17,
-             events=[[1, 1, [{'label': 'pr%d' % i, 'documentation': '\n'.join('line %d' % j for j in range(30))} for i in range(20)]]]),
+        dict(sig('opr\x13', pop=['line 0', 'line 29'], under=1, rows=8), files={'m.c': '\n' * 30}, cur=[12, 0], want='\n' * 13 + 'pr\n' + '\n' * 17,
+             events=[[1, 1, many]]),
+        # a list down to the window's last row, the cursor near its first: over the list's far half
+        dict(sig('opr\x13', pop=['line 0', 'line 29'], bottom=1, rows=10), events=[[1, 1, many]]),
         # C-Space over a signature's float: C-s shows the suggestion's
         c(keys='opr\x05\x13\x1c\x13', events=[[1, 1, doc], [2, 2, doc]], sig={'signatures': [{'label': 'pr(long z)'}]}, want='int x;\npr\nint y;\n', nreq=2,
           pop=['void print(int x)', 'Prints x.'], bottom=1),

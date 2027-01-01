@@ -629,12 +629,13 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 	int wrow = w->frame->s.wrow, wcol = w->frame->s.wcol, below = w->h - wrow > wrow, far = 0;
 	/* the other side of the cursor than the completion popup's; where the
 	   text does not fit there, the popup's side when that has more room
-	   left beside the popup, at its far end */
+	   left beside the popup, at its far end; over the popup's far half
+	   where neither has room to say anything */
 	int pum = pum_side(e), room = below ? w->h - wrow : wrow;
 	if (pum) {
-		int left = w->h - 1 - abs(pum);
 		room = pum > 0 ? wrow : w->h - wrow - 1;
-		left -= room;
+		int its = w->h - 1 - room, left = its - abs(pum);
+		if (room < 5 && left < 5) left = its / 2;
 		far = height > room && left > room;
 		below = far == (pum > 0);
 		if (far) room = left;
