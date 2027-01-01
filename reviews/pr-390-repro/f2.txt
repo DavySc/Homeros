@@ -1,0 +1,35 @@
+# probe 2: the catalogue changes on disk while a snippet is being filled and while the popup is open
+$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '```sql\n-- hkping : one row\nselect 1 as pong;\n```\n```sql\n-- hkrow : put a row in\ninsert into ${1:tab} (${2:col}) values (@${2:col});\n```\n```sql\n-- hkmany : put many in\ninsert into ${1:tab} (${2*, :${2:col}}) values (${2*, :@${2:col}});\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+start q.sql
+see q.sql
+keys icreate table parcel (weight int, height int);<CR>hkmany
+see put many in
+keys <C-y>
+$ sleep 1; printf '```sql\n-- hkother : other\nselect 3;\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+keys par
+see parcel
+keys <Tab>height,wei
+see weight
+keys <Tab><Tab>
+see insert into par (height, wei) values (@height, @wei);
+keys <CR>hko
+see other
+$ sleep 1; printf '```sql\n-- hkthird : third\nselect 4;\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+keys t
+not other
+keys <Esc>ohkth
+see third
+keys <Esc><Space>ishk
+see hkthird
+$ sleep 1; printf '```sql\n-- hkfourth : fourth\nselect 5;\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+keys <CR>
+see no snippet hkthird
+keys ohkf
+see fourth
+keys <C-y>
+see select 5;
+$ rm "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+keys <CR>hkf
+not fourth
+keys <Esc>:qa!<CR>
+end
