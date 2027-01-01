@@ -366,7 +366,9 @@ without `pass=` logs in without a password. The run is cut on `;` as the
 server's own `Lexer.cpp` reads strings, heredocs and comments, each
 statement a request, and the ones after an error run too. SET, USE and
 temporary tables last while the connection does: they live in a session of
-the server's, which it drops after an hour without a statement. After each
+the server's, which it drops after an hour without a statement or when it
+restarts; then F5 says so, runs nothing, and the next one logs in again, in
+the line's database. After each
 result come what it took and its query id (for `system.query_log`), as
 clickhouse-client says it: the time and what was read are left out of an
 answer over 1 MB, whose header goes out before the end. A `FORMAT` clause's

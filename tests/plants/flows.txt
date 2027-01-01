@@ -221,6 +221,15 @@ flow sql_ch: completion quotes every name in small letters~flows FLOWS=tests/flo
 flow sql_ch: Enter on an error goes nowhere~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~int pg = kind(&s->spec);~int pg = s->spec.pg;
 flow sql_ch: SPC l runs the query, not its EXPLAIN~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.plan = s->plan % COUNTS, s->db.c.brief~s->db.c.brief
 flow sql_ch: :w lays its SQL out~flows FLOWS=tests/flow_sql_ch.txt~~src/sqlfmt/sqlfmt.c~return d == 'o' || d == 'c' ||~return d == 'o' ||
+flow sql_ch: a KILL that found nothing is never sent again~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~loop_timer(rekill, s, 100);~(void)0;
+flow sql_ch: a name in backticks is its last word~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~tsql_byte(&r, p) == '`') {~tsql_byte(&r, p) == '`' && 0) {
+flow sql_ch: a name's backticks are part of it~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~c == '`' ? c : '"') && (!~'"') && (!
+flow sql_ch: a view listed as a table~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/names.c~engine LIKE '%View'), 'V', 'T') k~engine LIKE '%View'), 'T', 'T') k
+flow sql_ch: :Disconnect between runs says not connected~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~S[i]->nr == e->buf->nr) && S[i]->fd != -1)~S[i]->nr == e->buf->nr) && S[i]->fd >= 0)
+flow sql_ch: a connection at rest is never closed~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~if (s->fd != -1 || s->kill >= 0) db_close(&s->db);~if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
+flow sql_ch: SPC L sends SQL Server's SET~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~if (!s->plan || s->spec.ch || (s->plan >= COUNTS~if (!s->plan || (s->plan >= COUNTS
+flow sql_ch: a refused login gives no hint~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~ || strstr(m, "AUTHENTICATION_FAILED")~
+flow sql_ch: a lost session leaves it open whether the statement ran~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~strstr(db_net(&s->db)->err, "SESSION_NOT_FOUND")~strstr(db_net(&s->db)->err, "SESSION_NOT_FOUND!")
 flow sql_ch: the row counts are explained, not run~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.plan = s->plan % COUNTS,~s->db.c.plan = s->plan,
 flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	if (c == 'S' && d) {~	if (c == 'Z' && d) {
 flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~

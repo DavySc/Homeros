@@ -969,13 +969,13 @@ sql: ClickHouse: SPC L explains a SET~test TESTS=sql_ch~~src/sql/ch.c~else if (c
 sql: ClickHouse: a query's time told though the answer began before its end~test TESTS=sql_ch~~src/sql/ch.c~((double)c->set == c->whole || (!c->grid~(1 || (!c->grid
 sql: ClickHouse: K shows a table without rows~test TESTS=sql_ch~~src/sql/ch.c~if (c->brief && !c->set && c->status == 200) o->n = was;~if (0) o->n = was;
 sql: ClickHouse: K says nothing when nothing was found~test TESTS=sql_ch~~src/sql/ch.c~c->brief && c->rows == c->had ?~c->brief && !c->rows ?
-sql: ClickHouse: a KILL that came too early is not sent again (ChCancel once)~test TESTS=sql_ch~~src/sql/ch.c~if (!gone && stop(c)) gone = 1;~gone = 1;
+sql: ClickHouse: a KILL that came too early is not sent again (ChCancel once)~test TESTS=sql_ch~~src/sql/ch.c~if (!gone) k->in.n = 0, c->again = 1;~gone = 1;
 sql: ClickHouse: a KILL that found the query is sent again~test TESTS=sql_ch~~src/sql/ch.c~b + 9 < k->in.s + k->in.n || ~0 && 
 sql: ClickHouse: the KILL names the statement before~test TESTS=sql_ch~~src/sql/ch.c~ASYNC FORMAT TSV", c->id, c->nq);~ASYNC FORMAT TSV", c->id, c->nq - 1);
 sql: ClickHouse: a cancelled run goes on with its next statement~test TESTS=sql_ch~~src/sql/ch.c~!c->pipe && c->state != CH_CANCEL && (more~!c->pipe && (more
 sql: ClickHouse: a cancelled statement's error shown~test TESTS=sql_ch~~src/sql/ch.c~if (c->quiet) return 0;~
 sql: ClickHouse: the KILL's connection outlives the run~test TESTS=sql_ch~~src/sql/ch.c~net_close(&c->l.net), net_close(&c->kill.net);¶		const~net_close(&c->l.net);¶		const
-sql: ClickHouse: the statements are not in one session~test TESTS=sql_ch~~src/sql/ch.c~"session_id=%s&session_timeout=3600&query_id=~"xession_id=%s&session_timeout=3600&query_id=
+sql: ClickHouse: the statements are not in one session~test TESTS=sql_ch~~src/sql/ch.c~"session_id=%s&session_timeout=~"xession_id=%s&session_timeout=
 sql: ClickHouse: the line's database never used~test TESTS=sql_ch~~src/sql/ch.c~|| (*db && str_addz(&q, ";USE `"));~|| (*db && str_addz(&q, ";SELECT `"));
 sql: ClickHouse: a ` in the database's name ends it~test TESTS=sql_ch~~src/sql/ch.c~strchr("`\\", *p) && str_add~strchr("\\", *p) && str_add
 sql: ClickHouse: a refused login's reason lost~test TESTS=sql_ch~~src/sql/ch.c~		return dead(c, w);~		return dead(c, "refused");
@@ -986,12 +986,20 @@ sql: ClickHouse: a chunk's size read past its line~test TESTS=sql_ch~~src/sql/ch
 sql: ClickHouse: the login's version with its line break~test TESTS=sql_ch~~src/sql/ch.c~(int)strcspn(b->s, "\n"), b->s);~(int)b->n, b->s);
 sql: ClickHouse: a long chunk size cut in two is an error (fuzz)~fuzz FUZZERS=sql_ch FUZZ_SECONDS=60~~src/sql/ch.c~(e = memchr(p, '\n', n < 64 ? n : 64))~(e = memchr(p, '\n', n))
 sql: ClickHouse: an error is followed by "nothing here"~test TESTS=sql_ch~~src/sql/ch.c~	c->had = UINT64_MAX;~	;
+sql: ClickHouse: a statement goes on in a new session when the old one is lost~test TESTS=sql_ch~~src/sql/ch.c~c->nq > 1 ? "&session_check=1" : ""~""
+sql: ClickHouse: the login asks for a session that is not there yet~test TESTS=sql_ch~~src/sql/ch.c~c->nq > 1 ? "&session_check=1" : ""~"&session_check=1"
+sql: ClickHouse: after the session is lost the next statement is sent~test TESTS=sql_ch~~src/sql/ch.c~ || (n > 10 && !memcmp(m, "Code: 372.", 10))~
+sql: ClickHouse: a KILL that found nothing is sent again at once~test TESTS=sql_ch~~src/sql/ch.c~if (!gone) k->in.n = 0, c->again = 1;~if (!gone && stop(c)) gone = 1;
+sql: ClickHouse: an IPv6 host without its brackets~test TESTS=sql_ch~~src/sql/ch.c~six = !!strchr(c->host, ':');~six = 0;
+sql: ClickHouse: a header's name in small letters not found~test TESTS=sql_ch~~src/sql/ch.c~!strncasecmp(p, w, k)~!strncmp(p, w, k)
+sql: ClickHouse: a cancel under SPC l still asks for the pipeline~test TESTS=sql_ch~~src/sql/ch.c~c->quiet = 1, c->pipe = 0;~c->quiet = 1;
+sql: ClickHouse: a time told for a text that began before its end~test TESTS=sql_ch~~src/sql/ch.c~else c->set++, c->rows += !!c->grid;~else if (c->grid) c->set++, c->rows++;
 sql: a reread only of the very name's sessions, not of the server's other databases (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || !strchr("/", s->spec.name[n]) ? NULL : cat(s->spec.name, 0);~ || s->spec.name[n] != name[n] ? NULL : cat(s->spec.name, 0);
 sql: the batches finished leave out the times left of GO n (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		long done = -1 - s->left, all = 0;~		long done = -1, all = 0;
 sql: RENAME does not read the names again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DROP", "RENAME", "SP_RENAME", NULL };~"DROP", "SP_RENAME", NULL };
 sql: a read of the names answered with an error counts as read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"%s", v), uncat(c, -1); return; }~"%s", v), uncat(c, 2); return; }
 sql: K's refusal of a byte counts its line into the query's template (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->base + (s->k || s->keep ? 0 : i)~s->base + (s->keep ? 0 : i)
-sql: Db2 for i counts batches, not statements, when the connection goes (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (s->spec.ora || s->spec.db2) snprintf(t, sizeof t, "%ld st~if (s->spec.ora) snprintf(t, sizeof t, "%ld st
+sql: Db2 for i counts batches, not statements, when the connection goes (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (s->spec.ora || s->spec.db2 || s->spec.ch) snprintf(t, sizeof t, "%ld st~if (s->spec.ora || s->spec.ch) snprintf(t, sizeof t, "%ld st
 sql: each result set of a Db2 CALL counts as a finished statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->ended += !s->spec.db2 || s->db.i.left <= 0, ~s->ended++, 
 sql: names asked for again leave a read alone whose query is out (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!c || c->st == 1) continue;~if (!c || c->st == 1 || c->st == 3) continue;
 sql: a read that is out, no session left, waits for a login once begun again (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int now = c->st == 3 || up(s);~int now = up(s);

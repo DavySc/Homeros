@@ -31,6 +31,7 @@ typedef struct {
 	int brief;           /* sql.c's, for its own queries: a set without rows and what a statement took are not shown */
 	int pre;             /* the bytes put before the statement */
 	int quiet;           /* cancelled: nothing more is shown */
+	int again;           /* 1: a KILL found nothing; ch_io(c, 0) sends the next, which sql.c does after a pause (2: it will) */
 	uint64_t rows, set, had;  /* rows rendered, this statement's, those before the run */
 	double ms, read, bytes, wrote, whole;   /* X-ClickHouse-Summary; whole: the answer's rows, 0 when it was sent before the end, so what it took is not known */
 	char ver[16];
@@ -42,7 +43,7 @@ int  ch_open(Ch *c, const char *host, int port, const char *user, const char *pa
 int  ch_query(Ch *c, const char *sql);
 int  ch_cancel(Ch *c);   /* only while a query runs; 0 otherwise */
 int  ch_pending(const Ch *c);
-int  ch_io(Ch *c, int readable);   /* -1: the connection is gone (c->l.net.err) */
+int  ch_io(Ch *c, int readable);   /* -1: the connection is gone (c->l.net.err), or the session */
 int  ch_parse(Ch *c);    /* what is whole in c->l.in (ch_io's; the fuzzer's) */
 void ch_close(Ch *c);
 #endif

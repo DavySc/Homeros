@@ -119,13 +119,15 @@ static int next(Ch *c)
 	else if (!more) {
 		net_close(&c->l.net), net_close(&c->kill.net);
 		const char *none = c->state != CH_BUSY ? NULL : c->brief && c->rows == c->had ? "nothing here has that name\n" : c->plan == 1 && c->nq == c->was ? "no SELECT here to explain\n" : NULL;
-		c->state = CH_READY, c->quiet = 0;
+		c->state = CH_READY, c->quiet = c->again = 0;
 		return none ? str_addz(&c->out, none) : 0;
 	} else if (c->plan == 1) c->pipe = 1, pre = "EXPLAIN indexes = 1 ";
 	else if (c->plan && reading) pre = "EXPLAIN ANALYZE ";
 	if (c->l.net.fd < 0) c->at = 0;
 	c->phase = PH_HEAD, c->pre = (int)strlen(pre);
-	snprintf(args, sizeof args, "session_id=%s&session_timeout=3600&query_id=%s-%u&default_format=%s", c->id, c->id, ++c->nq, *pre ? "TSVRaw" : "TabSeparatedWithNames");
+	/* after the first, a session the server has no more is an error (372), not a new empty one in the default database */
+	c->nq++;
+	snprintf(args, sizeof args, "session_id=%s&session_timeout=3600%s&query_id=%s-%u&default_format=%s", c->id, c->nq > 1 ? "&session_check=1" : "", c->id, c->nq, *pre ? "TSVRaw" : "TabSeparatedWithNames");
 	return post(c, &c->l, args, pre, c->sql.s + c->from, z - c->from);
 }
 
@@ -146,7 +148,9 @@ int ch_query(Ch *c, const char *sql)
 /* KILL QUERY on a second connection: the server then ends the statement
    with an error (394).  One that finds nothing came before the statement
    was listed, so it is sent again until it finds it or the answer has
-   ended (ChCancel.tla); a user may always stop their own */
+   ended (ChCancel.tla), each time after sql.c's pause: one that reaches
+   another server than the statement never finds it; a user may always stop
+   their own */
 static int stop(Ch *c)
 {
 	char q[128];
@@ -192,7 +196,7 @@ static int error(Ch *c, const char *m, size_t n)
 	const char *v = find(m, n, " (version "), *at = find(m, v ? (size_t)(v - m) : n, "failed at position "), *e = m + n;
 	if (v) n = (size_t)(v - m);
 	while (n && isspace((unsigned char)m[n - 1])) n--;
-	if (c->state == CH_LOGIN) {
+	if (c->state == CH_LOGIN || (n > 10 && !memcmp(m, "Code: 372.", 10))) {   /* the session is gone, its database with it */
 		char w[256];
 		snprintf(w, sizeof w, "%.*s", n > 255 ? 255 : (int)n, m);
 		return dead(c, w);
@@ -226,7 +230,7 @@ static int lines(Ch *c, int end)
 			r = (c->grid && str_add(o, c->grid == 1 ? NET_HEAD : NET_ROW, 1)) || cells(o, l, n, c->grid) || str_add(o, "\n", 1);
 			if (r) return -1;
 			if (c->grid == 1) c->grid = 2;
-			else if (c->grid) c->rows++, c->set++;
+			else c->set++, c->rows += !!c->grid;
 		}
 		if (!c->broke) i += n + !!e;
 	}
@@ -327,12 +331,13 @@ int ch_parse(Ch *c)
 int ch_io(Ch *c, int readable)
 {
 	ChLink *k = &c->kill;
+	if (!readable && c->again && (c->again = 0, stop(c))) net_close(&k->net);
 	if (k->net.fd >= 0) {
 		int gone = io(k, readable);
 		char *b = gone || !k->in.n ? NULL : find(k->in.s, k->in.n, "\r\n\r\n");
 		if (b && k->in.n > 4 && !memcmp(k->in.s + k->in.n - 5, "0\r\n\r\n", 5)) {
 			gone = b + 9 < k->in.s + k->in.n || !find(k->in.s, k->in.n, " 200 ");   /* it found the statement, or may not */
-			if (!gone && stop(c)) gone = 1;
+			if (!gone) k->in.n = 0, c->again = 1;
 		}
 		if (gone) net_close(&k->net);
 	}

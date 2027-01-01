@@ -1052,12 +1052,20 @@ static void none(void *ctx)
 	next(s);
 }
 
+static void kills(Sess *s)   /* the loop's watch of the cancel's connection; closed: the cancel is done */
+{
+	Net *k = db_kill(&s->db);
+	follow(&s->kill, k, k && k->snd.n > 0, wake, s);
+}
+
+static void rekill(void *ctx) { Sess *s = ctx; db_io(&s->db, 0), kills(s); }   /* ClickHouse's KILL again (ch.h) */
+
 static void hang(Sess *s)   /* the connection closed (drop's, without its run's end) */
 {
 	if (s->fd >= 0) loop_unwatch(s->fd);
 	if (s->kill >= 0) loop_unwatch(s->kill);
 	if (s->fd != -1 || s->kill >= 0) db_close(&s->db);
-	loop_timer(none, s, -1);
+	loop_timer(none, s, -1), loop_timer(rekill, s, -1);
 	s->fd = s->kill = -1;
 	s->i = s->cancel = 0;
 }
@@ -1071,9 +1079,10 @@ static void drop(Sess *s)
 		char t[200];
 		long done = -1 - s->left, all = 0;   /* the one out is not done */
 		for (size_t i = 0; i < s->q.n; i++) all += s->q.b[i].count, done += i <= s->i ? s->q.b[i].count : 0;
-		if (s->spec.ora || s->spec.db2) snprintf(t, sizeof t, "%ld statement%s finished. The next one", s->ended, s->ended == 1 ? "" : "s");   /* cut from one batch by the client */
+		if (s->spec.ora || s->spec.db2 || s->spec.ch) snprintf(t, sizeof t, "%ld statement%s finished. The next one", s->ended, s->ended == 1 ? "" : "s");   /* cut from one batch by the client */
 		else snprintf(t, sizeof t, "%ld of %ld batch%s finished. Batch %ld", done, all, all == 1 ? "" : "es", done + 1);
-		putz(s, t), putz(s, " may or may not have been carried out. Anything not committed is undone.\n");
+		putz(s, t), putz(s, strstr(db_net(&s->db)->err, "SESSION_NOT_FOUND") ? " was not run: the server restarted, or an hour passed. F5 logs in again.\n"
+			: s->spec.ch ? " may or may not have been carried out.\n" : " may or may not have been carried out. Anything not committed is undone.\n");
 	}
 	hang(s), end(s);
 }
@@ -1198,8 +1207,8 @@ static void wake(void *ctx, int fd)
 	Str *o = db_out(&s->db);
 	if (was >= DB_READY) put(s, o->s, o->n);   /* the login's messages are not the query's (SSMS shows none) */
 	o->n = 0;
-	Net *k = db_kill(&s->db);
-	follow(&s->kill, k, k && k->snd.n > 0, wake, s);   /* closed: the cancel is done */
+	kills(s);
+	if (s->spec.ch && s->db.c.again == 1) s->db.c.again = 2, loop_timer(rekill, s, 100);
 	if (r || db_state(&s->db) == DB_DEAD) {
 		lost(s, was < DB_READY);
 		drop(s);
@@ -1410,7 +1419,7 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 }
 
 /* the name at byte at of t, in the lexer's tokens (tsql.h): words, [..],
-   ".." and #t joined by dots (dbo.[a]]b], master..t), up to its last part;
+   "..", `..` and #t joined by dots (dbo.[a]]b], master..t), up to its last part;
    none in a comment or a string */
 static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
 {
@@ -1419,6 +1428,11 @@ static int name_at(const Text *t, size_t at, size_t *a, size_t *z)
 	int k, dot = 0;
 	for (size_t p = 0;; p = n) {
 		n = tsql_token(&r, p, &k);
+		if (n > p && tsql_byte(&r, p) == '`') {   /* ClickHouse's other quotes */
+			size_t j = n;
+			while (tsql_byte(&r, j) >= 0 && tsql_byte(&r, j) != '`') j++;
+			if (tsql_byte(&r, j) == '`') n = j + 1, k = TQ_IDENT;
+		}
 		int part = n > p && (k == TQ_WORD || k == TQ_IDENT || k == TQ_VAR), d = n > p && k == TQ_PUNCT && tsql_byte(&r, p) == '.';
 		if (w > s && p == e && (d || (part && dot))) { e = n, dot = d, w = part ? n : w; continue; }
 		if (w > s && at < e) return *a = s, *z = w, 1;
@@ -1443,7 +1457,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 	askof = 0;
 	if (idle(s, b)) return -1;
 	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : s->spec.ch ? ch : ms;
-	int oom = 0, in = 0, dots = 0;   /* in: inside ".." */
+	int oom = 0, in = 0, dots = 0;   /* in: the quote the part is in, " or ` */
 	Str v[3] = { 0 };
 	char c, was = 0;
 	if (gd) s->keep = opendef, s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;
@@ -1454,7 +1468,7 @@ static int ask(Sess *s, const Buf *b, size_t a, size_t z, const char *ms, const 
 		size_t n = 1 + (c == '\'');
 		oom = str_add(&v[0], (char[]){ c, c }, n);
 		if (c == '.' && !in) { str_free(&v[1]), v[1] = v[2], v[2] = (Str){ 0 }, dots++; continue; }
-		if (c == '"' && (!(in = !in) || was != '"')) continue;   /* "" in ".." is a " */
+		if (c == (in ? in : c == '`' ? c : '"') && (!(in = in ? 0 : c) || was != c)) continue;   /* "" in ".." is a " */
 		char u = in || s->spec.ch ? c : (char)toupper((unsigned char)c);
 		oom = oom || str_add(&v[2], (char[]){ u, u }, n);
 	}
