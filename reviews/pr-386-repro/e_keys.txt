@@ -1,0 +1,11 @@
+# the explorer's keys on a refusal's heading
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'k5 pg 127.0.0.1 u d trust\nk9 ora h u\nk8 pg h\n' > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select 1\n' > a.sql
+start a.sql
+see a.sql
+keys <F8>
+see Line 2
+keys j<CR>lhKsgdRjRl<CR>zcza
+see Line 3
+keys <F8>:q!<CR>
+end

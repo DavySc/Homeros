@@ -591,6 +591,56 @@ def comps():
          'req': '"triggerCharacter": "\\""'},
     ]
 
+def slow():
+    """Completion from a server slower than the keys (Davy, 2026-12-29):
+    events [n, i, result, ms]: once the n-th request came, ms later, request
+    i is answered; one without is never.  pop: what the float beside the list
+    holds then, above the cursor, at the window's bottom or under the cursor,
+    rows of it where cut;
+    none: no float; sig: signatureHelp's answer; \x1c types C-Space"""
+    it = lambda *w: [{'label': x} for x in w]
+    inc = lambda *w: {'isIncomplete': True, 'items': it(*w)}
+    t = 'int x;\nint y;\n'
+    c = lambda **o: dict({'files': {'m.c': t}, 'cur': [0, 0]}, **o)
+    doc = [{'label': ' print(int x)', 'filterText': 'print', 'insertText': 'print', 'detail': 'void', 'documentation': 'Prints x.'},
+           {'label': ' printf(char *f)', 'filterText': 'printf', 'insertText': 'printf', 'detail': 'int', 'documentation': {'kind': 'markdown', 'value': 'Prints *f*.'}}]
+    many = [{'label': 'pr%d' % i, 'documentation': '\n'.join('line %d' % j for j in range(30))} for i in range(20)]
+    sig = lambda keys, **o: c(keys=keys, events=[[1, 1, doc]], want='int x;\npr\nint y;\n', nreq=1, **o)
+    return [
+        # the first letter's answer is shown, though the word has grown
+        c(keys='opri\x19', events=[[2, 1, inc('printf')]], want='int x;\nprintf\nint y;\n'),
+        # two requests out at most, and a third once one is answered
+        c(keys='oprint', events=[], want='int x;\nprint\nint y;\n', nreq=2),
+        c(keys='oprin', events=[[2, 1, inc('printf'), 350]], want='int x;\nprin\nint y;\n', nreq=3),
+        # those of the word before, cancelled, do not count, though unanswered
+        c(keys='oab cde', events=[], want='int x;\nab cde\nint y;\n', nreq=4),
+        # an answer older than the one shown is not taken
+        c(keys='opr\x19', events=[[2, 2, inc('print')], [2, 1, inc('pry')]], want='int x;\nprint\nint y;\n', nreq=2),
+        # nor is it once the list shown was complete
+        c(keys='opr\x19', events=[[2, 1, it('printf')], [2, 2, []]], want='int x;\nprintf\nint y;\n', nreq=2),
+        # Backspace before the place last asked about asks again
+        c(keys='oprin\x7f\x7f\x19', events=[[1, 1, inc('printf', 'prune')], [2, 2, inc('printf', 'prune')], [3, 3, it('printf')], [4, 4, it('prune')]],
+          want='int x;\nprune\nint y;\n', nreq=4),
+        # an answer after Tab picked an item does not take the choice away
+        c(keys='opr\t\r', events=[[1, 1, inc('printf', 'print')], [2, 2, inc('printf', 'print'), 200]], want='int x;\nprint\nint y;\n', nreq=2),
+        # C-s: the first item's signature and documentation, the picked one's
+        # as Tab goes on, and none after C-s again
+        sig('opr\x13', pop=['void print(int x)', 'Prints x.'], bottom=1),
+        sig('opr\x13\t\t', pop=['int printf(char *f)', 'Prints *f*.'], bottom=1),
+        sig('opr\x13\x13', none=1),
+        # a language whose type does not go before the name: below it
+        sig('opr\x13', pop=['print(int x)\nvoid\n'], bottom=1, lang='lua'),
+        # a list above the cursor is not covered, though more rows are there
+        dict(sig('opr\x13', pop=['line 0', 'line 29'], under=1, rows=8), files={'m.c': '\n' * 30}, cur=[12, 0], want='\n' * 13 + 'pr\n' + '\n' * 17,
+             events=[[1, 1, many]]),
+        # a list down to the window's last row, the cursor near its first: over the list's far half
+        dict(sig('opr\x13', pop=['line 0', 'line 29'], bottom=1, rows=10), events=[[1, 1, many]]),
+        # C-Space over a signature's float: C-s shows the suggestion's
+        c(keys='opr\x05\x13\x1c\x13', events=[[1, 1, doc], [2, 2, doc]], sig={'signatures': [{'label': 'pr(long z)'}]}, want='int x;\npr\nint y;\n', nreq=2,
+          pop=['void print(int x)', 'Prints x.'], bottom=1),
+        dict(sig('opr\x13', pop=['void print(int x)', 'Prints x.']), files={'m.c': '\n' * 12}, cur=[9, 0], want='\n' * 10 + 'pr\n' + '\n' * 2),
+    ]
+
 def whole():
     """A rename is made in all its files or in none (Davy, 2026-12-23), where
     Neovim leaves out one: both files open, then the other one typed in
@@ -638,6 +688,7 @@ def serve(path, log, nvim):
         u = uri.rsplit('/', 2)
         if u[-2] == 'sub%20dir': u = uri.rsplit('/', 3)[:-1]
         return cases[int(u[-2])], u[0] + '/' + u[1] + '/'
+    ids, last_k = [], None                   # slow()'s completions asked, in its case
     ver, run, held, nc = {}, None, None, 0   # each file's version as last told; executeCommand running; a held completion
     last = None
     def place(x, root, c):
@@ -713,6 +764,16 @@ def serve(path, log, nvim):
             if c.get('hold') and m['method'] == 'textDocument/completion':
                 nc += 1
                 if nc == 1: held = m['id']; continue
+            if 'events' in c:
+                if m['method'] == 'textDocument/completion':
+                    ids = ids + [m['id']] if last_k == c['k'] else [m['id']]
+                    last_k = c['k']
+                    for n, w, v, *ms in c['events']:
+                        if n != len(ids): continue
+                        time.sleep(ms[0] / 1000 if ms else 0)
+                        send({'jsonrpc': '2.0', 'id': ids[w - 1], 'result': v})
+                elif 'sig' in c: send({'jsonrpc': '2.0', 'id': m['id'], 'result': c['sig']})
+                continue
             send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': -32603, 'message': c['error']}} if 'error' in c and c.get('errat', m['method']) == m['method'] else
                  {'jsonrpc': '2.0', 'id': m['id'], 'result': res})
             if c.get('hold') and nc == c['nreq']: send({'jsonrpc': '2.0', 'id': held, 'result': c['hold']})
@@ -779,7 +840,8 @@ def main():
             c.pop('nd', None)
             c.update(o)
             f.write(json.dumps(c, ensure_ascii=False) + '\n')
-        for i, c in enumerate(whole()): f.write(json.dumps(dict(c, k=len(cases) + i, kind='whole'), ensure_ascii=False) + '\n')
+        for i, c in enumerate([dict(c, kind='whole') for c in whole()] + [dict(c, kind='comp') for c in slow()]):
+            f.write(json.dumps(dict(c, k=len(cases) + i), ensure_ascii=False) + '\n')
 
 if __name__ == '__main__':
     main()

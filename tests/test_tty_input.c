@@ -216,8 +216,11 @@ int main(void)
 		n = backend_tty.input(got, wid, 256);
 		if (end) CHECK(n == 1 && got[0] == KEY_PASTE_END + 1);
 		else CHECK(n == 3 && got[0] == KEY_PASTE + 27 && got[1] == KEY_PASTE + 'x' && got[2] == KEY_PASTE_END + 3);
+		/* the other end gone: -1, as backend.h says */
+		close(p[1]);
+		CHECK(backend_tty.input(got, wid, 256) == -1);
 		dup2(saved, 0);
-		close(saved), close(p[0]), close(p[1]);
+		close(saved), close(p[0]);
 	}
 	/* no terminal: main says so and exits, it does not run on one that is not there */
 	CHECK(freopen("/dev/null", "r", stdin) && backend_tty.open() == -1);

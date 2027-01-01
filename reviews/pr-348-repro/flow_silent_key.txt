@@ -1,0 +1,12 @@
+# F5 where dotnet msbuild -getProperty:TargetPath prints nothing (run with silent-dotnet.sh first on PATH as dotnet)
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys <F5>
+see Compilation finished
+shot 3000
+keys j
+shot 1000
+$ ps -eo args | grep -c "[g]etProperty" > /tmp/pr-348-silent.txt; true
+keys <C-w>o:q!<CR>
+end

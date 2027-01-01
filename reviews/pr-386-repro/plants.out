@@ -1,0 +1,65 @@
+caught	sql: a name matches a longer name's start (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:771: CHECK(!sql_connect(&e, "nopa/master") && strstr(e.msg, "Password for sa on nopa/mast
+caught	sql: a commented connection in the picker (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1063: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && strstr(picked()
+caught	sql: a line that cannot be read left out in silence (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1480: CHECK(item("Line 2: its second word is not mssql, pg, db2 or oracle", &d)
+caught	sql: its number not the file's (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1480: CHECK(item("Line 2: its second word is not mssql, pg, db2 or oracle", &d) == -1 && item("Li]
+caught	sql: :Connect of such a line taken for a host (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1483: CHECK(sql_connect(&e, "k1") < 0 && strstr(e.msg, "sql: line 2 of ") && strstr(e
+caught	sql: pass = with a space taken (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1480: CHECK(item("Line 2: its second word is not mssql, pg, db2 or oracle", &d) == -1 && item("Li]
+caught	sql: an Oracle host with an instance told only of SQL Server (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1484: CHECK(sql_connect(&e, "k4") < 0 && strstr(e.msg, "sql: k4: Oracl
+caught	sql: a comment said not to be readable (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1481: CHECK(item("k1", &d) == -3 && item("k2", &d) == -3 && item("k3", &d) == -3 && item("k4
+caught	sql: a dir line said not to be readable (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1481: CHECK(item("k1", &d) == -3 && item("k2", &d) == -3 && item("k3", &d) == -3 && item("k
+caught	mine: the picker's heading shows the line's kind word	[/tmp/lane.meet/run:tests/test_sql_editor.c:1480: CHECK(item("Line 2: its second word is not mssql, pg, db2 or oracle", &d) == -1 && item("
+caught	mine: :Connect's message shows the line	[/tmp/lane.meet/run:tests/test_sql_editor.c:1483: CHECK(sql_connect(&e, "k1") < 0 && strstr(e.msg, "sql: line 2 of ") && strstr(e.msg, ": its]
+caught	mine: four words count as a whole line	[/tmp/lane.meet/run:tests/test_sql_editor.c:1480: CHECK(item("Line 2: its second word is not mssql, pg, db2 or oracle", &d) == -1 && item("Li]
+NOT CAUGHT	mine: round 0 not left out of the refusal	[]
+caught	mine: the second round counts on from the first	[/tmp/lane.meet/run:tests/test_sql_editor.c:1483: CHECK(sql_connect(&e, "k1") < 0 && strstr(e.msg, "sql: line 2 of ") && strstr(e.msg, ": its]
+caught	mine: the refusals' list never freed	[/tmp/lane.meet/run:FAIL test_sql_editor]
+NOT CAUGHT	mine: the refusals come before the connections	[]
+caught	mine: only the first pass word place read	[/tmp/lane.meet/run:tests/test_sql_editor.c:1480: CHECK(item("Line 2: its second word is not mssql, pg, db2 or oracle", &d) == -1 && item("Li]
+NOT CAUGHT	mine: a refused line's name matched by its start	[]
+NOT CAUGHT	mine: a dir line of five words not a connection (the fix I propose)	[]
+caught	mine: the made file's comment says server again	[/tmp/lane.meet/run:tests/test_sql_editor.c:1474: CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !str]
+caught	sql: a password in a connections file others can read is used (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:362: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read
+caught	sql: the last dir line wins, not the longest (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:747: CHECK(!core_edit_file(&e, "ms/deep/l.sql", 0) && sql_key(&e, KEY_F5) == 1 && strs
+caught	sql: dir /a/ms holds /a/msx (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:751: CHECK(!core_edit_file(&e, "msx/n.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "no c]
+caught	sql: a tilde in a dir line not HOME (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:362: CHECK(sql_key(&e, KEY_F5) == 1 && strstr(e.msg, "others can read it")) failed]
+caught	sql: a dir folder ends at its first space (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:749: CHECK(!core_edit_file(&e, "a b/m.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(unti
+caught	sql: Postgres's port by default not 5432 (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:426: CHECK(strstr(until("Completion time"), one("x", "pg")) && strstr(res, "\n(SELECT 1)\n
+caught	sql: a wrong port used (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:753: CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_connect(&e, ]
+caught	sql: no pass= sends an empty password (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:756: CHECK(!sql_connect(&e, "nopass") && strstr(e.msg, "Password for sa on nopass (kept for t
+caught	sql: [IPv6] keeps its brackets (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:779: CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)")) failed]
+caught	sql: a port with letters after it is taken (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:753: CHECK(sql_connect(&e, "bad") && strstr(e.msg, "port in 127.0.0.1:99999") && sql_con
+caught	sql: pass= ends at a space (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:784: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "sp") && sql_key(&e, KEY_F5) =]
+caught	sql: pass= keeps a Windows editor's CR (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:784: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "sp") && sql_key(&e, KEY_
+caught	sql: pass= found inside a word (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:788: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_key(&e, KEY]
+caught	sql: only a space before pass=, not a tab (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:788: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_key
+caught	sql: trust on for every connection (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:779: CHECK(!sql_connect(&e, "v6") && strstr(e.msg, "(::1)")) failed]
+caught	sql: the password's trailing spaces dropped (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:788: CHECK(!core_edit_file(&e, "ms/sq.sql", 0) && !sql_connect(&e, "bypass=x") && sql_k
+caught	sql: name/db looked up as a name of its own (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:771: CHECK(!sql_connect(&e, "nopa/master") && strstr(e.msg, "Password for sa on nopa/ma
+caught	sql: name/db keeps the line's database (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:991: CHECK(!sql_connect(&e, "ms/hcs") && sql_key(&e, KEY_F5) == 1 && until("Completion time"
+caught	sql: a server alone logs in to database - (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1086: CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(pic
+caught	sql: a Postgres server alone not on postgres (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1118: CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !str
+caught	sql: name/db on a server-alone line counts as alone (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1090: CHECK(!strcmp(sql_status(&e, e.buf), "srv/hcs") && !strstr(screen(), " Co
+caught	sql: a connection line with too few fields in the picker (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1063: CHECK(strstr(picked(), "ms/master ") && strstr(picked(), "srv ") && 
+caught	sql: the picker empty with no word why (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:350: CHECK((*e.msg = 0, !sql_connect(&e, "")) && strstr(e.msg, "no connections file") && too
+caught	sql: a name no line has is no host (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1076: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line names it, a
+caught	sql: a host's line not a Windows login (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1076: CHECK(sql_connect(&e, "mss/tempdb") && strstr(e.msg, "sql: mss/tempdb: no line names i
+caught	sql: no host without a connections file (test_keys_map)	[/tmp/lane.meet/run:tests/test_keys_map.c:162: CHECK(!strncmp(e.msg, "sql: 127.0.0.1:1", 16) && !strstr(e.msg, "no connections file")) fa
+caught	sql: :Connect host trust drops the word (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1401: CHECK(!sql_connect(&e, "127.0.0.1/my db trust") && !strcmp(sql_status(&e, e.buf), "12
+caught	sql: a picked host/db forgets its trust (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1402: CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") && !sq
+caught	sql: SSMS's host,port not taken (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1398: CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !sql_connect(&e, "127.0.0.1,1433")) failed]
+caught	sql: a given port still asks the Browser (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1420: CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login")
+caught	sql: the instance left in the host (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1415: CHECK(!sql_connect(&e, "127.0.0.1\\NOPE")) failed]
+caught	sql: an empty instance taken (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1421: CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\")) fai]
+caught	sql: a PostgreSQL instance taken (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1425: CHECK(sql_connect(&e, "pi") && strstr(e.msg, "sql: pi: only SQL Server has named instances"]
+caught	sql: :Connect line trust gives the line the word (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1407: CHECK(!sql_connect(&e, "notrust trust") && strstr(e.msg, "sql: notrust (127.
+caught	sql: no connections file said over a host list (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1411: CHECK(!rename(conf, f) && sql_pick(&e, 0, NULL, NULL) && !strstr(e.msg, "no co
+caught	sql: color= read (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1132: CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) == FACE_M]
+caught	sql: a colour no line may name refused (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1152: CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue o
+caught	sql: # group headings (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1132: CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) == FACE_M]
+caught	sql: a heading without its trailing blanks (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1132: CHECK(item("Recent", &d) == -1 && item("Production", &d) == -1 && item("srv", &d) 
+caught	sql: password needed marked (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:1133: CHECK(item("pgs", &d) >= 0 && strstr(d, "127.0.0.1") && strstr(d, "PostgreSQL 1") && strchr]
+caught	sql: a typed password checked against the file's mode (review 262 finding 2) (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:778: CHECK(!chmod(conf, 0644) && !sql_connect(&e, "nop
+caught	sql: the password typed used (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:766: CHECK(!strstr(e.msg, sa) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "1 ]
+caught	sql: Oracle: port 1521 not the default (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:283: CHECK(strstr(f5("ora/a.sql", "select 1 as one from dual;\nbegin dbms_output.put_line('s
+caught	sql: Oracle: no pass= sends an empty password (test_sql_editor)	[/tmp/lane.meet/run:tests/test_sql_editor.c:284: CHECK(item("ora \xe2\x9c\x93", &d) != -3 && strstr(d, "Oracle 23.") && item("op"
+END

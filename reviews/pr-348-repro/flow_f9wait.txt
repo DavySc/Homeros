@@ -1,0 +1,21 @@
+# C#: F9, then Ctrl-C, while the program sleeps before its work; a breakpoint set before the start stands at line 35
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+$ sed -i '31i\        if (mode == "wait") System.Threading.Thread.Sleep(9000);' app/Program.cs
+start app/Program.cs
+see class Program
+keys :35<CR><F9>
+keys :CMake debug wait<CR>
+see Compilation finished
+shot 4000
+keys :7<CR><F9>
+shot 1000
+keys <C-c>
+shot 9000
+keys <F5>
+shot 3000
+keys <F5>
+shot 3000
+keys <S-F5>
+shot 1000
+keys <C-w>o:q!<CR>
+end
