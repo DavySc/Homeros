@@ -11,7 +11,6 @@ src/git/status.c src/git/status.c 29f7bf54
 # Renamed copies and mechanisms outside their owner (tests/owners.txt), on
 # main when that check landed (2026-11-21); the same rule: only shrinks.
 src/git/sec.c src/infoview/scan.c 448912cf
-src/keys/buf.c src/keys/normal.c 9d8a1570
 src/syntax/tsql.c src/tools/match.c ec24b41b
 src/wl/wl.c src/wl/wl.c 2ac041d0
 number-parse src/lsp/json.c

@@ -758,6 +758,55 @@ int main(void)
 	feed(":CMake test\r");
 	until("Compilation finished");
 
+	/* the build directory .clangd names, for each command; build for a
+	   value that is not a plain relative path, a comment or clangd's words */
+	put("g/CMakeLists.txt", "cmake_minimum_required(VERSION 3.16)\nproject(g CXX)\nenable_testing()\nadd_executable(hi m.cpp)\nadd_test(NAME hi COMMAND hi)\n");
+	put("g/m.cpp", "#include <stdio.h>\nint main() { FILE *f = fopen(\"ran\", \"a\"); return !f || fclose(f); }\n");
+	put("g/.clangd", "CompileFlags:\n  CompilationDatabase: out/dbg\n");
+	CHECK(!core_edit_file(&e, "g/m.cpp", 0));
+	feed(":CMake test\r");
+	until("Compilation finished");
+	CHECK(!stat("g/out/dbg/compile_commands.json", &st) && !stat("g/out/dbg/hi", &st) && stat("g/build", &st));
+	CHECK(has("Configuring done"));
+	feed(":CMake test\r");   /* its cache is found there: not configured again */
+	until("Compilation finished");
+	CHECK(!has("Configuring done"));
+	CHECK(!remove("g/out/dbg/ran"));   /* CTest runs it in the build directory */
+	feed(" mr");
+	for (int i = 0; i < 1000 && (stat("g/ran", &st) || tools_term()); i++) loop_once(10);
+	CHECK(!stat("g/ran", &st) && !tools_term() && stat("g/build", &st));
+	/* F5's command after .clangd names another directory, then the first again,
+	   configured already: that one's executable, not the one kept */
+	for (int k = 0; k < 2; k++) {
+		put("g/.clangd", k ? "CompileFlags:\n  CompilationDatabase: out/dbg\n" : "CompileFlags:\n  CompilationDatabase: ../g2\r\n");
+		feed(":CMake debug\r");
+		for (int i = 0; i < 6000 && strncmp(e.msg, "debug: ", 7); i++) loop_once(10);
+		snprintf(path, sizeof path, "debug: starting \"%s/g/%s/hi\" ", T, k ? "out/dbg" : "../g2");
+		if (strcmp(e.msg, path)) { fprintf(stderr, "F5 in %s: %s\n", k ? "out/dbg" : "../g2", e.msg); CHECK(0); }
+		for (int i = 0; i < 500 && !strstr(e.msg, "ended"); i++) loop_once(10);
+		CHECK(!strcmp(e.msg, "debug: the program ended with code 0"));
+	}
+	/* YAML's quotes, and blanks and a comment after the value, as clangd reads them */
+	for (const char *const *k = (const char *const[]){ "out/dbg \t", "out/dbg # c", "\"out/dbg\"", "'out/dbg' # c", NULL }; *k; k++) {
+		snprintf(path, sizeof path, "CompileFlags:\n  CompilationDatabase: %s\n", *k);
+		put("g/.clangd", path);
+		feed(":CMake info\r");
+		if (!strstr(e.msg, "/g/out/dbg  type")) { fprintf(stderr, ".clangd %s: %s\n", *k, e.msg); CHECK(0); }
+	}
+	/* the longest taken, 63 bytes, and one more; no line end after them */
+	for (int k = 63; k < 65; k++) {
+		snprintf(path, sizeof path, "CompileFlags:\n  CompilationDatabase: %0*d", k, 1);
+		put("g/.clangd", path);
+		feed(":CMake info\r");
+		if (!strstr(e.msg, k == 63 ? "1  type" : "/g/build  type")) { fprintf(stderr, ".clangd of %d bytes: %s\n", k, e.msg); CHECK(0); }
+	}
+	for (const char *const *k = (const char *const[]){ "a#b", "\"a", "'a\"", "a;b", "/abs", "-x", "C:/x", "a b", ".", "./", "None", "Ancestors", "", NULL }; *k; k++) {
+		snprintf(path, sizeof path, "# CompilationDatabase: no\nCompileFlags:\n  CompilationDatabase: %s\n", *k);
+		put("g/.clangd", path);
+		feed(":CMake info\r");
+		if (!strstr(e.msg, "/g/build  type")) { fprintf(stderr, ".clangd %s: %s\n", *k, e.msg); CHECK(0); }
+	}
+
 	/* a file outside a project, its name quoted for the shell, into
 	   stdpath("state")/cpp as <name>-<8 hex digits>; two files whose
 	   paths differ only in a separator and %, and a path longer than a

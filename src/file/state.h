@@ -23,12 +23,16 @@ int state_name(const char *kind, const char *abs, char *out, size_t outsz);
 /* Opens (with flags, mode 0600) the kind file for the absolute path abs,
    creating the directories; its name goes to out.  fd, or -1 (errno set). */
 int state_open(const char *kind, const char *abs, char *out, size_t outsz, int flags);
+/* Makes a backup file for the absolute path abs, under a free name: the
+   backup a crash left may hold the only whole version (SaveInPlace.tla's
+   "reuse").  Its name goes to out.  fd, or -1 (errno set). */
+int state_backup(const char *abs, char *out, size_t outsz);
+/* Makes a temp in path's directory; its name goes to tmp.  fd, or -1. */
+int file_temp(const char *path, char *tmp, size_t n);
+void name_copy(char *out, size_t n, const char *name);   /* cut to n - 1 bytes */
 /* fn(ctx, name) for each file in the kind directory, by the name state_open
    takes as its abs too. */
 void state_each(const char *kind, void (*fn)(void *ctx, const char *name), void *ctx);
-/* The absolute path of path (symlinks resolved on Linux), which may not exist
-   yet; a full path whose directory is gone stays as given.  0 ok, -1 error. */
-int state_abs(const char *path, char *out);
 /* Takes the exclusive lock on the file just opened as name: 0 held (*size
    its length), -1 another editor holds it (EWOULDBLOCK) or error, 1 the name
    was removed meanwhile by the holder before us: open it again.  look: a lock others may look under too, let go at
@@ -36,7 +40,9 @@ int state_abs(const char *path, char *out);
 int state_lock(int fd, const char *name, long long *size, int look);
 /* Removes the name, then closes. */
 void state_close(int fd, const char *name);
-/* fsyncs the directory holding name: its entry durable.  0 ok, -1 error. */
+/* fsyncs the directory holding name: its entry durable.  0 ok, also where it
+   cannot be asked (a file system without it, a directory we may not read):
+   such a file would never be saved, and Neovim never syncs it; -1 error. */
 int state_sync_dir(const char *name);
 /* Opens path to read, its identity in *id: taken before the first read, so a
    write during the read shows as a change at save time instead of being

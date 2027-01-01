@@ -1,6 +1,6 @@
 # requirements (design/FEATURES.md): F3.7
-# Rename a word where it occurs, with several cursors (Davy's <C-n> from
-# my-nvim, Neovim 0.13's cursors): the keys place the cursors and run the
+# Rename a word where it occurs, with several cursors (Davy's <C-n> and
+# SPC M from my-nvim, Neovim 0.13's cursors): the keys place the cursors and run the
 # change again at each (src/keys/mc.c), the core moves them with every edit
 # and draws them, one undo takes the change back everywhere, and the file
 # written has it.
@@ -31,5 +31,15 @@ see return total; // n!
 keys :w<CR>
 see written
 $ [ "$(grep -c '^.*total.* // n!$' c.c)" = 3 ]
+# a cursor on every total at once (Davy's SPC M, zq*: a cursor at each
+# match, placed once the command is over), the change again at each
+keys <C-l>gg0w<Space>M
+keys ciwsum<Esc>
+see int sum = 0;
+see sum++; // n!
+see return sum; // n!
+keys :w<CR>
+see written
+$ [ "$(grep -c sum c.c)" = 3 ] && ! grep -q total c.c
 keys :q<CR>
 end

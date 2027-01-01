@@ -3,6 +3,8 @@
 review, finding 1): the editor under headless sway, keys from wtype, a job
 stopped with Ctrl+Z and listed by `jobs` into a file.  Ghostty, snacks and
 Neovim's :terminal give Ctrl+Z to the shell too.
+Then the window on a workspace not shown, where no frame callback comes, and
+its file changed on disk: the loop waits (Render.tla, NoSpin).
 usage: ctrlz.py HOMEROS_BINARY; exit 1 on failure"""
 import os, signal, subprocess, sys, tempfile, time
 binary = os.path.abspath(sys.argv[1])
@@ -39,7 +41,18 @@ try:
     keys("sleep 300", "-k", "Return", "-s", "500", "-M", "ctrl", "z", "-m", "ctrl", "-s", "500", "jobs > j", "-k", "Return")
     if not wait(os.path.join(d, "j"), "Stopped"):
         print("FAIL ctrlz: Ctrl+Z in the terminal did not stop the shell's job"); sys.exit(1)
-    print("ctrlz: Ctrl+Z in the terminal stops the shell's job")
+    ipc = [f for f in os.listdir(run) if f.startswith("sway-ipc")][0]
+    subprocess.run(["swaymsg", "-s", os.path.join(run, ipc), "move container to workspace 2"], check=True, stdout=subprocess.DEVNULL)
+    for i in range(3):   # a frame goes out, the next waits for its callback
+        open(os.path.join(d, "x.txt"), "a").write("more\n")
+        time.sleep(0.5)
+    def ticks(): return sum(map(int, open("/proc/%d/stat" % procs[2].pid).read().rsplit(")", 1)[1].split()[11:13]))
+    t = ticks()
+    time.sleep(2)
+    t = ticks() - t
+    if t > 50:
+        print("FAIL ctrlz: hidden with a frame due, the editor ran %d of 200 ticks" % t); sys.exit(1)
+    print("ctrlz: Ctrl+Z in the terminal stops the shell's job; hidden with a frame due, the loop waits")
 finally:
     for p in reversed(procs):
         try: os.killpg(p.pid, signal.SIGKILL)

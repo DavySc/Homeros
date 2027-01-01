@@ -1,0 +1,87 @@
+# requirements (design/FEATURES.md): F1.15
+# Homeros's own window brings back what was open (DESIGN.md, Sessions): after a
+# crash by itself, after a quit with s on the start screen.  Two files side by
+# side, a second frame with a text without a name beside a SQL file on a
+# connection given by name (not its folder's); started again in another folder, it goes back to its
+# own, so the files keep their short names.  No password is written.
+# An editor started with a file, and homeros -t, neither open a session nor
+# leave one.
+$ mkdir work away $XDG_CONFIG_HOME/homeros && printf '1\n2\n3\nint four\n5\n' > work/a.glsl && printf 'bee\nplain\n' > work/b.txt && printf 'SELECT 1\n' > work/q.sql
+$ printf 'lab mssql lab.invalid me shop pass=secret\nlive mssql live.invalid me shop pass=secret\ndir %s live\n' "$FLOW_DIR" > $XDG_CONFIG_HOME/homeros/sql && chmod 600 $XDG_CONFIG_HOME/homeros/sql
+cd work
+start
+see Find File
+keys :e a.glsl<CR>
+see int four
+$ sleep 1.2
+$ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
+keys :q<CR>
+end
+$ ! ls $XDG_STATE_HOME/homeros/session/* 2>/dev/null
+window
+see Find File
+not Last Session
+keys :e a.glsl<CR>3j:vs b.txt<CR>
+see bee
+keys <Space>52:new<CR>iunsaved<Esc>:vs<CR>:e q.sql<CR>:Connect lab<CR>
+see  lab 
+see unsaved
+keys gt
+see int four
+$ sleep 1.2
+kill
+$ ! grep -rq secret $XDG_STATE_HOME
+cd ../away
+start
+see a crash left unsaved text: 1
+not Last Session
+keys q
+end
+window
+see 1 recovered from the crash journal
+# in the window beside the current one
+lit int
+unlit plain
+see │1   bee
+not away
+keys gt
+see unsaved
+see SELECT 1
+see  lab 
+keys <C-w>h:q!<CR>:q<CR>:q<CR>
+see int four
+keys :q<CR>:q<CR>
+end
+window ../work/b.txt
+see bee
+not Last Session
+keys :q<CR>
+end
+window
+see Last Session
+not a crash left
+# a connection that is no longer in the file: its folder's, no host of that name is asked for
+$ sed -i /^lab/d $XDG_CONFIG_HOME/homeros/sql
+keys s
+see The last session is open again
+see int four
+keys :e q.sql<CR>
+see  live 
+keys :e a.glsl<CR>
+see int four
+keys <Space>,
+see q.sql
+see b.txt
+keys <Esc><Esc>
+$ sleep 1.2
+kill
+window ../work/b.txt
+see bee
+$ sleep 1.2
+keys :q<CR>
+end
+window
+see int four
+not Last Session
+keys :q<CR>
+end

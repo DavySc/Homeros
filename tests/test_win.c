@@ -141,9 +141,11 @@ int main(void)
 	win = FindWindowW(L"homeros", NULL);
 	dpi = (int)GetDpiForWindow(win);
 	CHECK(win && IsZoomed(win));   /* opens maximised */
-	wchar_t title[16];
+	wchar_t title[100];
 	b->title(0, "homeros [q]");    /* main.c's: the frame's letter */
 	CHECK(GetWindowTextW(win, title, 16) == 11 && !wcscmp(title, L"homeros [q]"));
+	b->title(0, "\xc3\xa9.c (C:\\Users\\davy\\source\\repos\\homeros\\src\\core\\a folder) - homeros [q]");
+	CHECK(GetWindowTextW(win, title, 100) == 72 && title[0] == 0xE9 && !wcscmp(title + 69, L"[q]"));
 	ShowWindow(win, SW_RESTORE);   /* the tests below size it themselves */
 	CHECK(b->fds(fds) == 2 && fds[0] == LOOP_MSGQ && fds[1] != 0);
 	input(k, 1024);   /* whatever showing the window sent */

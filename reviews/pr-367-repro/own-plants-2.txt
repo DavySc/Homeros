@@ -1,0 +1,5 @@
+own2: a value of 64 bytes copied~test TESTS=tools_cmake~~src/tools/cmake.c~if (k < sizeof d && ~if (k <= sizeof d && 
+own2: no line end after the value refused~test TESTS=tools_cmake~~src/tools/cmake.c~(!z[b] || z[b] == '\n' ||~(z[b] == '\n' ||
+own2: CRLF refused~test TESTS=tools_cmake~~src/tools/cmake.c~strspn(z, " \t\r")~strspn(z, " \t")
+own2: the opening quote kept in the value~test TESTS=tools_cmake~~src/tools/cmake.c~v += n + (q != 0);~v += n;
+own2: a value after text on the closing quote taken~test TESTS=tools_cmake~~src/tools/cmake.c~(b && z[b] == '#')~(b && z[b])

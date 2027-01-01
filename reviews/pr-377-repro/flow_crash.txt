@@ -1,0 +1,13 @@
+# requirements (design/FEATURES.md): F3.7
+# zq typed after Insert mode's CTRL-O waits for the insert's end; a Backspace
+# that joins the last line leaves its start past the buffer's end
+$ printf 'foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n' > c.txt
+start c.txt
+see last foo line
+keys Gi<C-o>zqj
+keys <BS><Esc>
+keys x
+keys :w<CR>
+see written
+keys :q<CR>
+end

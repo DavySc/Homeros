@@ -14,13 +14,22 @@
                    ($FLOW_DIR that folder, $FLOW_SRC tests/)
      cd DIR        the next commands and the editor run in DIR (in the folder)
      start ARGS    HOMEROS -t ARGS in a 30 x 100 terminal
+     window ARGS   HOMEROS ARGS there: with no display it falls back to the
+                   terminal, but is itself as in its own window
      keys KEYS     typed, in Neovim's notation (keyname.h's, and <F5> <S-F5>
                    <F8> <F9> <F10> <F11> <S-F11> <C-S-F9> <Up> <Down> <Home> <End>
                    <PageUp> <PageDown>), and the mouse at a
                    cell as tools/conform.py writes it, <ScrollWheelDown:ROW,COL>,
-                   sent as the SGR report a terminal sends)
+                   sent as the SGR report a terminal sends; <PasteStart> and
+                   <PasteEnd> as it marks a paste)
      see TEXT      the screen shows TEXT within a row, within 60 s
+     lit TEXT      as see, all of TEXT in colours that are not the text's own
+                   (the cursor's line has them everywhere)
      not TEXT      the screen, once still for 200 ms, does not show TEXT
+     unlit TEXT    as not, TEXT in such colours
+     title TEXT    the terminal's title is TEXT within 60 s
+     clip TEXT     the system clipboard holds TEXT (\n for a line break) within
+                   60 s
      end           the editor has exited 0 (under ASan: no leak) within 60 s
      kill          the editor is killed where it stands, as by a crash
    The folder is new, and HOME and the XDG folders are in it, so nothing of
@@ -58,6 +67,8 @@ static long long now_ms(void)
 	return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
+static int lit;   /* only what is coloured counts */
+
 /* the screen as text, a row a line */
 static const char *screen(void)
 {
@@ -66,7 +77,8 @@ static const char *screen(void)
 	for (int r = 0; r < t.rows; r++, s[n++] = '\n')
 		for (int c = 0; c < t.cols; c++) {
 			const VtCell *x = vt_at(&t, r, c);
-			memcpy(s + n, x->ch, x->len), n += x->len;
+			if (lit && !x->face) s[n++] = ' ';
+			else memcpy(s + n, x->ch, x->len), n += x->len;
 		}
 	return s[n] = 0, s;
 }
@@ -123,6 +135,7 @@ static void type(const char *s)
 		{ "<F11>", "\x1b[23~" }, { "<S-F11>", "\x1b[23;2~" }, { "<C-S-F9>", "\x1b[20;6~" }, { "<Up>", "\x1b[A" }, { "<Down>", "\x1b[B" }, { "<Left>", "\x1b[D" }, { "<Right>", "\x1b[C" },
 		{ "<Home>", "\x1b[H" }, { "<End>", "\x1b[F" }, { "<PageUp>", "\x1b[5~" }, { "<PageDown>", "\x1b[6~" },
 		{ "<Esc>", "\x1b" }, { "<CR>", "\r" }, { "<Tab>", "\t" }, { "<BS>", "\x7f" }, { "<Space>", " " },
+		{ "<PasteStart>", "\x1b[200~" }, { "<PasteEnd>", "\x1b[201~" },
 	};
 	while (*s) {
 		const char *b = NULL;
@@ -144,11 +157,11 @@ static void type(const char *s)
 	}
 }
 
-static void start(const char *argv0, char *args)
+static void start(const char *argv0, char *args, int tty)
 {
 	struct winsize ws = { .ws_row = ROWS, .ws_col = COLS };
-	char *argv[16] = { (char *)argv0, "-t" };
-	int n = 2;
+	char *argv[16] = { (char *)argv0, tty ? "-t" : NULL };
+	int n = 1 + tty;
 	for (char *a = strtok(args, " "); a && n < 15; a = strtok(NULL, " ")) argv[n++] = a;
 	argv[n] = NULL;
 	vt_init(&t, ROWS, COLS, width);
@@ -187,16 +200,23 @@ int main(int argc, char **argv)
 			if (sh(a)) fail("command", a);
 		}
 		else if (!strncmp(line, "cd ", 3)) { if (chdir(a)) fail("cd", a); }
-		else if (!strncmp(line, "start", 5)) start(bin, a);
+		else if (!strncmp(line, "start", 5)) start(bin, a, 1);
+		else if (!strncmp(line, "window", 6)) start(bin, a, 0);   /* no -t: as its own window, here in the terminal */
 		else if (!strncmp(line, "keys ", 5)) type(a);
-		else if (!strncmp(line, "see ", 4)) {
-			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), want = a) && !seen && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail("see", a);
+		else if (!strncmp(line, "see ", 4) || (lit = !strncmp(line, "lit ", 4))) {
+			for (long long z = now_ms() + WAIT_MS; !strstr(screen(), want = a) && !seen && !t.bad; ) if (now_ms() > z || pump(50) < 0) fail(lit ? "lit" : "see", a);
 			if (t.bad) fail("see", a);
-			want = NULL, seen = 0;
+			want = NULL, seen = lit = 0;
 		}
-		else if (!strncmp(line, "not ", 4)) {
+		else if (!strncmp(line, "not ", 4) || (lit = !strncmp(line, "unlit ", 6))) {
 			while (pump(200) > 0 && !t.bad) continue;
-			if (t.bad || strstr(screen(), a)) fail("not", a);
+			if (t.bad || strstr(screen(), a)) fail(lit ? "unlit" : "not", a);
+			lit = 0;
+		}
+		else if (!strncmp(line, "title ", 6) || !strncmp(line, "clip ", 5)) {
+			const char *is = *line == 't' ? t.title : t.clip;
+			for (char *p; (p = strstr(a, "\\n")); ) *p = '\n', memmove(p + 1, p + 2, strlen(p + 1));
+			for (long long z = now_ms() + WAIT_MS; strcmp(is, a); ) if (now_ms() > z || t.bad || pump(50) < 0) fail(line, is);
 		}
 		else if (!strcmp(line, "end")) {
 			for (long long z = now_ms() + WAIT_MS; status < 0 && now_ms() < z; ) {

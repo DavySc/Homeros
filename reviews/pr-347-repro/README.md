@@ -8,3 +8,9 @@ Repro files for reviews/pr-347.md. `HEAD` is a checkout of f47bd465 with `make s
 - `cmp.py OLD NEW`, `show.py OLD NEW CASE SCREEN...`: the recording before and after, case by case.
 - `own-plants.txt`: my eight planted bugs (name ~ text in src/core/win.c ~ replacement, ¶ a newline).
 - `plants-80.txt`: tools/planted.sh on the 80 plants in src/core/win.c or run by test_core_drag or test_core_screens.
+
+Second and third pass:
+- `test_rv1.b437c55d.txt`: `test_rv1.c` on the second head.
+- `own-plants-2.txt`, `own-plants-2.result.txt`: nine planted bugs on b437c55d and what each test said.
+- `plants-88-second-pass.txt`, `plants-59-third-pass.txt`: tools/planted.sh on the plants each head can affect.
+- `test_rv3.c`: a tool's pane, then two splits (finding 4); copy to tests/, `make test TESTS=rv3`, on the head and on main.

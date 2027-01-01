@@ -7,6 +7,7 @@
    motion, then the keys, each checked for a map again.  (Here SPC ff opens
    a picker, which would take the x, so x comes after it closes; SPC x is
    Davy's diagnostics group, so a lone Space is tried with X.) */
+#include <fcntl.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -204,8 +205,8 @@ int main(void)
 	CHECK(wait_hint(&e, &g) >= 190000000LL);
 	CHECK(row_has(&g, 22, "<esc> close  <bs> back") && !row_has(&g, 22, "scroll") && !row_has(&g, 23, "SPC"));
 	CHECK(!row_has(&g, 11, "\xe2\x9e\x9c") && !row_has(&g, 21, "\xe2\x9e\x9c"));
-	CHECK(row_has(&g, 12, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 13, "e \xe2\x9e\x9c File manager") && row_has(&g, 14, "l \xe2\x9e\x9c SQL estimated plan") && row_has(&g, 15, "L \xe2\x9e\x9c SQL actual plan") && row_has(&g, 16, "r \xe2\x9e\x9c SQL results") && row_has(&g, 17, ", \xe2\x9e\x9c Buffers"));
-	CHECK(row_has(&g, 18, "5 \xe2\x9e\x9c +frame") && row_has(&g, 19, "c \xe2\x9e\x9c +compile") && row_has(&g, 20, "f \xe2\x9e\x9c +find") && row_has(&g, 15, "m \xe2\x9e\x9c +SQL") && row_has(&g, 18, "u \xe2\x9e\x9c +toggle") && row_has(&g, 19, "x \xe2\x9e\x9c +diagnostics") && row_has(&g, 17, "s \xe2\x9e\x9c +search"));
+	CHECK(row_has(&g, 12, "D \xe2\x9e\x9c Dashboard") && row_has(&g, 13, "e \xe2\x9e\x9c File manager") && row_has(&g, 14, "l \xe2\x9e\x9c SQL estimated plan") && row_has(&g, 15, "L \xe2\x9e\x9c SQL actual plan") && row_has(&g, 16, "M \xe2\x9e\x9c Multicursor: every match of word") && row_has(&g, 17, "r \xe2\x9e\x9c SQL results") && row_has(&g, 18, ", \xe2\x9e\x9c Buffers"));
+	CHECK(row_has(&g, 19, "5 \xe2\x9e\x9c +frame") && row_has(&g, 20, "c \xe2\x9e\x9c +compile") && row_has(&g, 12, "f \xe2\x9e\x9c +find") && row_has(&g, 16, "m \xe2\x9e\x9c +SQL") && row_has(&g, 19, "u \xe2\x9e\x9c +toggle") && row_has(&g, 20, "x \xe2\x9e\x9c +diagnostics") && row_has(&g, 18, "s \xe2\x9e\x9c +search"));
 	CHECK(face_at(&g, 12, 5) == FACE_NORMAL_FLOAT && face_at(&g, 12, 7) == FACE_WK_SEPARATOR && face_at(&g, 12, 9) == FACE_WK_DESC && face_at(&g, 12, 49) == FACE_WK_GROUP);
 	CHECK(g.c[22 * 80 + 79].bg == FACE_NORMAL_FLOAT && g.c[11 * 80].bg == FACE_NORMAL_FLOAT && g.c[10 * 80].bg != FACE_NORMAL_FLOAT && g.c[23 * 80].bg != FACE_NORMAL_FLOAT);
 	/* the cursor under it (which-key's no_overlap): 2 rows below the cursor
@@ -213,7 +214,7 @@ int main(void)
 	g.crow = 15;
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c") && row_has(&g, 18, "g \xe2\x9e\x9c") && !row_has(&g, 17, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
+	CHECK(row_has(&g, 23, "<esc> close") && row_has(&g, 18, "D \xe2\x9e\x9c") && row_has(&g, 22, "M \xe2\x9e\x9c") && row_has(&g, 18, "f \xe2\x9e\x9c") && !row_has(&g, 17, "\xe2\x9e\x9c") && g.c[16 * 80].bg != FACE_NORMAL_FLOAT);
 	g.crow = 21;
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -227,7 +228,7 @@ int main(void)
 	keys_input(&e, 4, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 20, "L \xe2\x9e\x9c") && row_has(&g, 21, "r \xe2\x9e\x9c") && row_has(&g, 22, ", \xe2\x9e\x9c"));
+	CHECK(row_has(&g, 20, "L \xe2\x9e\x9c") && row_has(&g, 21, "M \xe2\x9e\x9c") && row_has(&g, 22, "r \xe2\x9e\x9c"));
 	keys_input(&e, 21, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -241,14 +242,14 @@ int main(void)
 	keys_input(&e, 21, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(row_has(&g, 20, ", \xe2\x9e\x9c") && row_has(&g, 21, "5 \xe2\x9e\x9c") && row_has(&g, 22, "c \xe2\x9e\x9c"));
+	CHECK(row_has(&g, 20, "r \xe2\x9e\x9c") && row_has(&g, 21, ", \xe2\x9e\x9c") && row_has(&g, 22, "5 \xe2\x9e\x9c"));
 	keys_input(&e, 4, 0);                      /* another level: from its top */
 	feed(&e, "g");
 	grid_clear(&g);
 	keys_draw(&e, &g);
 	CHECK(row_has(&g, 21, "b \xe2\x9e\x9c Git branches"));
 	keys_input(&e, KEY_BS, 0);
-	/* one column, 20 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
+	/* one column, 21 lines in 5 rows: <c-d> 3 lines, <c-u> 2 (which-key's
 	   ceil of -5/2), each clamped as typed; the rows above stay */
 	static Grid n;
 	CHECK(!grid_resize(&n, 24, 40));
@@ -266,11 +267,11 @@ int main(void)
 	keys_input(&e, 21, 0);
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 19, "h \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
+	CHECK(row_has(&n, 19, "g \xe2\x9e\x9c") && !row_has(&n, 18, "\xe2\x9e\x9c"));
 	n.crow = 0;                                /* now it fits: from its top */
 	grid_clear(&n);
 	keys_draw(&e, &n);
-	CHECK(row_has(&n, 4, "D \xe2\x9e\x9c"));
+	CHECK(row_has(&n, 3, "D \xe2\x9e\x9c"));
 	grid_free(&n);
 	g.crow = 14;
 	grid_clear(&g);
@@ -293,7 +294,7 @@ int main(void)
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
-	CHECK(e.ks.pending && row_has(&g, 17, "Buffers") && !row_has(&g, 22, "git"));
+	CHECK(e.ks.pending && row_has(&g, 18, "Buffers") && !row_has(&g, 22, "git"));
 	keys_input(&e, KEY_BS, 0);
 	grid_clear(&g);
 	keys_draw(&e, &g);
@@ -616,6 +617,14 @@ int main(void)
 		feed(&d, "0lDa"), keys_input(&d, i ? 0x1F4BB : 0x597D, 0), feed(&d, "\0330\x16" "Ax\033");
 		CHECK(at(&d, i ? "\tx\xf0\x9f\x92\xbb\n" : "\tx\xe5\xa5\xbd\n", 1));
 	}
+	/* and gi where one has come to lie over the last insert's end */
+	feed(&d, "$ib\033xgix\033");
+	CHECK(at(&d, "\tx\xf0\x9f\x92\xbbx\n", 6));
+	/* where a byte that is not UTF-8 is a character of its own */
+	fd = open(path, O_WRONLY | O_TRUNC);
+	CHECK(fd >= 0 && write(fd, "25 \xb0\n", 5) == 5 && !close(fd));
+	feed(&d, ":e!\r$ib\033gic\033");
+	CHECK(at(&d, "25 bc\xb0\n", 4));
 	core_free(&d);
 	unlink(path);
 	puts("test_keys_map: ok");

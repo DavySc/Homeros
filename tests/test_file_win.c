@@ -22,6 +22,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <errno.h>
+#include <io.h>
 #include <stdio.h>
 #include <string.h>
 #include "check.h"
@@ -29,6 +30,15 @@
 
 static char dir[MAX_PATH], path[MAX_PATH + 16], jname[3 * MAX_PATH];
 static wchar_t self[MAX_PATH];
+
+/* win.c's writev() writes with this one: at most so many bytes a call */
+static unsigned most = (unsigned)-1;
+static int __cdecl few(int fd, const void *b, unsigned n)
+{
+	DWORD w;
+	return WriteFile((HANDLE)_get_osfhandle(fd), b, n < most ? n : most, &w, NULL) ? (int)w : -1;
+}
+int (__cdecl *__imp__write)(int, const void *, unsigned) = few;
 
 static void put(const char *p, const char *s)
 {
@@ -348,8 +358,8 @@ static void holder(void)
 	FileId id = { 1, 2, 3, 4, 5 };
 	CHECK(journal_open(path, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
 	/* and a text without a name, and a journal with none in it */
-	CHECK(journal_nameless(0, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
-	CHECK(journal_nameless(0, &j, &x, &st, &id) == 0);
+	CHECK(journal_nameless(JOURNAL_TEXT, 0, &j, &x, &st, &id) == 0 && !journal_base(j, t, 0, &id));
+	CHECK(journal_nameless(JOURNAL_TEXT, 0, &j, &x, &st, &id) == 0);
 	printf("ready\n");
 	fflush(stdout);
 	Sleep(INFINITE);
@@ -370,12 +380,19 @@ static void locks(void)
 	FileId id;
 	errno = 0;
 	CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == EWOULDBLOCK);
-	CHECK(!journal_left(NULL, NULL));
+	CHECK(!journal_left(JOURNAL_TEXT, NULL, NULL));
 	kill_child(p);
 	CloseHandle(out);
+	/* a look writes nothing: what a crash tore stays, as it would where an
+	   editor writes on */
+	FILE *f = fopen(jname, "ab");
+	CHECK(f && fwrite("torn", 1, 4, f) == 4);
+	long n = ftell(f);
+	CHECK(!fclose(f));
 	int seen = 0;
-	CHECK(journal_left(list, &seen) == 2 && seen == 11);
-	CHECK(journal_nameless(1, &j, &t, &st, &id) == 1 && text_len(t) == 5);
+	CHECK(journal_left(JOURNAL_TEXT, list, &seen) == 2 && seen == 11);
+	CHECK((f = fopen(jname, "rb")) && !fseek(f, 0, SEEK_END) && ftell(f) == n && !fclose(f));
+	CHECK(journal_nameless(JOURNAL_TEXT, 1, &j, &t, &st, &id) == 1 && text_len(t) == 5);
 	text_free(t);
 	journal_close(j);
 	/* a reader of the leftover journal (a scanner, a backup) is not an
@@ -401,9 +418,11 @@ static void locks(void)
 }
 
 /* base "abc\n" and k edits inserting "xy", then waits to be killed: the
-   journal is locked while it lives, so its bytes are read after */
+   journal is locked while it lives, so its bytes are read after.  k 4: as 3,
+   each write stopping short */
 static void writer(int k)
 {
+	if (k == 4) k = 3, most = 5;
 	Journal *j;
 	Text *t = text_new("abc\n", 4), *x;
 	unsigned st;
@@ -467,6 +486,8 @@ static void torn(void)
 	char full[512];
 	for (int i = 0; i < 4; i++) ends[i] = written(i, full, sizeof full);
 	size_t len = ends[3];
+	char same[sizeof full];
+	CHECK(written(4, same, sizeof same) == len && !memcmp(same, full, len));
 	for (size_t cut = 0; cut <= len; cut++) {
 		FILE *f = fopen(jname, "wb");
 		CHECK(f && fwrite(full, 1, cut, f) == cut);

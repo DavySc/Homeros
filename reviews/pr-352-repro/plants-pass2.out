@@ -1,0 +1,98 @@
+caught        mine 11: a journal without a text is removed with no lock held   (its test): tests/test_file_journal.c:574: CHECK(!journal_left(NULL, NULL) && !others && !access(jname, F_OK)) failed
+NOT CAUGHT    mine 12: s deletes the buffer it was pressed in, reusable or not   (make test TESTS=file_core passed)
+NOT CAUGHT    mine 13: the wait for a look's lock does not pause   (make test TESTS=file_core passed)
+caught        mine 14: a text whose journal cannot be opened leaves its empty buffer in the list   (its test): tests/test_file_core.c:506: CHECK(!strncmp(e.msg, "E303: ", 6) && !e.buf->journal && !e.bufs->next) failed
+NOT CAUGHT    mine 15: a look opens to write and creates what is not there   (make test TESTS=file_journal passed)
+NOT CAUGHT    mine 16: a look cuts off a torn tail and syncs   (make test TESTS=file_journal passed)
+caught        mine 17: a text without a name by its number does not wait for a look   (its test): tests/test_file_core.c:509: CHECK(!strncmp(e.msg, "1 recovered", 11) && e.buf->journal && core_modified(e.buf) && text_l
+NOT CAUGHT    mine 18: a look takes the lock editors take   (make test TESTS=file_journal passed)
+caught        flows: a text without a name gets no journal   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:26: FAIL see a crash left unsaved text: 3
+caught        flows: the start does not say what a crash left (Session silent)   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:26: FAIL see a crash left unsaved text: 3
+caught        flows: s on the start screen opens nothing   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:31: FAIL see 4 recovered from the crash journal
+caught        flows: kill waits for an editor it has not ended   (make flows FLOWS=tests/flow_crash.txt): tests/flow.c:212: CHECK(!kill(pid, 0) && waitpid(pid, NULL, WNOHANG) == pid) failed
+caught        flows: a text without a name comes back over what was typed in the start screen (review of PR 352, 2 and 3)   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:33: FAIL see [No Name]
+caught        flows: the start's notice behind the file's message, which cuts it off   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:72: FAIL see a crash left unsaved text: 1 (SPC D s opens it); "a_very_long
+caught        flows: the start's notice wipes the file's message   (make flows FLOWS=tests/flow_crash.txt): tests/flow_crash.txt:72: FAIL see a crash left unsaved text: 1 (SPC D s opens it); "a_very_long
+caught        main loop: a hang-up loses the unsaved text (journal not on disk)   (make test TESTS=): FAIL hup
+caught        core: an undo back to no changes reads a file its writer has only truncated   (its test): tests/test_file_core.c:206: CHECK(core_lines(&e) == 4) failed
+caught        journal: record sum not checked   (its test): tests/test_file_journal.c:267: CHECK(equal(t, &snap[i]) && st == snap[i].state && same_id(&id, &snap[i].id)) failed
+caught        journal: torn tail left before appending   (its test): tests/test_file_journal.c:277: CHECK(journal_open(path, &j, &t, &st, &id) == 1 && equal(t, &m) && st == 5 && same_id(&id
+caught        journal: no lock   (its test): tests/test_file_journal.c:415: CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == EWOULDBLOCK) failed
+caught        journal: no new base after a save   (its test): tests/test_file_journal.c:167: CHECK(done || more) failed
+caught        journal: due counted from the last record   (its test): tests/test_file_journal.c:631: CHECK(!journal_edit(j, 0, 0, "f", 1, 0) && journal_due(j) <= d) failed
+caught        journal: sync without fdatasync   (its test): tests/test_file_journal.c:203: CHECK(journal_sync(j) == -1) failed
+caught        journal: a sync the disk refuses counts as done (Journal.tla deaf)   (its test): tests/test_file_journal.c:267: CHECK(equal(t, &snap[i]) && st == snap[i].state && same_id(&id, &snap[i].id)) failed
+caught        journal: a new base behind what a refused sync may have lost   (its test): tests/test_file_journal.c:267: CHECK(equal(t, &snap[i]) && st == snap[i].state && same_id(&id, &snap[i].id)) failed
+caught        journal: a save leaves the old durable length   (its test): tests/test_file_journal.c:700: CHECK(journal_open(path, &j, &x, &st, &id) == 1 && st == 7 && text_len(x) == text_len(t) 
+caught        journal: a sync that works counts a base that failed   (its test): tests/test_file_journal.c:678: CHECK(journal_sync(j) == -1) failed
+caught        journal: directory never fsynced   (its test): tests/test_file_journal.c:634: CHECK(datasyncs == 1 && fsyncs == 1 && journal_due(j) == -1) failed
+caught        journal: readable by others   (its test): tests/test_file_journal.c:625: CHECK(!stat(jd, &sb) && (sb.st_mode & 0777) == 0700) failed
+caught        core wiring: journal kept after a save   (its test): tests/test_file_core.c:374: CHECK(!stat(jname, &sb) && sb.st_size == 0) failed
+caught        core wiring: flags not journalled   (its test): tests/test_file_core.c:97: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught        core wiring: outside change never noted   (its test): tests/test_file_core.c:141: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: recovered identity replaced by the file's   (its test): tests/test_file_core.c:329: CHECK(core_write(&e, e.buf, 0) == -1 && strstr(e.msg, "E13")) failed
+FAILED OTHERWISE  journal: no new base after a failed append (review of PR 16, 2)   (its test):   what a crash left is listed and opened: without a name, in a folder that is gone; what holds no text goes
+caught        journal: a record that does not apply blocks the journal (review of PR 16, 2)   (its test): tests/test_file_journal.c:713: CHECK(journal_open(path, &j, &x, &st, &id) == 1 && st == 7 && text_len(x) == text_len(t))
+caught        core wiring: recovery requires the old identity (review of PR 16, 3)   (its test): tests/test_file_core.c:357: CHECK(!core_open(&e, path) && (e.buf->flags & CORE_EMPTY) && !core_modified(e.buf)) failed
+caught        core wiring: an edit journalled with the state before it (review of PR 16, 7)   (its test): tests/test_file_core.c:97: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught        core wiring: no look after adding the watch (review of PR 16, 9)   (its test): tests/test_file_core.c:428: CHECK(strstr(e.msg, "W11")) failed
+caught        journal: an edit appended without a base (review of PR 16, 2)   (its test): tests/test_file_journal.c:649: CHECK(journal_sync(j) == -1 && journal_due(j) == -1 && journal_edit(j, 0, 0, "x", 1, 0) =
+caught        journal: an older build's journal not recovered   (its test): tests/test_file_journal.c:266: CHECK(journal_open(path, &j, &t, &st, &id) == 1) failed
+caught        journal: an older build's base sum not checked   (its test): tests/test_file_journal.c:259: CHECK(journal_open(path, &j, &t, &st, &id) == 0 && !t) failed
+caught        journal: the base's text left out of its sum   (its test): tests/test_file_journal.c:259: CHECK(journal_open(path, &j, &t, &st, &id) == 0 && !t) failed
+caught        journal: the base's last bytes left out of its sum   (its test): tests/test_file_journal.c:259: CHECK(journal_open(path, &j, &t, &st, &id) == 0 && !t) failed
+caught        journal: one lane left out of the base's sum   (its test): tests/test_file_journal.c:342: CHECK(journal_open(P, &j, &t, &st, &id) == 1 && st == 1 && same_id(&id, &(FileId){ 1, 2, 
+caught        journal: another multiplier in the base's sum, so journals on disk go unread   (its test): tests/test_file_journal.c:342: CHECK(journal_open(P, &j, &t, &st, &id) == 1 && st == 1 && same_id(&id, &(FileId){ 1, 2, 
+caught        journal: the base's sum without its rotation, so journals on disk go unread   (its test): tests/test_file_journal.c:342: CHECK(journal_open(P, &j, &t, &st, &id) == 1 && st == 1 && same_id(&id, &(FileId){ 1, 2, 
+caught        core wiring: recovery ignores noeol in the bytes a buffer saves   (its test): tests/test_file_core.c:101: CHECK(core_modified(g.buf) == differs) failed
+caught        file: stdpath reads the data variable for state   (its test): tests/test_file_journal.c:196: CHECK(!stat(jname, &sb)) failed
+caught        core wiring: autoread off, a file changed outside only warned   (its test): tests/test_file_core.c:141: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: autoread reads a buffer with changes again, dropping them   (its test): tests/test_file_core.c:150: CHECK(n == 5 && !memcmp(l, "tside", 5)) failed
+caught        core wiring: a buffer once warned (W11) never read again   (its test): tests/test_file_core.c:260: CHECK(core_lines(&e) == 10003 && strstr(e.msg, "E211") && !e.buf->changed && !core_write(&e,
+caught        core wiring: a reload keeps the old identity, so a plain :w is refused   (its test): tests/test_file_core.c:145: CHECK(!strstr(e.msg, "W11") && !core_write(&e, e.buf, 0)) failed
+caught        core wiring: a reload leaves its records in the journal   (its test): tests/test_file_core.c:143: CHECK(!stat(jname, &sb) && sb.st_size == 0) failed
+caught        core wiring: cursors past the end of a file cut short   (its test): tests/test_file_core.c:176: CHECK(e.win->line == 1 && core_lines(&e) == 2) failed
+caught        core wiring: read at the event, a writer's O_TRUNC before its data   (its test): tests/test_file_core.c:196: CHECK(e.win->line == 1 && core_lines(&e) == 4) failed
+caught        core wiring: an undo back to no changes leaves the file it missed unread   (its test): tests/test_file_core.c:164: CHECK(n == 9 && !memcmp(l, "outside 2", 9) && !core_modified(e.buf) && !e.buf->changed) fail
+caught        core wiring: the reload's own edit warns W11   (its test): tests/test_file_core.c:145: CHECK(!strstr(e.msg, "W11") && !core_write(&e, e.buf, 0)) failed
+caught        core wiring: past 'undoreload' the reload keeps an undo step   (its test): tests/test_file_core.c:231: CHECK(core_lines(&e) == 10002) failed
+caught        core wiring: a file that keeps changing never read until it pauses   (its test): tests/test_file_core.c:310: CHECK(core_lines(&e) > 1 && loop_now() - t0 < 1500000000) failed
+caught        core wiring: W11 again at each outside change after the warning   (its test): tests/test_file_core.c:158: CHECK(!strstr(e.msg, "W11")) failed
+caught        core wiring: 'undoreload' drops the undo step at 10000 lines, not past them   (its test): tests/test_file_core.c:226: CHECK(core_lines(&e) == 10000) failed
+caught        core wiring: a file that only grew read with an undo step   (its test): tests/test_file_core.c:248: CHECK(core_lines(&e) == 10003 && core_modified(e.buf)) failed
+caught        core wiring: any longer file taken as grown, its start not compared   (its test): tests/test_file_core.c:141: CHECK(n == 7 && !memcmp(l, "outside", 7) && !core_modified(e.buf) && !e.buf->changed) failed
+caught        core wiring: :e! over changes that left the start of the file, with no undo step   (its test): tests/test_file_core.c:182: CHECK(core_lines(&e) == 1) failed
+caught        core wiring: a file that only grew past 10000 lines drops the history   (its test): tests/test_file_core.c:248: CHECK(core_lines(&e) == 10003 && core_modified(e.buf)) failed
+caught        core wiring: undo_drop keeps the old history's marks (review of PR 249)   (its test): tests/test_file_core.c:239: CHECK(e.buf->mark['b' - 'a'].set && e.buf->mark['c' - 'a'].set && core_lines(&e) == 10002) f
+caught        core wiring: an overdue cap waits 100 ms more (review of PR 249)   (its test): tests/test_file_core.c:323: CHECK(core_lines(&e) == had + 2) failed
+caught        core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)   (its test): tests/test_file_core.c:296: CHECK(slurp(path, w, sizeof w) == 7 && !memcmp(w, "\nworld\n", 7)) failed
+caught        core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275)   (its test): tests/test_file_core.c:226: CHECK(core_lines(&e) == 10000) failed
+caught        core wiring: the start compared but for its last byte (review of PR 275)   (its test): tests/test_file_core.c:279: CHECK(core_lines(&e) == 3 && n == 2 && !memcmp(l, "yz", 2)) failed
+caught        core wiring: the follow path keeps the old noeol (review of PR 275)   (its test): tests/test_file_core.c:276: CHECK(core_lines(&e) == 2 && !e.buf->noeol) failed
+caught        core wiring: a deleted file empties its buffer, past 10000 lines for good   (its test): tests/test_file_core.c:260: CHECK(core_lines(&e) == 10003 && strstr(e.msg, "E211") && !e.buf->changed && !core_write(&e,
+caught        core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it   (its test): tests/test_file_core.c:270: CHECK(!*e.msg) failed
+caught        core wiring: recovery compares only the length with the file's text   (its test): tests/test_file_core.c:97: CHECK(sb == sa && !memcmp(a, b, sa)) failed
+caught        journal: a new base cuts the old one off first, so a full disk or a kill leaves neither   (its test): tests/test_file_journal.c:259: CHECK(journal_open(path, &j, &t, &st, &id) == 0 && !t) failed
+caught        journal: only the first base is read back   (its test): tests/test_file_journal.c:267: CHECK(equal(t, &snap[i]) && st == snap[i].state && same_id(&id, &snap[i].id)) failed
+caught        journal: one read for the whole journal, which gives 2 GiB at most   (its test): tests/test_file_journal.c:166: CHECK(r >= 0) failed
+caught        journal: a new base after a torn piece that could not be cut off   (its test): tests/test_file_journal.c:685: CHECK(!stat(jname, &sb) && journal_base(j, t, 0, &id) == -1 && !stat(jname, &full) && ful
+caught        journal: a torn second base takes the text before it along   (its test): tests/test_file_journal.c:266: CHECK(journal_open(path, &j, &t, &st, &id) == 1) failed
+caught        journal: a refused sync cuts off what a crash left   (its test): tests/test_file_journal.c:720: CHECK(!journal_base(j, x, 0, &id) && pread(jf, m, 7, sb.st_size) == 7 && !strcmp(m, "home
+caught        journal: records go behind a torn tail that could not be cut off   (its test): tests/test_file_journal.c:727: CHECK(journal_open(path, &j, &x, &st, &id) == 1 && journal_edit(j, 0, 0, "x", 1, 3) == -1
+caught        journal: a journal the disk refuses when recovered counts as on it   (its test): tests/test_file_journal.c:731: CHECK(journal_sync(j) == -1 && !journal_base(j, x, 0, &id) && !stat(jname, &full) && full
+caught        journal: a text without a name takes the number of one a crash left (Session reuse)   (its test): tests/test_file_journal.c:510: CHECK(!journal_nameless(0, &j, &t, &st, &id) && !t && !access(jname, F_OK)) failed
+caught        journal: a file whose folder is gone has no journal   (its test): tests/test_file_journal.c:517: CHECK(journal_open(file, &j, &t, &st, &id) == 1 && text_len(t) == 3) failed
+caught        journal: what holds no text counts as left by a crash   (its test): ==1754==ERROR: AddressSanitizer: heap-use-after-free on address 0x525002134100 at pc 0x5625bdaf8f37 bp 0x7ffc7e16abe0 sp
+caught        journal: looking at what a crash left removes it (Session sweep)   (its test): tests/test_file_journal.c:508: CHECK(access(jname, F_OK) && journal_left(NULL, NULL) == 3) failed
+caught        journal: what a newer build wrote is cut off and removed   (its test): tests/test_file_journal.c:309: CHECK(journal_open(path, &j, &t, &st, &id) == -1 && errno == EEXIST) failed
+caught        core: a text without a name asks for the journal it cannot have at every edit   (its test): tests/test_file_core.c:495: CHECK(!*e.msg) failed
+caught        core: what a crash left counts as opened when its journal is not   (its test): tests/test_file_core.c:506: CHECK(!strncmp(e.msg, "E303: ", 6) && !e.buf->journal && !e.bufs->next) failed
+caught        journal: a start keeps each journal's lock while it reads it (review of PR 352, 1)   (its test): tests/test_file_journal.c:601: CHECK(waitpid(p, &w, 0) == p && !w) failed
+caught        journal: an open does not wait for another's look   (its test): tests/test_file_core.c:509: CHECK(!strncmp(e.msg, "1 recovered", 11) && e.buf->journal && core_modified(e.buf) && text_l
+caught        journal: a text without a name is listed as a file   (its test): tests/test_file_journal.c:507: CHECK(journal_left(list, NULL) == 3 && nlisted == 3 && lists("#1") && lists("#2") && list
+caught        core: a tool's buffer gets a journal   (its test): tests/test_file_core.c:461: CHECK(text_len(e.buf->text) == 2 && !e.buf->journal) failed
+caught        core: a file whose journal another editor holds is journalled under a number   (its test): tests/test_file_core.c:469: CHECK(text_len(e.buf->text) == 4 && !e.buf->journal) failed
+caught        core: a filled buffer's journal goes on from its old text   (its test): tests/test_file_core.c:481: CHECK(text_len(e.buf->text) == 6 && text_has(e.buf->text, 0, "illed\n", 6)) failed
+caught        core: the start screen's empty buffer stays in the list beside the text   (its test): tests/test_file_core.c:509: CHECK(!strncmp(e.msg, "1 recovered", 11) && e.buf->journal && core_modified(e.buf) && text_l
+caught        core wiring: g- undoes, without undo_time()'s move   (its test): tests/test_file_core.c:168: CHECK(memcmp(l, "outside 2", 9) && core_modified(e.buf)) failed
+plants done

@@ -20,6 +20,7 @@
 #include "loop.h"
 #include "lsp.h"
 #include "remote.h"
+#include "session.h"
 #include "shada.h"
 #include "sql.h"
 #include "syntax.h"
@@ -32,20 +33,18 @@ static Editor e;
 static int q[QMAX], qw[QMAX], qh, qn;   /* keys read but not yet run, and their windows */
 static int running;            /* inside a command */
 static int lost;               /* the editor cannot go on (its input gone for good, poll or memory failed): it exits with the journals kept */
-/* an OS window per tab page (the terminal: one, id 0, showing the current) */
-static struct { int id, dirty, resized; char key; Grid g, shown; } fr[FMAX];
+/* an OS window per tab page (the terminal: one, id 0, showing the current).
+   title: core_title cuts a longer one; a Wayland message ends at 4096 bytes */
+static struct { int id, dirty, resized; char title[1024]; Grid g, shown; } fr[FMAX];
 static int nfr;
 
-/* fr[i]'s title names its tab page's SPC 5 letter, sent only when that
-   changes (a new window, SPC 5 n); one with none keeps the backend's
-   "homeros" */
+/* fr[i]'s title, sent only when it differs from the last one sent */
 static void title(int i, const Tab *t)
 {
-	char s[16];
-	if (fr[i].key == t->key) return;
-	fr[i].key = t->key;
-	snprintf(s, sizeof s, "homeros [%c]", t->key);
-	b->title(fr[i].id, s);
+	char now[sizeof fr->title];
+	core_title(&e, t, now, sizeof now);
+	if (!strcmp(now, fr[i].title)) return;
+	b->title(fr[i].id, strcpy(fr[i].title, now));
 }
 /* Focus.tla: the windows raised whose sync's done (KEY_RAISED) has not
    come, oldest first, and the last one raised */
@@ -110,7 +109,6 @@ static int windows(void)
 			continue;
 		}
 		fr[nfr].id = t->id;
-		title(nfr, t);
 		if (size(nfr++)) return -1;
 	}
 	return 0;
@@ -177,8 +175,6 @@ static void key(int k, int w)
 	if (k >= KEY_MOUSE && t != e.tab) return;
 	if (k == KEY_CLOSE && t && e.tabs->next && !e.tabline) core_tabclose(&e, t);
 	else keys_input(&e, k, qn > 0);
-	while (i < nfr && fr[i].id != e.tab->id) i++;
-	if (i < nfr) title(i, e.tab);   /* SPC 5 n */
 	follow(was);
 }
 
@@ -219,13 +215,13 @@ int main(int argc, char **argv)
 	e.tabline = b == &backend_tty;
 	for (int i = 0, n = b->fds(fds); i < n; i++) loop_watch(fds[i], on_input, NULL);
 	fr[nfr++].id = 0;
-	title(0, e.tab);
 	if (size(0)) goto out;
 	/* also with a file: the first draw measures "loaded in" for a later
 	   :Dashboard (thread 0's, agreed) */
 	tools_dash(&e, (long long)t0.tv_sec * 1000000000 + t0.tv_nsec);
+	if (!tty) core_session_start(&e, !file);
 	core_left(&e, 0);
-	int dirty = 1, syn = e.buf->syn != NULL;   /* dirty: a command ran; syn: a reparse is pending */
+	int dirty = 1, syn = 0;   /* dirty: a command ran; syn: a reparse may be pending */
 	while (!e.quit) {
 		for (int i = 0; i < nfr; i++) if (fr[i].resized && size(i)) goto out;
 		for (int i = 0; i < BATCH && ready() && !e.quit && !lost; i++) {
@@ -240,6 +236,7 @@ int main(int argc, char **argv)
 			if (k == KEY_CTRL_Z && e.mode == MODE_NORMAL && !tools_term()) {
 				b->suspend();
 				grid_free(&fr[0].shown);   /* the terminal was used meanwhile: redraw all */
+				fr[0].title[0] = 0;
 			} else {
 				running = 1;
 				key(k, w);
@@ -248,6 +245,7 @@ int main(int argc, char **argv)
 				tools_moved(&e);
 				git_moved(&e);
 				shada_track(&e);
+				core_session_track(&e);
 				bridge_update(&e);
 				lsp_goals(&e);
 			}
@@ -263,7 +261,7 @@ int main(int argc, char **argv)
 			follow(was);
 		}
 		if (e.quit || lost || windows()) break;
-		if (dirty) syn = e.buf->syn != NULL;
+		syn |= dirty;
 		int wait = 0;   /* the current tab page's frame waits for its callback */
 		for (int i = 0; i < nfr; i++) {
 			/* an edit may show in every tab page (one buffer in two frames) */
@@ -277,23 +275,25 @@ int main(int argc, char **argv)
 			core_draw(&e, t, g);
 			if (t == e.tab) tools_draw(&e, g), keys_draw(&e, g), kitten_draw(&e, g);
 			b->present(fr[i].id, g, &fr[i].shown);
+			title(i, t);
 			fr[i].dirty = 0;
 		}
 		dirty = 0;
 		/* deferred work only once the frame is out and no key waits */
 		if (syn && !wait && !qn) {
-			size_t r1, r2;
-			int r = syntax_update(e.buf->syn, e.buf->text, loop_waiting, &r1, &r2);
+			int r = core_parse(&e, e.buf, loop_waiting);
+			/* then what other windows show: a session brings back many files at once */
+			for (Buf *x = e.bufs; x && !r; x = x->next)
+				if (x->syn && x != e.buf && core_buf_nwindows(&e, x)) r = core_parse(&e, x, loop_waiting);
 			syn = r == 2;
 			dirty = r == 1;
-			if (r1 < r2) core_folds(&e, e.buf, r1, r2);
 		}
 		int draw = 0;
 		for (int i = 0; i < nfr; i++) draw |= (fr[i].dirty || dirty) && b->ready(fr[i].id);
 		/* the journal is made durable at most a second after a change; only
 		   then is there a timeout, so an idle editor is never woken */
 		int due = journals(0);
-		if (loop_once(ready() || syn || draw || core_changed ? 0 : due)) { lost = 1; break; }
+		if (loop_once(ready() || (syn && !wait) || draw || core_changed ? 0 : due)) { lost = 1; break; }
 		if (core_changed) { core_changed = 0; dirty = 1; }
 	}
 out:
@@ -302,6 +302,7 @@ out:
 	bridge_free();
 	b->close();
 	for (int i = 0; i < nfr; i++) grid_free(&fr[i].g), grid_free(&fr[i].shown);
+	core_session_end(&e, !lost);
 	/* core_free would remove the journals as after a clean exit */
 	if (lost) { journals(1); return 1; }
 	shada_write(&e);   /* Neovim writes its ShaDa file at exit (getout()) */

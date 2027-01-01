@@ -1,0 +1,20 @@
+1 a pane's kept size counts its line or separator~core_drag core_contract forge~src/core/win.c~(e->layout->fitted ? f->was : f->size)[a] - edge(w->frame, a);~(e->layout->fitted ? f->was : f->size)[a];
+2 a left pane's room is the current window's, not the frame's~core_drag core_contract sql_explore~src/core/win.c~int room = p->how == 'H' ? e->cols : *wsize(e->win, a);~int room = *wsize(e->win, a);
+3 a window made smaller by hand gives nothing to the panes alone~core_drag core_screens~src/core/win.c~	if (take < 0 && room - cur->size[a] < panes + (a == ROWS)) panes = 0;¶~
+4 evening: a pane holding the current window may stay under winwidth~core_drag core_screens~src/core/win.c~					if (c->fix < wh) c->fix = wh;¶~
+5 a double click gives a pane without a usual size nothing~core_drag~src/core/win.c~c->win->pane->usual ? c->win->pane->usual : f->parent->size[vertical] / 2~c->win->pane->usual ? c->win->pane->usual : c->size[vertical]
+6 a pane closed: the previous window is not the one that got the space~core_contract core_drag~src/core/win.c~		e->prev = to;¶~
+7 go 1 into a pane already shown splits again~core_contract core_drag sql_explore~src/core/win.c~	if (w) return core_win_goto(e, 'w', w);¶~
+8 a pane may take all but a column of a small window~core_drag core_contract~src/core/win.c~most = room / 2 > room - 1 - ROOM[a] ? room / 2 : room - 1 - ROOM[a];~most = room - 2;
+9 a closed window's space goes to a frame of several windows past the panes~core_drag core_screens~src/core/win.c~			if (n && n->win && !fixed(n, a)) return n;~			if (n && !fixed(n, a)) return n;
+10 go -1 from another window always goes to the previous one~core_contract core_drag~src/core/win.c~		return in || e->win == from ? 0 : core_win_goto(e, 'p', 1);~		return in ? 0 : core_win_goto(e, 'p', 1);
+11 the new pane's window is no pane~core_contract core_drag~src/core/win.c~	e->win->pane = p;¶~
+12 Lean goals: a width kept as a height~lsp~src/lsp/lsp.c~		if (pane.how != (v ? 'l' : 'j')) pane = (ToolPane){ .how = v ? 'l' : 'j' };   /* a width is no height */~		pane.how = v ? 'l' : 'j';
+13 Lean goals: half, not a third~lsp~src/lsp/lsp.c~		pane.usual = (v ? e->cols : e->rows) / 3;~		pane.usual = (v ? e->cols : e->rows) / 2;
+14 the explorer opens right of the window~sql_explore~src/sql/sql.c~static ToolPane pane = { .how = 'H', .usual = 40 };~static ToolPane pane = { .how = 'l', .usual = 40 };
+15 the explorer 30 columns~sql_explore~src/sql/sql.c~static ToolPane pane = { .how = 'H', .usual = 40 };~static ToolPane pane = { .how = 'H', .usual = 30 };
+16 debugger: Output shares the windows' size~debug_front~src/debug/debug.c~show(e, &out, &panes[1])~show(e, &out, &panes[0])
+17 a pane's frame beside its own kind counts as fixed across~core_drag core_screens~src/core/win.c~	for (Frame *c = f->child; c; c = c->next) if (fixed(c, a) != all) return !all;~	for (Frame *c = f->child; c; c = c->next) if (fixed(c, a) == all) return all;
+18 a pane's size is kept though it spans the frame~core_drag core_contract~src/core/win.c~	if (!f->parent) return;¶	int n =~	if (!f->parent) f = w->frame;¶	int n =
+19 a split takes room from a pane's neighbours for any window~core_drag core_screens~src/core/win.c~		win_setsize(e, old, old_size + nsz + 1, a);¶		old_size = *wsize(old, a);~		win_setsize(e, old, old_size + nsz + 1, a);
+20 results: each query its own pane size (Cell value's)~sql_run sql_editor sql_explore~src/sql/sql.c~return core_buf_shown(E, s->res) ? core_pane(e, &s->res, &results, -1) : show(s, 0);~return core_buf_shown(E, s->res) ? core_pane(e, &s->res, &(ToolPane){ .how = 'j' }, -1) : show(s, 0);

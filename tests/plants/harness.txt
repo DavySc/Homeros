@@ -13,6 +13,8 @@ main loop: input read past a full queue between commands~test TESTS=~~src/main.c
 conform: a known difference that Neovim now matches~conform CONFORM_N=50 SEED=1~printf '%s' '[{"why": "stale", "keys": "^x$", "example": {"text": "ab\n", "keys": ["x"]}}]' > tests/conform-known.json~tools/conform.py~so a fixed¶difference fails the run~so a fixed¶difference fails the run 
 conform: a driver that fails on a live case under a known rule~conform CONFORM_N=200 SEED=1~printf '%s' '[{"why": "Delete", "keys": "<Del>", "example": {"text": "ab\n", "keys": ["<Del>"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, keys[i], i + 1 < n);~		if (keys[i] == KEY_DEL) { if (i + 1 < n) return 3; continue; }¶		keys_feed(&e, keys[i], i + 1 < n);
 conform: a known entry whose example makes the driver fail~conform CONFORM_N=50 SEED=1~printf '%s' '[{"why": "Q", "keys": "Q", "example": {"text": "ab\n", "keys": ["Q"]}}]' > tests/conform-known.json~tests/conform_drv.c~		keys_feed(&e, keys[i], i + 1 < n);~		if (keys[i] == 'Q') return 3;¶		keys_feed(&e, keys[i], i + 1 < n);
+conform: a known entry for split characters excuses every case its keys match~conform CONFORM_N=50 SEED=1~~tools/conform.py~split(w) >= k.get('split', 0)~True
+conform: Go's section keys go in without the key before them, so Neovim drops one after a beep~conform CONFORM_N=50 SEED=1398~~tools/conform.py~c.ext == '.go' and '<Ignore>' or ''~''
 main loop: a hang-up loses the unsaved text (journal not on disk)~test TESTS=~~src/file/journal.c~		if (!(l = state_lock(j->fd, j->name, &size, how == LOOK))) break;~		if (!(l = state_lock(j->fd, j->name, &size, how == LOOK))) { unlink(j->name); break; }
 wincc: a warning only the Windows branch of main.c has~wincc~~src/main.c~	if (!tty) b = &backend_win;~	if (!tty) b = &backend_win;¶	int unused;
 wincc: the icon resource names a missing file~wincc~~assets/homeros.rc~1 ICON "homeros.ico"~1 ICON "missing.ico"
@@ -53,10 +55,6 @@ main: the remote window stops after the backend closed (Remote "late")~test TEST
 main: a file handed over with no key is not parsed~test TESTS=frames_main~~src/main.c~free(p), dirty = 1) {~free(p)) {
 main: a file handed over opens after the window system is lost~test TESTS=frames_main~~src/main.c~for (char *p; !lost && (p = remote_next());~for (char *p; (p = remote_next());
 main: a file handed over keeps half-done Visual mode~test TESTS=frames_main~~src/main.c~			keys_input(&e, KEY_FOCUS, 0);~
-main: a new window gets no title (test_frames_main)~test TESTS=frames_main~~src/main.c~		title(nfr, t);¶~
-main: SPC 5 n leaves the old title (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (i < nfr) title(i, e.tab);   /* SPC 5 n */~	(void)i;
-main: a title sent after every key (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (fr[i].key == t->key) return;~	if (0) return;
-main: the first window gets no title (test_frames_main)~test TESTS=frames_main~~src/main.c~	fr[nfr++].id = 0;¶	title(0, e.tab);~	fr[nfr++].id = 0;
 tsan: a queue read outside its lock~tsan~~src/debug/engine/queue.c~	pthread_mutex_lock(&q->lock);¶	/* test and wait~	if (!wait && q->used == 0) return 0;¶	pthread_mutex_lock(&q->lock);¶	/* test and wait
 debug-dirs: the engine includes the editor's core~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "core.h"¶#include <assert.h>
 debug-dirs: the engine includes an editor header by a path~debug-dirs~~src/debug/engine/queue.c~#include <assert.h>~#include "../../../include/loop.h"¶#include <assert.h>
@@ -90,6 +88,11 @@ status: a row twice~trace~python3 tools/trace.py --write >/dev/null || true~desi
 status: a row short of fields~trace~python3 tools/trace.py --write >/dev/null || true~design/status.txt~F1.7 | built | scrolloff | |~F1.7 | built | scrolloff
 status: a document's status table removed~trace~~README.md~### Languages¶¶<!-- status:languages -->~### Languages¶¶
 main loop: a paste's bytes are dropped (tests/paste.py -b)~test TESTS=~~src/main.c~{ keys_input(&e, k, 0); i--; continue; }~{ i--; continue; }
+main: no window gets a title (test_frames_main)~test TESTS=frames_main~~src/main.c~			title(i, t);¶~			if (0) title(i, t);¶
+main: a title sent with every frame (test_frames_main)~test TESTS=frames_main~~src/main.c~	if (!strcmp(now, fr[i].title)) return;~	if (0) return;
+main: the title is not sent again after Ctrl-Z (test_tty_render)~test TESTS=tty_render~~src/main.c~				fr[0].title[0] = 0;¶~
+str: base64 drops the bits left at the end (test_str)~test TESTS=str~~src/str/str.c~i < n || bits; i++~i < n; i++
+dupes: base64's digits written again~dupes~~src/tty/tty.c~static void tty_none(~static const char again[] = "xyz0123456789+/";¶static void tty_none(
 main: a failed poll exits as :qa does, every journal removed~test TESTS=exit_main~~src/main.c~draw || core_changed ? 0 : due)) { lost = 1; break; }~draw || core_changed ? 0 : due)) break;
 dupes: a thread outside the debugger's engine~dupes~~src/loop/timer.c~long long timer_run(void)~int pthread_create(unsigned long *, const void *, void *(*)(void *), void *);¶int timer_thread(unsigned long *id, void *(*f)(void *)) { return pthread_create(id, NULL, f, NULL); }¶¶long long timer_run(void)
 dupes: a thread in a deeper directory~dupes~~src/font/win/modules.h~FT_USE_MODULE( FT_Module_Class, autofit_module_class )~FT_USE_MODULE( FT_Module_Class, autofit_module_class )¶static inline void warm(void *(*f)(void *)) { unsigned long t; pthread_create(&t, 0, f, 0); }

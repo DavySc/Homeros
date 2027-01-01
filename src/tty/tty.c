@@ -9,6 +9,7 @@
 #include "backend.h"
 #include "keys.h"
 #include "match.h"
+#include "str.h"
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -214,9 +215,12 @@ static void flush(void)
 
 static void out(const void *s, size_t n)
 {
-	if (on + n > sizeof ob) flush();
-	memcpy(ob + on, s, n);
-	on += n;
+	for (const unsigned char *p = s; n;) {
+		size_t k = n < sizeof ob - on ? n : sizeof ob - on;
+		memcpy(ob + on, p, k);
+		p += k, n -= k;
+		if ((on += k) == sizeof ob) flush();
+	}
 }
 
 static void outs(const char *s) { out(s, strlen(s)); }
@@ -227,8 +231,8 @@ static int raw(void)
 	raw_on = 1;
 	/* the mouse as Neovim's TUI asks for it ('mouse' nvi): buttons and
 	   their drags (1002) in SGR reports (1006);
-	   2004: bracketed paste */
-	outs("\x1b[?1049h\x1b[?1002h\x1b[?1006h\x1b[?2004h\x1b[H\x1b[2J");
+	   2004: bracketed paste; 22: keep the title, for 23 (Neovim's) */
+	outs("\x1b[22;0t\x1b[?1049h\x1b[?1002h\x1b[?1006h\x1b[?2004h\x1b[H\x1b[2J");
 	flush();
 	return 0;
 }
@@ -236,7 +240,7 @@ static int raw(void)
 static void cooked(void)
 {
 	if (!raw_on) return;
-	outs("\x1b[0m\x1b[?25h\x1b[?1002l\x1b[?1006l\x1b[?2004l\x1b[?1049l");
+	outs("\x1b[0m\x1b[?25h\x1b[?1002l\x1b[?1006l\x1b[?2004l\x1b[?1049l\x1b[23;0t");
 	flush();
 	mode(0);
 	raw_on = 0;
@@ -414,13 +418,22 @@ static void tty_present(int id, const Grid *g, Grid *shown)
 	flush();
 }
 
-/* the terminal has no clipboard here, OSC 52 is for later; and no pixels,
-   so no images (Backend.cell, thread 0's, agreed) */
-static int  tty_clip_set(const char *s, size_t n) { (void)s; (void)n; return -1; }
+/* OSC 52, as Neovim's vim.ui.clipboard.osc52.  Never read: most terminals
+   refuse, or ask the person, and Neovim waits a second for the answer; a put
+   takes the editor's own last yank, and a paste is the terminal's */
+static int tty_clip_set(const char *s, size_t n)
+{
+	Str b = { 0 };
+	int bad = str_base64(&b, (const unsigned char *)s, n);
+	if (!bad) outs("\x1b]52;c;"), out(b.s, b.n), out("==", (3 - n % 3) % 3), outs("\x1b\\"), flush();
+	str_free(&b);
+	return bad;
+}
 static long tty_clip_get(char *buf, size_t max) { (void)buf; (void)max; return -1; }
+/* no pixels, so no images (Backend.cell, thread 0's, agreed) */
 static void tty_none(int *a, int *b) { *a = *b = 0; }
 static void tty_cell(int id, int *w, int *h) { (void)id; tty_none(w, h); }
-static void tty_title(int id, const char *s) { (void)id; (void)s; }
+static void tty_title(int id, const char *s) { (void)id; outs("\x1b]2;"); outs(s); outs("\a"); flush(); }
 
 const Backend backend_tty = {
 	tty_open, tty_close, tty_frame_open, tty_frame_none, tty_frame_none, tty_fds, tty_input, tty_size, tty_ready,

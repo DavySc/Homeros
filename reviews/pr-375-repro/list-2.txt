@@ -1,0 +1,111 @@
+grid: a character on a right half leaves its left half~test TESTS=grid_diff~~src/grid/grid.c~	if (c > 0 && !x->len) x[-1] = (Cell){ ">", 1, x[-1].attr, x[-1].face, x[-1].bg, x[-1].ul };¶~
+grid: covering a left half leaves its right half~test TESTS=grid_diff~~src/grid/grid.c~	if (c + width < g->cols && !x[width].len) x[width] = (Cell){ " ", 1, x[width].attr, x[width].face, x[width].bg, x[width].ul };¶~
+grid: a size that overflows is accepted~test TESTS=grid_diff~~src/grid/grid.c~ || (cols && rows > INT_MAX / cols)~
+grid: widths other than 1 and 2 accepted~test TESTS=grid_diff~~src/grid/grid.c~(width != 1 && width != 2) || ~
+grid: '>' takes the new attribute~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ ">", 1, x[-1].attr,~(Cell){ ">", 1, (unsigned char)attr,
+grid: a blanked right half takes the new attribute~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ " ", 1, x[width].attr,~(Cell){ " ", 1, (unsigned char)attr,
+grid: resize keeps the cursor~test TESTS=grid_diff~~src/grid/grid.c~ g->crow = g->ccol = 0;~
+grid: a changed face is an equal cell~test TESTS=grid_diff~~src/grid/grid.c~ && a->face == b->face~
+grid: the '>' loses the face of the half it replaces~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ ">", 1, x[-1].attr, x[-1].face,~(Cell){ ">", 1, x[-1].attr, FACE_NONE,
+grid: the blank loses the face of the half it replaces~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ " ", 1, x[width].attr, x[width].face,~(Cell){ " ", 1, x[width].attr, FACE_NONE,
+grid: a long cluster cut inside a code point~test TESTS=grid_diff~~src/grid/grid.c~n > 1 && is_cont(s[n]); n--~n > 1 && is_cont(s[n]) && 0; n--
+grid: equal clusters get new numbers~test TESTS=grid_diff~~src/grid/grid.c~		if (store[h].len == n && !memcmp(store[h].b, s, n)) return h;¶~
+grid: a long cluster compared by length only~test TESTS=grid_diff~~src/grid/grid.c~a->len < 4 ? a->len : 4~a->len < 4 ? a->len : 0
+grid: the store never emptied~test TESTS=grid_diff~~src/grid/grid.c~	if (used <= SLOTS / 2) return 0;~	return 0;
+grid: a full store reuses a slot~test TESTS=grid_diff~~src/grid/grid.c~	if (h < 0) { s = (const unsigned char *)"\xef\xbf\xbd"; n = 3; }~	if (h < 0) h = 0;
+grid: a 31-byte cluster cut~test TESTS=grid_diff~~src/grid/grid.c~	if (n > GRID_CLUSTER_MAX)¶~	if (n >= GRID_CLUSTER_MAX)¶
+grid: a stored cluster found by its prefix~test TESTS=grid_diff~~src/grid/grid.c~store[h].len == n && !memcmp~!memcmp
+grid: a changed background layer is an equal cell~test TESTS=grid_diff~~src/grid/grid.c~ && a->bg == b->bg~
+grid: the '>' loses the background layer of the half it replaces~test TESTS=grid_diff~~src/grid/grid.c~x[-1].face, x[-1].bg, x[-1].ul }~x[-1].face, 0, x[-1].ul }
+grid: a put keeps the old background layer~test TESTS=grid_diff~~src/grid/grid.c~	x->bg = x->ul = 0;¶~	x->ul = 0;¶
+grid: the blank loses the background layer of the half it replaces~test TESTS=grid_diff~~src/grid/grid.c~x[width].face, x[width].bg, x[width].ul }~x[width].face, 0, x[width].ul }
+grid: grid_face ignores the background layer~test TESTS=grid_diff~~src/grid/grid.c~	*bg = x->bg ? &faces[x->bg] : f;~	*bg = f;
+grid: grid_face reads past faces[] for an unknown face~test TESTS=grid_diff~~src/grid/grid.c~x->face < FACES ? x->face : FACE_NONE~x->face
+grid: a wide character's right half keeps the old background layer~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ "", 0, (unsigned char)attr, FACE_NONE, 0, 0 }~(Cell){ "", 0, (unsigned char)attr, FACE_NONE, x[1].bg, 0 }
+grid: grid_clear leaves a background layer~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, 0, 0 }~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, FACE_CURSOR_LINE, 0 }
+grid: grid_puts passes its end column~test TESTS=grid~~src/grid/grid.c~if (c + w > end) break;~if (c + w > end + 99) break;
+grid: grid_puts leaves the face off~test TESTS=grid~~src/grid/grid.c~.face = (unsigned short)face;~.face = (unsigned short)(face & 0);
+grid: a cell holds an escape~test TESTS=grid~~src/grid/grid.c~if (*s < 0x20 || ~if (
+grid: a cell holds a C1 control character~test TESTS=grid~~src/grid/grid.c~ || (*s == 0xc2 && n > 1 && s[1] < 0xa0))~)
+grid: a no-break space is taken for a control character~test TESTS=grid~~src/grid/grid.c~s[1] < 0xa0~s[1] < 0xa1
+grid: grid_width counts clusters, not cells~test TESTS=grid~~src/grid/grid.c~		c += uni_width((const unsigned char *)s, n, i);~		c += 1;
+grid: a changed underline layer is an equal cell~test TESTS=grid_diff~~src/grid/grid.c~ && a->ul == b->ul~
+grid: a put keeps the old underline layer~test TESTS=grid_diff~~src/grid/grid.c~	x->bg = x->ul = 0;¶~	x->bg = 0;¶
+grid: the '>' loses the underline layer of the half it replaces~test TESTS=grid_diff~~src/grid/grid.c~x[-1].bg, x[-1].ul }~x[-1].bg, 0 }
+grid: the blank loses the underline layer of the half it replaces~test TESTS=grid_diff~~src/grid/grid.c~x[width].bg, x[width].ul }~x[width].bg, 0 }
+grid: grid_face ignores the underline layer~test TESTS=grid_diff~~src/grid/grid.c~	*ul = x->ul ? &faces[x->ul] : f;~	*ul = f;
+grid: grid_clear leaves an underline layer~test TESTS=grid_diff~~src/grid/grid.c~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, 0, 0 }~(Cell){ " ", 1, ATTR_NONE, FACE_NONE, 0, FACE_DIAG_UNDER_ERROR }
+grid: a flat undercurl~test TESTS=grid_diff~~src/grid/grid.c~	return p < a ? p : 2 * a - p;~	return 0 * (p < a);
+grid: owners.txt: an FNV-1a loop of its own outside src/str~dupes~~src/grid/grid.c~	uint32_t h = str_hash(STR_HASH0, s, n);~	uint32_t h = 2166136261u;¶	for (size_t i = 0; i < n; i++) h = (h ^ s[i]) * 16777619u;
+grid: a file's name is a command to the terminal (flow_rex)~flows FLOWS=tests/flow_rex.txt~~src/grid/grid.c~if (*s < 0x20 || ~if (
+core: line-wise Visual mode named VISUAL (test_core_status)~test TESTS=core_status~~src/core/draw.c~" VISUAL ", " V-LINE ",~" VISUAL ", " VISUAL ",
+core: the replace pill in insert's colour (test_core_status)~test TESTS=core_status~~src/core/draw.c~FACE_MODE_INSERT, FACE_MODE_REPLACE, FACE_MODE_COMMAND },~FACE_MODE_INSERT, FACE_MODE_INSERT, FACE_MODE_COMMAND },
+core: the replace pill's ends and location in insert's colour (test_core_status)~test TESTS=core_status~~src/core/draw.c~FACE_MODE_INSERT_FG, FACE_MODE_REPLACE_FG, FACE_MODE_COMMAND_FG };~FACE_MODE_INSERT_FG, FACE_MODE_INSERT_FG, FACE_MODE_COMMAND_FG };
+core: the replace mode's pill shows insert (test_core_status)~test TESTS=core_status~~src/core/draw.c~e->mode == MODE_INSERT ? 4 + !!e->ks.replace~e->mode == MODE_INSERT ? 4
+core: the visual modes share one name (test_core_status)~test TESTS=core_status~~src/core/draw.c~: e->ks.visual == 'V' ? 2 : e->ks.visual ? 3 : 0;~: e->ks.visual ? 1 : 0;
+core: the command-line mode's pill shows normal (test_core_status)~test TESTS=core_status~~src/core/draw.c~e->mode == MODE_CMDLINE ? 6 :~e->mode == MODE_CMDLINE ? 0 :
+core: the mode pill without its left end (test_core_status)~test TESTS=core_status~~src/core/draw.c~		stl_add(&t, L, mb[m], u0);¶		stl_add(&t, mode[m], ma[m], 0);~		stl_add(&t, mode[m], ma[m], 0);
+core: %< before the mode pill's right end (test_core_status)~test TESTS=core_status~~src/core/draw.c~		stl_add(&t, R, mb[m], u0);¶		cut = t.n;~		cut = t.n;¶		stl_add(&t, R, mb[m], u0);
+core: the status line cut from its start (no %<) (test_core_status)~test TESTS=core_status~~src/core/draw.c~		cut = t.n;¶~
+core: another window shows the mode and the pills (test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (cur) {¶		stl_add(&t, L, mb[m], u0);~	if (1) {¶		stl_add(&t, L, mb[m], u0);
+core: the file name with its directory (test_core_status)~test TESTS=core_status~~src/core/draw.c~			if (*p == '/') name = p + 1;~			if (0) name = p + 1;
+core: no dot on a modified buffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~core_modified(b) ? " \xe2\x97\x8f " : " "~" "
+core: utf-8 for a buffer not read from a file (test_core_status)~test TESTS=core_status~~src/core/draw.c~if (cur && b->id.exists) stl_add(~if (cur) stl_add(
+core: the location pill's left end on surface0 (test_core_status)~test TESTS=core_status~~src/core/draw.c~stl_add(&t, L, FACE_STATUS_INFO, c);~stl_add(&t, L, FACE_STATUS_INFO, 0);
+core: the location's column counts bytes (test_core_status)~test TESTS=core_status~~src/core/draw.c~at += k) ch++;~at += k) ch += k;
+core: the location without lualine's widths (test_core_status)~test TESTS=core_status~~src/core/draw.c~" %3zu:%-2zu "~" %zu:%zu "
+core: the location on mantle (test_core_status)~test TESTS=core_status~~src/core/draw.c~cur ? mb[m] : c, cur ? FACE_STATUS_INFO : 0);~cur ? mb[m] : c, 0);
+core: the progress pill's left end on mantle (test_core_status)~test TESTS=core_status~~src/core/draw.c~		stl_add(&t, L, mb[m], FACE_STATUS_INFO);~		stl_add(&t, L, mb[m], 0);
+core: no Top on the first line (test_core_status)~test TESTS=core_status~~src/core/draw.c~if (l == 1) stl_add(&t, " Top "~if (l == 0) stl_add(&t, " Top "
+core: no Bot on the last line (test_core_status)~test TESTS=core_status~~src/core/draw.c~else if (l == lines) stl_add~else if (0) stl_add
+core: the progress in integers (test_core_status)~test TESTS=core_status~~src/core/draw.c~(int)((double)l / (double)lines * 100)~(int)(l * 100 / lines)
+core: another window's status line in the current one's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char c = held ? FACE_STATUS_LINE_HELD : cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;~unsigned char c = held ? FACE_STATUS_LINE_HELD : FACE_STATUS_LINE;
+core: '<' in the face of the first character dropped (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char fc = f[cut + k - 1], lc = bl[cut + k - 1];~unsigned char fc = f[cut], lc = bl[cut];
+core: the backgrounds not moved with the text after '<' (test_core_status)~test TESTS=core_status~~src/core/draw.c~			memmove(bl + cut + 1, bl + cut + k, n - cut - k);¶~
+core: '>' one cell late (test_core_status)~test TESTS=core_status~~src/core/draw.c~for (int x = uni_width(u, n, p); x < maxw;~for (int x = uni_width(u, n, p); x <= maxw && p + 1 < n;
+core: the fill in the face after it (test_core_status)~test TESTS=core_status~~src/core/draw.c~paint(g, r, w->x + x, fill, f[i - 1]);~paint(g, r, w->x + x, fill, f[i]);
+core: the sections' backgrounds not drawn (test_core_status)~test TESTS=core_status~~src/core/draw.c~				if (z) z->bg = bl[i];~				(void)z;
+core: the cell under a separator always the separator (test_core_status)~test TESTS=core_status~~src/core/draw.c~int on = stl_connected(w);~int on = !stl_connected(w);
+core: the cursor line's number in LineNr (test_core_status)~test TESTS=core_status~~src/core/draw.c~unsigned char face = rel ? FACE_LINE_NR : FACE_CURSOR_LINE_NR;~unsigned char face = FACE_LINE_NR;
+core: the cursor line drawn in Visual mode (test_core_status)~test TESTS=core_status~~src/core/draw.c~!e->ks.visual ? FACE_CURSOR_LINE : 0;~1 ? FACE_CURSOR_LINE : 0;
+core: every window draws its cursor line (test_core_status)~test TESTS=core_status~~src/core/draw.c~in->cl = in->cur && ~in->cl = l == w->line && 
+core: the cursor line only under its text (test_core_status)~test TESTS=core_status~~src/core/draw.c~for (int k = 0; cl && k < line_rows(w, l)~for (int k = 0; cl && k < 0
+core: '@' in EndOfBuffer (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, w->h - 1, c, "@", FACE_NON_TEXT);~wputs(g, w, w->h - 1, c, "@", FACE_END_OF_BUFFER);
+core: "<<<" in the number's face (test_core_status)~test TESTS=core_status~~src/core/draw.c~wputs(g, w, r, sg + d, "<<<", FACE_NON_TEXT);~wputs(g, w, r, sg + d, "<<<", face);
+core: the separator without its face (test_core_status)~test TESTS=core_status~~src/core/draw.c~					paint(g, w->y + r, w->x + w->w, 1, f);~					(void)f;
+core: the popup's scrollbar all thumb (test_core_status)~test TESTS=core_status~~src/core/draw.c~? FACE_PMENU_THUMB : FACE_PMENU_SBAR~? FACE_PMENU_THUMB : FACE_PMENU_THUMB
+core: a read file not handed to git, so no branch (test_core_status)~test TESTS=core_status~~src/core/core.c~	git_attach(b);¶	if (j < 0) core_msg(e, "E303~	if (j < 0) core_msg(e, "E303
+core: a new buffer numbered after its load, so git looks up the wrong one (test_core_status)~test TESTS=core_status~~src/core/core.c~	b->nr = top_file_num + 1;¶	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	top_file_num++;~	if (buf_load(e, b, path)) { free(b); return NULL; }¶	while (*p) p = &(*p)->next;¶	b->nr = ++top_file_num;
+core: the file type not drawn (test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (ft) {¶		stl_add(&t, " ", c, 0);~	if (ft && 0) {¶		stl_add(&t, " ", c, 0);
+core: no separator between the file type and the encoding (test_core_status)~test TESTS=core_status~~src/core/draw.c~ft ? "\xc2\xb7 utf-8 " : " utf-8 "~" utf-8 "
+core: the branch in other windows too (test_core_status)~test TESTS=core_status~~src/core/draw.c~const char *br = cur ? git_branch(b) : NULL;~const char *br = git_branch(b);
+core: a buffer without a path ignores its Buf.status (test_core_status)~test TESTS=core_status~~src/core/draw.c~	const char *name = b->status ? b->status : "[No Name]";~	const char *name = "[No Name]";
+core: the status line runs a .v's content rule on every frame (test_core_status)~test TESTS=core_status~~src/core/draw.c~syntax_filetype(b->path, NULL)~syntax_filetype(b->path, b->text)
+core: a control character in a file's name reaches the title~test TESTS=core_status~~src/core/draw.c~c < ' ' || (c >= 127 && c < 160) || ~
+core: a changed file's title has no mark~test TESTS=core_status~~src/core/draw.c~	if (core_modified(f)) n = title_add(b, n, room, " +", 2);¶~
+core: a long folder pushes the letter off the title~test TESTS=core_status~~src/core/draw.c~size_t room = max - 24~size_t room = max
+core: the title's folder keeps $HOME~test TESTS=core_status~~src/core/draw.c~- k - 1, h = home_len(p);~- k - 1, h = 0;
+core: the title of a file in / has no folder~test TESTS=core_status~~src/core/draw.c~d ? d - h : 1~d - h
+core: a surrogate in a file's name reaches the title~test TESTS=core_status~~src/core/draw.c~(c >= 0xD800 && c < 0xE000) || ~
+core: a code point past U+10FFFF reaches the title~test TESTS=core_status~~src/core/draw.c~ || c > 0x10FFFF;~;
+core: the title of $HOME itself reads past the name~test TESTS=core_status~~src/core/draw.c~		if (h > d) h = 0;   /* $HOME itself is a file */¶~
+core: a title for a full name without a folder reads before it~test TESTS=core_status~~src/core/draw.c~if (f->path && p && strlen(p) > k)~if (f->path && p)
+core: a folder that starts like $HOME is in it~test TESTS=core_status~~src/core/draw.c~ && (p[n] == '/' || !p[n]) ? n : 0~ ? n : 0
+core: the end of the buffer drawn as a tilde again (F1.16, test_core_status)~test TESTS=core_status~~src/core/draw.c~	if (m) memo_keep(m, g, w);¶}~	for (; r < w->h; r++) wputs(g, w, r, 0, "\x7e", FACE_END_OF_BUFFER);¶	if (m) memo_keep(m, g, w);¶}
+main: the title is not sent again after Ctrl-Z (test_tty_render)~test TESTS=tty_render~~src/main.c~				fr[0].title[0] = 0;¶~
+tty: a new size is not drawn whole~test TESTS=tty_render~~src/tty/tty.c~		outs("\x1b[0m\x1b[H\x1b[2J");¶	}~	}
+Render drain: all input runs before a frame~test TESTS=tty_render~~src/main.c~for (int i = 0; i < BATCH && ready()~for (int i = 0; qn
+Render midcmd: a frame inside a command~test TESTS=tty_render~~src/main.c~				running = 1;¶				key(k, w);~				running = 1;¶				if (k == 0xE9) { keys_feed(&e, 'X', 1); core_draw(&e, NULL, &fr[0].g); b->present(0, &fr[0].g, &fr[0].shown); keys_feed(&e, KEY_BS, 1); }¶				key(k, w);
+Ctrl-Z: the screen is not redrawn whole after fg~test TESTS=tty_render~~src/main.c~				grid_free(&fr[0].shown);~
+tty: a resize while suspended is not seen~test TESTS=tty_render~~src/tty/tty.c~	if (write(sigpipe[1], "w", 1) < 0) {}¶}~}
+tty: close leaves the terminal raw~test TESTS=tty_render~~src/tty/tty.c~	mode(0);¶	raw_on = 0;~	raw_on = 0;
+tty: the terminal is not asked for bracketed paste~test TESTS=tty_render~~src/tty/tty.c~\x1b[?2004h~
+tty: bracketed paste left on after the editor~test TESTS=tty_render~~src/tty/tty.c~\x1b[?2004l\x1b[?1049l~\x1b[?1049l
+tty: a yank does not reach the terminal's clipboard~test TESTS=tty_render~~src/tty/tty.c~outs("\x1b]52;c;"), out(b.s, b.n)~out(b.s, 0)
+tty: output longer than the writer's buffer is cut~test TESTS=tty_render~~src/tty/tty.c~p += k, n -= k;~p += k, n = 0;
+tty: the title is not sent~test TESTS=tty_render~~src/tty/tty.c~outs("\x1b]2;"); outs(s); outs("\a"); flush();~(void)s;
+tty: the terminal's own title is not given back~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049l\x1b[23;0t~\x1b[?1049l
+tty: the terminal not asked for mouse reports (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?1049h\x1b[?1002h\x1b[?1006h~\x1b[?1049h
+tty: the mouse reports left on at the end (test_tty_render)~test TESTS=tty_render~~src/tty/tty.c~\x1b[?25h\x1b[?1002l\x1b[?1006l~\x1b[?25h
+flows: a delete does not reach the system clipboard (flow_rex)~flows FLOWS=tests/flow_rex.txt~~src/keys/ops.c~		if (did_yank) set_clipboard(oap->regname, reg);~		if (did_yank && 0) set_clipboard(oap->regname, reg);
+tty: OSC 52's base64 is not padded~flows FLOWS=tests/flow_rex.txt~~src/tty/tty.c~out("==", (3 - n % 3) % 3)~out("==", 0)
