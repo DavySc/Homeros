@@ -1,0 +1,17 @@
+caught: tests/test_git_win.c:112: CHECK(!seen(r, 1000)) failed	git: a change under an ignored directory counts (Windows watch)	34s
+caught: tests/test_git_win.c:114: CHECK(!seen(r, 1000)) failed	git: a nested repository's .git counts (Windows watch)	11s
+caught: tests/test_git_win.c:106: CHECK(seen(r, 5000)) failed	git: the watch is not armed again after a change (Windows watch)	15s
+caught: tests/test_git_win.c:205: CHECK(SHQueryRecycleBinW(drive, &q1) == S_OK && q1.i64NumItems == q0.i64NumItems + 1	git: the trash deletes instead of using the Recycle Bin (Windows trash)	16s
+caught: tests/test_git_win.c:74: CHECK(out[0] >= 'A' && out[0] <= 'Z' && out[1] == ':' && !strchr(out, '\\')) failed	git: git_real keeps a lower-case drive letter (Windows paths)	9s
+caught: FAIL test_git_win	git: the change entries are read in place, unaligned under Wine (Windows watch)	10s
+caught: tests/test_git.c:223: CHECK(f) failed	git: a drive-letter path read as relative (Windows magit traces)	41s
+caught: tests/test_git_win.c:166: CHECK(r->ver != v) failed	git: one drain takes one batch (Windows watch, Git.tla ActsOnSeen)	14s
+caught: tests/test_git_win.c:181: CHECK(seen(r, 5000) && !r->blind) failed	git: a linked work tree's common directory is not watched (Windows watch)	21s
+caught: FAIL test_git_win	git: a Windows test that ends early with status 0 passes, as Wine reported a trap (check.sh last line)	17s
+caught: tests/test_git_win.c:140: CHECK(git_batch(r, top, b, o1 + 12 + l2) && r->refs) failed	git: a batch is read only up to its first change that counts (Windows watch)	13s
+caught: tests/test_git_win.c:153: CHECK(!strcmp(git_exe(), want)) failed	git: every command starts git through cmd\git.exe (Windows)	13s
+caught: 1 differences from magit	git: the log after our own commit, branch or push is left to the watch (Windows magit traces)	125s
+caught: tests/test_git_win.c:190: CHECK(seen(r, 5000) && r->blind) failed	git: a watch that cannot go on leaves the log as it was (Windows watch)	16s
+caught: tests/test_git_win.c:128: CHECK(git_batch(r, top, b, 0) && r->refs) failed	git: a batch too large for the buffer leaves the log as it was (Windows watch)	14s
+caught: tests/test_git_win.c:181: CHECK(seen(r, 5000) && !r->blind) failed	git: Windows reads the log at every refresh (Windows watch)	16s
+caught: tests/test_git_win.c:156: CHECK(!strcmp(c.args.s, want)) failed	git: a shell's commands start git through cmd\git.exe (Windows)	14s
