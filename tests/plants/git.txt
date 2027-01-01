@@ -193,3 +193,6 @@ build: a build that passed is run again~test TESTS=forge~~src/git/build.c~k == '
 build: a build that ended is read every 10 seconds~test TESTS=forge~~src/git/build.c~b->mark == M_RUN || b->mark == M_WAIT ? 10 : 0~10
 build: every stage is run again, not the failed ones~flows FLOWS=tests/flow_build.txt~~src/git/build.c~ || b->st[b->stage].mark != M_BAD)~)
 build: 40 failed tests and more shown as 40~test TESTS=forge~~src/git/build.c~		b->cut |= k + 1 == MAXERR;~
+git: edits inside a submodule list it (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=none");
+git: a submodule at another commit is not listed (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=all");
+git: git status reads every submodule's files (test_git)~test TESTS=git~~src/git/git.c~"-c", "diff.ignoreSubmodules=dirty", NULL~NULL

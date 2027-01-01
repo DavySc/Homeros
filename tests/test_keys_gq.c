@@ -21,6 +21,7 @@
    (syntax_zig_fmt; test_syntax_zig checks it against zig fmt) on every :w
    and :Format; a file that does not parse is written as it is (the
    write's message is the one shown, so :Format says why). */
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,6 +47,16 @@ int renameat2(int a, const char *p, int b, const char *q, unsigned fl)
 		race = NULL;
 	}
 	return (int)syscall(SYS_renameat2, a, p, b, q, fl);
+}
+
+/* the next write to a program comes once it no longer reads, as git outside a
+   repository on a busy machine (a formatter's own is not next: it would wait) */
+static int late;
+ssize_t write(int fd, const void *b, size_t n)
+{
+	struct stat st;
+	if (late && !fstat(fd, &st) && S_ISFIFO(st.st_mode)) late = 0, poll(&(struct pollfd){ .fd = fd }, 1, 5000);
+	return syscall(SYS_write, fd, b, n);
 }
 
 static void keys(Editor *e, const char *s)
@@ -233,6 +244,59 @@ static void clang(void)
 	keys(&e, "ix\033x:w\n");
 	CHECK(!strcmp(disk(cf), F));
 	core_free(&e);
+	/* in a repository :w formats what HEAD does not have: a line changed,
+	   one added, none for one deleted; all of a file HEAD lacks; and CR LF
+	   lines are the same lines.  gq and :Format as before */
+	char cmd[700], ln[176];
+	snprintf(cmd, sizeof cmd, "cd %s && git init -q && git config blame.ignoreRevsFile none && git add m.c && git -c user.name=t -c user.email=t@e commit -qm c", sub);
+	for (int dos = 0; dos < 2; dos++) {
+		CHECK((f = fopen(cf, "w")) && fputs(dos ? "int  a;\r\nint  b;\r\nint  c;\r\n" : C, f) >= 0 && !fclose(f) && !system(cmd));
+		unlink(args);
+		CHECK(!core_open(&e, cf));
+		keys(&e, "ddu:w\n");
+		CHECK(!strcmp(text(&e), C) && access(args, F_OK));   /* nothing to format: not run */
+		keys(&e, "ggdd:w\n");
+		CHECK(!strcmp(text(&e), "int  b;\nint  c;\n") && access(args, F_OK));
+		keys(&e, "uGoint  d;\033:w\n");
+		CHECK(!strcmp(text(&e), "int  a;\nint  b;\nint  c;\nint d;\n"));
+		snprintf(want, sizeof want, "--assume-filename=%s --lines=4:4\n", cf);
+		CHECK(!strcmp(disk(args), want));
+		/* two places: an argument each */
+		keys(&e, "ggA \033:w\n");
+		snprintf(want, sizeof want, "--assume-filename=%s --lines=1:1 --lines=4:4\n", cf);
+		CHECK(!strcmp(disk(args), want));
+		CHECK(!strncmp(text(&e), "int a; \nint  b;\n", 16));
+		keys(&e, ":Format\n");
+		CHECK(!strcmp(text(&e), "int a; \nint b;\nint c;\nint d;\n"));
+		core_free(&e);
+		/* a last line without its newline is no change; a symlink's
+		   file is compared, not the link */
+		CHECK((f = fopen(cf, "w")) && fputs(dos ? "int  a;\r\nint  b;" : "int  a;\nint  b;", f) >= 0 && !fclose(f));
+		snprintf(want, sizeof want, "cd %s && git -c user.name=t -c user.email=t@e commit -qam n && ln -s %s/m.c %s/l.c", sub, sub, dir);
+		snprintf(ln, sizeof ln, "%s/l.c", dir);
+		CHECK(!system(want) && !core_open(&e, ln));
+		unlink(args);
+		keys(&e, "ddu:w\n");
+		CHECK(!strcmp(text(&e), "int  a;\nint  b;\n") && access(args, F_OK));
+		keys(&e, "ggA \033:w\n");
+		CHECK(!strcmp(text(&e), "int a; \nint  b;\n"));
+		core_free(&e);
+		unlink(ln);
+		snprintf(want, sizeof want, "rm -rf %s/.git", sub);
+		if (!dos) CHECK(!system(want));
+	}
+	char un[200];
+	snprintf(un, sizeof un, "%s/new.c", sub);
+	CHECK((f = fopen(un, "w")) && fputs(C, f) >= 0 && !fclose(f) && !core_open(&e, un));
+	keys(&e, "ix\033x:w\n");
+	CHECK(!strcmp(disk(un), F));
+	CHECK((f = fopen(un, "w")) && fputs(C, f) >= 0 && !fclose(f));
+	late = 1;
+	keys(&e, ":e!\nix\033x:w\n");
+	CHECK(!late && !strcmp(disk(un), F));
+	core_free(&e);
+	unlink(un);
+	CHECK(!system(want));
 	/* C++'s names, a sample of the 21 (test_syntax holds them all) */
 	const char *ext[] = { "h", "cpp", "hpp", "cc" };
 	char name[200];

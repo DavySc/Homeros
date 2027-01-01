@@ -95,7 +95,7 @@ Text *file_text(const char *path, int *dos, size_t *n, FileId *id)
 int file_keep(const char *kind, const char *path, const char *p, size_t n)
 {
 	char abs[PATH_MAX], name[PATH_MAX];
-	int fd = state_abs(path, abs) ? -1 : state_open(kind, abs, name, sizeof name, O_WRONLY | O_CREAT);
+	int fd = file_real(path, abs) ? -1 : state_open(kind, abs, name, sizeof name, O_WRONLY | O_CREAT);
 	if (fd < 0) return -1;
 	int r = ftruncate(fd, 0) || file_write_all(fd, p, n) ? -1 : 0;
 	close(fd);
@@ -107,5 +107,5 @@ int file_kept(const char *kind, const char *path, char **data, size_t *n)
 	char abs[PATH_MAX], name[PATH_MAX];
 	FileId id;
 	*data = NULL;
-	return state_abs(path, abs) || state_name(kind, abs, name, sizeof name) ? -1 : file_load(name, data, n, &id);
+	return file_real(path, abs) || state_name(kind, abs, name, sizeof name) ? -1 : file_load(name, data, n, &id);
 }

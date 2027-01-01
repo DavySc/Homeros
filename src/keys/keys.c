@@ -887,7 +887,7 @@ void keys_feed(Editor *e, int k, int pending)
 
 /* k.h: the formatter that runs now.  conform.nvim's conditions in
    Davy's config: clang-format only under a .clang-format (gq, :Format and
-   :w alike), verible on :w only under a .slang, Bombus, zig fmt,
+   :w alike; :w only the lines changed since HEAD, ops.c's since_head), verible on :w only under a .slang, Bombus, zig fmt,
    stylua and goimports always (Davy, 2026-12-04: "format every .sql file on save"), dotnet
    format on gq and :Format only; odinfmt on :w under an odinfmt.json, as
    clang-format under a .clang-format (Odin's own core library is not laid
@@ -924,7 +924,7 @@ int fmt_on(int save)
 void keys_write_pre(Editor *e)
 {
 	E = e;
-	if (fmt_on(1)) buf_format(0, text_len(B->text));
+	if (fmt_on(1)) buf_format(0, text_len(B->text), 1);
 }
 
 /* one address and its offsets, 1-based, from line cur (Neovim's
@@ -1057,7 +1057,7 @@ static void ex(void)
 	case 5: case 6: if (!core_write(E, B, i == 6)) core_close(E, 0); break;
 	case 7: write_close(); break;
 	/* Davy's :Format (conform.nvim): the whole buffer */
-	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text)); break;
+	case 8: if (fmt_on(0)) buf_format(0, text_len(B->text), 0); break;
 	case 9: kitten_paw(E); break;
 	case 10: sql_disconnect(E); break;
 	case 11: dashboard(E); break;
