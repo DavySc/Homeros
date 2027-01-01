@@ -1,0 +1,33 @@
+start
+see Find File
+keys nkeep me<Esc>ddu
+see keep me
+kill
+start
+see a crash left unsaved text: 1
+keys s
+see keep me
+kill
+start
+see a crash left unsaved text: 1
+keys s
+see keep me
+keys ddifresh text<Esc>
+see fresh text
+kill
+start
+see a crash left unsaved text: 1
+keys s
+see fresh text
+not keep me
+keys uu
+$ sleep 1
+keys ithird<Esc>
+see third
+kill
+start
+see a crash left unsaved text: 1
+keys s
+see third
+keys :q!<CR>
+end
