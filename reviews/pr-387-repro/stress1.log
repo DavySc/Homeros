@@ -1,0 +1,60 @@
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+old.lua runs=300 hung=0 answers: 298 x 097539; 2 x 375ca8; 
+      2 11 0 -;    298 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+new.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+noparser.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+old.lua runs=300 hung=0 answers: 298 x 097539; 2 x 375ca8; 
+      2 11 0 -;    298 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+new.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+noparser.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+old.lua runs=300 hung=0 answers: 299 x 097539; 1 x 375ca8; 
+      1 11 0 -;    299 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+new.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+noparser.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+old.lua runs=300 hung=0 answers: 299 x 097539; 1 x 375ca8; 
+      1 11 0 -;    299 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+new.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+noparser.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+old.lua runs=300 hung=0 answers: 299 x 097539; 1 x 375ca8; 
+      1 11 0 -;    299 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+new.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;
+cut: invalid decreasing range
+Try 'cut --help' for more information.
+noparser.lua runs=300 hung=0 answers: 300 x 097539; 
+    300 11 0 E490;

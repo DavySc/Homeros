@@ -143,6 +143,9 @@ Neovim's own oddities, not copied:
   takes either engine's answer (and none where Neovim loops or gives E363);
   the 4 cases neither gives have a literal e next to the accented letter,
   one listed in the test's KNOWN.
+- a search for a tab or a control character with a combining mark after it:
+  none for Neovim, whose patterns take the two as one character; l, f and x
+  take them as two there, as all of ours do, which finds it.
 - where Neovim's two engines differ elsewhere, ours gives the backtracking
   one's answer: \@> (:%s/\v @>foo// misses "  foo.bar" in the default
   engine, /z\@>\n\w\{-1,} is E486 there), and a \_[] collection under :s
