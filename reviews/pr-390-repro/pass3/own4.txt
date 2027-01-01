@@ -1,0 +1,5 @@
+own: a slot taken again is not dropped first~test TESTS=image~~src/image/image.c~	if (s->used) drop(s);¶~
+own: a dropped slot still counts as in use~test TESTS=image~~src/image/image.c~	s->px = NULL;¶	s->used = 0;~	s->px = NULL;
+own: a dropped slot's file still hits~test TESTS=image~~src/image/image.c~if (s->used && file_same(&s->id, &id)~if (file_same(&s->id, &id)
+own: the budget drops free slots~test TESTS=image~~src/image/image.c~if ((s->used || !held_only) && (!o~if ((1) && (!o
+own: out of memory is remembered~test TESTS=image~~src/image/image.c~	if (rgba && !px) return 0;   /* out~	/* out
