@@ -1,0 +1,31 @@
+cpp██████████████████████████████████
+vector<typename Tp, typename Alloc>
+```
+───────────────────────────────────
+From <vector>
+
+@brief A standard container which offers fixed time access to individual elements in any order.
+@ingroup sequences
+@headerfile vector
+@since C++98
+
+@tparam _Tp Type of element.
+
+@tparam _Alloc Allocator type, defaults to allocator<_Tp>.
+Meets the requirements of a <a href="tables.html#65">container</a>, a <a href="tables.
+html#66">reversible container</a>, and a <a href="tables.html#67">sequence</a>, including the <a
+href="tables.html#68">optional sequence requirements</a> with the %exception of @c push_front and@@@
+  18          std::vector
+E   1         return 0;
+    2 }
+
+
+
+
+
+
+
+
+ INSERT  ⎇ master  a.cpp ●                                            cpp · utf-8   18:20 �
+-- INSERT --
+EXIT still running
