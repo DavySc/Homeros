@@ -10,7 +10,8 @@
 #include "grid.h"
 
 /* The image at path (PNG, JPEG, SVG) as a number 1..255, 0 if unreadable;
-   cached by file (file_same), box, cell and bg.  Scaled down (never up) to fit cols
+   cached by file (file_same: a volume without file
+   indexes tells apart only sizes and mtimes), box, cell and bg.  Scaled down (never up) to fit cols
    x rows cells of cw x ch pixels, laid over bg (0xRRGGBB), padded to whole
    cells.  An SVG is drawn at 7 ch dots per inch (dvisvgm's points are
    TeX's): 10-point text about a cell high, Org's 140 dpi previews at its

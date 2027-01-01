@@ -71,8 +71,7 @@ static void drop(struct slot *s)
 {
 	held -= (size_t)s->cols * (size_t)s->cw * (size_t)s->rows * (size_t)s->ch * 4;
 	free(s->px);
-	s->px = NULL;
-	s->used = 0;
+	*s = (struct slot){ .gen = s->gen };   /* no file is the same as its id now */
 }
 
 /* The least recently used slot, a free one first; only held ones if held_only */
@@ -91,7 +90,7 @@ int image_load(const char *path, int cols, int rows, int cw, int ch, uint32_t bg
 	rows = rows < 255 ? rows : 255;
 	if (cols < 1 || rows < 1 || cw < 1 || ch < 1 || file_id(path, &id) || !id.exists) return 0;
 	for (struct slot *s = slot + 1; s <= slot + SLOTS; s++)
-		if (s->used && file_same(&s->id, &id) && s->mcols == cols
+		if (file_same(&s->id, &id) && s->mcols == cols
 		    && s->mrows == rows && s->cw == cw && s->ch == ch && s->bg == bg) {
 			s->used = ++tick;
 			return s->px ? (int)(s - slot) : 0;
