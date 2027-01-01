@@ -174,6 +174,17 @@ int main(void)
 	e.buf->nofile = e.quit = 0;
 	CHECK(!core_close(&e, 1) && e.quit);
 
+	/* a tool's empty buffer is not taken for a file, which the tool would then
+	   fill: a nomodifiable one (:make's) and a nofile one (Racket's) */
+	for (int i = 0; i < 2; i++) {
+		Buf *was = e.buf, *tool;
+		const char *file = i ? "not-rackets" : "not-makes";
+		CHECK(!core_edit_file(&e, "", 1) && (tool = e.buf) != was && text_len(tool->text) == 1);
+		*(i ? &tool->nofile : &tool->nomodifiable) = 1;
+		CHECK(!core_edit_file(&e, file, 0) && e.buf != tool && !tool->path);
+		CHECK(!core_buf_goto(&e, was->nr) && !core_buf_delete(&e, core_buf_path(&e, file)->nr, 1) && !core_buf_delete(&e, tool->nr, 1));
+	}
+
 	/* another buffer's changes keep it open: that one is shown (Neovim's
 	   check_changed_any()), and :q! drops only the current one's */
 	e.quit = 0;

@@ -565,3 +565,5 @@ session: of two texts without a name the first is shown for both~test TESTS=core
 core: a view a row down for the cursor past a full window's text jumps back at the next frame (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need = did_sub ?~need = 0 && did_sub ?
 core: a line cut back to the window keeps every row it had skipped (test_core_memo)~test TESTS=core_memo~~src/core/move.c~need > 0 ? (size_t)(need * w2) : 0;~need > 0 ? w->skipcol : 0;
 core: a drag below the window counts its columns from the old cursor's row (recorded traces)~test TESTS=~~src/core/move.c~		w->frame->s.bv = w->vc.ok = 0;~		w->frame->s.bv = 0;
+core: a file opened in :make's empty pane takes its buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~!b->nofile && !b->nomodifiable && core_buf_nwindows~!b->nofile && core_buf_nwindows
+core: a file opened in Racket's empty window takes its buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~!b->nofile && !b->nomodifiable && core_buf_nwindows~!b->nomodifiable && core_buf_nwindows
