@@ -1,0 +1,6 @@
+M1 gi one step only~test TESTS=keys_map~~src/keys/normal.c~while (c < n && (ml_get(l)[c] & 0xC0) == 0x80) c++;~if (c < n && (ml_get(l)[c] & 0xC0) == 0x80) c++;
+M2 look only at first buffer's watch~test TESTS=tools_oilbuf~~src/tools/oil.c~if (x->watch != fd) core_watch(e, fd = x->watch);~if (x == e->bufs) core_watch(e, fd = x->watch);
+M3 look after the first action~test TESTS=tools_oilbuf~~src/tools/oil.c~			if (done) follow(e, &C.a[i]);~			if (done) { if (!i) core_watch(e, e->bufs->watch); follow(e, &C.a[i]); }
+M4 redo without count~test TESTS=~~src/keys/normal.c~		prep_redo_cmd(cap);¶		long n = cap->count1, l = (long)W->line;~		cap->count0 = 0, prep_redo_cmd(cap);¶		long n = cap->count1, l = (long)W->line;
+M5 '[ mark at the text after [ Space~test TESTS=~~src/keys/normal.c~		b_op_start = b_op_end = c;   /* the maps are g@l */¶		if (cap->cmdchar == '[') c.lnum += n;~		if (cap->cmdchar == '[') c.lnum += n;¶		b_op_start = b_op_end = c;
+M6 '] mark not set~test TESTS=~~src/keys/normal.c~		b_op_start = b_op_end = c;   /* the maps are g@l */~		b_op_start = c;
