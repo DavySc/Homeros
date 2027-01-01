@@ -1,0 +1,28 @@
+$ cp -r /tmp/rv/cs1/X /tmp/rv/cs1/N /tmp/rv/cs1/M /tmp/rv/cs1/All.slnx . && rm -rf X/bin X/obj N/bin N/obj M/bin M/obj && cp /tmp/rv/cs2/X/T.cs X/Nest.cs && dotnet restore All.slnx > restore.log 2>&1
+start X/UnitTest1.cs
+see public class CartTests
+$ sleep 25
+keys 29G<Space>mn
+see Gen`1.InGeneric
+see Total:     1
+see Compilation exited abnormally
+keys :cclose<CR>
+keys 34G<Space>mn
+see berprüfung.Prüft
+see Compilation finished
+see Passed!
+keys :e X/Nest.cs<CR>
+see public record R
+$ sleep 8
+keys 14G<Space>mn
+see FullyQualifiedName=A.B.C.R+I+Deep.T3
+see Compilation finished
+see Passed!
+keys 11G<Space>mn
+see FullyQualifiedName=A.B.C.R.T2
+see Compilation finished
+keys :e X/UnitTest1.cs<CR>
+keys 9G0fsgd
+see Represents text as a sequence
+keys :q!<CR>:q!<CR>:q!<CR>
+end
