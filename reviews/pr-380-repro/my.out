@@ -1,0 +1,16 @@
+NOT CAUGHT	R1: a failed refresh does not ask for the log again	70s
+NOT CAUGHT	R2: g r leaves the log unread	65s
+NOT CAUGHT	R3: the first refresh starts its diffs before the watch	65s
+NOT CAUGHT	R4: a merge with nothing staged cannot be committed	67s
+NOT CAUGHT	R5: a watch that cannot be made is not told (Repo.blind)	63s
+caught: 1 differences from magit	R6: staging lines reads the log again	73s
+NOT CAUGHT	R7: S (stage all modified) reads the log again	66s
+caught: 1 differences from magit	R8: index.lock counts as a ref	64s
+caught: 1 differences from magit	R9: a new object counts as a ref	65s
+caught: tests/test_git.c:1632: CHECK(maxproc == 5) failed	R10: the first refresh never starts its diffs	51s
+caught: tests/test_git.c:1156: CHECK(f) failed	R11: c c y commits the staged only	84s
+NOT CAUGHT	R12: s on a file reads the log again	76s
+caught: 1 differences from magit	R13: only untracked files: c c asks to commit all	72s
+caught: 1 differences from magit	R14: the log is kept when refs is set during its read (GitLog late)	77s
+caught: tests/flow_git.txt:36: FAIL see Nothing staged.  Commit all uncommitted changes? (y or n)	R15: flows: c c with nothing staged runs git commit	65s
+END

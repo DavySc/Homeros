@@ -242,14 +242,14 @@ sql: :Connect alone does not open the picker (test_sql_editor)~test TESTS=sql_ed
 sql: the status line without the connection (test_sql_editor)~test TESTS=sql_editor~~src/core/draw.c~stl_add(&t, conn, pill ? (unsigned char)pill : c, 0);~stl_add(&t, "", pill ? (unsigned char)pill : c, 0);
 sql: the picker's Enter connects nothing (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~		sql_connect(e, c);~		(void)c;
 sql: the picker lists no connections (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();~	if (what == PICK_SNIPPETS) snippets();
-sql: a name matches a longer name's start (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strncmp(a[0], want, wn) && !a[0][wn])~!strncmp(a[0], want, wn))
+sql: a name matches a longer name's start (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~!strncmp(a[0], want, wn) && !a[0][wn];~!strncmp(a[0], want, wn);
 sql: name/db on a server-alone line counts as alone (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~.alone = !db && a[1][0]~.alone = a[1][0]
 sql: every database of a live connection marked (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~live = up(S[j]) && !strcmp(S[j]->spec.name, nm);~live = up(S[j]) && !strncmp(S[j]->spec.name, nm, strcspn(S[j]->spec.name, "/"));
 sql: a connection lists another's databases whose name it starts (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(k->name[sn] && k->name[sn] != '/')~(0 && k->name[sn] != '/')
 sql: Postgres's templates in the picker (test_sql_names)~test TESTS=sql_names~~src/sql/names.c~ WHERE datallowconn AND NOT datistemplate) x~ WHERE datallowconn) x
 sql: the folder's connection looked up at every frame (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s && !s->looked) {¶		if (s->spec.name[0]) {}~if (s) {¶		if (s->spec.name[0]) {}
-sql: a commented connection in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k < 3 || a[0][0] == '#') continue;~if (k < 3 || (a[0][0] == '#' && !all)) continue;
-sql: a connection line with too few fields in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~round == 1 && k >= 5 && (all ||~round == 1 && (k >= 5 || all) && (all ||
+sql: a commented connection in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k < 1 || a[0][0] == '#' || (dir~if (k < 1 || (dir
+sql: a connection line with too few fields in the picker (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~: k < 5 ? "it needs name, kind, host, user and database" : sp ?~: sp ?
 sql: :Connect cuts a database's name at its space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~n -= n > 4 && !strcmp(name + n - 4, " \xe2\x9c\x93") ? 4 : 0;~n = strcspn(name, " ");
 sql: the picker opens under the terminal (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (!tools_term()) pickuse ?~			pickuse ?
 sql: the picker empty with no word why (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!fp && !*name && !(all && hosts.n)) { core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }~	if (!fp && !*name && !(all && hosts.n)) { if (!all) core_msg(E, "sql: no connections file %s (src/sql/README.md)", f); return -1; }
@@ -614,7 +614,7 @@ sql: a Postgres run's batches over sql_split's room (test_sql_editor)~test TESTS
 sql: the SQL Server version from LOGINACK (test_sql_editor)~test TESTS=sql_editor~~src/sql/tds.c~"%u.%u", p[len - 4], p[len - 3]~"%u.%u", p[len - 3], p[len - 4]
 sql: the PostgreSQL version from ParameterStatus (test_sql_editor)~test TESTS=sql_editor~~src/sql/pg.c~!strcmp(s, "server_version")~!strcmp(s, "server_versio")
 sql: the PostgreSQL version whole (test_sql_editor)~test TESTS=sql_editor~~src/sql/pg.c~(int)strcspn(s + 15, " ")~(int)strcspn(s + 15, ".")
-sql: color= read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~co = strncmp(x[i], "color=", 6) ? 0 : color(x[i] + 6);~co = strncmp(x[i], "colour=", 7) ? 0 : color(x[i] + 7);
+sql: color= read (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!co && !strncmp(x[i], "color=", 6)) co = color(x[i] + 6);~if (!co && !strncmp(x[i], "colour=", 7)) co = color(x[i] + 7);
 sql: a colour no line may name refused (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (co < 0) { core_msg(~if (co < -1) { core_msg(
 sql: # group headings (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (all && !strncmp(g, "# group ", 8)) {~if (all && !strncmp(g, "# groupx ", 9)) {
 sql: a heading without its trailing blanks (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (size_t n = strlen(g); n && match_space(g[n - 1]);) g[--n] = 0;~(void)0;
@@ -1022,3 +1022,14 @@ sql: Db2 for i counts batches, not statements, when the connection goes (flow_sq
 sql: each result set of a Db2 CALL counts as a finished statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->ended += !s->spec.db2 || s->db.i.left <= 0, ~s->ended++, 
 sql: names asked for again leave a read alone whose query is out (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!c || c->st == 1) continue;~if (!c || c->st == 1 || c->st == 3) continue;
 sql: a read that is out, no session left, waits for a login once begun again (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int now = c->st == 3 || (s->fd >= 0~int now = (s->fd >= 0
+sql: a line that cannot be read left out in silence (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bad.n) str_add(~if (0) str_add(
+sql: its number not the file's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			ln++;~			ln += *g != '\n';
+sql: :Connect of such a line taken for a host (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (no && !all && hit) {~			if (no && !all && hit && !l[0]) {
+sql: pass = with a space taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~sp |= !strcmp(x[i], "pass");~sp |= 0;
+sql: an Oracle host with an instance told only of SQL Server (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~core_msg(E, o->ora ? ~core_msg(E, 0 ? 
+sql: a dir line said not to be readable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~const char *no = dir ? NULL~const char *no = 0 ? NULL
+sql: a line that cannot be read not in the explorer (flow_sql_ora)~flows FLOWS=tests/flow_sql_ora.txt~~src/sql/sql.c~if (*a == 'g') { r = xadd(~if (*a == 'g' && strncmp(nm, "Line ", 5)) { r = xadd(
+sql: a dir line of five words taken for a connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (k < 1 || a[0][0] == '#' || (dir ? k < 3 || !path : !round)) continue;~if (k < 1 || a[0][0] == '#' || (dir && !round ? k < 3 || !path : !round)) continue;¶			if (round) dir = 0;
+sql: pass = with a space as the eighth word taken (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~for (int i = 0; i < 3; i++) {   /* trust~for (int i = 0; i < 2; i++) {   /* trust
+sql: a line that cannot be read among the connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (no && all && (str_addf(&bad, "gLine %d: %s", ln, no) || str_add(&bad, "", 1))) break;~if (no && all && (str_addf(all, "gLine %d: %s", ln, no) || str_add(all, "", 1))) break;
+sql: :Connect told of a line whose name only starts so (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (no && !all && hit) {~if (no && !all && !strncmp(a[0], want, wn)) {

@@ -626,8 +626,20 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 	   command line (win_float_update_position()) */
 	core_update(e);
 	win_drawn(e);
-	int wrow = w->frame->s.wrow, wcol = w->frame->s.wcol, below = w->h - wrow > wrow;
-	int room = below ? w->h - wrow : wrow;
+	int wrow = w->frame->s.wrow, wcol = w->frame->s.wcol, below = w->h - wrow > wrow, far = 0;
+	/* the other side of the cursor than the completion popup's; where the
+	   text does not fit there, the popup's side when that has more room
+	   left beside the popup, at its far end; over the popup's far half
+	   where neither has room to say anything */
+	int pum = pum_side(e), room = below ? w->h - wrow : wrow;
+	if (pum) {
+		room = pum > 0 ? wrow : w->h - wrow - 1;
+		int its = w->h - 1 - room, left = its - abs(pum);
+		if (room < 5 && left < 5) left = its / 2;
+		far = height > room && left > room;
+		below = far == (pum > 0);
+		if (far) room = left;
+	}
 	p->h = height < room ? height : room;
 	p->w = width;
 	p->lbr = 1;
@@ -637,8 +649,10 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 	   opening one without a language) of the blocks starting in its view
 	   (env.range(): the window's lines and 20 more).  open_floating_preview()'s
 	   own pass hides no more: the float's FileType attached render-markdown,
-	   whose ts.init() turned the TS highlighter's conceal_lines off */
-	if (md) {
+	   whose ts.init() turned the TS highlighter's conceal_lines off.
+	   Neovim then draws those fences all the same, so the last rows are
+	   cut (measured); beside the popup, where Neovim has no float, not */
+	if (md && !pum) {
 		SyntaxMd d;
 		height = 0;
 		for (size_t l = 0, o = 0, v = (size_t)p->h + 20; l < buf_lines(b); l++) {
@@ -650,7 +664,7 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 		if (height < p->h) p->h = height;
 	}
 	p->wrap = !(md && fits);   /* and 'wrap' off when no line is wider than the window */
-	p->y = below ? w->y + wrow + 1 : w->y + wrow - p->h;
+	p->y = far ? below ? w->y + w->h - p->h : w->y : below ? w->y + wrow + 1 : w->y + wrow - p->h;
 	p->x = wcol + 1 + width <= e->cols ? w->x + wcol : w->x + wcol + 1 - width;
 	if (p->y > e->rows - 1 - p->h) p->y = e->rows - 1 - p->h;
 	if (p->x > e->cols - p->w) p->x = e->cols - p->w;

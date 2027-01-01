@@ -1,0 +1,8 @@
+# a dir line whose folder holds spaces, five words or more: what the picker and the explorer list
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf '# c\nk5 pg 127.0.0.1 u d trust\ndir /tmp/my project folder one k5\n' > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select 1\n' > a.sql
+start a.sql
+see a.sql
+keys :Connect<CR>
+see Edit connections
+see ZZZ-NEVER

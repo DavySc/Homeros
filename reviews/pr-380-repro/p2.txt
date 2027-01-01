@@ -1,0 +1,22 @@
+# a linked work tree, reached through a symlink: s still runs 4, and the log follows commits made in the main tree's refs
+$ mkdir m && cd m && /usr/bin/git init -q -b main && /usr/bin/git config user.email t@t && /usr/bin/git config user.name t && seq 1 9 > f.txt && /usr/bin/git add f.txt && /usr/bin/git commit -qm init && /usr/bin/git worktree add -q ../w -b wb && ln -s w ../link && sed -i 's/^2$/two/' ../w/f.txt
+cd link
+start f.txt
+see two
+keys <Space>gs
+see Head:     wb init
+$ sleep 1.5; : > /tmp/gw/log
+keys /modified<CR>s
+see Staged
+$ sleep 1; test "$(grep -c . /tmp/gw/log)" = 4 || { cat /tmp/gw/log; exit 1; }
+# from the main tree: move this tree's branch
+$ cd ../m && /usr/bin/git update-ref refs/heads/wb $(/usr/bin/git commit-tree -m FromMain -p wb wb^{tree})
+see Head:     wb FromMain
+$ sleep 1.5; : > /tmp/gw/log
+keys /modified<CR>u
+see Unstaged
+$ sleep 1; test "$(grep -c . /tmp/gw/log)" = 4 || { cat /tmp/gw/log; exit 1; }
+$ cd ../m && /usr/bin/git tag -a -m x tt wb
+see Tag:      tt
+keys :qa!<CR>
+end
