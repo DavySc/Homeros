@@ -1636,3 +1636,5 @@ clr: Ctrl-C while the program runs does nothing~flows FLOWS=tests/flow_cs_debug.
 clr: Break All's Stop without its Continue at the next run~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~			state = HELD, owed = 1;¶			while (i < k~			state = HELD;¶			while (i < k
 clr: Break All's stop on the first thread, which may be the runtime's with no frame~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~.thread = i < k ? t[i] : 0}~.thread = t[0]}
 specs: ClrStop with Break All's Stop not continued at the Go~specs~find design/specs -name '*.cfg' ! -name ClrStop_ok.cfg -delete~design/specs/ClrStop_ok.cfg~ Variant = "ok"~ Variant = "breakowes"
+debug: the sanitizer build's engine with a shared libasan finds no dbgshim beside it (test_debug_clr)~test TESTS=debug_clr~rm -f build/san/homeros-clr~src/debug/build.mk~ -static-libasan -o~ -o
+clr: Shift+F11 steps over the line instead of out (PR 348's review, note c: caught at Zero's Shift+F11, whose over goes back into Zero)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~step(t, step_how = (int)cmd.c.how)~step(t, step_how = cmd.c.how == ENGINE_STEP_OUT ? ENGINE_STEP_OVER_LINE : (int)cmd.c.how)

@@ -16,9 +16,10 @@ build/gcc/homeros-clr: $(CLR) | build/gcc
 	gcc $(WARN) $(CLR_FLAGS) -O2 -o $@ $^ $(CLR_LIBS)
 build/clang/homeros-clr: $(CLR) | build/clang
 	clang $(WARN) $(CLR_FLAGS) -O2 -o $@ $^ $(CLR_LIBS)
-test flows: build/san/homeros-clr
+# libasan linked in: a shared one's dlopen looks from its own RUNPATH, not this program's $ORIGIN (test_debug_clr)
+test flows tsan: build/san/homeros-clr
 build/san/homeros-clr: $(CLR) | build/san
-	gcc $(WARN) $(CLR_FLAGS) $(SAN) -o $@ $^ $(CLR_LIBS)
+	gcc $(WARN) $(CLR_FLAGS) $(SAN) -static-libasan -o $@ $^ $(CLR_LIBS)
 # its link for make unused: main, and waitpid, which the runtime's debugging code calls
 UNUSED_PROGS += homeros-clr
 UNUSED_homeros-clr = $(CLR)
