@@ -1177,6 +1177,17 @@ int main(int argc, char **argv)
 	core_goto(&e, 1, 0);
 	keys_visual(&e, 'V', 1);
 	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode != MODE_CMDLINE && strstr(until("Completion time"), MSGS "DECLARE @a int = 5;\n(1 row affected)\n\n  \xe2\x94\x82 d  \xe2\x94\x82 @c\n"));   /* the value that ran, shown */
+	/* a value that would hide the batch's first line (select @a came after 7 -- seven on its line), or be sent as other characters: refused, the old one kept */
+	static const char *const swallow[] = { "int = 7 -- seven", "int = 7 /* a /* b */", "char(1) = '7", "int = [7", "char(1) = '\xed\xa0\x80'", "char(1) = '\xff'" };
+	for (size_t i = 0; i < sizeof swallow / sizeof *swallow; i++) {
+		char v[40];
+		snprintf(v, sizeof v, "@a %s", swallow[i]);
+		CHECK(sql_declare(&e, v) && strstr(e.msg, "leaves a comment or a quote open") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @A int = 5;"));
+	}
+	CHECK(!sql_declare(&e, "@a int = 5 -- five\n/* V */"));   /* both ended */
+	core_goto(&e, 1, 0);
+	keys_visual(&e, 'V', 1);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 10 \xe2\x94\x82 @b\n"));
 	CHECK(!sql_declare(&e, "@a") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: nothing declared"));
 	/* Esc forgets the F5: a :Declare typed later keeps its value and runs nothing */
 	core_goto(&e, 1, 0);

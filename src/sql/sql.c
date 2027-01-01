@@ -1316,23 +1316,30 @@ static int renames(const Str *t)
 	return 0;
 }
 
-/* s's run of s->text in the batches s->q, into its results */
-static int go(Sess *s)
+/* the first of s's n bytes that is not text, n when all are: a NUL would
+   end a batch early, and what is not UTF-8 would reach SQL Server as another
+   character (uni_len takes Neovim's: C0 A7 is a quote, surrogates and past
+   U+10FFFF too) */
+static size_t untext(const char *s, size_t n)
 {
-	/* never another batch than the one shown: a NUL would end it early, and
-	   what is not UTF-8 would reach SQL Server as another character (uni_len
-	   takes Neovim's: C0 A7 is a quote, surrogates and past U+10FFFF too) */
-	const unsigned char *u = (const unsigned char *)s->text.s;
+	const unsigned char *u = (const unsigned char *)s;
 	unsigned char enc[4];
-	size_t i = 0, n = s->text.n;
+	size_t i = 0;
 	for (size_t k; i < n && u[i]; i += k) {
 		unsigned c = uni_cp(u, n, i);
 		k = uni_len(u, n, i);
 		if (c >= 0x110000 || (c >= 0xD800 && c < 0xE000) || (size_t)uni_put(enc, c) != k) break;
 	}
+	return i;
+}
+
+/* s's run of s->text in the batches s->q, into its results */
+static int go(Sess *s)
+{
+	size_t n = s->text.n, i = untext(s->text.s, n);   /* never another batch than the one shown */
 	if (i < n) {
 		core_msg(E, "sql: line %zu has the byte %02X, which is not text: nothing sent",
-			text_line_of(core_buf_find(E, s->nr)->text, s->base + (s->k || s->keep ? 0 : i)) + 1, u[i]);   /* K's and gd's text is a template */
+			text_line_of(core_buf_find(E, s->nr)->text, s->base + (s->k || s->keep ? 0 : i)) + 1, (unsigned char)s->text.s[i]);   /* K's and gd's text is a template */
 		s->keep = NULL, s->q.n = 0;
 		return -1;
 	}
@@ -2318,6 +2325,14 @@ int sql_declare(Editor *e, const char *arg)
 	}
 	size_t n = strcspn(arg, " \t");
 	if (*arg != '@' || n < 2 || n > 128) return core_msg(e, "sql: :Declare @name type = value"), -1;
+	const char *rest = arg + n + strspn(arg + n, " \t");
+	Text *t = text_new(rest, strlen(rest));
+	TsqlRd r = { .t = t };
+	int k, open = 0;   /* the batch's first line follows the value: in its comment or string it would not run */
+	for (size_t at = 0, z; t && (z = tsql_token(&r, at, &k)) > at; at = z) open = r.open || (k == TQ_COMMENT && tsql_byte(&r, at) == '-');
+	text_free(t);
+	if (!t) return core_msg(e, "sql: out of memory"), -1;
+	if (open || rest[untext(rest, strlen(rest))]) return core_msg(e, "sql: the value leaves a comment or a quote open, or has a byte that is not text"), -1;
 	char name[130];
 	memcpy(name, arg, n), name[n] = 0;
 	const char *v = val(&s->vars, name);
@@ -2326,7 +2341,6 @@ int sql_declare(Editor *e, const char *arg)
 		size_t len = n + 1 + strlen(v) + 1;
 		memmove(p, p + len, s->vars.n - (size_t)(p - s->vars.s) - len), s->vars.n -= len;
 	}
-	const char *rest = arg + n + strspn(arg + n, " \t");
 	if (!*rest) return 0;
 	if (str_add(&s->vars, name, n + 1) || str_add(&s->vars, rest, strlen(rest) + 1)) return core_msg(e, "sql: out of memory"), -1;
 	if (W != s) return 0;
