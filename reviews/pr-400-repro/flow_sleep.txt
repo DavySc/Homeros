@@ -1,0 +1,11 @@
+# requirements (design/FEATURES.md): F5.9
+$ mkdir -p s/app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > s/app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > s/S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
+$ printf 'System.Console.WriteLine("spinning");\nW.Wait();\nstatic class W {\n    public static void Wait() {\n        while (true)\n            System.Threading.Thread.Sleep(50);\n    }\n}\n' > s/app/Program.cs
+start s/app/Program.cs
+see spinning
+keys <F5>
+$ sleep 12
+keys <C-c>
+see debug: halted
+$ sleep 1
+see ZZZ

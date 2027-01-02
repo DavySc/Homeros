@@ -1,0 +1,6 @@
+M1 clr: a halt is taken while the program stands still too (a second stop event for one run)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~cmd.c.kind == SESSION_HALT && state == RUNNING && !quit~cmd.c.kind == SESSION_HALT && (state == RUNNING || state == HELD) && !quit
+M2 clr: after Break All the engine still counts the program as running (the next F5 is dropped)~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~			state = HELD, owed = 1;¶			while (i < k~			owed = 1;¶			while (i < k
+M3 clr: Break All tells the halt without stopping the program~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~state == RUNNING && !quit && !CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) {~state == RUNNING && !quit) {
+M4 clr: Break All names no thread~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~.thread = i < k ? t[i] : 0}~.thread = 0}
+M5 clr: Break All names the first thread without a frame of IL~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~while (i < k && !frames(t[i], 0, 1, none, NULL)) i += 1;~while (i < k && frames(t[i], 0, 1, none, NULL)) i += 1;
+M6 clr: Break All is taken after Shift+F5 too~flows FLOWS=tests/flow_cs_debug.txt~~src/debug/clr/clr.c~cmd.c.kind == SESSION_HALT && state == RUNNING && !quit &&~cmd.c.kind == SESSION_HALT && state == RUNNING &&
