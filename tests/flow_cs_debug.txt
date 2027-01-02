@@ -105,57 +105,70 @@ keys <S-F5>
 see debug: ended
 $ d=$(pwd -P); for i in $(seq 100); do { pgrep -f "$d/.*[A]pp[.]dll" || pgrep -x homeros-clr | xargs -rI{} readlink /proc/{}/cwd | grep -qxF "$d"; } || exit 0; sleep 0.1; done; exit 1
 # Ctrl-C in a loop of the program's own with a condition: each halt, wherever in the loop it lands (its test is a hidden
-# sequence point in 43 of 100, measured), names the loop's line, as netcoredbg's (the last point before it that is not hidden)
+# sequence point in 43 of 100, measured), names the loop's line, as netcoredbg's (the last point before it that is not hidden);
+# each after the program has run on a while: a Ctrl-C right after F5 finds it where it was (PR 400's review)
 keys :CMake debug busy<CR>
 see running busy
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see debug: halted
 not no source
 keys <F5>
+$ sleep 0.2
 keys <C-c>
 see → 29
 keys <S-F5>
