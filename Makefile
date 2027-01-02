@@ -234,7 +234,7 @@ follow: $(OBJS) san-objs
 	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean
 	lean --run build/follow/Undo.lean build/follow/undo.log
 	gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/sql tests/follow/sql.c $(call o,san,$(filter-out src/sql/sql.c src/sql/db.c,$(SRCS))) $(OBJS) $(LIBS)
-	build/follow/sql 60 4 >build/follow/sql.log
+	build/follow/sql 600 4 >build/follow/sql.log
 	sed '/^\/-! # What the user/,$$d' design/proofs/c/HomerosProof/Split.lean | cat - <(echo end Homeros.Split) design/proofs/SqlRun.lean tests/follow/SqlFollow.lean >build/follow/Sql.lean
 	lean --run build/follow/Sql.lean build/follow/sql.log
 

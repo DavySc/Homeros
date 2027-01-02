@@ -141,5 +141,6 @@ int main(int argc, char **argv)
 			printf("= %d %c %s\n", s->q.n != 0, s->fd < 0 ? '-' : s->db.t.state == TDS_LOGIN ? 'L' : s->db.t.state == TDS_BUSY ? 'B' : s->db.t.state == TDS_READY ? 'R' : 'C', *s->spec.host ? s->spec.host : "-");
 		}
 	}
-	return 0;
+	snprintf(f, sizeof f, "rm -rf %s", dir);
+	return system(f) != 0;
 }
