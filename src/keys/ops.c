@@ -2263,4 +2263,5 @@ void op_format(Oparg *oap)
 	/* the first non-blank of the last formatted line; after "Q}" the next */
 	if (oap->end_adjusted && (long)W->line < nlines() - 1) W->line++;
 	beginline(BL_WHITE | BL_FIX);
+	b_op_start = oap->start, b_op_end = cur();
 }
