@@ -1,0 +1,7 @@
+ \nx\ncd\nab cd\n | GkkgqjGu
+x\ncd\nab\n | GggJGu
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>u
+x\ncd\nab\n | GgggqjGu
+x\ncd\nab\n | GgggJGu
+x\ncd\nab\n | GggvjJGu
+x\ncd\nab\n | Ggg3JGu

@@ -1,0 +1,30 @@
+\t\t  \n \t  \n | f <C-v>Ax<BS><Right>^<C-d><Esc>
+\t\t  \n \t  \n | f <C-v>Ax<BS><Right>^<C-d><Esc> | .go
+\t\t  \n\t\t  \n | f <C-v>jAx<BS><Right>^<C-d><Esc>
+\t\t  \n\t\t  \n | f <C-v>jAx<BS><Right>^<C-d><Esc>u
+\t\t  \n\t\t  \n\t\t  \n | f <C-v>jjAxy<BS><Right>^<C-d><Esc>
+\t\t  ab\n\t\t  cd\n | f <C-v>jAx<BS><Right>^<C-d><Esc>
+\t\t  ab\n\t\t  cd\n | f <C-v>jAxyz<BS><Right>^<C-d><Esc>
+\t\t  ab\n\t\t  cd\n | f <C-v>jAxyz<BS><Right>^<C-d><C-d><Esc>
+\t\t  \n\t\t  \n | f <C-v>j$Ax<BS><Right>^<C-d><Esc>
+\t\t  \n\t\t  \n | f <C-v>jAx<BS><Right>0<C-d><Esc>
+\t\t  \n\t\t  \n | f <C-v>jAx<BS><BS><Right>^<C-d><Esc>
+\t\t  \n\t\t  \n | f <C-v>jAx<BS><Right>^<C-d><Esc>.
+\t\t  \n\t\t  \n | f <C-v>jAx<BS><Right>^<C-d><Esc>gvd
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>ug;g;
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>ug;
+ab\n\nef\n | jjA<C-u><C-u><Esc>uix<Esc>2g;
+ab\ncd\nef\ngh\n | jjA<C-u><C-u><C-u><Esc>ug;g;g;
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>u<C-r>g;g;
+ab\ncd\nef\n | jmajA<C-u><C-u><Esc>u`a
+ab\ncd\nef\n | jJug;g;
+ab\ncd\nef\n | ix<Esc>jJug;g;
+ab\ncd\nef\n | jix<Esc>JjJuug;g;
+ab\ncd\n\n | jix<Esc>Jug;g;
+ab\n\n\nef\n | ix<Esc>jJug;g;
+ab\n\n\nef\n | jix<Esc>Jug;g;rZ
+ab\ncd\nef\n | jix<Esc>jI<BS><Esc>ug;g;
+ab\ncd\nef\n | jix<Esc>jI<BS><BS><BS><BS><Esc>ug;g;g;
+ab\ncd\nef\n | jix<Esc>gJug;g;
+ab\ncd\nef\n | Gix<Esc>kkVjJug;g;
+ab\ncd\nef\n | Gix<Esc>ggvjjJug;g;rZ

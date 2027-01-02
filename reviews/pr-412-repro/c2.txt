@@ -1,0 +1,22 @@
+ \nab cd\ncd\nab cd\n | <C-w>sljox<Esc>$kddkwgqjg;u<C-o>rZ<C-w>wg;
+ \nab cd\ncd\nab cd\n | ljox<Esc>$kddkwgqjg;u<C-o>rZ
+ \nab cd\ncd\nab cd\n | ljox<Esc>$kddkwgqjg;u<C-o>
+ \nab cd\ncd\nab cd\n | ljox<Esc>$kddkwgqju<C-o>
+ \nab cd\ncd\nab cd\n | ljox<Esc>$kddkwgqju
+ \nab cd\ncd\nab cd\n | ljox<Esc>$kddkwgqjug;
+ \nx\ncd\nab cd\n | jwgqjg;u<C-o>
+ \nx\ncd\nab cd\n | jgqjg;u<C-o>
+ \nx\ncd\nab cd\n | jgqju<C-o>
+ \nx\ncd\nab cd\n | jgqju''
+ \nx\ncd\nab cd\n | GkkgqjGu''
+ \nx\ncd\nab cd\n | jgqjGu
+ \nx\ncd\nab cd\n | GmakkgqjGu`a
+ \nx\ncd\nab cd\n | Gix<Esc>kkgqjug;
+ \nx\ncd\nab cd\n | Gix<Esc>kkgqjug;g;
+x\ncd\nab cd\n | Gix<Esc>ggJug;g;
+x\ncd\nab cd\n | GmaggJu`a
+x\ncd\nab cd\n | GggJGu''
+x\ncd\nab cd\n | GggJu''
+x\ncd\nab cd\n | GgggJu''
+x\ncd\nab cd\n | Gggvjdu''
+x\ncd\nab cd\n | GggA<Del><Esc>u''
