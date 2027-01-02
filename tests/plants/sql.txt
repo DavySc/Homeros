@@ -203,9 +203,9 @@ sql: a procedure's parameters asked for (test_sql_editor)~test TESTS=sql_editor~
 sql: the DECLAREs on a line of their own, the server's line numbers off by one (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~"DECLARE %s %s; "~"DECLARE %s %s;\n"
 sql: a kept value asked for again (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (v) { r = str_addf~			if (0) { r = str_addf
 sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (v) {   /* forgotten, or replaced */~	if (0) {   /* forgotten, or replaced */
-sql: :Declare takes a value whose comment swallows the batch's first line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (k == TQ_COMMENT && tsql_byte(&r, at) == '-')~open = r.open
-sql: :Declare takes a value that leaves a quote open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (~open = (
-sql: :Declare refuses a value with an ended comment in it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (~open |= r.open || (
+sql: :Declare takes a value whose comment swallows the batch's first line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || tsql_byte(&r, at) == '-';~open = r.open;
+sql: :Declare takes a value that leaves a quote open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || tsql~open = tsql
+sql: :Declare refuses a value with an ended comment in it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || tsql~open |= r.open || tsql
 sql: :Declare takes a value that is not text (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || rest[untext(rest, strlen(rest))]~
 sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~p = kind(&s->spec) ? 0 : params(s, b);~p = params(s, b);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
@@ -381,7 +381,9 @@ sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)
 sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd >= 0)~if (S[i] == s && S[i]->fd >= 0)
 sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->base + s->text.n, s->plan);~s->base + s->text.n, 0);
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.n = 0, s->on = 0,~s->q.n = 0,
-sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
+sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || kind~if (memcmp(s->spec.name, s->spec.name, 1) || kind
+sql: :Compare queries the old server after the connection's line names another (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || kind~if (strcmp(s->spec.name, c.name) || kind
+sql: :Compare keeps the connection when its line's port changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || s->spec.port != c.port~
 sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
 sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)
 sql: F5 in the query closes one of its comparison's windows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++

@@ -1032,6 +1032,18 @@ int main(int argc, char **argv)
 	CHECK(!sql_compare(&e, "cs ms"));
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
 	CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94\x82 master\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
+	/* a name whose line names another database, then another port, since: not the old server's rows */
+	for (int k = 0; k < 2; k++) {
+		char was[8192] = "", *at;
+		FILE *cf = fopen(conf, "r");
+		CHECK(cf && fread(was, 1, sizeof was - 1, cf) && !fclose(cf) && (at = strstr(was, "\ncs mssql 127.0.0.1 sa hcs ")));
+		snprintf(f, sizeof f, "%.*s\ncs mssql 127.0.0.1%s sa %s %s", (int)(at - was), was, k ? ":1" : "", k ? "hcs" : "tempdb", at + 27);
+		put(conf, f, 0600);
+		CHECK(!sql_compare(&e, "cs ms"));
+		for (int i = 0; i < 500 && !(strstr(text_of(c1), k ? "refused" : "Completion") && strstr(c2->status, "rows")); i++) loop_once(10);
+		CHECK(strstr(text_of(c1), k ? "refused" : "\xe2\x94\x82 tempdb\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
+		put(conf, was, 0600);
+	}
 	/* F5 in the query: its own results, the comparison closed, all of it (Davy, 2026-12-07) */
 	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Completion time"), "(2 rows)") && e.wins->next->buf != c1 && e.wins->next->buf != c2);
 	/* keys of digits and of other text: digits first, so a key both hold

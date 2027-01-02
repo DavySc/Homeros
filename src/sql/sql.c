@@ -5,6 +5,7 @@
    buffer as it arrives, as make.c's buffer grows. */
 #include <ctype.h>
 #include <limits.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2014,7 +2015,8 @@ int sql_compare(Editor *e, const char *names)
 		if (!s && (s = sess(-1, 1))) s->nr = qb->nr, s->cmp = i + 1;
 		if (!s) { core_msg(e, "sql: out of memory"); return -1; }
 		if (named(nm[i], &c)) return -1;
-		if (strcmp(s->spec.name, c.name)) drop(s);
+		/* another connection, or its line names another server by now (not color=, which needs no login) */
+		if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || kind(&s->spec) != kind(&c) || s->spec.port != c.port || s->spec.trust != c.trust) drop(s);
 		s->spec = c, s->vars.n = 0;
 		if (str_add(&s->vars, m->vars.s, m->vars.n)) { core_msg(e, "sql: out of memory"); return -1; }   /* the query's :Declare values */
 		G.s[G.n++] = s;
@@ -2329,7 +2331,7 @@ int sql_declare(Editor *e, const char *arg)
 	Text *t = text_new(rest, strlen(rest));
 	TsqlRd r = { .t = t };
 	int k, open = 0;   /* the batch's first line follows the value: in its comment or string it would not run */
-	for (size_t at = 0, z; t && (z = tsql_token(&r, at, &k)) > at; at = z) open = r.open || (k == TQ_COMMENT && tsql_byte(&r, at) == '-');
+	for (size_t at = 0, z; t && (z = tsql_token(&r, at, &k)) > at; at = z) open = r.open || tsql_byte(&r, at) == '-';   /* a -- comment; a value ends in no other - */
 	text_free(t);
 	if (!t) return core_msg(e, "sql: out of memory"), -1;
 	if (open || rest[untext(rest, strlen(rest))]) return core_msg(e, "sql: the value leaves a comment or a quote open, or has a byte that is not text"), -1;
