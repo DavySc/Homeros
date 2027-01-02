@@ -76,7 +76,7 @@ theorem wp_base {T : TextLib xi ge} (K : TextMake T) {D : Dst} {fb : block} {fo 
   -- too short a head, from errno on
   have short : ∀ {le m so' s' mb}, s.length < 16 → mb.length = 8 → St m₁ V O m so' s' false [(.m, mb)] → Tmp le ((TB, .Vptr O.j (ofs so)) :: params O D fb fo) →
       Wp xi ge f (.Ssequence (errS 224) (.Ssequence newerS (.Ssequence oldS (.Ssequence magicS metaB)))) Q e le m := fun {le m so' s' mb} hlt hmb h g => by
-    refine wp_errS C 224 h g rfl fun le m _ h g => ?_
+    refine wp_errS C (t := 224) h g rfl fun le m _ h g => ?_
     refine wp_newerS C hf h (.head _) hmb g (.tail _ (.head _)) rfl rfl rfl (fun h => by cases h) fun le _ g => ?_
     refine wp_oldS C h (.head _) hmb g rfl fun le g => ?_
     exact wp_magicS C hf h (pl := []) (.head _) hmb (fun h => by cases h) g (.tail _ (.tail _ (.head _))) (.head _) rfl rfl rfl
@@ -98,7 +98,7 @@ theorem wp_base {T : TextLib xi ge} (K : TextMake T) {D : Dst} {fb : block} {fo 
   have hmb : (s.take 8).length = 8 := by simp; omega
   have hpb : ((s.drop 8).take 8).length = 8 := by simp; omega
   -- errno = EEXIST; and the three checks of the head
-  refine wp_errS C 224 h3 g1 rfl fun le2 m4 _ h4 g2 => ?_
+  refine wp_errS C (t := 224) h3 g1 rfl fun le2 m4 _ h4 g2 => ?_
   refine wp_newerS C hf h4 (.tail _ (.head _)) hmb g2 (.tail _ (.head _)) rfl rfl rfl (fun _ hn => hnew _ h4.only ⟨h16, hn⟩) fun le3 hnn g3 => ?_
   have hnn : ¬ Newer s := fun h => by have := hnn rfl; rw [h.2] at this; cases this
   refine wp_oldS C h4 (.tail _ (.head _)) hmb g3 rfl fun le4 g4 => ?_
@@ -161,7 +161,7 @@ theorem wp_base {T : TextLib xi ge} (K : TextMake T) {D : Dst} {fb : block} {fo 
     exact (C'.far.x fb (zOfInt fo) ⟨rfl, by rw [Within, intOfZ_zOfInt]; omega⟩).2.2.1
   refine wp_fileS (po := so + 16) (p := bName s) (lb := (s.drop 8).take 8) C hc h6 hX C' hFl6 (by simp) hpb hbn.symm (hNm (hO' h6.only)) (by omega) g8
     (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) (.tail _ (.tail _ (.head _))) hfr rfl fun le9 m7 h7 ⟨x, y, hx, hx0, hxl, hxn⟩ g9 => ?_
-  refine wp_errS C' 237 h7 g9 rfl fun le10 m8 w8 h8 g10 => ?_
+  refine wp_errS C' (t := 237) h7 g9 rfl fun le10 m8 w8 h8 g10 => ?_
   have hx8 : Held m8 fb fo (x ++ 0 :: y) := hx.only w8 fun _ _ h => hS.fe h.1
   refine wp_nameS (p := bName s) (lb := (s.drop 8).take 8) C' hlen hf h8 (by simp) hpb hbn.symm (hNm h8.only) g10 (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))) (.tail _ (.tail _ (.head _)))
     hx8 hx0 hxl rfl rfl rfl (fun hne => hname _ h8.only hWh fun h => hne (hxn.2 h)) fun le11 heqx g11 => ?_

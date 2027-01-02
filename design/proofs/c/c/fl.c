@@ -1,7 +1,8 @@
-/* Saving: src/file/eol.c and src/file/file.c as one unit; the names (state.c) are outside it. */
+/* Saving: src/file/eol.c, src/file/file.c and load.c (for file_write_all) as one unit; the names (state.c) are outside it. */
 #define _GNU_SOURCE
 #include "file/eol.c"
 #include "file/file.c"
+#include "file/load.c"
 
 /* The program the theorem about the machine code speaks of: it is told once what to save, saves it, and
    ends with the answer.  `told` is the world; `sys` and `err` are the system's memory and errno's. */

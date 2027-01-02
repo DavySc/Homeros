@@ -1,6 +1,6 @@
 import HomerosProof.Frames
 
-/-! # `sum_text`: the base's text, 32 bytes at a time (src/file/journal.c) -/
+/-! # `str_sum`: the base's text, 32 bytes at a time (src/file/journal.c) -/
 
 namespace Homeros.Reader
 
@@ -69,7 +69,7 @@ abbrev lanesS : statement := .Ssequence (skip1 (.Sset LX (ci 0 tint)))
   (.Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt lxT (ci 4 tint) tint) .Sskip .Sbreak)) (.Ssequence setX setH))
     (skip1 (.Sset LX (.Ebinop .Oadd lxT (ci 1 tint) tint))))
 
-kernel_rfl sum_body : jr.body.sum_text = .Ssequence (skip1 (.Sset IX (.Ecast (ci 0 tint) tulong)))
+kernel_rfl sum_body : jr.body.str_sum = .Ssequence (skip1 (.Sset IX (.Ecast (ci 0 tint) tulong)))
   (.Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt ixT nT tint) .Sskip .Sbreak))
       (.Ssequence (zeroW 0) (.Ssequence (zeroW 1) (.Ssequence (zeroW 2) (.Ssequence (zeroW 3) (.Ssequence copyW lanesS))))))
     (skip1 (.Sset IX (.Ebinop .Oadd ixT (ci 32 tint) tulong))))
@@ -292,7 +292,7 @@ end
 
 /-! ## All blocks -/
 
-/-- `sum_text` writes the lanes and nothing that was there before. -/
+/-- `str_sum` writes the lanes and nothing that was there before. -/
 def sumSpec (hb : block) (ho : Nat) (sb : block) (so : Nat) (H s : List UInt8) : FunSpec where
   pre args m := args = [.Vptr hb (ofs ho), .Vptr sb (ofs so), .Vlong (lr s.length)] ∧ Held m hb ho H ∧ H.length = 32 ∧ Held m sb so s ∧
     Room m hb ho 32 ∧ hb ≠ sb ∧ Mem.valid_block m sb ∧ ho % 8 = 0 ∧ ho + 32 < 2 ^ 64 ∧ so + s.length + 32 < 2 ^ 64
@@ -317,7 +317,7 @@ theorem wp_blocks {Q : Post} {le1 : temp_env} (hc : Copies xi ge) (hv : PTree.ge
     (hH : Held m hb ho H) (hHl : H.length = 32) (hs : Held m sb so s) (hr : Room m hb ho 32) (hw : Room m wb 0 32) (hne : hb ≠ wb) (hns : wb ≠ sb) (hhs : hb ≠ sb)
     (hal : ho % 8 = 0) (hfit : ho + 32 < 2 ^ 64) (hf : so + s.length + 32 < 2 ^ 64)
     (hq : ∀ le' m', Only (fun b i => Span hb ho 32 b i ∨ Span wb 0 32 b i) m m' → Held m' hb ho (sumText H s) → Q.normal E0 e le' m') :
-    Wp xi ge f jr.body.sum_text Q e le1 m := by
+    Wp xi ge f jr.body.str_sum Q e le1 m := by
   rw [sum_body]
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (v := .Vlong (lr (0 : Nat))) (eval_cast (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) rfl) ?_
@@ -373,22 +373,22 @@ theorem wp_blocks {Q : Post} {le1 : temp_env} (hc : Copies xi ge) (hv : PTree.ge
 end
 
 theorem sum_ok (hc : Copies xi ge) (hb : block) (ho : Nat) (sb : block) (so : Nat) (H s : List UInt8) :
-    Satisfies xi ge (.Internal jr.fn.sum_text) (sumSpec hb ho sb so H s) := by
+    Satisfies xi ge (.Internal jr.fn.str_sum) (sumSpec hb ho sb so H s) := by
   let le0 := PTree.set N (.Vlong (lr s.length)) (PTree.set PP (.Vptr sb (ofs so))
-    (PTree.set HH (.Vptr hb (ofs ho)) (create_undef_temps jr.fn.sum_text.fn_temps)))
-  have hnd : (jr.fn.sum_text.fn_vars.map Prod.fst).Nodup := by decide
-  refine satisfies_internal (Entry := fun _ m₀ e le m => Entered ge m₀ jr.fn.sum_text.fn_vars empty_env e m ∧ le = le0) ?_ ?_
+    (PTree.set HH (.Vptr hb (ofs ho)) (create_undef_temps jr.fn.str_sum.fn_temps)))
+  have hnd : (jr.fn.str_sum.fn_vars.map Prod.fst).Nodup := by decide
+  refine satisfies_internal (Entry := fun _ m₀ e le m => Entered ge m₀ jr.fn.str_sum.fn_vars empty_env e m ∧ le = le0) ?_ ?_
   · rintro args m ⟨rfl, -⟩
-    obtain ⟨e, m1, ha, h⟩ := enter ge jr.fn.sum_text.fn_vars m empty_env hnd
+    obtain ⟨e, m1, ha, h⟩ := enter ge jr.fn.str_sum.fn_vars m empty_env hnd
     exact ⟨e, le0, m1, ⟨norepet_of_nodup hnd, norepet_of_nodup (by decide),
       fun x y hx hy => (by decide : ∀ x ∈ _, ∀ y ∈ _, x ≠ y) x hx y hy, ha, rfl⟩, h, rfl⟩
   · rintro args m₀ ⟨rfl, hH, hHl, hs, hr, hhs, hvs, hal, hfit, hf⟩
     rw [triple_iff_wp]
     rintro e le m ⟨hE, rfl⟩
-    rw [jr.fn.sum_text.fn_body_eq]
+    rw [jr.fn.str_sum.fn_body_eq]
     obtain ⟨wb, t, ht, hv, hfr, -, hown⟩ := hE.new W (by decide)
     have ht : t = tarray tulong 4 := by
-      simp only [jr.fn.sum_text, List.mem_singleton, Prod.mk.injEq] at ht; exact ht.2
+      simp only [jr.fn.str_sum, List.mem_singleton, Prod.mk.injEq] at ht; exact ht.2
     subst ht
     have hvh := valid_room hr (by decide)
     refine wp_blocks hc hv ?_ ?_ ?_ (temps_gss _ _ _) (hH.only hE.only fun _ _ h => h) hHl (hs.only hE.only fun _ _ h => h) (hr.keep hE.only)
@@ -397,7 +397,7 @@ theorem sum_ok (hc : Copies xi ge) (hb : block) (ho : Nat) (sb : block) (so : Na
     · simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
     · simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
     obtain ⟨m3, h1, h2, h3⟩ := leave hE m' fun i b t hi => by
-      by_cases hx : i ∈ jr.fn.sum_text.fn_vars.map Prod.fst
+      by_cases hx : i ∈ jr.fn.str_sum.fn_vars.map Prod.fst
       · obtain ⟨b', t', -, h1, -, -, h4⟩ := hE.new i hx
         rw [hi] at h1; cases h1
         exact fun o ho => hO.perm _ _ _ _ (h4 o ho)

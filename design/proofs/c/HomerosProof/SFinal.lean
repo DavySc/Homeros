@@ -38,26 +38,26 @@ theorem slay : SLayout fge := ⟨fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
 set_option maxRecDepth 100000 in
 theorem slay2 : SLayout2 fge := ⟨fun _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fal⟩
 
-kernel_rfl f1 : Genv.find_symbol fge.genv_genv (idOf 95) = some (bl 72)
-kernel_rfl g1 : Genv.find_funct fge.genv_genv (.Vptr (bl 72) Ptrofs.zero) = some (.Internal fl.fn.file_text_read)
-kernel_rfl f2 : Genv.find_symbol fge.genv_genv (idOf 123) = some (bl 98)
-kernel_rfl g2 : Genv.find_funct fge.genv_genv (.Vptr (bl 98) Ptrofs.zero) = some (.Internal fl.fn.ident)
-kernel_rfl f3 : Genv.find_symbol fge.genv_genv (idOf 130) = some (bl 101)
-kernel_rfl g3 : Genv.find_funct fge.genv_genv (.Vptr (bl 101) Ptrofs.zero) = some (.Internal fl.fn.file_move)
-kernel_rfl f4 : Genv.find_symbol fge.genv_genv (idOf 132) = some (bl 102)
-kernel_rfl g4 : Genv.find_funct fge.genv_genv (.Vptr (bl 102) Ptrofs.zero) = some (.Internal fl.fn.file_write_all)
-kernel_rfl f5 : Genv.find_symbol fge.genv_genv (idOf 133) = some (bl 103)
-kernel_rfl g5 : Genv.find_funct fge.genv_genv (.Vptr (bl 103) Ptrofs.zero) = some (.Internal fl.fn.write_text)
-kernel_rfl f6 : Genv.find_symbol fge.genv_genv (idOf 136) = some (bl 104)
-kernel_rfl g6 : Genv.find_funct fge.genv_genv (.Vptr (bl 104) Ptrofs.zero) = some (.Internal fl.fn.copy_fd)
-kernel_rfl f7 : Genv.find_symbol fge.genv_genv (idOf 149) = some (bl 105)
-kernel_rfl g7 : Genv.find_funct fge.genv_genv (.Vptr (bl 105) Ptrofs.zero) = some (.Internal fl.fn.save_in_place)
-kernel_rfl f8 : Genv.find_symbol fge.genv_genv (idOf 154) = some (bl 106)
-kernel_rfl g8 : Genv.find_funct fge.genv_genv (.Vptr (bl 106) Ptrofs.zero) = some (.Internal fl.fn.target)
-kernel_rfl f9 : Genv.find_symbol fge.genv_genv (idOf 161) = some (bl 107)
-kernel_rfl g9 : Genv.find_funct fge.genv_genv (.Vptr (bl 107) Ptrofs.zero) = some (.Internal fl.fn.file_save)
-kernel_rfl f10 : Genv.find_symbol fge.genv_genv fl.locals.prog_main = some (bl 115)
-kernel_rfl g10 : Genv.find_funct_ptr fge.genv_genv (bl 115) = some (.Internal fl.fn.main)
+kernel_rfl f1 : Genv.find_symbol fge.genv_genv (idOf 102) = some (bl 80)
+kernel_rfl g1 : Genv.find_funct fge.genv_genv (.Vptr (bl 80) Ptrofs.zero) = some (.Internal fl.fn.file_text_read)
+kernel_rfl f2 : Genv.find_symbol fge.genv_genv (idOf 133) = some (bl 109)
+kernel_rfl g2 : Genv.find_funct fge.genv_genv (.Vptr (bl 109) Ptrofs.zero) = some (.Internal fl.fn.ident)
+kernel_rfl f3 : Genv.find_symbol fge.genv_genv (idOf 140) = some (bl 112)
+kernel_rfl g3 : Genv.find_funct fge.genv_genv (.Vptr (bl 112) Ptrofs.zero) = some (.Internal fl.fn.file_move)
+kernel_rfl f4 : Genv.find_symbol fge.genv_genv (idOf 142) = some (bl 123)
+kernel_rfl g4 : Genv.find_funct fge.genv_genv (.Vptr (bl 123) Ptrofs.zero) = some (.Internal fl.fn.file_write_all)
+kernel_rfl f5 : Genv.find_symbol fge.genv_genv (idOf 143) = some (bl 113)
+kernel_rfl g5 : Genv.find_funct fge.genv_genv (.Vptr (bl 113) Ptrofs.zero) = some (.Internal fl.fn.write_text)
+kernel_rfl f6 : Genv.find_symbol fge.genv_genv (idOf 146) = some (bl 114)
+kernel_rfl g6 : Genv.find_funct fge.genv_genv (.Vptr (bl 114) Ptrofs.zero) = some (.Internal fl.fn.copy_fd)
+kernel_rfl f7 : Genv.find_symbol fge.genv_genv (idOf 159) = some (bl 115)
+kernel_rfl g7 : Genv.find_funct fge.genv_genv (.Vptr (bl 115) Ptrofs.zero) = some (.Internal fl.fn.save_in_place)
+kernel_rfl f8 : Genv.find_symbol fge.genv_genv (idOf 164) = some (bl 116)
+kernel_rfl g8 : Genv.find_funct fge.genv_genv (.Vptr (bl 116) Ptrofs.zero) = some (.Internal fl.fn.target)
+kernel_rfl f9 : Genv.find_symbol fge.genv_genv (idOf 171) = some (bl 117)
+kernel_rfl g9 : Genv.find_funct fge.genv_genv (.Vptr (bl 117) Ptrofs.zero) = some (.Internal fl.fn.file_save)
+kernel_rfl f10 : Genv.find_symbol fge.genv_genv fl.locals.prog_main = some (bl 132)
+kernel_rfl g10 : Genv.find_funct_ptr fge.genv_genv (bl 132) = some (.Internal fl.fn.main)
 
 /-- What file.c asks of the functions outside it, and of the system. -/
 structure Outside (xi : ExternalCalls) where
@@ -68,7 +68,7 @@ structure Outside (xi : ExternalCalls) where
   N : AskT O
 
 /-- Every call inside file.c is to a function that keeps its promise. -/
-theorem save_fn {xi} (E : Outside xi) (a : Arg) : Calls xi fge (idOf 161) inplaceTy tint (saveSpec E.O E.T a) := by
+theorem save_fn {xi} (E : Outside xi) (a : Arg) : Calls xi fge (idOf 171) inplaceTy tint (saveSpec E.O E.T a) := by
   have hr : treadFn E.T := fun xb tx pb n p dos b cap => ⟨_, _, f1, g1, rfl, tread_ok E.T xb tx pb n p dos b cap⟩
   have hw : writeFn E.O := fun fd i o b p s => ⟨_, _, f4, g4, rfl, write_ok E.O fd i o b p s⟩
   have N : Fns E.O E.T := ⟨fun fa i oa fb j o => ⟨_, _, f6, g6, rfl, copy_ok' E.O E.A.pread hw fa i oa fb j o⟩,

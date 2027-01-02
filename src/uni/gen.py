@@ -95,7 +95,7 @@ def main():
     for f in FILES:
         w('   %s sha256 %s\n' % (f, hashlib.sha256(open(os.path.join(d, f), 'rb').read()).hexdigest()))
     w('   Property byte: Grapheme_Cluster_Break class + 16 * InCB + 64 * cells code (uni.c). */\n')
-    w('#define UNI_B %d\n' % B)
+    w('#ifndef UNI_B   /* defined already by design/proofs/c/c/sq.c alone: proving what SQL sends reads no property */\n#define UNI_B %d\n' % B)
     w('static const unsigned char uni_t1[%d] = {\n' % len(t1))
     for k in range(0, len(t1), 24):
         w(','.join(str(x) for x in t1[k:k + 24]) + ',\n')
@@ -104,7 +104,7 @@ def main():
     w('static const unsigned char uni_t2[256][UNI_B] = {\n')
     for blk in blocks:
         w('{' + ','.join(str(x) for x in blk) + '},\n')
-    w('};\n')
+    w('};\n#endif\n')
 
 
 if __name__ == '__main__':

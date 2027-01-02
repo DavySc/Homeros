@@ -1,0 +1,81 @@
+== night-control
+--- lean changed:
+RESULT control GREEN 1s
+== night-header-file
+--- lean changed:
+RESULT header-file GREEN 110s
+== night-n1-saved
+--- lean changed:
+error: HomerosProof/Saved.lean:74:0: (kernel) declaration type mismatch, 'Homeros.Reader.saved_body' has type
+error: build failed
+RESULT n1-saved RED 44s
+== night-n10-u16
+--- lean changed:
+error: HomerosProof/Step.lean:77:0: (kernel) declaration type mismatch, 'Homeros.step_body' has type
+error: build failed
+RESULT n10-u16 RED 101s
+== night-n2-saved-newfn
+BaseSum.lean: 235 as an identifier in: '\n  | false =>\n    refine hash_args hh C 235 (eval_tmp'
+BaseFile.lean: 240 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 240 (x := p) '
+BaseHead.lean: 226 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 226 (x := mb.'
+BaseHead.lean: 229 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 229 C.mA rfl '
+Loop.lean: 226 as an identifier in: 'fine wp_cmpS hc (hv.none _ (by decide)) 226 (x := r.t'
+BaseAll.lean: 224 as an identifier in: ' hlt hmb h g => by\n    refine wp_errS C 224 h g rfl f'
+BaseAll.lean: 224 as an identifier in: 'e checks of the head\n  refine wp_errS C 224 h3 g1 rfl'
+BaseAll.lean: 237 as an identifier in: " hxl, hxn⟩ g9 => ?_\n  refine wp_errS C' 237 h7 g9 rfl"
+--- lean changed:
+error: HomerosProof/Saved.lean:74:0: (kernel) declaration type mismatch, 'Homeros.Reader.saved_body' has type
+error: build failed
+RESULT n2-saved-newfn RED 45s
+ 25 files changed, 323 insertions(+), 323 deletions(-)
+== night-n3-file_same
+--- lean changed:
+RESULT n3-file_same GREEN 105s
+== night-n4-struct
+BaseSum.lean: 235 as an identifier in: '\n  | false =>\n    refine hash_args hh C 235 (eval_tmp'
+BaseFile.lean: 240 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 240 (x := p) '
+BaseHead.lean: 226 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 226 (x := mb.'
+BaseHead.lean: 229 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 229 C.mA rfl '
+Loop.lean: 226 as an identifier in: 'fine wp_cmpS hc (hv.none _ (by decide)) 226 (x := r.t'
+BaseAll.lean: 224 as an identifier in: ' hlt hmb h g => by\n    refine wp_errS C 224 h g rfl f'
+BaseAll.lean: 224 as an identifier in: 'e checks of the head\n  refine wp_errS C 224 h3 g1 rfl'
+BaseAll.lean: 237 as an identifier in: " hxl, hxn⟩ g9 => ?_\n  refine wp_errS C' 237 h7 g9 rfl"
+--- lean changed:
+error: HomerosProof/JFinal.lean:40:138: Type mismatch
+error: HomerosProof/JFinal.lean:82:127: Type mismatch
+error: build failed
+RESULT n4-struct RED 87s
+ 24 files changed, 338 insertions(+), 338 deletions(-)
+== night-n7-fsync
+BaseSum.lean: 235 as an identifier in: '\n  | false =>\n    refine hash_args hh C 235 (eval_tmp'
+BaseFile.lean: 240 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 240 (x := p) '
+BaseHead.lean: 226 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 226 (x := mb.'
+BaseHead.lean: 229 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 229 C.mA rfl '
+Loop.lean: 226 as an identifier in: 'fine wp_cmpS hc (hv.none _ (by decide)) 226 (x := r.t'
+BaseAll.lean: 224 as an identifier in: ' hlt hmb h g => by\n    refine wp_errS C 224 h g rfl f'
+BaseAll.lean: 224 as an identifier in: 'e checks of the head\n  refine wp_errS C 224 h3 g1 rfl'
+BaseAll.lean: 237 as an identifier in: " hxl, hxn⟩ g9 => ?_\n  refine wp_errS C' 237 h7 g9 rfl"
+--- lean changed:
+error: HomerosProof/Saved.lean:123:0: (kernel) declaration type mismatch, 'Homeros.Reader.sync_body' has type
+error: build failed
+RESULT n7-fsync RED 45s
+ 25 files changed, 269 insertions(+), 269 deletions(-)
+== night-n8-comment
+--- lean changed:
+RESULT n8-comment GREEN 105s
+== night-n9-fl-newfn
+--- lean changed:
+RESULT n9-fl-newfn GREEN 116s
+ 20 files changed, 670 insertions(+), 670 deletions(-)
+== night-newfn
+BaseSum.lean: 235 as an identifier in: '\n  | false =>\n    refine hash_args hh C 235 (eval_tmp'
+BaseFile.lean: 240 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 240 (x := p) '
+BaseHead.lean: 226 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 226 (x := mb.'
+BaseHead.lean: 229 as an identifier in: 'p_cmpS C.cmp (C.inE.none _ (by decide)) 229 C.mA rfl '
+Loop.lean: 226 as an identifier in: 'fine wp_cmpS hc (hv.none _ (by decide)) 226 (x := r.t'
+BaseAll.lean: 224 as an identifier in: ' hlt hmb h g => by\n    refine wp_errS C 224 h g rfl f'
+BaseAll.lean: 224 as an identifier in: 'e checks of the head\n  refine wp_errS C 224 h3 g1 rfl'
+BaseAll.lean: 237 as an identifier in: " hxl, hxn⟩ g9 => ?_\n  refine wp_errS C' 237 h7 g9 rfl"
+--- lean changed:
+RESULT newfn GREEN 103s
+ 25 files changed, 307 insertions(+), 307 deletions(-)

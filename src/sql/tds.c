@@ -10,7 +10,6 @@
 #include <unistd.h>
 #include "date.h"
 #include "match.h"
-#include "uni.h"
 
 static int ch(Str *b, char c) { return str_add(b, &c, 1); }
 
@@ -29,24 +28,6 @@ static uint64_t le(const uint8_t *b, size_t n)
 	return v;
 }
 static uint64_t num(Cur *c, size_t n) { const uint8_t *b = take(c, n); return b ? le(b, n) : 0; }
-
-/* a message as packets of the agreed size, each sealed as one TLS record
-   (SQL Server closes the connection when a header is sealed alone,
-   measured), sent as far as the socket takes them (net_send) */
-static int send_msg(Tds *t, uint8_t type, const char *s, size_t n)
-{
-	size_t room = t->pkt - 8;
-	uint8_t id = 1;
-	do {
-		size_t k = n < room ? n : room;
-		char p[32768] = {(char)type, k == n, (char)((k + 8) / 256), (char)(k + 8), 0, 0, (char)id++, 0};
-		memcpy(p + 8, s, k);
-		if (net_send(&t->net, p, k + 8)) return -1;
-		s += k, n -= k;
-	} while (n);
-	t->eom = 0;
-	return net_flush(&t->net);
-}
 
 /* single-byte text, read as code page 1252, the code page of Davy's
    servers' collations.  The server does not convert: a varchar in another
@@ -340,7 +321,7 @@ static int token(Tds *t, Cur *c)
 			name(&e, 0, &v);
 			const char *p = v.s;
 			long z = p ? match_num(&p, p + v.n) : -1;
-			if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z;   /* [MS-TDS]'s range: send_msg's buffer holds one */
+			if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z;   /* [MS-TDS]'s range: tds_send's buffer holds one */
 			str_free(&v);
 		}
 		if (ty == 8 && num(&e, 1) == 8) t->txn = num(&e, 8);
@@ -351,7 +332,7 @@ static int token(Tds *t, Cur *c)
 		size_t len = (size_t)num(c, 2);
 		const char *p = (const char *)take(c, len);
 		Str o = {0};
-		int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
+		int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
 		str_free(&o);
 		return r ? -1 : 0;
 	}
@@ -396,23 +377,6 @@ int tds_parse(Tds *t)
 	return 0;
 }
 
-static int put_le(Str *b, uint64_t v, size_t n)
-{
-	char s[8];
-	for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
-	return str_add(b, s, n);
-}
-static int put_utf16(Str *b, const char *z)   /* UTF-8 in, UTF-16LE out */
-{
-	const unsigned char *s = (const unsigned char *)z;
-	size_t n = strlen(z);
-	unsigned short w[2];
-	for (size_t i = 0; i < n; i += uni_len(s, n, i))
-		for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
-			if (put_le(b, w[x], 2)) return -1;
-	return 0;
-}
-
 int tds_open(Tds *t, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust)
 {
 	*t = (Tds){ .pkt = 4096, .state = TDS_PRELOGIN, .net.fd = -1 };
@@ -420,7 +384,7 @@ int tds_open(Tds *t, const char *host, int port, const char *inst, const char *u
 	if (net_open(&t->net, host, port, trust)) return -1;
 	/* PRELOGIN: version, encryption ON (always TLS) */
 	static const char pre[] = {0, 0, 11, 0, 6, 1, 0, 17, 0, 1, (char)0xFF, 16, 0, 0, 0, 0, 0, 1};
-	if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
+	if (tds_send(t, 0x12, pre, sizeof pre)) return -1;
 	/* LOGIN7, sent when the prelogin reply arrives; without a user, the
 	   Windows login's first token (the server's name as FreeTDS's tds_get_spn) */
 	const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
@@ -431,31 +395,20 @@ int tds_open(Tds *t, const char *host, int port, const char *inst, const char *u
 	uint16_t off = 94, len[9];
 	for (int i = 0; i < 9; i++) {
 		size_t at = v.n;
-		if (put_utf16(&v, str[i])) return -1;
+		if (tds_utf16(&v, str[i])) return -1;
 		len[i] = (uint16_t)((v.n - at) / 2);
 		if (i == 2)   /* the password's bytes: nibbles swapped, then xor 0xA5 */
 			for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
 	}
-	int r = put_le(l, 94 + v.n + sp.n, 4) || put_le(l, 0x74000004, 4) || put_le(l, 4096, 4) || put_le(l, 7, 4) || put_le(l, (uint64_t)getpid(), 4)
+	int r = tds_le(l, 94 + v.n + sp.n, 4) || tds_le(l, 0x74000004, 4) || tds_le(l, 4096, 4) || tds_le(l, 7, 4) || tds_le(l, (uint64_t)getpid(), 4)
 		/* USE_DB, INIT_DB_FATAL, SET_LANG; INIT_LANG_FATAL, ODBC (SSMS's ANSI settings), INT_SECURITY for the Windows login */
-		|| put_le(l, 0, 4) || put_le(l, user ? 0x0003E0 : 0x0083E0, 4)
-		|| put_le(l, 0, 4) || put_le(l, 0x409, 4);
-	for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+		|| tds_le(l, 0, 4) || tds_le(l, user ? 0x0003E0 : 0x0083E0, 4)
+		|| tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+	for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 	/* client ID; SSPI (its length below 64 KB: Windows's MaxTokenSize is 48,000); no file to attach, no new password */
-	r = r || str_add(l, "\0\0\0\0\0\0", 6) || put_le(l, off + sp.n * 65536, 4) || put_le(l, off + sp.n, 4) || put_le(l, off + sp.n, 4)
-		|| put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+	r = r || str_add(l, "\0\0\0\0\0\0", 6) || tds_le(l, off + sp.n * 65536, 4) || tds_le(l, off + sp.n, 4) || tds_le(l, off + sp.n, 4)
+		|| tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
 	memset(v.s, 0, v.n), str_free(&v), str_free(&sp);
-	return r ? -1 : 0;
-}
-
-int tds_batch(Tds *t, const char *sql)
-{
-	if (t->state != TDS_READY) return -1;
-	Str b = {0};   /* ALL_HEADERS: the transaction descriptor, one request outstanding */
-	int r = put_le(&b, 22, 4) || put_le(&b, 18, 4) || put_le(&b, 2, 2) || put_le(&b, t->txn, 8) || put_le(&b, 1, 4)
-		|| put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-	str_free(&b);
-	if (!r) t->state = TDS_BUSY;
 	return r ? -1 : 0;
 }
 
@@ -501,10 +454,10 @@ static int io(Tds *t, int readable)
 		Str b = {0};
 		int r = net_shake(&t->net, t->msg.s, t->msg.n, &b);
 		t->msg.n = 0;
-		r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
+		r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
 		str_free(&b);
 		if (r > 0) {   /* LOGIN7 holds the password: not kept past its sending */
-			t->net.tls = 1, t->state = TDS_LOGIN, r = send_msg(t, 0x10, t->login.s, t->login.n);
+			t->net.tls = 1, t->state = TDS_LOGIN, r = tds_send(t, 0x10, t->login.s, t->login.n);
 			memset(t->login.s, 0, t->login.n), str_free(&t->login);
 		}
 		return r;

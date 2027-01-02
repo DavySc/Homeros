@@ -133,15 +133,21 @@ structure Calls (xi : ExternalCalls) (ge : genv) (id : ident) (targs : List type
   ex : ∃ b fd, Genv.find_symbol ge.genv_genv id = some b ∧ Genv.find_funct ge.genv_genv (.Vptr b Ptrofs.zero) = some fd ∧
     type_of_fundef fd = tfun targs tres ∧ Satisfies xi ge fd S
 
+theorem wp_callB {f : function} {optid : Option ident} {id : ident} {S : FunSpec} {Q : Post} {e : env} {le : temp_env}
+    {m : mem} {targs : List type} {tres : type} {al : List expr} {vargs : List val} (hn : Calls xi ge id targs tres S)
+    (he : PTree.get id e = none) (hargs : Exec.evalExprlist ge e le m al targs = some vargs) (hpre : S.pre vargs m)
+    (h : ∀ t v m', S.post vargs m t v m' → Q.normal t e (set_opttemp optid v le) m') :
+    Wp xi ge f (.Scall optid (.Evar id (tfun targs tres)) al) Q e le m := by
+  obtain ⟨b, fd, hsym, hfun, hty, hS⟩ := hn.ex
+  refine wp_call (vf := .Vptr b Ptrofs.zero) (vargs := vargs) fd S hS rfl ?_ hargs hfun hty hpre h
+  simp only [Exec.evalExpr, Exec.lvalOfVar, he, hsym]; rfl
+
 theorem wp_calls {f : function} {optid : Option ident} {id : ident} {S : FunSpec} {Q : Post} {e : env} {le : temp_env}
     {m : mem} {targs : List type} {tres : type} {al : List expr} {vargs : List val} (hn : Calls xi ge id targs tres S)
     (he : PTree.get id e = none) (hargs : Exec.evalExprlist ge e le m al targs = some vargs) (hpre : S.pre vargs m)
     (h : ∀ t v m', S.post vargs m t v m' → Q.normal t e (set_opttemp optid v le) m') :
     Wp xi ge f (skip1 (.Scall optid (.Evar id (tfun targs tres)) al)) Q e le m := by
-  obtain ⟨b, fd, hsym, hfun, hty, hS⟩ := hn.ex
-  apply wp_seq; apply wp_skip
-  refine wp_call (vf := .Vptr b Ptrofs.zero) (vargs := vargs) fd S hS rfl ?_ hargs hfun hty hpre h
-  simp only [Exec.evalExpr, Exec.lvalOfVar, he, hsym]; rfl
+  apply wp_seq; apply wp_skip; exact wp_callB hn he hargs hpre h
 
 theorem args1 {e le m a t v w} (h : Exec.evalExpr ge e le m a = some v) (hc : sem_cast v (typeof a) t m = some w) :
     Exec.evalExprlist ge e le m [a] [t] = some [w] := by simp only [Exec.evalExprlist, h, hc]

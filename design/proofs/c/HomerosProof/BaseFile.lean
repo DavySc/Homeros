@@ -164,7 +164,7 @@ theorem wp_nameS {rest : statement} (C : Ctx xi ge e V O m₁) (hlen : lenFn xi 
     refine wp_set (v := .Vint (ir 1)) (by simp only [Exec.evalExpr]) ?_
     exact wp_thenRet (p := true) (temps_gss _ _ _) (fun _ => wp_neg1 hf (hret fun h => hd (by rw [h]))) fun h => by cases h
   rw [decide_eq_true hd]
-  refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 240 (x := p) (y := x) (eval_tmp (g1 _ hP)) rfl (eval_tmp (g1 _ hfile)) rfl (eval_v64 (C.inE.get .pl) hplv hll) (by rw [hln]; rfl) hp hx.split.1 hd fun i hi => ?_
+  refine wp_cmpS C.cmp (C.inE.none _ (by decide)) (t := 240) (x := p) (y := x) (eval_tmp (g1 _ hP)) rfl (eval_tmp (g1 _ hfile)) rfl (eval_v64 (C.inE.get .pl) hplv hll) (by rw [hln]; rfl) hp hx.split.1 hd fun i hi => ?_
   refine wp_set (v := Val.of_bool (!decide (p = x))) (eval_cast (eval_tmp (temps_gss _ _ _)) (by rw [← hi]; exact castT i)) ?_
   refine wp_thenRet (temps_gss _ _ _) (fun hb => wp_neg1 hf (hret (by simpa using hb))) fun hb => hq _ (by simpa using hb) ((g1.set _ _ h3).set _ _ h9)
 end

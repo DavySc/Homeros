@@ -29,7 +29,7 @@ abbrev headS (rest : statement) : statement :=
   slotS HD (zOfInt 7) 0 (vd magicA) (ci 8 tint) (slotS HD (zOfInt 7) 1 (vd (addr PL tulong)) (ci 8 tint) (slotS HD (zOfInt 7) 2 (vd nameE) (.Evar PL tulong)
     (slotS HD (zOfInt 7) 3 (vd fvE) (.Esizeof (tarray tulong 4) tulong) (slotS HD (zOfInt 7) 4 (vd (addr MT tlong)) (ci 8 tint) (slotS HD (zOfInt 7) 5 (vd (addr ST tuint)) (ci 4 tint)
       (slotS HD (zOfInt 7) 6 (vd (addr NV tulong)) (ci 8 tint)
-        (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 152) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar HD (tarray tV 7), ci 7 tint])) (.Sassign (.Evar S2 tuint) (tmp 226 tuint)))
+        (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 156) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar HD (tarray tV 7), ci 7 tint])) (.Sassign (.Evar S2 tuint) (tmp 226 tuint)))
           (.Ssequence (zeroJ 0) (.Ssequence (zeroJ 1) (.Ssequence (zeroJ 2) (.Ssequence (zeroJ 3) rest)))))))))))
 
 /-- The head's pieces. -/

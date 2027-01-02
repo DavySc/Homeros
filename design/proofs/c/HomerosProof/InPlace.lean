@@ -71,16 +71,16 @@ def placeSpec (O : Fs xi ge) (T : FText xi ge) (a : Arg) : FunSpec where
 
 /-! ## The body -/
 
-abbrev bakE : expr := .Evar (idOf 141) (.Tarray tschar (zOfInt 4096) at0)
-abbrev rmBak : statement := skip1 (.Scall none (.Evar (idOf 71) (tfun [tptr tschar] tint)) [bakE])
-abbrev bIf (s : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Oge (tmp 88 tint) (ci 0 tint) tint) s .Sskip)
-abbrev tailS : statement := .Ssequence (bIf (closeS 88)) (.Ssequence (closeS 126) (.Ssequence (errP 146 224) (.Ssequence (retI 3)
-  (.Ssequence (.Slabel (idOf 148) (.Ssequence (errG 147 225) (.Ssequence (closeS 126) (errP 147 226)))) (retI 3)))))
+abbrev bakE : expr := .Evar (idOf 151) (.Tarray tschar (zOfInt 4096) at0)
+abbrev rmBak : statement := skip1 (.Scall none (.Evar (idOf 76) (tfun [tptr tschar] tint)) [bakE])
+abbrev bIf (s : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Oge (tmp 95 tint) (ci 0 tint) tint) s .Sskip)
+abbrev tailS : statement := .Ssequence (bIf (closeS 95)) (.Ssequence (closeS 136) (.Ssequence (errP 156 250) (.Ssequence (retI 3)
+  (.Ssequence (.Slabel (idOf 158) (.Ssequence (errG 157 251) (.Ssequence (closeS 136) (errP 157 252)))) (retI 3)))))
 
 abbrev vars : List (ident × type) := fl.fn.save_in_place.fn_vars
 abbrev base (a : Arg) (fd : Nat) : List (ident × val) :=
-  [(idOf 137, .Vptr a.pb (ofs 0)), (idOf 85, .Vptr a.xb (ofs 0)), (idOf 78, .Vlong (lr a.n)), (idOf 87, Val.of_bool a.dos), (idOf 122, .Vptr a.ib (ofs 0)), (idOf 138, Val.of_bool a.force),
-    (idOf 139, .Vptr a.kb (ofs 0)), (idOf 140, .Vlong (lr a.ksz)), (idOf 126, .Vint (ir fd))]
+  [(idOf 147, .Vptr a.pb (ofs 0)), (idOf 92, .Vptr a.xb (ofs 0)), (idOf 85, .Vlong (lr a.n)), (idOf 94, Val.of_bool a.dos), (idOf 132, .Vptr a.ib (ofs 0)), (idOf 148, Val.of_bool a.force),
+    (idOf 149, .Vptr a.kb (ofs 0)), (idOf 150, .Vlong (lr a.ksz)), (idOf 136, .Vint (ir fd))]
 
 /-- What does not change while the body runs. -/
 structure Cx (O : Fs xi ge) (T : FText xi ge) (a : Arg) (e : env) (m₀ m₁ : mem) (V : ident → block) (fd : Nat) : Prop where
@@ -117,10 +117,10 @@ theorem At.sy' (h : At O a m₀ m₁ V fd i le m) {b n} (s : Sy' O b n m m') (hb
     obtain ⟨x, hx, hb⟩ := hb; exact C.F.lcl.old C.vid hx (hb.symm.trans h.1.symm)⟩
 
 omit C in
-theorem vb : ((idOf 141, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ vars := .head _
+theorem vb : ((idOf 151, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ vars := .head _
 
 /-- `file_remove(bak);` -/
-theorem wp_rmBak {b : FPath} (hs : Str m (V (idOf 141)) b) (hq : ∀ t v m', Sy O m m' → O.open_ m' = O.open_ m → ((good v ∧ O.acts t = [.del b]) ∨ (bad v ∧ O.acts t = [.fail])) → Q.normal t e le m') :
+theorem wp_rmBak {b : FPath} (hs : Str m (V (idOf 151)) b) (hq : ∀ t v m', Sy O m m' → O.open_ m' = O.open_ m → ((good v ∧ O.acts t = [.del b]) ∨ (bad v ∧ O.acts t = [.fail])) → Q.normal t e le m') :
     Wp xi ge fl.fn.save_in_place rmBak Q e le m := by
   refine wp_calls (C.A.remove _ b) (C.no (by decide)) (args1 (eval_array (C.F.lcl.get _ vb)) rfl) ⟨rfl, hs⟩ ?_
   rintro t v m' ⟨s, o, h⟩
@@ -141,21 +141,21 @@ theorem Cx.fin (h : In O vars m₀ m₁ V (a.W O) m) {p : Disk.Place.Pc FPath Fi
     ∃ m', Mem.free_list m (blocks_of_env ge e) = some m' ∧ Res O a m₀ p E0 v m' := fin0 C.F h hF
 
 /-- The end of a save that failed: `b`, if it is open, and `fd` are closed. -/
-theorem wp_tail (h : At O a m₀ m₁ V fd i le m) {z : Lib.Integers.int} (hz : PTree.get (idOf 146) le = some (.Vint z)) {w : Int} (hw : PTree.get (idOf 88) le = some (.Vint (ir w))) (h1 : -2 ^ 31 ≤ w) (h2 : w < 2 ^ 31)
+theorem wp_tail (h : At O a m₀ m₁ V fd i le m) {z : Lib.Integers.int} (hz : PTree.get (idOf 156) le = some (.Vint z)) {w : Int} (hw : PTree.get (idOf 95) le = some (.Vint (ir w))) (h1 : -2 ^ 31 ≤ w) (h2 : w < 2 ^ 31)
     (hb : 0 ≤ w → ∃ (fb : Nat) (x : Nat × Nat), w = fb ∧ O.open_ m fb = some x ∧ O.open_ m₀ fb = none ∧ fb ≠ fd) {p : Disk.Place.Pc FPath Fid}
     (hp : p = .stop .err ∨ (∃ i, p = .torn i) ∨ (∃ i, p = .same i) ∨ ∃ i y k, p = .stuck i y k ∧ Str m a.kb (k.b.take (a.ksz - 1))) :
     Wp xi ge fl.fn.save_in_place tailS { normal := fun _ _ _ _ => False, ret := Res O a m₀ p } e le m := by
-  have hn : PTree.get (idOf 111) e = none := C.no (by decide)
+  have hn : PTree.get (idOf 121) e = none := C.no (by decide)
   have hk : ∀ {m m'}, Sy O m m' → Str m a.kb = Str m a.kb ∧ ∀ s, Str m a.kb s → Str m' a.kb s := fun s => ⟨rfl, fun _ hs => hs.keep s.only fun _ h => h.elim C.P.ks.1 C.P.ks.2.1⟩
   -- from here on
   have key : ∀ (T : trace) (m : mem), O.acts T = [] → At O a m₀ m₁ V fd i le m →
       (p = .stop .err ∨ (∃ i, p = .torn i) ∨ (∃ i, p = .same i) ∨ ∃ i y k, p = .stuck i y k ∧ Str m a.kb (k.b.take (a.ksz - 1))) →
-      Wp xi ge fl.fn.save_in_place (.Ssequence (closeS 126) (.Ssequence (errP 146 224) (.Ssequence (retI 3) (.Ssequence (.Slabel (idOf 148) (.Ssequence (errG 147 225) (.Ssequence (closeS 126) (errP 147 226)))) (retI 3)))))
+      Wp xi ge fl.fn.save_in_place (.Ssequence (closeS 136) (.Ssequence (errP 156 250) (.Ssequence (retI 3) (.Ssequence (.Slabel (idOf 158) (.Ssequence (errG 157 251) (.Ssequence (closeS 136) (errP 157 252)))) (retI 3)))))
         { normal := fun _ _ _ _ => False, ret := fun t => Res O a m₀ p (T ++ t) } e le m := by
     intro T m hT h hp
     obtain ⟨o, ho⟩ := h.fd_
     apply wp_seq
-    refine wp_close C.A hn (h.tmp (idOf 126, .Vint (ir fd)) (by simp [base])) ho fun t1 m2 a1 s1 o1 => ?_
+    refine wp_close C.A hn (h.tmp (idOf 136, .Vint (ir fd)) (by simp [base])) ho fun t1 m2 a1 s1 o1 => ?_
     have hI : In O vars m₀ m₁ V (a.W O) m2 := h.I.sy C.F s1 fun g hg => o1 g fun e => hg (e ▸ C.fresh)
     have hS : IdAt m2 a.ib a.seen := h.seen.keep s1.only fun _ _ h => h.elim C.P.is_.1 C.P.is_.2
     apply wp_seq
@@ -174,7 +174,7 @@ theorem wp_tail (h : At O a m₀ m₁ V fd i le m) {z : Lib.Integers.int} (hz : 
     · simp only [O.app, O.nil, hT, a1, List.append_nil]; exact .nil
     · have h3 := (hk s3).2 _ ((hk s1).2 _ h2)
       exact ⟨h3.1.keep u fun _ _ => valid_room C.P.rk C.P.k0, h3.2⟩
-  have ev : ∀ {m : mem}, Exec.evalExpr ge e le m (.Ebinop .Oge (tmp 88 tint) (ci 0 tint) tint) = some (Val.of_bool (decide (0 ≤ w))) := by
+  have ev : ∀ {m : mem}, Exec.evalExpr ge e le m (.Ebinop .Oge (tmp 95 tint) (ci 0 tint) tint) = some (Val.of_bool (decide (0 ≤ w))) := by
     intro m; exact eval_bin (eval_tmp hw) (w := .Vint (ir 0)) (by simp only [Exec.evalExpr]) (ge0 h1 h2)
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_if (b := decide (0 ≤ w)) ev (Exec.bool_of_bool _ _ _) ?_

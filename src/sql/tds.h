@@ -35,6 +35,11 @@ enum { TDS_PRELOGIN, TDS_TLS, TDS_LOGIN, TDS_READY, TDS_BUSY, TDS_CANCEL, TDS_DE
    reply.  user NULL: the Windows login (net_sspi), pass unused; inst: the
    named instance whose port the SQL Browser gives (net_browse), else NULL. */
 int  tds_open(Tds *t, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust);
+/* tds_send.c's: a whole message of that type; the low n bytes of v, the low
+   one first; UTF-8 in, UTF-16LE out */
+int  tds_send(Tds *t, uint8_t type, const char *s, size_t n);
+int  tds_le(Str *b, uint64_t v, size_t n);
+int  tds_utf16(Str *b, const char *z);
 int  tds_batch(Tds *t, const char *sql);   /* -1 unless TDS_READY */
 int  tds_cancel(Tds *t);                   /* an attention; the reply ends at the server's DONE_ATTN */
 int  tds_pending(const Tds *t);            /* bytes waiting to be sent */

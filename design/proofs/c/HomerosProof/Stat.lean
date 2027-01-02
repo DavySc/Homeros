@@ -69,8 +69,8 @@ theorem StAt.keep {W} {b : block} {x : Fid} (h : StAt m b x) (w : Only W m m') (
   obtain ⟨s, n, h1, h2, h3⟩ := h.time
   exact ⟨h.ok, k (by omega) h.dev, k (by omega) h.ino, k (by omega) h.size, s, n, k (by omega) h1, k (by omega) h2, h3⟩
 
-abbrev stF : expr := .Ederef (tmp 121 (tptr tSt)) tSt
-abbrev fiF : expr := .Ederef (tmp 122 (tptr tFid)) tFid
+abbrev stF : expr := .Ederef (tmp 131 (tptr tSt)) tSt
+abbrev fiF : expr := .Ederef (tmp 132 (tptr tFid)) tFid
 abbrev mtF : expr := .Efield stF (idOf 23) tTs
 kernel_rfl ident_body : fl.body.ident = .Ssequence (skip1 (.Sassign (.Efield fiF (idOf 2) tint) (ci 1 tint))) (.Ssequence (skip1 (.Sassign (.Efield fiF (idOf 3) tulong) (.Efield stF (idOf 11) tulong)))
   (.Ssequence (skip1 (.Sassign (.Efield fiF (idOf 4) tulong) (.Efield stF (idOf 12) tulong))) (.Ssequence (skip1 (.Sassign (.Efield fiF (idOf 5) tulong) (.Ecast (.Efield stF (idOf 19) tlong) tulong)))
@@ -81,7 +81,7 @@ def identSpec (sb ib : block) (x : Fid) : FunSpec where
   post _ m t _ m' := t = E0 ∧ Wrote ib 0 40 m m' ∧ IdAt m' ib (some x)
 
 theorem ident_ok (hl : SLayout ge) (sb ib : block) (x : Fid) : Satisfies xi ge (.Internal fl.fn.ident) (identSpec sb ib x) := by
-  let le0 := PTree.set (idOf 122) (.Vptr ib (ofs 0)) (PTree.set (idOf 121) (.Vptr sb (ofs 0)) (create_undef_temps fl.fn.ident.fn_temps))
+  let le0 := PTree.set (idOf 132) (.Vptr ib (ofs 0)) (PTree.set (idOf 131) (.Vptr sb (ofs 0)) (create_undef_temps fl.fn.ident.fn_temps))
   refine satisfies_internal (Entry := fun _ m₀ e le m => e = empty_env ∧ le = le0 ∧ m = m₀) ?_ ?_
   · rintro args m ⟨rfl, -⟩
     exact ⟨empty_env, le0, m, ⟨.nil _, norepet_of_nodup (by decide), fun x y hx hy => (by decide : ∀ x ∈ _, ∀ y ∈ _, x ≠ y) x hx y hy, .nil _ _, rfl⟩, rfl, rfl, rfl⟩
@@ -89,10 +89,10 @@ theorem ident_ok (hl : SLayout ge) (sb ib : block) (x : Fid) : Satisfies xi ge (
   rw [triple_iff_wp]
   rintro e le m ⟨rfl, rfl, rfl⟩
   have gs : ∀ {m'}, Exec.evalExpr ge empty_env le0 m' stF = some (.Vptr sb (ofs 0)) := by
-    intro m'; have : PTree.get (idOf 121) le0 = some (.Vptr sb (ofs 0)) := by simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
+    intro m'; have : PTree.get (idOf 131) le0 = some (.Vptr sb (ofs 0)) := by simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
     simp only [Exec.evalExpr, this]; rfl
   have gi : ∀ {m'}, Exec.evalExpr ge empty_env le0 m' fiF = some (.Vptr ib (ofs 0)) := by
-    intro m'; have : PTree.get (idOf 122) le0 = some (.Vptr ib (ofs 0)) := temps_gss _ _ _
+    intro m'; have : PTree.get (idOf 132) le0 = some (.Vptr ib (ofs 0)) := temps_gss _ _ _
     simp only [Exec.evalExpr, this]; rfl
   have gm : ∀ {m'}, Exec.evalExpr ge empty_env le0 m' mtF = some (.Vptr sb (ofs (0 + 88))) := by
     intro m'

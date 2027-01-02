@@ -119,7 +119,7 @@ structure Os (xi : ExternalCalls) (ge : genv) where
   errno : errFn xi ge err
   /-- A write puts down the front of what it was given, and says how much; of nothing it says so only when there
   was nothing.  A failed one may have put down some of it, but not all. -/
-  writev : ∀ (fd : Nat) vb vo ps, Calls xi ge (idOf 135) [tint, tptr tV, tint] tlong
+  writev : ∀ (fd : Nat) vb vo ps, Calls xi ge (idOf 139) [tint, tptr tV, tint] tlong
     { pre := fun args m => args = [.Vint (ir fd), .Vptr vb (ofs vo), .Vint (ir ps.length)] ∧ Vec m vb vo ps ∧ ps ≠ [] ∧ (cat ps).length < 2 ^ 63
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧
         ((∃ w : Nat, w ≤ (cat ps).length ∧ (w = 0 → cat ps = []) ∧ v = .Vlong (lr w) ∧ ops fd t = [.write ((cat ps).take w)] ∧ left m' ≤ left m) ∨
@@ -127,22 +127,22 @@ structure Os (xi : ExternalCalls) (ge : genv) where
          (v = .Vlong (lr (-1)) ∧ (∃ e, Mem.load .Mint32 m' err (zOfInt (0 : Nat)) = some (.Vint e) ∧ Lib.Integers.Int.eq e (ir 4) = false) ∧
            ∃ q, q <+: cat ps ∧ (q = [] ∨ q.length < (cat ps).length) ∧ ops fd t = [.write q])) }
   /-- the clock -/
-  now : Calls xi ge (idOf 134) [] tlong
+  now : Calls xi ge (idOf 138) [] tlong
     { pre := fun args _ => args = []
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ (∀ fd, ops fd t = []) ∧ ∃ n, v = .Vlong n }
 
 /-! ## The body -/
 
-abbrev WW := idOf 153
+abbrev WW := idOf 121
 abbrev wT : expr := .Etempvar WW tlong
 abbrev jf (i : Nat) (t : type) : expr := .Efield jE (idOf i) t
 abbrev setJ (i : Nat) (t : type) (a : expr) : statement := skip1 (.Sassign (jf i t) a)
 abbrev viB : expr := .Efield viE IB (tptr .Tvoid)
 abbrev viL : expr := .Efield viE IL tulong
-abbrev writeS : statement := .Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 135) (tfun [tint, tptr tV, tint] tlong)) [jf 15 tint, viP, .Ebinop .Osub kT iT tint])) (.Sset WW (tmp 224 tlong))
+abbrev writeS : statement := .Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 139) (tfun [tint, tptr tV, tint] tlong)) [jf 15 tint, viP, .Ebinop .Osub kT iT tint])) (.Sset WW (tmp 224 tlong))
 abbrev negW : expr := .Ebinop .Olt wT (ci 0 tint) tint
 abbrev intrS : statement := .Ssequence (skip1 (.Sifthenelse negW
-    (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 121) (tfun [] (tptr tint))) []))
+    (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 125) (tfun [] (tptr tint))) []))
       (.Sset (idOf 225) (.Ecast (.Ebinop .Oeq (.Ederef (tmp 226 (tptr tint)) tint) (ci 4 tint) tint) tbool)))
     (.Sset (idOf 225) (ci 0 tint)))) (.Sifthenelse (tmp 225 tint) .Scontinue .Sskip)
 abbrev failS : statement := skip1 (.Sifthenelse negW (retS neg1) .Sskip)
@@ -155,7 +155,7 @@ abbrev restV : statement := skip1 (.Sifthenelse (.Ebinop .Olt iT kT tint)
     (.Ssequence (skip1 (.Sassign viB (.Ebinop .Oadd (.Ecast viB (tptr tschar)) wT (tptr tschar))))
       (skip1 (.Sassign viL (.Ebinop .Osub viL (.Ecast wT tulong) tulong)))) .Sskip)
 abbrev dirtyS : statement := skip1 (.Sifthenelse (.Eunop .Onotbool (jf 19 tint) tint)
-    (.Ssequence (setJ 19 tint (ci 1 tint)) (.Ssequence (skip1 (.Scall (some (idOf 228)) (.Evar (idOf 134) (tfun [] tlong)) []))
+    (.Ssequence (setJ 19 tint (ci 1 tint)) (.Ssequence (skip1 (.Scall (some (idOf 228)) (.Evar (idOf 138) (tfun [] tlong)) []))
       (.Sassign (jf 21 tlong) (.Ebinop .Odiv (tmp 228 tlong) (ci 1000000 tint) tlong)))) .Sskip)
 
 kernel_rfl append_body : jr.body.append = .Ssequence (.Ssequence (skip1 (.Sset II (ci 0 tint)))
