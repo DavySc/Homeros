@@ -1,0 +1,6 @@
+p2 own 1: the selection's kind is not given back after the cursors ran (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (s->active) VIsual_active = 1, VIsual_mode = s->vmode, VIsual = pos_at(t[2].at);~	if (s->active) VIsual_active = 1, VIsual = pos_at(t[2].at);
+p2 own 2: the key that began the selection is not made an Esc (replay)~test TESTS=keys_mc~~src/keys/mc.c~		ck[nck - 1] = KEY_ESC;¶		if (live()) commit();~		if (live()) commit();
+p2 own 3: an insert from Visual mode runs at the cursors again at a later scroll key (replay)~test TESTS=keys_mc~~src/keys/mc.c~		else if (vis == 1 && ins && mc_edit~		else if (vis && ins && mc_edit
+p2 own 4: a preview's edit loop takes the primary's own pair too (replay)~test TESTS=keys_mc~~src/keys/mc.c~	for (size_t f = 0; f + 4 < sp.k; f += 2) core_edit~	for (size_t f = 0; f + 3 < sp.k; f += 2) core_edit
+p2 own 5: an insert from Visual mode runs at the cursors at a drag though it did not edit (replay)~test TESTS=keys_mc~~src/keys/mc.c~		else if (vis == 1 && ins && mc_edit && B == ob~		else if (vis == 1 && ins && B == ob
+p2 own 6: the selection is given back in a window the cursors' run left (replay)~test TESTS=keys_mc~~src/keys/mc.c~		else if (vis == 1 && ins && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);~		else if (vis == 1 && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);

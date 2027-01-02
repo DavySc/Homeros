@@ -1,0 +1,15 @@
+own 1: Page Up and Page Down in Visual mode are no scroll keys (replay)~test TESTS=keys_mc~~src/keys/mc.c~static int scroll(int k) { return page(k) || mouse(k) ||~static int scroll(int k) { return mouse(k) ||
+own 2: the mouse is no scroll key (replay)~test TESTS=keys_mc~~src/keys/mc.c~static int scroll(int k) { return page(k) || mouse(k) ||~static int scroll(int k) { return page(k) ||
+own 3: CTRL-E in Visual mode runs at the cursors (replay)~test TESTS=keys_mc~~src/keys/mc.c~k == 4 || k == 5 || k == 6~k == 4 || k == 6
+own 4: CTRL-F in Visual mode runs at the cursors (replay)~test TESTS=keys_mc~~src/keys/mc.c~k == 5 || k == 6 ||~k == 5 ||
+own 5: CTRL-U in Visual mode runs at the cursors (replay)~test TESTS=keys_mc~~src/keys/mc.c~ || k == 21 || k == 25; }~ || k == 25; }
+own 6: CTRL-Y in Visual mode runs at the cursors (replay)~test TESTS=keys_mc~~src/keys/mc.c~ || k == 21 || k == 25; }~ || k == 21; }
+own 7: the place before the last key is never noted (replay)~test TESTS=keys_mc~~src/keys/mc.c~	was = pos_byte(cur());~	(void)0;
+own 8: commit leaves Visual mode off (replay)~test TESTS=keys_mc~~src/keys/mc.c~	VIsual_active = v;~	(void)v;
+own 9: a drag commits an insert that is not live (replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (live()) commit();~		commit();
+own 10: any key ends the insert at the cursors while Visual mode is on (replay)~test TESTS=keys_mc~~src/keys/mc.c~esc = (c && v) || c == KEY_ESC~esc = v || c == KEY_ESC
+own 11: a scroll key outside Visual mode makes the command the primary's alone (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (VIsual_active && nck && scroll(ck[nck - 1]) &&~	if (nck && scroll(ck[nck - 1]) &&
+own 12: an edit in Visual mode no longer keeps the selection's start on the text (replay)~test TESTS=keys_mc~~src/keys/buf.c~	gen++;¶	check_visual_pos();~	gen++;
+own 13: the mouse's selection lasts for one key only (replay)~test TESTS=keys_mc~~src/keys/mc.c~		vis |= 2;~		vis = 2;
+own 14: a selection a scroll key moved runs at the cursors when Visual mode was on before (replay)~test TESTS=keys_mc~~src/keys/mc.c~ && (!vis || pos_byte(cur()) != was)) {~ && !vis) {
+own 15: the check of the selection's start runs while Visual mode is off (replay)~test TESTS=keys_mc~~src/keys/buf.c~	if (!VIsual_active) return;¶	if (VIsual.lnum~	if (VIsual.lnum

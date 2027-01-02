@@ -1,0 +1,65 @@
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>~
+     nvim ["xy", "XY", "XY"] cur [1, 0] mc [[1, 2], [2, 1]]
+     head ["XY", "XY", "XY"] cur [1, 1] mc [[1, 1], [2, 1]]
+     prev ["AB cd ef gh", "ab cd ef gh", "XY"] cur [1, 0] mc [[1, 2], [2, 0]]
+     base ["x~y", "XY", "XY"] cur [1, 2] mc [[1, 0], [1, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQj<C-v>lcXY<LeftMouse:0,4><LeftDrag:1,5><LeftRelease:1,5>~
+     nvim ["AB CD EF GH", "AB cd ef gh", "XY cd ef gh"] cur [1, 0] mc [[1, 2], [2, 2]]
+     head ["XY CD EF GH", "xy cd ef gh", "XY cd ef gh"] cur [1, 1] mc [[1, 1], [2, 2]]
+     prev ["AB CD EF GH", "AB cd ef gh", "XY cd ef gh"] cur [1, 0] mc [[1, 11], [2, 2]]
+     base ["ab cd ef gxy", "a~bXYd ef gh", "XY cd ef gh"] cur [1, 11] mc [[1, 0], [2, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftRelease:0,4><LeftMouse:0,4><LeftRelease:0,4>d
+     nvim ["", "XY", "XY"] cur [1, 0] mc [[1, 0], [2, 1]]
+     head ["XYXY", "XY"] cur [1, 1] mc [[1, 1], [1, 3]]
+     prev [" cd ef gh", "ab cd ef gh", "XY"] cur [1, 0] mc [[1, 0], [2, 0]]
+     base ["dd XY", "XY", "XY"] cur [1, 2] mc [[1, 0], [1, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>rZ
+     nvim ["ZZ", "XY", "XY"] cur [1, 0] mc [[1, 2], [2, 1]]
+     head ["XY", "XY", "XY"] cur [1, 1] mc [[1, 1], [2, 1]]
+     prev ["ZZ cd ef gh", "ab cd ef gh", "XY"] cur [1, 0] mc [[1, 2], [2, 0]]
+     base ["ZrZZ", "XY", "XY"] cur [1, 3] mc [[1, 0], [1, 2]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>d
+     nvim ["", "XY", "XY"] cur [1, 0] mc [[1, 0], [2, 1]]
+     head ["XYXY", "XY"] cur [1, 1] mc [[1, 1], [1, 3]]
+     prev [" cd ef gh", "ab cd ef gh", "XY"] cur [1, 0] mc [[1, 0], [2, 0]]
+     base ["Yd", "XY", "XY"] cur [1, 0] mc [[1, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5><Esc><Esc>
+     nvim ["XY", "XY", "XY"] cur [1, 0] mc [[1, 1], [2, 1]]
+     head ["XY", "XY", "XY"] cur [1, 1] mc [[1, 1], [2, 1]]
+     prev ["ab cd ef gh", "ab cd ef gh", "XY"] cur [1, 0] mc [[1, 0], [2, 0]]
+     base ["XY", "XY", "XY"] cur [1, 1] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>U
+     nvim ["XY", "XY", "XY"] cur [1, 0] mc [[1, 1], [2, 1]]
+     head ["XY", "XY", "XY"] cur [1, 1] mc [[1, 1], [2, 1]]
+     prev ["AB cd ef gh", "ab cd ef gh", "XY"] cur [1, 0] mc [[1, 2], [2, 0]]
+     base ["XUY", "XY", "XY"] cur [1, 2] mc [[1, 0], [1, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>u
+     nvim ["xy", "XY", "XY"] cur [1, 0] mc [[1, 2], [2, 1]]
+     head ["XY", "XY", "XY"] cur [1, 1] mc [[1, 1], [2, 1]]
+     prev ["ab cd ef gh", "ab cd ef gh", "XY"] cur [1, 0] mc [[1, 0], [2, 0]]
+     base ["xuy", "XY", "XY"] cur [1, 2] mc [[1, 0], [1, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcxy<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>~
+     nvim ["XY", "xy", "xy"] cur [1, 0] mc [[1, 2], [2, 1]]
+     head ["xy", "xy", "xy"] cur [1, 1] mc [[1, 1], [2, 1]]
+     prev ["AB cd ef gh", "ab cd ef gh", "xy"] cur [1, 0] mc [[1, 2], [2, 0]]
+     base ["X~Y", "xy", "xy"] cur [1, 2] mc [[1, 0], [1, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjvecxy<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5>~
+     nvim [" cd ef gh", "xy cd ef gh", "xy cd ef gh"] cur [1, 0] mc [[2, 1]]
+     head ["xy cd ef gh", "xy cd ef gh", "xy cd ef gh"] cur [1, 1] mc [[1, 1], [2, 1]]
+     prev ["AB cd ef gh", "ab cd ef gh", "xy cd ef gh"] cur [1, 0] mc [[1, 2], [2, 0]]
+     base ["a~bxy ef gh", "xy cd ef gh", "xy cd ef gh"] cur [1, 3] mc [[1, 0], [1, 1]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjvecxy<LeftMouse:0,7><LeftDrag:0,8><LeftRelease:0,8>~
+     nvim [" CD ef gh", "xy cd ef gh", "xy cd ef gh"] cur [1, 0] mc [[1, 0], [2, 1]]
+     head ["xy CD ef gh", "xy cd ef gh", "xy cd ef gh"] cur [1, 2] mc [[1, 1], [2, 1]]
+     prev ["ab CD ef gh", "ab cd ef gh", "xy cd ef gh"] cur [1, 2] mc [[1, 0], [2, 0]]
+     base ["xy c~d ef gh", "xy cd ef gh", "xy cd ef gh"] cur [1, 2] mc [[1, 4]]
+ddd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjvecxyz<LeftMouse:0,7><LeftDrag:0,8><LeftRelease:0,8>~
+     nvim [" Cd ef gh", "xyz cd ef gh", "xyz cd ef gh"] cur [1, 0] mc [[1, 0], [2, 2]]
+     head ["xyz CD ef gh", "xyz cd ef gh", "xyz cd ef gh"] cur [1, 3] mc [[1, 2], [2, 2]]
+     prev ["ab CD ef gh", "ab cd ef gh", "xyz cd ef gh"] cur [1, 2] mc [[1, 0], [2, 0]]
+     base ["xyz ~cD ef gh", "xyz cd ef gh", "xyz cd ef gh"] cur [1, 3] mc [[1, 2], [1, 4]]
+Ndd ab cd ef gh\nab cd ef gh\nab cd ef gh\n | QjQjVcXYZ<LeftMouse:2,4><LeftDrag:2,5><LeftRelease:2,5>d
+     nvim ["XYZ", "XYZ", "Z"] cur [3, 0] mc [[1, 2], [2, 2]]
+     head ["XYZ", "XYZ", "Z"] cur [3, 0] mc [[1, 2], [2, 2]]
+     prev ["ab cd ef gh", "ab cd ef gh", "Z"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["XYZ", "XYZ", "d"] cur [3, 0] mc [[3, 1]]

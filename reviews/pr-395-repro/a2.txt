@@ -1,0 +1,29 @@
+# inserts that run at the cursors only at their end (a count, Replace mode, from a selection, a register), then a drag
+ab cd\nef gh\nij kl\n | QjQj3iX<Esc>
+ab cd\nef gh\nij kl\n | QjQj3iX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQj3iX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<Esc>
+ab cd\nef gh\nij kl\n | QjQj3iX<LeftMouse:0,6><Esc>
+ab cd\nef gh\nij kl\n | QjQjRX<Esc>
+ab cd\nef gh\nij kl\n | QjQjRX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQjRX<LeftMouse:0,6><Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQjvcX<LeftMouse:0,6><Esc>
+ab cd\nef gh\nij kl\n | QjQjvAX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQjcwX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQjcwX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjSX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjOX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjqqiX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>q
+ab cd\nef gh\nij kl\n | qqiX<Esc>qQjQj@q
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6>dY<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6><LeftMouse:2,6>dY<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6><LeftRelease:2,6><LeftMouse:2,6><LeftRelease:2,6>dY<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6><LeftRelease:2,6><LeftMouse:2,6><LeftRelease:2,6><Esc>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjiX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjvAX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjvAX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6>~Q<Esc>
+a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftDrag:0,9><LeftRelease:0,9><Esc>Q<Esc>
+a\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftDrag:0,9><LeftRelease:0,9><Esc>Q<Esc>
+a\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftDrag:0,9><LeftRelease:0,9><Esc>QQQ<Esc>
