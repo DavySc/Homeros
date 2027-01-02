@@ -1,0 +1,11 @@
+unplanted test_sql_editor_fix run 1 rc=0 35s 
+unplanted test_sql_editor_fix run 2 rc=0 35s 
+unplanted-load test_sql_editor_fix run 1 rc=0 59s 
+unplanted-load test_sql_editor_fix run 2 rc=0 56s 
+unplanted-load test_sql_editor_fix run 3 rc=0 54s 
+unplanted-load test_sql_editor_fix run 4 rc=0 56s 
+planted test_sql_editor_fix run 1 rc=1 8s tests/test_sql_editor_fix.c:661: CHECK(!strstr(results(), "l
+planted test_sql_editor_fix run 2 rc=1 8s tests/test_sql_editor_fix.c:661: CHECK(!strstr(results(), "l
+planted test_sql_editor run 1 rc=0 39s 
+planted test_sql_editor run 2 rc=0 38s 
+END

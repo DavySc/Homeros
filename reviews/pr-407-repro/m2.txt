@@ -1,0 +1,11 @@
+planted test_old run 1 rc=1 15s tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "l
+planted test_old run 2 rc=1 16s tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "l
+planted test_old run 3 rc=1 17s tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "l
+planted test run 1 rc=0 45s 
+planted test run 2 rc=0 49s 
+planted test run 3 rc=0 45s 
+control test_old run 1 rc=0 34s 
+control test_old run 2 rc=0 34s 
+control test_old run 3 rc=0 33s 
+control test run 1 rc=1 13s tests/test_sql_editor.c:921: CHECK(same) failed
+END

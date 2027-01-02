@@ -1,0 +1,16 @@
+# new test
+caught	36	mine: Alt+Break and Ctrl-C tell the server nothing, the query runs to its end	[tests/test_sql_editor.c:546: CHECK(SET("select * from pg_sleep(20)\n") && !sql_count(&e, "") && (loop_once(50), sql_key(&e, KEY_BREAK) ]
+NOT CAUGHT	61	mine: SQL Server's cancel is never sent	[]
+caught	27	mine: PostgreSQL's cancel is never sent	[tests/test_sql_editor.c:546: CHECK(SET("select * from pg_sleep(20)\n") && !sql_count(&e, "") && (loop_once(50), sql_key(&e, KEY_BREAK) ]
+NOT CAUGHT	41	mine: Oracle's break is never sent	[]
+NOT CAUGHT	46	mine: Ctrl-C says cancelled and tells the server nothing (Alt+Break still does)	[]
+# old test (6bc4813b's tests/test_sql_editor.c)
+caught	27	mine: Alt+Break and Ctrl-C tell the server nothing, the query runs to its end	[tests/test_sql_editor_old.c:542: CHECK(SET("select * from pg_sleep(20)\n") && !sql_count(&e, "") && (loop_once(50), sql_key(&e, KEY_BRE]
+caught	22	mine: SQL Server's cancel is never sent	[tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e,]
+caught	17	mine: PostgreSQL's cancel is never sent	[tests/test_sql_editor_old.c:542: CHECK(SET("select * from pg_sleep(20)\n") && !sql_count(&e, "") && (loop_once(50), sql_key(&e, KEY_BRE]
+NOT CAUGHT	43	mine: Oracle's break is never sent	[]
+caught	13	mine: Ctrl-C says cancelled and tells the server nothing (Alt+Break still does)	[tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e,]
+# test_sql (the clients' own test)
+caught	3	mine: SQL Server's cancel is never sent	[tests/test_sql.c:653: CHECK(db_state(&d) == DB_READY && !strstr(db_out(&d)->s, "Msg") && d.t.rows >= 1000 && d.t.rows < 2000000) failed]
+caught	12	mine: PostgreSQL's cancel is never sent	[tests/test_sql.c:687: CHECK(db_state(&d) == DB_READY && !strstr(db_out(&d)->s, "ERROR") && d.g.rows >= 1000 && d.g.rows < 20000000) fai]
+caught	18	mine: Oracle's break is never sent	[tests/test_sql.c:576: CHECK(!db_cancel(&d) && !run(&d, DB_READY, 0) && !db_out(&d)->n && is(&d, "select 2 b from dual", "B\n2\n")) fail]
