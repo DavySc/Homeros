@@ -384,8 +384,9 @@ sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.n = 0, s->on = 0,~s->q.n = 0,
 sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~
 sql: :Compare queries the old server after the connection's line names another (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (strcmp(s->spec.name, c.name)) drop(s);
-sql: :Compare keeps the connection when its line's port changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, port))) drop(s);
+sql: :Compare keeps the connection when its line's port changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, port)) || s->spec.trust != c.trust) drop(s);
 sql: :Compare keeps the connection when its line loses trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, trust))) drop(s);
+sql: :Compare logs in again when only the line's color= changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, sizeof c)) drop(s);
 sql: :Compare logs in again with an unchanged line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~drop(s);
 sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
 sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)
