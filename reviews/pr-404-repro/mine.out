@@ -1,0 +1,10 @@
+caught	mine: the third batch of a run loses its last byte	FAIL line 1370: = 1 B ha: another text was sent
+caught	mine: a first batch with GO 0 runs once	FAIL line 1274: = 1 B ha: another text was sent
+caught	mine: Ctrl-C while logging in keeps the connection and the run	FAIL line 3394: = 1 L ha: a run is on, or is not
+caught	mine: a second Ctrl-C drops the connection	FAIL line 4363: = 0 - hb: a run is on, or is not
+NOT CAUGHT	mine: a batch goes without the DECLARE of its :Declare value	
+caught	mine: the batch after one that could not be sent is sent on	FAIL line 252: = 1 B ha: a run is on, or is not
+caught	mine: F5 on a selection splits the whole buffer	==4397==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x5110000003e3 at pc 0x7f58382fb42e bp 0x7ffc
+caught	mine: a batch keeps the blanks before its GO	FAIL line 1292: = 1 B ha: another text was sent
+CONTROL ok
+END

@@ -1,0 +1,36 @@
+caught	sql: decimal point one digit early	tds oracle seed 1: 2953 values, 200 differ
+caught	sql: dates a day late	tds oracle seed 1: 2953 values, 920 differ
+caught	sql: datetime's 1/300 s truncated, not rounded	tds oracle seed 1: 2953 values, 31 differ
+caught	sql: code page 1252's euro sign wrong	tds oracle seed 1: 2953 values, 92 differ
+caught	sql: datetimeoffset's sign swapped	tds oracle seed 1: 2953 values, 359 differ
+caught	sql: NBCROW's null bits read from the top	driver failed: test_sql: the reply ends inside a token or before its last DONE
+caught	sql: negative money shown as its two's complement	tds oracle seed 1: 2953 values, 61 differ
+caught	sql: tinyint read as signed	tds oracle seed 1: 2953 values, 24 differ
+caught	sql: a (max) value keeps the previous row's chunks	    ok = r[0] == esc(bytes.fromhex(r[1][2:]).decode(DECODE[name], errors='replace'))
+caught	sql: sql_variant's scale from the wrong property byte	tds oracle seed 1: 2953 values, 40 differ
+caught	sql: an error's head without its line	tests/test_sql.c:637: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW 
+caught	sql: a rollback keeps the transaction's descriptor	tests/test_sql.c:664: CHECK(!batch(&d, "rollback", 0) && !d.t.txn) failed
+caught	sql: a cancelled run ends at the first final DONE (SqlRun firstdone)	tests/test_sql.c:649: CHECK(is(&d, "select 2 as two", "two\n2\n(1 row affected)\n")) failed
+caught	sql: a cancel while no batch runs (SqlRun noguard)	tests/test_sql.c:640: CHECK(!db_cancel(&d) && db_state(&d) == DB_READY && !db_pending(&d)) failed
+caught	sql: a refused login's reason lost	tests/test_sql.c:181: CHECK(login(&d, pg, 1) && strstr(db_net(&d)->err, why)) failed
+caught	sql: no ARITHABORT, unlike SSMS	tests/test_sql.c:629: CHECK(is(&d, "select @@options o", "o\n5496\n(1 row affected)\n")) failed
+caught	sql: a batch ending in EXEC never ends (DONEPROC)	tests/test_sql.c:657: CHECK(is(&d, "exec sp_executesql N'select 1 a'", "a\n1\n(1 row affected)\n")) failed
+caught	sql: our own cancel of a procedure shown as an error	tds oracle seed 1: 2953 values, 0 differ
+caught	sql: SQL Server column names not escaped	tests/test_sql.c:635: CHECK(is(&d, "select 1 as [a\tb]", "a\\tb\n1\n(1 row affected)\n")) failed
+caught	sql: the SQL Server login message kept after its sending	tests/test_sql.c:618: CHECK(d.t.pkt == 4096 && !d.t.login.s) failed
+caught	sql: a NULL without its mark	tests/test_sql.c:637: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW 
+caught	sql: SQL Server's statement end without its mark	tests/test_sql.c:637: CHECK(raw(&d, "select 1 a, null b; select 1/0 x; print 'hi'", NET_HEAD "a\tb\n" NET_ROW 
+caught	sql: the Browser's port not used for the connect (test_sql)	tds oracle seed 1: 2953 values, 0 differ
+caught	sql: the Browser asked on another port (test_sql)	tds oracle seed 1: 2953 values, 0 differ
+caught	sql: a failed browse leaves fd 0 to close (test_sql)	tds oracle seed 1: 2953 values, 0 differ
+caught	sql: a packet's header sealed apart from its body	FAIL test_sql
+caught	rv2: SQL Server's statement end unmarked (editor)	tests/test_sql_editor.c:442: CHECK(enter_at("Msg 208", 1) == 1 && e.buf == q && e.win->line == 5 && e.win->col
+caught	sql: a procedure's error not named (test_sql_editor)	tests/test_sql_editor.c:443: CHECK(strstr(results(), "Msg 8134, Level 16, State 1, Procedure #p, Line 1\n") &&
+caught	sql: the SQL Server version from LOGINACK (test_sql_editor)	tests/test_sql_editor.c:1136: CHECK(item("srv", &d) >= 0 && strstr(d, "SQL Server 16.") && !strncmp(sql_pick(&
+caught	sql: a variable declared after its use asked for (test_sql_editor)	tests/test_sql_editor.c:1256: CHECK(strstr(f5("ms/pb.sql", "select @q as q\ndeclare @q int\n"), "Must declare 
+caught	sql: a procedure's parameters asked for (test_sql_editor)	tests/test_sql_editor.c:1262: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode != MODE_CMDLINE && strstr(until("Comple
+caught	sql: a comma inside ( ) ends a DECLARE item (test_sql_editor)	tests/test_sql_editor.c:1237: CHECK(e.mode == MODE_CMDLINE && e.cmdlen == 11 && !memcmp(e.cmd, "Declare @t ", 
+caught	sql: a ; does not end a DECLARE item (test_sql_editor)	tests/test_sql_editor.c:1231: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !m
+caught	sql: a default's tokens run together, no space for a gap or a comment (test_sql_editor)	tests/test_sql_editor.c:1173: CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE && e.cmdlen == 18 && !m
+CONTROL ok
+END

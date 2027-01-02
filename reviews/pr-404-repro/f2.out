@@ -1,0 +1,13 @@
+caught	follow: the next batch goes out while the server has not answered a cancel	FAIL line 1664: = 1 B ha: another text was sent
+caught	follow: a prompt's answer sends a text that changed meanwhile	FAIL line 35837: = 1 L hb: a run is on, or is not
+caught	follow: a prompt's answer forgets the plan that was asked for	FAIL line 1269: = 1 B ha: another text was sent
+caught	follow: a :Connect runs on over the old connection	FAIL line 558: = 1 B hb: a run is on, or is not
+caught	follow: text that is not UTF-8 is sent	FAIL line 1108: = 1 L ha: a run is on, or is not
+caught	follow: F5 while a run is on starts another	tests/follow/sql.c:33: CHECK(d == &S[0]->db && d->t.state == TDS_READY) failed
+caught	follow: after a lost connection the rest of the run goes to a new one	FAIL line 1100: = 1 L ha: a run is on, or is not
+caught	follow: a batch is the text of now, not of F5	FAIL line 1274: = 1 B ha: another text was sent
+caught	follow: the plan's SET stays on after the run	FAIL line 368: = 0 R ha: 0 texts sent, not 1
+caught	follow: GO 3 runs a batch twice at most	FAIL line 12367: = 1 B ha: another text was sent
+caught	follow: text after a NUL is not sent, and no word of it	FAIL line 4042: = 1 L ha: a run is on, or is not
+CONTROL ok
+END

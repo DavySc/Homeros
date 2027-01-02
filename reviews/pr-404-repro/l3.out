@@ -1,0 +1,43 @@
+caught	sql: every packet of a long batch marked last	tests/test_sql_send.c:59: CHECK(b == want[i].batch && l == want[i].login) failed
+caught	sql: a packet's number stays 1	tests/test_sql_send.c:59: CHECK(b == want[i].batch && l == want[i].login) failed
+caught	sql: a batch in no transaction whatever is open	tests/test_sql_send.c:36: CHECK(t.net.snd.n == sizeof one - 1 && !memcmp(t.net.snd.s, one, sizeof one - 1)) fa
+caught	sql: a second batch sent while one runs	tests/test_sql_send.c:75: CHECK(r || (tds_batch(&t, sql) == -1 && !t.net.snd.n && recv(fd[1], got, sizeof got,
+caught	sql: a batch cut short by memory running out sent as if whole	tests/test_sql_send.c:74: CHECK(r ? r == -1 && t.state == TDS_READY && n < 0 : t.state == TDS_BUSY && n == 22 
+caught	sql: a character past U+FFFF sent as its first half	tests/test_sql_send.c:59: CHECK(b == want[i].batch && l == want[i].login) failed
+caught	sql: GO anywhere on a line splits	tests/test_sql_run.c:58: CHECK(cases && !bad) failed
+caught	sql: blanks before GO sent with the batch	tests/test_sql_run.c:58: CHECK(cases && !bad) failed
+caught	sql: GO( taken as SQL, not refused	raiserror('e1', 16, 1)
+caught	sql: lower-case go is no separator	tests/test_sql_run.c:58: CHECK(cases && !bad) failed
+caught	sql: a refused GO line's number one short	tests/test_sql_run.c:58: CHECK(cases && !bad) failed
+caught	sql: a comment before GO ends its line's lead	tests/test_sql_run.c:58: CHECK(cases && !bad) failed
+caught	sql: an EXEC's parameter names asked for (test_sql_vars)	test_sql_vars: 663 batches, 83 differ
+caught	sql: EXEC @rc = p's @rc taken for a parameter name (test_sql_vars)	test_sql_vars: 663 batches, 47 differ
+caught	sql: a DECLARE's names asked for (test_sql_vars)	test_sql_vars: 663 batches, 233 differ
+caught	sql: a DECLARE's second name asked for (test_sql_vars)	test_sql_vars: 663 batches, 111 differ
+caught	sql: a DECLARE runs on past the next statement (test_sql_vars)	test_sql_vars: 663 batches, 45 differ
+caught	sql: CASE's ELSE and END end a DECLARE (test_sql_vars)	test_sql_vars: 663 batches, 28 differ
+caught	sql: a statement word inside ( ) ends a DECLARE (test_sql_vars)	test_sql_vars: 663 batches, 30 differ
+caught	sql: Db2 for i's comments do not nest (test_sql_db2)	tests/test_sql_db2.c:65: CHECK(!strcmp(cuts(&d, p), was)) failed
+caught	follow: the next batch goes out while the server has not answered a cancel	FAIL line 1664: = 1 B ha: another text was sent
+caught	follow: a prompt's answer sends a text that changed meanwhile	make: *** [Makefile:236: follow] Error 143
+caught	follow: a prompt's answer forgets the plan that was asked for	FAIL line 1269: = 1 B ha: another text was sent
+caught	follow: a :Connect runs on over the old connection	FAIL line 558: = 1 B hb: a run is on, or is not
+caught	follow: text that is not UTF-8 is sent	FAIL line 1108: = 1 L ha: a run is on, or is not
+caught	follow: F5 while a run is on starts another	tests/follow/sql.c:33: CHECK(d == &S[0]->db && d->t.state == TDS_READY) failed
+caught	follow: after a lost connection the rest of the run goes to a new one	FAIL line 1100: = 1 L ha: a run is on, or is not
+caught	follow: a batch is the text of now, not of F5	FAIL line 1274: = 1 B ha: another text was sent
+caught	follow: the plan's SET stays on after the run	FAIL line 368: = 0 R ha: 0 texts sent, not 1
+caught	follow: GO 3 runs a batch twice at most	FAIL line 12367: = 1 B ha: another text was sent
+caught	follow: text after a NUL is not sent, and no word of it	FAIL line 4042: = 1 L ha: a run is on, or is not
+caught	sql: a bare @ listed as a variable (fuzz_sql_vars)	==30340== ERROR: libFuzzer: deadly signal
+caught	sql: a name over 128 bytes listed cut (fuzz_sql_vars)	==30413== ERROR: libFuzzer: deadly signal
+caught	sql: a NUL in a DECLARE ends its pair early (fuzz_sql_vars)	==30518== ERROR: libFuzzer: deadly signal
+caught	sql: a short token's text kept when it restarts (fuzz)	==30561== ERROR: libFuzzer: deadly signal
+caught	sql: a column type cut at the packet's end is unknown (fuzz)	==30599== ERROR: libFuzzer: deadly signal
+caught	sql: any packet size the server names (fuzz)	==30638== ERROR: libFuzzer: deadly signal
+caught	sql: a whole reply without its last DONE waits (fuzz)	==30679== ERROR: libFuzzer: deadly signal
+caught	souffle: a token that never advances hangs the index (fuzz_tsql)	==30720== ERROR: libFuzzer: timeout after 21 seconds
+caught	tsql: a word longer than the lookup buffer is copied into it (fuzz_tsql, ASan)	SUMMARY: AddressSanitizer: stack-buffer-overflow /tmp/lane3/src/syntax/tsql.c:83:38 in copy
+caught	tsql: storing a kept token start aborts (fuzz_tsql reaches the index)	==30802== ERROR: libFuzzer: deadly signal
+CONTROL ok
+END

@@ -1,0 +1,4 @@
+caught	mine: a batch goes without the DECLARE of its :Declare value (test_sql_editor)	tests/test_sql_editor.c:491: CHECK(strstr(until("Completion time"), "Query 1:") && !strstr(res, "\n1 \xe2\x94\
+NOT CAUGHT	proposed: a prompt's answer sends a text that changed meanwhile, if it is as long	
+CONTROL ok
+END

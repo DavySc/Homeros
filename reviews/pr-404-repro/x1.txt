@@ -1,0 +1,2 @@
+mine: a batch goes without the DECLARE of its :Declare value (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || str_add(&s->sql, s->decl.s + b.pre, b.npre) || ~ || 
+proposed: a prompt's answer sends a text that changed meanwhile, if it is as long~follow~~src/sql/sql.c~	if (!text_has(core_buf_find(e, s->nr)->text, s->base, s->text.s, s->text.n))   /* no key~	if (s->base + s->text.n > text_len(core_buf_find(e, s->nr)->text))   /* no key

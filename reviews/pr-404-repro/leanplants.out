@@ -1,0 +1,9 @@
+A packet number stays 1 (spec): red (caught) in 234s; error: HomerosProof/QSend.lean:267:14: Type mismatch
+B no transaction in the headers (spec): red (caught) in 2s; error: HomerosProof/Tds.lean:197:2: Tactic `rfl` failed: The left-hand side
+C a tab is no blank on a GO line (spec): red (caught) in 15s; error: HomerosProof/Split.lean:777:23: Tactic `cases` failed with a nested error:
+D GO/ is SQL, not refused (spec): red (caught) in 3s; error: HomerosProof/Split.lean:780:21: Tactic `cases` failed with a nested error:
+G a batch keeps the blanks before GO (spec): red (caught) in 3s; error: HomerosProof/Split.lean:808:17: Application type mismatch: The argument
+E a sorry in a new file: red (caught) in 208s; error: HomerosProof.lean:11:0: Homeros.Split.zz uses sorryAx
+control rc=1
+H a GO count reads 25 digits (spec): red (caught) in 111s; error: HomerosProof/PGo2.lean:28:0: Not a definitional equality
+control (run again alone, after H): lake build rc=0

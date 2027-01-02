@@ -1,0 +1,3 @@
+caught	proposed: a prompt's answer sends a text that changed meanwhile, if it is as long	FAIL line 35837: = 1 L hb: a run is on, or is not
+CONTROL ok
+END

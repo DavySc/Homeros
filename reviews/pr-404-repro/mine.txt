@@ -1,0 +1,8 @@
+mine: the third batch of a run loses its last byte~follow~~src/sql/sql.c~str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a)~str_add(&s->sql, s->text.s + (b.a - s->base), b.z - b.a - (s->i > 1))
+mine: a first batch with GO 0 runs once~follow~~src/sql/sql.c~	s->i = 0, s->ended = 0, s->left = s->q.b[0].count, s->t0 = loop_now();~	s->i = 0, s->ended = 0, s->left = s->q.b[0].count ? s->q.b[0].count : 1, s->t0 = loop_now();
+mine: Ctrl-C while logging in keeps the connection and the run~follow~~src/sql/sql.c~		if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~		if (db_state(&s->db) == DB_BUSY && db_cancel(&s->db)) drop(s);
+mine: a second Ctrl-C drops the connection~follow~~src/sql/sql.c~		if (!s || !s->q.n || s->cancel) return s && key == KEY_BREAK;~		if (!s || !s->q.n) return s && key == KEY_BREAK;
+mine: a batch goes without the DECLARE of its :Declare value~follow~~src/sql/sql.c~ || str_add(&s->sql, s->decl.s + b.pre, b.npre) || ~ || 
+mine: the batch after one that could not be sent is sent on~follow~~src/sql/sql.c~	if (db_query(&s->db, q)) { fail(s, db_net(&s->db)->err); drop(s); return; }~	if (db_query(&s->db, q)) { fail(s, db_net(&s->db)->err); s->db.t.state = TDS_BUSY; }
+mine: F5 on a selection splits the whole buffer~follow~~src/sql/sql.c~	} else bad = sql_split(b->text, a, z, &s->q);~	} else bad = sql_split(b->text, 0, z, &s->q);
+mine: a batch keeps the blanks before its GO~follow~~src/sql/run.c~			while (end > start && blank(tsql_byte(&r, end - 1))) end--;~
