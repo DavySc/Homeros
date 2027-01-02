@@ -1,0 +1,1441 @@
+STALEDIFF g0001.org 42 T
+STALEDIFF g0001.org 43 T
+STALEDIFF g0001.org 44 T
+STALEDIFF g0001.org 45 T
+STALEDIFF g0001.org 46 T
+STALEDIFF g0001.org 47 T
+STALEDIFF g0001.org 48 T
+STALEDIFF g0001.org 53 T
+STALEDIFF g0001.org 54 T
+STALEDIFF g0001.org 55 T
+STALEDIFF g0001.org 56 T
+STALEDIFF g0001.org 57 T
+STALEDIFF g0001.org 58 T
+STALEDIFF g0001.org 59 T
+STALEDIFF g0001.org 60 T
+STALEDIFF g0001.org 104 T
+STALEDIFF g0001.org 105 T
+STALEDIFF g0001.org 106 T
+STALEDIFF g0001.org 107 T
+STALEDIFF g0001.org 108 T
+STALEDIFF g0001.org 109 T
+STALEDIFF g0001.org 110 T
+STALEDIFF g0001.org 119 T
+STALEDIFF g0001.org 120 T
+STALEDIFF g0001.org 121 T
+STALEDIFF g0001.org 122 T
+STALEDIFF g0001.org 123 T
+STALEDIFF g0001.org 124 T
+STALEDIFF g0001.org 125 T
+STALEDIFF g0001.org 126 T
+STALEDIFF g0006.org 96 T
+STALEDIFF g0006.org 97 T
+STALEDIFF g0006.org 98 T
+STALEDIFF g0006.org 99 T
+STALEDIFF g0006.org 100 T
+STALEDIFF g0006.org 101 T
+STALEDIFF g0006.org 102 T
+NOANSWER /home/claude/fourth/corpus3/g0008.org 244 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 245 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 246 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 247 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 248 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 249 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 250 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 251 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 252 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 253 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 422 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 423 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 424 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 425 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 426 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 427 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 428 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 429 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 430 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 431 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 432 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 433 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 434 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 460 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 461 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 462 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 463 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0008.org 464 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 7 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 8 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 9 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 10 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 11 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 12 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 13 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 14 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 20 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 21 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 22 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 23 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0012.org 24 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0012.org 30 T
+STALEDIFF g0012.org 31 T
+STALEDIFF g0012.org 32 T
+STALEDIFF g0012.org 33 T
+STALEDIFF g0012.org 34 T
+STALEDIFF g0012.org 35 T
+STALEDIFF g0012.org 36 T
+STALEDIFF g0016.org 62 T
+STALEDIFF g0016.org 63 T
+STALEDIFF g0016.org 64 T
+STALEDIFF g0016.org 65 T
+STALEDIFF g0016.org 66 T
+STALEDIFF g0016.org 67 T
+STALEDIFF g0016.org 68 T
+STALEDIFF g0016.org 69 T
+STALEDIFF g0016.org 70 T
+STALEDIFF g0016.org 71 T
+STALEDIFF g0016.org 72 T
+NOANSWER /home/claude/fourth/corpus3/g0018.org 59 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 60 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 61 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 62 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 63 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 64 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 65 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 66 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 73 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 74 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 75 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 76 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 77 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 78 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 79 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 80 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 81 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0018.org 82 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0021.org 13 T
+STALEDIFF g0021.org 14 T
+STALEDIFF g0021.org 15 T
+STALEDIFF g0021.org 16 T
+STALEDIFF g0021.org 27 T
+STALEDIFF g0021.org 28 T
+STALEDIFF g0021.org 29 T
+STALEDIFF g0021.org 30 T
+STALEDIFF g0021.org 31 T
+STALEDIFF g0021.org 32 T
+STALEDIFF g0021.org 33 T
+STALEDIFF g0021.org 34 T
+STALEDIFF g0021.org 35 T
+STALEDIFF g0021.org 36 T
+STALEDIFF g0021.org 37 T
+STALEDIFF g0021.org 38 T
+STALEDIFF g0022.org 359 T
+STALEDIFF g0022.org 360 T
+STALEDIFF g0022.org 361 T
+STALEDIFF g0022.org 362 T
+STALEDIFF g0022.org 363 T
+STALEDIFF g0022.org 364 T
+STALEDIFF g0022.org 365 T
+NOANSWER /home/claude/fourth/corpus3/g0026.org 221 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0026.org 222 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0026.org 223 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0026.org 224 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0026.org 225 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0026.org 226 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0026.org 227 T !error (args-out-of-range 0 1)
+STALEDIFF g0036.org 3 T
+STALEDIFF g0036.org 4 T
+STALEDIFF g0036.org 5 T
+STALEDIFF g0036.org 6 T
+STALEDIFF g0036.org 7 T
+STALEDIFF g0036.org 8 T
+STALEDIFF g0036.org 9 T
+NOANSWER /home/claude/fourth/corpus3/g0036.org 49 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 50 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 51 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 52 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 53 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 64 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 65 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 66 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 67 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 68 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 69 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0036.org 70 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0039.org 36 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0039.org 37 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0039.org 38 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0039.org 39 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0039.org 40 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0039.org 41 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0048.org 33 T
+STALEDIFF g0048.org 34 T
+STALEDIFF g0048.org 35 T
+STALEDIFF g0048.org 36 T
+STALEDIFF g0048.org 37 T
+STALEDIFF g0048.org 38 T
+STALEDIFF g0048.org 39 T
+STALEDIFF g0048.org 40 T
+STALEDIFF g0048.org 41 T
+STALEDIFF g0048.org 42 T
+STALEDIFF g0048.org 43 T
+STALEDIFF g0048.org 44 T
+NOANSWER /home/claude/fourth/corpus3/g0051.org 30 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0051.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0051.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0051.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0051.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0051.org 44 T
+STALEDIFF g0051.org 45 T
+STALEDIFF g0051.org 46 T
+STALEDIFF g0051.org 47 T
+STALEDIFF g0051.org 48 T
+STALEDIFF g0051.org 49 T
+STALEDIFF g0051.org 50 T
+STALEDIFF g0051.org 51 T
+LOSTOURS g0051.org 77 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 77 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 78 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 78 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 79 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 79 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 80 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 80 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 81 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 81 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 82 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 82 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 83 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 83 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 84 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 84 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 85 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 85 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 86 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0051.org 86 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+NOANSWER /home/claude/fourth/corpus3/g0054.org 42 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 43 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 44 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 45 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 46 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 47 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 48 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 49 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 50 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 51 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 52 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 75 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 76 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 77 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 78 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 79 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 80 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 81 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 82 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 83 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 84 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0054.org 85 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0069.org 8 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0069.org 9 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0069.org 10 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0069.org 11 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0069.org 12 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0069.org 13 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0069.org 14 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0072.org 101 T
+STALEDIFF g0072.org 102 T
+STALEDIFF g0072.org 103 T
+STALEDIFF g0072.org 104 T
+STALEDIFF g0072.org 105 T
+STALEDIFF g0072.org 106 T
+STALEDIFF g0072.org 107 T
+STALEDIFF g0072.org 108 T
+STALEDIFF g0072.org 109 T
+STALEDIFF g0077.org 15 T
+STALEDIFF g0077.org 16 T
+STALEDIFF g0077.org 17 T
+STALEDIFF g0077.org 18 T
+STALEDIFF g0081.org 7 T
+STALEDIFF g0081.org 8 T
+STALEDIFF g0081.org 9 T
+STALEDIFF g0081.org 10 T
+STALEDIFF g0081.org 11 T
+STALEDIFF g0084.org 30 T
+STALEDIFF g0084.org 31 T
+STALEDIFF g0084.org 32 T
+STALEDIFF g0084.org 33 T
+STALEDIFF g0084.org 34 T
+STALEDIFF g0084.org 35 T
+STALEDIFF g0084.org 36 T
+STALEDIFF g0084.org 37 T
+STALEDIFF g0084.org 38 T
+STALEDIFF g0084.org 39 T
+STALEDIFF g0089.org 126 T
+STALEDIFF g0089.org 127 T
+STALEDIFF g0089.org 128 T
+STALEDIFF g0089.org 129 T
+STALEDIFF g0089.org 130 T
+STALEDIFF g0089.org 131 T
+STALEDIFF g0089.org 132 T
+STALEDIFF g0089.org 133 T
+NOANSWER /home/claude/fourth/corpus3/g0089.org 169 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0089.org 170 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0089.org 171 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0089.org 172 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0089.org 173 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0099.org 10 T
+STALEDIFF g0099.org 11 T
+STALEDIFF g0099.org 12 T
+STALEDIFF g0099.org 13 T
+STALEDIFF g0099.org 14 T
+NOANSWER /home/claude/fourth/corpus3/g0099.org 36 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0099.org 37 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0099.org 38 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0099.org 39 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0099.org 40 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0101.org 75 T
+STALEDIFF g0101.org 76 T
+STALEDIFF g0101.org 77 T
+STALEDIFF g0101.org 78 T
+STALEDIFF g0101.org 79 T
+STALEDIFF g0101.org 80 T
+STALEDIFF g0101.org 81 T
+NOANSWER /home/claude/fourth/corpus3/g0108.org 10 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 11 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 12 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 13 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 14 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 15 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 16 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 17 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0108.org 18 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0113.org 171 T
+STALEDIFF g0113.org 172 T
+STALEDIFF g0113.org 173 T
+STALEDIFF g0113.org 174 T
+STALEDIFF g0113.org 175 T
+STALEDIFF g0113.org 201 T
+STALEDIFF g0113.org 202 T
+STALEDIFF g0113.org 203 T
+STALEDIFF g0113.org 204 T
+STALEDIFF g0113.org 205 T
+STALEDIFF g0113.org 206 T
+STALEDIFF g0113.org 207 T
+STALEDIFF g0113.org 208 T
+STALEDIFF g0113.org 209 T
+STALEDIFF g0113.org 230 T
+STALEDIFF g0113.org 231 T
+STALEDIFF g0113.org 232 T
+STALEDIFF g0113.org 233 T
+STALEDIFF g0113.org 234 T
+STALEDIFF g0113.org 235 T
+STALEDIFF g0113.org 236 T
+STALEDIFF g0113.org 237 T
+STALEDIFF g0117.org 9 T
+STALEDIFF g0117.org 10 T
+STALEDIFF g0117.org 11 T
+STALEDIFF g0117.org 12 T
+STALEDIFF g0117.org 13 T
+STALEDIFF g0117.org 14 T
+STALEDIFF g0117.org 15 T
+NOANSWER /home/claude/fourth/corpus3/g0119.org 177 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 178 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 179 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 180 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 181 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 182 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 183 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 184 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 185 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 194 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 195 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 196 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 197 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 198 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 199 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0119.org 200 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0122.org 26 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0122.org 27 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0122.org 28 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0126.org 14 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0126.org 15 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0126.org 16 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0126.org 17 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0126.org 18 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0126.org 64 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 144 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 145 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 146 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 147 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 148 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 149 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 150 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 151 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 152 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 153 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 154 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 155 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 156 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 157 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 158 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 159 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0127.org 160 T !error (args-out-of-range 0 1)
+STALEDIFF g0132.org 19 T
+STALEDIFF g0132.org 20 T
+STALEDIFF g0132.org 21 T
+STALEDIFF g0132.org 22 T
+STALEDIFF g0132.org 23 T
+STALEDIFF g0132.org 24 T
+STALEDIFF g0132.org 25 T
+STALEDIFF g0132.org 26 T
+NOANSWER /home/claude/fourth/corpus3/g0141.org 102 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0141.org 111 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0141.org 112 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0141.org 113 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0141.org 114 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0141.org 115 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0141.org 116 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0141.org 117 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0144.org 13 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0144.org 14 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0144.org 15 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0144.org 16 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0144.org 17 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0144.org 18 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0144.org 19 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 4 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 5 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 6 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 7 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 8 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 9 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 10 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 11 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 12 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 13 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 55 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 56 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 57 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 58 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 59 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 60 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 61 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 62 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 63 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 64 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 65 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 66 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 67 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 68 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 69 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 70 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 71 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 72 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 73 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0147.org 74 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0156.org 23 T
+STALEDIFF g0156.org 24 T
+STALEDIFF g0156.org 25 T
+STALEDIFF g0156.org 26 T
+STALEDIFF g0156.org 27 T
+STALEDIFF g0156.org 28 T
+STALEDIFF g0156.org 29 T
+STALEDIFF g0156.org 30 T
+STALEDIFF g0156.org 31 T
+STALEDIFF g0156.org 32 T
+NOANSWER /home/claude/fourth/corpus3/g0159.org 9 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 10 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 11 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 12 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 13 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 118 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 119 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 120 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 121 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 122 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 123 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0159.org 124 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0168.org 10 T
+STALEDIFF g0168.org 11 T
+STALEDIFF g0168.org 12 T
+STALEDIFF g0168.org 13 T
+NOANSWER /home/claude/fourth/corpus3/g0169.org 30 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 107 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 108 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 109 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 110 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 111 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 112 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 113 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 114 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 115 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0169.org 150 T
+STALEDIFF g0169.org 151 T
+STALEDIFF g0169.org 152 T
+STALEDIFF g0169.org 153 T
+STALEDIFF g0169.org 154 T
+STALEDIFF g0169.org 155 T
+STALEDIFF g0169.org 156 T
+NOANSWER /home/claude/fourth/corpus3/g0169.org 171 M !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0169.org 171 T !error (wrong-type-argument number-or-marker-p nil)
+LOSTOURS g0171.org 94 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 94 T Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 95 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 95 T Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 96 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 96 T Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 97 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 97 T Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 98 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 98 T Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 99 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 99 T Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 100 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 100 T Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 101 M Homeros lost {'b': 1, '@': 1}
+LOSTOURS g0171.org 101 T Homeros lost {'b': 1, '@': 1}
+NOANSWER /home/claude/fourth/corpus3/g0174.org 45 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0174.org 46 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0174.org 47 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0174.org 48 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0174.org 49 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0174.org 50 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0174.org 51 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0183.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0183.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0183.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0183.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0183.org 37 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0183.org 38 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0183.org 39 T !error (wrong-type-argument number-or-marker-p nil)
+LOSTOURS g0183.org 75 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 75 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 76 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 76 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 77 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 77 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 78 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 78 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 79 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 79 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 80 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 80 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 81 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 81 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 82 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0183.org 82 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+NOANSWER /home/claude/fourth/corpus3/g0201.org 72 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 73 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 74 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 75 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 76 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 77 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 78 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 79 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 80 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 81 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 82 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 83 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 84 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 85 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 86 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 87 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 96 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 97 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 98 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 99 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0201.org 100 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0201.org 114 T
+STALEDIFF g0201.org 115 T
+STALEDIFF g0201.org 116 T
+STALEDIFF g0201.org 117 T
+NOANSWER /home/claude/fourth/corpus3/g0207.org 64 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 65 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 66 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 67 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 68 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 69 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 70 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 71 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 72 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0207.org 73 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0213.org 56 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0213.org 57 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0213.org 58 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0213.org 59 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0213.org 60 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0213.org 61 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0213.org 62 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0219.org 9 T
+STALEDIFF g0219.org 10 T
+STALEDIFF g0219.org 11 T
+STALEDIFF g0219.org 12 T
+STALEDIFF g0219.org 13 T
+STALEDIFF g0221.org 338 T
+STALEDIFF g0221.org 339 T
+STALEDIFF g0221.org 340 T
+STALEDIFF g0221.org 341 T
+STALEDIFF g0221.org 342 T
+STALEDIFF g0221.org 343 T
+STALEDIFF g0221.org 344 T
+STALEDIFF g0234.org 8 T
+STALEDIFF g0234.org 9 T
+STALEDIFF g0234.org 10 T
+STALEDIFF g0234.org 11 T
+STALEDIFF g0234.org 12 T
+STALEDIFF g0234.org 13 T
+STALEDIFF g0234.org 14 T
+STALEDIFF g0234.org 15 T
+STALEDIFF g0234.org 27 T
+STALEDIFF g0234.org 28 T
+STALEDIFF g0234.org 29 T
+STALEDIFF g0234.org 30 T
+NOANSWER /home/claude/fourth/corpus3/g0236.org 147 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0236.org 148 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0236.org 149 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0246.org 26 T
+STALEDIFF g0246.org 27 T
+STALEDIFF g0246.org 28 T
+STALEDIFF g0246.org 29 T
+STALEDIFF g0246.org 30 T
+STALEDIFF g0246.org 31 T
+STALEDIFF g0246.org 32 T
+LOSTOURS g0252.org 66 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 66 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 67 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 67 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 68 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 68 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 69 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 69 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 70 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 70 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 71 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 71 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 72 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 72 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 73 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 73 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 74 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 74 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 75 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 75 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 76 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 76 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 77 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 77 T Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 78 M Homeros lost {'e': 1, 'd': 1}
+LOSTOURS g0252.org 78 T Homeros lost {'e': 1, 'd': 1}
+NOANSWER /home/claude/fourth/corpus3/g0258.org 29 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 30 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 31 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 32 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 43 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 44 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 45 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 46 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 47 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 48 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 49 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0258.org 50 T !error (wrong-type-argument integer-or-marker-p nil)
+LOSTOURS g0258.org 66 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 66 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 67 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 67 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 68 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 68 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 69 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 69 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 70 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 70 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 71 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 71 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 72 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 72 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 73 M Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+LOSTOURS g0258.org 73 T Homeros lost {'e': 1, 'm': 1, 'o': 1, 'r': 1}
+STALEDIFF g0262.org 127 T
+STALEDIFF g0262.org 128 T
+STALEDIFF g0262.org 129 T
+STALEDIFF g0262.org 130 T
+STALEDIFF g0262.org 131 T
+STALEDIFF g0262.org 132 T
+STALEDIFF g0262.org 133 T
+STALEDIFF g0262.org 134 T
+NOANSWER /home/claude/fourth/corpus3/g0264.org 27 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0264.org 28 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0264.org 29 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0264.org 30 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0264.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0264.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0264.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 228 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0269.org 283 T
+STALEDIFF g0269.org 284 T
+NOANSWER /home/claude/fourth/corpus3/g0269.org 285 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 286 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 287 T !error (args-out-of-range 0 1)
+STALEDIFF g0269.org 288 T
+NOANSWER /home/claude/fourth/corpus3/g0269.org 289 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 298 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 299 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 300 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 301 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 302 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 303 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0269.org 304 T !error (args-out-of-range 0 1)
+STALEDIFF g0276.org 19 T
+STALEDIFF g0276.org 20 T
+STALEDIFF g0276.org 21 T
+STALEDIFF g0276.org 22 T
+STALEDIFF g0276.org 23 T
+NOANSWER /home/claude/fourth/corpus3/g0276.org 46 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 47 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 48 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 49 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 50 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 51 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 52 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 58 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 59 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 60 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0276.org 61 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0282.org 27 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0291.org 19 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0291.org 20 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0291.org 21 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0291.org 22 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0291.org 23 T !error (args-out-of-range 0 1)
+STALEDIFF g0297.org 9 T
+STALEDIFF g0297.org 10 T
+STALEDIFF g0297.org 11 T
+STALEDIFF g0297.org 12 T
+STALEDIFF g0297.org 13 T
+STALEDIFF g0297.org 14 T
+STALEDIFF g0297.org 15 T
+STALEDIFF g0297.org 16 T
+STALEDIFF g0297.org 17 T
+STALEDIFF g0297.org 18 T
+STALEDIFF g0297.org 19 T
+STALEDIFF g0297.org 20 T
+STALEDIFF g0303.org 44 T
+STALEDIFF g0303.org 45 T
+STALEDIFF g0303.org 46 T
+STALEDIFF g0303.org 47 T
+STALEDIFF g0303.org 48 T
+STALEDIFF g0303.org 49 T
+STALEDIFF g0303.org 50 T
+STALEDIFF g0303.org 51 T
+STALEDIFF g0303.org 52 T
+STALEDIFF g0303.org 53 T
+STALEDIFF g0303.org 54 T
+STALEDIFF g0303.org 55 T
+STALEDIFF g0303.org 56 T
+STALEDIFF g0303.org 57 T
+NOANSWER /home/claude/fourth/corpus3/g0304.org 106 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0304.org 107 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0304.org 108 T !error (args-out-of-range 0 1)
+STALEDIFF g0306.org 24 T
+NOANSWER /home/claude/fourth/corpus3/g0309.org 5 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0309.org 6 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0309.org 7 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0309.org 8 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0309.org 9 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0309.org 10 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0314.org 23 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0314.org 24 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0314.org 25 T !error (wrong-type-argument number-or-marker-p nil)
+LOSTOURS g0318.org 110 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 110 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 111 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 111 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 112 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 112 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 113 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 113 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 114 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 114 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 115 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 115 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 116 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 116 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 117 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 117 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 118 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 118 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 119 M Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+LOSTOURS g0318.org 119 T Homeros lost {'e': 1, 'o': 1, 'm': 1, 'r': 1}
+STALEDIFF g0321.org 6 T
+STALEDIFF g0321.org 7 T
+STALEDIFF g0321.org 8 T
+STALEDIFF g0321.org 9 T
+STALEDIFF g0321.org 10 T
+STALEDIFF g0321.org 11 T
+STALEDIFF g0321.org 12 T
+STALEDIFF g0321.org 13 T
+STALEDIFF g0334.org 105 T
+STALEDIFF g0334.org 106 T
+STALEDIFF g0334.org 107 T
+STALEDIFF g0334.org 108 T
+STALEDIFF g0334.org 109 T
+STALEDIFF g0334.org 110 T
+STALEDIFF g0334.org 111 T
+STALEDIFF g0334.org 112 T
+STALEDIFF g0334.org 113 T
+STALEDIFF g0334.org 114 T
+STALEDIFF g0334.org 137 T
+STALEDIFF g0334.org 138 T
+STALEDIFF g0334.org 139 T
+STALEDIFF g0334.org 140 T
+STALEDIFF g0334.org 141 T
+STALEDIFF g0334.org 142 T
+STALEDIFF g0334.org 143 T
+STALEDIFF g0334.org 144 T
+STALEDIFF g0336.org 26 T
+STALEDIFF g0336.org 27 T
+STALEDIFF g0336.org 28 T
+STALEDIFF g0336.org 29 T
+STALEDIFF g0336.org 30 T
+STALEDIFF g0336.org 31 T
+STALEDIFF g0336.org 32 T
+STALEDIFF g0336.org 33 T
+STALEDIFF g0336.org 51 T
+STALEDIFF g0336.org 52 T
+STALEDIFF g0336.org 53 T
+STALEDIFF g0336.org 54 T
+STALEDIFF g0336.org 55 T
+NOANSWER /home/claude/fourth/corpus3/g0337.org 92 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0337.org 93 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0337.org 94 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0337.org 132 T
+STALEDIFF g0337.org 133 T
+STALEDIFF g0337.org 134 T
+STALEDIFF g0337.org 135 T
+STALEDIFF g0337.org 136 T
+STALEDIFF g0337.org 137 T
+STALEDIFF g0337.org 138 T
+STALEDIFF g0337.org 188 T
+STALEDIFF g0337.org 189 T
+STALEDIFF g0337.org 190 T
+STALEDIFF g0337.org 191 T
+STALEDIFF g0337.org 192 T
+STALEDIFF g0337.org 193 T
+STALEDIFF g0337.org 194 T
+STALEDIFF g0339.org 52 T
+STALEDIFF g0339.org 53 T
+STALEDIFF g0339.org 54 T
+STALEDIFF g0339.org 55 T
+STALEDIFF g0339.org 56 T
+STALEDIFF g0339.org 57 T
+STALEDIFF g0339.org 58 T
+STALEDIFF g0339.org 59 T
+STALEDIFF g0339.org 60 T
+STALEDIFF g0342.org 7 T
+STALEDIFF g0342.org 8 T
+STALEDIFF g0342.org 9 T
+STALEDIFF g0342.org 10 T
+STALEDIFF g0342.org 11 T
+STALEDIFF g0344.org 87 T
+STALEDIFF g0344.org 88 T
+STALEDIFF g0344.org 89 T
+STALEDIFF g0344.org 90 T
+STALEDIFF g0344.org 91 T
+STALEDIFF g0344.org 92 T
+STALEDIFF g0344.org 93 T
+STALEDIFF g0344.org 94 T
+STALEDIFF g0344.org 126 T
+STALEDIFF g0344.org 127 T
+STALEDIFF g0344.org 128 T
+STALEDIFF g0344.org 129 T
+STALEDIFF g0344.org 130 T
+STALEDIFF g0344.org 131 T
+STALEDIFF g0344.org 132 T
+STALEDIFF g0344.org 133 T
+NOANSWER /home/claude/fourth/corpus3/g0348.org 26 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 27 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 28 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 29 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 30 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 31 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 32 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 42 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 43 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 44 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 45 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 46 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 47 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 48 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0348.org 49 T !error (args-out-of-range 0 1)
+STALEDIFF g0357.org 15 T
+STALEDIFF g0357.org 16 T
+STALEDIFF g0357.org 17 T
+STALEDIFF g0357.org 18 T
+STALEDIFF g0357.org 19 T
+NOANSWER /home/claude/fourth/corpus3/g0363.org 4 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 5 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 6 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 7 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 8 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 9 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 10 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 11 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 12 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 13 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 39 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 40 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 41 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 42 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 43 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 44 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0363.org 45 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0366.org 19 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0366.org 20 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0366.org 21 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0366.org 22 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0366.org 23 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0366.org 24 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0366.org 25 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0369.org 10 T
+STALEDIFF g0369.org 11 T
+STALEDIFF g0369.org 12 T
+STALEDIFF g0369.org 13 T
+STALEDIFF g0369.org 14 T
+STALEDIFF g0369.org 15 T
+STALEDIFF g0369.org 16 T
+NOANSWER /home/claude/fourth/corpus3/g0372.org 31 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 32 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 33 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 34 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 35 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 36 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 37 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 38 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0372.org 39 T !error (args-out-of-range 0 1)
+STALEDIFF g0376.org 218 T
+STALEDIFF g0376.org 219 T
+STALEDIFF g0376.org 220 T
+STALEDIFF g0376.org 221 T
+STALEDIFF g0376.org 222 T
+STALEDIFF g0376.org 223 T
+STALEDIFF g0376.org 224 T
+STALEDIFF g0376.org 225 T
+STALEDIFF g0376.org 226 T
+NOANSWER /home/claude/fourth/corpus3/g0383.org 107 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 108 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 109 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 110 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 111 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 112 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 113 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 201 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 202 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 203 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 204 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 205 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 206 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 207 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0383.org 208 T !error (args-out-of-range 0 1)
+STALEDIFF g0383.org 391 T
+STALEDIFF g0383.org 392 T
+STALEDIFF g0383.org 393 T
+STALEDIFF g0383.org 394 T
+STALEDIFF g0383.org 395 T
+STALEDIFF g0383.org 396 T
+STALEDIFF g0383.org 397 T
+STALEDIFF g0383.org 398 T
+STALEDIFF g0383.org 421 T
+STALEDIFF g0383.org 422 T
+STALEDIFF g0383.org 423 T
+STALEDIFF g0383.org 424 T
+STALEDIFF g0383.org 425 T
+STALEDIFF g0383.org 426 T
+STALEDIFF g0383.org 427 T
+STALEDIFF g0383.org 428 T
+STALEDIFF g0386.org 87 T
+STALEDIFF g0386.org 88 T
+STALEDIFF g0386.org 89 T
+STALEDIFF g0386.org 90 T
+STALEDIFF g0386.org 91 T
+STALEDIFF g0386.org 92 T
+STALEDIFF g0386.org 93 T
+STALEDIFF g0386.org 122 T
+STALEDIFF g0386.org 123 T
+STALEDIFF g0386.org 124 T
+STALEDIFF g0386.org 125 T
+STALEDIFF g0386.org 126 T
+STALEDIFF g0386.org 127 T
+STALEDIFF g0386.org 128 T
+STALEDIFF g0386.org 129 T
+STALEDIFF g0386.org 130 T
+STALEDIFF g0386.org 131 T
+STALEDIFF g0386.org 132 T
+STALEDIFF g0386.org 133 T
+STALEDIFF g0386.org 134 T
+STALEDIFF g0386.org 135 T
+STALEDIFF g0386.org 136 T
+STALEDIFF g0386.org 137 T
+STALEDIFF g0386.org 138 T
+STALEDIFF g0386.org 139 T
+STALEDIFF g0386.org 140 T
+STALEDIFF g0386.org 141 T
+NOANSWER /home/claude/fourth/corpus3/g0387.org 9 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0387.org 10 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0387.org 11 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0387.org 12 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0387.org 13 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0387.org 14 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0387.org 15 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 49 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 50 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 51 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 52 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 77 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 78 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 79 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 80 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0388.org 81 T !error (args-out-of-range 0 1)
+STALEDIFF g0392.org 240 T
+STALEDIFF g0392.org 241 T
+STALEDIFF g0392.org 242 T
+STALEDIFF g0392.org 243 T
+STALEDIFF g0392.org 244 T
+LOSTOURS g0392.org 311 M Homeros lost {'t': 2, 'o': 1, 'd': 1, 'e': 1, 'b': 1, 'l': 1}
+LOSTOURS g0392.org 311 T Homeros lost {'t': 2, 'o': 1, 'd': 1, 'e': 1, 'b': 1, 'l': 1}
+LOSTOURS g0392.org 312 M Homeros lost {'t': 2, 'o': 1, 'd': 1, 'e': 1, 'b': 1, 'l': 1}
+LOSTOURS g0392.org 312 T Homeros lost {'t': 2, 'o': 1, 'd': 1, 'e': 1, 'b': 1, 'l': 1}
+NOANSWER /home/claude/fourth/corpus3/g0393.org 10 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 11 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 12 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 13 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 14 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 15 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 16 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 24 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 25 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 26 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 27 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 28 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 29 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 30 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 31 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 32 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0393.org 33 T !error (args-out-of-range 0 1)
+STALEDIFF g0394.org 70 T
+STALEDIFF g0394.org 71 T
+STALEDIFF g0394.org 72 T
+STALEDIFF g0394.org 73 T
+STALEDIFF g0394.org 79 T
+STALEDIFF g0394.org 80 T
+STALEDIFF g0394.org 81 T
+STALEDIFF g0394.org 82 T
+STALEDIFF g0394.org 83 T
+STALEDIFF g0394.org 84 T
+STALEDIFF g0394.org 85 T
+STALEDIFF g0394.org 86 T
+STALEDIFF g0394.org 87 T
+STALEDIFF g0394.org 88 T
+STALEDIFF g0394.org 89 T
+STALEDIFF g0394.org 90 T
+STALEDIFF g0399.org 9 T
+STALEDIFF g0399.org 37 T
+STALEDIFF g0399.org 38 T
+STALEDIFF g0399.org 39 T
+STALEDIFF g0399.org 40 T
+STALEDIFF g0406.org 244 T
+NOANSWER /home/claude/fourth/corpus3/g0408.org 24 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0408.org 25 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0408.org 26 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0408.org 27 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0408.org 28 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0408.org 29 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0408.org 30 T !error (args-out-of-range 0 1)
+STALEDIFF g0414.org 8 T
+STALEDIFF g0414.org 9 T
+STALEDIFF g0414.org 10 T
+STALEDIFF g0414.org 11 T
+STALEDIFF g0414.org 12 T
+STALEDIFF g0414.org 13 T
+STALEDIFF g0414.org 14 T
+STALEDIFF g0414.org 27 T
+STALEDIFF g0414.org 28 T
+STALEDIFF g0414.org 29 T
+STALEDIFF g0414.org 30 T
+STALEDIFF g0414.org 31 T
+STALEDIFF g0414.org 32 T
+NOANSWER /home/claude/fourth/corpus3/g0414.org 60 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0414.org 61 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0414.org 62 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0414.org 63 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0414.org 64 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0414.org 65 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0414.org 66 T !error (wrong-type-argument integer-or-marker-p nil)
+LOSTOURS g0423.org 91 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 91 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 92 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 92 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 93 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 93 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 94 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 94 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 95 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 95 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 96 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 96 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 97 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 97 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 98 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 98 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 99 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0423.org 99 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+STALEDIFF g0431.org 292 T
+STALEDIFF g0431.org 293 T
+STALEDIFF g0431.org 294 T
+STALEDIFF g0431.org 295 T
+STALEDIFF g0431.org 296 T
+STALEDIFF g0431.org 297 T
+STALEDIFF g0431.org 298 T
+STALEDIFF g0431.org 299 T
+NOANSWER /home/claude/fourth/corpus3/g0432.org 7 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 8 T !error (args-out-of-range 0 1)
+STALEDIFF g0432.org 9 T
+NOANSWER /home/claude/fourth/corpus3/g0432.org 10 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 11 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 12 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 13 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 14 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 15 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 55 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 56 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 57 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 58 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 59 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0432.org 74 T !error (args-out-of-range 0 1)
+STALEDIFF g0441.org 23 T
+STALEDIFF g0441.org 24 T
+STALEDIFF g0441.org 25 T
+STALEDIFF g0441.org 26 T
+STALEDIFF g0441.org 27 T
+STALEDIFF g0441.org 28 T
+STALEDIFF g0441.org 29 T
+STALEDIFF g0441.org 30 T
+STALEDIFF g0441.org 31 T
+NOANSWER /home/claude/fourth/corpus3/g0441.org 65 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0441.org 66 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0441.org 67 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0441.org 68 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 15 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 16 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 17 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 18 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 19 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 20 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 21 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0444.org 22 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0453.org 97 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0453.org 98 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0453.org 99 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0453.org 100 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0453.org 101 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0453.org 102 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0453.org 103 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0456.org 8 T
+STALEDIFF g0456.org 9 T
+STALEDIFF g0456.org 10 T
+STALEDIFF g0456.org 11 T
+STALEDIFF g0456.org 12 T
+STALEDIFF g0456.org 13 T
+STALEDIFF g0456.org 14 T
+STALEDIFF g0456.org 15 T
+STALEDIFF g0467.org 94 T
+STALEDIFF g0467.org 95 T
+STALEDIFF g0467.org 96 T
+STALEDIFF g0467.org 97 T
+STALEDIFF g0467.org 98 T
+NOANSWER /home/claude/fourth/corpus3/g0467.org 130 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0467.org 131 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0467.org 132 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0467.org 133 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0467.org 134 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0467.org 135 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0467.org 136 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 23 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 24 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 25 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 26 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 27 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 28 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 29 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 30 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0471.org 46 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 23 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 24 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 25 T !error timeout
+NOANSWER /home/claude/fourth/corpus3/g0483.org 26 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 27 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 46 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 47 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 48 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 49 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 50 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 51 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 52 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 53 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0483.org 54 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 31 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 37 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0489.org 38 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0491.org 206 T
+STALEDIFF g0491.org 207 T
+STALEDIFF g0491.org 208 T
+STALEDIFF g0491.org 209 T
+STALEDIFF g0491.org 210 T
+NOANSWER /home/claude/fourth/corpus3/g0491.org 245 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0491.org 246 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0491.org 247 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0491.org 248 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0491.org 249 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0491.org 250 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0491.org 251 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0491.org 252 T !error (args-out-of-range 0 1)
+STALEDIFF g0498.org 10 T
+STALEDIFF g0498.org 11 T
+STALEDIFF g0498.org 12 T
+STALEDIFF g0498.org 13 T
+STALEDIFF g0498.org 14 T
+STALEDIFF g0498.org 15 T
+STALEDIFF g0498.org 16 T
+STALEDIFF g0498.org 17 T
+STALEDIFF g0501.org 72 T
+STALEDIFF g0501.org 73 T
+STALEDIFF g0501.org 74 T
+STALEDIFF g0501.org 75 T
+STALEDIFF g0501.org 76 T
+STALEDIFF g0502.org 122 T
+STALEDIFF g0502.org 123 T
+STALEDIFF g0502.org 124 T
+STALEDIFF g0502.org 125 T
+STALEDIFF g0502.org 126 T
+LOSTOURS g0504.org 66 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 66 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 67 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 67 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 68 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 68 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 69 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 69 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 70 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 70 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 71 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 71 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 72 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 72 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 73 M Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+LOSTOURS g0504.org 73 T Homeros lost {'m': 1, 'o': 1, 'r': 1, 'e': 1}
+STALEDIFF g0506.org 145 T
+STALEDIFF g0506.org 146 T
+STALEDIFF g0506.org 147 T
+STALEDIFF g0506.org 148 T
+STALEDIFF g0506.org 417 T
+STALEDIFF g0506.org 418 T
+STALEDIFF g0506.org 419 T
+STALEDIFF g0506.org 420 T
+STALEDIFF g0506.org 421 T
+STALEDIFF g0506.org 422 T
+STALEDIFF g0506.org 423 T
+STALEDIFF g0507.org 82 T
+STALEDIFF g0507.org 83 T
+STALEDIFF g0507.org 84 T
+STALEDIFF g0507.org 85 T
+STALEDIFF g0507.org 86 T
+STALEDIFF g0507.org 87 T
+STALEDIFF g0507.org 88 T
+STALEDIFF g0507.org 89 T
+STALEDIFF g0507.org 90 T
+STALEDIFF g0507.org 91 T
+STALEDIFF g0513.org 44 T
+STALEDIFF g0513.org 45 T
+STALEDIFF g0513.org 46 T
+STALEDIFF g0513.org 47 T
+STALEDIFF g0516.org 91 T
+STALEDIFF g0516.org 92 T
+STALEDIFF g0516.org 93 T
+STALEDIFF g0516.org 94 T
+STALEDIFF g0516.org 95 T
+STALEDIFF g0516.org 96 T
+STALEDIFF g0516.org 97 T
+STALEDIFF g0516.org 98 T
+STALEDIFF g0516.org 99 T
+STALEDIFF g0516.org 100 T
+NOANSWER /home/claude/fourth/corpus3/g0531.org 52 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 53 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 54 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 55 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 56 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 57 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 58 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 86 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 87 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 88 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 89 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 90 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 91 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0531.org 92 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0537.org 10 T
+STALEDIFF g0537.org 11 T
+STALEDIFF g0537.org 12 T
+STALEDIFF g0537.org 13 T
+STALEDIFF g0537.org 14 T
+STALEDIFF g0537.org 15 T
+STALEDIFF g0537.org 16 T
+STALEDIFF g0537.org 17 T
+STALEDIFF g0537.org 18 T
+STALEDIFF g0537.org 19 T
+STALEDIFF g0537.org 20 T
+STALEDIFF g0537.org 21 T
+NOANSWER /home/claude/fourth/corpus3/g0537.org 58 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 59 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 60 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 61 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 69 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 70 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 71 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 72 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 73 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 74 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 75 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 76 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 77 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 78 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 79 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0537.org 80 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 133 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 134 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 135 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 136 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 137 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 138 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 139 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 140 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0544.org 141 T !error (wrong-type-argument number-or-marker-p nil)
+STALEDIFF g0553.org 201 T
+NOANSWER /home/claude/fourth/corpus3/g0553.org 275 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 276 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 277 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 278 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 279 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 280 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 281 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 282 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0553.org 283 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0561.org 9 T
+STALEDIFF g0561.org 10 T
+STALEDIFF g0561.org 11 T
+STALEDIFF g0561.org 12 T
+STALEDIFF g0561.org 13 T
+STALEDIFF g0561.org 14 T
+STALEDIFF g0561.org 15 T
+STALEDIFF g0564.org 19 T
+STALEDIFF g0564.org 20 T
+STALEDIFF g0564.org 21 T
+STALEDIFF g0564.org 22 T
+STALEDIFF g0564.org 23 T
+NOANSWER /home/claude/fourth/corpus3/g0567.org 13 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 14 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 15 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 16 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 17 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 32 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 33 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 34 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 35 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 36 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 37 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0567.org 38 T !error (wrong-type-argument number-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 95 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 96 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 97 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 98 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 99 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 100 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 101 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 117 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 118 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 119 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 120 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0571.org 121 T !error (args-out-of-range 0 1)
+STALEDIFF g0587.org 126 T
+STALEDIFF g0587.org 127 T
+STALEDIFF g0587.org 128 T
+STALEDIFF g0587.org 129 T
+STALEDIFF g0587.org 130 T
+STALEDIFF g0587.org 131 T
+STALEDIFF g0587.org 132 T
+STALEDIFF g0587.org 133 T
+STALEDIFF g0587.org 134 T
+STALEDIFF g0587.org 135 T
+STALEDIFF g0587.org 136 T
+NOANSWER /home/claude/fourth/corpus3/g0587.org 168 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0587.org 169 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0587.org 170 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0587.org 171 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0587.org 172 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0587.org 173 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0587.org 174 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0592.org 94 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 54 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 55 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 56 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 57 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 70 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 71 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 72 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 73 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0594.org 74 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0599.org 214 T
+STALEDIFF g0599.org 215 T
+STALEDIFF g0599.org 216 T
+STALEDIFF g0599.org 217 T
+STALEDIFF g0599.org 218 T
+NOANSWER /home/claude/fourth/corpus3/g0599.org 271 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 272 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 273 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 274 T !error (wrong-type-argument integer-or-marker-p nil)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 275 T !error (wrong-type-argument integer-or-marker-p nil)
+STALEDIFF g0599.org 285 T
+STALEDIFF g0599.org 286 T
+STALEDIFF g0599.org 287 T
+STALEDIFF g0599.org 288 T
+STALEDIFF g0599.org 289 T
+STALEDIFF g0599.org 290 T
+STALEDIFF g0599.org 291 T
+NOANSWER /home/claude/fourth/corpus3/g0599.org 493 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 494 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 495 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 496 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 497 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 498 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 499 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 500 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 501 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 508 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 509 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 510 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 511 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 512 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 513 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 514 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 515 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 516 T !error (args-out-of-range 0 1)
+NOANSWER /home/claude/fourth/corpus3/g0599.org 517 T !error (args-out-of-range 0 1)
+0 of 78912 differ, no answer 675, stale and differ 613, stale and equal 513, lost 208 (Org lost nothing 0, Homeros lost ink 152), Homeros error where Org none 0

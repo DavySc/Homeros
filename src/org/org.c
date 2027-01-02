@@ -1139,6 +1139,7 @@ struct OrgFx {
 	Scan *ck;              /* the scan's state every 4096 lines it walked, in order */
 	size_t kn, kcap;
 	size_t sp, sf, sg;     /* sexp() fails at sp and for an opener in (sf, sg) (0: a reference is past a line's start) */
+	size_t vb, vl;         /* valid(): the paragraph's contents from vb - 1 hold no $ or \ before vl (0: none known) */
 };
 static OrgFx *X;
 
@@ -1331,7 +1332,12 @@ static int link_next(Scan *c, size_t lim)
    review, -O2, 20,000 lines: x [fn:: ( [fn:1] 3.6 s, x [fn::a (b) 2.8 s,
    x [fn:: " 1.3 s, measured); scan-sexps in Emacs does the same scan for
    each (hypothesis), and bounding it needs the depth after every opener
-   kept, which a text in normal use never asks for ---- */
+   kept, which a text in normal use never asks for.  When such a paragraph
+   below a definition has a $ or \ above each reference, valid() parses it
+   from its start for every line (org-element-context; 500 lines of
+   x $a$ [fn:: a, ASan build, 5 runs: 4.18 s median, 4.03 to 4.28, against
+   2.03 s, 1.98 to 2.17, before it looked for a fragment from a line
+   above, measured) ---- */
 
 /* scan-sexps over the [ at p in Org's syntax table: parentheses of any
    pair count, " quotes; the end, or 0 for its scan-error */
@@ -1444,34 +1450,7 @@ static const OrgNode *PE;
 static size_t PK;
 static size_t ent(size_t p, size_t *x);
 static const char *entity(size_t a, size_t z);
-static int within(size_t p, size_t z, const char *k) { for (; p < z; p++) if (is(p, k)) return p + strlen(k) <= z; return 0; }
-/* a LaTeX fragment starts at the line l, in a paragraph ending at z: what
-   org-element-context finds there (org-element-latex-fragment-parser,
-   after the entity parser, in the paragraph) */
-static int frag(size_t l, size_t z)
-{
-	size_t x, m = l + 1;
-	const unsigned char *q;
-	if (S[l] == '\\' && one(m, "([")) return within(l + 2, z, S[m] == '(' ? "\\)" : "\\]");
-	if (S[l] == '\\') return alpha(m) && !(ent(l, &x) && entity(m, x));   /* \\[a-zA-Z]+ matches */
-	if (S[l] != '$' || m >= z) return 0;
-	if (S[m] == '$') return within(l + 2, z, "$$");
-	if (one(m, " \t\n,.;") || !(q = memchr(S + m, '$', z - m))) return 0;
-	m = (size_t)(q - S) + 1;   /* after the closing $ */
-	return !one(m - 2, " \t\n,.") && (m >= z || ateol(m) || IN(DPOST, uni_cp(S, N, m)));
-}
-/* org-footnote-in-valid-context-p at the line l; known difference: an
-   object other than a LaTeX fragment starting there that holds l (a link,
-   a fragment from a line above) is not looked for */
-static int valid(size_t l)
-{
-	size_t b = blanks(l), up = prevl(prevl(l)), m, i = PK ? first(PE, PK, l + 1) : 0;
-	while (i-- > 0 && PE[i].end <= l) i = PE[i].parent + 1;   /* the element at l (org-element-context) */
-	if (i != ORG_NONE && (PE[i].type == ORG_LATEX_ENVIRONMENT || (PE[i].type == ORG_PARAGRAPH && frag(l, PE[i].cend)))) return 0;
-	if (comment(l) || (b < N && S[b] == ':' && blank(b + 1)) || forbidden(l)) return 0;
-	m = holds(&(Hit){ up, up }, eol(nextl(nextl(l))), l, verb_re);
-	return m == ORG_NONE || l < VM || l > VC;
-}
+static int valid(size_t l);
 /* org-footnote-next-reference-or-definition's span for the match at p,
    ending at x, on the line l: [*a, *z), or 0 when it throws nothing; v:
    NULL when no definition's span is asked for, else valid(l) once known
@@ -1796,7 +1775,7 @@ int orgfx_update(OrgFx *f, int (*stop)(void))
 	f->n = n;
 	org_edit(&f->e, &f->k, f->s, n, f->lo, f->ho - f->lo, f->hc - f->lo);   /* out of memory: no parse, scans from the start */
 	f->dirty = 0;
-	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = 0;
+	f->c.at = f->cs.at = f->bn = ORG_NONE, f->kn = f->sp = f->sg = f->vb = 0;
 	S = (const unsigned char *)f->s; N = n;
 	for (size_t l = bol(f->lo), m; l < n && l <= f->hc; l = nextl(l))   /* the lines the edits touched */
 		if ((m = nextl(l) - l) > f->lcap) {
@@ -2095,13 +2074,22 @@ static void hidel(size_t a, size_t z)
 	if (z > CE) z = CE;
 	if (a < z) hide(a, z, "");
 }
+/* where line starts in the text at the last update, as orgfx_faces reads
+   it: one parse per frame, the deferred update refreshes both; ORG_NONE
+   on a line the edits since touched */
+static size_t old_line(const OrgFx *f, size_t line)
+{
+	size_t p = text_line_start(f->t, line);
+	if (!f->dirty || (line < text_lines(f->t) && text_line_start(f->t, line + 1) <= f->lo)) return p;
+	return p > f->hc ? p - f->hc + f->ho : ORG_NONE;
+}
 size_t orgfx_conceal(OrgFx *f, size_t line, Conceal *out, size_t cap)
 {
-	orgfx_update(f, NULL);
 	S = (const unsigned char *)f->s; N = f->n; PE = f->e; PK = f->k; X = f;
-	CL = text_line_start(f->t, line); CE = eol(CL);
+	CL = old_line(f, line);
 	C = out; CN = 0; CCAP = cap;
-	if (CL >= N && N) return 0;
+	if (CL == ORG_NONE || (CL >= N && N)) return 0;
+	CE = eol(CL);
 	size_t pl = CL ? prevl(CL) : 0, b = blanks(CL);
 	Scan c = (FZ = 0, scan_at(f, pl));   /* a headline may end a block: from the line above */
 	if (CL) while (link_next(&c, CL)) ;
@@ -3107,6 +3095,90 @@ static size_t ctx_end(int n)
 	size_t b = n ? OB[n - 1].b : PE[EL].begin, e = n ? OB[n - 1].e : PE[EL].end;
 	while (e > b && one(e - 1, " \t")) e--;
 	return e;
+}
+
+/* org-footnote-in-valid-context-p at the line l; known difference, as
+   cookie_at: radio links are not looked for */
+static int valid(size_t l)
+{
+	size_t b = blanks(l), up = prevl(prevl(l)), m, i = PK ? first(PE, PK, l + 1) : 0, c;
+	while (i-- > 0 && PE[i].end <= l) i = PE[i].parent + 1;   /* the element at l */
+	if (i != ORG_NONE && PE[i].type == ORG_LATEX_ENVIRONMENT) return 0;
+	if (i != ORG_NONE && PE[i].type == ORG_PARAGRAPH && PE[i].cbeg != ORG_NONE && PE[i].cbeg <= l) {
+		/* org-inside-LaTeX-fragment-p: org-element-context, which parses the
+		   paragraph up to l; only when a $ or \ there may begin a fragment
+		   holding l (remembered, else each line parses from the start) */
+		for (c = X->vb == PE[i].cbeg + 1 ? X->vl : PE[i].cbeg; c <= l && !one(c, "$\\"); c++) ;
+		X->vb = PE[i].cbeg + 1; X->vl = c;
+		NN = N; LO = 0; RN = 0; FOLD = 1;
+		int n = c <= l ? context(l) : 0;
+		FOLD = 0;
+		if (n && OB[n - 1].t == O_LATEX) return 0;
+	}
+	if (comment(l) || (b < N && S[b] == ':' && blank(b + 1)) || forbidden(l)) return 0;
+	m = holds(&(Hit){ up, up }, eol(nextl(nextl(l))), l, verb_re);
+	return m == ORG_NONE || l < VM || l > VC;
+}
+
+/* the spans o[0, k) of the last update's text in the text now (as
+   orgfx_faces: one parse per frame), less those an edit since touched */
+static size_t to_new(const OrgFx *f, OrgTex *o, size_t k)
+{
+	size_t j = 0;
+	for (size_t i = 0; i < k; i++)
+		if (!f->dirty || o[i].z <= f->lo) o[j++] = o[i];
+		else if (o[i].a >= f->ho) o[j++] = (OrgTex){ o[i].a - f->ho + f->hc, o[i].z - f->ho + f->hc, o[i].display };
+	return j;
+}
+/* org-format-latex's walk (org-latex-preview): at the end of each match of
+   $, \( or \[, or of a line's \begin{name}, org-element-context; a fragment
+   or environment is kept, its blanks after dropped, and the search goes on
+   from its end (so a line starts inside a fragment from the lines before).
+   An environment is kept on its first line, and nothing else on its lines:
+   its overlay deletes those of its keywords' values (org-place-formula-image).
+   Known difference, as cookie_at: radio links are not looked for */
+size_t orgfx_latex(OrgFx *f, size_t line, OrgTex *out, size_t cap)
+{
+	size_t k = 0, l, e, m, a, z, x, p;
+	S = (const unsigned char *)f->s; N = NN = f->n; PE = f->e; PK = f->k; X = NULL; LO = 0; RN = 0;
+	if ((l = old_line(f, line)) == ORG_NONE || (l >= N && N)) return 0;
+	e = eol(l);
+	if ((x = at_point(l)) != ORG_NONE && PE[x].type == ORG_LATEX_ENVIRONMENT) {
+		for (z = PE[x].end; z > l && one(z - 1, " \r\t\n"); z--) ;
+		if (PE[x].begin == l && cap) out[k++] = (OrgTex){ l, z, 1 };
+		return to_new(f, out, k);
+	}
+	FOLD = 1;   /* context() parses, as cookie_at */
+	int n = context(l);
+	for (p = n && OB[n - 1].t == O_LATEX && OB[n - 1].b < l ? ctx_end(n) : l; p < e && k < cap; p++) {
+		if (S[p] == '$') m = p + 1;
+		else if (S[p] == '\\' && one(p + 1, "([")) m = p + 2;
+		else if (p == l && lit(m = blanks(l), "\\begin{")) {
+			for (m += 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;
+			if (m == blanks(l) + 7 || !is(m++, "}")) continue;
+		} else continue;
+		if (!(n = context(m)) || OB[n - 1].t != O_LATEX) continue;   /* no match inside a match */
+		a = OB[n - 1].b;
+		out[k++] = (OrgTex){ a, z = ctx_end(n), is(a, "$$") || is(a, "\\[") };
+		p = z - 1;   /* z >= m: a fragment holds its match's last character */
+	}
+	FOLD = 0;
+	return to_new(f, out, k);
+}
+/* org-export's :latex-header (org-export--get-inbuffer-options): each
+   LATEX_HEADER keyword's value, trimmed, in order */
+size_t orgfx_latex_header(OrgFx *f, OrgTex *out, size_t cap)
+{
+	size_t k = 0, a, z;
+	S = (const unsigned char *)f->s; N = f->n;
+	for (size_t i = 0; i < f->k && k < cap; i++) {
+		if (f->e[i].type != ORG_KEYWORD) continue;
+		for (a = blanks(f->e[i].aff), z = run(a); S[--z] != ':'; ) ;   /* the key ends at the word's last colon */
+		if (z != a + 14 || !lit(a, "#+LATEX_HEADER")) continue;
+		for (a = blanks(z + 1), z = eol(a); z > a && one(z - 1, " \t\r"); z--) ;
+		out[k++] = (OrgTex){ a, z, 0 };
+	}
+	return to_new(f, out, k);
 }
 
 /* ---- the searches: org-link-search, org-link--search-radio-target ---- */
@@ -4283,7 +4355,8 @@ static const char *toggle_box(size_t pos)
 	if (!single) lo = meta_end(b, 1), hi = next_head(b);
 	else lo = b, hi = eol(b);
 	if ((lo = next_item(lo, hi)) == ORG_NONE) { r = "No item in subtree"; goto out; }
-	cookies(blanks(bullet_end(lo)), 1, &q);
+	cookies(a = blanks(bullet_end(lo)), 1, &q);
+	if (lit(a, "[@") && !digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;   /* its counter-re takes digits only (org-list-allow-alphabetical off) */
 	ref = q != ORG_NONE && blank(q + 3) && S[q + 1] == 'X' ? ' ' : 'X';   /* org-at-item-checkbox-p: blanks after the box */
 	for (size_t p = lo; p < hi && (q = next_item(p, hi)) != ORG_NONE; ) {
 		size_t n0 = N, bot = lstruct(q);

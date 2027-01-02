@@ -1,0 +1,25 @@
+mine 1: search resumes at z even before m~test TESTS=org~~src/org/org.c~		p = (z > m ? z : m) - 1;~		p = z - 1;
+mine 2: to_new keeps a span ending before lo only~test TESTS=org~~src/org/org.c~		if (!f->dirty || o[i].z <= f->lo) o[j++] = o[i];~		if (!f->dirty || o[i].z < f->lo) o[j++] = o[i];
+mine 3: to_new moves a span starting after ho only~test TESTS=org~~src/org/org.c~		else if (o[i].a >= f->ho) o[j++]~		else if (o[i].a > f->ho) o[j++]
+mine 4: old_line: a line ending before lo only~test TESTS=org~~src/org/org.c~text_line_start(f->t, line + 1) <= f->lo)) return p;~text_line_start(f->t, line + 1) < f->lo)) return p;
+mine 5: old_line: a line starting at hc mapped~test TESTS=org~~src/org/org.c~	return p > f->hc ? p - f->hc + f->ho : ORG_NONE;~	return p >= f->hc ? p - f->hc + f->ho : ORG_NONE;
+mine 6: a fragment beginning at the line start skipped~test TESTS=org~~src/org/org.c~OB[n - 1].b < l ? ctx_end(n) : l;~OB[n - 1].b <= l ? ctx_end(n) : l;
+mine 7: environment written with cap 0~test TESTS=org~~src/org/org.c~		if (PE[x].begin == l && cap) out[k++]~		if (PE[x].begin == l) out[k++]
+mine 8: walk ignores cap~test TESTS=org~~src/org/org.c~; p < e && k < cap; p++) {~; p < e; p++) {
+mine 9: any object from the line above starts the walk at its end~test TESTS=org~~src/org/org.c~	for (p = n && OB[n - 1].t == O_LATEX && OB[n - 1].b < l ? ctx_end(n) : l;~	for (p = n && OB[n - 1].b < l ? ctx_end(n) : l;
+mine 10: empty environment name matches~test TESTS=org~~src/org/org.c~			if (m == blanks(l) + 7 || !is(m++, "}")) continue;~			if (!is(m++, "}")) continue;
+mine 11: no closing brace needed~test TESTS=org~~src/org/org.c~			if (m == blanks(l) + 7 || !is(m++, "}")) continue;~			if (m == blanks(l) + 7) continue;
+mine 12: no star in an environment name~test TESTS=org~~src/org/org.c~			for (m += 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;~			for (m += 7; m < e && (alpha(m) || digit(m)); m++) ;
+mine 13: no digit in an environment name~test TESTS=org~~src/org/org.c~			for (m += 7; m < e && (alpha(m) || digit(m) || S[m] == '*'); m++) ;~			for (m += 7; m < e && (alpha(m) || S[m] == '*'); m++) ;
+mine 14: after a failed match of \( the paren is searched again~test TESTS=org~~src/org/org.c~		if (!(n = context(m)) || OB[n - 1].t != O_LATEX) { p = m - 1; continue; }~		if (!(n = context(m)) || OB[n - 1].t != O_LATEX) continue;
+mine 15: display for $$ dropped~test TESTS=org~~src/org/org.c~is(a, "$$") || is(a, "\\[") };~is(a, "\\[") };
+mine 16: [@start:a] reads a box~test TESTS=org~~src/org/org.c~!digit(a + 2 + 6 * lit(a + 2, "start:"))) q = ORG_NONE;~!digit(a + 2)) q = ORG_NONE;
+mine 17: valid() asks only when a $ or \ is before the line~test TESTS=org~~src/org/org.c~		for (c = X->vb == PE[i].cbeg + 1 ? X->vl : PE[i].cbeg; c <= l && !one(c, "$\\"); c++) ;~		for (c = X->vb == PE[i].cbeg + 1 ? X->vl : PE[i].cbeg; c < l && !one(c, "$\\"); c++) ;
+mine 18: valid() looks for $ only~test TESTS=org~~src/org/org.c~c <= l && !one(c, "$\\"); c++) ;~c <= l && !one(c, "$"); c++) ;
+mine 19: valid() skips paragraphs starting at the line~test TESTS=org~~src/org/org.c~PE[i].cbeg != ORG_NONE && PE[i].cbeg <= l) {~PE[i].cbeg != ORG_NONE && PE[i].cbeg < l) {
+mine 20: header key of another length~test TESTS=org~~src/org/org.c~		if (z != a + 14 || !lit(a, "#+LATEX_HEADER")) continue;~		if (z < a + 14 || !lit(a, "#+LATEX_HEADER")) continue;
+mine 21: header value keeps a CR~test TESTS=org~~src/org/org.c~z > a && one(z - 1, " \t\r"); z--) ;¶		out[k++] = (OrgTex){ a, z, 0 };~z > a && one(z - 1, " \t"); z--) ;¶		out[k++] = (OrgTex){ a, z, 0 };
+mine 22: header ignores cap~test TESTS=org~~src/org/org.c~	for (size_t i = 0; i < f->k && k < cap; i++) {~	for (size_t i = 0; i < f->k; i++) {
+mine 23: environment end keeps a CR~test TESTS=org~~src/org/org.c~		for (z = PE[x].end; z > l && one(z - 1, " \r\t\n"); z--) ;~		for (z = PE[x].end; z > l && one(z - 1, " \t\n"); z--) ;
+mine 24: conceal on a line past the text with a parse~test TESTS=org~~src/org/org.c~	if (CL == ORG_NONE || (CL >= N && N)) return 0;~	if (CL == ORG_NONE) return 0;
+mine 25: latex on a line past the text with a parse~test TESTS=org~~src/org/org.c~	if ((l = old_line(f, line)) == ORG_NONE || (l >= N && N)) return 0;~	if ((l = old_line(f, line)) == ORG_NONE) return 0;
