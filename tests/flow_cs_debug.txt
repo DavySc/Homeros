@@ -5,7 +5,7 @@
 # goes to Output, Locals shows the variables in scope with their values and
 # types, F5 runs on to the program's end and its exit code. The solution's folder is not ASCII.
 $ mkdir -p sü/app && printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RollForward>LatestMajor</RollForward><UseAppHost>false</UseAppHost></PropertyGroup></Project>\n' > sü/app/App.csproj && printf '<Solution>\n  <Project Path="app/App.csproj" />\n</Solution>\n' > sü/S.slnx && printf -- '-nodeReuse:false -p:UseSharedCompilation=false\n' > Directory.Build.rsp
-$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo w\303\266rld";\nSystem.Console.WriteLine($"sum {n} {s}");\nModes.Run(args); System.IO.File.WriteAllText("ran", "y");\nreturn new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * K + System.Linq.Enumerable.Sum(v, Zero);\n    }\n    int K => k;\n    static int Zero(int e) { return e * 0; }\n}\nclass B { protected int b0 = 9; }\nstatic class Modes {\n    public static void Run(string[] a) {\n        string longs = new string(\047x\047, 100), s64 = new string(\047y\047, 64);\n        if (a.Length == 0) return;\n        if (a[0] == "x") throw new System.InvalidOperationException("boom");\n        if (a[0] == "nomsg") throw new MyEx();\n        if (a[0] == "caught") try { throw new MyEx(); } catch (MyEx) { System.Console.WriteLine("caught " + 1); }\n        if (a[0] == "spin") System.Console.WriteLine("spin" + "ning");\n        while (a[0] == "spin") System.Threading.Thread.Sleep(50);\n    }\n}\nclass MyEx : System.Exception {}\n' > sü/app/Program.cs
+$ printf 'int n = 1 + 2;\nstring s = "h\303\251llo w\303\266rld";\nSystem.Console.WriteLine($"sum {n} {s}");\nModes.Run(args); System.IO.File.WriteAllText("ran", "y");\nreturn new C(1).Add(n, 4);\nclass C : B {\n    int k;\n    static int m;\n    int[] v = {5, 6};\n    public string Name { get; } = "c";\n    public C(int k) { this.k = k; }\n    public int Add(int x, int y) {\n        int z = x + y;\n        return z * K + System.Linq.Enumerable.Sum(v, Zero);\n    }\n    int K => k;\n    static int Zero(int e) { return e * 0; }\n}\nclass B { protected int b0 = 9; }\nstatic class Modes {\n    public static void Run(string[] a) {\n        string longs = new string(\047x\047, 100), s64 = new string(\047y\047, 64);\n        if (a.Length == 0) return;\n        if (a[0] == "x") throw new System.InvalidOperationException("boom");\n        if (a[0] == "nomsg") throw new MyEx();\n        if (a[0] == "caught") try { throw new MyEx(); } catch (MyEx) { System.Console.WriteLine("caught " + 1); }\n        if (a[0] == "spin" || a[0] == "busy") System.Console.WriteLine("running " + a[0]);\n        while (a[0] == "spin") System.Threading.Thread.Sleep(50);\n        for (long i = 0, n = a[0] == "busy" ? 20000000000 : 0; i < n; i++) n -= a.Length - 1;\n    }\n}\nclass MyEx : System.Exception {}\n' > sü/app/Program.cs
 start sü/app/Program.cs
 see int n = 1 + 2;
 keys 2j<F9>
@@ -90,7 +90,7 @@ see the program ended with code 7
 # Ctrl-C while the program runs stops it where it is (Break All); F9 while it runs is in force at once;
 # Shift+F5 while it runs ends it, and the engine with it; F5 then starts a new session
 keys :CMake debug spin<CR>
-see spinning
+see running spin
 keys <C-c>
 see debug: halted
 see App.dll!Modes.Run() Line 28
@@ -101,6 +101,63 @@ see debug: breakpoint
 see → 28
 keys <C-S-F9><F5>
 $ sleep 1
+keys <S-F5>
+see debug: ended
+$ d=$(pwd -P); for i in $(seq 100); do { pgrep -f "$d/.*[A]pp[.]dll" || pgrep -x homeros-clr | xargs -rI{} readlink /proc/{}/cwd | grep -qxF "$d"; } || exit 0; sleep 0.1; done; exit 1
+# Ctrl-C in a loop of the program's own with a condition: each halt, wherever in the loop it lands (its test is a hidden
+# sequence point in 43 of 100, measured), names the loop's line, as netcoredbg's (the last point before it that is not hidden)
+keys :CMake debug busy<CR>
+see running busy
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see debug: halted
+not no source
+keys <F5>
+keys <C-c>
+see → 29
 keys <S-F5>
 see debug: ended
 $ d=$(pwd -P); for i in $(seq 100); do { pgrep -f "$d/.*[A]pp[.]dll" || pgrep -x homeros-clr | xargs -rI{} readlink /proc/{}/cwd | grep -qxF "$d"; } || exit 0; sleep 0.1; done; exit 1
