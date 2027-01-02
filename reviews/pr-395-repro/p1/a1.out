@@ -1,0 +1,84 @@
+dd   ab\n  cd\n  ef\n | QjQjiX<LeftMouse:1,7><LeftDrag:1,5><LeftRelease:1,5><Esc>Q
+     nvim ["  ab", "XQ  cd", "X  ef"] cur [2, 1] mc [[1, 0]]
+     head ["X  ab", "XQ  cd", "X  ef"] cur [2, 1] mc [[1, 0]]
+     base ERROR timeout after 20 s 
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc>
+     nvim ["ab", "cdXY", "efXY"] cur [2, 0] mc [[1, 1], [2, 3]]
+     head ["abXY", "cdXY", "efXY"] cur [2, 0] mc [[1, 3], [2, 3]]
+     base ["abXY", "cdXY", "efXY"] cur [2, 0] mc [[1, 3], [2, 3]]
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>
+     nvim ["ab", "cdXY", "efXY"] cur [2, 0] mc [[1, 1], [2, 3]]
+     head ["abXY", "cdXY", "efXY"] cur [2, 0] mc [[1, 3], [2, 3]]
+     base ["abXY", "cdXY", "efXY"] cur [2, 0] mc [[1, 3], [2, 3]]
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Z<Esc>
+     nvim ["ab", "ZcdXY", "efXY"] cur [2, 0] mc [[1, 1], [2, 4]]
+     head ["abXY", "ZcdXY", "efXY"] cur [2, 0] mc [[1, 3], [2, 4]]
+     base ["abXY", "ZcdXY", "efXY"] cur [2, 0] mc [[1, 3], [2, 4]]
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4>dZ<Esc>
+     nvim ["ab", "ZY", "efXY"] cur [2, 0] mc [[1, 1], [2, 1]]
+     head ["abXY", "ZY", "efXY"] cur [2, 0] mc [[1, 3], [2, 1]]
+     base ["abXYdZ", "ZYdZ", "efXY"] cur [2, 0] mc [[1, 5], [2, 3]]
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4>~Z<Esc>
+     nvim ["ab", "ZCDxY", "efXY"] cur [2, 0] mc [[1, 1], [2, 4]]
+     head ["abXY", "ZCDxY", "efXY"] cur [2, 0] mc [[1, 3], [2, 4]]
+     base ["abXY~Z", "ZCDxY~Z", "efXY"] cur [2, 0] mc [[1, 5], [2, 6]]
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4>cZ<Esc>
+     nvim ["ab", "ZY", "efXY"] cur [2, 0] mc [[1, 1], [2, 1]]
+     head ["abXY", "ZY", "efXY"] cur [2, 0] mc [[1, 3], [2, 1]]
+     base ["abXYcZ", "ZYcZ", "efXY"] cur [2, 0] mc [[1, 5], [2, 3]]
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>x
+     nvim ["a", "dX", "efXY"] cur [2, 0] mc [[1, 0], [2, 1]]
+     head ["abX", "dX", "efXY"] cur [2, 0] mc [[1, 2], [2, 1]]
+     base ["abX", "dX", "efXY"] cur [2, 0] mc [[1, 2], [2, 1]]
+dd ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>.
+     nvim ["abXY", "cdXYXY", "efXY"] cur [2, 5] mc [[1, 3]]
+     head ["abXYXY", "cdXYXYXY", "efXY"] cur [2, 5] mc [[1, 5], [2, 7]]
+     base ["abXYXY", "cdXYXYXY", "efXY"] cur [2, 5] mc [[1, 5], [2, 7]]
+NN ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>u
+dd ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6><LeftMouse:2,6><Esc>Q<Esc>
+     nvim ["ab cd", "Xef gh", "Xij kl"] cur [3, 1] mc [[1, 0], [2, 0], [3, 1]]
+     head ["Xab cd", "Xef gh", "Xij kl"] cur [3, 1] mc [[1, 0], [2, 0], [3, 1]]
+     base ["Xab cd", "Xef gh", "Xij kl"] cur [3, 1] mc [[1, 1], [2, 1], [3, 1]]
+dd ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6><LeftMouse:2,6>dY<Esc>
+     nvim ["Xab cd", "XdYef gh", "XidYj kl"] cur [3, 3] mc [[1, 0], [2, 2]]
+     head ["Xab cd", "Xef gh", "XidYj kl"] cur [3, 3] mc [[1, 0], [2, 0]]
+     base ["Xab cd", "Xef gh", "XidYj kl"] cur [3, 3] mc [[1, 1], [2, 1]]
+NN ab cd\nef gh\nij kl\n | QjQjo<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+NN ab cd\nef gh\nij kl\n | QjQjoX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+dd ab cd\nef gh\nij kl\n | QjQj3iX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+     nvim ["ab cd", "ef gh", "Xij kl"] cur [1, 0] mc []
+     head ["ab cd", "ef gh", "Xij kl"] cur [1, 0] mc [[1, 0], [2, 0]]
+     base ["Xab cd", "Xef gh", "Xij kl"] cur [1, 1] mc [[1, 0]]
+dd ab cd\nef gh\nij kl\n | QjQjRX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Q<Esc>
+     nvim ["Qb cd", "ef gh", "Xj kl"] cur [1, 0] mc []
+     head ["Qb cd", "ef gh", "Xj kl"] cur [1, 0] mc [[1, 1], [2, 0]]
+     base ERROR 1 
+Nd ab cd\nef gh\nij kl\n | QjQjiX<BS><LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<Esc>
+     nvim ["Yab cd", "ef gh", "ij kl"] cur [1, 0] mc [[2, 0]]
+     head ["Yab cd", "ef gh", "ij kl"] cur [1, 0] mc [[2, 0]]
+     base ["ab cd", "ef gh", "ij kl"] cur [1, 0] mc [[2, 0]]
+dd ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6>Y<LeftMouse:0,7><LeftDrag:0,4><LeftRelease:0,4><Esc>Z<Esc>
+     nvim ["ZXaYb cd", "XYef gh", "Xij kl"] cur [1, 0] mc [[1, 1], [2, 1]]
+     head ["ZXYaYb cd", "XYef gh", "Xij kl"] cur [1, 0] mc [[1, 2], [2, 1]]
+     base ["ZXYaYb cd", "XYef gh", "Xij kl"] cur [1, 0] mc [[1, 2], [2, 1]]
+dd ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Q<Esc>
+     nvim ["Yab cd", "QXef gh", "Xij kl"] cur [2, 0] mc [[2, 1]]
+     head ["XYab cd", "QXef gh", "Xij kl"] cur [2, 0] mc [[2, 1]]
+     base ERROR timeout after 20 s 
+dd ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><C-c>
+     nvim ["ab cd", "Xef gh", "Xij kl"] cur [1, 0] mc [[2, 0]]
+     head ["Xab cd", "Xef gh", "Xij kl"] cur [1, 1] mc [[2, 0]]
+     base ["Xab cd", "Xef gh", "Xij kl"] cur [1, 1] mc [[2, 0]]
+dd ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4>Q<Esc>
+     nvim ["ab cd", "Xef gh", "Xij kl"] cur [1, 0] mc [[1, 0], [2, 0]]
+     head ["Xab cd", "Xef gh", "Xij kl"] cur [1, 0] mc [[1, 1], [2, 0]]
+     base ["QXQab cd", "XQef gh", "Xij kl"] cur [1, 1] mc [[1, 2], [2, 1]]
+NN ab cd\nef gh\nij kl\n | QjQjiX<C-o><LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<Esc>
+dd ab cd\nef gh\nij kl\n | QjQjiX<ScrollWheelDown:1,1><LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<Esc>
+     nvim ["ab cd", "Xef gh", "YXij kl"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["Xab cd", "Xef gh", "YXij kl"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["Xab cd", "Xef gh", "YXij kl"] cur [3, 0] mc [[1, 0], [2, 0]]
+dd ab cd\nef gh\nij kl\n | QjQjiXY<LeftMouse:2,5><LeftDrag:1,4><LeftRelease:1,4>d<Esc>
+     nvim ["ab cd", "XYij kl"] cur [2, 1] mc [[1, 0]]
+     head ["XYab cd", "XYij kl"] cur [2, 1] mc [[1, 1]]
+     base ["XYdab cd", "dij kl"] cur [2, 1] mc [[1, 2]]

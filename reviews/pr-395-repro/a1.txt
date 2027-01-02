@@ -1,0 +1,25 @@
+# the reported hang and its neighbours
+  ab\n  cd\n  ef\n | QjQjiX<LeftMouse:1,7><LeftDrag:1,5><LeftRelease:1,5><Esc>Q
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc>
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Z<Esc>
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4>dZ<Esc>
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4>~Z<Esc>
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4>cZ<Esc>
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>x
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>.
+ab\ncd\nef\n | QjQjAXY<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc><Esc>u
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6><LeftMouse:2,6><Esc>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:2,6><LeftMouse:2,6>dY<Esc>
+ab cd\nef gh\nij kl\n | QjQjo<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQjoX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQj3iX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+ab cd\nef gh\nij kl\n | QjQjRX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<BS><LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6>Y<LeftMouse:0,7><LeftDrag:0,4><LeftRelease:0,4><Esc>Z<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<LeftMouse:1,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><C-c>
+ab cd\nef gh\nij kl\n | QjQjiX<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4>Q<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<C-o><LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<Esc>
+ab cd\nef gh\nij kl\n | QjQjiX<ScrollWheelDown:1,1><LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc>Y<Esc>
+ab cd\nef gh\nij kl\n | QjQjiXY<LeftMouse:2,5><LeftDrag:1,4><LeftRelease:1,4>d<Esc>

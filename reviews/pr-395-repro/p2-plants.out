@@ -1,0 +1,15 @@
+caught: FAIL test_keys_mc	keys: multiple cursors: CTRL-G and its key run at the cursors (test_keys_mc)	66s
+caught: 2714 sequences: 4 differ from Neovim	keys: multiple cursors: a scroll key that moves nothing makes a selection the primary's alone (conform-mc replay)	91s
+caught: 2714 sequences: 1 differ from Neovim	keys: multiple cursors: CTRL-D after f in Visual mode is taken as a scroll (conform-mc replay)	87s
+caught: 2714 sequences: 1 differ from Neovim	keys: multiple cursors: CTRL-B in Visual mode runs at the cursors (conform-mc replay)	68s
+caught: FAIL test_keys_mc	keys: multiple cursors: a drag does not end the insert at the cursors (conform-mc replay)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a click in an insert from Visual mode runs at the cursors (conform-mc replay)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: the text typed before a drag is lost at the first cursor	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: the insert that a drag ends moves the selection off its text	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a command on what the mouse selected runs at the cursors (conform-mc replay)	66s
+caught: FAIL test_keys_mc	keys: multiple cursors: a double click that leaves the cursor in place in an insert from Visual mode runs at the cursors	4s
+caught: 2714 sequences: 1 differ from Neovim	keys: multiple cursors: CTRL-D in Visual mode runs at the cursors (conform-mc replay)	90s
+caught: 2714 sequences: 2 differ from Neovim	keys: multiple cursors: CTRL-Y in Visual mode runs at the cursors (conform-mc replay)	88s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert from Visual mode that a drag ends is lost at the cursors	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a click that CTRL-G took drops a key before it, or one before the first	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: the previews' end moves a drag's selection off its text	5s
