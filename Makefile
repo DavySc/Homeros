@@ -221,12 +221,13 @@ specs:
 # here, test_file_save does: Save's "nofsync", SaveInPlace's "reuse"
 follow: $(OBJS) san-objs
 	@mkdir -p build/follow
-	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
-	@for t in test_file_save follow/reload follow/undo; do \
+	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla Journal.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
+	@for t in test_file_save follow/reload follow/journal follow/undo; do \
 	  gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/$${t##*/} tests/$$t.c $(call o,san,$(SRCS)) $(OBJS) $(LIBS) || exit 1; done
 	@TRACE=/dev/fd/3 build/follow/test_file_save 3>build/follow/save.log >build/follow/save.out || { cat build/follow/save.out; exit 1; }
 	@for m in Save SaveInPlace; do python3 tests/follow/save.py $$m build/follow/save.log >build/follow/$${m}T.tla || exit 1; done
 	build/follow/reload 600 1 >build/follow/FileReloadT.tla
+	build/follow/journal 60 1 >build/follow/JournalT.tla
 	bash build/follow/check.sh
 	build/follow/undo 200 1 >build/follow/undo.log
 	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean
