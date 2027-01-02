@@ -13,3 +13,4 @@ Each `.c` file is a test: copy it to `tests/test_<name>.c` on the head reviewed 
 | `pr-plants.result.txt` | The PR's 37 new or changed plants, each applied and its own test run (the one with a Wine target skipped). | |
 | `double-click.c` | Second pass, finding 5. A double click beside and on a window's name; then a press on a name with no release and a drag in text. | as `rv6` |
 | `second-pass-plants.txt`, `second-pass-older-plants.result.txt` | Second pass: the fix's plants and my 15 and 16 (tools/planted.sh's format); the 203 older plants run on e265a0ca. | |
+| `third-pass-plants.result.txt` | Third pass: the 129 plants of test_core_drag and `src/keys/mouse.c` run on 4d78ad05. | |
