@@ -1,0 +1,14 @@
+own 1: another tab page drawn lets go of the window held~src/core/draw.c~	e->carry = carry;¶~
+own 2: a status line cut short keeps the name's first column where it was~src/core/draw.c~			n0 = n0 - cut < k ? cut : n0 - k + 1;¶~
+own 3: a status line cut short keeps the name's end where it was~src/core/draw.c~			n1 = n1 - cut < k ? cut : n1 - k + 1;¶~
+own 4: a zoomed window has a name to hold~src/core/draw.c~w->frame->parent && !e->layout->zoom~w->frame->parent
+own 5: the name's width grows with every draw~src/core/draw.c~	w->namew = 0;¶~
+own 6: a double click on a name holds the window~src/keys/mouse.c~status_off && !twice && (unsigned)~status_off && (unsigned)
+own 7: a drop leaves Visual mode on~src/keys/mouse.c~			end_visual_mode();¶			core_drop(E);~			core_drop(E);
+own 8: a drop is no change of sizes~src/core/win.c~	sizes_changed(e);¶	if (d != 'x') {~	let_go(e);¶	if (d != 'x') {
+own 9: windows swapped keep the view of the place~src/core/win.c~	WinState s = f->s;¶	f->s = g->s; g->s = s;¶~
+own 10: a drop splits the current window, not the one under the pointer~src/core/win.c~	if (to) e->win = to;¶~
+own 11: the lower half shown is the upper~src/core/draw.c~d == 'J' ? w->h - 1 - r : r~r
+own 12: a drop below the last status line~src/core/win.c~t == e->carry || row > t->h~t == e->carry
+own 13: the name starts at its last cell~src/core/draw.c~if (!w->namew) w->name = x;~w->name = x;
+own 14: a release over a name holds its window~src/keys/mouse.c~if (name && !release) E->carry = wp;~if (name) E->carry = wp;
