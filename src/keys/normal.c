@@ -1704,7 +1704,7 @@ static void nv_window(Cmdarg *cap)
 {
 	int c = cap->nchar;
 	long n = cap->count0, n1 = n ? n : 1;
-	if (c == ':') { cap->cmdchar = ':'; cap->nchar = 0; nv_colon(cap); return; }
+	if (c == ':') { win_mode = 0; cap->cmdchar = ':'; cap->nchar = 0; nv_colon(cap); return; }
 	if (checkclearop(cap->oap)) return;
 	int one = E->wins->next == NULL, r = 0;
 	Win *ow = E->win;
@@ -1737,6 +1737,11 @@ static void nv_window(Cmdarg *cap)
 	case 'R': r = core_win_move(E, 'R', n1); break;
 	case 'H': case 'J': case 'K': case 'L': r = one ? -1 : core_win_move(E, c, n); break;
 	case '=': core_equal(E); break;
+	/* free in Neovim, LazyVim's: Snacks' zoom toggle (SPC w m, <c-w>m), and
+	   which-key's window hydra (<c-w><space>, show() with loop = true),
+	   which CTRL-O from Insert mode does not start */
+	case 'm': core_zoom(E); break;
+	case ' ': win_mode = !win_mode && !restart_edit; break;
 	case '+': core_resize(E, 0, n1, 0); break;
 	case '-': core_resize(E, 0, -n1, 0); break;
 	case '_': case 31: core_resize(E, 0, n, 1); break;
@@ -2161,25 +2166,32 @@ void restart_insert(void)
 
 /* a command half typed: vgetorpeek() would be waiting for its next key,
    also after a whole operator or register name (oa holds them) */
-int normal_pending(void) { return npend > 0 || oa.op_type != OP_NOP || oa.regname; }
+int normal_pending(void) { return win_mode || npend > 0 || oa.op_type != OP_NOP || oa.regname; }
 /* only a count and a register are typed: Neovim checks maps for the
    command's first key there too (safe_vgetc()).  A map that runs takes them,
    as its <Cmd> does (measured: with nnoremap <Space>ff <Cmd>echo<CR>,
    "2 ffx" on "abcb" deletes one character) */
 int normal_mappable(int drop)
 {
-	if (oa.op_type != OP_NOP) return 0;
+	if (win_mode || oa.op_type != OP_NOP) return 0;
 	for (int i = 0; i < npend; i++)
 		if (pend[i] == '"') { if (++i == npend) return 0; }   /* the name is read unmapped */
 		else if (pend[i] < '0' || pend[i] > '9') return 0;
 	if (drop) { npend = 0; opcount = 0; clearop(&oa); }
 	return 1;
 }
-void normal_reset(void) { op_buf = NULL; search_reset(); sub_reset(); mouse_reset(); clearop(&oa); resel_VIsual_mode = 0; opcount = 0; VIsual_active = 0; redo_n = old_redo_n = 0; npend = 0; memset(&b_visual, 0, sizeof b_visual); }
+void normal_reset(void) { win_mode = 0; op_buf = NULL; search_reset(); sub_reset(); mouse_reset(); clearop(&oa); resel_VIsual_mode = 0; opcount = 0; VIsual_active = 0; redo_n = old_redo_n = 0; npend = 0; memset(&b_visual, 0, sizeof b_visual); }
+
+int win_mode;
 
 void normal_key(int k)
 {
 	if (k >= KEY_PASTE && cnt_from < 0) npend = 0;   /* no key's argument: the command half typed goes */
+	if (win_mode) {
+		if (k == KEY_ESC || k == KEY_BS) { win_mode = npend = 0; return; }   /* the panel's "close" and "back" */
+		if (k >= KEY_MOUSE) npend = 0;   /* the mouse works as outside it */
+		else if (!npend && k != 23) pend[npend++] = 23;
+	}
 	if (npend < (int)(sizeof pend / sizeof *pend)) pend[npend++] = k;
 	cnt_from = -1;
 	if (run()) npend = 0;

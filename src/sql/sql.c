@@ -1223,7 +1223,7 @@ static void dress(Sess *s)   /* the current buffer, s's results */
    2026-12-06: F5 writes there and stays put).  0 ok, -1 msg set. */
 static int show(Sess *s, int any)
 {
-	if (s->res && core_buf_shown(E, s->res)) return 0;
+	if (s->res && core_buf_shown(E, s->res)) { core_unzoom(E); return 0; }
 	if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;
 	long k, one = 0;   /* one results split; the query's comparison, all of it (Davy, 2026-12-07) */
 	for (size_t i = 0; i < nS; i++)

@@ -49,6 +49,7 @@ struct Frame {
 	int set;                      /* the top frame: 'noequalalways', from the first size set by hand to CTRL-W = */
 	int fitted;                   /* the top frame: size is was fitted to the screen, not chosen */
 	int entered;                  /* the top frame: a window was entered since, fitted sizes on screen */
+	int zoom;                     /* the top frame: core_zoom()'s current window fills it, 1 + its frame's vsep; else 0 */
 	struct Frame *parent, *child, *next, *prev;
 	Win *win;
 	int vsep;                     /* leaf: w_vsep_width */
@@ -107,7 +108,7 @@ size_t win_botline(Editor *e, Win *w, int *empty_rows);
 void win_update(Editor *e, Win *w);   /* update_topline(), curs_columns() */
 /* the frame before the line that w's separator (vertical) or status line is
    part of, which the mouse can move; NULL for the screen's last line */
-struct Frame *line_frame(const Win *w, int vertical);
+struct Frame *line_frame(const Editor *e, const Win *w, int vertical);
 void win_drawn(Editor *e);            /* after drawing: w_botline as drawn */
 void win_ecmd_topline(Editor *e, Win *w);
 void win_check_cursor(Win *w);        /* check_cursor(): lnum and col in the buffer */

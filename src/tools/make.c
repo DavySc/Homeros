@@ -205,6 +205,7 @@ int make_run(Editor *e, const char *cmd, const char *dir, void (*done)(Editor *e
 		M.dir = d;
 	}
 	if (!M.cmd) { core_msg(e, "E471: Argument required"); return -1; }
+	core_unzoom(e);
 	return show(e, 0) ? -1 : run();
 }
 

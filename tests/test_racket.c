@@ -205,7 +205,9 @@ int main(void)
 	keys_input(&e, KEY_F5, 0);
 	until("main\ntest\n\n");   /* the empty line where input goes */
 	CHECK(!core_edit_file(&e, "d/bad.rkt", 1));
-	CHECK(racket_key(&e, KEY_F5));
+	int h = e.win->h;
+	core_zoom(&e);
+	CHECK(e.win->h > h && racket_key(&e, KEY_F5) && e.win->h == h);   /* the interactions are seen again */
 	until("(car x)\n> \n");
 	for (int i = 0; i < 150; i++) loop_once(10);
 	CHECK(!strstr(shown(), "late") && !strncmp(shown(), "car:", 4));

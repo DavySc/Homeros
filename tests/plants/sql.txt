@@ -660,6 +660,7 @@ sql: explorer F8 does not read the file again (rv21) (test_sql_explore)~test TES
 sql: explorer a server whose line is the same loses its tree (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (j < no) { if (!(r = xgrow(e - j)))~if (j < no && 0) { if (!(r = xgrow(e - j)))
 sql: explorer a server gone keeps its connection (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (j == nX) xclose(c);~(void)j;
 sql: explorer never names a failed login's fix (rv3) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~const char *f = c->ready || !m ? "" : fix(c->key, m);~const char *f = "";
+sql: F5 from a zoomed query leaves its results hidden (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~{ core_unzoom(E); return 0; }~return 0;
 sql: explorer window not 40 columns (rv5) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~.how = 'H', .usual = 40 }~.how = 'H' }
 sql: explorer not moved to the far left (rv6) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~.how = 'H', .usual~.how = 'l', .usual
 sql: explorer sends a second read while one runs (rv2) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~c->ready && !c->id && i < nX~c->ready && i < nX
