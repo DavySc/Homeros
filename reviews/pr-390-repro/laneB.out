@@ -1,0 +1,19 @@
+caught	flows: a window function picked writes its label	tests/flow_complete.txt:19: FAIL see ver (partition by region order by sold_on rows between unbounded preceding and current row) as
+caught	flows: a comma in a repeat is typed	tests/flow_complete.txt:35: FAIL see insert into parcel (height, weight) values (@height, @weight);
+caught	flows: a name taken in a blank does not go on	tests/flow_complete.txt:29: FAIL see Column
+caught	flows: New snippet inserts itself	tests/flow_complete.txt:43: FAIL see -- hkmine : what it does
+caught	flows: the popup never opens as you type	tests/flow_complete.txt:12: FAIL see one row
+caught	file: no check before saving (Save_nocheck)	FAIL test_file_save
+caught	file: a file deleted since is refused	FAIL test_file_save
+caught	file: in place without the recheck after the copy	FAIL test_file_save
+caught	file: watch never reports	FAIL test_file_save
+caught	core wiring: recovered identity replaced by the file's	FAIL test_file_core
+caught	core wiring: recovery requires the old identity (review of PR 16, 3)	FAIL test_file_core
+NOT CAUGHT	win: no check before saving	
+NOT CAUGHT	win: a file deleted since is refused	
+NOT CAUGHT	win: watch never reports	
+caught	image: the cache ignores mtime	FAIL test_image
+caught	image: the cache ignores the file's size	FAIL test_image
+caught	image: the wallpaper kept after its file changed	FAIL test_image
+caught	snip: owners.txt: a changed file told apart by hand, not file_same	FAIL file-same outside src/file/*: src/snip/snip.c:79   (file-same src/snip/snip.c)
+END

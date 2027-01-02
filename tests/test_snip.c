@@ -942,6 +942,20 @@ static Editor *inserted(const char *name, const char *t, const char *k, const ch
 	return &e;
 }
 
+/* the picker as drawn */
+static const char *drawn(Editor *e)
+{
+	Grid g = { 0 };
+	CHECK(!grid_resize(&g, 30, 100));
+	tools_draw(e, &g);
+	static char screen[30 * 401];
+	screen[0] = 0;
+	for (int r = 0; r < 30; r++, strcat(screen, "\n"))
+		for (Cell *c = g.c + r * 100; c < g.c + (r + 1) * 100; c++) strncat(screen, (const char *)grid_text(c), c->len);
+	grid_free(&g);
+	return screen;
+}
+
 /* SPC i s: the list in the popup's order, a snippet at the cursor, and
    around the Visual area at its $0 (surround with) */
 static void insert(int total)
@@ -986,15 +1000,8 @@ static void insert(int total)
 	feed(&pe, 'v');
 	CHECK(!tools_pick(&pe, PICK_SNIPPETS));
 	for (const char *k = "wrp"; *k; k++) CHECK(tools_key(&pe, *k));
-	static Grid g;
-	CHECK(!grid_resize(&g, 30, 100));
-	tools_draw(&pe, &g);
-	static char screen[30 * 401];
-	screen[0] = 0;
-	for (int r = 0; r < 30; r++, strcat(screen, "\n"))
-		for (int c = 0; c < 100; c++) strcat(screen, (const char *)grid_text(&g.c[r * 100 + c]));
-	CHECK(strstr(screen, "wrp w") && strstr(screen, "begin"));
-	grid_free(&g);
+	const char *screen = drawn(&pe);
+	CHECK(strstr(screen, "wrp w") && strstr(screen, "begin") && strstr(screen, "Ctrl-E edits, Ctrl-X deletes"));
 	CHECK(tools_key(&pe, KEY_ENTER));
 	is(&pe, "begin\n    1\nend\n");
 	/* Enter at once takes the first: the file's group's */
@@ -1025,6 +1032,97 @@ static void insert(int total)
 	CHECK(!tools_pick(&pe, PICK_SNIPPETS) && tools_key(&pe, 'd') && tools_key(&pe, KEY_ENTER));
 	is(&pe, "C\n");
 	puts("test_snip: SPC i s lists, inserts and surrounds");
+}
+
+/* keys in the snippet picker, k last */
+static void picked(Editor *e, const char *q, int k)
+{
+	undo_close(e->buf->undo);   /* as SPC i s does, a map */
+	CHECK(!tools_pick(e, PICK_SNIPPETS));
+	while (*q) CHECK(tools_key(e, *q++));
+	CHECK(tools_key(e, k));
+}
+
+/* the buffer's text from its first s on, "" when it is not there */
+static const char *since(Editor *e, const char *s)
+{
+	static char b[1 << 20];
+	b[text_read(e->buf->text, 0, b, sizeof b - 1)] = 0;
+	const char *p = strstr(b, s);
+	return p ? p : "";
+}
+
+/* The catalogue from the picker: a snippet made, used, edited and taken
+   out, each a change to its buffer that is read once it is saved */
+static void manage(void)
+{
+	static Editor e;
+	static const char T[] = "\t if $1 = '}'\n\t    x  y \\\n end  it";
+	const char *d, *b;
+	char path[64], md[96];
+	snprintf(path, sizeof path, "%s/m.sql", dir), snprintf(md, sizeof md, "%s/cfg/homeros/snippets/sql.md", dir);
+	CHECK(!core_open(&e, path) && !core_edit(&e, 0, 0, T, sizeof T - 1));
+	/* of the selection, named as typed though nothing matches: what the
+	   syntax would read is escaped, the first line's indent is off them all, a line with less loses what it has.  The last
+	   buffer's sideways scroll does not hide the name */
+	type(&e, "Vjj");
+	e.win->left = 5;
+	picked(&e, "zz}q", KEY_ENTER);
+	CHECK(e.ks.visual && !strcmp(e.buf->full, md) && !e.win->left && !strcmp(e.msg, ":w keeps the snippet"));
+	CHECK(!strcmp(since(&e, "\n```sql\n-- zz"), "\n```sql\n-- zz}q : what it does\nif \\$1 = '\\}'\n   x  y \\\\\nend  it\n```\n"));
+	type(&e, "zzif<Tab>an if<Tab>");
+	CHECK(!strncmp(since(&e, "-- zzif"), "-- zzif : an if\nif", 18));
+	/* listed once it is saved, without a restart; and it gives the text back */
+	CHECK(!snip_get(&e, "zzif", 4, 0, &d, &b));
+	type(&e, "<Esc>:w<CR>");
+	CHECK(!core_edit_file(&e, path, 0));
+	type(&e, "ggVGd");
+	picked(&e, "zzif", KEY_ENTER);
+	CHECK(!strcmp(since(&e, ""), "if $1 = '}'\n   x  y \\\nend  it\n"));
+	type(&e, "<Esc>");
+	/* Ctrl-E and Ctrl-X are for a snippet: New snippet keeps the picker open */
+	picked(&e, "nosuch", 5);
+	const char *s = drawn(&e);
+	CHECK(strstr(s, "New snippet named as typed") && (s = strstr(s, "deletes")) && strspn(strchr(s, '\n') + 4, " ") == 78);   /* and shows no body */
+	CHECK(tools_open() && tools_key(&e, 24) && tools_open() && tools_key(&e, KEY_ESC) && tools_key(&e, 'q') && !tools_open());
+	/* Ctrl-E goes to its name, in Visual mode too */
+	type(&e, "v");
+	picked(&e, "zzif", 5);
+	CHECK(!strcmp(e.buf->full, md) && !e.ks.visual && !e.win->col);
+	type(&e, "A!<Esc>:w<CR>");
+	CHECK(snip_get(&e, "zzif", 4, 0, &d, &b) && !strcmp(d, "an if!"));
+	/* and to one without a description */
+	picked(&e, "pure", 5);
+	CHECK(!strncmp(since(&e, "") + core_line_start(&e, e.win->line), "-- pure\n", 8));
+	/* the buffer's text counts, saved or not, and mirr does not name mirrq */
+	picked(&e, "mirr", 5);
+	type(&e, "weaq<Esc>");
+	picked(&e, "mirr", 24);
+	CHECK(*since(&e, "-- mirrq") && strstr(e.msg, "no snippet mirr"));
+	type(&e, "u");
+	/* Ctrl-X takes its block out with the blank line after it, and nothing
+	   else; u brings it back; gone from the list once saved */
+	picked(&e, "zzif", 5);
+	type(&e, "Go<CR>pure<Esc>gg");
+	picked(&e, "zzif", 24);
+	CHECK(!*since(&e, "zzif") && !strcmp(since(&e, "-- ghlp"), "-- ghlp : h\nH\n```\n\npure\n"));
+	CHECK(!strcmp(since(&e, "") + core_line_start(&e, e.win->line), "pure\n"));   /* the cursor where it was */
+	type(&e, "u");
+	CHECK(!strcmp(since(&e, "-- zzif"), "-- zzif : an if!\nif \\$1 = '\\}'\n   x  y \\\\\nend  it\n```\n\npure\n"));
+	picked(&e, "zzif", 24);
+	type(&e, ":w<CR>");
+	CHECK(!snip_get(&e, "zzif", 4, 0, &d, &b) && snip_get(&e, "ghlp", 4, 0, &d, &b));
+	/* no catalogue yet: its directory is made with it */
+	snprintf(path, sizeof path, "%s/none", dir);
+	CHECK(!setenv("XDG_CONFIG_HOME", path, 1) && !snip_get(&e, NULL, 0, 0, &d, &b));
+	picked(&e, "", KEY_ENTER);
+	CHECK(!strcmp(since(&e, ""), "```sql\n-- name : what it does\n\n```\n"));
+	type(&e, "one<Tab>1<Tab>select 1;<Esc>:w<CR>");
+	CHECK(!strcmp(snip_get(&e, NULL, 0, 0, &d, &b), "one") && !strcmp(b, "select 1;"));
+	/* a catalogue that cannot be looked at (its directory is a file now):
+	   the last list stays */
+	CHECK(!setenv("XDG_CONFIG_HOME", md, 1) && !strcmp(snip_get(&e, NULL, 0, 0, &d, &b), "one"));
+	puts("test_snip: SPC i s makes, edits and deletes snippets");
 }
 
 int main(int argc, char **argv)
@@ -1082,6 +1180,7 @@ int main(int argc, char **argv)
 		insert(n + 22);
 		repeats(200);
 		complete();
+		manage();
 	}
 	return 0;
 }

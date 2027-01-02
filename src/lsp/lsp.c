@@ -1815,7 +1815,7 @@ static void items_free(void)
 {
 	for (int i = 0; i < nitems; i++) {
 		for (int k = 0; k < items[i].nedits; k++) free(items[i].edits[k].path), free(items[i].edits[k].text);
-		free(items[i].word); free(items[i].menu); free(items[i].insert); free(items[i].info); free(items[i].edits);
+		free(items[i].word); free(items[i].menu); free(items[i].insert); free(items[i].info); free(items[i].sort); free(items[i].edits);
 	}
 	free(items);
 	items = NULL;
@@ -1828,10 +1828,11 @@ static void completed(void *ctx, const char *m, size_t n)
 	LspDoc *d = doc_of(a->uri);
 	char *err;
 	int r = result(m, n, a, &err), arr = r >= 0 && tk[r].type == 'o' ? json_get(m, tk, r, "items") : r;
-	int inc = json_true(m, tk, json_get(m, tk, r, "isIncomplete")), cnt = arr >= 0 && tk[arr].type == 'a' ? tk[arr].n : 0;
+	int inc = !!err || json_true(m, tk, json_get(m, tk, r, "isIncomplete")), cnt = arr >= 0 && tk[arr].type == 'a' ? tk[arr].n : 0;
 	free(err);
 	/* cancelled, or a later one was answered first */
 	if (!d || !d->compid || a->id < d->compid) { ask_free(a); return; }
+	if (r < 0) { a->it(a->ctx, NULL, -1, inc); ask_free(a); return; }   /* an older answer may still come */
 	d->compid = a->id;
 	items_free();
 	char *f = lsp_fname(d->uri);   /* the edits' file, as lsp_apply takes them */
@@ -1843,6 +1844,8 @@ static void completed(void *ctx, const char *m, size_t n)
 		char *label = str(m, json_get(m, tk, x, "label")), *l = label;
 		it->word = str(m, json_get(m, tk, x, "filterText"));
 		if (!it->word && label) it->word = strdup(label);
+		int st = json_get(m, tk, x, "sortText");
+		it->sort = str(m, st >= 0 ? st : json_get(m, tk, x, "label"));
 		/* clangd's detailed label holds the signature after the name, its
 		   decorator (•, an #include it will add) and indent before it */
 		while (l && (*l == ' ' || !strncmp(l, "\xE2\x80\xA2", 3))) l += *l == ' ' ? 1 : 3;
@@ -1861,7 +1864,7 @@ static void completed(void *ctx, const char *m, size_t n)
 		documented(&o, m, json_get(m, tk, x, "documentation"));
 		it->info = o.s;
 		free(det); free(label);
-		if (!it->word || !it->insert) { free(it->word); free(it->menu); free(it->insert); free(it->info); continue; }
+		if (!it->word || !it->insert || !it->sort) { free(it->word); free(it->menu); free(it->insert); free(it->info); free(it->sort); continue; }
 		neds = 0;
 		if ((it->range = te >= 0 && f)) edit_add(f, m, te);
 		for (int j = 0, e; f && (e = json_at(tk, add, j)) >= 0; j++) edit_add(f, m, e);
@@ -1871,7 +1874,7 @@ static void completed(void *ctx, const char *m, size_t n)
 		nitems++;
 	}
 	free(f);
-	a->it(a->ctx, items, r < 0 || !items ? -1 : nitems, inc);
+	a->it(a->ctx, items, nitems, inc);
 	ask_free(a);
 }
 

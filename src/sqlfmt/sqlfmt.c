@@ -70,7 +70,8 @@ static int foreign(const char *path, const Text *t)
 {
 	static const char *const mark[] = { "tests/clickhouse-test", NULL };
 	char full[PATH_MAX], root[PATH_MAX];
-	return sql_dialect(t) == 'o' || (path && !file_full(path, full) && !file_root(full, mark, root));
+	int d = sql_dialect(t);
+	return d == 'o' || d == 'c' || (path && !file_full(path, full) && !file_root(full, mark, root));
 }
 
 int sqlfmt(const char *path, const Text *t, size_t *a, size_t *z, const char **res, size_t *n)

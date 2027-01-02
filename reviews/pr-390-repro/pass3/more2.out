@@ -1,0 +1,28 @@
+caught	snip: * takes a column only the server fills	FAIL test_snip_sql
+caught	snip: a waiting list opens after its blank's snippet ended	src/snip/snip.c:860:48: runtime error: member access within null pointer of type 'struct Stop'
+caught	snip: a procedure is no name for a blank	FAIL test_snip_sql
+caught	snip: a view is no name for a blank	FAIL test_snip_sql
+caught	snip: a blank's names never come from a slow server	FAIL test_snip_sql
+caught	snip: a [ of Postgres's arrays taken for a quote	FAIL test_snip_sql
+caught	snip: a list that waited opens in another buffer	FAIL test_snip_sql
+caught	snip: a [ before a name stays on a SQL Server connection (test_snip_sql)	FAIL test_snip_sql
+caught	sql: the picker's Enter connects nothing (test_sql_editor)	FAIL test_sql_editor
+caught	sql: the picker lists no connections (test_sql_editor)	FAIL test_sql_editor
+caught	tools: a :Connect heading hidden by a prompt (test_sql_editor)	FAIL test_sql_editor
+caught	tools: a database Tab did not list shown only to a prompt (test_sql_editor)	FAIL test_sql_editor
+caught	tools: the cursor steps over a :Connect heading (test_sql_editor)	FAIL test_sql_editor
+caught	tools: :Connect items with their detail and face (test_sql_editor)	FAIL test_sql_editor
+caught	tools: Tab in :Connect (test_sql_editor)	FAIL test_sql_editor
+caught	tools: Tab relists (test_sql_editor)	FAIL test_sql_editor
+caught	tools: relist keeps the cursor's item (test_sql_editor)	FAIL test_sql_editor
+caught	tools: an open :Connect picker relisted, not reopened (test_sql_editor)	FAIL test_sql_editor
+caught	tools: the :Connect list the whole box (test_sql_editor)	FAIL test_sql_editor
+caught	tools: the detail drawn (test_sql_editor)	FAIL test_sql_editor
+caught	flows: Tab in the picker no longer reaches the SQL client (flow_sql)	tests/flow_sql.txt:33: FAIL see other/postgres
+caught	dupes: UTF-8 encoded by hand again, not uni_put (pick.c before PR 101)	FAIL utf8-encode outside src/uni/*: src/tools/pick.c:760   (utf8-encode src/tools/pick.c)
+caught	dupes: the cursor put at a line by hand again, not core_goto	FAIL cursor-goto outside src/core/* src/keys/* include/core.h: src/tools/pick.c:721   (cursor-goto src/tools/pick.c)
+caught	dupes: digits parsed by hand again, not match_num	FAIL number-parse outside src/tools/match.c src/keys/normal.c: src/tools/pick.c:296   (number-parse src/tools/pick.c)
+caught	snip: owners.txt: a changed file told apart by hand, not file_same	FAIL file-same outside src/file/*: src/snip/snip.c:79   (file-same src/snip/snip.c)
+caught	snip: owners.txt: a stop that follows an edit with its own gravity rule, not text_follow	FAIL mark-follow outside include/text.h: src/snip/snip.c:132   (mark-follow src/snip/snip.c)
+caught	make: Enter in its buffer opens nothing	FAIL test_tools_make
+END

@@ -33,5 +33,24 @@ keys <Esc>ohkmany
 see put many in
 keys <C-y>parcel<Tab>height,weight<Tab>
 see insert into parcel (height, weight) values (@height, @weight);
-keys <Esc>:q!<CR>
+# The catalogue from the picker (Davy, 2026-12-29: "a way to create and
+# manage snippets from homeros easily, a bit like connections"): the
+# selection made a snippet, saved, used at once, then taken out.
+keys <Esc>V<Space>is
+see New snippet
+see of the selection
+keys hkmine<CR>
+see -- hkmine : what it does
+keys <Tab>my own<Tab><Esc>:w<CR>:e q.sql<CR>
+see order by region
+keys ohkmi
+see my own
+keys <C-e><Esc><Space>ishkmine
+see Ctrl-X deletes
+keys <C-x>
+see hkmine is out
+not -- hkmine
+keys :w<CR>:e q.sql<CR>
+see order by region
+keys :q!<CR>
 end

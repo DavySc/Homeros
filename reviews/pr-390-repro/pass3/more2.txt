@@ -1,0 +1,27 @@
+snip: * takes a column only the server fills~test TESTS=snip_sql~~src/snip/snip.c~ && !(c->menu && strstr(c->menu, " generated"))~
+snip: a waiting list opens after its blank's snippet ended~test TESTS=snip_sql~~src/snip/snip.c~(blank ? !S.b : e->mode~(blank ? 0 : e->mode
+snip: a procedure is no name for a blank~test TESTS=snip_sql~~src/snip/snip.c~Type Column Variable Procedure~Type Column Variable
+snip: a view is no name for a blank~test TESTS=snip_sql~~src/snip/snip.c~"Table View Type~"Table Type
+snip: a blank's names never come from a slow server~test TESTS=snip_sql~~src/snip/snip.c~else if (blank) show(e), core_changed = 1;~else if (blank) return;
+snip: a [ of Postgres's arrays taken for a quote~test TESTS=snip_sql~~src/snip/snip.c~(q == '[' && !scope_dialect(e->buf->text))~(q == '[')
+snip: a list that waited opens in another buffer~test TESTS=snip_sql~~src/snip/snip.c~if (W.b != e->buf || (blank ?~if ((blank ?
+snip: a [ before a name stays on a SQL Server connection (test_snip_sql)~test TESTS=snip_sql~~src/snip/snip.c~!scope_dialect(e->buf->text)~!sql_dialect(e->buf->text)
+sql: the picker's Enter connects nothing (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~		sql_connect(e, c);~		(void)c;
+sql: the picker lists no connections (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();~	if (what == PICK_SNIPPETS) snippets();
+tools: a :Connect heading hidden by a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -1) return i->score = !P.plen;~if (P.what == PICK_SQL && i->buf == -1) return i->score = 1;
+tools: a database Tab did not list shown only to a prompt (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL && i->buf == -2 && !P.plen) return i->score = 0;~if (P.what == PICK_SQL && i->buf == -3 && !P.plen) return i->score = 0;
+tools: the cursor steps over a :Connect heading (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~P.it[P.shown[P.sel]].buf == -1;) P.sel~P.it[P.shown[P.sel]].buf == -9;) P.sel
+tools: :Connect items with their detail and face (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!add(n, strlen(n), NULL, 0, 0, 0, f, 0)~!add(n, strlen(n), NULL, 0, 0, 0, 0, 0)
+tools: Tab in :Connect (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~case '\t':~case 0x10fffe:
+tools: Tab relists (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (!sql_expand(e, t)) relist();~if (!sql_expand(e, t) && 0) relist();
+tools: relist keeps the cursor's item (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) P.sel = k;~!memcmp(P.a + P.it[P.shown[k]].text, t, strlen(t))) (void)k;
+tools: an open :Connect picker relisted, not reopened (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (what == PICK_SQL && P.open && P.what == what) { relist(); return 0; }~if (what == PICK_SQL && P.open && P.what == what && 0) { relist(); return 0; }
+tools: the :Connect list the whole box (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~if (P.what == PICK_SQL) { *list = *pv = *outer; return; }~if (0) { *list = *pv = *outer; return; }
+tools: the detail drawn (test_sql_editor)~test TESTS=sql_editor~~src/tools/pick.c~grid_puts(g, row, c + 2 > l.x + 24 ? c + 2 : l.x + 24, end, d, strlen(d), ATTR_DIM, FACE_NONE);~(void)d;
+flows: Tab in the picker no longer reaches the SQL client (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/tools/pick.c~			if (!sql_expand(e, t)) relist();~			(void)t;
+dupes: UTF-8 encoded by hand again, not uni_put (pick.c before PR 101)~dupes~~src/tools/pick.c~	size_t n = k >= KEY_PASTE ? keys_pasted(u, 0, PROMPT - P.plen) : (size_t)uni_put((unsigned char *)u, (unsigned)k);~	size_t n = k < 0x80 ? 1 : k < 0x800 ? 2 : k < 0x10000 ? 3 : 4;¶	if (n == 1) u[0] = (char)k;¶	else {¶		int lead = n == 2 ? 0xC0 : n == 3 ? 0xE0 : 0xF0;¶		for (size_t i = n; i-- > 1; k /= 64) u[i] = (char)(0x80 + k % 64);¶		u[0] = (char)(lead + k);¶	}
+dupes: the cursor put at a line by hand again, not core_goto~dupes~~src/tools/pick.c~		core_goto(e, (size_t)line - 1, (size_t)col);~		size_t l = (size_t)line - 1, n = core_lines(e);¶		e->win->line = l < n ? l : n - 1;¶		size_t len = core_line_len(e, e->win->line);¶		e->win->col = (size_t)col < len ? (size_t)col : len;¶		core_clamp(e);¶		core_set_want(e);
+dupes: digits parsed by hand again, not match_num~dupes~~src/tools/pick.c~	long ln = match_num(&r, e);~	long ln = 0;¶	for (; r < e && *r >= '0' && *r <= '9'; r++) ln = ln > (LONG_MAX - 9) / 10 ? LONG_MAX : ln * 10 + (*r - '0');
+snip: owners.txt: a changed file told apart by hand, not file_same~dupes~~src/snip/snip.c~file_same(&id, &now)) return;~id.mtime_ns == now.mtime_ns) return;
+snip: owners.txt: a stop that follows an edit with its own gravity rule, not text_follow~dupes~~src/snip/snip.c~{ k->at = text_follow(k->at, k->right, pos, ndel, nins); }~{ k->at = k->at > pos + ndel ? k->at - ndel + nins : k->at < pos ? k->at : k->right ? pos + nins : pos; }
+make: Enter in its buffer opens nothing~test TESTS=tools_make~~src/tools/pick.c~	if (!P.open) return tools_oil_key(e, k) || make_key(e, k) || dash_key(e, k);~	if (!P.open) return tools_oil_key(e, k) || dash_key(e, k);

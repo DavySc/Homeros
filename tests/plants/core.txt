@@ -611,5 +611,6 @@ core: the float over the completion popup's side of the cursor (test_lsp_locs)~t
 core: the float cut where the popup's side had room for it (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~far = height > room && left > room;~far = 0 && height > room && left > room;
 core: the last line of a suggestion's documentation cut (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	if (md && !pum) {~	if (md) {
 core: a suggestion's float over its whole list (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~left = its - abs(pum);~left = its;
+core: a suggestion's float over the list though the other side has five rows (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~		if (room < 5 && left < 5) left~		if (left < 5) left
 core: no rows left for a suggestion's float beside a full list (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~		if (room < 5 && left < 5) left = its / 2;¶~
 core: a suggestion's float not drawn over its list (test_lsp_locs)~test TESTS=lsp_locs~~src/core/draw.c~	if (e->pum) draw_pop(e, g);~	if (e->pum && !e->pop) draw_pop(e, g);

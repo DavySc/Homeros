@@ -1,0 +1,32 @@
+=== ggOstd::v ~1200 \x13 ~300
+E 1   std::v     ■ Use of undeclared identifier 'std'
+E   1 #inc views                 Module
+    2 #inc visit                 Function  visit<typename Res>(Visitor &&visitor, Variants &&var
+W   3 #inc visit                 Function  visit(Visitor &&visitor, Variants &&variants...)
+W   4 #inc vector                Class     vector<typename Tp, typename Alloc>
+W   5 #inc void_t                Interface void_t<typename>
+W   6 #inc vscanf                Reference
+W   7 #inc variant               Class     variant<typename Types>
+W   8 #inc va_list               Reference
+    9      vfscanf               Reference
+   10 int  vprintf               Reference
+   11 doub vsscanf               Reference
+   12 ///  vwscanf               Reference
+   13 std: valarray              Class     valarray<typename Tp>
+   14      vfprintf              Reference
+   15 int  vfwscanf              Reference
+   16 {    vsprintf              Reference
+   17      vswscanf              Reference
+   18      vwprintf              Reference
+   19 }    vfwprintf             Reference
+           vsnprintf             Reference
+           vswprintf             Reference
+           variant_size          Class     variant_size<typename Variant>
+           variant_npos          Variable  const size_t
+           variant_size_v        Variable  variant_size_v<typename Variant>
+           vcpp███ormat_arg      Function  visit_format_arg(Visitor &&vis, basic_format_ar
+           vviews _alternative   Class     variant_alternative<size_t Np, typename Variant>
+           v```   _alternative_t Interface variant_alternative_t<size_t Np, typename Variant>
+ INSERT  ⎇ master  a.cpp ●                                            cpp · utf-8 
+-- INSERT --
+EXIT still running

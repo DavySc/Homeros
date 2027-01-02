@@ -1,0 +1,17 @@
+own: ClickHouse: \b and \f shown as the server escapes them~test TESTS=sql_ch~~src/sql/ch.c~strchr("0b\bf\f'", c)~strchr("0'", c)
+own: ClickHouse: a ; in a nested comment ends the statement~test TESTS=sql_ch~~src/sql/ch.c~return sql_skip(s, n, i, 1);~return sql_skip(s, n, i, 0);
+own: ClickHouse: a // comment read as code~test TESTS=sql_ch~~src/sql/ch.c~(q == '/' && d == '/') || ~
+own: ClickHouse: an IPv6 host without its brackets~test TESTS=sql_ch~~src/sql/ch.c~six = !!strchr(c->host, ':');~six = 0;
+own: ClickHouse: the rows written never told~test TESTS=sql_ch~~src/sql/ch.c~(c->wrote > 0 && ~(c->wrote > 1e18 && 
+own: ClickHouse: the server closing after an error amid the rows loses the connection~test TESTS=sql_ch~~src/sql/ch.c~return c->broke ? c->last = 1, end(c) : dead(c, NULL);~return dead(c, NULL);
+own: ClickHouse: a header's name in small letters not found~test TESTS=sql_ch~~src/sql/ch.c~!strncasecmp(p, w, k)~!strncmp(p, w, k)
+own: ClickHouse: a ; before a statement sends an empty one~test TESTS=sql_ch~~src/sql/ch.c~if (isspace((unsigned char)s[i]) || s[i] == ';') j = i + 1;~if (isspace((unsigned char)s[i])) j = i + 1;
+own: ClickHouse: a cancel under SPC l still asks for the pipeline~test TESTS=sql_ch~~src/sql/ch.c~c->state = CH_CANCEL, c->quiet = 1, c->pipe = 0;~c->state = CH_CANCEL, c->quiet = 1;
+own: ClickHouse: user - is not default~test TESTS=sql_ch~~src/sql/ch.c~if (!user) user = "default";~if (!user) user = "-";
+own: ClickHouse: the answer's Content-Length not read~test TESTS=sql_ch~~src/sql/ch.c~if (!c->chunked) c->left = (size_t)match_num(&p, f + strlen(f));~
+own: ClickHouse: the time told for an answer whose rows are not all counted~test TESTS=sql_ch~~src/sql/ch.c~((double)c->set == c->whole || (!c->grid && c->whole > 0))~((double)c->set == c->whole || !c->grid)
+own: ClickHouse: a view listed as a table~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/names.c~engine LIKE '%View'), 'V', 'T') k~engine LIKE '%View'), 'T', 'T') k
+own: ClickHouse: :Disconnect between runs says not connected~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~S[i]->nr == e->buf->nr) && S[i]->fd != -1)~S[i]->nr == e->buf->nr) && S[i]->fd >= 0)
+own: ClickHouse: a connection at rest is never closed~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~if (s->fd != -1 || s->kill >= 0) db_close(&s->db);~if (s->fd >= 0 || s->kill >= 0) db_close(&s->db);
+own: ClickHouse: SPC L sends SQL Server's SET~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~if (!s->plan || s->spec.ch || (s->plan >= COUNTS~if (!s->plan || (s->plan >= COUNTS
+own: ClickHouse: a refused login gives no hint~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~ || strstr(m, "AUTHENTICATION_FAILED")~

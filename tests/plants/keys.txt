@@ -396,6 +396,8 @@ keys: an unchanged CR LF file's last line without its newline is laid out on :w 
 keys: :w through a symlink lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~!file_real(B->full, real)~!file_full(B->full, real)
 keys: a blame.ignoreRevsFile the repository lacks lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--no-ignore-revs-file", ~
 keys: git that ends before the text is sent leaves the file unformatted (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~if (in && proc_write(id, in, len)) bad = 1;~if (in) bad |= proc_write(id, in, len);
+keys: git that ends well without the text leaves the file unformatted (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~if (in && proc_write(id, in, len)) bad = 1;~if (in) (void)proc_write(id, in, len);
+keys: a git that hangs lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~if (bad == -1) { core_msg(E, "git blame failed"); return -2; }~
 keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 :~is_ft(".odin") ? 6 :
 keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
 keys: :w formats C# under a .slang (test_keys_gq)~test TESTS=keys_gq~~src/keys/keys.c~	if (k == 5 && save) return 0;¶~

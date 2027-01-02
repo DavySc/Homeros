@@ -1,0 +1,11 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros/snippets" && printf '```sql\n-- hkping : one row\nselect 1 as pong;\n```\n' > "$XDG_CONFIG_HOME/homeros/snippets/sql.md"
+start q.sql
+see q.sql
+keys ihkp
+see one row
+keys i
+see hkpi
+$ sleep 1
+keys <C-y>
+$ sleep 2
+see zzzz

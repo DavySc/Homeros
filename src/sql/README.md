@@ -12,7 +12,8 @@ branch `claude/project-thread-osg6me`, which is never merged.
 | `pg.c` | PostgreSQL (protocol 3.0): SSLRequest, TLS (or plain text when the server has none and the line says `trust`, as libpq's `sslmode=prefer`), SCRAM-SHA-256, simple queries, cancel on a second connection, values in the server's own text |
 | `db2.c` | Db2 for i (the IBM i database host server, TLS on 9471): the SHA-1 password substitute, SQL naming with the line's schema as the default, prepare and fetch in blocks or execute, cancel on a second connection; values as the server's own VARCHAR shows them, character data in CCSID 37, 1140, 273, 1208, 1200 and 819 (`ccsid.inc`, recorded from an IBM i 7.5) |
 | `ora.c` | Oracle Database 12.1 and later (Oracle Net and TTC, as python-oracledb's thin mode speaks them; no Oracle client installed): a login with a 12c or 11g password verifier, the server proving its key too, statements cut as SQL*Plus cuts them, DBMS_OUTPUT, compilation errors, cancel on the same connection (`design/specs/OraCancel.tla`), every type decoded here |
-| `db.c` | one interface over the four clients, for the editor and the tests |
+| `ch.c` | ClickHouse (its HTTP interface, 8123 or with TLS 8443): a statement a request, cut as its own lexer reads them, rows as TabSeparatedWithNames, a server session for `SET`, `USE` and temporary tables, cancel by `KILL QUERY` on a second connection (`design/specs/ChCancel.tla`) |
+| `db.c` | one interface over the five clients, for the editor and the tests |
 | `run.c` | a script's batches, split on GO as sqlcmd 18 splits them (`GO n` too); the @variables a batch uses undeclared |
 | `flow.c` | the rows after each step of a query: its clauses found in `tsql.h`'s tokens, the query that counts them, the notes beside its lines |
 | `sql.c` | the editor's side (`include/sql.h`): F5, Alt+Break and Ctrl-C, the results split, the connections file, `:Connect`, `:Declare`, the catalog for completion |
@@ -21,8 +22,9 @@ branch `claude/project-thread-osg6me`, which is never merged.
 
 In a `.sql` buffer, F5 runs the selection, or the whole buffer when nothing
 is selected (SSMS). It sends that text or nothing: a Ctrl-V block, a NUL,
-a byte that is not UTF-8 and a file reloaded while F5 asks for a `:Declare`
-are refused with a message. Alt+Break cancels the run, and so does Ctrl-C while a run is going (a terminal sends no Break); otherwise Ctrl-C is Vim's. The results come in
+a byte that is not UTF-8, a file reloaded while F5 asks for a `:Declare` and
+a `:Declare` value that leaves a comment or a quote open (the batch's first
+line would be in it) are refused with a message. Alt+Break cancels the run, and so does Ctrl-C while a run is going (a terminal sends no Break); otherwise Ctrl-C is Vim's. The results come in
 a split below the query, which SPC r opens and closes, as SSMS's grid:
 columns as wide as the names and the first 500 rows (40 cells at most, a
 longer value cut with a …; Enter on a cell opens its whole value in a
@@ -34,7 +36,7 @@ they are (Davy, 2026-12-06); SPC r shows them here too. The terminal shows
 one tab page at a time, so there they split here. Enter on an error's
 `Msg .., Line n` line, or the line under it, goes to that line of the
 query, counted from the first line of the batch the error came in, as
-SSMS's double-click; on PostgreSQL's, Oracle's and Db2's `(at character n)` to that character
+SSMS's double-click; on the other servers' `(at character n)` to that character
 of the query. A line in a procedure (`Procedure p, Line n`, SSMS's form) is
 the procedure's, so Enter only says so. Lines count in the query as it is
 now. If the query is shown nowhere in this frame, the previous window shows
@@ -314,7 +316,7 @@ names it, and `:Connect name` sets another one, `:Connect name/db` that
 one with database db:
 
 ```
-# name  mssql|pg|db2|oracle  host[\INSTANCE][:port]  user  database  [trust] [color=red]  [pass=...]
+# name  mssql|pg|db2|oracle|clickhouse  host[\INSTANCE][:port]  user  database  [trust] [color=red]  [pass=...]
 # group Production
 work    mssql   sql01.corp   davy  Sales     trust color=red  pass=secret
 # group Local
@@ -414,6 +416,32 @@ loop in about a second, and not a `DBMS_SESSION.SLEEP`, which the server
 finishes first (python-oracledb's the same: **measured**). An Oracle buffer
 is neither formatted nor linted: Bombus has no Oracle dialect.
 
+A `clickhouse` line (Davy, 2026-12-27) is a ClickHouse server's HTTP
+interface: port 8443 with TLS, or with `trust` 8123 in plain text (8443
+there: TLS with any certificate); its user `-` is `default`, and a line
+without `pass=` logs in without a password. The run is cut on `;` as the
+server's own `Lexer.cpp` reads strings, heredocs and comments, each
+statement a request, and the ones after an error run too. SET, USE and
+temporary tables last while the connection does: they live in a session of
+the server's, which it drops after an hour without a statement or when it
+restarts; then F5 says so, runs nothing, and the next one logs in again, in
+the line's database. After each
+result come what it took and its query id (for `system.query_log`), as
+clickhouse-client says it: the time and what was read are left out of an
+answer over 1 MB, whose header goes out before the end. A `FORMAT` clause's
+answer is shown as the text it is. An error amid the rows follows the rows
+that came. Ctrl-C ends a statement within a block of it (**measured**: at
+most a second, for a block that sleeps one). SPC l asks for `EXPLAIN indexes
+= 1` and `EXPLAIN PIPELINE` of each statement that reads (the rest is passed
+over, nothing runs), SPC L makes F5 an `EXPLAIN ANALYZE`; both show the
+server's own text, not the tree grid. K shows a table's engine, keys, size,
+columns with what each takes on disk, indexes and projections, and a
+function's description; gd and the explorer's keys are the other servers'.
+`:w` and gq leave ClickHouse's SQL as it is, and nothing is linted: Bombus
+has no ClickHouse dialect. Limits: a `;` in the data after `INSERT … FORMAT
+Values` or the like ends the statement, and a quote inside an Array of
+Strings shows without its backslash.
+
 A name no line has is a SQL Server's host (`host`, `host:port`, SSMS's
 `host,port`, `host/db`) on the Windows login, alone unless a database
 follows: SSMS's Connect with only a Server name and Windows Authentication
@@ -503,7 +531,7 @@ only refuse; they are the comparison's, and `:Disconnect`, quitting and
 the next `:Compare` with other names end them, the server rolling back
 (a comparison is for reading: SSMS has none to copy).
 
-A line of the file that cannot be read (its second word none of the four, a
+A line of the file that cannot be read (its second word none of the five, a
 word missing, `pass =` with a space) comes after the connections in the
 picker and the explorer as `Line 3: ` and why, never what is in it, since
 it may hold a password; `:Connect` with its name says the same (Davy,
@@ -695,6 +723,7 @@ them it fails and says so.  For a local `make check`:
       -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
     docker run -d --name ora -e ORACLE_PASSWORD="$SQL_ORA_PASSWORD" -p 1521:1521 \
       gvenzl/oracle-free:23-slim-faststart   # ready at "DATABASE IS READY TO USE!" in its log
+    docker run -d --name ch -e CLICKHOUSE_SKIP_USER_SETUP=1 -p 127.0.0.1:8123:8123 clickhouse/clickhouse-server:26.10
 
 The passwords are test servers' only; the clients never read one from a file.
 

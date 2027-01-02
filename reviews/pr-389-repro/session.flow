@@ -1,0 +1,16 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ch clickhouse 127.0.0.1:8124 default rv trust\ndir %s ch\n' "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf "select currentDatabase() as db, count() as n from t\n" > q.sql
+start q.sql
+dump 1000
+keys <F5>
+see Query executed successfully
+dump
+$ docker restart ch2 >/dev/null; until curl -s --noproxy 127.0.0.1 http://127.0.0.1:8124/ping >/dev/null; do sleep 1; done
+keys <F5>
+dump 1500
+keys ccinsert into t values (7, 'meant for rv')<Esc><F5>
+dump 1500
+keys ccselect 'rv' w, count() n from rv.t union all select 'default', count() from default.t order by 1<Esc><F5>
+dump 1500
+keys <Esc>:qa!<CR>
+end

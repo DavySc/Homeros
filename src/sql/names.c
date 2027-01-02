@@ -117,8 +117,16 @@ const char *const names_keys[] = {
 	" UNION ALL SELECT 4, conrelid, oid, k::text, confrelid::text, r::text, j::int FROM pg_catalog.pg_constraint, unnest(conkey, confkey) WITH ORDINALITY u(k, r, j) WHERE contype = 'f' AND conrelid IN (SELECT oid FROM o) AND confrelid IN (SELECT oid FROM o) ORDER BY 1, 2, 3, 7",
 };
 
-static const char *const *const all[] = { [DB_TDS] = ms, [DB_PG] = pg, [DB_DB2] = db2, [DB_ORA] = ora };
-static const int count[] = { [DB_TDS] = sizeof ms / sizeof *ms, [DB_PG] = sizeof pg / sizeof *pg, [DB_DB2] = sizeof db2 / sizeof *db2, [DB_ORA] = sizeof ora / sizeof *ora };
+/* ClickHouse, whose databases are its schemas; its words come with the names */
+static const char *const ch[] = {
+	"SELECT s, t, k, p, c, d FROM (SELECT database s, table t, if((database, table) IN (SELECT database, name FROM system.tables WHERE engine LIKE '%View'), 'V', 'T') k, 'c' p, name c, type d, position n"
+	" FROM system.columns WHERE lower(database) <> 'information_schema' UNION ALL SELECT '', currentDatabase(), 'H', '', '', '', 0 UNION ALL SELECT '', name, 'D', '', '', '', 0 FROM system.databases) ORDER BY s, t, k, n",
+	"SELECT '', name, 'B', '', '', '' FROM system.functions UNION ALL SELECT '', name, 'f', '', '', '' FROM system.table_functions"
+	" UNION ALL SELECT DISTINCT '', arrayJoin(splitByChar(' ', lower(keyword))) w, 'K', '', '', '' FROM system.keywords WHERE match(w, '^[a-z_][a-z0-9_]*$') ORDER BY 2, 3",
+};
+
+static const char *const *const all[] = { [DB_TDS] = ms, [DB_PG] = pg, [DB_DB2] = db2, [DB_ORA] = ora, [DB_CH] = ch };
+static const int count[] = { [DB_TDS] = sizeof ms / sizeof *ms, [DB_PG] = sizeof pg / sizeof *pg, [DB_DB2] = sizeof db2 / sizeof *db2, [DB_ORA] = sizeof ora / sizeof *ora, [DB_CH] = sizeof ch / sizeof *ch };
 
 const char *names_query(int kind, int i, const char *schema)
 {

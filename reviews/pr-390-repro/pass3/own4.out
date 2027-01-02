@@ -1,0 +1,6 @@
+caught	own: a slot taken again is not dropped first	==14804==ERROR: LeakSanitizer: detected memory leaks
+caught	own: a dropped slot still counts as in use	FAIL test_image
+NOT CAUGHT	own: a dropped slot's file still hits	
+caught(build)	own: the budget drops free slots	src/image/image.c:79:32: error: unused parameter 'held_only' [-Werror=unused-parameter]
+NOT CAUGHT	own: out of memory is remembered	
+END

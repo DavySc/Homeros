@@ -30,7 +30,7 @@ P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format
 P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations
 P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
 P21 | built | Inline images | src/image | stb_image and nanosvg, Org LaTeX previews
-P22 | partial | SQL client | src/sql | SQL Server (named instances), PostgreSQL and Oracle clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server and PostgreSQL, a guard on an open transaction, K describes an object, gd opens a definition, SPC m r and :Why count the rows after each step of a query, SPC m p shows what an UPDATE or DELETE would do, SPC m s whether a query still gives the rows its saved text gives; Db2 for i the same without plans
+P22 | partial | SQL client | src/sql | SQL Server (named instances), PostgreSQL, Oracle and ClickHouse clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server, PostgreSQL and ClickHouse, a guard on an open transaction, K describes an object, gd opens a definition, SPC m r and :Why count the rows after each step of a query, SPC m p shows what an UPDATE or DELETE would do, SPC m s whether a query still gives the rows its saved text gives; Db2 for i the same without plans
 P23 | partial | Debugger | src/debug | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet); variables and their types from DWARF (C by gcc and clang, Zig by both backends; Zig's slices, optionals and error unions as Zig's own debugger scripts show them); for C# on Linux, homeros-clr on the runtime's ICorDebug: breakpoints, steps (Just My Code), Call Stack, Locals, Watch 1, unhandled exceptions, Shift+F5
 P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with interactions
 
@@ -96,7 +96,7 @@ F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ct
 F4.10 | planned | SPC a Claude | |
 F4.11 | paused | SPC o org | | cit and ciT only
 F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig, m/r/t in Odin, a/m/r/t/T/n in Go
-F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s; no SPC b s n t q H
+F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s (which also makes, edits and deletes snippets); no SPC b s n t q H
 F4.14 | built | Git UI (magit) | | P17
 F4.15 | partial | Debugger | | P23
 F4.16 | planned | Claude integration | |
@@ -113,6 +113,7 @@ F5.9 | partial | C# and .NET | | SPC m m/r/t/b/g/T/n and :CMake build the soluti
 F5.10 | partial | Odin | | see the Odin row of the languages
 F5.11 | built | Lua | tests/flow_lua.txt | see the Lua row of the languages
 F5.12 | partial | Go | | see the Go row of the languages
+F5.13 | built | ClickHouse | tests/flow_sql_ch.txt | F5, plans, K, gd, completion, the explorer and cancel on a clickhouse line
 F5.5 | partial | Other languages | | see the languages
 F6.1 | paused | Org | | P16
 F7.1 | partial | Look and UI | | Catppuccin Mocha, which-key hints, terminal, file manager, pickers, rendered markdown, images; no flavour toggle, diagnostics list, inlay hints or zen mode

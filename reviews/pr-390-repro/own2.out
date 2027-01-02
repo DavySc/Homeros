@@ -1,0 +1,5 @@
+caught	own: Ctrl-E and Ctrl-X confirm in every picker	FAIL test_tools_pick
+caught	own: a new snippet's name is not escaped	FAIL test_snip
+NOT CAUGHT	own: the area's text has no 0 at its end	
+caught	own: New snippet offered in :Connect	FAIL test_sql_editor
+END

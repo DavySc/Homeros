@@ -6,14 +6,14 @@ image: laid over bg without rounding~test TESTS=image~~src/image/image.c~* (255 
 image: the padding past the image is black, not bg~test TESTS=image~~src/image/image.c~: 0xff000000 | bg;~: 0xff000000;
 image: red and blue swapped~test TESTS=image~~src/image/image.c~<< (16 - 8 * c);~<< (8 * c);
 image: the cache ignores bg~test TESTS=image~~src/image/image.c~ && s->bg == bg~
-image: the cache ignores mtime~test TESTS=image~~src/image/image.c~s->id.mtime_ns == id.mtime_ns && ~
+image: the cache ignores mtime~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.size == id.size
 image: the cache ignores the box~test TESTS=image~~src/image/image.c~ && s->mcols == cols~
 image: the cache ignores the cell's height~test TESTS=image~~src/image/image.c~ && s->ch == ch~
 image: the cache ignores the cell's width~test TESTS=image~~src/image/image.c~ && s->cw == cw~
 image: the cache ignores the box's height~test TESTS=image~~src/image/image.c~    && s->mrows == rows && s->cw~    && s->cw
-image: the cache ignores the file's size~test TESTS=image~~src/image/image.c~ && s->id.size == id.size~
-image: the cache ignores the path~test TESTS=image~~src/image/image.c~ && !strcmp(s->path, path)~
-image: a file that does not decode is read again at every lookup~test TESTS=image~~src/image/image.c~	if (!p || (rgba && !px)) {~	if (!p || !px) {
+image: the cache ignores the file's size~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.mtime_ns == id.mtime_ns
+image: the cache takes another file of the same size and mtime~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.size == id.size && s->id.mtime_ns == id.mtime_ns
+image: a file that does not decode is read again at every lookup~test TESTS=image~~src/image/image.c~	if (rgba && !px) return 0;~	if (!px) return 0;
 image: a reused slot keeps its generation~test TESTS=image~~src/image/image.c~(unsigned char)(s->gen + 1)~s->gen
 image: draw ignores the generation~test TESTS=image~~src/image/image.c~s->gen != x->ch[3] || ~
 image: stretched to the box, not fitted~test TESTS=image~~src/image/image.c~		if (W * mh > H * mw) { H = H * mw / W; W = mw; }~		if (W * mh > H * mw) { H = mh; W = mw; }
@@ -23,7 +23,8 @@ image: put past the grid's right edge~test TESTS=image~~src/image/image.c~ && c 
 image: draw copies a cell too wide~test TESTS=image~~src/image/image.c~(size_t)s->cw * sizeof *px);~(size_t)(s->cw + 1) * sizeof *px);
 image: a frame allocates~test TESTS=image~~src/image/image.c~	const struct slot *s = &slot[x->ch[0]];~	const struct slot *s = &slot[x->ch[0]];¶	free(strdup(""));
 image: a lookup that hits allocates~test TESTS=image~~src/image/image.c~			s->used = ++tick;¶			return~			s->used = ++tick;¶			free(strdup(""));¶			return
-image: the least recently used slot is never reused~test TESTS=image~~src/image/image.c~		if ((s->path || !held_only) && (!o || s->used < o->used)) o = s;~		if ((s->path || !held_only) && !o) o = s;
+image: the least recently used slot is never reused~test TESTS=image~~src/image/image.c~		if ((s->used || !held_only) && (!o || s->used < o->used)) o = s;~		if ((s->used || !held_only) && !o) o = s;
+image: a picture the budget took out is not read again~test TESTS=image~~src/image/image.c~	*s = (struct slot){ .gen = s->gen };~	s->px = NULL, s->used = 0;
 image: no budget: every image kept~test TESTS=image~~src/image/image.c~	for (struct slot *o; held + bytes > BUDGET && (o = oldest(1));) drop(o);~
 latex: the colour is not part of the name~test TESTS=image~~src/image/latex.c~(size_t)snprintf(c, sizeof c, "%06X", (unsigned)fg)), tex, n);~0 * snprintf(c, sizeof c, "%06X", (unsigned)fg)), tex, n);
 latex: the #+LATEX_HEADER lines are not part of the name~test TESTS=image~~src/image/latex.c~fnv(14695981039346656037ULL, head, strlen(head));~fnv(14695981039346656037ULL, head, 0);
@@ -83,7 +84,7 @@ image: the wallpaper fully opaque~test TESTS=image~~src/image/image.c~onto(rgba 
 image: the wallpaper's cover cut from its top~test TESTS=image~~src/image/image.c~	src[1] = (wh - src[3]) / 2;~	src[1] = 0;
 image: the wallpaper's cover as wide as the picture~test TESTS=image~~src/image/image.c~	src[2] = wide ? ww : (int)((long long)wh * w / h);~	src[2] = ww;
 image: the wallpaper kept for another bg~test TESTS=image~~src/image/image.c~ || bg != wbg) {~) {
-image: the wallpaper kept after its file changed~test TESTS=image~~src/image/image.c~id.exists != was.exists || id.mtime_ns != was.mtime_ns || id.size != was.size~!was.exists
+image: the wallpaper kept after its file changed~test TESTS=image~~src/image/image.c~!file_same(&id, &was)~!was.exists
 win: text cells drawn opaque over the wallpaper~win WIN=win~~src/win/backend.c~paint(w->bits + at, w->dw, w->wbits ? w->wbits + at : NULL, w->dw, g,~paint(w->bits + at, w->dw, NULL, w->dw, g,
 win: rows copied on a scroll over the wallpaper~win WIN=win~~src/paint/paint.c~int k = all || (back && bs) || changed < 2 ? 0 : shift(g, b);~int k = all || changed < 2 ? 0 : shift(g, b);
 win: the wallpaper not laid at a new size~win WIN=win~~src/win/backend.c~	if (wp && (w->wdib = ~	if (0 && wp && (w->wdib =

@@ -1,0 +1,17 @@
+caught	own: the float below a list above takes a row more than the window has
+caught	own: the float on the list's side when it fits on the other
+caught	own: the list's side read the wrong way round
+caught	own: the float beyond the list keeps the other side's rows
+caught	own: an answer taken after all were called off
+caught	own: a question about the grown word makes the older ones unwanted
+caught	own: calling off leaves the oldest wanted
+NOT CAUGHT	own: another file's questions counted and cancelled
+caught	own: a new word after a complete list asks once only
+caught	own: the float is the first item's whatever is picked
+caught	own: a suggestion's info is never freed
+caught	own: a hover's answer list is never freed
+caught	own: only the first signature's text is freed
+NOT CAUGHT	own: the far half is taken though the other side has five rows
+caught	own: the float over the whole list's side where nowhere has room
+NOT CAUGHT	own: the float drawn twice, under the list too
+END

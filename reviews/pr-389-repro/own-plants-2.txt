@@ -1,0 +1,10 @@
+rv2: again is not cleared when the run ends~test TESTS=sql_ch~~src/sql/ch.c~c->state = CH_READY, c->quiet = c->again = 0;~c->state = CH_READY, c->quiet = 0;
+rv2: the KILL's answer is kept, so each wake asks for another~test TESTS=sql_ch~~src/sql/ch.c~if (!gone) k->in.n = 0, c->again = 1;~if (!gone) c->again = 1;
+rv2: a text's lines count as rows~test TESTS=sql_ch~~src/sql/ch.c~else c->set++, c->rows += !!c->grid;~else c->set++, c->rows++;
+rv2: the USE after the login is not checked~test TESTS=sql_ch~~src/sql/ch.c~c->nq > 1 ? "&session_check=1" : ""~c->nq > 2 ? "&session_check=1" : ""
+rv2: the timer is set again at every wake~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.again == 1) s->db.c.again = 2, loop_timer~s->db.c.again) loop_timer
+rv2: the KILL's timer outlives its session~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~loop_timer(none, s, -1), loop_timer(rekill, s, -1);~loop_timer(none, s, -1);
+rv2: ClickHouse told its uncommitted work is undone~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~: s->spec.ch ? " may or may not have been carried out.\n" : " may~: " may
+rv2: a backtick without its end takes the rest of the file~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~if (tsql_byte(&r, j) == '`') n = j + 1, k = TQ_IDENT;~n = j + 1, k = TQ_IDENT;
+rv2: no pause between KILLs~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~loop_timer(rekill, s, 100);~loop_timer(rekill, s, 0);
+rv2: the KILL's answer is kept (flow)~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/ch.c~if (!gone) k->in.n = 0, c->again = 1;~if (!gone) c->again = 1;

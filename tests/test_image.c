@@ -298,7 +298,8 @@ static void reuse(void)
 
 /* The budget: four 4000 x 4000 images (64 MB of pixels each, one file
    under four backgrounds) are kept; a fifth makes room by dropping the
-   least recently used, though slots are left */
+   least recently used, though slots are left.  One that took several out
+   leaves their slots free: each is read again when it is asked for */
 static void budget(void)
 {
 	static unsigned char red[4000 * 4 * 4000];
@@ -317,6 +318,14 @@ static void budget(void)
 		uint32_t px[16 * 16] = { 1 };
 		image_draw(px, 16, &first);
 		CHECK((px[0] == 0xffff0000) == (bg < 5));
+	}
+	for (unsigned bg = 7; bg <= 8; bg++) CHECK(image_load(path, 176, 176, 16, 16, bg) > 0);   /* 32 MB each */
+	for (unsigned bg = 3; bg <= 6; bg++) CHECK(image_load(path, 250, 250, 16, 16, bg) > 0);   /* 6 takes both out */
+	for (unsigned bg = 8; bg >= 7; bg--) {   /* 8 first: 6 is in 7's slot */
+		int n = image_load(path, 176, 176, 16, 16, bg);
+		CHECK(n > 0);
+		show(n, 1, 1, 0, 0, 0, 16, 16);
+		CHECK(win[0] == 0xffff0000);
 	}
 }
 

@@ -44,7 +44,9 @@ see func Println(a ...any)
 keys /Fprintln(os<CR>K
 see and writes to w. Spaces
 $ ! readlink /proc/[0-9]*/cwd | grep "go/src$"
-keys <Esc>:e! m/main.go<CR>/os.Exit<CR>dd:w<CR>
+# the program must outlive a frame: one that prints and ends while the editor
+# is busy is gone before it is drawn (its pane closes at exit 0)
+keys <Esc>:e! m/main.go<CR>/os.Exit<CR>cctime.Sleep(200 * time.Millisecond)<Esc>:w<CR>
 # SPC m r: go build, then the program on a terminal of its own
 keys <Space>mr
 see twice 21 is 42
