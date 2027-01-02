@@ -1290,9 +1290,35 @@ long ident_pat(char buf[IDENT_PAT], int g, int c)
 	return col;
 }
 
+/* Neovim's default maps of * and # in Visual mode (_visual_search()): n
+   for the selected text as it is */
+static void visual_search(Cmdarg *cap)
+{
+	char buf[sizeof E->cmd + 1] = "\\V";   /* as long as a pattern gets */
+	int back = cap->cmdchar == '#', V = VIsual_mode == 'V', down = lt(VIsual, cur());
+	Pos s = down ? VIsual : cur(), e = down ? cur() : VIsual;
+	if (V) s.col = 0, e.col = ml_len(e.lnum);
+	/* not core_visual(), which a register's keys have not refreshed; the
+	   last line's own break is none of it */
+	size_t k = 2, a = pos_byte(s), z = pos_byte(e) + (e.col < ml_len(e.lnum) ? (size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);
+	for (char c; a < z && k < sizeof buf - 2 && text_read(B->text, a, &c, 1); a++) {
+		if (c == '\n' || c == '\\') buf[k++] = '\\';
+		buf[k++] = c == '\n' ? 'n' : c;
+	}
+	buf[k] = 0;
+	/* back from a selection's end finds the selection itself first */
+	cap->count1 += back && ((long)W->line > VIsual.lnum || (V ? W->col > 0 : down));
+	nv_esc(cap);
+	if (k == 2) { core_msg(E, "E348: No string under cursor"); return; }
+	if (a < z) { core_msg(E, "The selection is too long to search for"); return; }
+	search_set(buf, back ? '?' : '/');
+	nv_next(cap);
+}
+
 static void nv_ident(Cmdarg *cap)
 {
 	int g = cap->cmdchar == 'g', c = g ? cap->nchar : cap->cmdchar;
+	if (VIsual_active && !g && VIsual_mode != 22) { visual_search(cap); return; }   /* a block's columns: not built */
 	char buf[IDENT_PAT];
 	long col = ident_pat(buf, g, c);
 	if (col < 0) { core_msg(E, "E348: No string under cursor"); clearop(cap->oap); return; }
@@ -1535,7 +1561,7 @@ static void op_zq(Oparg *oap, Cmdarg *cap, Pos origin)
 {
 	int c = cap->cmdchar;
 	setcur(origin);
-	if (mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
+	if (core_mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
 	Zq q = { .search = has("*#/?nN", c) || (c == 'g' && has("*#nN", cap->nchar)), .lines = oap->motion_type == MLINE,
 	         .b = { origin, { MAXCOL, 0, 0 } }, .at = origin };
 	if (q.search) q.k[q.n++] = '/', q.k[q.n++] = '\n';
@@ -1678,7 +1704,7 @@ static void nv_window(Cmdarg *cap)
 {
 	int c = cap->nchar;
 	long n = cap->count0, n1 = n ? n : 1;
-	if (c == ':') { cap->cmdchar = ':'; cap->nchar = 0; nv_colon(cap); return; }
+	if (c == ':') { win_mode = 0; cap->cmdchar = ':'; cap->nchar = 0; nv_colon(cap); return; }
 	if (checkclearop(cap->oap)) return;
 	int one = E->wins->next == NULL, r = 0;
 	Win *ow = E->win;
@@ -1711,6 +1737,11 @@ static void nv_window(Cmdarg *cap)
 	case 'R': r = core_win_move(E, 'R', n1); break;
 	case 'H': case 'J': case 'K': case 'L': r = one ? -1 : core_win_move(E, c, n); break;
 	case '=': core_equal(E); break;
+	/* free in Neovim, LazyVim's: Snacks' zoom toggle (SPC w m, <c-w>m), and
+	   which-key's window hydra (<c-w><space>, show() with loop = true),
+	   which CTRL-O from Insert mode does not start */
+	case 'm': core_zoom(E); break;
+	case ' ': win_mode = !win_mode && !restart_edit; break;
 	case '+': core_resize(E, 0, n1, 0); break;
 	case '-': core_resize(E, 0, -n1, 0); break;
 	case '_': case 31: core_resize(E, 0, n, 1); break;
@@ -2135,25 +2166,32 @@ void restart_insert(void)
 
 /* a command half typed: vgetorpeek() would be waiting for its next key,
    also after a whole operator or register name (oa holds them) */
-int normal_pending(void) { return npend > 0 || oa.op_type != OP_NOP || oa.regname; }
+int normal_pending(void) { return win_mode || npend > 0 || oa.op_type != OP_NOP || oa.regname; }
 /* only a count and a register are typed: Neovim checks maps for the
    command's first key there too (safe_vgetc()).  A map that runs takes them,
    as its <Cmd> does (measured: with nnoremap <Space>ff <Cmd>echo<CR>,
    "2 ffx" on "abcb" deletes one character) */
 int normal_mappable(int drop)
 {
-	if (oa.op_type != OP_NOP) return 0;
+	if (win_mode || oa.op_type != OP_NOP) return 0;
 	for (int i = 0; i < npend; i++)
 		if (pend[i] == '"') { if (++i == npend) return 0; }   /* the name is read unmapped */
 		else if (pend[i] < '0' || pend[i] > '9') return 0;
 	if (drop) { npend = 0; opcount = 0; clearop(&oa); }
 	return 1;
 }
-void normal_reset(void) { op_buf = NULL; search_reset(); sub_reset(); mouse_reset(); clearop(&oa); resel_VIsual_mode = 0; opcount = 0; VIsual_active = 0; redo_n = old_redo_n = 0; npend = 0; memset(&b_visual, 0, sizeof b_visual); }
+void normal_reset(void) { win_mode = 0; op_buf = NULL; search_reset(); sub_reset(); mouse_reset(); clearop(&oa); resel_VIsual_mode = 0; opcount = 0; VIsual_active = 0; redo_n = old_redo_n = 0; npend = 0; memset(&b_visual, 0, sizeof b_visual); }
+
+int win_mode;
 
 void normal_key(int k)
 {
 	if (k >= KEY_PASTE && cnt_from < 0) npend = 0;   /* no key's argument: the command half typed goes */
+	if (win_mode) {
+		if (k == KEY_ESC || k == KEY_BS) { win_mode = npend = 0; return; }   /* the panel's "close" and "back" */
+		if (k >= KEY_MOUSE) npend = 0;   /* the mouse works as outside it */
+		else if (!npend && k != 23) pend[npend++] = 23;
+	}
 	if (npend < (int)(sizeof pend / sizeof *pend)) pend[npend++] = k;
 	cnt_from = -1;
 	if (run()) npend = 0;
@@ -2275,7 +2313,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		}
 		cap->count0 = redo_VIsual.count;
 		cap->count1 = cap->count0 ? cap->count0 : 1;
-	} else if (VIsual_active) {
+	} else if (VIsual_active && oap->op_type != OP_ZQ) {   /* gn after Visual zq: its area stays */
 		vis_set(0, VIsual);
 		vis_set(1, cur());
 		b_visual.mode = VIsual_mode;
@@ -2326,7 +2364,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 			}
 			resel_VIsual_line_count = oap->line_count;
 		}
-		if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->motion_force == 0) {
+		if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->op_type != OP_ZQ && oap->motion_force == 0) {
 			/* a CR from CTRL-V is repeated as a typed one ("reverse what nv_replace() did") */
 			int nchar = oap->op_type != OP_REPLACE ? 0 : cap->nchar == -'\r' ? '\r' : cap->nchar;
 			if (cap->cmdchar == 'g' && (cap->nchar == 'n' || cap->nchar == 'N'))   /* "." finds the next match */

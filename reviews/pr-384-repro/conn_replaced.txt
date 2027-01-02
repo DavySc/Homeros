@@ -1,0 +1,15 @@
+# the connections file, changed in the editor, then replaced by another program (a new file moved over it) and read again
+$ mkdir -p $XDG_CONFIG_HOME/homeros && printf 'lab mssql lab.invalid me shop\n' > $XDG_CONFIG_HOME/homeros/sql
+start CONFIG_HOME/homeros/sql
+see lab.invalid
+keys A pass=secret<Esc>:w<CR>
+$ sleep 0.5; grep -q secret $XDG_CONFIG_HOME/homeros/sql
+$ printf 'lab2 mssql lab.invalid me shop pass=secret9\n' > new && mv new $XDG_CONFIG_HOME/homeros/sql
+see lab2
+keys u
+not lab2
+keys <C-r>
+see lab2
+keys :q<CR>
+end
+$ find $XDG_STATE_HOME -type f; ! grep -rq secret $XDG_STATE_HOME

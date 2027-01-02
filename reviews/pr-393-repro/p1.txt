@@ -1,0 +1,26 @@
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnAX<PageDown>Y<Esc>x
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnAX<PageDown>Y<Esc>ix<Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnAX<PageDown><Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnAX<PageDown><Esc>x
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnAX<PageDown>Y<Esc>u
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<Esc>
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<Esc>x
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<Esc>dd
+ab\nab\nab\n | QjQjQggAX<PageDown><Left>Y<Esc>
+ab\nab\nab\n | QjQjQggAX<PageDown><Left>Y<Esc>x
+ab\nab\nab\n | QjQjQggAX<PageDown><Home>Y<Esc>x
+ab\nab\nab\n | QjQjQggIX<PageDown>Y<Esc>x
+ab\nab\nab\n | QjQjQggIX<PageDown><End>Y<Esc>x
+ab\nab\nab\n | QjQjQGAX<PageUp>Y<Esc>x
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<PageUp>Z<Esc>x
+ab\nab\nab\n | QjQjQggAXW<PageDown><Left>Y<Esc>x
+ab\nab\nab\n | QjQjQggAXW<PageDown><Left>Y<PageUp>Z<Esc>
+ab\nab\nab\n | QjQjQggoX<PageDown>Y<Esc>x
+ab\nab\nab\n | QjQjQggcwX<PageDown>Y<Esc>x
+ab\nab\nab\n | QjQjQggAX<PageDown><BS>Y<Esc>
+ab\nab\nab\n | QjQjQggAX<PageDown><C-w>Y<Esc>
+ab\nab\nab\n | QjQjQggAX<PageDown><CR>Y<Esc>
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<C-o>xZ<Esc>
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<Esc>.
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<Esc>uu
+ab\nab\nab\n | QjQjQggAX<PageDown>Y<Esc>u<C-r>

@@ -5,6 +5,7 @@
 #ifndef UNDO_H
 #define UNDO_H
 #include <stddef.h>
+#include "str.h"
 #include "text.h"
 
 typedef struct Undo Undo;
@@ -50,9 +51,9 @@ int   undo_time(Undo *u, long step, int unit);
    move is over, -1 out of memory. */
 int   undo_step(Undo *u, Text *t, UndoWhere *w);
 void  undo_saved(Undo *u);               /* the text was written (u_update_save_nr) */
-/* The undo file, keyed by the SHA-256 of the text (u_compute_hash).  write:
-   0 ok, -1 errno set.  read: NULL if there is no file, it belongs to
-   another text, or it is damaged. */
-int   undo_write(const Undo *u, const Text *t, const char *path);
-Undo *undo_read(const Text *t, const char *path);
+/* The undo file's bytes (file_keep keeps them), summed with the text the tree
+   leads to.  write: into the empty f, 0 ok, -1 out of memory.  read: NULL if
+   they belong to another text, are not whole, or out of memory. */
+int   undo_write(const Undo *u, const Text *t, Str *f);
+Undo *undo_read(const Text *t, const char *p, size_t n);
 #endif

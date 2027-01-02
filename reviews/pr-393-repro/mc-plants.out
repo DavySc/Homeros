@@ -1,0 +1,132 @@
+NOT CAUGHT	control: no change (replay)	78s
+caught: FAIL test_keys_mc	keys: multiple cursors: a typed edit does not run again at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: <C-n> places no cursor at the word (test_keys_mc)	3s
+caught: 2627 sequences: 59 differ from Neovim	keys: multiple cursors: a command that changed nothing (a case swap of blanks) runs again at the cursors (conform-mc replay)	65s
+caught: 2627 sequences: 6 differ from Neovim	keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)	68s
+caught: 2627 sequences: 22 differ from Neovim	keys: multiple cursors: J moves the cursors as one edit of the lines, not joint by joint (conform-mc replay)	71s
+NOT CAUGHT	keys: multiple cursors: an insert that typed nothing leaves the cursor the primary stood on behind (test_keys_mc)	6s
+caught: FAIL test_keys_mc	keys: multiple cursors: the overlap cursor stays where the primary's own edit moved it (test_keys_mc)	3s
+caught: 2627 sequences: 4 differ from Neovim	keys: multiple cursors: Page Down in an insert runs at the cursors too (conform-mc replay)	71s
+caught: 2627 sequences: 1 differ from Neovim	keys: multiple cursors: Page Down right after O runs at the cursors (conform-mc replay)	68s
+caught: 2627 sequences: 1 differ from Neovim	keys: multiple cursors: a page key that did nothing ends an insert's span (conform-mc replay)	69s
+caught: 2627 sequences: 11 differ from Neovim	keys: multiple cursors: g; goes to another cursor's change (conform-mc replay)	66s
+caught: 2627 sequences: 2 differ from Neovim	keys: multiple cursors: g; goes to the text an insert shows at another cursor (conform-mc replay)	75s
+caught: FAIL test_keys_mc	keys: multiple cursors: a Normal mode paste goes in at every cursor (test_keys_mc)	5s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert at the cursors loses what was pasted into it (test_keys_mc)	5s
+caught: FAIL test_keys_mc	keys: multiple cursors: a paste in an insert is taken for a click (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: the cursors left on one place stay two (conform-mc replay)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: CTRL-L keeps the cursors (test_keys_mc)	3s
+caught: 2627 sequences: 500 differ from Neovim	keys: multiple cursors: ]C after CTRL-L steps to the primary's place then out of their order on the lines (conform-mc replay)	67s
+caught: FAIL test_keys_mc	keys: multiple cursors: a replay starts from the registers the replay before it left (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: of two cursors an edit puts on one place the later on the lines stays (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a cursor a replay moves goes after those at its new place (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: the cursors run in the marktree's order, not as they were placed (conform-mc replay)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a replay that leaves the cascade's window or buffer goes on there (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a Visual command runs again from its redo buffer (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a reload keeps the cursors (test_keys_mc)	5s
+caught: FAIL test_keys_mc	keys: multiple cursors: a buffer filled anew keeps the cursors (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: gQ restores cursors past the text's end (test_keys_mc)	6s
+caught: FAIL test_keys_mc	keys: multiple cursors: gQ in a recording restores (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: ]C sets no jump mark (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: ]C leaves the cursor on the line break (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: 3Q toggles a cursor (test_keys_mc)	5s
+caught: FAIL test_keys_mc	keys: multiple cursors: Q in a recording toggles (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: d[C with cursors is not refused (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: every replay writes the clipboard (test_keys_mc)	6s
+caught: FAIL test_keys_mc	keys: multiple cursors: the register "" uses is the last replay's (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: the primary's Visual and Insert marks are the last replay's (test_keys_mc)	6s
+caught: FAIL test_keys_mc	keys: multiple cursors: the view's top line is the last replay's (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: the column j keeps is the last replay's (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a command that edits another buffer than it began in cascades there (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: <C-n> searches the string unescaped (test_keys_mc)	6s
+caught: FAIL test_keys_mc	keys: multiple cursors: <C-n>'s pattern keeps the last search's offset (test_keys_mc)	5s
+caught: FAIL test_keys_mc	keys: multiple cursors: a replay left in Insert or Visual mode or with an operator open stays so (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: what is typed in Insert mode shows at the cursors only at Esc (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a BS in Insert mode is previewed, not run, at the cursors (test_keys_mc)	3s
+NOT CAUGHT	keys: multiple cursors: the command that begins an insert runs at the cursors before an autoindent is used (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: the cursors stay after the inserted text at Esc (test_keys_mc)	3s
+caught: 2627 sequences: 5 differ from Neovim	keys: multiple cursors: an insert's command that beeped and changed nothing keeps its cursor (conform-mc replay)	73s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert span starts on the last character, not past the line's end (test_keys_mc)	4s
+NOT CAUGHT	keys: multiple cursors: an insert span's anchor past the line's end holds for the commands it stuffs too (test_keys_mc)	6s
+caught: 2627 sequences: 17 differ from Neovim	keys: multiple cursors: a replay's keys go after the Esc that ends it, so what its command stuffs runs last (test_keys_mc)	76s
+caught: 2627 sequences: 1 differ from Neovim	keys: multiple cursors: a replay's keys are mapped (conform-mc replay)	68s
+caught: FAIL test_keys_mc	keys: multiple cursors: a replayed BS joins lines the primary's did not (test_keys_mc)	4s
+NOT CAUGHT	keys: multiple cursors: an insert span's Esc takes the autoindent it began with (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a counted change runs in spans at the cursors (conform-mc replay)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a BS that did nothing runs at the cursors (conform-mc replay)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: Enter leaves a cursor after it on the line it split (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a replay runs in the primary's Insert mode state (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert at the cursors is more than one undo step (test_keys_mc)	3s
+NOT CAUGHT	keys: multiple cursors: the cursor the primary stood on gets a preview too (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: the replays leave curswant set, so j takes the last replay's column (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: <C-n> on a place that has a cursor adds a second one there (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a replay its register's beep leaves in Insert mode stays there (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: the insert CTRL-O returns to runs at the cursors after a command that changed nothing (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: CTRL-O leaves the insert's tail unrun at the cursors (test_keys_mc)	2s
+END
+NOT CAUGHT	control: no change (replay)	79s
+caught: FAIL test_keys_mc	keys: multiple cursors: the command CTRL-O runs cascades with the insert (test_keys_mc)	2s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert CTRL-O resumed without the cursors runs whole at them at Esc (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert goes on after its cursors were dropped (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: CTRL-R and CTRL-G run at the cursors without the key after them (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: CTRL-A runs at the cursors as a key, not as what it inserted (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a click in an insert runs at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: CTRL-G and its key run at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: an arrow key in an insert is previewed at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: an arrow key that did nothing at the primary runs at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a CTRL-W that did nothing at the primary runs at the cursors (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: a CTRL-U that did nothing at the primary runs at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: a key that did nothing at the primary is dropped wherever the cursor is (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: duplicates go in the order of their places, not of placing (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert begun in Visual mode runs in spans at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: an insert a register began runs in spans at the cursors (test_keys_mc)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: an error at one cursor drops the next one's macro (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: Ctrl-C does not stop the rest (test_keys_mc)	4s
+caught: 2627 sequences: 61 differ from Neovim	keys: multiple cursors: a motion that fails at the cursor ends zq there, where Neovim's clearopbeep() keeps the operator so the motion still steps (conform-mc replay)	70s
+caught: 2627 sequences: 85 differ from Neovim	keys: multiple cursors: zq's first step is never where the motion lands from just before the start (conform-mc replay)	70s
+caught: 2627 sequences: 21 differ from Neovim	keys: multiple cursors: zq's first step of a motion that keeps its column ("j") is not on the start's line (conform-mc replay)	67s
+caught: 2627 sequences: 1 differ from Neovim	keys: multiple cursors: a zq step that stays ("t" before its character) is not tried again from the next character (conform-mc replay)	72s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq stops at the buffer's end where 'wrapscan' takes a search around it (conform-mc replay)	3s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq goes around the buffer past its first step (conform-mc replay)	3s
+caught: 2627 sequences: 31 differ from Neovim	keys: multiple cursors: zq of a search starts at the cursor, not at the match there (conform-mc replay)	70s
+caught: 2627 sequences: 4 differ from Neovim	keys: multiple cursors: a block line shorter than the block gets no step at its end (conform-mc replay)	66s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq's steps leave their message ("search hit BOTTOM") (test_keys_mc)	4s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq leaves the matches highlighted, so the cursors do not show (test_keys_mc)	3s
+caught: 2627 sequences: 97 differ from Neovim	keys: multiple cursors: zq leaves the primary where it began, not on a step (conform-mc replay)	72s
+caught: 2627 sequences: 5 differ from Neovim	keys: multiple cursors: zq's first step from the line above does not cross into its start ('whichwrap' l) (conform-mc replay)	63s
+caught: 2627 sequences: 3 differ from Neovim	keys: multiple cursors: zq's search steps leave the search going forward (conform-mc replay)	71s
+caught: 2627 sequences: 2 differ from Neovim	keys: multiple cursors: zq's steps leave jumps (conform-mc replay)	59s
+caught: FAIL test_keys_mc	keys: multiple cursors: zq goes in the redo buffer, so . places the cursors again instead of what it repeated (conform-mc replay)	6s
+caught: 2627 sequences: 2 differ from Neovim	keys: multiple cursors: zq takes a text object (conform-mc replay)	75s
+caught: 2627 sequences: 56 differ from Neovim	keys: multiple cursors: zq's steps drop the motion's count (conform-mc replay)	76s
+caught: 2627 sequences: 59 differ from Neovim	keys: multiple cursors: Visual Q places no cursors (conform-mc replay)	72s
+caught: FAIL test_keys_mc	keys: multiple cursors: SPC M is not zq* (test_keys_mc)	6s
+caught: 2627 sequences: 19 differ from Neovim	keys: multiple cursors: a linewise motion in a Visual area steps from where the area begins on its line, not from its start (conform-mc replay)	60s
+caught: 2627 sequences: 156 differ from Neovim	keys: multiple cursors: Visual zq steps through the whole buffer, not the area (conform-mc replay)	310s
+caught: 2627 sequences: 3 differ from Neovim	keys: multiple cursors: zq in a block ended by $ stops at the block's right column (conform-mc replay)	71s
+caught: FAIL test_keys_mc	keys: multiple cursors: after zq of a search gv selects the cursor's character, not its match (conform-mc replay)	5s
+caught: 2627 sequences: 2 differ from Neovim	keys: multiple cursors: zq runs while a macro is recorded (conform-mc replay)	66s
+caught: 2627 sequences: 7 differ from Neovim	keys: / and Enter with no pattern drop the last offset, where Neovim's do_search() keeps it (conform-mc replay)	65s
+caught: 2627 sequences: 3 differ from Neovim	keys: multiple cursors: a mark motion of {} ( or ) inside a zq step ends keepjumps for the rest of it (conform-mc replay)	65s
+caught: 2627 sequences: 25 differ from Neovim	keys: multiple cursors: zq from Insert's CTRL-O places its cursors only once the insert ends (conform-mc replay)	38s
+caught: 2627 sequences: 26 differ from Neovim	keys: multiple cursors: zq's target from Insert's CTRL-O is typed as text (conform-mc replay)	28s
+caught: 2627 sequences: 3 differ from Neovim	keys: multiple cursors: zq from Insert's CTRL-O at a line's end moves the primary off its step (conform-mc replay)	27s
+caught: 2627 sequences: 2 differ from Neovim	keys: multiple cursors: zqg'a steps without its mark (conform-mc replay)	30s
+caught: 2627 sequences: 1 differ from Neovim	keys: multiple cursors: zq with a motion that fails at the cursor is dropped (conform-mc replay)	30s
+caught: 2627 sequences: 12 differ from Neovim	keys: multiple cursors: zq with gn is kept for . past the end of the operators' table (conform-mc replay)	30s
+caught: 2627 sequences: 5 differ from Neovim	keys: multiple cursors: gn after Visual zq takes the place of its area (conform-mc replay)	29s
+caught: 2627 sequences: 2 differ from Neovim	keys: multiple cursors: a Visual zq leaves the next zq keeping to its area (conform-mc replay)	28s
+caught: FAIL test_keys_mc	core: multiple cursors: undo leaves the cursors where the inverse edits put them (test_keys_mc)	4s
+caught: FAIL test_keys_mc	core: multiple cursors: an edit does not move the cursors (conform-mc replay)	3s
+caught: FAIL test_keys_mc	core: multiple cursors: a cursor draws as text (test_keys_mc)	3s
+caught: FAIL test_keys_mc	core: multiple cursors: a cursor past a line's end draws nothing (test_keys_mc)	4s
+caught: FAIL test_keys_mc	core: multiple cursors: undo leaves the cursors out of place order (test_keys_mc)	3s
+caught: FAIL test_keys_mc	core: multiple cursors: an insert's region starts move with the text put in at them (conform-mc replay)	3s
+caught: FAIL test_keys_mc	core: multiple cursors: a cursor past the end of a line the window's bottom cuts draws (test_keys_mc)	4s
+END
+caught: 2627 sequences: 3 differ from Neovim	keys: multiple cursors: an insert that typed nothing leaves the cursor the primary stood on behind (test_keys_mc, with the replay)	81s
+caught: 2627 sequences: 23 differ from Neovim	keys: multiple cursors: the command that begins an insert runs at the cursors before an autoindent is used (test_keys_mc, with the replay)	61s
+caught: 2627 sequences: 5 differ from Neovim	keys: multiple cursors: an insert span's anchor past the line's end holds for the commands it stuffs too (test_keys_mc, with the replay)	66s
+caught: 2627 sequences: 1 differ from Neovim	keys: multiple cursors: an insert span's Esc takes the autoindent it began with (test_keys_mc, with the replay)	64s
+caught: 2627 sequences: 306 differ from Neovim	keys: multiple cursors: the cursor the primary stood on gets a preview too (test_keys_mc, with the replay)	63s
+END

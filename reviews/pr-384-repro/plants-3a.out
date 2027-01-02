@@ -1,0 +1,106 @@
+caught	undo: undo leaves the group open (Undo_noclose)
+caught	undo: a group undone first edit first
+caught	undo cap: 1,000 changes kept instead of 1,001
+caught	undo file: a change that does not apply is accepted
+caught	undo file: numbers from the file taken as they are
+caught	undo file: a newhead that is not the newest change accepted
+caught	undo: flags after an undo are the group's after
+caught	undo file: the saved cursor is lost
+caught	undo: the span ends too early after a redo
+caught	undo: a count at the end of long's range overflows (review finding 5)
+caught	undo: a failed undo counts as done
+caught	undo: a group's first edits stay undone when a later one finds no memory
+caught	undo file: its sum not looked at, so a torn one is believed (UndoKeep_torn, UndoKeep_nostamp)
+caught	undo file: the text left out of its sum (UndoKeep_nostamp)
+caught	undo file: a shorter one leaves the end of the longer
+caught	core: :w keeps no undo (UndoKeep_nowrite)
+caught	core: a crash's text is shown without a change of its own (UndoKeep_ontree)
+caught	core: a start with no memory for the change a crash's text becomes goes on without it
+caught	core: a start refused for want of memory removes the crash's journal
+caught	core: the connections file's undo is kept, passwords and all
+caught	core: an undo file that cannot be written is not said
+caught	core: the changes of a history read back reach nobody, the journal neither
+caught	core: a history read back counts as changes to save
+caught	core: a file read again keeps no undo (UndoKeep_noreload)
+caught	core: the connections file's undo is kept once the file is gone, passwords and all
+caught	core: the first typing after a crash's text joins its change
+caught	core: a crash's empty text comes back by Ctrl-R as an empty line
+caught	core: u below a crash's text in an empty file gives an empty line
+caught	core: :e refused for want of memory leaves the empty buffer half made
+caught	core: an undo file that cannot be written hides what the formatter said
+caught	core: no undo kept when another program's version was set aside
+caught	file: an undo file in a folder there already is readable by all
+caught	journal: the base's last bytes left out of its sum
+caught	journal: one lane left out of the base's sum
+caught	journal: another multiplier in the base's sum, so journals on disk go unread
+caught	journal: the base's sum without its rotation, so journals on disk go unread
+caught	flows: a start does not read the undo the last editor kept (UndoKeep_today)
+caught	core: a write skips the BufWritePre (test_keys_gq's format on :w)
+caught	core: :wa stops at the first buffer that fails (test_keys_gq)
+caught	core: :wa hides a failed write behind the next message (test_keys_gq)
+caught	core: :wa formats the current buffer, not the one it writes (test_keys_gq)
+caught	core: :wa leaves the buffer it wrote current (test_keys_gq)
+caught	core: :wa! does not overwrite (test_keys_gq)
+caught	core: :wa tells only the first failure (test_keys_gq)
+caught	core: :wa does not say which buffer has no name (test_keys_gq)
+caught	core: written hides what the formatter said
+caught	core: :wa puts one file's message before the next one's
+caught	core: :wa formats a hidden file with another file's cursor
+caught	core: :wa formats a file apart from the window that shows it, whose cursor slips
+caught	core: :wa does not tell where another program's version is kept
+caught	core: :wa leaves an unlisted buffer unsaved
+caught	keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)
+caught	keys: gqq is not gqgq (test_keys_gq)
+caught	keys: v $ gq takes the next line too, as if gq did not work on lines (test_keys_gq)
+caught	keys: the save looks for .slang only in the file's own directory (test_keys_gq)
+caught	keys: a relative path looks for .slang from the root, not the working directory (test_keys_gq)
+caught	keys: gq joins a whole paragraph before breaking it, so its undo grows with the square of its size (test_keys_gq)
+caught	keys: the cursor below sqlfmt's edit does not move with it, so it lands on other text (test_keys_gq)
+caught	keys: verible without Davy's 4-space indent (test_keys_gq)
+caught	keys: gq sends verible the whole text, not its lines (test_keys_gq)
+caught	keys: :Format sends verible --lines (test_keys_gq)
+caught	keys: :w formats a .sv buffer with no .slang above it (test_keys_gq)
+caught	keys: verible's edit runs to the end of the text, so the cursor below it moves onto other text (test_keys_gq)
+caught	keys: a hanging verible is never killed (test_keys_gq)
+caught	keys: verible's stderr goes into the buffer (test_keys_gq)
+caught	keys: .svh, .v and .vh buffers are not formatted with Verible (test_keys_gq)
+caught	keys: :w leaves a Zig file as typed (test_keys_gq, zig)
+caught	keys: a whole-text format replaces the whole text, so a mark on a line it leaves is lost (test_keys_gq, zig)
+caught	keys: :Format on a Zig file that does not parse, or with no zig fmt for the zig on PATH, says nothing (test_keys_gq, zig)
+caught	keys: :w formats C under any directory, not only under a .clang-format (test_keys_gq)
+caught	keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)
+caught	keys: gq sends clang-format verible's --lines a-b (test_keys_gq)
+caught	keys: gq and :Format run clang-format with no .clang-format above (test_keys_gq)
+caught	keys: gq over several lines sends clang-format the first line only (test_keys_gq)
+caught	keys: gq formats one line less than the operator covers (test_keys_gq)
+caught	keys: :Format does nothing on a .sql buffer (test_keys_gq)
+caught	keys: a failed verible's output is applied, emptying the buffer (test_keys_gq)
+caught	keys: dotnet format given the others' 1 s (test_keys_gq)
+caught	keys: dotnet format's copy named by the path as typed (test_keys_gq)
+caught	keys: :w lays out all of a C file in a repository, not only the lines changed since HEAD (test_keys_gq)
+caught	keys: :w runs clang-format on a file with no line changed since HEAD (test_keys_gq)
+caught	keys: :Format of a C file in a repository lays out only the lines changed since HEAD (test_keys_gq)
+caught	keys: a CR LF file's lines all count as changed since HEAD (test_keys_gq)
+caught	keys: a C file new since HEAD is not laid out on :w (test_keys_gq)
+caught	keys: clang-format is told only the first lines changed since HEAD (test_keys_gq)
+caught	keys: an unchanged last line without its newline is laid out on :w (test_keys_gq)
+caught	keys: an unchanged CR LF file's last line without its newline is laid out on :w (test_keys_gq)
+caught	keys: :w through a symlink lays out the whole file (test_keys_gq)
+caught	keys: a blame.ignoreRevsFile the repository lacks lays out the whole file (test_keys_gq)
+caught	keys: git that ends before the text is sent leaves the file unformatted (test_keys_gq)
+caught	keys: a .cs buffer has no formatter (test_keys_gq)
+caught	keys: dotnet format's copy left beside the file (test_keys_gq)
+caught	keys: :w formats C# under a .slang (test_keys_gq)
+caught	keys: dotnet format's CRs reach the buffer (test_keys_gq)
+caught	keys: dotnet format given a CR LF copy (test_keys_gq)
+caught	keys: dotnet format runs on an unwritten copy (test_keys_gq)
+caught	keys: dotnet format's stdout kept before the file (test_keys_gq)
+caught	keys: a formatter that prints nothing empties the file on :w
+caught	keys: a formatter that prints only a line end empties the file on :w
+caught	keys: a formatter's output that stops in a line is taken
+caught	keys: a file of blanks that a formatter empties is refused
+caught	core: followers hear of an edit before its memory is there
+NOT CAUGHT	mine3: a log that grows is summed though nothing was ever changed in it
+caught	mine3: a changed file's growth keeps no undo
+NOT CAUGHT	mine3: only a growth keeps the undo, a file read anew does not
+END

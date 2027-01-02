@@ -1,0 +1,38 @@
+abc def\nghi jkl\nmno pq\nrst\n | QjQji<LeftMouse:2,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjo<LeftMouse:2,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjO<LeftMouse:0,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjA<LeftMouse:0,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjcw<LeftMouse:0,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjS<LeftMouse:3,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQji<LeftMouse:2,6><LeftRelease:2,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQji<ScrollWheelDown:1,1>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<ScrollWheelDown:1,1>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjo<ScrollWheelDown:1,1>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQji<ScrollWheelUp:1,1>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<ScrollWheelUp:1,1>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<ScrollWheelDown:1,1><ScrollWheelDown:1,1>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQji<LeftMouse:2,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjiX<LeftMouse:2,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjo<LeftMouse:2,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjO<LeftMouse:0,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjA<LeftMouse:0,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjcw<LeftMouse:0,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjS<LeftMouse:3,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQji<LeftMouse:2,6><LeftRelease:2,6>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQji<ScrollWheelDown:1,1>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjiX<ScrollWheelDown:1,1>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjo<ScrollWheelDown:1,1>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQji<ScrollWheelUp:1,1>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjiX<ScrollWheelUp:1,1>Y<Esc>
+    abc def\n    ghi jkl\n    mno pq\nrst\n | QjQjiX<ScrollWheelDown:1,1><ScrollWheelDown:1,1>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6><Left>Z<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6><Right>Z<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6><Home>Z<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6><Up>Z<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6><BS>Z<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6>Y<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6>Y<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:1,6>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:0,4>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjiX<LeftMouse:2,6>Y<Esc>g;

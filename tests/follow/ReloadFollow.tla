@@ -5,7 +5,11 @@
 EXTENDS FileReload, Sequences, FileReloadT
 VARIABLES h, n
 Act(e) ==
-  CASE e = "OutsideTrunc" -> OutsideTrunc /\ UNCHANGED ours
+  CASE e = "Look" -> Look /\ UNCHANGED ours
+    [] e = "MoveLook" -> MoveLook /\ UNCHANGED ours
+    [] e = "Rename" -> Move(FALSE)
+    [] e = "Copy" -> Move(TRUE)
+    [] e = "OutsideTrunc" -> OutsideTrunc /\ UNCHANGED ours
     [] e = "OutsideData" -> OutsideData /\ UNCHANGED ours
     [] e = "OutsideDelete" -> OutsideDelete /\ UNCHANGED ours
     [] e = "Wake" -> Wake /\ UNCHANGED ours
@@ -19,6 +23,7 @@ Act(e) ==
 TInit == Init /\ h \in T /\ n = 0
 TNext == /\ n < Len(h) /\ n' = n + 1 /\ h' = h /\ Act(h[n'][1])
          /\ h[n'][2] = text' /\ h[n'][3] = modified' /\ h[n'][4] = changed'
+         /\ h[n'][5] = odd'
 \* every branch must go on, so this holds only while a step's outcome is fixed by what is seen
 Follows == n < Len(h) => ENABLED TNext
 =============================================================================

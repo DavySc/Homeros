@@ -12,7 +12,7 @@
 
 enum { N = 10000 };
 static const char *const TEXT[] = { "a", "b", "A", "B", " ", "\t", "x", ".", "_", "-", "1", "é", "e\xcc\x81", "\xc3\x9f", "*", "(" };
-static const char *const LIT[] = { "a", "b", "A", "x", " ", ".", "\\.", "_", "-", "1", "é", "e", "\\t", "~", "\\%d97", "\\%x41", "[", "\\[",
+static const char *const LIT[] = { "a", "b", "A", "x", " ", ".", "\\.", "_", "-", "1", "é", "e", "e\xcc\x81", "\\t", "~", "\\%d97", "\\%x41", "[", "\\[",
                                    "\\/", "*", "{", "\\{", "\\}", "}", "\\\\", "/", "%", "\\e", "=", "?", "+", "@", "<", ">", "(", ")", "|", "&", "\\*", "\\~" };
 static const char *const CLS[] = { ".", "\\s", "\\S", "\\w", "\\W", "\\a", "\\l", "\\u", "\\d", "\\D", "\\k", "\\i", "\\h", "\\x", "\\p",
                                    "[ab]", "[^a ]", "[a-c]", "[[:upper:]]", "[[:alpha:]x]", "[]a]", "[-x]", "[^]]", "[a\\-]", "[\\t ]",
@@ -34,6 +34,15 @@ static const char *const FIXED[][2] = {
 	{ "\\%(b\\ze\\)\\@=x\\|bc", "abcd" },                /* \ze in a look-ahead is undone when what follows fails */
 	{ "e\\{3,1}\\k", "xe\xcc\x81" },                     /* a repeat takes e from e + U+0301 */
 	{ "e*", "e\xcc\x81" "_e" },                             /* but a match does not end before U+0301 */
+	/* typed with its composing characters: one atom, in any order, some of them or one alone */
+	{ "e\xcc\x81x", "xe\xcc\x81xe\xcc\x81" "e" },
+	{ "x\xcc\x81\xcc\x80", "xx\xcc\x81x\xcc\x80\xcc\x81" "x" },
+	{ "a\xcc\x80", "ba\xcc\x81\xcc\x80" "b" },
+	{ "\xcc\x81", "ax\xcc\x81" "b" },
+	{ "xe\xcc\x81", "xa\xcc\x81" "xe\xcc\x81" },
+	{ "\\*\xcc\x81", "b *\xcc\x81 b" },   /* an escaped one takes none */
+	{ "\\t", "\t\xcc\x81x\ty" },   /* a tab and its accent are two characters; no match ends between them */
+	{ "a\\{2}b", "aaab" },
 	{ "\\ck", "a\xe2\x84\xaa" },                         /* the Kelvin sign folds to k: a match may begin on a byte past 0x7f */
 };
 enum { NF = sizeof FIXED / sizeof *FIXED };

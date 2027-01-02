@@ -1412,7 +1412,7 @@ static void goals(const char *log)
 	int nwin;
 	Buf *b = gwin_buf(&e, &nwin);
 	/* nothing known yet: lean.nvim's on_processing */
-	CHECK(b && nwin == 2 && e.win == lean && e.buf == lean->buf && b->nonumber);
+	CHECK(b && nwin == 2 && e.win == lean && e.buf == lean->buf && b->nonumber && b->nomodifiable && b->nofile);
 	CHECK(text_len(b->text) == 19 && text_read(b->text, 0, got, 19) == 19 && !memcmp(got, "Processing file...\n", 19));
 	Str w = { 0 };
 	size_t ng = 0;

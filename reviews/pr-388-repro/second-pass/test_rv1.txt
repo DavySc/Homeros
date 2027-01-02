@@ -1,0 +1,11 @@
+0 25 90 1 12 90 1 12 90 1 49 90 0 | 1 25 90 1 12 90 1 12 90 1 49 90 0 | seed 717 step 27 (goto): current window 0 without zoom, 1 with
+2 49 46 1 16 134 0 17 134 0 16 45 1 16 45 1 16 44 0 | 1 49 46 1 16 134 0 17 134 0 16 45 1 16 45 1 16 44 0 | seed 877 step 39 (goto): current window 2 without zoom, 1 with
+5 8 180 0 8 180 0 8 180 0 25 91 1 8 89 0 9 89 0 8 89 0 | 6 8 180 0 8 180 0 8 180 0 25 91 1 8 89 0 9 89 0 8 89 0 | seed 1194 step 37 (goto): current window 5 without zoom, 6 with
+3 49 91 1 10 89 0 10 89 0 10 89 0 10 89 0 9 89 0 | 2 49 91 1 10 89 0 10 89 0 10 89 0 10 89 0 9 89 0 | seed 1666 step 23 (goto): current window 3 without zoom, 2 with
+2 16 180 0 33 60 1 17 61 1 16 61 1 33 59 0 | 3 16 180 0 33 60 1 17 61 1 16 61 1 33 59 0 | seed 1799 step 37 (goto): current window 2 without zoom, 3 with
+3000 sequences: 5 differ first at a goto, 0 at another command (26686 gotos compared)
+not zoomed: from the top right window (x 90), CTRL-W j enters window 3 at x 90
+zoomed: from the top right window (x 90), CTRL-W j enters window 3 at x 90
+double click on the upper window's line: zoom 1, current is the upper 1, visual 0, line 0
+after j k: zoom 1
+double click on the zoomed window's line: zoom 0, current is the upper 1

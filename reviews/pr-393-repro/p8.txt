@@ -1,0 +1,10 @@
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<PageDown><BS>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<PageDown><C-u>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQl0iXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | lQlQ0iXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iX<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0i<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggiXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggA XYZ<PageDown><C-w>W<Esc>

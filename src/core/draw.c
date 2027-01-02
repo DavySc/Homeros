@@ -1219,7 +1219,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	if (w->col > len) w->col = len;
 	int m = !cur ? 0 : e->mode == MODE_CMDLINE ? 6 : e->mode == MODE_INSERT ? 4 + !!e->ks.replace
 	      : e->ks.visual == 'v' ? 1 : e->ks.visual == 'V' ? 2 : e->ks.visual ? 3 : 0;
-	const struct Frame *line = line_frame(w, 0);
+	const struct Frame *line = line_frame(e, w, 0);
 	int held = line && line == e->drag;
 	unsigned char c = held ? FACE_STATUS_LINE_HELD : cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;
 	unsigned char u0 = held ? c : 0;   /* under the pills' round ends */
@@ -1240,6 +1240,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	stl_add(&t, " ", c, 0);
 	stl_add(&t, name_of(b), c, 0);
 	stl_add(&t, core_modified(b) ? " \xe2\x97\x8f " : " ", c, 0);
+	if (e->layout->zoom) stl_add(&t, "(zoomed) ", c, 0);
 	/* a SQL buffer's connection, marked while logged in (package 22's,
 	   agreed by thread 0): SSMS's status bar names it */
 	const char *conn = sql_status(e, b);
@@ -1656,9 +1657,10 @@ static void draw_all(Editor *e, Grid *g, int cur)
 	win_drawn(e);
 	grid_clear(g);
 	for (Win *w = e->wins; w; w = w->next) {
+		if (e->layout->zoom && w != e->win) continue;
 		draw_win(e, g, w);
 		if (w->frame->vsep) {
-			unsigned char f = line_frame(w, 1) == e->drag ? FACE_WIN_SEPARATOR_HELD : FACE_WIN_SEPARATOR;
+			unsigned char f = line_frame(e, w, 1) == e->drag ? FACE_WIN_SEPARATOR_HELD : FACE_WIN_SEPARATOR;
 			for (int r = 0; r < w->h; r++)
 				if (grid_put(g, w->y + r, w->x + w->w, (const unsigned char *)"│", 3, 1, ATTR_COL_LINE))
 					paint(g, w->y + r, w->x + w->w, 1, f);

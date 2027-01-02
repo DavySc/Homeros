@@ -11,7 +11,7 @@
 (* tenth of a second or so; a turn takes no time, so a command that runs   *)
 (* for a while adds its own length to the bound.                           *)
 (* Broken variants, each must fail:                                        *)
-(*  "current"  only the buffer on screen is looked at (main.c until then)  *)
+(*  "current"  only the buffer on screen is looked at (main.c before)      *)
 (*  "poll"     the loop always sleeps with a timeout (fails Quiet)         *)
 (*  "restart"  each new change starts the wait again                       *)
 (***************************************************************************)

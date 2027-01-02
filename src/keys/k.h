@@ -34,6 +34,7 @@ int  gchar(Pos p);                    /* code point at p, NUL at the end of line
 int  gchar_cursor(void);
 int  clen(const char *s, long n, long i);   /* bytes of the character at s[i] */
 long head(const char *s, long i);           /* start of the character holding s[i] */
+int  composes(int c);
 int  whitechar(const char *s, long n, long i);
 int  inc(Pos *p);
 int  dec(Pos *p);
@@ -209,6 +210,7 @@ void stuff_key(int k);
 void stuff_num(long n);
 void typebuf_ins(const int *k, long n);  /* an executed register */
 int  stuff_empty(void);
+extern int win_mode;                   /* CTRL-W SPC: each command is CTRL-W's until <Esc>, <BS> or : */
 extern int key_stuffed, key_typed;      /* KeyStuffed, KeyTyped */
 
 /* insert mode (edit.c) */
@@ -260,10 +262,10 @@ void normal_reset(void), ops_reset(void), edit_reset(void), motion_reset(void);
 extern int finish_op;
 extern int redo_busy;
 void redo_keep(int keep);   /* save (1) and restore (0) the redo buffers around a cascade */
-void search_set(const char *pat);   /* setreg('/') */
+void search_set(const char *pat, int dir);   /* setreg('/') and v:searchforward: '/' or '?' */
 
 /* multiple cursors (mc.c) */
-extern int mc_replay, mc_edit, mc_ran_reg, mc_anchor;
+extern int mc_edit, mc_ran_reg, mc_anchor;
 long mc_n(void);
 void mc_Q(long count0);
 void mc_clear(void);

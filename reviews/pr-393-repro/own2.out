@@ -1,0 +1,21 @@
+NOT CAUGHT	control: no change (replay)	121s
+caught: 2668 sequences: 13 differ from Neovim	own2 a: Home and End after a jump run at the cursors (replay)	66s
+caught: 2668 sequences: 10 differ from Neovim	own2 b: End after a jump runs at the cursors (replay)	72s
+caught: 2668 sequences: 1 differ from Neovim	own2 c: Esc restarts after a jump (replay)	82s
+NOT CAUGHT	own2 d: CTRL-C restarts after a jump (replay)	86s
+NOT CAUGHT	own2 e: CTRL-O restarts after a jump (replay)	67s
+caught: 2668 sequences: 2 differ from Neovim	own2 f: the primary at its text's start counts as outside it (replay)	67s
+NOT CAUGHT	own2 g: the primary at its text's end counts as inside it (replay)	67s
+NOT CAUGHT	own2 h: the overlap cursor is moved too (replay)	75s
+caught: FAIL test_keys_mc	own2 i: no rebase at the restart (replay)	3s
+NOT CAUGHT	own2 j: the jump is remembered into the next key after text (replay)	72s
+caught: 2668 sequences: 3 differ from Neovim	own2 k: a key that did nothing after a jump forgets the jump (replay)	76s
+NOT CAUGHT	own2 l: the beep is not cleared after the key (replay)	76s
+NOT CAUGHT	own2 m: a new insert session keeps the last one's jump (replay)	68s
+NOT CAUGHT	own2 n: a Page Up that beeped is a jump (replay)	40s
+caught: cc1: all warnings being treated as errors	own2 o: the wheel is no jump (replay)	1s
+caught: FAIL test_core_undo	core: the change list is not a list of marks (test_core_undo)	4s
+caught: 3719 sequences: 6 differ from Neovim	core: every edit is a new entry for g; (recorded traces)	72s
+caught: 3719 sequences: 26 differ from Neovim	core: the change list never grows (recorded traces)	81s
+caught: 3719 sequences: 3 differ from Neovim	core: the full change list drops its newest entry (recorded traces)	43s
+caught: 3719 sequences: 3 differ from Neovim	core: another window's place in the change list is not moved (recorded traces)	38s

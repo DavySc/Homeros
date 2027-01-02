@@ -1,0 +1,13 @@
+abc def\nghi jkl\nmno pq\nrst\n | QjQjx`.
+abc def\nghi jkl\nmno pq\nrst\n | QjQjxg;
+abc def\nghi jkl\nmno pq\nrst\n | lQjQjlx`.
+abc def\nghi jkl\nmno pq\nrst\n | GQkQklx`.
+abc def\nghi jkl\nmno pq\nrst\n | GQkQklxgg`.
+abc def\nghi jkl\nmno pq\nrst\n | GQkQklxggg;
+abc def\nghi jkl\nmno pq\nrst\n | jlQjQggx3G`.
+abc def\nghi jkl\nmno pq\nrst\n | jlQjQggiX<Esc>G`.
+abc def\nghi jkl\nmno pq\nrst\n | jlQjQggx3G'.
+abc def\nghi jkl\nmno pq\nrst\n | jlQjQggx<C-l>3G`.
+abc def\nghi jkl\nmno pq\nrst\n | jlQjQggdd3G`.
+abc def\nghi jkl\nmno pq\nrst\n | jlQjQggoX<Esc>gg`.
+abc def\nghi jkl\nmno pq\nrst\n | jlQjQggx3Gg;

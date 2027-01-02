@@ -70,6 +70,36 @@ int main(void)
 	}
 	CHECK(failed > 2);
 
+	/* a start that puts a crash's text on top of the file's: refused, or the
+	   text is there and u gives the file's; the journal is kept throughout */
+	int refused = 0;
+	snprintf(path, sizeof path, "%s/a.txt", dir);
+	CHECK((f = fopen(path, "w")) && fputs("int x;\n", f) >= 0 && !fclose(f));
+	for (int in = 0; in < 2; in++) {
+		pid_t p = fork();
+		if (!p) { CHECK(!core_open(&e, path) && !core_edit(&e, 0, 0, "ab ", 3)); _exit(0); }
+		CHECK(waitpid(p, NULL, 0) == p);
+		for (long k = 0, spare = 0; !spare; k++) {
+			int st;
+			if (!(p = fork())) {
+				if (in) CHECK(!core_open(&e, NULL));   /* or :e in the empty buffer, which then stays */
+				left = k;
+				int r = in ? core_edit_file(&e, path, 0) : core_open(&e, path);
+				spare = left >= 0;
+				left = -1;
+				if (r && in) CHECK(!e.buf->path && is(e.buf->text, "\n") && !core_edit(&e, 0, 0, "ab", 2) && core_undo(&e, 0) >= 0);
+				if (r) _exit(5);
+				/* no memory for the journal itself: E303, the file as it is */
+				CHECK(!e.buf->journal ? is(e.buf->text, "int x;\n") : is(e.buf->text, "ab int x;\n") && core_modified(e.buf) && core_undo(&e, 0) >= 0 && is(e.buf->text, "int x;\n") && !core_modified(e.buf));
+				_exit(spare ? 3 : 4);
+			}
+			CHECK(waitpid(p, &st, 0) == p && WIFEXITED(st) && WEXITSTATUS(st) > 2 && WEXITSTATUS(st) < 6);
+			refused += WEXITSTATUS(st) == 5;
+			spare = WEXITSTATUS(st) == 3;
+		}
+	}
+	CHECK(refused > 2);
+
 	/* u, Ctrl-R, g- and g+ over a change of three edits, the middle one big
 	   both ways, so that one done before it has to go back */
 	enum { N = 100000 };
@@ -102,6 +132,6 @@ int main(void)
 	undo_free(u);
 	text_free(t);
 	CHECK(!unlink(path));
-	printf("test_core_nomem: %d mallocs of an edit fail one by one: the text and what a kill recovers are as before it; so for %d of undo and redo\n", failed, stopped);
+	printf("test_core_nomem: %d mallocs of an edit fail one by one: the text and what a kill recovers are as before it; so for %d of undo and redo; a start refused at %d of its own keeps the crash's text\n", failed, stopped, refused);
 	return 0;
 }

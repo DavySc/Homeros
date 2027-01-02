@@ -1,0 +1,13 @@
+abc def\nghi jkl\nmno pq\nrst\n | GkQkQGAX<C-w>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GkQkQGAX<PageDown><C-w>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GkQkQGAX<PageDown>Z<C-w>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GkQkQGAX<PageDown>Z<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GkQkQGAX<PageDown>Z<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | GkQkQGAX<PageDown>Z<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | GAX<PageDown><C-w>Y<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | GAX<PageDown>Z<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | GAX<PageDown>Z<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | GAX<PageDown><PageDown>Z<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | ggAX<PageUp>Z<Esc>u
+abc def\nghi jkl\nmno pq\nrst\n | ggAX<PageUp>Z<Esc>.
+abc def\nghi jkl\nmno pq\nrst\n | ggAX<PageUp><C-w>Z<Esc>

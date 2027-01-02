@@ -1,0 +1,73 @@
+core: a file opened in :make's empty pane takes its buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~!b->nofile && !b->nomodifiable && core_buf_nwindows~!b->nofile && core_buf_nwindows
+core: a file opened in Racket's empty window takes its buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~!b->nofile && !b->nomodifiable && core_buf_nwindows~!b->nomodifiable && core_buf_nwindows
+lsp: a file opened in the empty goals window is overwritten with the goals (test_lsp)~test TESTS=lsp~~src/lsp/lsp.c~gbuf()->nonumber = gbuf()->nomodifiable = gbuf()->nofile = 1;~gbuf()->nonumber = 1;
+core: :bd searches the jump list from its oldest entry (test_core_contract)~test TESTS=core_contract~~src/core/core.c~		if (w->jumpidx == w->njump) w->jumpidx = w->njump - 1;~		if (w->jumpidx == w->njump) w->jumpidx = 0;
+core: a split forgets the alternate buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	n->alt = o->alt;~	n->alt = NULL;
+core: CTRL-D and CTRL-F never report that they could not move (no beep) (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	return moved ? 0 : -1;~	return 0;
+core: gj and gk never fail at the first or last screen line (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	} else r = screengo(e, w, n < 0 ? -1 : 1, n < 0 ? -n : n) ? 0 : -1;~	} else r = (screengo(e, w, n < 0 ? -1 : 1, n < 0 ? -n : n), 0);
+core: closing the last window quits with unsaved changes (test_core_contract)~test TESTS=core_contract~~src/core/win.c~		if (quit_check(e, force)) return -1;~		if (0 && quit_check(e, force)) return -1;
+core: the command line is drawn one cell to the right (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~		int cc = grid_puts(g, r, 1, g->cols, e->cmd, e->cmdpos,~		int cc = grid_puts(g, r, 2, g->cols, e->cmd, e->cmdpos,
+core: the selected popup item is not highlighted (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~idx == e->pumsel ? FACE_PMENU_SEL : FACE_PMENU~FACE_PMENU
+core: a save leaves the outside-change flag set (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	b->changed = 0;¶	if (b->journal) journal_saved(b->journal);¶~	if (b->journal) journal_saved(b->journal);¶
+core: core_vcol counts a byte inside a cluster to its end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~i < n && i + (k = uni_glen(s, n, i)) <= col; i += k)~i < col && i < n && (k = uni_glen(s, n, i)); i += k)
+core: H and L apply scrolloff under an operator (test_core_contract)~test TESTS=core_contract~~src/core/move.c~	if (so) cursor_correct(e, w);~	if (so || 1) cursor_correct(e, w);
+core: CTRL-W > in a shrunk terminal grows past its row of windows (test_core_contract)~test TESTS=core_contract~~src/core/win.c~full = a == ROWS ? e->cols : e->layout->size[ROWS];~full = a == ROWS ? e->cols : e->rows;
+core: an overlay's cell past a grid smaller than its window is written (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (z) { z->face = face; z->bg = bg; z->ul = ul; }~	{ z->face = face; z->bg = bg; z->ul = ul; }
+core: a heading's background drawn past a grid smaller than its window (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~>= b0 && z && !(k == 0~>= b0 && !(k == 0
+core: the view is looked at again only when drawn (test_core_contract)~test TESTS=core_contract~~src/core/move.c~MODE_CMDLINE) drawn(e, e->win);~MODE_CMDLINE) (void)0;
+core: no blank cell where the area starts at a line's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~drawn == 1 && (v > skip ? from == v : from <= skip)~drawn == 1 && (v > skip ? from == v + 1 : from <= skip)
+core: -- REPLACE -- shows as -- INSERT -- (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~? 3 + !!e->ks.replace :~? 3 :
+core: a window on the same buffer shows no Visual area (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~(y ? w != cw : w->buf != typing->buf)) return 0;~(y ? w != cw : w != cw)) return 0;
+core: another window follows the Visual tab rule (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	int first = w == e->win && e->ks.visual~	int first = e->ks.visual
+core: the cursor line's background under skipcol's "<<<" (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~for (int c = k || cover < nw ? nw : cover;~for (int c = nw;
+core: the status line's backgrounds written past a shrunk grid (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~Cell *z = wcell(g, w, w->h, x + k);~Cell *z = &g->c[r * g->cols + w->x + x + k];
+core: buffers found by the name as typed, so a relative and a full name are two (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (b->path && !strcmp(b->full, full)) return b;~if (b->path && !strcmp(b->path, path)) return b;
+core: the yank flash in every window on the buffer (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~(y ? w != cw : w->buf != typing->buf)~(y ? w->buf != typing->buf : w->buf != typing->buf)
+core: the yank flash takes a cell at an empty line's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (area == FACE_VISUAL && drawn == 1~	if (area && drawn == 1
+core: the c flag's match (ks.inc) not drawn (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~e->ks.inc.type ? &e->ks.inc : NULL;~NULL;
+core: the yank flash drawn over 'hlsearch' matches (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	in->flash = in->area && e->ks.yank.type;~	in->flash = 0 && in->area && e->ks.yank.type;
+core: a file opened after start-up is not watched (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_watch(b->watch, on_watch, e);~	(void)on_watch;
+core: a split forgets 'conceallevel' (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	n->conceal = o->conceal;~	(void)0;
+core: a nonumber buffer keeps its number column (test_core_contract)~test TESTS=core_contract~~src/core/move.c~(w->buf->nonumber ? 0 :~(0 ? 0 :
+core: a nonumber buffer draws its numbers over its text (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~	if (nw > 0) {~	if (1) {
+core: core_goto leaves a cursor past the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	e->win->col = col;¶	core_clamp(e);¶	core_set_want(e);~	e->win->col = col;¶	core_set_want(e);
+core: a change in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!ndel && !nins && after == b->flags) return 0;¶	if (!core_modifiable(e)) return -1;~	if (!ndel && !nins && after == b->flags) return 0;
+core: undo in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!core_modifiable(e)) return -1;¶	unsigned long seq = undo_seq(b->undo);~	unsigned long seq = undo_seq(b->undo);
+core: :e! refused in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!e->buf->nomodifiable || reloading) return 1;~	if (!e->buf->nomodifiable) return 1;
+core_buf_fill: the line is not clamped to the new text (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			w->line = l < last ? l : last;~			w->line = l < last ? l : l;
+core_buf_fill: SIZE_MAX moves every window to the last line (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			size_t l = line == SIZE_MAX ? w->line : line;~			size_t l = line;
+core_buf_fill: top left below the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			if (w->top > w->line) w->top = w->line;~			(void)0;
+core: :bd leaves the closed language server document on the buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	b->lsp = NULL;¶~
+core: buf_load watches the shared fd again for every file (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	loop_unwatch(b->watch);¶~
+core: core_buf_append leaves a window on the last line behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (w->buf == b && w->line > last) w->line
+core: core_buf_shown counts windows from 0 (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	long k = 1;~	long k = 0;
+core: core_visual's v ends inside the last character (test_core_contract)~test TESTS=core_contract~~src/core/core.c~c2 + uni_glen(l, len, c2) :~c2 + 1 + 0 * uni_glen(l, len, c2) :
+core: core_visual's V reaches past the text's end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (*z > text_len(e->buf->text)) *z = text_len(e->buf->text);¶~¶
+core: a dropped buffer entry keeps its folds (test_core_contract)~test TESTS=core_contract~~src/core/win.c~			fold_free(x->fold);   /* free_wininfo() */¶~
+core: a nofile buffer counts as unsaved (test_core_contract)~test TESTS=core_contract~~src/core/core.c~b->undo && !b->nofile && undo_seq~b->undo && undo_seq
+core: core_pane goes into a buffer already shown (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (w && !go) return 0;¶~
+core: no room for a tool pane below a window of one line (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (a == ROWS && e->layout->set && e->win->h < 3) win_setsize(e, e->win, e->rows / 3, a);¶~
+core: core_buf_edit leaves the last line's window behind (test_core_contract)~test TESTS=core_contract~~src/core/core.c~if (w->buf == b && w->line >= last) w->line~if (0 && w->buf == b && w->line >= last) w->line
+core: core_buf_edit moves a window above the last line to the end (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (text_line_of(b->text, pos) < last) last = SIZE_MAX;¶~
+core: a new watch drains the shared fd before the other files look (review of PR 206, R6)~test TESTS=core_contract~~src/core/core.c~	core_watch(e, b->watch);¶	/* the loop calls~	/* the loop calls
+core: core_buf_fill keeps the empty buffer's botline, so a goto scrolls and scrolloff moves the cursor (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~
+core: core_buf_fill revalidates only the current window (test_core_contract)~test TESTS=core_contract~~src/core/core.c~			win_invalidate(w);   /* changed_lines(): botline and topline looked at again */~			if (w == e->win) win_invalidate(w);
+core: core_buf_elsewhere counts the current tab page's windows (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Win *w = t == e->tab ? NULL : t->wins;~for (const Win *w = t->wins;
+core: core_buf_elsewhere sees other tab pages under the terminal's tabline (test_core_contract)~test TESTS=core_contract~~src/core/core.c~for (const Tab *t = e->tabline ? NULL : e->tabs;~for (const Tab *t = e->tabs;
+core: a write without a file name reports success~test TESTS=core_contract~~src/core/core.c~	if (!b->path) { core_msg(e, "E32: No file name"); return -1; }¶	/* oil~	if (!b->path) { core_msg(e, "E32: No file name"); return 0; }¶	/* oil
+core: :q! drops another buffer's changes (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force && core_modified(was)) {~	if (force) return 0;¶	if (core_modified(was)) {
+core: :q! keeps the changes it should drop (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~!core_buf_enter(e, b) && 0) core
+core: E162 does not show the buffer (test_core_contract)~test TESTS=core_contract~~src/core/win.c~!core_buf_enter(e, b) && force) core~force && !core_buf_enter(e, b)) core
+core: Buf.bgs lies over a search match (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : faced && bc[i - f0] ? bc[i - f0] : cl;~faced && bc[i - f0] ? bc[i - f0] : im ? mh == 2 ? FACE_CUR_SEARCH : FACE_SEARCH : cl;
+core: the cursor line lies over Buf.bgs (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~faced && bc[i - f0] ? bc[i - f0] : cl;~cl ? cl : faced ? bc[i - f0] : 0;
+core: a line break's background stops at the text's end (test_core_contract)~test TESTS=core_contract~~src/core/draw.c~		if (*bc) bar(g, w, l, r, skip, cover, v, *bc);~		(void)skip;
+core: :q! in a split keeps what it should drop, so the last :q! says E162 (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	return core_buf_delete(e, b->nr, 1);¶~	return 0;¶
+core: :q! drops a buffer another window shows (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	FOR_ALL_TAB_WINDOWS(e, w) if (w->buf == b) return 0;¶~
+core: :q! in a split deletes a buffer without changes too (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force || !core_modified(b)) return 0;~	if (!force) return 0;
+core: a closed pane leaves the cursor in the window that got its space (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (cur && w->pane && e->prev~	if (0 && w->pane && e->prev
+core: a pane closed is not followed by CTRL-W p to the window that got its space (test_core_contract)~test TESTS=core_contract~~src/core/win.c~		e->prev = to;¶~
+core: a pane closed twice over goes back to the window freed (test_core_contract)~test TESTS=core_contract~~src/core/win.c~e->prev && e->prev != w) {~e->prev) {
+file: file_unwatch says it closed inotify's fd~test TESTS=core_contract~~src/file/file.c~int file_unwatch(int fd) { (void)fd; return 0; }~int file_unwatch(int fd) { (void)fd; return 1; }
+core wiring: autoread loses the cursor's buffer: the reload edits the current buffer~test TESTS=core_contract~~src/core/core.c~ : edit_in(e, b, at, len - at, data + at, nn - at, fl)) ? -2 : 0;~ : edit(e, at, len - at, data + at, nn - at, fl)) ? -2 : 0;
+keys: :s in a buffer that cannot be changed moves the cursor past its end~test TESTS=core_contract~~src/keys/sub.c~	if (!fl.count && !core_modifiable(E)) return;~	if (0) return;
+keys: an error in a repeat drops a macro's keys, not the repeat's own~test TESTS=core_contract~~src/keys/keys.c~	if (core_error || ~	if (core_error) tb.n = 0; else if (

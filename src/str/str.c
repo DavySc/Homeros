@@ -96,3 +96,15 @@ uint32_t str_hash(uint32_t h, const void *p, size_t n)
 	for (size_t i = 0; i < n; i++) h = STR_HASH_STEP(h, ((const unsigned char *)p)[i]);
 	return h;
 }
+
+void str_sum(uint64_t h[4], const char *p, size_t n)
+{
+	for (size_t i = 0; i < n; i += 32) {
+		uint64_t w[4] = { 0 };
+		memcpy(w, p + i, n - i < 32 ? n - i : 32);
+		for (int l = 0; l < 4; l++) {
+			uint64_t x = h[l] + w[l] * 0xC2B2AE3D27D4EB4FULL;
+			h[l] = (x << 31 | x >> 33) * 0x9E3779B185EBCA87ULL;
+		}
+	}
+}

@@ -376,7 +376,9 @@ int main(int argc, char **argv)
 	/* a selection: only its lines run, on the same connection */
 	core_goto(&e, 4, 0);
 	keys_visual(&e, 'V', 4);
-	CHECK(sql_key(&e, KEY_F5) == 1);
+	int h = e.win->h;
+	core_zoom(&e);   /* over the results: F5 shows them again */
+	CHECK(e.win->h > h && sql_key(&e, KEY_F5) == 1 && e.win->h == h);
 	CHECK(!strncmp(until("Completion time"), one("two", "2"), strlen(one("two", "2"))) && strstr(res, "(1 row affected)\n\nCompletion time"));
 	keys_feed(&e, KEY_ESC, 0);
 	/* SPC r closes the results and opens them again, the cursor staying in the query */

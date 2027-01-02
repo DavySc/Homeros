@@ -978,7 +978,7 @@ Aux *git_aux_open(Editor *e, Repo *r, int type, int split, const char *name)
 		a->bufnr = e->buf->nr;
 		a->split = split;
 	}
-	if (!git_headless) e->buf->status = name;
+	if (!git_headless) e->buf->status = name, e->buf->nomodifiable = e->buf->nofile = 1;
 	return a;
 }
 
@@ -1854,6 +1854,7 @@ int git_status(Editor *e, const char *dir)
 		const char *base = strrchr(r->top, '/');
 		snprintf(r->name, sizeof r->name, "git: %s", base ? base + 1 : r->top);
 		e->buf->status = r->name;
+		e->buf->nomodifiable = e->buf->nofile = 1;   /* as Neogit's */
 		if (r->st.nvis) git_fill(r->bufnr, &r->st, r->cur);
 	}
 	r->dirty = 1;                      /* magit-status refreshes the buffer */
