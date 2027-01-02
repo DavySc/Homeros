@@ -1,0 +1,62 @@
+caught: 3771 sequences: 2 differ from Neovim	keys: CTRL-W s in Visual mode keeps Visual mode on (recorded traces)	123s
+caught: 3771 sequences: 1 differ from Neovim	keys: Visual g_ starts its step back at the last character, not the last byte, so it stops before a blank under a combining mark (recorded traces)	111s
+caught: 3771 sequences: 10 differ from Neovim	keys: Visual # from a selection's end finds the selection itself (recorded traces)	105s
+caught: 3771 sequences: 6 differ from Neovim	keys: Visual * in a register searches for an older selection (recorded traces)	110s
+caught: 3771 sequences: 2 differ from Neovim	keys: Visual * reads the text's ^ and $ as the pattern's (recorded traces)	124s
+caught: 3771 sequences: 2 differ from Neovim	keys: Visual * searches for the start of a text too long for a pattern (recorded traces)	80s
+caught: 3771 sequences: 25 differ from Neovim	keys: a drag after a double click does not go on by words (recorded traces)	79s
+caught: 3771 sequences: 166 differ from Neovim	keys: a click in Insert mode is ignored (recorded traces)	79s
+caught: 3771 sequences: 2 differ from Neovim	keys: c in Visual mode begun from Insert mode goes back to Insert mode after its insert (recorded traces)	80s
+caught: 3771 sequences: 2 differ from Neovim	keys: "." after an operator with a click clicks the cell of that click, not where the mouse was last (recorded traces)	81s
+caught: 3771 sequences: 6 differ from Neovim	keys: a status line dragged into the text and let go selects up to there (recorded traces)	79s
+caught: 3771 sequences: 32 differ from Neovim	keys: the wheel up or down leaves an operator pending, so d then the wheel then j deletes lines (recorded traces)	79s
+caught: 3771 sequences: 85 differ from Neovim	keys: the wheel scrolls the current window, not the one under the pointer (recorded traces)	79s
+caught: 3771 sequences: 11 differ from Neovim	keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)	79s
+caught: 3771 sequences: 3 differ from Neovim	keys: gn in a selection made backwards takes the match before it (recorded traces)	79s
+caught: 3771 sequences: 1 differ from Neovim	keys: gn before the selection leaves the cursor at the match's end (recorded traces)	80s
+caught: 3771 sequences: 2 differ from Neovim	keys: . after Visual r CTRL-V 003 is a CTRL-C (recorded traces)	84s
+caught: 3771 sequences: 5 differ from Neovim	keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)	85s
+caught: 3771 sequences: 2 differ from Neovim	keys: i and a keep the offset a Visual block left, so a put after the insert counts it (recorded traces)	84s
+caught: 3771 sequences: 1 differ from Neovim	keys: the offset a Visual block left follows the cursor into another window (recorded traces)	82s
+caught: 3771 sequences: 1 differ from Neovim	keys: an operator on whole Visual lines keeps the offset a block left (recorded traces)	60s
+caught: 3771 sequences: 2 differ from Neovim	keys: CTRL-W w to a window on the same buffer leaves the Visual cursor behind (recorded traces)	123s
+caught: 3771 sequences: 1 differ from Neovim	keys: w_virtcol is not recomputed when Insert mode ends, so a Visual command after it takes the Tab's first cell for curswant (recorded traces)	110s
+caught: 3771 sequences: 2 differ from Neovim	keys: Visual * takes a backslash in the text as the pattern's (recorded traces)	105s
+caught: 3771 sequences: 1 differ from Neovim	keys: Visual * searches for a text one byte too long cut short (recorded traces)	109s
+caught: 3771 sequences: 1 differ from Neovim	keys: Visual g* searches for the selected text too (recorded traces)	124s
+caught: 3771 sequences: 2 differ from Neovim	keys: after Visual #, n goes forward (recorded traces)	82s
+caught: 3771 sequences: 290 differ from Neovim	keys: a drag moves the cursor without starting Visual mode (recorded traces)	78s
+caught: 3771 sequences: 4 differ from Neovim	keys: an operator's click is a motion whose drag and release still move the cursor (recorded traces)	78s
+caught: 3771 sequences: 13 differ from Neovim	keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)	78s
+caught: 3771 sequences: 2 differ from Neovim	keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)	82s
+caught: 3771 sequences: 10 differ from Neovim	keys: a click on another window's status line in Visual mode takes that window's cursor (recorded traces)	81s
+caught: 3771 sequences: 253 differ from Neovim	keys: the wheel scrolls 2 lines, not 'mousescroll' ver:3 (recorded traces)	79s
+caught: 3771 sequences: 8 differ from Neovim	keys: a sideways wheel over another window leaves its wanted column, so j there after entering it lands elsewhere (recorded traces)	78s
+caught: 3771 sequences: 2 differ from Neovim	keys: c on a selection up to the line end scrolls the view (recorded traces)	79s
+caught: 3771 sequences: 21 differ from Neovim	keys: ]p on a selection takes the split line's whole indent (recorded traces)	78s
+caught: 3771 sequences: 1 differ from Neovim	keys: Visual r marks column 0 (recorded traces)	82s
+caught: 3771 sequences: 4 differ from Neovim	keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)	83s
+caught: 3771 sequences: 1 differ from Neovim	keys: whole lines put over a selection take the line's marks down with its rest (recorded traces)	85s
+caught: 3771 sequences: 1 differ from Neovim	keys: a jump to a mark that is not set keeps the offset a Visual block left (recorded traces)	85s
+caught: 3771 sequences: 2 differ from Neovim	keys: a Visual put over several lines keeps the offset a block left (recorded traces)	83s
+caught: 3771 sequences: 1 differ from Neovim	keys: Visual r CR from inside a Tab stops one character early (recorded traces)	59s
+caught: 3771 sequences: 2 differ from Neovim	keys: a repeated Visual operator starts its columns at a Tab's first cell, so v CTRL-A 3 . on a Tab misses the number (recorded traces)	122s
+caught: 3771 sequences: 21 differ from Neovim	keys: Visual * searches for the word under the cursor (recorded traces)	111s
+caught: 3771 sequences: 3 differ from Neovim	keys: Visual V * wants the last line's break too (recorded traces)	105s
+caught: 3771 sequences: 2 differ from Neovim	keys: Visual # from a selection made upwards skips a match (recorded traces)	109s
+caught: 3771 sequences: 2 differ from Neovim	keys: Visual * on an empty line searches for nothing (recorded traces)	123s
+caught: 3771 sequences: 137 differ from Neovim	keys: a second click on the same cell is one click, so a double click selects no word (recorded traces)	81s
+caught: 3771 sequences: 193 differ from Neovim	keys: a drag keeps 'scrolloff', so the text scrolls before the mouse leaves the window (recorded traces)	76s
+caught: 3771 sequences: 24 differ from Neovim	keys: a click's column is the cell's, not the cursor's after a multi-click: a triple click selects characters (recorded traces)	78s
+caught: 3771 sequences: 4 differ from Neovim	keys: "." after an operator with a click counts the repeated click as a second one and selects a word (recorded traces)	76s
+caught: 3771 sequences: 2 differ from Neovim	keys: CTRL-U after a double click in Insert mode leaves the selection's start past the line's end (recorded traces)	79s
+caught: 3771 sequences: 5 differ from Neovim	keys: a change while Visual mode is on (Backspace after a double click in Insert mode) leaves its start past the last line (recorded traces)	79s
+caught: 3771 sequences: 182 differ from Neovim	keys: the wheel scrolls 5 columns sideways, not 'mousescroll' hor:6 (recorded traces)	80s
+caught: 3771 sequences: 46 differ from Neovim	keys: the wheel in Insert mode taken as a click (recorded traces)	80s
+caught: 3771 sequences: 10 differ from Neovim	paste: over a linewise selection the cursor's column is lost	79s
+caught: 3771 sequences: 1 differ from Neovim	keys: ZZ runs after an operator and in Visual mode (recorded traces)	80s
+caught: 3771 sequences: 1 differ from Neovim	keys: . after Visual r CTRL-V CR breaks no line (recorded traces)	82s
+caught: 3771 sequences: 2 differ from Neovim	keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces)	83s
+caught: 3771 sequences: 1 differ from Neovim	keys: h drops the offset a Visual block left, so P puts a block on the Tab's first cell (recorded traces)	84s
+caught: 3771 sequences: 1 differ from Neovim	keys: u keeps the offset a Visual block left (recorded traces)	85s
+caught: 3771 sequences: 1 differ from Neovim	keys: a Visual put up to a line's end keeps the offset a block left (recorded traces)	83s
