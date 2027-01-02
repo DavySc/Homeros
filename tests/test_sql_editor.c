@@ -1042,6 +1042,31 @@ int main(int argc, char **argv)
 	CHECK(!sql_compare(&e, "ms cs"));
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
 	for (int i = 0; i < 2; i++) CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82"));   /* no filler */
+	/* a line unchanged, or only its color=, keeps its login, with what the
+	   session holds; another database, port or no trust logs in anew, each
+	   step from a live login (one that failed dials again anyway) */
+	static const char *const csline[][2] = {
+		{ "127.0.0.1 sa hcs trust", "\xe2\x94\x82 hcs    \xe2\x94\x82 NULL\n" },
+		{ "127.0.0.1 sa hcs trust", "\xe2\x94\x82 hcs    \xe2\x94\x82 held\n" },
+		{ "127.0.0.1 sa hcs trust color=red", "\xe2\x94\x82 hcs    \xe2\x94\x82 held\n" },
+		{ "127.0.0.1 sa tempdb trust", "\xe2\x94\x82 tempdb \xe2\x94\x82 NULL\n" },
+		{ "127.0.0.1:1 sa tempdb trust", "refused" },
+		{ "127.0.0.1 sa tempdb trust", "\xe2\x94\x82 tempdb \xe2\x94\x82 NULL\n" },
+		{ "127.0.0.1 sa tempdb", "certificate verify failed" },
+	};
+	char csw[8192] = "", *csl;
+	FILE *csf = fopen(conf, "r");
+	CHECK(csf && fread(csw, 1, sizeof csw - 1, csf) && !fclose(csf) && (csl = strstr(csw, "\ncs mssql 127.0.0.1 sa hcs trust ")));
+	static const char csheld[] = "select db_name() as d, session_context(N'h') as h\nexec sp_set_session_context N'h', N'held'\n";
+	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, csheld, sizeof csheld - 1));
+	for (size_t k = 0; k < sizeof csline / sizeof *csline; k++) {
+		snprintf(f, sizeof f, "%.*s\ncs mssql %s %s", (int)(csl - csw), csw, csline[k][0], csl + 33);
+		put(conf, f, 0600);
+		CHECK(!sql_compare(&e, "cs ms"));
+		for (int i = 0; i < 500 && (strstr(c1->status, "Executing") || strstr(c2->status, "Executing")); i++) loop_once(10);
+		CHECK(strstr(text_of(c1), csline[k][1]));
+	}
+	put(conf, csw, 0600);
 	/* a transaction a comparison leaves is the comparison's: no TRAN, and
 	   :Disconnect and :q end it (F5 in the query cannot reach it) */
 	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "begin tran select 7 as seven\n", 29) && !sql_compare(&e, "ms cs"));
@@ -1187,6 +1212,7 @@ int main(int argc, char **argv)
 		CHECK(sql_declare(&e, v) && strstr(e.msg, "leaves a comment or a quote open") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @A int = 5;"));
 	}
 	CHECK(!sql_declare(&e, "@a int = 5 -- five\n/* V */"));   /* both ended */
+	CHECK(!sql_declare(&e, "@f float = 1e-") && !sql_declare(&e, "@f"));   /* a number to the server */
 	core_goto(&e, 1, 0);
 	keys_visual(&e, 'V', 1);
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 10 \xe2\x94\x82 @b\n"));

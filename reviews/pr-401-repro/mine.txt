@@ -1,0 +1,8 @@
+rv1: the kind left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~kind(&s->spec) != kind(&c) || s->spec.port~s->spec.port
+rv2: trust left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~ || s->spec.trust != c.trust) drop(s);~) drop(s);
+rv3: :Compare logs in again every time~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || kind~if (1 || kind
+rv4: the database left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~offsetof(Spec, pg)) || kind~offsetof(Spec, db)) || kind
+rv5: the password left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || kind~if (memcmp(&s->spec, &c, offsetof(Spec, pass)) || strcmp(s->spec.db, c.db) || kind
+rv6: the host left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || kind~if (strcmp(s->spec.name, c.name) || memcmp(s->spec.inst, c.inst, offsetof(Spec, pg) - offsetof(Spec, inst)) || kind
+rv7: the user left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || kind~if (memcmp(&s->spec, &c, offsetof(Spec, user)) || memcmp(s->spec.pass, c.pass, offsetof(Spec, pg) - offsetof(Spec, pass)) || kind
+rv8: :Declare looks at the last token's kind again~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || tsql_byte(&r, at) == '-';~open = r.open || (k == TQ_COMMENT && tsql_byte(&r, at) == '-');

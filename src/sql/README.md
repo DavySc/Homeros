@@ -473,7 +473,8 @@ Vim's E37 refuses). A Postgres plan's own `BEGIN` is not one, up to the
 answer to its `ROLLBACK`. Nor is one a `:Compare` run leaves open: F5 in
 the query cannot reach a comparison's sessions, so a guard there could
 only refuse; they are the comparison's, and `:Disconnect`, quitting and
-the next `:Compare` with other names end them, the server rolling back
+the next `:Compare` with other names, or the same after their lines in
+the connections file changed, end them, the server rolling back
 (a comparison is for reading: SSMS has none to copy).
 
 A line of the file that cannot be read (its second word none of the five, a
