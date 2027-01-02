@@ -2017,7 +2017,7 @@ int sql_compare(Editor *e, const char *names)
 	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
 	for (int i = 0; i < n; i++) {
 		Sess *s = G.s[i];
-		if (!i ? core_pane(E, &s->res, &results, 1) : core_split(E, 1, 0) || core_tool(E, &s->res, 1)) return -1;
+		if (!i ? core_pane(E, &s->res, &results, 1) : core_split(E, 1, 0) || core_tool(E, &s->res)) return -1;
 		dress(s);
 	}
 	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;

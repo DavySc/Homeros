@@ -179,7 +179,7 @@ int main(void)
 	for (int i = 0; i < 2; i++) {
 		Buf *was = e.buf, *tool;
 		int nr = 0;
-		CHECK(!core_tool(&e, &nr, 0) && (tool = e.buf) != was && tool->nr == nr && text_len(tool->text) == 1);
+		CHECK(!core_tool(&e, &nr) && (tool = e.buf) != was && tool->nr == nr && text_len(tool->text) == 1);
 		if (i) tool->nomodifiable = 0;
 		CHECK(!core_edit_file(&e, "not-a-tools", 0) && e.buf != tool && !tool->path);
 		CHECK(!core_buf_goto(&e, was->nr) && !core_buf_delete(&e, core_buf_path(&e, "not-a-tools")->nr, 1) && !core_buf_delete(&e, nr, 1));
@@ -571,11 +571,11 @@ int main(void)
 	   alone, saying so (test_git: a file opened in a tool's window) */
 	CHECK(e.buf->nofile && e.buf->nomodifiable && e.buf->nonumber);
 	CHECK(!core_edit_file(&e, wf[1], 0) && e.buf->nr != bn);
-	size_t was = text_len(e.buf->text);
+	char had[5] = "";
 	core_buf_fill(&e, e.buf, "log\n", 4, 0);
-	CHECK(text_len(e.buf->text) == was && strstr(e.msg, "is a file"));
+	CHECK(text_len(e.buf->text) == 4 && text_read(e.buf->text, 0, had, 4) == 4 && !strcmp(had, "ccc\n") && strstr(e.msg, "is a file"));
 	int again = bn;
-	CHECK(!core_tool(&e, &again, 0) && again == bn && e.buf->nr == bn);
+	CHECK(!core_tool(&e, &again) && again == bn && e.buf->nr == bn);
 	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && !core_split(&e, 0, 0));
 	Win *mid = e.win;
 	CHECK(!core_win_goto(&e, 'p', 1) && e.win == top && e.prev == mid);

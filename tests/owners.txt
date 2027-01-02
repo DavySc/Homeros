@@ -72,4 +72,4 @@ base64 | \+/" | src/str/*
 bracket-level | FACE_BRACKET_1 *\+ | src/syntax/tsql.c
 # a tool's buffer: nobody's text, read-only, no line numbers (core_tool).
 # racket.c: its interactions are typed in, so it takes nomodifiable back
-tool-buffer | ->\s*(nofile|nonumber|nomodifiable)\s*=(?!=) | src/core/* src/racket/racket.c
+tool-buffer | ->\s*(nofile|nonumber|nomodifiable)\s*(\|?=(?!=)|\+\+) | src/core/* src/racket/racket.c

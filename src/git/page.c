@@ -536,7 +536,7 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	Buf *b = core_buf_add(e, T.path);   /* a file's, not the tool buffer a new pane gets */
 	if (!b) { core_msg(e, "out of memory"); return -1; }
 	T.nr = b->nr;
-	if (core_pane(e, &T.nr, &pane, 1)) { core_buf_delete(e, T.nr, 1); T.nr = 0; return -1; }
+	if (core_pane(e, &T.nr, &pane, 1)) return -1;   /* the text is there for the next try */
 	/* a newer text of the site can stand behind it */
 	core_msg(e, "%s: Z Z to send, Z Q to drop", old ? "Your text from before, not sent yet" : "Your text");
 	return 0;

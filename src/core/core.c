@@ -1453,10 +1453,10 @@ int core_new(Editor *e, int vertical)
 	return core_split(e, vertical, 0) ? -1 : edit_split(e, "");
 }
 
-int core_tool(Editor *e, int *nr, int split)
+int core_tool(Editor *e, int *nr)
 {
 	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr);
-	if (edit_file(e, "", 0, split)) return -1;
+	if (core_edit_file(e, "", 0)) return -1;
 	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;
 	*nr = e->buf->nr;
 	return 0;

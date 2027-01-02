@@ -212,7 +212,7 @@ int main(void)
 	CHECK(!core_open(&e, NULL));
 	open_dash();
 	int nr = 0;
-	CHECK(!core_tool(&e, &nr, 0));
+	CHECK(!core_tool(&e, &nr));
 	draw();
 	CHECK(!on_grid("Find File") && !tools_key(&e, 'q'));
 	/* :Dashboard after starting on a file: the start screen on a new empty
