@@ -1,0 +1,20 @@
+mine 1: names of an earlier extraction kept~test TESTS=lsp_locs~~src/keys/keys.c~	nnamed = 0;¶	for (int i = 0, j; i < n && !r; i = j) {~	for (int i = 0, j; i < n && !r; i = j) {
+mine 2: the name looked for stays set after the edit~test TESTS=lsp_locs~~src/keys/keys.c~	extracted = NULL;¶	core_changed = 1;¶	return r;~	core_changed = 1;¶	return r;
+mine 3: the name looked for stays set after an error~test TESTS=lsp_locs~~src/keys/keys.c~	extracted = NULL;¶	core_msg(E, "%s", *err ? err~	core_msg(E, "%s", *err ? err
+mine 4: no undo step closed before the naming~test TESTS=lsp_locs~~src/keys/keys.c~		undo_close(B->undo);¶		l = text_line_of(B->text, at[0]);~		l = text_line_of(B->text, at[0]);
+mine 5: one place kept only~test TESTS=lsp_locs~~src/keys/keys.c~if (nm && nnamed < 4)~if (nm && nnamed < 1)
+mine 6: rename_new does not look whether the name is still there~test TESTS=lsp_locs~~src/keys/keys.c~ || text_read(b->text, named[i].at, was, w) != w || memcmp(was, old, w)) return 0;~) return 0;
+mine 7: a line ending in a backslash moved~test TESTS=lsp_locs~~src/keys/keys.c~ && !strstr(t, "\\\n")~
+mine 8: the closing brace without the place's indent~test TESTS=lsp_locs~~src/keys/keys.c~			if (z + 1 == e) str_add(&o, ind, w);   /* its } */¶~
+mine 9: each line loses all its indent~test TESTS=lsp_locs~~src/keys/keys.c~			if (s > cut) s = cut;¶~
+mine 10: the snippet's area ends at the first place~test TESTS=lsp_locs~~src/snip/snip.c~		if (at[i] + len > z) z = at[i] + len;¶~
+mine 11: the snippet's area starts at the first place given~test TESTS=lsp_locs~~src/snip/snip.c~		if (at[i] < a) a = at[i];¶~
+mine 12: a snippet being filled is not ended~test TESTS=lsp_locs~~src/snip/snip.c~	size_t a = at[0], z = a;¶	stop();~	size_t a = at[0], z = a;
+mine 13: the cursor not put back after the header's rename~test TESTS=lsp_locs~~src/keys/keys.c~	if (here) core_buf_enter(E, home), core_goto(E, l, c);~	if (here) core_buf_enter(E, home);
+mine 14: the cursor not put on the name~test TESTS=lsp_locs~~src/keys/keys.c~		core_goto(E, l, at[0] - core_line_start(E, l));¶		if (k < nnamed)~		if (k < nnamed)
+mine 15: every extraction taken for a function's~test TESTS=lsp_locs~~src/keys/keys.c~strstr(t[i], "variable") ? "v" : "f"~"f"
+mine 16: clangd lays out with LLVM's style again~flows FLOWS=tests/flow_cpp.txt~~src/lsp/lsp.c~"--fallback-style=none"~"--fallback-style=llvm"
+mine 17: the selection's end sent as its start~test TESTS=lsp_locs~~src/lsp/lsp.c~	putpos(&q, d->t, z);~	putpos(&q, d->t, a);
+mine 18: the command's answer for another file's server~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (a) a->ed = fn;~	if (a) a->ed = fn, a->ctx = NULL;
+mine 19: rename_new changes only the first place~test TESTS=lsp_locs~~src/keys/keys.c~for (int i = 0; here && i < nnamed && !r; i++) r = core_buf_enter~for (int i = 0; here && i < 1 && !r; i++) r = core_buf_enter
+mine 20: a deeper block keeps its depth when the next function is as deep~test TESTS=lsp_locs~~src/keys/keys.c~size_t cut = from > deep && ~size_t cut = from >= deep && 

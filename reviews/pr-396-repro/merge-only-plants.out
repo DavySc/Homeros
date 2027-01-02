@@ -1,0 +1,191 @@
+caught	snip: * after text gives the columns
+caught	snip: * in a macro takes the last list's columns
+caught	snip: * keeps the blank it was typed in
+caught	snip: * misses a column in other letters' case
+caught	snip: * reads the type of a column of none
+caught	snip: * takes a column the snippet writes
+caught	snip: * takes a table's name for its column
+caught	snip: * takes a variable for no column
+caught	snip: * takes tables
+caught	snip: * takes the start of a longer word for a column
+caught	snip: Backspace before the place asked about only filters (Complete noback, test_lsp_locs)
+caught	snip: Backspace in a blank ends the snippet
+caught	snip: C-s after C-Space only closes the signature's float (test_lsp_locs)
+caught	snip: C-s again leaves the suggestion's float (test_lsp_locs)
+caught	snip: CTRL-W in select mode a window command
+caught	snip: Ctrl-E misses a snippet without a description
+caught	snip: Ctrl-Space in SQL only where a word is typed
+caught	snip: Ctrl-X in the changed catalogue refused as :e is
+caught	snip: Ctrl-X leaves the cursor where it was
+caught	snip: Ctrl-X takes a snippet whose name starts so
+caught	snip: Enter at the end of a line spliced after the break
+caught	snip: Enter on a function leaves its blank
+caught	snip: Enter on a name stays in its blank
+caught	snip: Enter with nothing picked takes the first item
+caught	snip: Esc leaves a blank's list open
+caught	snip: S-Tab takes an empty name out
+caught	snip: Tab in a snippet picks in the popup
+caught	snip: TextChanged forgotten when a typed key leaves Insert mode
+caught	snip: \\ names a symbol again at each abbreviation
+caught	snip: \\ names only the first symbol there
+caught	snip: \\ names symbols the text does not start with
+caught	snip: \\ runs its symbols together
+caught	snip: \\ shows an empty float where no symbol is
+caught	snip: \\ without " or "
+caught	snip: a [ before a word goes
+caught	snip: a [ typed before a picked name doubled
+caught	snip: a ] after a picked name kept
+caught	snip: a bare number's text before the one after it in a placeholder
+caught	snip: a bare number's text not in the placeholder it is in
+caught	snip: a bare stop left empty
+caught	snip: a blank first line's indent counted one short
+caught	snip: a blank that Esc emptied is read before its start
+caught	snip: a blank's names from another blank's cursor
+caught	snip: a blank's names in a file that is not SQL
+caught	snip: a blank's names not kept when nothing else fits
+caught	snip: a blank's names taken for its word's list
+caught	snip: a blank's number is two digits at most
+caught	snip: a block with no name line taken as a snippet
+caught	snip: a buffer without an index waits a second for it
+caught	snip: a catalogue that cannot be looked at empties the list
+caught	snip: a change on the cursor's line does not rerun CursorMoved
+caught	snip: a comma after the word, not the text, of a blank
+caught	snip: a comma in parentheses starts a name
+caught	snip: a comma leaves the name chosen
+caught	snip: a completion word stays where an #include above moved it from (test_lsp_locs)
+caught	snip: a cursor inside a rewritten mirror stays past its text
+caught	snip: a cursor on a line a rewritten mirror lost stays there
+caught	snip: a first name goes, the join after it stays
+caught	snip: a first snippet after an empty line
+caught	snip: a first snippet's directory not made
+caught	snip: a heading's words after its '(' count
+caught	snip: a join spliced as its whole lines
+caught	snip: a jump's mirror write comes after its keys (its own undo step)
+caught	snip: a keyword typed in capitals comes in small letters
+caught	snip: a later word of the file name wins
+caught	snip: a less indented line of a new snippet loses blanks between words
+caught	snip: a line area includes its indent
+caught	snip: a macro's comma leaves the list open
+caught	snip: a mirror spliced as only what changed
+caught	snip: a mirror's place not asked
+caught	snip: a name in brackets ranks by its bracket
+caught	snip: a name more grows the one before it
+caught	snip: a name more in one repeat only
+caught	snip: a name more is not indented
+caught	snip: a name more without the text of a number from outside
+caught	snip: a name picked goes before the placeholder
+caught	snip: a name picked in a blank does not reach its mirrors
+caught	snip: a name that went keeps its blanks
+caught	snip: a new snippet does not say that :w keeps it
+caught	snip: a new snippet keeps its first line's indent
+caught	snip: a new snippet keeps its lines' tabs
+caught	snip: a new snippet's $ read as a blank
+caught	snip: a new snippet's indent is its last line's
+caught	snip: a new snippet's name scrolled out of view
+caught	snip: a paste of 96 bytes opens the popup
+caught	snip: a repeat at a blank's end does not grow the blank
+caught	snip: a repeat has the blank of its name only
+caught	snip: a repeat in a repeat
+caught	snip: a repeat's name by its number in the inner snippet
+caught	snip: a saved catalogue is not read again
+caught	snip: a second comma is typed
+caught	snip: a server's equal suggestions by length, not its sortText (test_lsp_locs)
+caught	snip: a server's error takes the list shown away (test_lsp_locs)
+caught	snip: a server's sortText before how well the word matches (test_lsp_locs)
+caught	snip: a snippet in a blank after the one being filled goes in it
+caught	snip: a snippet in a blank before the one being filled goes in it
+caught	snip: a snippet in a blank ends the outer
+caught	snip: a snippet taken out leaves its blank line
+caught	snip: a snippet's blanks after the outer's next
+caught	snip: a stop ending at a line start selects up to its last byte
+caught	snip: a stop next to the stops jumped to is pushed on (no lock)
+caught	snip: a surround takes the text's last line break
+caught	snip: a surrounded line keeps the first line's indent
+caught	snip: a table with its schema not found by its own name
+caught	snip: a table's [ left before its own
+caught	snip: a taken snippet is next to the outer's last blank
+caught	snip: a taken snippet keeps its own places
+caught	snip: a task file ranks no group first
+caught	snip: a variable is no name for a blank
+caught	snip: a word that grew while two requests were out is not asked about (Complete noagain, test_lsp_locs)
+caught	snip: abbreviation: Ctrl-C converts after the cursor steps back
+caught	snip: abbreviation: Esc converts after the cursor steps back
+caught	snip: abbreviation: Replace mode keeps them
+caught	snip: abbreviation: Tab in a buffer with none tracked converts and is taken
+caught	snip: abbreviation: Tab is typed after converting
+caught	snip: abbreviation: a '\' in another file type starts one
+caught	snip: abbreviation: a '\' typed inside one starts another
+caught	snip: abbreviation: a change before it does not move it
+caught	snip: abbreviation: a change that ends at its '\' ends it
+caught	snip: abbreviation: a character no abbreviation goes on with is taken in
+caught	snip: abbreviation: a cursor after it does not move with it
+caught	snip: abbreviation: a cursor inside stays where it was
+caught	snip: abbreviation: a fifth tracked one overruns the table
+caught	snip: abbreviation: a replacement's '\' starts one
+caught	snip: abbreviation: an abbreviation shorter than the text compared past its end
+caught	snip: abbreviation: another buffer's change moves it
+caught	snip: abbreviation: another buffer's converted after a change
+caught	snip: abbreviation: finished stays set after a change inside
+caught	snip: abbreviation: its underline stays once none is left
+caught	snip: abbreviation: kept when its '\' goes
+caught	snip: abbreviation: kept when the cursor goes before its '\'
+caught	snip: abbreviation: leaving Insert mode converts another buffer's
+caught	snip: abbreviation: no abbreviation starts with the text: the first of the table
+caught	snip: abbreviation: no change in the middle grows it
+caught	snip: abbreviation: no eager replacement of a unique one
+caught	snip: abbreviation: out of Insert mode (Ctrl-O) it stays
+caught	snip: abbreviation: text past KMAX read into w (after a change)
+caught	snip: abbreviation: text past KMAX read into w (replace)
+caught	snip: abbreviation: text past KMAX read into w (track)
+caught	snip: abbreviation: the cursor not put at $CURSOR
+caught	snip: abbreviation: the last shortest one, not the first
+caught	snip: abbreviation: the newest one underlined, not the oldest
+caught	snip: abbreviation: the popup stays open over a conversion
+caught	snip: abbreviation: the text after the matched start dropped
+caught	snip: abbreviation: the underline ends one byte early
+caught	snip: abbreviation: the underline starts after the '\'
+caught	snip: an answer after Tab takes the choice away (test_lsp_locs)
+caught	snip: an answer still out replaces a complete list (Complete late, test_lsp_locs)
+caught	snip: an empty name goes, its join stays
+caught	snip: an empty name's lines stay
+caught	snip: an exact match not first
+caught	snip: an outer number in a new copy without its gravity
+caught	snip: an outer number in a repeat is one of its own
+caught	snip: an unnamed buffer asks for its .sql ending
+caught	snip: each key cancels the completion asked before (Complete cancel, test_lsp_locs)
+caught	snip: group() takes the last word, not the first
+caught	snip: later lines of the area are not indented as the $0 line
+caught	snip: letters typed ahead of a comma or Tab not in the copies
+caught	snip: mirrors never set
+caught	snip: names at a blank while a macro is recorded
+caught	snip: names at the end of a snippet in a blank
+caught	snip: no $0, the area is lost
+caught	snip: no names at a blank
+caught	snip: no popup yet taken for an open one: the timer wakes every second
+caught	snip: no shorter word first
+caught	snip: no timer after an edit
+caught	snip: proc files ranked by the word proc, not the helpers
+caught	snip: snippets ranked with the words
+caught	snip: task snippets outside task files
+caught	snip: text inside a placeholder counted as a placement
+caught	snip: the area takes the text's last byte on a V area too
+caught	snip: the blanks in a placeholder a name replaced stay
+caught	snip: the copy of a blank misses the snippet in it
+caught	snip: the cursor may leave the stops
+caught	snip: the file read again at a key that edits nothing
+caught	snip: the file's group not ranked first
+caught	snip: the file's group's snippets among T-SQL's other words
+caught	snip: the list is not ranked again for a new buffer or prompt
+caught	snip: the list kept after the popup closes
+caught	snip: the list kept for an empty word
+caught	snip: the popup matches case as snacks' smartcase
+caught	snip: the popup matches inside word parts (snacks' fuzzy)
+caught	snip: the popup opens in any buffer
+caught	snip: the popup opens while a macro is recorded
+caught	snip: the popup's Tab does not pick
+caught	snip: the stops jumped to do not grow at their start
+caught	snip: the suggestion's float stays the first one's as Tab goes on (test_lsp_locs)
+caught	snip: the word typed in full not first in a server's list (test_lsp_locs)
+caught	snip: what a blank is in does not grow
+caught	snip: words and functions among a blank's names
+caught	snippets: a paste over a placeholder does not replace it

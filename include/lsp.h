@@ -172,17 +172,20 @@ typedef void (*LspErrFn)(void *ctx, const char *err);
 /* vim.lsp.buf.rename(name) at byte pos of d: the WorkspaceEdit's edits go
    to lsp_apply, an answer without to fn.  0 asked, -1 no server. */
 int lsp_rename(LspDoc *d, size_t pos, const char *name, LspErrFn fn, void *ctx);
-/* vim.lsp.buf.code_action() at byte at of d, with the diagnostics there
-   (diagnostic_contains_cursor()): fn gets the actions' titles as
-   format_item() shows them (none on an error, as Neovim), kept until the
-   next ask; lsp_action(i) then does action i: its edit through lsp_apply,
-   then its command (workspace/executeCommand), whose edits the server
-   sends back as workspace/applyEdit.  0 asked, -1 no server; lsp_action:
-   NULL done (or refused by lsp_apply, n -1), else what to say (a disabled
-   action's reason, a command the server does not list: "" after the first time, a failure). */
+/* vim.lsp.buf.code_action() with the cursor at byte at of d, for bytes
+   [a, z), with the diagnostics on the cursor's line (a == z, no selection:
+   those that hold the cursor, diagnostic_contains_cursor()): fn gets the
+   actions' titles as format_item() shows them (none on an error, as
+   Neovim); lsp_action(i, fn, ctx) then does action i, kept until the next
+   ask: its edit through lsp_apply, then its command
+   (workspace/executeCommand), whose edits the server sends back as
+   workspace/applyEdit, or fn gets the error it answers, as lsp_rename's.
+   0 asked, -1 no server; lsp_action: NULL done (or refused by lsp_apply,
+   n -1), else what to say (a disabled action's reason, a command the
+   server does not list: "" after the first time, a failure). */
 typedef void (*LspActionsFn)(void *ctx, const char *const *title, int n);
-int lsp_actions(LspDoc *d, size_t at, LspActionsFn fn, void *ctx);
-const char *lsp_action(int i);
+int lsp_actions(LspDoc *d, size_t at, size_t a, size_t z, LspActionsFn fn, void *ctx);
+const char *lsp_action(int i, LspErrFn fn, void *ctx);
 
 /* When something shown changes (a reply comes in, the server dies) it
    sets core_changed (core.h). */

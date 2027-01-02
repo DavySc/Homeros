@@ -653,6 +653,10 @@ def slow():
         # nothing typed: sortText's order; no sortText: the label's
         c(keys='ox.\x19', events=[[2, 2, by(bb='2', cc='1')]], want='int x;\nx.cc\nint y;\n'),
         c(keys='ox.\x19', events=[[2, 2, it('bb', 'aa')]], want='int x;\nx.aa\nint y;\n'),
+        # an empty one is none; equal ones in the server's order; bytes, not letters
+        c(keys='ox.\x19', events=[[2, 2, by(bb='', aa='a5')]], want='int x;\nx.aa\nint y;\n'),
+        c(keys='ox.\x19', events=[[2, 2, by(cc='a', bb='a')]], want='int x;\nx.cc\nint y;\n'),
+        c(keys='ox.\x19', events=[[2, 2, by(two='a', one='B')]], want='int x;\nx.one\nint y;\n'),
         # an error takes neither the list shown away nor the answer still out,
         # and the word that grew is asked about again
         c(keys='opr\x19', events=[[1, 1, inc('printf')], [2, 2, FAIL]], want='int x;\nprintf\nint y;\n', nreq=2),
@@ -661,8 +665,81 @@ def slow():
         c(keys='oprin', events=[[2, 1, FAIL, 350]], want='int x;\nprin\nint y;\n', nreq=3),
         # a new word cancels its own file's questions, not another's
         c(files={'m.c': t, 'c.c': t}, before=1, keys='opr\x1b\x1eopr\x1b\x1e0Cpr', events=[], want='int x;\npr\nint y;\n', nreq=6, cancels=2),
-        # the server died: the list shown stays (the last case: no server after it)
+        # the server died: the list shown stays (the last two cases: no server after it)
         c(keys='opr\x19', events=[[1, 1, inc('printf')], [2, 2, DIE]], want='int x;\nprintf\nint y;\n', nreq=2),
+        # and its list is not called incomplete: nobody is left to ask
+        c(keys='', events=[[1, 1, DIE]], want=t, gone=1),
+    ]
+
+def picks():
+    """Code actions for a selection (Davy, 2027-01-01: on par with CLion).
+    The range asked about and its diagnostics are Neovim 0.12's code_action()
+    (read in its source, not recorded: hypothesis); the edits are clangd
+    23.1.5's own (recorded), the new name typed in place and the layout
+    ours.  keys from cur, name typed once the edit is in; then's first keys
+    rename (ren, the server's answer), its second follow, after is the text
+    then; all undone at last"""
+    e = lambda l, c, el, ec, t: {'range': {'start': {'line': l, 'character': c}, 'end': {'line': el, 'character': ec}}, 'newText': t}
+    rg = lambda l, c, el, ec: '"range": {"end": {"character": %d, "line": %d}, "start": {"character": %d, "line": %d}}' % (ec, el, c, l)
+    var, fun = 'Extract subexpression to variable', 'Extract to function'
+    f = 'int f(int k)\n{\n\tint t = g(k + 1)  +  k;   // odd\n\tif (k) {\n\t\tfor (;;)\n\n\t\t\tt += k;\n\t}\n\treturn t;\n}\n'
+    c = lambda cur, keys, edits, title=var, want=None, name='nn', **o: dict({'kind': 'pick', 'files': {'m.c': f}, 'cur': cur, 'keys': keys,
+        'result': [{'title': title, 'command': 'x.apply', 'arguments': ['ROOT/m.c', 0]}], 'name': name, 'want': (want or f)[:-1],
+        'cmdedit': {'changes': {'ROOT/m.c': edits}}}, **o)
+    ev = [e(2, 1, 2, 1, 'auto placeholder = k + 1; '), e(2, 11, 2, 16, 'placeholder')]
+    ef = [e(0, 0, 0, 0, 'void extracted(int &k, int &t) {\nfor (;;)\n\n\t\t\tt += k;\n}\n'), e(4, 2, 6, 10, 'extracted(k, t);')]
+    dg = [{'range': {'start': {'line': 2, 'character': 1}, 'end': {'line': 2, 'character': 4}}, 'severity': 2, 'message': 'far'}]
+    gv = f.replace('\tint t = g(k + 1)', '\tauto nn = k + 1;\n\tint t = g(nn)')
+    nf = 'void nn(int &k, int &t) {\n\tfor (;;)\n\n\t\tt += k;\n}\n'
+    use = lambda s, w='nn(k, t);': s.replace('for (;;)\n\n\t\t\tt += k;', w)
+    f2 = f.replace('int k)', 'int k, S s = {},\n      int j = 0)')
+    fs = 'struct S {\n' + ''.join('\t' * (l != '\n') + l for l in f.splitlines(True)) + '};\n'
+    hd = dict(files={'m.c': f, 'm.h': 'struct S {\n\tint f(int k);\n};\n'},
+              cmdedit={'changes': {'ROOT/m.c': ef, 'ROOT/m.h': [e(1, 1, 1, 1, 'void extracted(int &k, int &t);\n')]}})
+    head = 'struct S {\n\tvoid nn(int &k, int &t);\n\tint f(int k);\n};'
+    clang = lambda s: s.replace('nn(', 'extracted(')
+    return [
+        c([2, 11], 'v4l', ev, want=gv, req=rg(2, 11, 2, 16)),
+        c([2, 15], 'v4h', ev, want=gv, req=rg(2, 11, 2, 16)),
+        # whole lines: to the last one's end, its break left out
+        c([6, 0], 'V2k', ef, fun, 'void nn(int &k, int &t) {\n\tfor (;;)\n\n\t\tt += k;\n}\n' + f.replace('for (;;)\n\n\t\t\tt += k;', 'nn(k, t);'), req=rg(4, 0, 6, 10)),
+        # a string that holds a line break keeps it all
+        c([4, 2], 'v', [e(0, 0, 0, 0, 'void extracted() {\nputs(R"(a\n\t\t\tb)");\n}\n'), e(4, 2, 4, 3, 'extracted();')], fun,
+          'void nn() {\n\tputs(R"(a\n\t\t\tb)");\n}\n' + f.replace('\t\tfor', '\t\tnn();or'), req=rg(4, 2, 4, 3)),
+        # a block: at the cursor
+        c([2, 11], '\x16j', [], 'Fix', name='', req=rg(3, 9, 3, 9)),
+        # all of the line's diagnostics; without a selection those at the cursor
+        c([2, 11], 'v4l', [], 'Fix', name='', req='"message": "far"', diags=dg),
+        c([2, 11], '', [], 'Fix', name='', req='"diagnostics": []', diags=dg),
+        # laid out by a .clang-format already, and an edit that is no extraction
+        c([2, 11], 'v4l', [e(1, 1, 2, 1, '\n    auto placeholder = k + 1;\n    '), e(2, 11, 2, 16, 'placeholder')],
+          want=f.replace('\n\tint t = g(k + 1)', '\n    auto nn = k + 1;\n    int t = g(nn)'), req=rg(2, 11, 2, 16)),
+        c([2, 11], 'v4l', [e(2, 1, 2, 1, 'extracted(k); ')], 'Fix', f.replace('\tint t', '\textracted(k); int t'), name='', req=rg(2, 11, 2, 16)),
+        # in the middle of a line: it stays there
+        c([2, 11], 'v4l', [e(3, 9, 3, 9, 'auto placeholder = k; ')], want=f.replace('{\n\t\t', '{auto nn = k; \n\t\t'), req=rg(2, 11, 2, 16)),
+        # a method: its declaration goes in the header, its name asked for
+        c([4, 2], 'V2j', ef, fun, nf + use(f), 'nn\r', req=rg(4, 0, 6, 10), head=head, **hd),
+        # the cursor is on the name again; no name of C++ goes to the server
+        c([4, 2], 'V2j', ef, fun, nf + use(f, 'Xn(k, t);'), 'nn\rrX', req=rg(4, 0, 6, 10), head=head, **hd),
+        c([4, 2], 'V2j', ef, fun, clang(nf + use(f)), 'n-n\r', req=rg(4, 0, 6, 10), head=clang(head), then=['', ''], after=clang(nf + use(f))[:-1], **hd),
+        # the function it stands before: its parameters on two lines, a {} in them; in a struct
+        c([5, 2], 'V2j', [ef[0], e(5, 2, 7, 10, ef[1]['newText'])], fun, nf + use(f2), req=rg(5, 0, 7, 10), files={'m.c': f2}),
+        c([5, 3], 'V2j', [e(1, 1, 1, 1, ef[0]['newText'].replace('\t\tt +', '\t\t\tt +')), e(5, 3, 7, 11, ef[1]['newText'])], fun,
+          'struct S {\n\tvoid nn(int &k, int &t) {\n\t\tfor (;;)\n\n\t\t\tt += k;\n\t}\n' + fs[11:].replace('for (;;)\n\n\t\t\t\tt += k;', 'nn(k, t);'),
+          req=rg(5, 0, 7, 11), files={'m.c': fs}),
+        # a string goes on past a line's end: it keeps it all
+        c([4, 2], 'v', [e(0, 0, 0, 0, 'void extracted() {\nputs("a\\\n\t\t\tb");\n}\n'), e(4, 2, 4, 3, 'extracted();')], fun,
+          'void nn() {\n\tputs("a\\\n\t\t\tb");\n}\n' + f.replace('\t\tfor', '\t\tnn();or'), req=rg(4, 2, 4, 3)),
+        # a type with the same word in it
+        c([6, 0], 'V2k', [e(0, 0, 0, 0, ef[0]['newText'].replace('void', 'extracted_t')), ef[1]], fun, nf.replace('void', 'extracted_t') + use(f), req=rg(4, 0, 6, 10)),
+        # the name kept: a rename later is the server's
+        c([6, 0], 'V2k', ef, fun, clang(nf + use(f)), '', req=rg(4, 0, 6, 10), then=[':Rename zz\r', ''],
+          ren={'changes': {'ROOT/m.c': [e(0, 5, 0, 14, 'zz')]}}, after=(nf.replace('nn', 'zz') + clang(use(f)))[:-1]),
+        # refused, then another edit with the word: no name to type
+        c([2, 11], 'v4l', [], name='', req=rg(2, 11, 2, 16), cmderr='too hard', msg='-32001: too hard', then=[':Rename placeholder\r', 'rZ'],
+          ren={'changes': {'ROOT/m.c': [e(2, 5, 2, 6, 'placeholder')]}}, after=f.replace('int t = g(k + 1', 'int placeholder = g(k + Z')[:-1]),
+        # the server says why not
+        c([2, 11], 'v4l', [], name='', req=rg(2, 11, 2, 16), cmderr='too hard', msg='-32001: too hard'),
     ]
 
 def whole():
@@ -756,7 +833,7 @@ def serve(path, log, nvim):
             ver[td['uri']] = td['version']
             c, _ = case(td['uri'])
             if m['method'] == 'textDocument/didChange': continue
-            if c.get('diags') and c['kind'] == 'edit':
+            if c.get('diags') and c['kind'] in ('edit', 'pick'):
                 send({'jsonrpc': '2.0', 'method': 'textDocument/publishDiagnostics', 'params': {
                     'uri': td['uri'], 'version': td['version'], 'diagnostics': c['diags']}})
             if c['kind'] in ('diag', 'dlist') and td['uri'][-4:] not in ('/c.c', '/d.c'):
@@ -774,6 +851,7 @@ def serve(path, log, nvim):
             c, root = case(p['arguments'][0])
             with open(log, 'a') as f: f.write(json.dumps([m['method'], p], sort_keys=True).replace(root, 'ROOT/') + '\n')
             run = m['id']
+            if 'cmderr' in c: send({'jsonrpc': '2.0', 'id': run, 'error': {'code': -32001, 'message': c['cmderr']}}); continue
             send({'jsonrpc': '2.0', 'id': 'apply', 'method': 'workspace/applyEdit', 'params': {'edit': place(c['cmdedit'], root, c)}})
         elif 'id' in m and 'method' in m:
             c, root = case((p.get('textDocument') or p.get('item') or p)['uri']) if 'query' not in p else last
@@ -782,6 +860,7 @@ def serve(path, log, nvim):
             res = root + 'o.c' if m['method'] == 'textDocument/switchSourceHeader' else \
                 place(c['prep'], root, c) if m['method'] == 'textDocument/prepareCallHierarchy' else \
                 c['by_line'][p['position']['line']] if 'by_line' in c else \
+                place(c.get('ren'), root, c) if c['kind'] == 'pick' and m['method'] == 'textDocument/rename' else \
                 place(c.get('result'), root, c)
             # hold: the first completion answered after the nreq-th, with
             # hold's items (its request was cancelled: not taken)
@@ -865,7 +944,7 @@ def main():
             c.pop('nd', None)
             c.update(o)
             f.write(json.dumps(c, ensure_ascii=False) + '\n')
-        for i, c in enumerate([dict(c, kind='whole') for c in whole()] + [dict(c, kind='comp') for c in slow()]):
+        for i, c in enumerate([dict(c, kind='whole') for c in whole()] + [dict(c, kind='comp') for c in slow()] + picks()):
             f.write(json.dumps(dict(c, k=len(cases) + i), ensure_ascii=False) + '\n')
 
 if __name__ == '__main__':

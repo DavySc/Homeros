@@ -1,0 +1,42 @@
+# requirements (design/FEATURES.md): F5.2
+# C++ towards CLion (Davy, 2027-01-01: "Build all eight steps"): clangd from
+# the editor's loop (lsp.h), its suggestions in its own order (snip.h), what
+# it extracts from a selection named in place (keys.c, snip.h), a method's
+# name in its header too.
+$ printf -- '-std=c++20\n' > compile_flags.txt && printf 'struct Shop {\n  int total(int n);\n  int base = 1;\n};\n' > shop.h && printf '#include "shop.h"\n\nint Shop::total(int n)\n{\n    int sum = base * n + 2;\n    for (int i = 0; i < n; i++) {\n        sum += i;\n    }\n    return sum;\n}\n' > shop.cc
+start shop.cc
+see NORMAL
+# an error as you type
+keys /sum;<CR>izz<Esc>
+see zzsum
+see undeclared identifier
+keys u
+not undeclared identifier
+# a variable: a line of its own, its name typed where both places are
+keys gg/base \* n<CR>v7l gra
+see Code actions
+keys <CR>
+see auto placeholder = base * n;
+see VISUAL
+keys start
+see auto start = base * n;
+see int sum = start + 2;
+keys <Esc><Esc>
+# a method: the block in a function of its own, its name on the command line
+# for the header knows it too
+keys /for (<CR>V2j ca
+see Extract to function
+keys <CR>
+see :Rename
+see void Shop::extracted(
+keys addUp<CR>
+see void Shop::addUp(int &n, int &sum) {
+see addUp(n, sum);
+keys :e shop.h<CR>
+see void addUp(int &n, int &sum);
+keys :w<CR>:e shop.cc<CR>
+see addUp(n, sum);
+keys :w<CR>
+$ grep -q 'void addUp(int' shop.h && grep -q 'addUp(n, sum);' shop.cc
+keys :q!<CR>
+end

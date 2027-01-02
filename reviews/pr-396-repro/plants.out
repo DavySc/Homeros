@@ -1,0 +1,557 @@
+NOT CAUGHT	lsp: goals: a reopened window empty until Lean says something new
+caught	core: a second K's float leaves the first one allocated (test_lsp_locs)
+caught	core: a suggestion's float not drawn over its list (test_lsp_locs)
+caught	core: a suggestion's float over its whole list (test_lsp_locs)
+caught	core: a suggestion's float over the list though the other side has five rows (test_lsp_locs)
+caught	core: no rows left for a suggestion's float beside a full list (test_lsp_locs)
+caught	core: the float cut where the popup's side had room for it (test_lsp_locs)
+caught	core: the float over the completion popup's side of the cursor (test_lsp_locs)
+caught	core: the last line of a suggestion's documentation cut (test_lsp_locs)
+caught	flows: Lean neither told of \S's sorry nor its goals shown until a key
+caught	flows: LuaLS does not know Snacks
+caught	flows: LuaLS does not know vim.pack's plugins
+caught	flows: LuaLS gets no libraries, so K on Neovim's functions has no documentation
+caught	flows: LuaLS is not told the editor has settings, so vim is an unknown global
+caught	flows: LuaLS reads the whole folder of a file with no mark above it
+caught	flows: ZLS gets no workspace folder, so the compiler's errors never come on :w
+caught	flows: \S in a Lean file does nothing
+caught	flows: \r closes the file for Lean and does not open it again (restart flow)
+caught	flows: a Zig file finds no language server (ZLS's row not reached by its file type)
+caught	flows: a comma in a repeat is typed
+caught	flows: a module beside a VERSION file, or with @v in its path, gets no gopls of its own
+caught	flows: a name taken in a blank does not go on
+caught	flows: a server's own spelling of a URI (an @ not encoded) names no open file, so its errors never show
+caught	flows: a window function picked writes its label
+caught	flows: gd into Go's library starts a second gopls
+caught	flows: gopls is not told to watch the files, so another program's change is missed
+caught	keys: 2]d steps from where the last one landed, not its own column (opts.pos)
+caught	keys: C-] asks about a non-blank string, not only a keyword (find_ident_under_cursor() with FIND_IDENT)
+caught	keys: C-] failing in another file leaves the cursor at its start, not its first non-blank
+caught	keys: C-] failing in the same file leaves the cursor at its line's start
+caught	keys: C-] guesses "^name(" without the spaces before (\s*)
+caught	keys: C-] guesses minding case, which tag.c ignores for its guesses
+caught	keys: C-] lists every definition
+caught	keys: C-] makes no guesses at a place it cannot find (E435)
+caught	keys: C-] names the keyword's start only in E426
+caught	keys: C-] past the end of the file goes to its last line (E434)
+caught	keys: C-] to a file that is not there opens it (E429)
+caught	keys: C-] where no server is says nothing (E426)
+caught	keys: C-] with no definition says none found, not E426
+caught	keys: C-o to another buffer's entry beeps
+caught	keys: C-s after its float was closed goes on, not from the active signature (test_lsp_locs)
+caught	keys: C-s again shows the same signature (test_lsp_locs)
+caught	keys: K asks for the definition (test_lsp_locs)
+caught	keys: K with an operator pending asks for hover (test_lsp_locs)
+caught	keys: K's answer shown after the cursor moved (test_lsp_locs)
+caught	keys: K's answer shown in another buffer at the same cursor (test_lsp_locs)
+caught	keys: K's error answer said as an empty one (test_lsp_locs)
+caught	keys: SPC m a not mapped in a C file
+caught	keys: SPC m a not mapped, and no clang-format, in a C++ file (test_lsp_locs)
+caught	keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)
+caught	keys: SPC s s opens the snippets
+caught	keys: SPC x x does nothing
+caught	keys: SPC x x keeps a message's leading blanks
+caught	keys: SPC x x keeps a message's line breaks
+caught	keys: SPC x x keeps the blanks after a message's line break
+caught	keys: SPC x x names a severity by the next one's word
+caught	keys: SPC x x opens an empty list
+caught	keys: SPC x x puts a diagnostic at its line's start
+caught	keys: SPC x x stops at a file without diagnostics
+caught	keys: SPC x x stops at a file without diagnostics while nothing is collected
+caught	keys: [d takes the diagnostic with the lowest column
+caught	keys: ]D and [D step to the next one, not the farthest
+caught	keys: ]d does not wrap past the end
+caught	keys: ]d lands on a line's NUL, not its last character (vim.diagnostic's extmark)
+caught	keys: ]d takes a diagnostic past the last line on a line of its own
+caught	keys: a newline past a line's end adds a line (test_lsp_locs)
+caught	keys: a refused edit not said (test_lsp_locs)
+caught	keys: a refused edit said but not drawn (test_lsp_locs)
+caught	keys: a rename stops half done at a file that cannot change (test_lsp_locs)
+caught	keys: an edit's cursor inside the replaced text goes to the new text's end (test_lsp_locs)
+caught	keys: an end past the last line taken as the text's end (test_lsp_locs)
+caught	keys: code actions: "No code actions available" not said (test_lsp_locs)
+caught	keys: gO's error answer said as none found
+caught	keys: gd asks for the implementation, not the definition
+caught	keys: gd opens the server's first definition, not the list of them sorted
+caught	keys: grC asks for incoming calls
+caught	keys: grc asks for references
+caught	keys: grc's empty answer: a message, not the empty quickfix list
+caught	keys: grc's error not said (the default handler's)
+caught	keys: grn's name only an identifier, not <cword> (test_lsp_locs)
+caught	keys: grr opens one reference instead of listing it
+caught	keys: one file's edits at one place applied first to last (test_lsp_locs)
+caught	keys: rename's empty answer says nothing (test_lsp_locs)
+caught	keys: signature help without its active parameter (test_lsp_locs)
+caught	keys: the cursor left past its line's end after an edit at its place (test_lsp_locs)
+caught	keys: the last line an edit past the end left empty kept (test_lsp_locs)
+caught	lsp: C++ files have no clangd (test_syntax)
+caught	lsp: SPC s s takes the answer to a query asked from another file before
+caught	lsp: SPC s s's earlier query not cancelled (test_lsp_locs, PR 222's review M27)
+caught	lsp: \S asks at the line's start, not the cursor
+caught	lsp: \S asks nothing
+caught	lsp: \S on a dead server reads its answer
+caught	lsp: \S: a blank line's sorry at no indent
+caught	lsp: \S: a line of blanks counted as one with text
+caught	lsp: \S: a sorry once the cursor left the line
+caught	lsp: \S: a sorry put in another buffer at the same line
+caught	lsp: \S: a sorry though the text changed meanwhile
+caught	lsp: \S: a sorry under a "·" at its indent
+caught	lsp: \S: a tab one column
+caught	lsp: \S: an earlier \S's answer taken for a later one
+caught	lsp: \S: no goals, a sorry still
+caught	lsp: \S: one sorry for two goals
+caught	lsp: \S: the cursor left where it was
+caught	lsp: \S: the sorry not drawn until a key
+caught	lsp: \Tab does not open a closed goals window
+caught	lsp: \Tab does not open a goals window closed by :q
+caught	lsp: \Tab stays in the Lean window
+caught	lsp: a .cs file has no csharp-ls (test_syntax)
+caught	lsp: a .cs file's languageId cs, not csharp-ls's csharp (test_syntax)
+caught	lsp: a .go file has no gopls (test_syntax)
+caught	lsp: a .lua file has no LuaLS (test_syntax)
+caught	lsp: a .odin file has no ols (test_syntax)
+caught	lsp: a .sql buffer is checked on every change, not 400 ms after the last (test_sqlfmt_lsp)
+caught	lsp: a .sql buffer is not checked again after a change (test_sqlfmt_lsp)
+caught	lsp: a C++ file's languageId c, not Neovim's file type cpp (test_syntax)
+caught	lsp: a Lean file not shown keeps its worker (test_lsp_park)
+caught	lsp: a Location alone taken as references
+caught	lsp: a LocationLink's whole target taken, not its name
+caught	lsp: a URI's #fragment kept in its file
+caught	lsp: a URI's drive is any character before ':', not a letter (/1:/x)
+caught	lsp: a call's column turned to bytes (Neovim takes the server's)
+caught	lsp: a call's line's text, not its function's name
+caught	lsp: a change holding what is not UTF-8 sent alone
+caught	lsp: a closed file's lines counted off by one
+caught	lsp: a closed file's pending check still runs (test_sqlfmt_lsp, ASan)
+caught	lsp: a code action's command not run after its edit was refused (test_lsp_locs)
+caught	lsp: a code action's own late edit applied (test_lsp_locs)
+caught	lsp: a command without edits checks again (test_sqlfmt_lsp)
+caught	lsp: a csharp:/ place not moved to the decompiled file
+caught	lsp: a cut edit log still maps what is older than it
+caught	lsp: a dead server's diagnostics stay
+caught	lsp: a decompiled file's assembly may be ..
+caught	lsp: a decompiled file's assembly name may hold a separator
+caught	lsp: a decompiled file's symbol name may hold a separator
+caught	lsp: a diagnostic without a severity is a warning (SPC x x)
+caught	lsp: a diagnostic's code is not read (test_core_diag)
+caught	lsp: a diagnostic's code that is a number is dropped (test_core_diag)
+caught	lsp: a diagnostic's relatedInformation is not read (test_core_diag)
+caught	lsp: a drive's URI keeps the slash before it (/C:/x)
+caught	lsp: a file holding what is not UTF-8 gets changes alone
+caught	lsp: a file opened again sends its changes again (test_lsp_park)
+caught	lsp: a file:// URI's %XX not decoded
+caught	lsp: a full edit log is not cut
+caught	lsp: a hover answer used after the text changed (LspSync mapreply, ctx_is_valid)
+caught	lsp: a hover's answer shown after the next K cancelled it
+caught	lsp: a hover's blank line before an indented code block dropped (test_lsp_locs)
+caught	lsp: a hover's blank lines after an @param kept (split_lines(), test_lsp_locs)
+caught	lsp: a late edit applied to the text that moved on (test_lsp_locs)
+caught	lsp: a mapped end inside the deletion goes after the insertion
+caught	lsp: a new request does not cancel the last
+caught	lsp: a new server shows the old one's work
+caught	lsp: a parked Lean file shown again is not opened again (test_lsp_park)
+caught	lsp: a parked file is asked for semantic tokens (test_lsp_park)
+caught	lsp: a parked file saved sends didSave (test_lsp_park)
+caught	lsp: a parked file sends its changes while closed (test_lsp_park)
+caught	lsp: a parked file's buffer closed tells the server again (test_lsp_park)
+caught	lsp: a place in a file that cannot be read reads no file (undefined behaviour)
+caught	lsp: a place in another framework file is moved to the first's source
+caught	lsp: a place inside a surrogate pair at its start, not its end (str_byteindex)
+caught	lsp: a range wholly deleted since is kept
+caught	lsp: a range wholly past its line's end dropped
+caught	lsp: a raw message for a file no server has open is sent anyway
+caught	lsp: a raw request goes before the edits not yet sent
+caught	lsp: a raw request left waiting when its server dies
+caught	lsp: a raw request's answer not given to its caller
+caught	lsp: a refused file's neighbours edited (test_lsp_locs)
+caught	lsp: a related place of another scheme than file shows no name (test_core_diag)
+caught	lsp: a related place shows its whole path (test_core_diag)
+caught	lsp: a rename does not see a change in its other file, not sent (test_lsp_locs)
+caught	lsp: a rename does not see a change in its other file, sent (test_lsp_locs)
+caught	lsp: a rename does not see that a file was changed and opened again
+caught	lsp: a reopened file never gets didOpen
+caught	lsp: a reply shown while an edit is not yet sent
+caught	lsp: a request from the server left unanswered
+caught	lsp: a restart of a dead server opens parked files too (test_lsp_park)
+caught	lsp: a restart of a parked file closes and opens it (test_lsp_park)
+caught	lsp: a save does not check at once (test_sqlfmt_lsp)
+caught	lsp: a save leaves the pending check to run too (test_sqlfmt_lsp)
+caught	lsp: a second start failure appends to the first's message (test_lsp missing; review of PR 264)
+caught	lsp: a server that cannot start leaves its message for the next file (test_lsp missing)
+caught	lsp: a server that cannot start says nothing (test_lsp missing)
+caught	lsp: a severity above 4 read past the words
+caught	lsp: a symbol's children dropped
+caught	lsp: a symbol's deprecated tag ignored
+caught	lsp: a symbol's lines are its name's
+caught	lsp: a symbol's range ending inside a line leaves that line out
+caught	lsp: a tag's places sorted, not in the server's order (vim.lsp.tagfunc)
+caught	lsp: an answer to an earlier workspace symbol query not dropped
+caught	lsp: an error answer's words without the server's name
+caught	lsp: an older publication replaces a newer one
+caught	lsp: an open file's line read with its newline
+caught	lsp: an outgoing call read as incoming ("from" for "to")
+caught	lsp: an outgoing call's range in the callee's file, not the asking one
+caught	lsp: an unversioned late edit applied (test_lsp_locs)
+caught	lsp: calls of null shown as an empty list
+caught	lsp: calls sorted, not in the server's order (make_call_hierarchy_handler)
+caught	lsp: code action titles' line breaks kept (test_lsp_locs)
+caught	lsp: code action: a command the server does not list run silently (test_lsp_locs)
+caught	lsp: code action: a diagnostic over several lines not sent from its later lines (test_lsp_locs)
+caught	lsp: code action: a disabled action not marked (test_lsp_locs)
+caught	lsp: code action: a disabled action run (test_lsp_locs)
+caught	lsp: code action: diagnostics off the cursor sent (test_lsp_locs)
+caught	lsp: code action: the unknown command's warning said every time (test_lsp_locs)
+caught	lsp: columns sent as bytes, not UTF-16
+caught	lsp: completion: C's type left out of a suggestion's signature (test_lsp_locs)
+caught	lsp: completion: a cancelled request's answer taken (test_lsp_locs)
+caught	lsp: completion: a server's death takes the list shown away (test_lsp_locs)
+caught	lsp: completion: a suggestion's documentation left out (test_lsp_locs)
+caught	lsp: completion: a trigger character JSON escapes sent raw (test_lsp_locs)
+caught	lsp: completion: an error ends the asking (test_lsp_locs)
+caught	lsp: completion: an item without sortText left out (test_lsp_locs)
+caught	lsp: completion: an older answer not taken after an error (test_lsp_locs)
+caught	lsp: completion: an older answer replaces a newer one (test_lsp_locs)
+caught	lsp: completion: another file's requests cancelled too (test_lsp_locs)
+caught	lsp: completion: another language's type before the name (test_lsp_locs)
+caught	lsp: completion: cancelled requests count as out (Complete dead, test_lsp_locs)
+caught	lsp: completion: no limit on the requests out (test_lsp_locs)
+caught	lsp: completion: one request out at most (test_lsp_locs)
+caught	lsp: csharp-ls given Lean's options (test_syntax)
+caught	lsp: csharp-ls rooted at the nearest .sln (test_syntax)
+caught	lsp: diagnostics keep position order, not the server's (test_core_diag)
+caught	lsp: diagnostics mapped across an edit next to what is not UTF-8
+caught	lsp: diagnostics shown at their raw positions (LspSync nomap)
+caught	lsp: diagnostics without a version ignored
+caught	lsp: every edit of a long command moves every finding (test_sqlfmt_lsp)
+caught	lsp: files shown in other tab pages are not counted (test_lsp_park)
+caught	lsp: framework code's definitions not asked as csharp:/ URIs
+caught	lsp: goals: Lean's diff marks drawn plain
+caught	lsp: goals: Lean's silent diagnostics shown as messages
+caught	lsp: goals: \c leaves an answer on its way to the pin made next
+caught	lsp: goals: \c leaves the pins
+caught	lsp: goals: \i does not close it
+caught	lsp: goals: a change of colours only not drawn
+caught	lsp: goals: a closed document stays the goals window's
+caught	lsp: goals: a closed file's paused part stays paused
+caught	lsp: goals: a cursor in the goals window left past their new end
+caught	lsp: goals: a dead server not shown
+caught	lsp: goals: a hypothesis Lean marks inserted drawn plain
+caught	lsp: goals: a key lsp_lean_key does not know pins
+caught	lsp: goals: a let's value left out
+caught	lsp: goals: a message's clipped range shown, not its full range
+caught	lsp: goals: a new pin leaves the cursor's part paused
+caught	lsp: goals: a new server asked in the old one's RPC session
+caught	lsp: goals: a pin does not follow the edits
+caught	lsp: goals: a pin in a file closed for the cap asked
+caught	lsp: goals: a pin keeps its closed file
+caught	lsp: goals: a pin not asked again after an edit
+caught	lsp: goals: a pin of a file closed from another file stays drawn
+caught	lsp: goals: a pin's line without (pinned)
+caught	lsp: goals: a refused connect asked again at once
+caught	lsp: goals: a refused connect leaves goals for another line shown
+caught	lsp: goals: a refused first question leaves Processing file...
+caught	lsp: goals: a refused question keeps the expected type shown for another line
+caught	lsp: goals: a refused question keeps the old No goals.
+caught	lsp: goals: a refused question leaves goals for another line shown
+caught	lsp: goals: a removed hypothesis drawn plain
+caught	lsp: goals: a restart leaves the pins as they were
+caught	lsp: goals: a restarted file shows what the old elaboration said
+caught	lsp: goals: a retry's window emptied while it waits
+caught	lsp: goals: a second question before the first is answered
+caught	lsp: goals: a server dead with a question out read as an answer
+caught	lsp: goals: a width given by hand is taken for a height
+caught	lsp: goals: an answer for where the cursor was is shown
+caught	lsp: goals: an error answer read as goals
+caught	lsp: goals: an expected type refused drops the goals answered
+caught	lsp: goals: an outdated RPC session asked again
+caught	lsp: goals: an outdated session renewed only once per file
+caught	lsp: goals: an outdated session renewed without end
+caught	lsp: goals: another file shows the last one's answers until Lean answers
+caught	lsp: goals: another file's late session taken
+caught	lsp: goals: asked while Lean elaborates the cursor's line
+caught	lsp: goals: every message called an error
+caught	lsp: goals: fullRange does not follow edits
+caught	lsp: goals: goals accomplished do not follow edits
+caught	lsp: goals: goals that are not a list read as one
+caught	lsp: goals: inaccessible names not dimmed
+caught	lsp: goals: messages from other lines shown
+caught	lsp: goals: never the bottom split on a tall screen
+caught	lsp: goals: no "Goals accomplished" (Lean's silent diagnostics ignored)
+caught	lsp: goals: no "No goals." where Lean says there are none
+caught	lsp: goals: nothing said while Lean has said nothing yet
+caught	lsp: goals: one renewal of an outdated session for all the parts
+caught	lsp: goals: paused, the cursor's part drawn anew
+caught	lsp: goals: paused, the cursor's part still follows the cursor
+caught	lsp: goals: pins drawn below the cursor's part
+caught	lsp: goals: the answer on its way when \x pins goes to the new part
+caught	lsp: goals: the expected type left out
+caught	lsp: goals: the last line has no newline, so it is not drawn
+caught	lsp: goals: the pin asked only at the next command
+caught	lsp: goals: the question about another position
+caught	lsp: goals: the window at half the width
+caught	lsp: goals: the window closed with \i opens again at the next key
+caught	lsp: goals: the window keeps the cursor
+caught	lsp: goals: two goals without lean.nvim's header
+caught	lsp: goals: what a pin's server says changed not drawn
+caught	lsp: goals: willInsert drawn as deleted
+caught	lsp: incremental diagnostics for a new version keep the old version's
+caught	lsp: incremental diagnostics replace the earlier ones
+caught	lsp: messages sent before the initialize reply
+caught	lsp: more Lean files shown than the cap: a shown one is parked (test_lsp_park)
+caught	lsp: no built-in server for .sql (test_sqlfmt_lsp)
+caught	lsp: no item: "No item resolved" not said
+caught	lsp: no workspace folder, so ZLS never builds on save (test_lsp)
+caught	lsp: older diagnostics not mapped through the edits since
+caught	lsp: one Lean worker fewer than the cap (test_lsp_park)
+caught	lsp: one Lean worker more than the cap (test_lsp_park)
+caught	lsp: only the current window counts as shown (test_lsp_park)
+caught	lsp: other servers' files are capped too (test_lsp_park)
+caught	lsp: places not sorted by file and position (locations_to_items)
+caught	lsp: relatedInformation is not declared (test_core_diag)
+caught	lsp: signature help: "---" before empty documentation (test_lsp_locs)
+caught	lsp: signature help: only the active signature is there to cycle to (test_lsp_locs)
+caught	lsp: signature help: the active parameter from the last trigger character (test_lsp_locs)
+caught	lsp: the answer to initialize not kept for a bridge opened later
+caught	lsp: the calls of the last item, not the first
+caught	lsp: the decompiled file gets a server of its own
+caught	lsp: the decompiled source not written
+caught	lsp: the edit log dropped once didChange is sent (LspSync prunesend)
+caught	lsp: the eighth edit of a command drops the findings (test_sqlfmt_lsp)
+caught	lsp: the end of a range does not follow a deleted last character
+caught	lsp: the first answer kept after csharp/metadata leaks
+caught	lsp: the infoview does not hear the edits (lsp_tap out 1)
+caught	lsp: the infoview does not hear what the server says unasked
+caught	lsp: the infoview hears every answer, not only initialize's
+caught	lsp: the infoview hears every message sent, not only edits and closes
+caught	lsp: the item's name sent back, not the whole item
+caught	lsp: the least recently shown Lean file is not the one parked (test_lsp_park)
+caught	lsp: the server of the first file type starting with the same letter, so C++ gets C's row (test_syntax)
+caught	lsp: the start of a range does not follow a deleted first character
+caught	lsp: the status line counts no work begun
+caught	lsp: the status line counts no work ended
+caught	lsp: the status line names the server by its whole path
+caught	lsp: the timed check does not redraw (test_sqlfmt_lsp)
+caught	lsp: the workspace folder named by its URI, not its path (test_lsp)
+caught	lsp: tokens: UTF-16 columns read as bytes
+caught	lsp: tokens: a file opened once the server is ready not asked
+caught	lsp: tokens: a new line's start taken from the last token's
+caught	lsp: tokens: a new request without cancelling the last
+caught	lsp: tokens: a new server shows the old one's
+caught	lsp: tokens: a refresh's wait outlives its server
+caught	lsp: tokens: a restarted server's legend added to the old one
+caught	lsp: tokens: a type Neovim does not colour coloured
+caught	lsp: tokens: a type past the legend read
+caught	lsp: tokens: an answer added to the last
+caught	lsp: tokens: an answer does not redraw
+caught	lsp: tokens: an answer for a text edited since shown
+caught	lsp: tokens: an answered request cancelled again
+caught	lsp: tokens: an error answer clears them
+caught	lsp: tokens: asked from inside a token, it is missed
+caught	lsp: tokens: each refresh of a burst asked for at once
+caught	lsp: tokens: each start counted from the line's
+caught	lsp: tokens: function linked to another face
+caught	lsp: tokens: more than 32 types kept
+caught	lsp: tokens: no refreshSupport offered
+caught	lsp: tokens: not asked again after an edit
+caught	lsp: tokens: not asked again on a refresh
+caught	lsp: tokens: not asked for once the server is ready
+caught	lsp: tokens: not moved by edits until the answer comes
+caught	lsp: tokens: only the first file asked once the server is ready, or after a refresh
+caught	lsp: tokens: the grammar's faces dropped
+caught	lsp: versions from 0, so a stale edit naming the first is applied (test_lsp_locs)
+caught	lsp: versions jump by 2
+caught	lsp: workspace/applyEdit not checked against the command's version (test_lsp_locs)
+caught	lsp: workspace/applyEdit refused as newer answered not applied (test_lsp_locs)
+caught	lsp: workspace/symbol asked without the query
+caught	make: a place in the modified buffer's own file is :e'd (E37)
+caught	make: a write runs :make again over grr's list
+caught	make: grr's list keeps each line's indent
+caught	make: grr's list leaves the cursor where it was (not botright copen)
+caught	make: grr's list names files by their whole path, not from the current directory
+caught	make: grr's list opens on its last entry, not its first (copen)
+caught	make: one place opened in the file it is in, not the current one
+caught	make: one place past the end of a new buffer leaves it on its first non-blank (:e), not 1,0 (:b)
+caught	make: one place past the file's end goes to its last line (nvim_win_set_cursor())
+caught	snip: * after text gives the columns
+caught	snip: * in a macro takes the last list's columns
+caught	snip: * keeps the blank it was typed in
+caught	snip: * misses a column in other letters' case
+caught	snip: * reads the type of a column of none
+caught	snip: * takes a column the snippet writes
+caught	snip: * takes a table's name for its column
+caught	snip: * takes a variable for no column
+caught	snip: * takes tables
+caught	snip: * takes the start of a longer word for a column
+caught	snip: Backspace before the place asked about only filters (Complete noback, test_lsp_locs)
+caught	snip: Backspace in a blank ends the snippet
+caught	snip: C-s after C-Space only closes the signature's float (test_lsp_locs)
+caught	snip: C-s again leaves the suggestion's float (test_lsp_locs)
+caught	snip: C-s on a suggestion does nothing (flow_go)
+caught	snip: CTRL-W in select mode a window command
+caught	snip: Ctrl-Space in SQL only where a word is typed
+caught	snip: Enter at the end of a line spliced after the break
+caught	snip: Enter on a function leaves its blank
+caught	snip: Enter on a name stays in its blank
+caught	snip: Enter with nothing picked takes the first item
+caught	snip: Esc leaves a blank's list open
+caught	snip: S-Tab takes an empty name out
+caught	snip: Tab in a snippet picks in the popup
+caught	snip: TextChanged forgotten when a typed key leaves Insert mode
+caught	snip: \\ names a symbol again at each abbreviation
+caught	snip: \\ names only the first symbol there
+caught	snip: \\ names symbols the text does not start with
+caught	snip: \\ runs its symbols together
+caught	snip: \\ shows an empty float where no symbol is
+caught	snip: \\ without " or "
+caught	snip: a [ before a word goes
+caught	snip: a [ typed before a picked name doubled
+caught	snip: a ] after a picked name kept
+caught	snip: a bare number's text before the one after it in a placeholder
+caught	snip: a bare number's text not in the placeholder it is in
+caught	snip: a bare stop left empty
+caught	snip: a blank first line's indent counted one short
+caught	snip: a blank that Esc emptied is read before its start
+caught	snip: a blank's names from another blank's cursor
+caught	snip: a blank's names in a file that is not SQL
+caught	snip: a blank's names not kept when nothing else fits
+caught	snip: a blank's names taken for its word's list
+caught	snip: a blank's number is two digits at most
+caught	snip: a block with no name line taken as a snippet
+caught	snip: a buffer without an index waits a second for it
+caught	snip: a change on the cursor's line does not rerun CursorMoved
+caught	snip: a comma after the word, not the text, of a blank
+caught	snip: a comma in parentheses starts a name
+caught	snip: a comma leaves the name chosen
+caught	snip: a completion word stays where an #include above moved it from (test_lsp_locs)
+caught	snip: a cursor inside a rewritten mirror stays past its text
+caught	snip: a cursor on a line a rewritten mirror lost stays there
+caught	snip: a first name goes, the join after it stays
+caught	snip: a heading's words after its '(' count
+caught	snip: a join spliced as its whole lines
+caught	snip: a jump's mirror write comes after its keys (its own undo step)
+caught	snip: a keyword typed in capitals comes in small letters
+caught	snip: a later word of the file name wins
+caught	snip: a line area includes its indent
+caught	snip: a macro's comma leaves the list open
+caught	snip: a mirror spliced as only what changed
+caught	snip: a mirror's place not asked
+caught	snip: a name in brackets ranks by its bracket
+caught	snip: a name more grows the one before it
+caught	snip: a name more in one repeat only
+caught	snip: a name more is not indented
+caught	snip: a name more without the text of a number from outside
+caught	snip: a name picked goes before the placeholder
+caught	snip: a name picked in a blank does not reach its mirrors
+caught	snip: a name that went keeps its blanks
+caught	snip: a paste of 96 bytes opens the popup
+caught	snip: a repeat at a blank's end does not grow the blank
+caught	snip: a repeat has the blank of its name only
+caught	snip: a repeat in a repeat
+caught	snip: a repeat's name by its number in the inner snippet
+caught	snip: a second comma is typed
+caught	snip: a server's equal suggestions by length, not its sortText (test_lsp_locs)
+caught	snip: a server's error takes the list shown away (test_lsp_locs)
+caught	snip: a server's sortText before how well the word matches (test_lsp_locs)
+caught	snip: a snippet in a blank after the one being filled goes in it
+caught	snip: a snippet in a blank before the one being filled goes in it
+caught	snip: a snippet in a blank ends the outer
+caught	snip: a snippet's blanks after the outer's next
+caught	snip: a stop ending at a line start selects up to its last byte
+caught	snip: a stop next to the stops jumped to is pushed on (no lock)
+caught	snip: a surround takes the text's last line break
+caught	snip: a surrounded line keeps the first line's indent
+caught	snip: a table with its schema not found by its own name
+caught	snip: a table's [ left before its own
+caught	snip: a taken snippet is next to the outer's last blank
+caught	snip: a taken snippet keeps its own places
+caught	snip: a task file ranks no group first
+caught	snip: a variable is no name for a blank
+caught	snip: a word that grew while two requests were out is not asked about (Complete noagain, test_lsp_locs)
+caught	snip: abbreviation: Ctrl-C converts after the cursor steps back
+caught	snip: abbreviation: Esc converts after the cursor steps back
+caught	snip: abbreviation: Replace mode keeps them
+caught	snip: abbreviation: Tab in a buffer with none tracked converts and is taken
+caught	snip: abbreviation: Tab is typed after converting
+caught	snip: abbreviation: a '\' in another file type starts one
+caught	snip: abbreviation: a '\' typed inside one starts another
+caught	snip: abbreviation: a change before it does not move it
+caught	snip: abbreviation: a change that ends at its '\' ends it
+caught	snip: abbreviation: a character no abbreviation goes on with is taken in
+caught	snip: abbreviation: a cursor after it does not move with it
+caught	snip: abbreviation: a cursor inside stays where it was
+caught	snip: abbreviation: a fifth tracked one overruns the table
+caught	snip: abbreviation: a replacement's '\' starts one
+caught	snip: abbreviation: an abbreviation shorter than the text compared past its end
+caught	snip: abbreviation: another buffer's change moves it
+caught	snip: abbreviation: another buffer's converted after a change
+caught	snip: abbreviation: finished stays set after a change inside
+caught	snip: abbreviation: its underline stays once none is left
+caught	snip: abbreviation: kept when its '\' goes
+caught	snip: abbreviation: kept when the cursor goes before its '\'
+caught	snip: abbreviation: leaving Insert mode converts another buffer's
+caught	snip: abbreviation: no abbreviation starts with the text: the first of the table
+caught	snip: abbreviation: no change in the middle grows it
+caught	snip: abbreviation: no eager replacement of a unique one
+caught	snip: abbreviation: out of Insert mode (Ctrl-O) it stays
+caught	snip: abbreviation: text past KMAX read into w (after a change)
+caught	snip: abbreviation: text past KMAX read into w (replace)
+caught	snip: abbreviation: text past KMAX read into w (track)
+caught	snip: abbreviation: the cursor not put at $CURSOR
+caught	snip: abbreviation: the last shortest one, not the first
+caught	snip: abbreviation: the newest one underlined, not the oldest
+caught	snip: abbreviation: the popup stays open over a conversion
+caught	snip: abbreviation: the text after the matched start dropped
+caught	snip: abbreviation: the underline ends one byte early
+caught	snip: abbreviation: the underline starts after the '\'
+caught	snip: an answer after Tab takes the choice away (test_lsp_locs)
+caught	snip: an answer still out replaces a complete list (Complete late, test_lsp_locs)
+caught	snip: an empty name goes, its join stays
+caught	snip: an empty name's lines stay
+caught	snip: an exact match not first
+caught	snip: an outer number in a new copy without its gravity
+caught	snip: an outer number in a repeat is one of its own
+caught	snip: an unnamed buffer asks for its .sql ending
+caught	snip: each key cancels the completion asked before (Complete cancel, test_lsp_locs)
+caught	snip: group() takes the last word, not the first
+caught	snip: later lines of the area are not indented as the $0 line
+caught	snip: letters typed ahead of a comma or Tab not in the copies
+caught	snip: mirrors never set
+caught	snip: names at a blank while a macro is recorded
+caught	snip: names at the end of a snippet in a blank
+caught	snip: no $0, the area is lost
+caught	snip: no names at a blank
+caught	snip: no popup yet taken for an open one: the timer wakes every second
+caught	snip: no shorter word first
+caught	snip: no timer after an edit
+caught	snip: proc files ranked by the word proc, not the helpers
+caught	snip: snippets ranked with the words
+caught	snip: task snippets outside task files
+caught	snip: text inside a placeholder counted as a placement
+caught	snip: the area takes the text's last byte on a V area too
+caught	snip: the blanks in a placeholder a name replaced stay
+caught	snip: the copy of a blank misses the snippet in it
+caught	snip: the cursor may leave the stops
+caught	snip: the file read again at a key that edits nothing
+caught	snip: the file's group not ranked first
+caught	snip: the file's group's snippets among T-SQL's other words
+caught	snip: the list is not ranked again for a new buffer or prompt
+caught	snip: the list kept after the popup closes
+caught	snip: the list kept for an empty word
+caught	snip: the popup matches case as snacks' smartcase
+caught	snip: the popup matches inside word parts (snacks' fuzzy)
+caught	snip: the popup opens in any buffer
+caught	snip: the popup opens while a macro is recorded
+caught	snip: the popup's Tab does not pick
+caught	snip: the stops jumped to do not grow at their start
+caught	snip: the suggestion's float stays the first one's as Tab goes on (test_lsp_locs)
+caught	snip: the word typed in full not first in a server's list (test_lsp_locs)
+caught	snip: what a blank is in does not grow
+caught	snip: words and functions among a blank's names
+caught	snippets: a paste over a placeholder does not replace it
+caught	tools: SPC s s asks once, not as typed
+caught	tools: SPC s s keeps every kind of symbol (snacks' filter)
+caught	tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)
+caught	tools: SPC s s shows the symbols' files, not their names
+caught	tools: SPC s s's Enter goes to the line's start
+caught	tools: the list's buffer may be a file another editor gave its number
+caught	tools: the picked code action not the one run (test_lsp_locs)

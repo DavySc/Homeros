@@ -1,0 +1,16 @@
+# Control for finding 2: the same three places, written by hand, so the
+# rename goes to clangd: all three change.
+$ printf -- "-std=c++20\n" > compile_flags.txt && printf "void extracted(int &n, int &sum) {\n    for (int i = 0; i < n; i++) {\n        sum += i;\n    }\n}\nint total(int n)\n{\n    int sum = n + 2;\n    extracted(n, sum);\n    extracted(n, sum);\n    return sum;\n}\n" > a.cc
+start a.cc
+see NORMAL
+keys /sum;<CR>izz<Esc>
+see undeclared identifier
+keys u
+not undeclared identifier
+keys gg/extracted(n, sum)<CR>grn
+see :Rename extracted
+keys <BS><BS><BS><BS><BS><BS><BS><BS><BS>addUp<CR>
+see void addUp(
+not extracted(n, sum);
+keys :q!<CR>
+end
