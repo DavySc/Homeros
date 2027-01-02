@@ -321,7 +321,8 @@ static int open_line(int dir)
 		size_t a = core_line_start(E, (size_t)l) + (size_t)rest;
 		if (splice) mc_hold(1);
 		if (b) {
-			if (rest == len && !(insert && len)) {
+			core_changing = splice;   /* changed() below is its one place in the change list */
+			if (rest == len) {
 				memcpy(b, nl, (size_t)nl_len);
 				b[nl_len] = '\n';
 				core_edit(E, core_line_start(E, (size_t)l + 1), 0, b, (size_t)nl_len + 1);
@@ -343,7 +344,7 @@ static int open_line(int dir)
 				append_lines(l, nl, nl_len);
 			}
 			free(b);
-			if (rest != len || insert || trunc) changed(l, insert ? c : rest);   /* the line cut short */
+			if (splice) changed(l, insert ? c : rest);   /* the line cut short */
 		}
 		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));
 		l++;
@@ -562,7 +563,7 @@ static void ins_shift(int c)
 static void change_indent(long n)
 {
 	long l = (long)W->line;
-	long vcol = vcol_of(l, (long)W->col), start_col = (long)W->col;
+	long vcol = getviscol(), start_col = (long)W->col;
 	long new_cursor_col = (long)W->col;
 	beginline(BL_WHITE);
 	new_cursor_col -= (long)W->col;
@@ -594,7 +595,7 @@ static void change_indent(long n)
 		new_cursor_col = i;
 		if (vcol != end_vcol) {
 			W->col = (size_t)i;
-			for (long k = vcol; k < end_vcol; k++) ins_bytes(" ", 1);
+			ins_bytes("       ", end_vcol - vcol);   /* inside a Tab: 7 at most, and one change, for '. */
 			new_cursor_col += end_vcol - vcol;
 		}
 		insstart_less = MAXCOL;
@@ -949,7 +950,7 @@ void insert_key(int k, int pending)
 	}
 	case KEY_PGUP: case KEY_PGDN: {
 		Pos t = cur();
-		if (!page_done(core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1))) start_arrow(t);
+		if (!page_done(core_scroll_page(E, c == KEY_PGDN ? 1 : -1, 1))) start_arrow(t), can_cindent = 1;
 		break;
 	}
 	case 10: case 13: ins_eol(); inserted_space = 0; break;

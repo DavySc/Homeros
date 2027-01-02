@@ -1,0 +1,62 @@
+keys: CTRL-W s in Visual mode keeps Visual mode on (recorded traces)~test TESTS=~~src/keys/normal.c~		if (VIsual_active) end_visual_mode();¶		VIsual_reselect = 0;¶	}¶	switch (c) {~		if (0) end_visual_mode();¶		VIsual_reselect = 0;¶	}¶	switch (c) {
+keys: CTRL-W w to a window on the same buffer leaves the Visual cursor behind (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && E->win != ow) {~	if (0) {
+keys: a repeated Visual operator starts its columns at a Tab's first cell, so v CTRL-A 3 . on a Tab misses the number (recorded traces)~test TESTS=~~src/keys/normal.c~					set_want((long)W->vc.v + redo_VIsual.vcol - 1);~					set_want(vcol_of((long)W->line, (long)W->col) + redo_VIsual.vcol - 1);
+keys: Visual g_ starts its step back at the last character, not the last byte, so it stops before a blank under a combining mark (recorded traces)~test TESTS=~~src/keys/normal.c~i = !n ? 0 : VIsual_active ? n - 1 : head(s, n - 1);~i = !n ? 0 : head(s, n - 1);
+keys: w_virtcol is not recomputed when Insert mode ends, so a Visual command after it takes the Tab's first cell for curswant (recorded traces)~test TESTS=~~src/keys/keys.c~	if (E->mode == MODE_NORMAL && stuff_empty()) curs_columns();~
+keys: Visual * searches for the word under the cursor (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && !g && VIsual_mode != 22) {~	if (0) {
+keys: Visual # from a selection's end finds the selection itself (recorded traces)~test TESTS=~~src/keys/normal.c~	cap->count1 += back && (~	cap->count1 += 0 && back && (
+keys: Visual * takes a backslash in the text as the pattern's (recorded traces)~test TESTS=~~src/keys/normal.c~		if (c == '\n' || c == '\\') buf[k++]~		if (c == '\n') buf[k++]
+keys: Visual V * wants the last line's break too (recorded traces)~test TESTS=~~src/keys/normal.c~s.col = 0, e.col = ml_len(e.lnum);~s.col = 0, e.lnum++, e.col = 0;
+keys: Visual * in a register searches for an older selection (recorded traces)~test TESTS=~~src/keys/normal.c~(size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);~(size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);¶	core_visual(E, &a, &z);
+keys: Visual * searches for a text one byte too long cut short (recorded traces)~test TESTS=~~src/keys/normal.c~	if (a < z) { co~	if (a + 1 < z) { co
+keys: Visual # from a selection made upwards skips a match (recorded traces)~test TESTS=~~src/keys/normal.c~back && ((long)W->line > VIsual.lnum~back && ((long)W->line != VIsual.lnum
+keys: Visual * reads the text's ^ and $ as the pattern's (recorded traces)~test TESTS=~~src/keys/normal.c~= "\\V";   /* as long~= "\\M";   /* as long
+keys: Visual g* searches for the selected text too (recorded traces)~test TESTS=~~src/keys/normal.c~	if (VIsual_active && !g && V~	if (VIsual_active && V
+keys: Visual * on an empty line searches for nothing (recorded traces)~test TESTS=~~src/keys/normal.c~	if (k == 2) { core_msg(E, "E348~	if (0) { core_msg(E, "E348
+keys: Visual * searches for the start of a text too long for a pattern (recorded traces)~test TESTS=~~src/keys/normal.c~	if (a < z) { core_msg(E, "The sel~	if (0) { core_msg(E, "The sel
+keys: after Visual #, n goes forward (recorded traces)~test TESTS=~~src/keys/normal.c~	search_set(buf, back ? '?' : '/');~	search_set(buf, '/'); cap->arg = back;
+keys: a second click on the same cell is one click, so a double click selects no word (recorded traces)~test TESTS=~~src/keys/mouse.c~clicks != 4 ? clicks + 1 : 1;~clicks != 4 ? 1 : 1;
+keys: a drag after a double click does not go on by words (recorded traces)~test TESTS=~~src/keys/mouse.c~				find_end_of_word(&c);~				(void)0;
+keys: a drag moves the cursor without starting Visual mode (recorded traces)~test TESTS=~~src/keys/mouse.c~	if ((flags & MOUSE_MAY_VIS) && !VIsual_active) {~	if (0) {
+keys: a drag keeps 'scrolloff', so the text scrolls before the mouse leaves the window (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (VIsual_active && is_drag) E->dragging = row == 0 ? 2 : 1;~	(void)row;
+keys: a click in Insert mode is ignored (recorded traces)~test TESTS=~~src/keys/edit.c~if (c >= KEY_MOUSE) { ins_mouse(c); break; }~if (c >= KEY_MOUSE) { if (0) ins_mouse(c); break; }
+keys: an operator's click is a motion whose drag and release still move the cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (!is_drag && oap && oap->op_type != OP_NOP) {¶		got_click = 0;~	if (!is_drag && oap && oap->op_type != OP_NOP) {¶		(void)0;
+keys: a click's column is the cell's, not the cursor's after a multi-click: a triple click selects characters (recorded traces)~test TESTS=~~src/keys/mouse.c~		VIsual_mode = n == 2 ? 'v' : n == 3 ? 'V' : 22;~		VIsual_mode = n == 2 ? 'v' : n == 3 ? 'v' : 22;
+keys: c in Visual mode begun from Insert mode goes back to Insert mode after its insert (recorded traces)~test TESTS=~~src/keys/normal.c~		restart_edit = 0;¶		change_count = cap->count0;~		change_count = cap->count0;
+keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)~test TESTS=~~src/keys/ops.c~	if (did) changed(oap->start.lnum, oap~	if (0 && did) changed(oap->start.lnum, oap
+keys: "." after an operator with a click counts the repeated click as a second one and selects a word (recorded traces)~test TESTS=~~src/keys/mouse.c~	int n = key_stuffed ? 1 : clicks;~	int n = clicks;
+keys: "." after an operator with a click clicks the cell of that click, not where the mouse was last (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (key_stuffed) row = mrow, col = mcol;~	if (key_stuffed) (void)0;
+keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)~test TESTS=~~src/keys/normal.c~		op_insert(oap, cap->count1);¶		edit_restart(r);~		op_insert(oap, cap->count1);¶		(void)r;
+keys: CTRL-U after a double click in Insert mode leaves the selection's start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum))~	else if (0)
+keys: a status line dragged into the text and let go selects up to there (recorded traces)~test TESTS=~~src/keys/mouse.c~		did_drag |= by;~		(void)did_drag;
+keys: a click on another window's status line in Visual mode takes that window's cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~			if (VIsual_active) setcur(oc);~			(void)oc;
+keys: a change while Visual mode is on (Backspace after a double click in Insert mode) leaves its start past the last line (recorded traces)~test TESTS=~~src/keys/buf.c~	if (VIsual.lnum >= nlines()) VIsual = (Pos){ nlines() - 1, 0, 0 };¶	else if~	if
+keys: the wheel up or down leaves an operator pending, so d then the wheel then j deletes lines (recorded traces)~test TESTS=~~src/keys/mouse.c~if (!oap || !checkclearop(oap)) core_wheel~if (1) core_wheel
+keys: the wheel scrolls 2 lines, not 'mousescroll' ver:3 (recorded traces)~test TESTS=~~src/keys/mouse.c~what == KEY_WHEEL_DOWN ? 3 : -3~what == KEY_WHEEL_DOWN ? 2 : -3
+keys: the wheel scrolls 5 columns sideways, not 'mousescroll' hor:6 (recorded traces)~test TESTS=~~src/keys/mouse.c~(what == KEY_WHEEL_RIGHT ? 6 : -6)~(what == KEY_WHEEL_RIGHT ? 5 : -6)
+keys: the wheel scrolls the current window, not the one under the pointer (recorded traces)~test TESTS=~~src/keys/mouse.c~	Win *w = core_mouse_win(E, &row, &col);¶	Pos p~	Win *w = core_mouse_win(E, &row, &col) ? W : NULL;¶	Pos p
+keys: a sideways wheel over another window leaves its wanted column, so j there after entering it lands elsewhere (recorded traces)~test TESTS=~~src/keys/mouse.c~		else w->set_want = 1;~		else {}
+keys: the wheel in Insert mode taken as a click (recorded traces)~test TESTS=~~src/keys/edit.c~is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c)~do_mouse(NULL, c)
+keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)~test TESTS=~~src/keys/ops.c~	changed(oap->start.lnum, 0);   /*~	/*
+keys: c on a selection up to the line end scrolls the view (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l)~if (oap->op_type == OP_DELETE && !virtual_op && c > 0 && c + n >= ml_len(l)
+paste: over a linewise selection the cursor's column is lost~test TESTS=~~src/keys/normal.c~do_pending_operator(cap, curswant());¶			check_cursor_col();~do_pending_operator(cap, 0);¶			check_cursor_col();
+keys: gn in a selection made backwards takes the match before it (recorded traces)~test TESTS=~~src/keys/search.c~for (int i = skip; i < 2; i++)~for (int i = 0; i < 2; i++)
+keys: ]p on a selection takes the split line's whole indent (recorded traces)~test TESTS=~~src/keys/ops.c~orig = get_indent((long)W->line), diff = MAXCOL~orig = get_indent((long)new_cursor.lnum + 1), diff = MAXCOL
+keys: ZZ runs after an operator and in Visual mode (recorded traces)~test TESTS=~~src/keys/normal.c~else if (!checkclearopq(cap->oap)) write_close();~else if (clearop(cap->oap), 1) write_close();
+keys: gn before the selection leaves the cursor at the match's end (recorded traces)~test TESTS=~~src/keys/search.c~	} else if (fwd && VIsual_active && lt(match_other, VIsual)) setcur(pos);¶~	}¶
+keys: Visual r marks column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~changed(oap->start.lnum, oap->start.col);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;~changed(oap->start.lnum, 0);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;
+keys: . after Visual r CTRL-V CR breaks no line (recorded traces)~test TESTS=~~src/keys/normal.c~cap->nchar == -'\r' ? '\r' : cap->nchar;~cap->nchar;
+keys: . after Visual r CTRL-V 003 is a CTRL-C (recorded traces)~test TESTS=~~src/keys/normal.c~cap->nchar == -'\r' ? '\r' : cap->nchar;~abs(cap->nchar);
+keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
+keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces)~test TESTS=~~src/keys/mouse.c~	set_curswant = W->set_want = 0;~	set_curswant = 0;
+keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		col += cur().coladd;~		col += 0;
+keys: whole lines put over a selection take the line's marks down with its rest (recorded traces)~test TESTS=~~src/keys/ops.c~			append_lines(l, ml_get(l) + c, n - c);   /* a mark on the line stays on it */¶			replace_bytes(l, c, n - c, "", 0);~			replace_bytes(l, c, 0, "\n", 1);
+keys: h drops the offset a Visual block left, so P puts a block on the Tab's first cell (recorded traces)~test TESTS=~~src/keys/buf.c~	cursor_head((long)W->col - 1);~	dec_cursor();
+keys: i and a keep the offset a Visual block left, so a put after the insert counts it (recorded traces)~test TESTS=~~src/keys/normal.c~	if (cap->cmdchar != 'A') coladd_reset();   /* its coladvance(getviscol()) */~	
+keys: a jump to a mark that is not set keeps the offset a Visual block left (recorded traces)~test TESTS=~~src/keys/normal.c~		if (!virtual_active()) coladd_reset();~		
+keys: u keeps the offset a Visual block left (recorded traces)~test TESTS=~~src/keys/normal.c~	if (n < cap->count1) coladd_reset();   /* u_undoredo() */~	
+keys: the offset a Visual block left follows the cursor into another window (recorded traces)~test TESTS=~~src/keys/buf.c~w = W, b = B, coladd = 0;~w = W, b = B;
+keys: a Visual put over several lines keeps the offset a block left (recorded traces)~test TESTS=~~src/keys/ops.c~			setcur((Pos){ sl, oap->start.col, 0 });~			
+keys: a Visual put up to a line's end keeps the offset a block left (recorded traces)~test TESTS=~~src/keys/ops.c~				setcur((Pos){ l, head(ml_get(l), c - 1), 0 });~				W->col = (size_t)head(ml_get(l), c - 1);
+keys: an operator on whole Visual lines keeps the offset a block left (recorded traces)~test TESTS=~~src/keys/normal.c~oap->start.col = oap->start.coladd = 0;~oap->start.col = 0;
+keys: Visual r CR from inside a Tab stops one character early (recorded traces)~test TESTS=~~src/keys/ops.c~			if (gchar_cursor() == '\t') setcur((Pos){ p.lnum, p.col, 0 });~			

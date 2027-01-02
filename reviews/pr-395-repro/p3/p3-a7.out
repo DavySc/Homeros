@@ -1,0 +1,59 @@
+NNN \tab cd\n\tef gh\n\tij kl\n | QjQjwvcX<C-d>Z<Esc>
+NdN \tab cd\n\tef gh\n\tij kl\n | QjQjwvcX<C-t><C-d><C-d>Z<Esc>
+     nvim ["XZab cd", "XZef gh", "    XZj kl"] cur [3, 5] mc [[1, 1], [2, 1]]
+     drv3 ["XZab cd", "XZef gh", "    XZj kl"] cur [3, 5] mc [[1, 1], [2, 1]]
+     drv2 ["    XZab cd", "    XZef gh", "    XZj kl"] cur [3, 5] mc [[1, 5], [2, 5]]
+     drvbase ["XZab cd", "XZef gh", "    XZj kl"] cur [3, 5] mc [[1, 1], [2, 1]]
+NdN ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-d>Z<Esc>
+     nvim ["X\u0004Zb cd", "X\u0004Zf gh", "X\u0004Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["X\u0004Zb cd", "X\u0004Zf gh", "X\u0004Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv2 ["XZb cd", "XZf gh", "X\u0004Zj kl"] cur [3, 2] mc [[1, 1], [2, 1]]
+     drvbase ["X\u0004Zb cd", "X\u0004Zf gh", "X\u0004Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+NdN ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-e>Z<Esc>
+     nvim ["X\u0005Zb cd", "X\u0005Zf gh", "X\u0005Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["X\u0005Zb cd", "X\u0005Zf gh", "X\u0005Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv2 ["XZb cd", "XZf gh", "X\u0005Zj kl"] cur [3, 2] mc [[1, 1], [2, 1]]
+     drvbase ["X\u0005Zb cd", "X\u0005Zf gh", "X\u0005Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+NdN ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-y>Z<Esc>
+     nvim ["X\u0019Zb cd", "X\u0019Zf gh", "X\u0019Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["X\u0019Zb cd", "X\u0019Zf gh", "X\u0019Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv2 ["XZb cd", "XZf gh", "X\u0019Zj kl"] cur [3, 2] mc [[1, 1], [2, 1]]
+     drvbase ["X\u0019Zb cd", "X\u0019Zf gh", "X\u0019Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+NdN ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-b>Z<Esc>
+     nvim ["X\u0002Zb cd", "X\u0002Zf gh", "X\u0002Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["X\u0002Zb cd", "X\u0002Zf gh", "X\u0002Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv2 ["XZb cd", "XZf gh", "X\u0002Zj kl"] cur [3, 2] mc [[1, 1], [2, 1]]
+     drvbase ["X\u0002Zb cd", "X\u0002Zf gh", "X\u0002Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+NdN ab cd\nef gh\nij kl\n | QjQjvcX<C-v><C-f>Z<Esc>
+     nvim ["X\u0006Zb cd", "X\u0006Zf gh", "X\u0006Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["X\u0006Zb cd", "X\u0006Zf gh", "X\u0006Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv2 ["XZb cd", "XZf gh", "X\u0006Zj kl"] cur [3, 2] mc [[1, 1], [2, 1]]
+     drvbase ["X\u0006Zb cd", "X\u0006Zf gh", "X\u0006Zj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+ddd ab cd\nef gh\nij kl\n | QjQjvcX<C-r><C-r>.Z<Esc>
+     nvim ["XZb cd", "XZf gh", "XZj kl"] cur [3, 1] mc [[1, 1], [2, 1]]
+     drv3 ["XXZZb cd", "XXXZZZf gh", "XZj kl"] cur [3, 1] mc [[1, 3], [2, 5]]
+     drv2 ["XXZZb cd", "XXXZZZf gh", "XZj kl"] cur [3, 1] mc [[1, 3], [2, 5]]
+     drvbase ["XXZZb cd", "XXXZZZf gh", "XZj kl"] cur [3, 1] mc [[1, 3], [2, 5]]
+NdN ab cd\nef gh\nij kl\n | QjQjvcX Y<C-u><C-u>Z<Esc>
+     nvim ["Zb cdZf ghZj kl"] cur [1, 10] mc [[1, 0], [1, 5]]
+     drv3 ["Zb cdZf ghZj kl"] cur [1, 10] mc [[1, 0], [1, 5]]
+     drv2 ["X YZb cd", "X YZf ghZj kl"] cur [2, 8] mc [[1, 3], [2, 3]]
+     drvbase ["Zb cdZf ghZj kl"] cur [1, 10] mc [[1, 0], [1, 5]]
+ddd ab cd\nef gh\nij kl\n | QjQjvjcXY<C-u>Z<Esc>
+     nvim ["Zb cd", "Zf gh", "Zj kl"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ZZ kl"] cur [1, 2] mc [[1, 0], [1, 1]]
+     drv2 ["XYZXYZl"] cur [1, 6] mc [[1, 2], [1, 5]]
+     drvbase ["ZZ kl"] cur [1, 2] mc [[1, 0], [1, 1]]
+NdN ab cd\nef gh\nij kl\n | QjQjvcXY<C-u>Z<Esc>.
+     nvim ["Zb cd", "Zf gh", "Zj kl"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Zb cd", "Zf gh", "Zj kl"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["XYZb cd", "XYZf gh", "Zj kl"] cur [3, 0] mc [[1, 2], [2, 2]]
+     drvbase ["Zb cd", "Zf gh", "Zj kl"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\n | QjQjvcXY<C-u>Z<Esc>u
+     nvim ["XYb cd", "XYf gh", "XYj kl"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["Zb cd", "XYf gh", "Zj kl"] cur [2, 2] mc [[1, 0], [2, 2]]
+     drv2 ["ab cd", "ef gh", "XYj kl"] cur [3, 2] mc [[1, 0], [2, 0]]
+     drvbase ["Zb cd", "XYf gh", "Zj kl"] cur [2, 2] mc [[1, 0], [2, 2]]
+NNN ab cd\nef gh\nij kl\n | QjQjvlcXY<C-w>Z<Esc>
+NNN ab cd\nef gh\nij kl\n | QjQjgvcXY<C-u>Z<Esc>
+NNN ab cd\nef gh\nij kl\n | QjQjv<Esc>iXY<C-u>Z<Esc>

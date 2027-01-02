@@ -1,0 +1,47 @@
+ddd a b c\nd e f\ng h i\n | QjQjiX<C-o>vdY<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+     nvim ["XaQ b c", "d e f", "XY h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drv3 ["YXaQ b c", "YXd e f", "XY h i"] cur [1, 3] mc [[1, 0], [2, 0]]
+     drv2 ["YXaQ b c", "YXd e f", "XY h i"] cur [1, 3] mc [[1, 0], [2, 0]]
+     drvbase ERROR timeout after 20 s 
+NNN a b c\nd e f\ng h i\n | QjQjiX<C-o>v<Esc>Y<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+ddd a b c\nd e f\ng h i\n | QjQjvsX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+     nvim [" Qb c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv3 ["X Qb c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drv2 ["X Qb c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drvbase ERROR timeout after 20 s 
+ddd a b c\nd e f\ng h i\n | QjQjviwcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+     nvim [" Qb c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv3 ["X Qb c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drv2 ["X Qb c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drvbase ["X c", "d e f", "X h i"] cur [1, 1] mc []
+ddd a b c\nd e f\ng h i\n | QjQjVcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+     nvim ["XQ", "X", "X"] cur [1, 1] mc [[2, 0]]
+     drv3 ["QX", "X", "X"] cur [1, 0] mc [[1, 1], [2, 0]]
+     drv2 ["XQ", "X", "X"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drvbase ERROR 1 
+ddd a b c\nd e f\ng h i\n | QjQj<C-v>IX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+     nvim ["a Qb c", "d e f", "Xg h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drv3 ["Xa Qb c", "Xd e f", "Xg h i"] cur [1, 3] mc [[1, 0], [2, 0]]
+     drv2 ["Xa Qb c", "Xd e f", "Xg h i"] cur [1, 3] mc [[1, 0], [2, 0]]
+     drvbase ERROR timeout after 20 s 
+ddd a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc><Esc>
+     nvim [" b c", "X e f", "X h i"] cur [1, 0] mc [[1, 0], [2, 0]]
+     drv3 ["X b c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv2 ["X b c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drvbase ["X b c", "X e f", "X h i"] cur [1, 1] mc []
+ddd a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>W<Esc>
+     nvim [" Wb c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv3 ["X Wb c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drv2 ["X Wb c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drvbase ["X Wb c", "X e f", "X h i"] cur [1, 2] mc []
+ddd a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6>dW<Esc>
+     nvim [" W c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv3 ["X W c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drv2 ["X W c", "X e f", "X h i"] cur [1, 2] mc [[1, 0], [2, 0]]
+     drvbase ["X dWdWW c", "X e f", "X h i"] cur [1, 6] mc [[1, 3], [1, 5]]
+ddd a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,4><LeftRelease:0,4><LeftMouse:0,4><LeftRelease:0,4><Esc>Q<Esc>
+     nvim ["Q b c", "X e f", "X h i"] cur [1, 0] mc [[2, 0]]
+     drv3 ["XQ b c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv2 ["XQ b c", "X e f", "X h i"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drvbase ERROR 1 
+NNN a b c\nd e f\ng h i\n | vcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>

@@ -2208,6 +2208,7 @@ static void internal_format(long tw)
 		bput(&b, "\n", 1);
 		bspaces(&b, ind);
 		replace_bytes(l, foundcol, q - foundcol, b.s, b.n);
+		core_mark_join(E, (size_t)l, (size_t)q, 1, b.n - 1 - q, 0);   /* open_line()'s OPENLINE_MARKFIX */
 		free(b.s);
 		W->line = (size_t)l + 1;
 	}
@@ -2262,4 +2263,5 @@ void op_format(Oparg *oap)
 	/* the first non-blank of the last formatted line; after "Q}" the next */
 	if (oap->end_adjusted && (long)W->line < nlines() - 1) W->line++;
 	beginline(BL_WHITE | BL_FIX);
+	b_op_start = oap->start, b_op_end = cur();
 }

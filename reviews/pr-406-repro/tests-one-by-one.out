@@ -1,0 +1,71 @@
+ok kitten_win
+ok loop
+ok loop_win
+ok lsp
+ok lsp_locs
+ok lsp_park
+ok org
+ok racket
+ok shada_win
+ok snip
+ok snip_abbrev
+ok snip_scope
+ok snip_sql
+ok sql
+ok sql_db2
+ok sql_explore
+ok sql_flow
+ok sql_names
+ok sql_open
+ok sql_plan
+ok sql_run
+ok sql_vars
+ok sql_wake
+ok sqlfmt
+ok sqlfmt_dialect
+ok sqlfmt_lsp
+ok str
+ok syntax
+ok syntax_lean
+ok syntax_md
+ok syntax_org
+ok syntax_pairs
+ok shada
+FAIL sql_editor :: tests/test_sql_editor.c:994: CHECK(strstr(f5("ms/x5.sql", "alter table hcs.dbo.hcat drop column X\n"), "Completion") && !sql_disconnect(&e) && !core_edit_file(&e, "ms/xc.sql", 0) && catalog("dbo.hcat.
+ok syntax_zig
+ok text
+ok text_rope
+ok theme
+ok tools_cmake
+ok tools_dash
+ok tools_make
+ok tools_match
+ok tools_oil
+ok tools_oilbuf
+ok tools_pick
+ok tools_term
+ok tools_win
+ok tsql
+ok tty_input
+ok tty_render
+ok tty_win
+ok undo
+ok undo_file
+ok undo_span
+ok undo_win
+ok uni
+ok uni_nvim
+ok win
+ok win_font
+ok win_remote
+ok wl
+FAIL kitten :: tests/test_kitten.c:82: CHECK(t >= want_ms[5] && t < want_ms[5] + 35) failed FAIL test_kitten 
+ok python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json :: 3793 sequences: 0 differ from Neovim
+ok python3 tools/conform.py build/san/conform_drv --replay tests/conform-mc-recorded.json :: 2727 sequences: 0 differ from Neovim
+ok python3 tests/paste.py build/san/homeros -t 40000 :: pasted 40000 bytes (5000 lines); file has 40001 bytes (5001 lines): all there
+ok python3 tests/paste.py -b build/san/homeros -t 10000000 :: pasted 10083333 bytes (1250000 lines); file has 10083337 bytes (1250001 lines): 
+ok python3 tests/hup.py build/san/homeros :: hang-up: exit status 1; after reopening, the file holds 'hello\n'
+ok python3 tests/start.py build/san/homeros :: start: with no file the start screen shows; its recent picker lists alpha.txt
+ok python3 tests/ctrlz.py build/san/homeros :: ctrlz: Ctrl+Z in the terminal stops the shell's job; hidden with a frame due, th
+ok python3 tests/watch.py build/san/homeros :: watch: a key the git window holds during a fetch sleeps with it, then acts
+END

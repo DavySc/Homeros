@@ -1,0 +1,185 @@
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,5><LeftRelease:0,5><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,5><LeftDrag:0,6><LeftRelease:0,6><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,6><LeftDrag:0,8><LeftRelease:0,8><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 0], [1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 0]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 1]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 1]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 1], [1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,8><LeftDrag:0,10><LeftRelease:0,10><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 0]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 5] mc [[1, 1]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 1]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 7] mc [[1, 1]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,9><LeftDrag:0,11><LeftRelease:0,11><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 0]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 1]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 1]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 7] mc [[1, 1]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,10><LeftDrag:0,12><LeftRelease:0,12><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 5] mc [[1, 0], [1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 7] mc [[1, 1], [1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 7] mc [[1, 1], [1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 7] mc [[1, 1]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,12><LeftDrag:0,14><LeftRelease:0,14><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 7] mc [[1, 0], [1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 9] mc [[1, 1], [1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 9] mc [[1, 1], [1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 9] mc [[1, 1], [1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,14><LeftDrag:0,16><LeftRelease:0,16><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 9] mc [[1, 0], [1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 11] mc [[1, 1], [1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 11] mc [[1, 1], [1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 11] mc [[1, 1], [1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,16><LeftDrag:0,14><LeftRelease:0,14><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 7] mc [[1, 0], [1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 9] mc [[1, 1], [1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 9] mc [[1, 1], [1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 9] mc [[1, 1], [1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,11><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 0]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 1]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 1]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 4] mc [[1, 1], [1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,10><LeftDrag:0,8><LeftRelease:0,8><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 0], [1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,9><LeftDrag:0,7><LeftRelease:0,7><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0], [1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 1], [1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 1], [1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,8><LeftDrag:0,6><LeftRelease:0,6><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,5><LeftRelease:0,5><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,6><LeftDrag:0,4><LeftRelease:0,4><Esc><Esc>
+     nvim ["ab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 4]]
+     drv3 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 6]]
+     drv2 ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 6]]
+     drvbase ["XYab XYcd XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 6]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~x
+     nvim ["BCDEF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 1], [1, 3]]
+     drv3 ["B CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 7]]
+     drv2 ["B CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 7]]
+     drvbase ["B CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~x
+     nvim ["xAB xyCD XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 3], [1, 8]]
+     drv3 ["xxyAB xyCD XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 10], [1, 10]]
+     drv2 ["XYxAB xyCD XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 1], [1, 10]]
+     drvbase ["~x XYef gh", "ab cd ef gh"] cur [1, 2] mc []
+ddd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~iZ<Esc>
+     nvim ["ZABZ CDZ EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 3], [1, 7]]
+     drv3 ["ZAB CD EFZ gh", "ab cd ef gh"] cur [1, 0] mc [[1, 9]]
+     drv2 ["ZAB CD EFZ gh", "ab cd ef gh"] cur [1, 0] mc [[1, 9]]
+     drvbase ["ZAB CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~iZ<Esc>
+     nvim ["iZAB xyCD XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 4], [1, 9]]
+     drv3 ["iZxyAB xyCD XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 11], [1, 11]]
+     drv2 ["XYiZAB xyCD XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 11]]
+     drvbase ["~iZ XYef gh", "ab cd ef gh"] cur [1, 3] mc []
+ddd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~dw
+     nvim ["gh", "ab cd ef gh"] cur [1, 0] mc []
+     drv3 ["CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 5]]
+     drv2 ["CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 5]]
+     drvbase ["CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~dw
+     nvim ["dwAB xyCD XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 4], [1, 9]]
+     drv3 ["dwxyAB xyCD XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 11], [1, 11]]
+     drv2 ["XYdwAB xyCD XYef gh", "ab cd ef gh"] cur [1, 3] mc [[1, 1], [1, 11]]
+     drvbase ["~dw XYef gh", "ab cd ef gh"] cur [1, 3] mc []
+NNd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~u
+     nvim ["ab cd ef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0], [1, 3]]
+     drv3 ["ab cd ef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0], [1, 3]]
+     drv2 ["ab cd ef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0], [1, 3]]
+     drvbase ["ab cd ef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~u
+     nvim ["uAB xyCD XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 3], [1, 8]]
+     drv3 ["uxyAB xyCD XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 10], [1, 10]]
+     drv2 ["XYuAB xyCD XYef gh", "ab cd ef gh"] cur [1, 2] mc [[1, 1], [1, 10]]
+     drvbase ["~u XYef gh", "ab cd ef gh"] cur [1, 2] mc []
+ddd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~<Esc>x
+     nvim ["BCDEF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 1], [1, 3]]
+     drv3 ["B CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 7]]
+     drv2 ["B CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 7]]
+     drvbase ["B CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~<Esc>x
+     nvim ["BxyCDXYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 1], [1, 5]]
+     drv3 ["yAB xyCDXYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 8]]
+     drv2 ["XAB xyCDXYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 1], [1, 8]]
+     drvbase ["~XYef gh", "ab cd ef gh"] cur [1, 1] mc []
+ddd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~<Esc>
+     nvim ["AB CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 2], [1, 5]]
+     drv3 ["AB CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 8], [1, 8]]
+     drv2 ["AB CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 8], [1, 8]]
+     drvbase ["AB CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~<Esc>
+     nvim ["AB xyCD XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 2], [1, 7]]
+     drv3 ["xyAB xyCD XYef gh", "ab cd ef gh"] cur [1, 0] mc [[1, 9], [1, 9]]
+     drv2 ["XYAB xyCD XYef gh", "ab cd ef gh"] cur [1, 1] mc [[1, 1], [1, 9]]
+     drvbase ["~ XYef gh", "ab cd ef gh"] cur [1, 1] mc []
+NNd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>d
+     nvim ["gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0], [1, 0]]
+     drv3 ["gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0], [1, 0]]
+     drv2 ["gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0], [1, 0]]
+     drvbase ["gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+NNN ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>dx
+     nvim ["h", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+     drv3 ["h", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+     drv2 ["h", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+     drvbase ["h", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+NNN ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>diZ<Esc>
+     nvim ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+     drv3 ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+     drv2 ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+     drvbase ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+NNd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>cZ<Esc>
+     nvim ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 1], [1, 1]]
+     drv3 ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 1], [1, 1]]
+     drv2 ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 1], [1, 1]]
+     drvbase ["Zgh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+NNd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>rZ
+     nvim ["ZZZZZZZZZgh", "ab cd ef gh"] cur [1, 0] mc [[1, 9], [1, 9]]
+     drv3 ["ZZZZZZZZZgh", "ab cd ef gh"] cur [1, 0] mc [[1, 9], [1, 9]]
+     drv2 ["ZZZZZZZZZgh", "ab cd ef gh"] cur [1, 0] mc [[1, 9], [1, 9]]
+     drvbase ["ZZZZZZZZZgh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+NNd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>rZx
+     nvim ["ZZZZZZZZh", "ab cd ef gh"] cur [1, 0] mc [[1, 8]]
+     drv3 ["ZZZZZZZZh", "ab cd ef gh"] cur [1, 0] mc [[1, 8]]
+     drv2 ["ZZZZZZZZh", "ab cd ef gh"] cur [1, 0] mc [[1, 8]]
+     drvbase ["ZZZZZZZZgh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>Ux
+     nvim ["BCDEF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 1], [1, 3]]
+     drv3 ["B CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 7]]
+     drv2 ["B CD EFgh", "ab cd ef gh"] cur [1, 0] mc [[1, 7]]
+     drvbase ["B CD EF gh", "ab cd ef gh"] cur [1, 0] mc [[1, 0]]
+NNd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>>x
+     nvim ["    b  ef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 4]]
+     drv3 ["    b  ef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 4]]
+     drv2 ["    b  ef gh", "ab cd ef gh"] cur [1, 6] mc [[1, 4]]
+     drvbase ["    ab  ef gh", "ab cd ef gh"] cur [1, 7] mc []
+NNd ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>Jx
+     nvim ["b d ef ghab cd ef gh"] cur [1, 9] mc [[1, 0], [1, 2]]
+     drv3 ["b d ef ghab cd ef gh"] cur [1, 9] mc [[1, 0], [1, 2]]
+     drv2 ["b d ef ghab cd ef gh"] cur [1, 9] mc [[1, 0], [1, 2]]
+     drvbase ["ab d ef ghab cd ef gh"] cur [1, 10] mc [[1, 3], [1, 10]]

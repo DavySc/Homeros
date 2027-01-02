@@ -1,0 +1,13 @@
+# seed 2: 3000 cases, 0 errors
+# seed 3: 3000 cases, 0 errors
+# seed 4: 3000 cases, 0 errors
+# seed 5: 3000 cases, 0 errors
+# seed 6: 3000 cases, 0 errors
+# seed 7: 3000 cases, 0 errors
+# base c90e2411:
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQjcwX<CR><Up><LeftMouse:4,4><LeftDrag:2,2><LeftRelease:2,2><LeftMouse:0,3><LeftRelease:0,3><LeftMouse:0,3><LeftRelease:0,3><LeftMouse:0,3><LeftRelease:0,3><End><C-d>p    # 1 
+é ü ab\n日本 cd\nef\n | QwQwS<LeftMouse:1,16><LeftDrag:1,3><LeftRelease:1,3><LeftMouse:2,16><LeftDrag:4,16><LeftRelease:4,16><Esc>Q<C-r>Jj    # 1 
+  ab\n  cd\n  ef\n\nxy\n | QwQjQvA<LeftMouse:0,3><LeftRelease:0,3>wI<LeftMouse:0,5><LeftDrag:3,14><LeftRelease:3,14>ArZ<Esc>Q@a@a    # timeout after 20 s 
+a b c\nd e f\ng h i\n | QwQjQqaiX<Esc>q@a<C-d><Tab><ScrollWheelDown:3,9><C-f><LeftMouse:2,14><LeftRelease:2,14><LeftMouse:2,14><LeftRelease:2,14>x<C-e><C-o>"ay    # 1 
+ab cd ef gh\nab cd ef gh\nij kl mn\n | GQkQkciw<LeftMouse:0,10><LeftRelease:0,10><LeftMouse:0,10><LeftRelease:0,10><LeftMouse:0,10><LeftRelease:0,10><C-d>d<LeftMouse:2,17><LeftRelease:2,17><LeftMouse:2,17><LeftRelease:2,17><LeftMouse:2,17><LeftRelease:2,17><PageDown><Right>P<Esc>    # 1 
+# seed 2: 3000 cases, 5 errors
