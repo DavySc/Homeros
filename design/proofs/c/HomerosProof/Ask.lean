@@ -91,46 +91,46 @@ theorem wp_callsV {optid : Option ident} {id : ident} {S : FunSpec} {targs : Lis
 /-- The calls, each with every answer it may give.  `acts` says what was done to the files. -/
 structure Ask (O : Fs xi ge) : Prop where
   /-- open, of a file that is there: for reading (O_CLOEXEC), or for both -/
-  open_ : ∀ (pb : block) (p : FPath) (fl : Int), fl = 524288 ∨ fl = 524290 → CallsV xi ge (idOf 97) [tptr tschar, tint] tint
+  open_ : ∀ (pb : block) (p : FPath) (fl : Int), fl = 524288 ∨ fl = 524290 → CallsV xi ge (idOf 104) [tptr tschar, tint] tint
     { pre := fun args m => args = [.Vptr pb (ofs 0), .Vint (ir fl)] ∧ Str m pb p
       post := fun _ m t v m' => Sy O m m' ∧ ((bad v ∧ O.acts t = [.openf p none] ∧ O.open_ m' = O.open_ m) ∨ ∃ fd i : Nat, v = .Vint (ir fd) ∧ New O fd i m m' ∧ O.acts t = [.openf p (some i)]) }
-  fstat : ∀ (fd i o : Nat) (sb : block), Calls xi ge (idOf 105) [tint, tptr tSt] tint
+  fstat : ∀ (fd i o : Nat) (sb : block), Calls xi ge (idOf 115) [tint, tptr tSt] tint
     { pre := fun args m => args = [.Vint (ir fd), .Vptr sb (ofs 0)] ∧ O.open_ m fd = some (i, o) ∧ Room m sb 0 144 ∧ sb ≠ O.sig ∧ sb ≠ O.err
       post := fun _ m t v m' => Sy' O sb 144 m m' ∧ O.open_ m' = O.open_ m ∧ ((bad v ∧ O.acts t = [.fstat i none]) ∨ ∃ x, good v ∧ O.acts t = [.fstat i (some x)] ∧ StAt m' sb x) }
-  close : ∀ (fd : Nat), Calls xi ge (idOf 111) [tint] tint
+  close : ∀ (fd : Nat), Calls xi ge (idOf 121) [tint] tint
     { pre := fun args m => args = [.Vint (ir fd)] ∧ ∃ x, O.open_ m fd = some x
       post := fun _ m t _ m' => Sy O m m' ∧ O.acts t = [] ∧ O.open_ m' fd = none ∧ ∀ g, g ≠ fd → O.open_ m' g = O.open_ m g }
-  fsync : ∀ (fd i o : Nat), Calls xi ge (idOf 119) [tint] tint
+  fsync : ∀ (fd i o : Nat), Calls xi ge (idOf 129) [tint] tint
     { pre := fun args m => args = [.Vint (ir fd)] ∧ O.open_ m fd = some (i, o)
       post := fun _ m t v m' => Sy O m m' ∧ O.open_ m' = O.open_ m ∧ ((good v ∧ O.acts t = [.sync i]) ∨ (bad v ∧ O.acts t = [.fail])) }
-  ftruncate : ∀ (fd i o k : Nat), Calls xi ge (idOf 120) [tint, tlong] tint
+  ftruncate : ∀ (fd i o k : Nat), Calls xi ge (idOf 130) [tint, tlong] tint
     { pre := fun args m => args = [.Vint (ir fd), .Vlong (lr k)] ∧ k < 2 ^ 63 ∧ O.open_ m fd = some (i, o)
       post := fun _ m t v m' => Sy O m m' ∧ O.open_ m' = O.open_ m ∧ ((good v ∧ O.acts t = [.cut i k]) ∨ (bad v ∧ O.acts t = [.fail])) }
   /-- lseek, to the start -/
-  lseek : ∀ (fd i o : Nat), Calls xi ge (idOf 110) [tint, tlong, tint] tlong
+  lseek : ∀ (fd i o : Nat), Calls xi ge (idOf 120) [tint, tlong, tint] tlong
     { pre := fun args m => args = [.Vint (ir fd), .Vlong (lr (0 : Nat)), .Vint (ir 0)] ∧ O.open_ m fd = some (i, o)
       post := fun _ m t v m' => Sy O m m' ∧ (∀ g, g ≠ fd → O.open_ m' g = O.open_ m g) ∧
         ((v = .Vlong (lr (0 : Nat)) ∧ O.acts t = [] ∧ O.open_ m' fd = some (i, 0)) ∨ (v = .Vlong (lr (-1)) ∧ O.acts t = [.fail] ∧ O.open_ m' fd = some (i, o))) }
   pread : preadFn O
   /-- state.c: `file_remove`, unlink -/
-  remove : ∀ (pb : block) (p : FPath), Calls xi ge (idOf 71) [tptr tschar] tint
+  remove : ∀ (pb : block) (p : FPath), Calls xi ge (idOf 75) [tptr tschar] tint
     { pre := fun args m => args = [.Vptr pb (ofs 0)] ∧ Str m pb p
       post := fun _ m t v m' => Sy O m m' ∧ O.open_ m' = O.open_ m ∧ ((good v ∧ O.acts t = [.del p]) ∨ (bad v ∧ O.acts t = [.fail])) }
   /-- state.c: a new file, under a name that is not `p` -/
-  backup : ∀ (pb bb : block) (p : FPath), Calls xi ge (idOf 72) [tptr tschar, tptr tschar, tulong] tint
+  backup : ∀ (pb bb : block) (p : FPath), Calls xi ge (idOf 79) [tptr tschar, tptr tschar, tulong] tint
     { pre := fun args m => args = [.Vptr pb (ofs 0), .Vptr bb (ofs 0), .Vlong (lr (4096 : Nat))] ∧ Str m pb p ∧ Room m bb 0 4096 ∧ bb ≠ pb ∧ bb ≠ O.sig ∧ bb ≠ O.err
       post := fun _ m t v m' => Sy' O bb 4096 m m' ∧ ((bad v ∧ (∃ b, O.acts t = [.make b none]) ∧ O.open_ m' = O.open_ m) ∨
         ∃ (fd j : Nat) (b : FPath), v = .Vint (ir fd) ∧ New O fd j m m' ∧ O.acts t = [.make b (some j)] ∧ b ≠ p ∧ Str m' bb b) }
   /-- state.c: the directory that holds the name -/
-  syncdir : ∀ (pb : block) (p : FPath), Calls xi ge (idOf 75) [tptr tschar] tint
+  syncdir : ∀ (pb : block) (p : FPath), Calls xi ge (idOf 82) [tptr tschar] tint
     { pre := fun args m => args = [.Vptr pb (ofs 0)] ∧ Str m pb p
       post := fun _ m t v m' => Sy O m m' ∧ O.open_ m' = O.open_ m ∧ ((good v ∧ O.acts t = [.syncdir p]) ∨ (bad v ∧ O.acts t = [.fail])) }
   /-- state.c: a copy of a string, cut to `n` - 1 bytes -/
-  copy : ∀ (kb pb : block) (n : Nat) (p : FPath), Calls xi ge (idOf 74) [tptr tschar, tulong, tptr tschar] .Tvoid
+  copy : ∀ (kb pb : block) (n : Nat) (p : FPath), Calls xi ge (idOf 81) [tptr tschar, tulong, tptr tschar] .Tvoid
     { pre := fun args m => args = [.Vptr kb (ofs 0), .Vlong (lr n), .Vptr pb (ofs 0)] ∧ Str m pb p ∧ Room m kb 0 n ∧ kb ≠ pb ∧ 0 < n ∧ n < 2 ^ 63
       post := fun _ m t _ m' => t = E0 ∧ Wrote kb 0 n m m' ∧ Str m' kb (p.take (n - 1)) }
   /-- journal.c: the same file, unchanged -/
-  same : ∀ (ab bb : block) (x y : Option Fid), Calls xi ge (idOf 76) [tptr tFid, tptr tFid] tint
+  same : ∀ (ab bb : block) (x y : Option Fid), Calls xi ge (idOf 83) [tptr tFid, tptr tFid] tint
     { pre := fun args m => args = [.Vptr ab (ofs 0), .Vptr bb (ofs 0)] ∧ IdAt m ab x ∧ IdAt m bb y ∧ (∀ z, x = some z → FidOk z) ∧ ∀ z, y = some z → FidOk z
       post := fun _ m t v m' => t = E0 ∧ m' = m ∧ v = Val.of_bool (decide (x = y)) }
 

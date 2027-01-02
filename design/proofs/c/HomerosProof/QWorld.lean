@@ -196,8 +196,8 @@ structure Asks (A : Out xi) (ge : genv) : Prop where
     { pre := fun args m => args = [.Vptr b (ofs 0), .Vint (ir 0), .Vlong (lr n)] ∧ Room m b 0 n
       post := fun _ m t _ m' => t = E0 ∧ Wrote b 0 n m m' ∧ Held m' b 0 (List.replicate n 0) }
   strlen : ∀ b s, Calls xi ge (idOf 81) [cp] tulong (strlenSpec b s)
-  send : ∀ tb pb s, Calls xi ge (idOf 134) [tptr tNet, vp, tulong] tint (sendSpec A tb pb s)
-  flush : ∀ tb, Calls xi ge (idOf 135) [tptr tNet] tint (flushSpec A tb)
+  send : ∀ tb pb s, Calls xi ge (idOf 136) [tptr tNet, vp, tulong] tint (sendSpec A tb pb s)
+  flush : ∀ tb, Calls xi ge (idOf 137) [tptr tNet] tint (flushSpec A tb)
 
 def sge : genv := Cfrontend.Clight.globalenv sq.locals
 kernel_rfl net_size : sizeof sge.genv_cenv tNet = zOfInt 552

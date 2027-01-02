@@ -53,7 +53,7 @@ abbrev cmpFn (xi : ExternalCalls) (ge : genv) : Prop := ∀ ab ao bb bo x y, Cal
     post := fun _ m tr v m' => tr = E0 ∧ m' = m ∧ ∃ i, v = .Vint i ∧ Lib.Integers.Int.eq i Lib.Integers.Int.zero = decide (x = y) }
 
 /-- `errno` is a place of its own. -/
-abbrev errFn (xi : ExternalCalls) (ge : genv) (b : block) : Prop := Calls xi ge (idOf 121) [] (tptr tint)
+abbrev errFn (xi : ExternalCalls) (ge : genv) (b : block) : Prop := Calls xi ge (idOf 125) [] (tptr tint)
   { pre := fun args _ => args = []
     post := fun _ m tr v m' => tr = E0 ∧ m' = m ∧ v = .Vptr b (ofs 0) }
 

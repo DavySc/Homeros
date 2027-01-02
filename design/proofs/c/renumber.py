@@ -1,9 +1,10 @@
-# renumber.py [REV]: after export.py, the proofs' numbers for identifiers (idOf 31) and blocks (bl 84) as the new syntax trees count them.
+# renumber.py [REV [OLD=NEW ..]]: after export.py, the proofs' numbers for identifiers (idOf 31) and blocks (bl 84) as the new syntax trees count them.
 # A function or a struct added to the C moves them all, though no proof changes.  The old trees are REV's (HEAD).
+# OLD=NEW: a function that got another name.
 # Not u16.c's (Step, Columns, Main), whose numbers are those of two linked units: those few go by hand.
 # It prints each number it changed without knowing it for an identifier's: look at those.
 import glob, json, os, re, subprocess, sys
-here = os.path.dirname(os.path.abspath(__file__)); rev = (sys.argv[1:] or ["HEAD"])[0]
+here = os.path.dirname(os.path.abspath(__file__)); rev = (sys.argv[1:] or ["HEAD"])[0]; renamed = dict(x.split("=") for x in sys.argv[2:])
 text = {os.path.basename(f)[:-5]: open(f).read() for f in glob.glob(here + "/HomerosProof/*.lean")}
 
 # what takes an identifier's number, and as which argument: idOf, and what hands its own argument to one of these
@@ -54,11 +55,11 @@ for u in "jr", "fl", "rl", "sq", "sp":
             if re.fullmatch(r"_\d+", n): k += 1; n = f"_{k}"
             r[int(i)] = n
         return r
-    a, b = names(old), {n: i for i, n in names(new).items()}
+    a, b = {i: renamed.get(n, n) for i, n in names(old).items()}, {n: i for i, n in names(new).items()}
     ids = {i: b.get(n, i) for i, n in a.items()}
     first, move = int(old["fresh"]), int(new["fresh"]) - int(old["fresh"])
     order = lambda j: [dict(map(tuple, j["names"]))[d[0]] for d in j["definitions"]]
-    oa, ob = order(old), order(new)
+    oa, ob = [renamed.get(n, n) for n in order(old)], order(new)
     def to(f, v):
         if f == "bl": return ob.index(oa[v - 1]) + 1 if v <= len(oa) and oa[v - 1] in ob else v
         return v + move if v >= first else ids.get(v, v)

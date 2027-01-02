@@ -64,7 +64,7 @@ abbrev iT : expr := tmp 91 tulong
 abbrev leS : statement := .Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt iT (tmp 3 tulong) tint) .Sskip .Sbreak))
   (skip1 (.Sassign (.Ederef (.Ebinop .Oadd chA iT cp) tschar) (.Ecast (.Ebinop .Oshr (tmp 89 tulong) (.Ebinop .Omul (ci 8 tint) iT tulong) tulong) tschar)))) (skip1 (.Sset (idOf 91) (.Ebinop .Oadd iT (ci 1 tint) tulong)))
 kernel_rfl le_body : sq.body.tds_le = .Ssequence (.Ssequence (skip1 (.Sset (idOf 91) (.Ecast (ci 0 tint) tulong))) leS)
-  (.Ssequence (skip1 (.Scall (some (idOf 165)) (.Evar (idOf 86) (tfun [tptr tStr, cp, tulong] tint)) [tmp 105 (tptr tStr), chA, tmp 3 tulong])) (.Sreturn (some (tmp 165 tint))))
+  (.Ssequence (skip1 (.Scall (some (idOf 166)) (.Evar (idOf 86) (tfun [tptr tStr, cp, tulong] tint)) [tmp 105 (tptr tStr), chA, tmp 3 tulong])) (.Sreturn (some (tmp 166 tint))))
 
 theorem mul8 {i : Nat} (h : i < 2 ^ 60) : sem_binary_operation ge.genv_cenv .Omul (.Vint (ir 8)) tint (.Vlong (lr i)) tulong m = some (.Vlong (lr (i * 8 : Nat))) := by
   refine (rfl : _ = some (Common.Values.val.Vlong (Lib.Integers.Int64.mul (lr (8 : Nat)) (lr i)))).trans ?_

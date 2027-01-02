@@ -13,7 +13,7 @@ open NautyVerified NautyVerified.Logic NautyVerified.Word NautyVerified.Proofs N
 variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {le : temp_env} {m m' : mem}
 
 abbrev appendFn {xi ge} (O : Os xi ge) : Prop := ∀ jb x vb vo ps, Calls xi ge (idOf 157) [tptr tJ, tptr tV, tint] tint (appendSpec O jb x vb vo ps)
-abbrev sumsFn (xi : ExternalCalls) (ge : genv) : Prop := ∀ vb vo ps qs h, Calls xi ge (idOf 152) [tuint, tptr tV, tint] tuint (sumsSpec vb vo ps qs h)
+abbrev sumsFn (xi : ExternalCalls) (ge : genv) : Prop := ∀ vb vo ps qs h, Calls xi ge (idOf 156) [tuint, tptr tV, tint] tuint (sumsSpec vb vo ps qs h)
 
 /-- Through the freeing of the variables. -/
 theorem Jown.leave {O : Os xi ge} {jb : block} {x : Jr} {m₀ m3 : mem} (h : Jown O m jb x) (hv : Mem.valid_block m₀ jb) (hm : Mem.valid_block m jb) (hu : Mem.unchanged_on (fun b _ => Mem.valid_block m₀ b) m m3) : Jown O m3 jb x :=
@@ -51,8 +51,8 @@ abbrev sV : ident := idOf 119
 abbrev vV : ident := idOf 98
 abbrev arrE : expr := .Evar eV (tarray tulong 3)
 abbrev noBase : statement := skip1 (.Sifthenelse (.Eunop .Onotbool (jf 16 tint) tint)
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 121) (tfun [] (tptr tint))) [])) (.Sassign (.Ederef (tmp 224 (tptr tint)) tint) (ci 22 tint))) (retS neg1)) .Sskip)
-abbrev editTail : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 152) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar vV (tarray tV 4), ci 3 tint])) (.Sassign (.Evar sV tuint) (tmp 225 tuint)))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 125) (tfun [] (tptr tint))) [])) (.Sassign (.Ederef (tmp 224 (tptr tint)) tint) (ci 22 tint))) (retS neg1)) .Sskip)
+abbrev editTail : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 156) (tfun [tuint, tptr tV, tint] tuint)) [ci (-2128831035) tuint, .Evar vV (tarray tV 4), ci 3 tint])) (.Sassign (.Evar sV tuint) (tmp 225 tuint)))
   (.Ssequence (skip1 (.Sset (idOf 17) (jf 17 tulong)))
     (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 226)) (.Evar (idOf 157) (tfun [tptr tJ, tptr tV, tint] tint)) [.Etempvar JJ (tptr tJ), .Evar vV (tarray tV 4), ci 4 tint]))
         (.Sifthenelse (.Eunop .Onotbool (tmp 226 tint) tint) (retS (ci 0 tint)) .Sskip))

@@ -18,16 +18,16 @@ structure AskW (O : Fs xi ge) : Prop where
     { pre := fun args m => args = [.Vptr b (ofs 0), .Vint (ir 0), .Vlong (lr n)] ∧ Room m b 0 n
       post := fun _ m t _ m' => t = E0 ∧ Wrote b 0 n m m' ∧ Held m' b 0 (List.replicate n 0) }
   /-- open for reading (O_CLOEXEC): the file, or none is there (ENOENT), or it cannot be opened. -/
-  open_ : ∀ (pb : block) (p : FPath), CallsV xi ge (idOf 97) [tptr tschar, tint] tint
+  open_ : ∀ (pb : block) (p : FPath), CallsV xi ge (idOf 104) [tptr tschar, tint] tint
     { pre := fun args m => args = [.Vptr pb (ofs 0), .Vint (ir 524288)] ∧ Str m pb p
       post := fun _ m t v m' => Sy O m m' ∧ ((bad v ∧ O.open_ m' = O.open_ m ∧ ∃ z, ErrAt O.err m' z ∧ ((z = ir 2 ∧ O.acts t = [.look p (some none)]) ∨ (Lib.Integers.Int.eq z (ir 2) = false ∧ O.acts t = [.openf p none]))) ∨
         ∃ fd i : Nat, v = .Vint (ir fd) ∧ New O fd i m m' ∧ O.acts t = [.openf p (some i)]) }
   /-- fstat: never ENOENT -/
-  fstat : ∀ (fd i o : Nat) (sb : block), Calls xi ge (idOf 105) [tint, tptr tSt] tint
+  fstat : ∀ (fd i o : Nat) (sb : block), Calls xi ge (idOf 115) [tint, tptr tSt] tint
     { pre := fun args m => args = [.Vint (ir fd), .Vptr sb (ofs 0)] ∧ O.open_ m fd = some (i, o) ∧ Room m sb 0 144 ∧ sb ≠ O.sig ∧ sb ≠ O.err
       post := fun _ m t v m' => Sy' O sb 144 m m' ∧ O.open_ m' = O.open_ m ∧ ((bad v ∧ O.acts t = [.fstat i none] ∧ ∃ z, ErrAt O.err m' z ∧ Lib.Integers.Int.eq z (ir 2) = false) ∨ ∃ x, good v ∧ O.acts t = [.fstat i (some x)] ∧ StAt m' sb x ∧ StAt2 m' sb) }
   /-- read, of the watch: any events, or none left (EAGAIN), or an error; they and EINTR do not come for ever. -/
-  events : ∀ (fd : Int) (b : block), Calls xi ge (idOf 112) [tint, tptr .Tvoid, tulong] tlong
+  events : ∀ (fd : Int) (b : block), Calls xi ge (idOf 122) [tint, tptr .Tvoid, tulong] tlong
     { pre := fun args m => args = [.Vint (ir fd), .Vptr b (ofs 0), .Vlong (lr (4096 : Nat))] ∧ Room m b 0 4096 ∧ b ≠ O.sig ∧ b ≠ O.err
       post := fun _ m t v m' => Sy' O b 4096 m m' ∧ O.open_ m' = O.open_ m ∧ O.acts t = [] ∧
         ((∃ r : Int, 0 < r ∧ r ≤ 4096 ∧ v = .Vlong (lr r) ∧ O.left m' < O.left m) ∨ v = .Vlong (lr (0 : Int)) ∨
@@ -58,21 +58,21 @@ def fileIdSpec (O : Fs xi ge) (pb : block) (p : FPath) (xb : block) : FunSpec wh
     ((bad v ∧ O.acts t = [.look p none]) ∨ ∃ o, good v ∧ O.acts t = [.look p (some o)] ∧ IdAt m' xb o ∧ ∀ z, o = some z → FidOk z)
 
 abbrev memsetS (n : Nat) (sz : expr) : statement := skip1 (.Scall none (.Evar (idOf 64) (tfun [tptr .Tvoid, tint, tulong] (tptr .Tvoid))) [tmp n (tptr tFid), ci 0 tint, sz])
-abbrev stA : expr := .Eaddrof (.Evar (idOf 121) tSt) (tptr tSt)
-abbrev identC : statement := skip1 (.Scall none (.Evar (idOf 123) (tfun [tptr tSt, tptr tFid] .Tvoid)) [stA, tmp 122 (tptr tFid)])
-kernel_rfl fileId_body : fl.body.file_id = .Ssequence (memsetS 122 (.Esizeof tFid tulong)) (.Ssequence
-  (.Ssequence (skip1 (.Scall (some (idOf 191)) (.Evar (idOf 104) (tfun [tptr tschar, tptr tSt] tint)) [tmp 124 (tptr tschar), stA]))
-    (.Sifthenelse (tmp 191 tint) (.Ssequence (.Ssequence (eno 189) (.Sifthenelse (.Ebinop .Oeq (enoE 189) (ci 2 tint) tint)
-        (skip1 (.Sset (idOf 190) (.Ecast (ci 0 tint) tint))) (skip1 (.Sset (idOf 190) (.Ecast neg1 tint)))))
-      (.Sreturn (some (tmp 190 tint)))) .Sskip))
+abbrev stA : expr := .Eaddrof (.Evar (idOf 131) tSt) (tptr tSt)
+abbrev identC : statement := skip1 (.Scall none (.Evar (idOf 133) (tfun [tptr tSt, tptr tFid] .Tvoid)) [stA, tmp 132 (tptr tFid)])
+kernel_rfl fileId_body : fl.body.file_id = .Ssequence (memsetS 132 (.Esizeof tFid tulong)) (.Ssequence
+  (.Ssequence (skip1 (.Scall (some (idOf 217)) (.Evar (idOf 114) (tfun [tptr tschar, tptr tSt] tint)) [tmp 134 (tptr tschar), stA]))
+    (.Sifthenelse (tmp 217 tint) (.Ssequence (.Ssequence (eno 215) (.Sifthenelse (.Ebinop .Oeq (enoE 215) (ci 2 tint) tint)
+        (skip1 (.Sset (idOf 216) (.Ecast (ci 0 tint) tint))) (skip1 (.Sset (idOf 216) (.Ecast neg1 tint)))))
+      (.Sreturn (some (tmp 216 tint)))) .Sskip))
   (.Ssequence identC (retI 0)))
 
 theorem eval_size (L : SLayout ge) : Exec.evalExpr ge e le m (.Esizeof tFid tulong) = some (.Vlong (lr (40 : Nat))) := by
   simp only [Exec.evalExpr, L.fsize]; rfl
 
-theorem fileId_ok (O : Fs xi ge) (S : AskS O) (A : AskW O) (L : SLayout ge) (hi : ∀ sb ib x, Calls xi ge (idOf 123) [tptr tSt, tptr tFid] .Tvoid (identSpec sb ib x)) (pb : block) (p : FPath) (xb : block) :
+theorem fileId_ok (O : Fs xi ge) (S : AskS O) (A : AskW O) (L : SLayout ge) (hi : ∀ sb ib x, Calls xi ge (idOf 133) [tptr tSt, tptr tFid] .Tvoid (identSpec sb ib x)) (pb : block) (p : FPath) (xb : block) :
     Satisfies xi ge (.Internal fl.fn.file_id) (fileIdSpec O pb p xb) := by
-  let le0 := PTree.set (idOf 122) (.Vptr xb (ofs 0)) (PTree.set (idOf 124) (.Vptr pb (ofs 0)) (create_undef_temps fl.fn.file_id.fn_temps))
+  let le0 := PTree.set (idOf 132) (.Vptr xb (ofs 0)) (PTree.set (idOf 134) (.Vptr pb (ofs 0)) (create_undef_temps fl.fn.file_id.fn_temps))
   let vs := fl.fn.file_id.fn_vars
   let W : block → Z → Prop := fun b i => SysW O.sig O.err b i ∨ Span xb 0 40 b i
   have hnd : (vs.map Prod.fst).Nodup := by decide
@@ -86,7 +86,7 @@ theorem fileId_ok (O : Fs xi ge) (S : AskS O) (A : AskW O) (L : SLayout ge) (hi 
   obtain ⟨V, L0⟩ := lcl hE1 hnd
   have F : Fr O vs e m₀ m₁ V W := ⟨L0, hA.sig, hA.err, hA.ne, fun _ _ h => .inl h⟩
   have I0 : In O vs m₀ m₁ V W m₁ := In.first F hA.er
-  have hv : ((idOf 121, tSt) : ident × type) ∈ vs := .head _
+  have hv : ((idOf 131, tSt) : ident × type) ∈ vs := .head _
   have gl := L0.get _ hv
   have vP : Mem.valid_block m₀ pb := hP.1.valid (by simp)
   have vX : Mem.valid_block m₀ xb := valid_room hR (by omega)
@@ -95,8 +95,8 @@ theorem fileId_ok (O : Fs xi ge) (S : AskS O) (A : AskW O) (L : SLayout ge) (hi 
   have rX : ∀ {m}, In O vs m₀ m₁ V W m → Room m xb 0 40 := fun h => (hR.keep L0.ent.only).keep h.only
   have hW : ∀ i, Within 0 40 i → W xb i := fun i h => .inr ⟨rfl, h⟩
   have hn := fun k h => L0.none k h
-  have g2 : PTree.get (idOf 122) le0 = some (.Vptr xb (ofs 0)) := temps_gss _ _ _
-  have g4 : PTree.get (idOf 124) le0 = some (.Vptr pb (ofs 0)) := by simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
+  have g2 : PTree.get (idOf 132) le0 = some (.Vptr xb (ofs 0)) := temps_gss _ _ _
+  have g4 : PTree.get (idOf 134) le0 = some (.Vptr pb (ofs 0)) := by simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
   have out : ∀ {m tr v}, In O vs m₀ m₁ V W m → ((bad v ∧ O.acts tr = [.look p none]) ∨ ∃ o, good v ∧ O.acts tr = [.look p (some o)] ∧ IdAt m xb o ∧ ∀ z, o = some z → FidOk z) →
       ∃ m', Mem.free_list m (blocks_of_env ge e) = some m' ∧ (fileIdSpec O pb p xb).post [.Vptr pb (ofs 0), .Vptr xb (ofs 0)] m₀ tr v m' := by
     intro m tr v I h
@@ -145,28 +145,28 @@ def watchSpec (O : Fs xi ge) (fd : Int) (pb : block) (p : FPath) (ib : block) (s
   post _ m t v m' := Calm O (SysW O.sig O.err) m m' ∧
     ((bad v ∧ (O.acts t = [] ∨ O.acts t = [.look p none])) ∨ ∃ o, O.acts t = [.look p (some o)] ∧ v = Val.of_bool (decide (seen ≠ o)))
 
-abbrev rW : expr := tmp 135 tlong
+abbrev rW : expr := tmp 145 tlong
 abbrev negW (r v : Nat) (s : expr) : statement := skip1 (.Sifthenelse (.Ebinop .Olt rW (ci 0 tint) tint) (.Ssequence (eno v) (.Sset (idOf r) (.Ecast s tbool))) (.Sset (idOf r) (ci 0 tint)))
 abbrev drainB : statement := .Ssequence (skip1 .Sskip) (.Ssequence
-  (.Ssequence (skip1 (.Scall (some (idOf 189)) (.Evar (idOf 112) (tfun [tint, tptr .Tvoid, tulong] tlong)) [tmp 164 tint, .Evar (idOf 88) (.Tarray tschar (zOfInt 4096) at0), .Esizeof (.Tarray tschar (zOfInt 4096) at0) tulong]))
-    (.Sset (idOf 135) (tmp 189 tlong)))
+  (.Ssequence (skip1 (.Scall (some (idOf 215)) (.Evar (idOf 122) (tfun [tint, tptr .Tvoid, tulong] tlong)) [tmp 174 tint, .Evar (idOf 95) (.Tarray tschar (zOfInt 4096) at0), .Esizeof (.Tarray tschar (zOfInt 4096) at0) tulong]))
+    (.Sset (idOf 145) (tmp 215 tlong)))
   (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Ogt rW (ci 0 tint) tint) .Scontinue .Sskip))
-  (.Ssequence (.Ssequence (negW 190 191 (.Ebinop .Oeq (enoE 191) (ci 4 tint) tint)) (.Sifthenelse (tmp 190 tint) .Scontinue .Sskip))
-  (.Ssequence (.Ssequence (negW 192 193 (.Ebinop .One (enoE 193) (ci 11 tint) tint)) (.Sifthenelse (tmp 192 tint) (skip1 (.Sreturn (some neg1))) .Sskip))
+  (.Ssequence (.Ssequence (negW 216 217 (.Ebinop .Oeq (enoE 217) (ci 4 tint) tint)) (.Sifthenelse (tmp 216 tint) .Scontinue .Sskip))
+  (.Ssequence (.Ssequence (negW 218 219 (.Ebinop .One (enoE 219) (ci 11 tint) tint)) (.Sifthenelse (tmp 218 tint) (skip1 (.Sreturn (some neg1))) .Sskip))
     .Sbreak))))
-abbrev nowA : expr := .Eaddrof (.Evar (idOf 156) tFid) (tptr tFid)
+abbrev nowA : expr := .Eaddrof (.Evar (idOf 166) tFid) (tptr tFid)
 kernel_rfl watch_body : fl.body.file_watch_read = .Ssequence (.Sloop drainB .Sskip) (.Ssequence
-  (.Ssequence (skip1 (.Scall (some (idOf 194)) (.Evar (idOf 125) (tfun [tptr tschar, tptr tFid] tint)) [tmp 124 (tptr tschar), nowA]))
-    (.Sifthenelse (tmp 194 tint) (skip1 (.Sset (idOf 195) (.Ecast neg1 tint)))
-      (.Ssequence (skip1 (.Scall (some (idOf 196)) (.Evar (idOf 76) (tfun [tptr tFid, tptr tFid] tint)) [tmp 122 (tptr tFid), nowA]))
-        (.Sset (idOf 195) (.Ecast (.Eunop .Onotbool (tmp 196 tint) tint) tint)))))
-  (.Sreturn (some (tmp 195 tint))))
+  (.Ssequence (skip1 (.Scall (some (idOf 220)) (.Evar (idOf 135) (tfun [tptr tschar, tptr tFid] tint)) [tmp 134 (tptr tschar), nowA]))
+    (.Sifthenelse (tmp 220 tint) (skip1 (.Sset (idOf 221) (.Ecast neg1 tint)))
+      (.Ssequence (skip1 (.Scall (some (idOf 222)) (.Evar (idOf 83) (tfun [tptr tFid, tptr tFid] tint)) [tmp 132 (tptr tFid), nowA]))
+        (.Sset (idOf 221) (.Ecast (.Eunop .Onotbool (tmp 222 tint) tint) tint)))))
+  (.Sreturn (some (tmp 221 tint))))
 
 theorem cast_bi (b : Bool) : sem_cast (Val.of_bool b) tint tint m = some (Val.of_bool b) := by cases b <;> rfl
 
-theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid : ∀ pb p xb, Calls xi ge (idOf 125) [tptr tschar, tptr tFid] tint (fileIdSpec O pb p xb)) (fd : Int) (pb : block) (p : FPath) (ib : block) (seen : Option Fid) :
+theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid : ∀ pb p xb, Calls xi ge (idOf 135) [tptr tschar, tptr tFid] tint (fileIdSpec O pb p xb)) (fd : Int) (pb : block) (p : FPath) (ib : block) (seen : Option Fid) :
     Satisfies xi ge (.Internal fl.fn.file_watch_read) (watchSpec O fd pb p ib seen) := by
-  let le0 := PTree.set (idOf 122) (.Vptr ib (ofs 0)) (PTree.set (idOf 124) (.Vptr pb (ofs 0)) (PTree.set (idOf 164) (.Vint (ir fd)) (create_undef_temps fl.fn.file_watch_read.fn_temps)))
+  let le0 := PTree.set (idOf 132) (.Vptr ib (ofs 0)) (PTree.set (idOf 134) (.Vptr pb (ofs 0)) (PTree.set (idOf 174) (.Vint (ir fd)) (create_undef_temps fl.fn.file_watch_read.fn_temps)))
   let vs := fl.fn.file_watch_read.fn_vars
   let W : block → Z → Prop := SysW O.sig O.err
   have hnd : (vs.map Prod.fst).Nodup := by decide
@@ -180,8 +180,8 @@ theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid :
   obtain ⟨V, L0⟩ := lcl hE1 hnd
   have F : Fr O vs e m₀ m₁ V W := ⟨L0, hA.sig, hA.err, hA.ne, fun _ _ h => h⟩
   have I0 : In O vs m₀ m₁ V W m₁ := In.first F hA.er
-  have hb : ((idOf 88, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ vs := .head _
-  have hx : ((idOf 156, tFid) : ident × type) ∈ vs := .tail _ (.head _)
+  have hb : ((idOf 95, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ vs := .head _
+  have hx : ((idOf 166, tFid) : ident × type) ∈ vs := .tail _ (.head _)
   have gb := L0.get _ hb
   have gx := L0.get _ hx
   have vP : Mem.valid_block m₀ pb := hP.1.valid (by simp)
@@ -190,7 +190,7 @@ theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid :
   have sP : ∀ {m}, In O vs m₀ m₁ V W m → Str m pb p := fun h => h.str F hP vP fun _ q => q.elim hp2.1 hp2.2
   have sI : ∀ {m}, In O vs m₀ m₁ V W m → IdAt m ib seen := fun h => (hS.keep L0.ent.only fun _ _ q => q).keep h.only fun _ _ q => q.elim (fun ⟨_, h, q⟩ => L0.old vI h q.symm) fun q => q.elim hi2.1 hi2.2
   have hn := fun k h => L0.none k h
-  let G : List (ident × val) := [(idOf 164, .Vint (ir fd)), (idOf 124, .Vptr pb (ofs 0)), (idOf 122, .Vptr ib (ofs 0))]
+  let G : List (ident × val) := [(idOf 174, .Vint (ir fd)), (idOf 134, .Vptr pb (ofs 0)), (idOf 132, .Vptr ib (ofs 0))]
   have g0 : Tmp le0 G := by
     intro x hx; simp only [G, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl <;> simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
@@ -240,12 +240,12 @@ theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid :
   rintro t2 v m3 ⟨s2, o2, a2, h2⟩
   have I2 := I1.sy' F s2 ⟨_, hb, rfl⟩ fun g _ => by rw [o2]
   refine wp_set (v := v) (eval_tmp (temps_gss _ _ _)) ?_
-  have g3 := (g1.set (idOf 189) v rfl).put (idOf 135) v rfl
-  show Wp xi ge _ _ _ e (PTree.set (idOf 135) v (PTree.set (idOf 189) v le1)) m3
-  revert g3; generalize PTree.set (idOf 135) v (PTree.set (idOf 189) v le1) = le2; intro g3
+  have g3 := (g1.set (idOf 215) v rfl).put (idOf 145) v rfl
+  show Wp xi ge _ _ _ e (PTree.set (idOf 145) v (PTree.set (idOf 215) v le1)) m3
+  revert g3; generalize PTree.set (idOf 145) v (PTree.set (idOf 215) v le1) = le2; intro g3
   have ev0 : ∀ {le m}, Exec.evalExpr ge e le m (ci 0 tint) = some (.Vint (ir 0)) := by intro le m; simp only [Exec.evalExpr]
-  have pos : ∀ {a : Int} {le}, PTree.get (idOf 135) le = some (.Vlong (lr a)) → -2 ^ 63 ≤ a → a < 2 ^ 63 → Exec.evalExpr ge e le m3 (.Ebinop .Ogt rW (ci 0 tint) tint) = some (Val.of_bool (decide (0 < a))) := fun g h1 h2 => eval_bin (eval_tmp g) ev0 (gt0 h1 h2)
-  have neg : ∀ {a : Int} {le}, PTree.get (idOf 135) le = some (.Vlong (lr a)) → -2 ^ 63 ≤ a → a < 2 ^ 63 → Exec.evalExpr ge e le m3 (.Ebinop .Olt rW (ci 0 tint) tint) = some (Val.of_bool (decide (a < 0))) := fun g h1 h2 => eval_bin (eval_tmp g) ev0 (lt0 h1 h2)
+  have pos : ∀ {a : Int} {le}, PTree.get (idOf 145) le = some (.Vlong (lr a)) → -2 ^ 63 ≤ a → a < 2 ^ 63 → Exec.evalExpr ge e le m3 (.Ebinop .Ogt rW (ci 0 tint) tint) = some (Val.of_bool (decide (0 < a))) := fun g h1 h2 => eval_bin (eval_tmp g) ev0 (gt0 h1 h2)
+  have neg : ∀ {a : Int} {le}, PTree.get (idOf 145) le = some (.Vlong (lr a)) → -2 ^ 63 ≤ a → a < 2 ^ 63 → Exec.evalExpr ge e le m3 (.Ebinop .Olt rW (ci 0 tint) tint) = some (Val.of_bool (decide (a < 0))) := fun g h1 h2 => eval_bin (eval_tmp g) ev0 (lt0 h1 h2)
   apply wp_seq; apply wp_seq; apply wp_skip
   rcases h2 with ⟨r, r0, r1, rfl, lf⟩ | rfl | ⟨rfl, hz, lf⟩ | ⟨rfl, z, hz, hz4⟩
   · refine wp_if (pos g3.head (by omega) (by omega)) (Exec.bool_of_bool _ _ _) ?_
@@ -258,13 +258,13 @@ theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid :
     refine wp_if (neg g3.head (by omega) (by omega)) (Exec.bool_of_bool _ _ _) ?_
     rw [decide_eq_false (by omega)]
     refine wp_set (v := Val.of_bool false) ev0 ?_
-    have g4 := g3.put (idOf 190) (Val.of_bool false) rfl
+    have g4 := g3.put (idOf 216) (Val.of_bool false) rfl
     refine wp_if (eval_tmp g4.head) (Exec.bool_of_bool _ _ _) (wp_skip ?_)
     apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
     refine wp_if (neg g4.tail.head (by omega) (by omega)) (Exec.bool_of_bool _ _ _) ?_
     rw [decide_eq_false (by omega)]
     refine wp_set (v := Val.of_bool false) ev0 ?_
-    have g5 := g4.put (idOf 192) (Val.of_bool false) rfl
+    have g5 := g4.put (idOf 218) (Val.of_bool false) rfl
     refine wp_if (eval_tmp g5.head) (Exec.bool_of_bool _ _ _) (wp_skip ?_)
     exact wp_break ⟨rfl, g5.tail.tail.tail, I2, (by simp only [O.app, O.nil, a1, a2, List.append_nil])⟩
   all_goals
@@ -278,11 +278,11 @@ theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid :
     refine wp_calls O.errno (hn _ (by decide)) (vargs := []) rfl rfl ?_
     rintro t5 v1 m6 ⟨rfl, rfl, rfl⟩
     refine wp_set (eval_cast (eval_enoIs 4 (opt_gss' _ _ _) hz) (cast_b _)) ?_
-  · have g4 := (g3.set (idOf 191) (.Vptr O.err (ofs 0)) rfl).put (idOf 190) (Val.of_bool true) rfl
+  · have g4 := (g3.set (idOf 217) (.Vptr O.err (ofs 0)) rfl).put (idOf 216) (Val.of_bool true) rfl
     refine wp_if (b := true) (eval_tmp g4.head) rfl ?_
     exact wp_continue ⟨_, lf, rfl, rfl, g4.tail.tail, I2, (by simp only [O.app, O.nil, a1, a2, List.append_nil])⟩
   · rw [hz4]
-    have g4 := (g3.set (idOf 191) (.Vptr O.err (ofs 0)) rfl).put (idOf 190) (Val.of_bool false) rfl
+    have g4 := (g3.set (idOf 217) (.Vptr O.err (ofs 0)) rfl).put (idOf 216) (Val.of_bool false) rfl
     refine wp_if (b := false) (eval_tmp g4.head) rfl (wp_skip ?_)
     apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
     refine wp_if (neg g4.tail.head (by omega) (by omega)) (Exec.bool_of_bool _ _ _) ?_
@@ -291,7 +291,7 @@ theorem watch_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (hid :
     refine wp_calls O.errno (hn _ (by decide)) (vargs := []) rfl rfl ?_
     rintro t5 v1 m6 ⟨rfl, rfl, rfl⟩
     refine wp_set (v := Val.of_bool (!Lib.Integers.Int.eq z (ir 11))) (eval_cast (eval_bin (eval_enoE (opt_gss' _ _ _) hz) (w := .Vint (ir 11)) (by simp only [Exec.evalExpr]) rfl) (cast_b _)) ?_
-    have g5 := (g4.set (idOf 193) (.Vptr O.err (ofs 0)) rfl).put (idOf 192) (Val.of_bool (!Lib.Integers.Int.eq z (ir 11))) rfl
+    have g5 := (g4.set (idOf 219) (.Vptr O.err (ofs 0)) rfl).put (idOf 218) (Val.of_bool (!Lib.Integers.Int.eq z (ir 11))) rfl
     refine wp_if (eval_tmp g5.head) (Exec.bool_of_bool _ _ _) ?_
     cases h11 : Lib.Integers.Int.eq z (ir 11) with
     | false =>
@@ -312,17 +312,17 @@ def openSpec (O : Fs xi ge) (pb : block) (p : FPath) (xb : block) : FunSpec wher
     ((bad v ∧ IdAt m' xb none ∧ ∃ z, ErrAt O.err m' z ∧ Shut p (O.acts t) (Lib.Integers.Int.eq z (ir 2) = true)) ∨
       ∃ fd i x, v = .Vint (ir (fd : Nat)) ∧ fd < 2 ^ 31 ∧ O.open_ m fd = none ∧ O.open_ m' fd = some (i, 0) ∧ O.acts t = [.openf p (some i), .fstat i (some x)] ∧ IdAt m' xb (some x) ∧ FidOk x)
 
-abbrev isReg : expr := .Ebinop .Oeq (.Ebinop .Oand (.Efield (.Evar (idOf 121) tSt) (idOf 14) tuint) (ci 61440 tint) tuint) (ci 32768 tint) tint
-kernel_rfl open_body : fl.body.file_open = .Ssequence (memsetS 122 (.Esizeof tFid tulong)) (.Ssequence
-  (.Ssequence (skip1 (.Scall (some (idOf 189)) (.Evar (idOf 97) (vfun [tptr tschar, tint] tint)) [tmp 124 (tptr tschar), .Ebinop .Oor (ci 0 tint) (ci 524288 tint) tint])) (.Sset (idOf 126) (tmp 189 tint)))
-  (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 126 tint) (ci 0 tint) tint) (skip1 (.Sreturn (some neg1))) .Sskip))
-  (.Ssequence (skip1 (.Sset (idOf 79) (ci 22 tint)))
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 191)) (.Evar (idOf 105) (tfun [tint, tptr tSt] tint)) [tmp 126 tint, stA]))
-    (.Sifthenelse (tmp 191 tint) (errG 79 190) (skip1 (.Sifthenelse isReg (.Ssequence identC (skip1 (.Sreturn (some (tmp 126 tint))))) .Sskip))))
-  (.Ssequence (closeS 126) (.Ssequence (errP 79 192) (skip1 (.Sreturn (some neg1)))))))))
+abbrev isReg : expr := .Ebinop .Oeq (.Ebinop .Oand (.Efield (.Evar (idOf 131) tSt) (idOf 14) tuint) (ci 61440 tint) tuint) (ci 32768 tint) tint
+kernel_rfl open_body : fl.body.file_open = .Ssequence (memsetS 132 (.Esizeof tFid tulong)) (.Ssequence
+  (.Ssequence (skip1 (.Scall (some (idOf 215)) (.Evar (idOf 104) (vfun [tptr tschar, tint] tint)) [tmp 134 (tptr tschar), .Ebinop .Oor (ci 0 tint) (ci 524288 tint) tint])) (.Sset (idOf 136) (tmp 215 tint)))
+  (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 136 tint) (ci 0 tint) tint) (skip1 (.Sreturn (some neg1))) .Sskip))
+  (.Ssequence (skip1 (.Sset (idOf 86) (ci 22 tint)))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 217)) (.Evar (idOf 115) (tfun [tint, tptr tSt] tint)) [tmp 136 tint, stA]))
+    (.Sifthenelse (tmp 217 tint) (errG 86 216) (skip1 (.Sifthenelse isReg (.Ssequence identC (skip1 (.Sreturn (some (tmp 136 tint))))) .Sskip))))
+  (.Ssequence (closeS 136) (.Ssequence (errP 86 218) (skip1 (.Sreturn (some neg1)))))))))
 
 /-- `errno = x;`, and that it is. -/
-theorem wp_errP' {O : Fs xi ge} {x t : Nat} {z : Lib.Integers.int} (hn : PTree.get (idOf 96) e = none) (hne : O.err ≠ O.sig) (hr : Room m O.err 0 4) (hx : PTree.get (idOf x) le = some (.Vint z)) (hxt : idOf x ≠ idOf t)
+theorem wp_errP' {O : Fs xi ge} {x t : Nat} {z : Lib.Integers.int} (hn : PTree.get (idOf 103) e = none) (hne : O.err ≠ O.sig) (hr : Room m O.err 0 4) (hx : PTree.get (idOf x) le = some (.Vint z)) (hxt : idOf x ≠ idOf t)
     (hq : ∀ m', Sy O m m' → O.open_ m' = O.open_ m → ErrAt O.err m' z → Q.normal E0 e (PTree.set (idOf t) (.Vptr O.err (ofs 0)) le) m') : Wp xi ge f (errP x t) Q e le m := by
   apply wp_seq
   refine wp_calls O.errno hn (vargs := []) rfl rfl ?_
@@ -335,11 +335,11 @@ theorem wp_errP' {O : Fs xi ge} {x t : Nat} {z : Lib.Integers.int} (hn : PTree.g
     simp only [Exec.evalLvalue, Exec.evalExpr, g]
   · simp only [Exec.assignLoc, typeof, show access_mode tint = .By_value .Mint32 from rfl]; exact hs
 
-abbrev quitS : statement := .Ssequence (closeS 126) (.Ssequence (errP 79 192) (skip1 (.Sreturn (some neg1))))
+abbrev quitS : statement := .Ssequence (closeS 136) (.Ssequence (errP 86 218) (skip1 (.Sreturn (some neg1))))
 
-theorem fileOpen_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (L2 : SLayout2 ge) (hi : ∀ sb ib x, Calls xi ge (idOf 123) [tptr tSt, tptr tFid] .Tvoid (identSpec sb ib x)) (pb : block) (p : FPath) (xb : block) :
+theorem fileOpen_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (L2 : SLayout2 ge) (hi : ∀ sb ib x, Calls xi ge (idOf 133) [tptr tSt, tptr tFid] .Tvoid (identSpec sb ib x)) (pb : block) (p : FPath) (xb : block) :
     Satisfies xi ge (.Internal fl.fn.file_open) (openSpec O pb p xb) := by
-  let le0 := PTree.set (idOf 122) (.Vptr xb (ofs 0)) (PTree.set (idOf 124) (.Vptr pb (ofs 0)) (create_undef_temps fl.fn.file_open.fn_temps))
+  let le0 := PTree.set (idOf 132) (.Vptr xb (ofs 0)) (PTree.set (idOf 134) (.Vptr pb (ofs 0)) (create_undef_temps fl.fn.file_open.fn_temps))
   let vs := fl.fn.file_open.fn_vars
   let W : block → Z → Prop := fun b i => SysW O.sig O.err b i ∨ Span xb 0 40 b i
   have hnd : (vs.map Prod.fst).Nodup := by decide
@@ -353,7 +353,7 @@ theorem fileOpen_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (L2
   obtain ⟨V, L0⟩ := lcl hE1 hnd
   have F : Fr O vs e m₀ m₁ V W := ⟨L0, hA.sig, hA.err, hA.ne, fun _ _ h => .inl h⟩
   have I0 : In O vs m₀ m₁ V W m₁ := In.first F hA.er
-  have hv : ((idOf 121, tSt) : ident × type) ∈ vs := .head _
+  have hv : ((idOf 131, tSt) : ident × type) ∈ vs := .head _
   have gl := L0.get _ hv
   have vP : Mem.valid_block m₀ pb := hP.1.valid (by simp)
   have vX : Mem.valid_block m₀ xb := valid_room hR (by omega)
@@ -363,7 +363,7 @@ theorem fileOpen_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (L2
   have hW : ∀ i, Within 0 40 i → W xb i := fun i h => .inr ⟨rfl, h⟩
   have hn := fun k h => L0.none k h
   have o0 : O.open_ m₁ = O.open_ m₀ := O.keep' L0.ent.only fun _ h => h
-  let G : List (ident × val) := [(idOf 122, .Vptr xb (ofs 0)), (idOf 124, .Vptr pb (ofs 0))]
+  let G : List (ident × val) := [(idOf 132, .Vptr xb (ofs 0)), (idOf 134, .Vptr pb (ofs 0))]
   have g0 : Tmp le0 G := by
     intro x hx; simp only [G, List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl <;> simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
@@ -392,9 +392,9 @@ theorem fileOpen_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (L2
   have o2 : ∀ g, O.open_ m₀ g ≠ none → O.open_ m3 g = O.open_ m2 g := fun g hg => h2.elim (fun h => by rw [h.2.1]) fun ⟨fd, i, _, hN, _⟩ => hN.rest g fun q => hg (by rw [q, ← o1]; exact hN.free)
   have I2 := I1.sy F s2 o2
   refine wp_set (v := v) (eval_tmp (opt_gss' _ _ _)) ?_
-  have g3 := (g0.set (idOf 189) v rfl).put (idOf 126) v rfl
-  show Wp xi ge _ _ _ e (PTree.set (idOf 126) v (PTree.set (idOf 189) v le0)) m3
-  revert g3; generalize PTree.set (idOf 126) v (PTree.set (idOf 189) v le0) = le2; intro g3
+  have g3 := (g0.set (idOf 215) v rfl).put (idOf 136) v rfl
+  show Wp xi ge _ _ _ e (PTree.set (idOf 136) v (PTree.set (idOf 215) v le0)) m3
+  revert g3; generalize PTree.set (idOf 136) v (PTree.set (idOf 215) v le0) = le2; intro g3
   have ev0 : ∀ {le m}, Exec.evalExpr ge e le m (ci 0 tint) = some (.Vint (ir 0)) := by intro le m; simp only [Exec.evalExpr]
   apply wp_seq; apply wp_seq; apply wp_skip
   rcases h2 with ⟨rfl, -, z, hz, h2⟩ | ⟨fd, i, rfl, hN, a2⟩
@@ -409,10 +409,10 @@ theorem fileOpen_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (L2
   apply wp_skip
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (v := .Vint (ir 22)) (by simp only [Exec.evalExpr]) ?_
-  have g4 := g3.put (idOf 79) (.Vint (ir 22)) rfl
+  have g4 := g3.put (idOf 86) (.Vint (ir 22)) rfl
   -- giving up with the file open
   have old : ∀ g, O.open_ m₀ g ≠ none → g ≠ fd := fun g hg q => hg (by rw [q, ← o1]; exact hN.free)
-  have quit : ∀ {le' : temp_env} {m : mem} {z : Lib.Integers.int} {r : Option Fid} {tr : trace} {R : Post}, Tmp le' ((idOf 79, .Vint z) :: (idOf 126, .Vint (ir (fd : Nat))) :: G) → In O vs m₀ m₁ V W m → IdAt m xb none → O.open_ m fd = some (i, 0) →
+  have quit : ∀ {le' : temp_env} {m : mem} {z : Lib.Integers.int} {r : Option Fid} {tr : trace} {R : Post}, Tmp le' ((idOf 86, .Vint z) :: (idOf 136, .Vint (ir (fd : Nat))) :: G) → In O vs m₀ m₁ V W m → IdAt m xb none → O.open_ m fd = some (i, 0) →
       Lib.Integers.Int.eq z (ir 2) = false → O.acts tr = [.openf p (some i), .fstat i r] → (∀ t' v m', (openSpec O pb p xb).post [.Vptr pb (ofs 0), .Vptr xb (ofs 0)] m₀ (tr ++ t') v m' → R.ret t' v m') → Wp xi ge fl.fn.file_open quitS R e le' m := by
     intro le' m z r tr R g I hI ho hz ha hR
     apply wp_seq
@@ -431,14 +431,14 @@ theorem fileOpen_ok (O : Fs xi ge) (K : Ask O) (A : AskW O) (L : SLayout ge) (L2
   have I4 := I2.sy' F s4 ⟨_, hv, rfl⟩ fun g _ => by rw [o4]
   have z4 := xS s4 (L0.old vX hv) z3
   have f4 : O.open_ m4 fd = some (i, 0) := by rw [o4]; exact hN.is_
-  have g5 := g4.set (idOf 191) v rfl
+  have g5 := g4.set (idOf 217) v rfl
   rcases h4 with ⟨rfl, a4, z, hz, hz2⟩ | ⟨x, rfl, a4, hS, hS2⟩
   · refine wp_if (v := .Vint (ir (-1))) (b := true) (eval_tmp (opt_gss' _ _ _)) rfl ?_
     apply wp_seq
     refine wp_calls O.errno (hn _ (by decide)) (vargs := []) rfl rfl ?_
     rintro t5 v1 m6 ⟨rfl, rfl, rfl⟩
     refine wp_set (eval_enoE (opt_gss' _ _ _) hz) ?_
-    refine quit (tr := t2 ++ t4) (r := none) (((g5.tail).set (idOf 190) (.Vptr O.err (ofs 0)) rfl).put (idOf 79) (.Vint z) rfl) I4 z4 f4 hz2 (by simp only [O.app, a2, a4]; rfl) fun t' v m' h => ?_
+    refine quit (tr := t2 ++ t4) (r := none) (((g5.tail).set (idOf 216) (.Vptr O.err (ofs 0)) rfl).put (idOf 86) (.Vint z) rfl) I4 z4 f4 hz2 (by simp only [O.app, a2, a4]; rfl) fun t' v m' h => ?_
     show (openSpec O pb p xb).post [.Vptr pb (ofs 0), .Vptr xb (ofs 0)] m₀ (_ ++ _) v m'
     have q : t2 ++ t4 ++ t' = E0 ++ (t2 ++ E0 ++ (E0 ++ E0 ++ (E0 ++ E0 ++ (t4 ++ (E0 ++ E0) ++ t')))) := by flat
     rw [q] at h; exact h

@@ -64,13 +64,13 @@ theorem wp_run {s : statement} {P : trace → temp_env → mem → Prop} (h : Wp
 /-! ## The state once the copy is made -/
 
 /-- What the calls after that may write. -/
-def Qt (O : Fs xi ge) (V : ident → block) (b : block) (_ : Z) : Prop := b = O.sig ∨ b = O.err ∨ b = V (idOf 121) ∨ b = V (idOf 131) ∨ b = V (idOf 143)
+def Qt (O : Fs xi ge) (V : ident → block) (b : block) (_ : Z) : Prop := b = O.sig ∨ b = O.err ∨ b = V (idOf 131) ∨ b = V (idOf 141) ∨ b = V (idOf 153)
 
 /-- The copy, if there is one, and the file's identity before. -/
 structure Bk (V : ident → block) (k : Option (Disk.Place.Bak FPath)) (y : Fid) (le : temp_env) (m : mem) : Prop where
-  t144 : PTree.get (idOf 144) le = some (Val.of_bool k.isSome)
-  str : ∀ b, k = some b → Str m (V (idOf 141)) b.b
-  bef : IdAt m (V (idOf 142)) (some y)
+  t144 : PTree.get (idOf 154) le = some (Val.of_bool k.isSome)
+  str : ∀ b, k = some b → Str m (V (idOf 151)) b.b
+  bef : IdAt m (V (idOf 152)) (some y)
   ok : FidOk y
 
 /-- `b`, a descriptor or -1. -/
@@ -87,33 +87,33 @@ theorem Res.pre {O : Fs xi ge} {a : Arg} {p q t t' v} (h : Path a.Go p (O.acts t
 section
 variable {O : Fs xi ge} {T : FText xi ge} {a : Arg} {V : ident → block} {fd i : Nat} (C : Cx O T a e m₀ m₁ V fd)
 
-theorem Bk.set {k y} (h : Bk V k y le m) (j : ident) (v : val) (hj : j ≠ idOf 144) : Bk V k y (PTree.set j v le) m := ⟨(temps_gso _ _ hj.symm).trans h.t144, h.str, h.bef, h.ok⟩
+theorem Bk.set {k y} (h : Bk V k y le m) (j : ident) (v : val) (hj : j ≠ idOf 154) : Bk V k y (PTree.set j v le) m := ⟨(temps_gso _ _ hj.symm).trans h.t144, h.str, h.bef, h.ok⟩
 
 include C
-theorem Cx.v141 : ∀ i, ¬ Qt O V (V (idOf 141)) i := by
+theorem Cx.v141 : ∀ i, ¬ Qt O V (V (idOf 151)) i := by
   have h := vb; have I := C.F.lcl.inj
   rintro i (q | q | q | q | q)
   · exact C.F.lcl.old C.F.sig h q
   · exact C.F.lcl.old C.F.verr h q
-  · exact absurd (I _ h (idOf 121, tSt) (by decide) q) (by decide)
-  · exact absurd (I _ h (idOf 131, tlong) (by decide) q) (by decide)
-  · exact absurd (I _ h (idOf 143, tFid) (by decide) q) (by decide)
-theorem Cx.v142 : ∀ i, ¬ Qt O V (V (idOf 142)) i := by
-  have h : ((idOf 142, tFid) : ident × type) ∈ vars := by decide
+  · exact absurd (I _ h (idOf 131, tSt) (by decide) q) (by decide)
+  · exact absurd (I _ h (idOf 141, tlong) (by decide) q) (by decide)
+  · exact absurd (I _ h (idOf 153, tFid) (by decide) q) (by decide)
+theorem Cx.v142 : ∀ i, ¬ Qt O V (V (idOf 152)) i := by
+  have h : ((idOf 152, tFid) : ident × type) ∈ vars := by decide
   have I := C.F.lcl.inj
   rintro i (q | q | q | q | q)
   · exact C.F.lcl.old C.F.sig h q
   · exact C.F.lcl.old C.F.verr h q
-  · exact absurd (I _ h (idOf 121, tSt) (by decide) q) (by decide)
-  · exact absurd (I _ h (idOf 131, tlong) (by decide) q) (by decide)
-  · exact absurd (I _ h (idOf 143, tFid) (by decide) q) (by decide)
+  · exact absurd (I _ h (idOf 131, tSt) (by decide) q) (by decide)
+  · exact absurd (I _ h (idOf 141, tlong) (by decide) q) (by decide)
+  · exact absurd (I _ h (idOf 153, tFid) (by decide) q) (by decide)
 theorem Cx.old {b : block} (hb : Mem.valid_block m₀ b) (h1 : b ≠ O.sig) (h2 : b ≠ O.err) : ∀ i, ¬ Qt O V b i := by
   rintro i (q | q | q | q | q)
   · exact h1 q
   · exact h2 q
-  · exact C.F.lcl.old hb (x := (idOf 121, tSt)) (by decide) q.symm
-  · exact C.F.lcl.old hb (x := (idOf 131, tlong)) (by decide) q.symm
-  · exact C.F.lcl.old hb (x := (idOf 143, tFid)) (by decide) q.symm
+  · exact C.F.lcl.old hb (x := (idOf 131, tSt)) (by decide) q.symm
+  · exact C.F.lcl.old hb (x := (idOf 141, tlong)) (by decide) q.symm
+  · exact C.F.lcl.old hb (x := (idOf 153, tFid)) (by decide) q.symm
 
 theorem Bk.keep {k y} (h : Bk V k y le m) (w : Only (Qt O V) m m') : Bk V k y le m' :=
   ⟨h.t144, fun b hb => (h.str b hb).keep w C.v141, h.bef.keep w fun i _ => C.v142 i, h.ok⟩
@@ -124,25 +124,25 @@ theorem At.keep (h : At O a m₀ m₁ V fd i le m) (w : Only (Qt O V) m m') (er 
   rcases q with q | q | q | q | q
   · exact .inr (.inl (.inl q))
   · exact .inr (.inl (.inr q))
-  · exact .inl ⟨(idOf 121, tSt), by decide, q⟩
-  · exact .inl ⟨(idOf 131, tlong), by decide, q⟩
-  · exact .inl ⟨(idOf 143, tFid), by decide, q⟩
+  · exact .inl ⟨(idOf 131, tSt), by decide, q⟩
+  · exact .inl ⟨(idOf 141, tlong), by decide, q⟩
+  · exact .inl ⟨(idOf 153, tFid), by decide, q⟩
 
 omit C in
 theorem Sy.qt (s : Sy O m m') : Only (Qt O V) m m' := s.only.mono fun _ _ h => h.elim .inl fun h => .inr (.inl h)
 
 /-! ## The copy is put back -/
 
-abbrev errno146 : statement := errG 146 214
-abbrev reopen : statement := skip1 (.Sifthenelse (tmp 144 tint) (.Ssequence (skip1 (.Scall (some (idOf 215)) (.Evar (idOf 97) (vfun [tptr tschar, tint] tint)) [bakE, .Ebinop .Oor (ci 0 tint) (ci 524288 tint) tint])) (.Sset (idOf 88) (tmp 215 tint))) .Sskip)
-abbrev keepS : statement := skip1 (.Sifthenelse (tmp 144 tint) (skip1 (.Scall none (.Evar (idOf 74) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 139 (tptr tschar), tmp 140 tulong, bakE])) .Sskip)
-abbrev bGe (s1 s2 : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Oge (tmp 88 tint) (ci 0 tint) tint) s1 s2)
+abbrev errno146 : statement := errG 156 240
+abbrev reopen : statement := skip1 (.Sifthenelse (tmp 154 tint) (.Ssequence (skip1 (.Scall (some (idOf 241)) (.Evar (idOf 104) (vfun [tptr tschar, tint] tint)) [bakE, .Ebinop .Oor (ci 0 tint) (ci 524288 tint) tint])) (.Sset (idOf 95) (tmp 241 tint))) .Sskip)
+abbrev keepS : statement := skip1 (.Sifthenelse (tmp 154 tint) (skip1 (.Scall none (.Evar (idOf 81) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 149 (tptr tschar), tmp 150 tulong, bakE])) .Sskip)
+abbrev bGe (s1 s2 : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Oge (tmp 95 tint) (ci 0 tint) tint) s1 s2)
 abbrev chainU : statement := .Ssequence (.Ssequence (.Ssequence (.Ssequence
-  (bGe (.Ssequence (skip1 (.Scall (some (idOf 217)) (.Evar (idOf 110) (tfun [tint, tlong, tint] tlong)) [tmp 126 tint, ci 0 tint, ci 0 tint])) (.Sset (idOf 216) (is0 217 tlong))) (.Sset (idOf 216) (ci 0 tint)))
-  (andS 216 219 218 tint (idOf 136) [tint, tint] [tmp 88 tint, tmp 126 tint]))
-  (andS 218 221 220 tint (idOf 120) [tint, tlong] [tmp 126 tint, .Ecast (.Efield (.Evar (idOf 142) tFid) (idOf 5) tulong) tlong]))
-  (andS 220 223 222 tint (idOf 119) [tint] [tmp 126 tint]))
-  (.Sifthenelse (tmp 222 tint) rmBak keepS)
+  (bGe (.Ssequence (skip1 (.Scall (some (idOf 243)) (.Evar (idOf 120) (tfun [tint, tlong, tint] tlong)) [tmp 136 tint, ci 0 tint, ci 0 tint])) (.Sset (idOf 242) (is0 243 tlong))) (.Sset (idOf 242) (ci 0 tint)))
+  (andS 242 245 244 tint (idOf 146) [tint, tint] [tmp 95 tint, tmp 136 tint]))
+  (andS 244 247 246 tint (idOf 130) [tint, tlong] [tmp 136 tint, .Ecast (.Efield (.Evar (idOf 152) tFid) (idOf 5) tulong) tlong]))
+  (andS 246 249 248 tint (idOf 129) [tint] [tmp 136 tint]))
+  (.Sifthenelse (tmp 248 tint) rmBak keepS)
 abbrev undoS : statement := .Ssequence errno146 (.Ssequence reopen (.Ssequence chainU tailS))
 
 end
@@ -151,14 +151,14 @@ end
 structure Un (O : Fs xi ge) (a : Arg) (m₀ m₁ : mem) (V : ident → block) (fd i : Nat) (k : Option (Disk.Place.Bak FPath)) (y : Fid) (z : Lib.Integers.int) (j : Nat) (w : Int) (le : temp_env) (m : mem) : Prop where
   at_ : At O a m₀ m₁ V fd i le m
   bk : Bk V k y le m
-  t146 : PTree.get (idOf 146) le = some (.Vint z)
-  t88 : PTree.get (idOf 88) le = some (.Vint (ir w))
+  t146 : PTree.get (idOf 156) le = some (.Vint z)
+  t88 : PTree.get (idOf 95) le = some (.Vint (ir w))
   bf : Bf O m₀ fd j w m
 
 section
 variable {O : Fs xi ge} {T : FText xi ge} {a : Arg} {V : ident → block} {fd i : Nat} {k : Option (Disk.Place.Bak FPath)} {y : Fid} {z : Lib.Integers.int} {j : Nat} {w : Int} (C : Cx O T a e m₀ m₁ V fd)
 
-theorem Un.set (h : Un O a m₀ m₁ V fd i k y z j w le m) (x : ident) (v : val) (hx : (idOf 144 :: idOf 146 :: idOf 88 :: (base a fd).map Prod.fst).contains x = false) : Un O a m₀ m₁ V fd i k y z j w (PTree.set x v le) m := by
+theorem Un.set (h : Un O a m₀ m₁ V fd i k y z j w le m) (x : ident) (v : val) (hx : (idOf 154 :: idOf 156 :: idOf 95 :: (base a fd).map Prod.fst).contains x = false) : Un O a m₀ m₁ V fd i k y z j w (PTree.set x v le) m := by
   simp only [List.contains_cons, Bool.or_eq_false_iff, beq_eq_false_iff_ne] at hx
   exact ⟨h.at_.set _ _ hx.2.2.2, h.bk.set _ _ hx.1, (temps_gso _ _ hx.2.1.symm).trans h.t146, (temps_gso _ _ hx.2.2.1.symm).trans h.t88, h.bf⟩
 
@@ -172,11 +172,11 @@ theorem Un.keep (h : Un O a m₀ m₁ V fd i k y z j w le m) (s : Only (Qt O V) 
 abbrev orStuck (i : Nat) (y : Fid) (b : Disk.Place.Bak FPath) (p : Disk.Place.Pc FPath Fid) (g : Bool) : Disk.Place.Pc FPath Fid := if g then p else .stuck i y b
 
 /-- The four calls that put the copy back, its removal or its name kept, and the end. -/
-theorem wp_chainU {b : Disk.Place.Bak FPath} (hj : b.j = j) (hcf : ∀ fa i oa fb j o, Calls xi ge (idOf 136) [tint, tint] tint (copySpec' O fa i oa fb j o)) (hsz : y.size < 2 ^ 63) (h : Un O a m₀ m₁ V fd i (some b) y z j w le m) :
+theorem wp_chainU {b : Disk.Place.Bak FPath} (hj : b.j = j) (hcf : ∀ fa i oa fb j o, Calls xi ge (idOf 146) [tint, tint] tint (copySpec' O fa i oa fb j o)) (hsz : y.size < 2 ^ 63) (h : Un O a m₀ m₁ V fd i (some b) y z j w le m) :
     Wp xi ge fl.fn.save_in_place (.Ssequence chainU tailS) { normal := fun _ _ _ _ => False, ret := Res O a m₀ (orStuck i y b (.back i y b 0 []) (decide (0 ≤ w))) } e le m := by
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq
   -- lseek
-  refine wp_run (P := fun t le m => ∃ g, PTree.get (idOf 216) le = some (Val.of_bool g) ∧ (g = true → 0 ≤ w ∧ O.open_ m fd = some (i, 0)) ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
+  refine wp_run (P := fun t le m => ∃ g, PTree.get (idOf 242) le = some (Val.of_bool g) ∧ (g = true → 0 ≤ w ∧ O.open_ m fd = some (i, 0)) ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
     Path a.Go (orStuck i y b (.back i y b 0 []) (decide (0 ≤ w))) (O.acts t) (orStuck i y b (.back i y b 0 []) g)) ?_ ?_
   · apply wp_seq; apply wp_skip
     refine wp_if (b := decide (0 ≤ w)) (eval_bin (eval_tmp h.t88) (w := .Vint (ir 0)) (by simp only [Exec.evalExpr]) (ge0 h.bf.lo h.bf.hi)) (Exec.bool_of_bool _ _ _) ?_
@@ -184,7 +184,7 @@ theorem wp_chainU {b : Disk.Place.Bak FPath} (hj : b.j = j) (hcf : ∀ fa i oa f
     · rw [decide_eq_true h0]
       apply wp_seq
       obtain ⟨o, ho⟩ := h.at_.fd_
-      refine wp_calls (C.A.lseek fd i o) (C.no (by decide)) (argsC (eval_tmp (h.at_.tmp (idOf 126, .Vint (ir fd)) (by simp [base]))) rfl (argsC (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) rfl (args1 (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) rfl))) ⟨rfl, ho⟩ ?_
+      refine wp_calls (C.A.lseek fd i o) (C.no (by decide)) (argsC (eval_tmp (h.at_.tmp (idOf 136, .Vint (ir fd)) (by simp [base]))) rfl (argsC (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) rfl (args1 (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) rfl))) ⟨rfl, ho⟩ ?_
       rintro t v m1 ⟨s, hf, hv⟩
       have h1 : Un O a m₀ m₁ V fd i (some b) y z j w le m1 := h.keep C (s.qt) s.er hf (hv.elim (fun q => ⟨_, q.2.2⟩) fun q => ⟨_, q.2.2⟩)
       rcases hv with ⟨rfl, a1, o1⟩ | ⟨rfl, a1, o1⟩
@@ -197,13 +197,13 @@ theorem wp_chainU {b : Disk.Place.Bak FPath} (hj : b.j = j) (hcf : ∀ fa i oa f
       show Path _ _ (O.acts E0) _; rw [O.nil]; exact .nil
   rintro t1 le m ⟨g, hg, hg', h, P1⟩
   -- copy_fd
-  refine wp_run (P := fun t le m => ∃ g', PTree.get (idOf 218) le = some (Val.of_bool g') ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
+  refine wp_run (P := fun t le m => ∃ g', PTree.get (idOf 244) le = some (Val.of_bool g') ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
     Path a.Go (orStuck i y b (.back i y b 0 []) g) (O.acts t) (orStuck i y b (.level i y b) g')) ?_ ?_
   · refine wp_and hg (fun e => ⟨rfl, false, temps_gss _ _ _, h.set _ _ (by simp [base]; decide), by subst e; rw [O.nil]; exact .nil⟩) fun e => ?_
     subst e
     obtain ⟨h0, o0⟩ := hg' rfl
     obtain ⟨fb, rfl, ⟨ob, hob⟩, hb0, hbf⟩ := h.bf.op h0
-    refine ⟨_, _, hcf fb j ob fd i 0, C.no (by decide), argsC (eval_tmp h.t88) rfl (args1 (eval_tmp (h.at_.tmp (idOf 126, .Vint (ir fd)) (by simp [base]))) rfl), ⟨rfl, hbf, hob, o0, h.at_.I.valid C.F C.F.sig, h.at_.I.valid C.F C.F.verr⟩, ?_⟩
+    refine ⟨_, _, hcf fb j ob fd i 0, C.no (by decide), argsC (eval_tmp h.t88) rfl (args1 (eval_tmp (h.at_.tmp (idOf 136, .Vint (ir fd)) (by simp [base]))) rfl), ⟨rfl, hbf, hob, o0, h.at_.I.valid C.F C.F.sig, h.at_.I.valid C.F C.F.verr⟩, ?_⟩
     rintro t v m1 ⟨s, er, hf, ho, q, l, hc, hv⟩
     have h1 := h.keep C (m' := m1) ((Thru.only' s).mono fun _ _ h => h.elim .inl fun h => .inr (.inl h)) er hf ho
     subst hj
@@ -216,14 +216,14 @@ theorem wp_chainU {b : Disk.Place.Bak FPath} (hj : b.j = j) (hcf : ∀ fa i oa f
       · rw [a1, List.append_assoc]; exact (Cpy.back hc).append (.step (.reread hr) ((Wrs.back hw (Nat.zero_add _) hp).append (.one .noback)))
   rintro t2 le m ⟨g, hg, h, P2⟩
   -- ftruncate
-  refine wp_run (P := fun t le m => ∃ g', PTree.get (idOf 220) le = some (Val.of_bool g') ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
+  refine wp_run (P := fun t le m => ∃ g', PTree.get (idOf 246) le = some (Val.of_bool g') ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
     Path a.Go (orStuck i y b (.level i y b) g) (O.acts t) (orStuck i y b (.short i y b) g')) ?_ ?_
   · refine wp_and hg (fun e => ⟨rfl, false, temps_gss _ _ _, h.set _ _ (by simp [base]; decide), by subst e; rw [O.nil]; exact .nil⟩) fun e => ?_
     subst e
     obtain ⟨o, ho⟩ := h.at_.fd_
-    have ez : Exec.evalExpr ge e le m (.Efield (.Evar (idOf 142) tFid) (idOf 5) tulong) = some (.Vlong (lr y.size)) :=
-      (eval_fld (o := 0) (c := .Mint64) C.L.size rfl (eval_struct (C.F.lcl.get (idOf 142, tFid) (by decide))) rfl (by omega)).trans (by rw [Nat.zero_add]; exact h.bk.bef.2.2.2.1)
-    refine ⟨_, _, C.A.ftruncate fd i o y.size, C.no (by decide), argsC (eval_tmp (h.at_.tmp (idOf 126, .Vint (ir fd)) (by simp [base]))) rfl (args1 (eval_cast ez rfl) rfl), ⟨rfl, hsz, ho⟩, ?_⟩
+    have ez : Exec.evalExpr ge e le m (.Efield (.Evar (idOf 152) tFid) (idOf 5) tulong) = some (.Vlong (lr y.size)) :=
+      (eval_fld (o := 0) (c := .Mint64) C.L.size rfl (eval_struct (C.F.lcl.get (idOf 152, tFid) (by decide))) rfl (by omega)).trans (by rw [Nat.zero_add]; exact h.bk.bef.2.2.2.1)
+    refine ⟨_, _, C.A.ftruncate fd i o y.size, C.no (by decide), argsC (eval_tmp (h.at_.tmp (idOf 136, .Vint (ir fd)) (by simp [base]))) rfl (args1 (eval_cast ez rfl) rfl), ⟨rfl, hsz, ho⟩, ?_⟩
     rintro t v m1 ⟨s, hf, hv⟩
     have h1 := h.keep C s.qt s.er (fun g _ => by rw [hf]) (by rw [hf]; exact ⟨o, ho⟩)
     rcases hv with ⟨hv, a1⟩ | ⟨hv, a1⟩
@@ -233,12 +233,12 @@ theorem wp_chainU {b : Disk.Place.Bak FPath} (hj : b.j = j) (hcf : ∀ fa i oa f
       rw [a1]; exact .one .nolevel
   rintro t3 le m ⟨g, hg, h, P3⟩
   -- fsync
-  refine wp_run (P := fun t le m => ∃ g', PTree.get (idOf 222) le = some (Val.of_bool g') ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
+  refine wp_run (P := fun t le m => ∃ g', PTree.get (idOf 248) le = some (Val.of_bool g') ∧ Un O a m₀ m₁ V fd i (some b) y z j w le m ∧
     Path a.Go (orStuck i y b (.short i y b) g) (O.acts t) (orStuck i y b (.mended i y b) g')) ?_ ?_
   · refine wp_and hg (fun e => ⟨rfl, false, temps_gss _ _ _, h.set _ _ (by simp [base]; decide), by subst e; rw [O.nil]; exact .nil⟩) fun e => ?_
     subst e
     obtain ⟨o, ho⟩ := h.at_.fd_
-    refine ⟨_, _, C.A.fsync fd i o, C.no (by decide), args1 (eval_tmp (h.at_.tmp (idOf 126, .Vint (ir fd)) (by simp [base]))) rfl, ⟨rfl, ho⟩, ?_⟩
+    refine ⟨_, _, C.A.fsync fd i o, C.no (by decide), args1 (eval_tmp (h.at_.tmp (idOf 136, .Vint (ir fd)) (by simp [base]))) rfl, ⟨rfl, ho⟩, ?_⟩
     rintro t v m1 ⟨s, hf, hv⟩
     have h1 := h.keep C s.qt s.er (fun g _ => by rw [hf]) (by rw [hf]; exact ⟨o, ho⟩)
     rcases hv with ⟨hv, a1⟩ | ⟨hv, a1⟩
@@ -269,12 +269,12 @@ theorem wp_chainU {b : Disk.Place.Bak FPath} (hj : b.j = j) (hcf : ∀ fa i oa f
     refine wp_if (b := true) (eval_tmp h.bk.t144) (Exec.bool_of_bool _ _ _) ?_
     have hv := vb
     have hkv : Mem.valid_block m₀ a.kb := valid_room C.P.rk C.P.k0
-    refine wp_calls (C.A.copy a.kb _ a.ksz b.b) (C.no (by decide)) (argsC (eval_tmp (h.at_.tmp (idOf 139, .Vptr a.kb (ofs 0)) (by simp [base]))) rfl (argsC (eval_tmp (h.at_.tmp (idOf 140, .Vlong (lr a.ksz)) (by simp [base]))) rfl (args1 (eval_array (C.F.lcl.get _ hv)) rfl)))
+    refine wp_calls (C.A.copy a.kb _ a.ksz b.b) (C.no (by decide)) (argsC (eval_tmp (h.at_.tmp (idOf 149, .Vptr a.kb (ofs 0)) (by simp [base]))) rfl (argsC (eval_tmp (h.at_.tmp (idOf 150, .Vlong (lr a.ksz)) (by simp [base]))) rfl (args1 (eval_array (C.F.lcl.get _ hv)) rfl)))
       ⟨rfl, h.bk.str _ rfl, (C.P.rk.keep C.F.lcl.ent.only).keep h.at_.I.only, fun q => C.F.lcl.old hkv hv q.symm, C.P.k0, C.P.k1⟩ ?_
     rintro t v m1 ⟨rfl, w1, hs⟩
     have hf : O.open_ m1 = O.open_ m := O.keep' w1 fun _ q => C.P.ks.1 q.1.symm
     refine fin (t := E0) ⟨⟨h.at_.I.wr C.F w1 (.inr fun i hi => .inr (.inr ⟨rfl, hi⟩)) C.P.ks.1 C.P.ks.2.1, h.at_.tmp, by rw [hf]; exact h.at_.fd_, h.at_.seen.keep w1 fun _ _ q => C.P.ks.2.2 q.1.symm⟩,
-      ⟨h.bk.t144, fun c hc => (h.bk.str c hc).keep w1 fun _ q => C.F.lcl.old hkv hv q.1, h.bk.bef.keep w1 fun _ _ q => C.F.lcl.old hkv (x := (idOf 142, tFid)) (by decide) q.1, h.bk.ok⟩, h.t146, h.t88,
+      ⟨h.bk.t144, fun c hc => (h.bk.str c hc).keep w1 fun _ q => C.F.lcl.old hkv hv q.1, h.bk.bef.keep w1 fun _ _ q => C.F.lcl.old hkv (x := (idOf 152, tFid)) (by decide) q.1, h.bk.ok⟩, h.t146, h.t88,
       ⟨h.bf.lo, h.bf.hi, by rw [hf]; exact h.bf.op⟩⟩ (p := .stuck i y b) (by rw [O.nil]; exact .nil) (.inr ⟨rfl, hs⟩)
 
 /-- With no copy there is nothing to put back. -/
@@ -288,19 +288,19 @@ theorem wp_chain0 (h : Un O a m₀ m₁ V fd i none y z j w le m) (hw : w < 0) :
   refine wp_and (g := false) (temps_gss _ _ _) (fun _ => ?_) (by rintro ⟨⟩)
   refine wp_and (g := false) (temps_gss _ _ _) (fun _ => ?_) (by rintro ⟨⟩)
   refine wp_if (b := false) (eval_tmp (temps_gss _ _ _)) (Exec.bool_of_bool _ _ _) ?_
-  have h1 := (((h.set (idOf 216) (Val.of_bool false) (by simp [base]; decide)).set (idOf 218) (Val.of_bool false) (by simp [base]; decide)).set (idOf 220) (Val.of_bool false) (by simp [base]; decide)).set (idOf 222) (Val.of_bool false) (by simp [base]; decide)
+  have h1 := (((h.set (idOf 242) (Val.of_bool false) (by simp [base]; decide)).set (idOf 244) (Val.of_bool false) (by simp [base]; decide)).set (idOf 246) (Val.of_bool false) (by simp [base]; decide)).set (idOf 248) (Val.of_bool false) (by simp [base]; decide)
   apply wp_seq; apply wp_skip
   refine wp_if (b := false) (eval_tmp h1.bk.t144) (Exec.bool_of_bool _ _ _) ?_
   exact wp_skip (wp_after (wp_tail C h1.at_ h1.t146 h1.t88 h.bf.lo h.bf.hi (fun _ => by omega) (p := .torn i) (.inr (.inl ⟨_, rfl⟩))) fun t v m' r => r)
 
 /-- After a write, a cut or a sync that failed. -/
-theorem wp_undo (hcf : ∀ fa i oa fb j o, Calls xi ge (idOf 136) [tint, tint] tint (copySpec' O fa i oa fb j o)) (h : At O a m₀ m₁ V fd i le m) (hB : Bk V k y le m)
-    (hk : k = none → ∃ w : Int, w < 0 ∧ -2 ^ 31 ≤ w ∧ PTree.get (idOf 88) le = some (.Vint (ir w))) :
+theorem wp_undo (hcf : ∀ fa i oa fb j o, Calls xi ge (idOf 146) [tint, tint] tint (copySpec' O fa i oa fb j o)) (h : At O a m₀ m₁ V fd i le m) (hB : Bk V k y le m)
+    (hk : k = none → ∃ w : Int, w < 0 ∧ -2 ^ 31 ≤ w ∧ PTree.get (idOf 95) le = some (.Vint (ir w))) :
     Wp xi ge fl.fn.save_in_place undoS { normal := fun _ _ _ _ => False, ret := Res O a m₀ (Disk.Place.fell i y k) } e le m := by
   apply wp_seq
   refine wp_errG (C.no (by decide)) h.I.er fun z => ?_
-  have h1 := (h.set (idOf 214) (.Vptr O.err (ofs 0)) (by simp [base]; decide)).set (idOf 146) (.Vint z) (by simp [base]; decide)
-  have hB1 := (hB.set (idOf 214) (.Vptr O.err (ofs 0)) (by decide)).set (idOf 146) (.Vint z) (by decide)
+  have h1 := (h.set (idOf 240) (.Vptr O.err (ofs 0)) (by simp [base]; decide)).set (idOf 156) (.Vint z) (by simp [base]; decide)
+  have hB1 := (hB.set (idOf 240) (.Vptr O.err (ofs 0)) (by decide)).set (idOf 156) (.Vint z) (by decide)
   apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_if (b := k.isSome) (eval_tmp hB1.t144) (Exec.bool_of_bool _ _ _) ?_
   cases k with
@@ -310,17 +310,17 @@ theorem wp_undo (hcf : ∀ fa i oa fb j o, Calls xi ge (idOf 136) [tint, tint] t
     exact ((temps_gso _ _ (by decide)).trans (temps_gso _ _ (by decide))).trans hw
   | some b =>
     apply wp_seq
-    refine wp_callsV (C.A.open_ (V (idOf 141)) b.b 524288 (.inl rfl)) (C.no (by decide)) (argsC (eval_array (C.F.lcl.get _ vb)) rfl (args1 (v := .Vint (ir 524288)) (by simp only [Exec.evalExpr]; rfl) rfl)) ⟨rfl, hB1.str _ rfl⟩ ?_
+    refine wp_callsV (C.A.open_ (V (idOf 151)) b.b 524288 (.inl rfl)) (C.no (by decide)) (argsC (eval_array (C.F.lcl.get _ vb)) rfl (args1 (v := .Vint (ir 524288)) (by simp only [Exec.evalExpr]; rfl) rfl)) ⟨rfl, hB1.str _ rfl⟩ ?_
     rintro t v m1 ⟨s, hv⟩
     -- both ways
     have go : ∀ (j : Nat) (w : Int), v = .Vint (ir w) → Bf O m₀ fd j w m1 → (∀ g, O.open_ m₀ g ≠ none ∨ g = fd → O.open_ m1 g = O.open_ m g) →
         Path a.Go (.undo i y b) (O.acts t) (orStuck i y { b with j := j } (.back i y { b with j := j } 0 []) (decide (0 ≤ w))) →
-        ∀ le', le' = PTree.set (idOf 88) v (PTree.set (idOf 215) v (PTree.set (idOf 146) (.Vint z) (PTree.set (idOf 214) (.Vptr O.err (ofs 0)) le))) →
+        ∀ le', le' = PTree.set (idOf 95) v (PTree.set (idOf 241) v (PTree.set (idOf 156) (.Vint z) (PTree.set (idOf 240) (.Vptr O.err (ofs 0)) le))) →
         Wp xi ge fl.fn.save_in_place (.Ssequence chainU tailS) { normal := fun _ _ _ _ => False, ret := fun t' => Res O a m₀ (.undo i y b) (t ++ t') } e le' m1 := by
       rintro j w rfl hb hf P le' rfl
       refine wp_after (wp_chainU C (b := { b with j := j }) (z := z) (y := y) (j := j) (w := w) rfl hcf hB.ok.size ⟨?_, ?_, ?_, temps_gss _ _ _, hb⟩) fun t v m' r => .pre P r
       · exact ((h1.set _ _ (by simp [base]; decide)).set _ _ (by simp [base]; decide)).keep C s.qt s.er (fun g hg => hf g (.inl hg)) (by rw [hf fd (.inr rfl)]; exact h1.fd_)
-      · have q := ((hB1.set (idOf 215) (.Vint (ir w)) (by decide)).set (idOf 88) (.Vint (ir w)) (by decide)).keep C s.qt
+      · have q := ((hB1.set (idOf 241) (.Vint (ir w)) (by decide)).set (idOf 95) (.Vint (ir w)) (by decide)).keep C s.qt
         exact ⟨q.t144, fun c hc => by cases hc; exact q.str b rfl, q.bef, q.ok⟩
       · exact ((temps_gso _ _ (by decide)).trans (temps_gso _ _ (by decide))).trans (temps_gss _ _ _)
     refine wp_set (v := v) (eval_tmp (temps_gss _ _ _)) ?_

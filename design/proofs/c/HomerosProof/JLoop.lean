@@ -28,7 +28,7 @@ termination_by a.length
 decreasing_by simp; omega
 
 /-- `text_read` (stage 4): a part of the text goes to the buffer. -/
-abbrev readFn (T : TextLib xi ge) : Prop := ∀ x t (p n : Nat) b (o : Nat), Calls xi ge (idOf 131) [tptr tT, tulong, tptr tschar, tulong] tulong
+abbrev readFn (T : TextLib xi ge) : Prop := ∀ x t (p n : Nat) b (o : Nat), Calls xi ge (idOf 135) [tptr tT, tulong, tptr tschar, tulong] tulong
   { pre := fun args m => args = [.Vptr x (ofs 0), .Vlong (lr p), .Vptr b (ofs o), .Vlong (lr n)] ∧ T.Is m x t ∧ p + n ≤ t.length ∧ Room m b o n ∧ ¬ T.foot m x b ∧ o + n < 2 ^ 64
     post := fun _ m tr v m' => tr = E0 ∧ v = .Vlong (lr n) ∧ Wrote b o n m m' ∧ Held m' b o ((t.drop p).take n) }
 
@@ -47,8 +47,8 @@ abbrev bvE : expr := .Evar BV (tarray tschar 65536)
 abbrev szB : expr := .Esizeof (tarray tschar 65536) tulong
 abbrev leftE : expr := .Ebinop .Osub (.Evar NV tulong) (tmp 36 tulong) tulong
 abbrev readS : statement := .Ssequence (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt leftE szB tint) (skip1 (.Sset (idOf 229) (.Ecast leftE tulong))) (skip1 (.Sset (idOf 229) (.Ecast szB tulong)))))
-  (.Scall (some (idOf 230)) (.Evar (idOf 131) (tfun [tptr tT, tulong, tptr tschar, tulong] tulong)) [tmp 33 (tptr tT), tmp 36 tulong, bvE, tmp 229 tulong])) (.Sset KV (tmp 230 tulong))
-abbrev sumTS : statement := skip1 (.Scall none (.Evar (idOf 156) (tfun [tptr tulong, tptr tschar, tulong] .Tvoid)) [hvE, bvE, tmp 117 tulong])
+  (.Scall (some (idOf 230)) (.Evar (idOf 135) (tfun [tptr tT, tulong, tptr tschar, tulong] tulong)) [tmp 33 (tptr tT), tmp 36 tulong, bvE, tmp 229 tulong])) (.Sset KV (tmp 230 tulong))
+abbrev sumTS : statement := skip1 (.Scall none (.Evar (idOf 124) (tfun [tptr tulong, tptr tschar, tulong] .Tvoid)) [hvE, bvE, tmp 117 tulong])
 abbrev loopS : statement := .Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 36 tulong) (.Evar NV tulong) tint) .Sskip .Sbreak))
   (.Ssequence readS (slot1 V1 (.Ecast bvE (tptr .Tvoid)) (tmp 117 tulong) (.Ssequence sumTS (appS 231 (addr V1 tV) 1 (skip1 (.Sset POS (.Ebinop .Oadd (tmp 36 tulong) (tmp 117 tulong) tulong)))))))) .Sskip
 

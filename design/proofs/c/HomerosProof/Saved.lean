@@ -15,14 +15,14 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 /-- The other system calls: a failed cut leaves the file as it was, and so does a failed fdatasync, whose promise
 about the disk is Journal.lean's `PDo`. -/
 structure Sys (xi : ExternalCalls) (ge : genv) extends Os xi ge where
-  trunc : ∀ fd n : Nat, Calls xi ge (idOf 124) [tint, tlong] tint
+  trunc : ∀ fd n : Nat, Calls xi ge (idOf 128) [tint, tlong] tint
     { pre := fun args _ => args = [.Vint (ir fd), .Vlong (lr n)]
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ ((v = .Vint (ir 0) ∧ ops fd t = [.cut n]) ∨ (v = .Vint (ir (-1)) ∧ ops fd t = [])) }
-  fsync : ∀ fd : Nat, Calls xi ge (idOf 125) [tint] tint
+  fsync : ∀ fd : Nat, Calls xi ge (idOf 129) [tint] tint
     { pre := fun args _ => args = [.Vint (ir fd)]
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ ∃ ok : Bool, v = .Vint (ir (if ok then 0 else -1)) ∧ ops fd t = [.sync ok] }
   /-- syncs the directory that holds the named file -/
-  dirsync : ∀ (b : block) (o : Nat) (s : List UInt8), Calls xi ge (idOf 140) [tptr tschar] tint
+  dirsync : ∀ (b : block) (o : Nat) (s : List UInt8), Calls xi ge (idOf 144) [tptr tschar] tint
     { pre := fun args m => args = [.Vptr b (ofs o)] ∧ Held m b o (s ++ [0]) ∧ 0 ∉ s
       post := fun _ m t v m' => Only (fun b _ => b = sig ∨ b = err) m m' ∧ (∀ fd, ops fd t = []) ∧ ∃ ok : Bool, v = .Vint (ir (if ok then 0 else -1)) }
 
@@ -71,7 +71,7 @@ def savedSpec (O : Os xi ge) (jb : block) (x : Jr) : FunSpec where
   pre args m := args = [.Vptr jb (ofs 0)] ∧ Jown O m jb x
   post _ m t _ m' := Only (JW O jb) m m' ∧ Jown O m' jb { x with len := 0, dur := 0, based := false } ∧ (O.ops x.fd t = [.cut 0] ∨ O.ops x.fd t = [])
 
-kernel_rfl saved_body : jr.body.journal_saved = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 124) (tfun [tint, tlong] tint)) [jf 15 tint, ci 0 tint])) .Sskip)
+kernel_rfl saved_body : jr.body.journal_saved = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 128) (tfun [tint, tlong] tint)) [jf 15 tint, ci 0 tint])) .Sskip)
   (.Ssequence (.Ssequence (.Ssequence (skip1 (.Sset (idOf 225) (.Ecast (ci 0 tint) tulong))) (.Sassign (jf 18 tulong) (tmp 225 tulong))) (.Sassign (jf 17 tulong) (tmp 225 tulong)))
     (skip1 (.Sassign (jf 16 tint) (ci 0 tint))))
 
@@ -116,9 +116,9 @@ def syncSpec (O : Os xi ge) (jb : block) (x : Jr) (name : List UInt8) : FunSpec 
 abbrev syncTail : statement := .Ssequence (skip1 (.Sassign (jf 19 tint) (ci 0 tint)))
       (.Ssequence (skip1 (.Sifthenelse (tmp 102 tint) (.Ssequence (skip1 (.Sassign (jf 17 tulong) (jf 18 tulong))) (.Sassign (jf 16 tint) (ci 0 tint))) (skip1 (.Sassign (jf 18 tulong) (jf 17 tulong)))))
         (retS (tmp 102 tint)))
-abbrev syncRest : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 125) (tfun [tint] tint)) [jf 15 tint])) (.Sset (idOf 102) (tmp 224 tint)))
+abbrev syncRest : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 129) (tfun [tint] tint)) [jf 15 tint])) (.Sset (idOf 102) (tmp 224 tint)))
   (.Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool (jf 20 tint) tint)
-      (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 140) (tfun [tptr tschar] tint)) [jf 22 (tarray tschar 4096)])) (.Sassign (jf 20 tint) (.Eunop .Onotbool (tmp 225 tint) tint))) .Sskip))
+      (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 144) (tfun [tptr tschar] tint)) [jf 22 (tarray tschar 4096)])) (.Sassign (jf 20 tint) (.Eunop .Onotbool (tmp 225 tint) tint))) .Sskip))
     syncTail)
 kernel_rfl sync_body : jr.body.journal_sync = .Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool (jf 19 tint) tint) (retS (ci 0 tint)) .Sskip)) syncRest
 

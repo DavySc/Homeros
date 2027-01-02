@@ -15,7 +15,7 @@ open NautyVerified NautyVerified.Logic NautyVerified.Word NautyVerified.Proofs N
 variable {xi : ExternalCalls}
 
 abbrev sameF (x i : Nat) (t : type) : expr := .Efield (.Ederef (tmp x (tptr tId)) tId) (idOf i) t
-abbrev sameQ (i : Nat) (t : type) : expr := .Ebinop .Oeq (sameF 150 i t) (sameF 114 i t) tint
+abbrev sameQ (i : Nat) (t : type) : expr := .Ebinop .Oeq (sameF 154 i t) (sameF 114 i t) tint
 abbrev boolT (x : Nat) (a : expr) : statement := .Sset (idOf x) (.Ecast a tbool)
 
 abbrev sameS2 : statement := .Sifthenelse (tmp 225 tint) (skip1 (boolT 226 (sameQ 12 tulong))) (.Sset (idOf 226) (ci 0 tint))
@@ -24,7 +24,7 @@ abbrev sameS3 : statement := .Sifthenelse (tmp 226 tint) (.Ssequence (.Ssequence
 
 kernel_rfl same_body : jr.body.file_same = .Ssequence
   (skip1 (.Sifthenelse (sameQ 9 tint)
-    (skip1 (.Sifthenelse (.Eunop .Onotbool (sameF 150 9 tint) tint) (skip1 (boolT 224 (ci 1 tint)))
+    (skip1 (.Sifthenelse (.Eunop .Onotbool (sameF 154 9 tint) tint) (skip1 (boolT 224 (ci 1 tint)))
       (.Ssequence (.Ssequence (skip1 (.Sifthenelse (sameQ 10 tulong) (skip1 (boolT 225 (sameQ 11 tulong))) (.Sset (idOf 225) (ci 0 tint)))) sameS2) sameS3)))
     (.Sset (idOf 224) (ci 0 tint))))
   (.Sreturn (some (tmp 224 tint)))
@@ -43,17 +43,17 @@ def sameSpec (a b : block) (x y : Option (Nat × Nat × Nat × Nat)) : FunSpec w
 theorem fileSame_ok (a b : block) (x y : Option (Nat × Nat × Nat × Nat)) : Satisfies xi jge (.Internal jr.fn.file_same) (sameSpec a b x y) := by
   have hi := ilay
   let ge := jge
-  let le0 := PTree.set (idOf 114) (.Vptr b (ofs 0)) (PTree.set (idOf 150) (.Vptr a (ofs 0)) (create_undef_temps jr.fn.file_same.fn_temps))
+  let le0 := PTree.set (idOf 114) (.Vptr b (ofs 0)) (PTree.set (idOf 154) (.Vptr a (ofs 0)) (create_undef_temps jr.fn.file_same.fn_temps))
   refine satisfies_internal (Entry := fun _ m₀ e le m => e = empty_env ∧ m = m₀ ∧ le = le0) ?_ ?_
   · rintro args m ⟨rfl, -⟩
     exact ⟨empty_env, le0, m, ⟨.nil _, norepet_of_nodup (by decide), fun x y hx hy => (by decide : ∀ x ∈ _, ∀ y ∈ _, x ≠ y) x hx y hy, .nil _ _, rfl⟩, rfl, rfl, rfl⟩
   rintro args m ⟨rfl, hx, hy⟩
   rw [triple_iff_wp]
   rintro e le m ⟨rfl, rfl, rfl⟩
-  let K : temp_env → Prop := fun le => PTree.get (idOf 150) le = some (.Vptr a (ofs 0)) ∧ PTree.get (idOf 114) le = some (.Vptr b (ofs 0))
+  let K : temp_env → Prop := fun le => PTree.get (idOf 154) le = some (.Vptr a (ofs 0)) ∧ PTree.get (idOf 114) le = some (.Vptr b (ofs 0))
   have K0 : K le0 := ⟨by simp (config := {decide := true}) only [le0, temps_gso, temps_gss], temps_gss _ _ _⟩
-  have Ks : ∀ {le i v}, K le → i ≠ idOf 150 → i ≠ idOf 114 → K (PTree.set i v le) := fun h h1 h2 => ⟨(temps_gso _ _ h1.symm).trans h.1, (temps_gso _ _ h2.symm).trans h.2⟩
-  have ea : ∀ {le}, K le → Exec.evalExpr ge empty_env le m (.Ederef (tmp 150 (tptr tId)) tId) = some (.Vptr a (ofs 0)) := fun h => by simp only [Exec.evalExpr, h.1]; rfl
+  have Ks : ∀ {le i v}, K le → i ≠ idOf 154 → i ≠ idOf 114 → K (PTree.set i v le) := fun h h1 h2 => ⟨(temps_gso _ _ h1.symm).trans h.1, (temps_gso _ _ h2.symm).trans h.2⟩
+  have ea : ∀ {le}, K le → Exec.evalExpr ge empty_env le m (.Ederef (tmp 154 (tptr tId)) tId) = some (.Vptr a (ofs 0)) := fun h => by simp only [Exec.evalExpr, h.1]; rfl
   have eb : ∀ {le}, K le → Exec.evalExpr ge empty_env le m (.Ederef (tmp 114 (tptr tId)) tId) = some (.Vptr b (ofs 0)) := fun h => by simp only [Exec.evalExpr, h.2]; rfl
   -- one comparison of two numbers
   have eq : ∀ {le i o t} {u v : Nat}, Fld ge tId (idOf i) o → access_mode t = .By_value .Mint64 → o + 0 < 2 ^ 63 → K le → u < 2 ^ 64 → v < 2 ^ 64 →
@@ -62,7 +62,7 @@ theorem fileSame_ok (a b : block) (x y : Option (Nat × Nat × Nat × Nat)) : Sa
       Exec.evalExpr ge empty_env le m (sameQ i t) = some (Val.of_bool (decide (u = v))) := fun {le i o t u v} hF ht ho h hu hv hs la lb =>
     eval_bin ((eval_fld hF rfl (ea h) ht (by omega)).trans (by rw [Nat.zero_add]; exact la)) ((eval_fld hF rfl (eb h) ht (by omega)).trans (by rw [Nat.zero_add]; exact lb))
       ((hs _ _).trans (by rw [lr_eq hu hv]))
-  have one : ∀ {le} {v : Nat}, K le → Mem.load .Mint32 m a (zOfInt (0 : Nat)) = some (.Vint (ir v)) → Exec.evalExpr ge empty_env le m (sameF 150 9 tint) = some (.Vint (ir v)) :=
+  have one : ∀ {le} {v : Nat}, K le → Mem.load .Mint32 m a (zOfInt (0 : Nat)) = some (.Vint (ir v)) → Exec.evalExpr ge empty_env le m (sameF 154 9 tint) = some (.Vint (ir v)) :=
     fun h l => (eval_fld hi.f0 rfl (ea h) rfl (by omega)).trans l
   have two : ∀ {le} {v : Nat}, K le → Mem.load .Mint32 m b (zOfInt (0 : Nat)) = some (.Vint (ir v)) → Exec.evalExpr ge empty_env le m (sameF 114 9 tint) = some (.Vint (ir v)) :=
     fun h l => (eval_fld hi.f0 rfl (eb h) rfl (by omega)).trans l

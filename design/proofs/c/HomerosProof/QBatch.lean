@@ -18,18 +18,18 @@ variable {xi : ExternalCalls} {ge : genv} {A : Out xi} {tb : block} {f : functio
 
 abbrev bV : expr := .Evar (idOf 105) tStr
 abbrev bP : expr := .Eaddrof bV (tptr tStr)
-abbrev lowS (t : Nat) (v : expr) (n : Int) : statement := skip1 (.Scall (some (idOf t)) (.Evar (idOf 137) (tfun [tptr tStr, tulong, tulong] tint)) [bP, v, ci n tint])
+abbrev lowS (t : Nat) (v : expr) (n : Int) : statement := skip1 (.Scall (some (idOf t)) (.Evar (idOf 139) (tfun [tptr tStr, tulong, tulong] tint)) [bP, v, ci n tint])
 /-- `c || call` -/
 abbrev orC (c t o : Nat) (s : statement) : statement := .Sifthenelse (tmp c tint) (.Sset (idOf o) (ci 1 tint)) (.Ssequence s (.Sset (idOf o) (.Ecast (tmp t tint) tbool)))
 abbrev txnE : expr := .Efield tD (idOf 30) tulong
 abbrev stE : expr := .Efield tD (idOf 21) tint
 abbrev zeroS : statement → statement := fun r => .Ssequence (skip1 (.Sassign (.Efield bV (idOf 2) cp) (ci 0 tint))) (.Ssequence (skip1 (.Sassign (.Efield bV (idOf 3) tulong) (ci 0 tint))) (.Ssequence (skip1 (.Sassign (.Efield bV (idOf 4) tulong) (ci 0 tint))) r))
-abbrev heads : statement := .Ssequence (.Ssequence (.Ssequence (.Ssequence (lowS 165 (ci 22 tint) 4) (orC 165 167 166 (lowS 167 (ci 18 tint) 4))) (orC 166 169 168 (lowS 169 (ci 2 tint) 2))) (orC 168 171 170 (lowS 171 txnE 8))) (orC 170 173 172 (lowS 173 (ci 1 tint) 4))
-abbrev wideS : statement := skip1 (.Scall (some (idOf 175)) (.Evar (idOf 141) (tfun [tptr tStr, cp] tint)) [bP, tmp 142 cp])
-abbrev goS : statement := skip1 (.Scall (some (idOf 177)) (.Evar (idOf 136) (tfun [tptr tTds, tuchar, cp, tulong] tint)) [tmp 124 (tptr tTds), ci 1 tint, .Efield bV (idOf 2) cp, .Efield bV (idOf 3) tulong])
-abbrev allS : statement := .Ssequence (.Ssequence (.Ssequence heads (orC 172 175 174 wideS)) (orC 174 177 176 goS)) (.Sset (idOf 93) (tmp 176 tint))
+abbrev heads : statement := .Ssequence (.Ssequence (.Ssequence (.Ssequence (lowS 166 (ci 22 tint) 4) (orC 166 168 167 (lowS 168 (ci 18 tint) 4))) (orC 167 170 169 (lowS 170 (ci 2 tint) 2))) (orC 169 172 171 (lowS 172 txnE 8))) (orC 171 174 173 (lowS 174 (ci 1 tint) 4))
+abbrev wideS : statement := skip1 (.Scall (some (idOf 176)) (.Evar (idOf 142) (tfun [tptr tStr, cp] tint)) [bP, tmp 143 cp])
+abbrev goS : statement := skip1 (.Scall (some (idOf 178)) (.Evar (idOf 138) (tfun [tptr tTds, tuchar, cp, tulong] tint)) [tmp 127 (tptr tTds), ci 1 tint, .Efield bV (idOf 2) cp, .Efield bV (idOf 3) tulong])
+abbrev allS : statement := .Ssequence (.Ssequence (.Ssequence heads (orC 173 176 175 wideS)) (orC 175 178 177 goS)) (.Sset (idOf 93) (tmp 177 tint))
 abbrev endS : statement := .Ssequence (skip1 (.Scall none (.Evar (idOf 100) (tfun [tptr tStr] .Tvoid)) [bP])) (.Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool (tmp 93 tint) tint) (skip1 (.Sassign stE (ci 4 tint))) .Sskip))
-  (.Ssequence (skip1 (.Sifthenelse (tmp 93 tint) (skip1 (.Sset (idOf 178) (.Ecast neg1 tint))) (skip1 (.Sset (idOf 178) (.Ecast (ci 0 tint) tint))))) (.Sreturn (some (tmp 178 tint)))))
+  (.Ssequence (skip1 (.Sifthenelse (tmp 93 tint) (skip1 (.Sset (idOf 179) (.Ecast neg1 tint))) (skip1 (.Sset (idOf 179) (.Ecast (ci 0 tint) tint))))) (.Sreturn (some (tmp 179 tint)))))
 kernel_rfl batch_body : sq.body.tds_batch = .Ssequence (skip1 (.Sifthenelse (.Ebinop .One stE (ci 3 tint) tint) retN .Sskip)) (zeroS (.Ssequence allS endS))
 
 /-! ## The parts, each called when the one before it did well -/
@@ -56,7 +56,7 @@ def Sofar (A : Out xi) (tb b : block) (m₁ : mem) (s : List UInt8) (ok : Bool) 
 theorem Sofar.fail {b : block} {m₁ : mem} {s s' : List UInt8} {t : trace} (h : Sofar A tb b m₁ s false t m) : Sofar A tb b m₁ s' false t m := h
 
 /-- One number more. -/
-theorem wp_low {b : block} {m₁ : mem} {s : List UInt8} {t₀ : trace} {x : Nat} {v n : Nat} {a : expr} (D : Lows A ge) (hb : PTree.get (idOf 105) e = some (b, tStr)) (hn : PTree.get (idOf 137) e = none)
+theorem wp_low {b : block} {m₁ : mem} {s : List UInt8} {t₀ : trace} {x : Nat} {v n : Nat} {a : expr} (D : Lows A ge) (hb : PTree.get (idOf 105) e = some (b, tStr)) (hn : PTree.get (idOf 139) e = none)
     (hs : s.length + n + 1 ≤ 2 ^ 63) (hv : v < 2 ^ 64) (h8 : n ≤ 8) (h : Grown A tb b none (Span b 0 24) m₁ s t₀ m) {w : val} (ha : Exec.evalExpr ge e le m a = some w) (hw : sem_cast w (typeof a) tulong m = some (.Vlong (lr v)))
     (hq : ∀ t' i m' ok', Lib.Integers.Int.eq i Lib.Integers.Int.zero = ok' → Sofar A tb b m₁ (s ++ low n v) ok' (t₀ ++ t') m' → Q.normal t' e (PTree.set (idOf x) (.Vint i) le) m') : Wp xi ge f (lowS x a n) Q e le m := by
   obtain ⟨a1, d', mv, st, sa⟩ := h
@@ -70,9 +70,9 @@ theorem wp_low {b : block} {m₁ : mem} {s : List UInt8} {t₀ : trace} {x : Nat
   · exact hq t1 _ m2 false (by decide +kernel) ⟨s, Grown.more hW a1 mv st a2 mv' st' sa'⟩
 
 /-- The text. -/
-theorem wp_wide {b zb : block} {z : List UInt8} {m₁ : mem} {s : List UInt8} {t₀ : trace} (U : ∀ tb b d s zb z, Calls xi ge (idOf 141) [tptr tStr, cp] tint (u16Spec A tb b d s zb z)) (hb : PTree.get (idOf 105) e = some (b, tStr)) (hn : PTree.get (idOf 141) e = none)
-    (gz : PTree.get (idOf 142) le = some (.Vptr zb (ofs 0))) (hs : s.length + 2 * z.length + 3 ≤ 2 ^ 63) (hz : Held m₁ zb 0 (z ++ [0])) (h0 : 0 ∉ z) (mz : Mine A tb m₁ zb) (hzb : zb ≠ b) (h : Grown A tb b none (Span b 0 24) m₁ s t₀ m)
-    (hq : ∀ t' i m' ok', Lib.Integers.Int.eq i Lib.Integers.Int.zero = ok' → Sofar A tb b m₁ (s ++ widen z) ok' (t₀ ++ t') m' → Q.normal t' e (PTree.set (idOf 175) (.Vint i) le) m') : Wp xi ge f wideS Q e le m := by
+theorem wp_wide {b zb : block} {z : List UInt8} {m₁ : mem} {s : List UInt8} {t₀ : trace} (U : ∀ tb b d s zb z, Calls xi ge (idOf 142) [tptr tStr, cp] tint (u16Spec A tb b d s zb z)) (hb : PTree.get (idOf 105) e = some (b, tStr)) (hn : PTree.get (idOf 142) e = none)
+    (gz : PTree.get (idOf 143) le = some (.Vptr zb (ofs 0))) (hs : s.length + 2 * z.length + 3 ≤ 2 ^ 63) (hz : Held m₁ zb 0 (z ++ [0])) (h0 : 0 ∉ z) (mz : Mine A tb m₁ zb) (hzb : zb ≠ b) (h : Grown A tb b none (Span b 0 24) m₁ s t₀ m)
+    (hq : ∀ t' i m' ok', Lib.Integers.Int.eq i Lib.Integers.Int.zero = ok' → Sofar A tb b m₁ (s ++ widen z) ok' (t₀ ++ t') m' → Q.normal t' e (PTree.set (idOf 176) (.Vint i) le) m') : Wp xi ge f wideS Q e le m := by
   obtain ⟨a1, d', mv, st, sa⟩ := h
   have ng : ∀ {b : block}, ¬ Dat.gone none b := fun ⟨_, e⟩ => by cases e
   refine wp_calls (U tb b d' s zb z) hn (argsC (Homeros.Reader.eval_addr hb) rfl (args1 (eval_tmp gz) rfl))
@@ -90,10 +90,10 @@ def Sent (A : Out xi) (tb b : block) (m₁ : mem) (l : List (List UInt8)) (ok : 
   Went A l ok t ∧ ∃ d s, Moved m₁ none d ∧ Step A tb (fun _ => False) (fun b' i => Conn tb b' i ∨ Span b 0 24 b' i) m₁ m ∧ StrAt A tb m b d s
 
 /-- The packets. -/
-theorem wp_go {b : block} {m₁ : mem} {s : List UInt8} {t₀ : trace} {pkt : Nat} (L : Lay ge) (S : ∀ tb ty pkt sb s, Calls xi ge (idOf 136) [tptr tTds, tuchar, cp, tulong] tint (tsendSpec A tb ty pkt sb s)) (hc : A.conn m₁ tb)
-    (hb : PTree.get (idOf 105) e = some (b, tStr)) (hn : PTree.get (idOf 136) e = none) (hbt : b ≠ tb) (gt : PTree.get (idOf 124) le = some (.Vptr tb (ofs 0))) (hs : s ≠ []) (hsl : s.length < 2 ^ 62)
+theorem wp_go {b : block} {m₁ : mem} {s : List UInt8} {t₀ : trace} {pkt : Nat} (L : Lay ge) (S : ∀ tb ty pkt sb s, Calls xi ge (idOf 138) [tptr tTds, tuchar, cp, tulong] tint (tsendSpec A tb ty pkt sb s)) (hc : A.conn m₁ tb)
+    (hb : PTree.get (idOf 105) e = some (b, tStr)) (hn : PTree.get (idOf 138) e = none) (hbt : b ≠ tb) (gt : PTree.get (idOf 127) le = some (.Vptr tb (ofs 0))) (hs : s ≠ []) (hsl : s.length < 2 ^ 62)
     (hp : Mem.load .Mint32 m₁ tb (zOfInt (700 : Nat)) = some (.Vint (ir pkt))) (hp1 : 8 < pkt) (hp2 : pkt < 32768) (hr : Room m₁ tb 696 4) (h : Grown A tb b none (Span b 0 24) m₁ s t₀ m)
-    (hq : ∀ t' i m' ok', Lib.Integers.Int.eq i Lib.Integers.Int.zero = ok' → Sent A tb b m₁ (packets (pkt - 8) 1 1 s) ok' (t₀ ++ t') m' → Q.normal t' e (PTree.set (idOf 177) (.Vint i) le) m') : Wp xi ge f goS Q e le m := by
+    (hq : ∀ t' i m' ok', Lib.Integers.Int.eq i Lib.Integers.Int.zero = ok' → Sent A tb b m₁ (packets (pkt - 8) 1 1 s) ok' (t₀ ++ t') m' → Q.normal t' e (PTree.set (idOf 178) (.Vint i) le) m') : Wp xi ge f goS Q e le m := by
   obtain ⟨a1, d', mv, st, sa⟩ := h
   have ng : ∀ {b : block}, ¬ Dat.gone none b := fun ⟨_, e⟩ => by cases e
   have st' : Step A tb (fun _ => False) (Span b 0 24) m₁ m := st.mono (fun _ _ => ng) fun _ _ _ => id
@@ -159,8 +159,8 @@ theorem widen_len (z : List UInt8) : (widen z).length ≤ 2 * z.length := by
       rw [widen_at h, List.length_append, flat_len]; omega
     · rw [List.drop_eq_nil_of_le (by omega)]; simp [widen]
 
-theorem batch_ok (L : Lay ge) (D : Lows A ge) (U : ∀ tb b d s zb z, Calls xi ge (idOf 141) [tptr tStr, cp] tint (u16Spec A tb b d s zb z))
-    (S : ∀ tb ty pkt sb s, Calls xi ge (idOf 136) [tptr tTds, tuchar, cp, tulong] tint (tsendSpec A tb ty pkt sb s)) (X : ∀ tb b d s, Calls xi ge (idOf 100) [tptr tStr] .Tvoid (sfreeSpec A tb b d s))
+theorem batch_ok (L : Lay ge) (D : Lows A ge) (U : ∀ tb b d s zb z, Calls xi ge (idOf 142) [tptr tStr, cp] tint (u16Spec A tb b d s zb z))
+    (S : ∀ tb ty pkt sb s, Calls xi ge (idOf 138) [tptr tTds, tuchar, cp, tulong] tint (tsendSpec A tb ty pkt sb s)) (X : ∀ tb b d s, Calls xi ge (idOf 100) [tptr tStr] .Tvoid (sfreeSpec A tb b d s))
     (tb : block) (st pkt txn : Nat) (zb : block) (z : List UInt8) : Satisfies xi ge (.Internal sq.fn.tds_batch) (batchSpec A tb st pkt txn zb z) := by
   refine framed (by decide) (by decide) (by decide) ?_
   rintro args m ⟨rfl, hc, hz, h0, mz, hzl, rst, reo, lst, hst, lpk, hp1, hp2, ltx, htx⟩
@@ -169,11 +169,11 @@ theorem batch_ok (L : Lay ge) (D : Lows A ge) (U : ∀ tb b d s zb z, Calls xi g
   have hz4 : intOfZ (sizeof ge.genv_cenv tStr) = 24 := by rw [L.size, intOfZ_zOfInt]
   have only : ∀ {P : ident → Prop}, P (idOf 105) → ∀ x ∈ sq.fn.tds_batch.fn_vars, P x.1 := fun h x hx => by cases List.mem_singleton.1 hx; exact h
   obtain ⟨s1, hm⟩ := E.enter hc (by intro x hx; cases List.mem_singleton.1 hx; show 0 < intOfZ (sizeof ge.genv_cenv tStr); omega)
-  have g : Tmp (PTree.set (idOf 142) (.Vptr zb (ofs 0)) (PTree.set (idOf 124) (.Vptr tb (ofs 0)) (create_undef_temps sq.fn.tds_batch.fn_temps))) [(idOf 142, .Vptr zb (ofs 0)), (idOf 124, .Vptr tb (ofs 0))] := by
+  have g : Tmp (PTree.set (idOf 143) (.Vptr zb (ofs 0)) (PTree.set (idOf 127) (.Vptr tb (ofs 0)) (create_undef_temps sq.fn.tds_batch.fn_temps))) [(idOf 143, .Vptr zb (ofs 0)), (idOf 127, .Vptr tb (ofs 0))] := by
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl <;> simp (config := {decide := true}) only [temps_gso, temps_gss]
-  change Wp xi ge _ _ _ e (PTree.set (idOf 142) _ (PTree.set (idOf 124) _ _)) _
-  revert g; generalize PTree.set (idOf 142) _ (PTree.set (idOf 124) _ _) = le1; intro g
+  change Wp xi ge _ _ _ e (PTree.set (idOf 143) _ (PTree.set (idOf 127) _ _)) _
+  revert g; generalize PTree.set (idOf 143) _ (PTree.set (idOf 127) _ _) = le1; intro g
   have mb := hm _ iz
   have eb := E.get _ iz
   have rb : Room m1 (V (idOf 105)) 0 24 := (E.own _ iz).room (n := 24) hz4
@@ -181,7 +181,7 @@ theorem batch_ok (L : Lay ge) (D : Lows A ge) (U : ∀ tb b d s zb z, Calls xi g
   have ng : ∀ {b : block}, ¬ Dat.gone none b := fun ⟨_, e⟩ => by cases e
   generalize hw : V (idOf 105) = b at *
   have same : ∀ {c : memory_chunk} {o n : Nat} {v : val}, intOfZ (size_chunk c) = n → Mem.load c m tb (zOfInt o) = some v → Mem.load c m1 tb (zOfInt o) = some v := fun {c o n v} hn h => keep_tb (c := c) (o := o) (n := n) hc s1 hn (fun _ _ => id) h
-  have etD : ∀ {le}, PTree.get (idOf 124) le = some (.Vptr tb (ofs 0)) → ∀ {m}, Exec.evalExpr ge e le m tD = some (.Vptr tb (ofs 0)) := fun h _ => by simp only [Exec.evalExpr, h]; rfl
+  have etD : ∀ {le}, PTree.get (idOf 127) le = some (.Vptr tb (ofs 0)) → ∀ {m}, Exec.evalExpr ge e le m tD = some (.Vptr tb (ofs 0)) := fun h _ => by simp only [Exec.evalExpr, h]; rfl
   -- leaving
   have leave : ∀ {m' W}, Step A tb (fun _ => False) W m1 m' → ∃ m'', Mem.free_list m' (blocks_of_env ge e) = some m'' ∧ Step A tb (Var sq.fn.tds_batch.fn_vars V) (fun _ _ => False) m' m'' := fun st => E.exit hm st fun _ _ => id
   have out : ∀ {m' m''}, A.conn m' tb → Step A tb (Var sq.fn.tds_batch.fn_vars V) (fun _ _ => False) m' m'' → ∀ {v}, Mem.load .Mint32 m' tb (zOfInt (552 : Nat)) = some v → Mem.load .Mint32 m'' tb (zOfInt (552 : Nat)) = some v := by
@@ -229,7 +229,7 @@ theorem batch_ok (L : Lay ge) (D : Lows A ge) (U : ∀ tb b d s zb z, Calls xi g
   have hz4' : Held m4 zb 0 (z ++ [0]) := (mz.step s1).held s4 (mz.held s1 hz id fun _ _ => id) id fun _ _ h => bz h.1.symm
   have bi : ∀ {i : Lib.Integers.int} {ok : Bool}, Lib.Integers.Int.eq i Lib.Integers.Int.zero = ok → ∀ m, bool_val (.Vint i) tint m = some (!ok) := fun h m => by rw [← h]; rfl
   have bb : ∀ (ok : Bool) (m : mem), bool_val (Val.of_bool (!ok)) tint m = some (!ok) := fun ok m => by cases ok <;> rfl
-  have nl : PTree.get (idOf 137) e = none := E.none _ (by decide)
+  have nl : PTree.get (idOf 139) e = none := E.none _ (by decide)
   have wl := widen_len z
   -- the headers
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq; apply wp_seq
@@ -283,8 +283,8 @@ theorem batch_ok (L : Lay ge) (D : Lows A ge) (U : ∀ tb b d s zb z, Calls xi g
       exact hq _ (st9.trans s13 (fun _ _ => id) fun _ _ _ h => .inl h.1) l13
   refine busy fun m13 s13 l13 => ?_
   apply wp_seq; apply wp_seq; apply wp_skip
-  have tern : ∀ {Q : Post}, (∀ le', PTree.get (idOf 178) le' = some (.Vint (ir (if ok7 then 0 else -1))) → Q.normal E0 e le' m13) →
-      Wp xi ge sq.fn.tds_batch (.Sifthenelse (tmp 93 tint) (skip1 (.Sset (idOf 178) (.Ecast neg1 tint))) (skip1 (.Sset (idOf 178) (.Ecast (ci 0 tint) tint)))) Q e le8 m13 := by
+  have tern : ∀ {Q : Post}, (∀ le', PTree.get (idOf 179) le' = some (.Vint (ir (if ok7 then 0 else -1))) → Q.normal E0 e le' m13) →
+      Wp xi ge sq.fn.tds_batch (.Sifthenelse (tmp 93 tint) (skip1 (.Sset (idOf 179) (.Ecast neg1 tint))) (skip1 (.Sset (idOf 179) (.Ecast (ci 0 tint) tint)))) Q e le8 m13 := by
     intro Q hq
     refine wp_if (b := !ok7) (eval_tmp g8.head) (bb ok7 m13) ?_
     cases ok7 with

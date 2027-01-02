@@ -21,14 +21,14 @@ variable {xi : ExternalCalls} {ge : genv}
 
 abbrev varsQ : List (ident × type) := sq.fn.main.fn_vars
 abbrev tP : type := tptr tTds
-kernel_rfl mainQ_body : sq.body.main = .Ssequence (.Ssequence (skip1 (.Scall none (.Evar (idOf 144) (tfun [tptr tP, tptr cp] .Tvoid)) [.Eaddrof (.Evar (idOf 124) tP) (tptr tP), .Eaddrof (.Evar (idOf 142) cp) (tptr cp)]))
-  (.Ssequence (skip1 (.Scall (some (idOf 165)) (.Evar (idOf 143) (tfun [tP, cp] tint)) [.Evar (idOf 124) tP, .Evar (idOf 142) cp])) (.Sreturn (some (tmp 165 tint))))) (retI 0)
+kernel_rfl mainQ_body : sq.body.main = .Ssequence (.Ssequence (skip1 (.Scall none (.Evar (idOf 145) (tfun [tptr tP, tptr cp] .Tvoid)) [.Eaddrof (.Evar (idOf 127) tP) (tptr tP), .Eaddrof (.Evar (idOf 143) cp) (tptr cp)]))
+  (.Ssequence (skip1 (.Scall (some (idOf 166)) (.Evar (idOf 144) (tfun [tP, cp] tint)) [.Evar (idOf 127) tP, .Evar (idOf 143) cp])) (.Sreturn (some (tmp 166 tint))))) (retI 0)
 
 /-- The world: from the program's start (`init`) it makes a connection, of which `hist` was asked till then, in the state `st`, with packets of `pkt` bytes and the
 transaction `txn`; and it gives the text `z`. -/
-def ToldQ (A : Out xi) (ge : genv) (tb : block) (st pkt txn : Nat) (zb : block) (z : List UInt8) (hist : List Act) (init : mem → Prop) : Prop := ∀ V : ident → block, Calls xi ge (idOf 144) [tptr tP, tptr cp] .Tvoid
-  { pre := fun args m => args = [.Vptr (V (idOf 124)) (ofs 0), .Vptr (V (idOf 142)) (ofs 0)] ∧ ∃ m₀ e, init m₀ ∧ Lcl ge m₀ varsQ e m V
-    post := fun _ m t _ m' => A.acts t = hist ∧ Only (fun _ _ => True) m m' ∧ ld8 m' (V (idOf 124)) (.Vptr tb (ofs 0)) ∧ ld8 m' (V (idOf 142)) (.Vptr zb (ofs 0)) ∧
+def ToldQ (A : Out xi) (ge : genv) (tb : block) (st pkt txn : Nat) (zb : block) (z : List UInt8) (hist : List Act) (init : mem → Prop) : Prop := ∀ V : ident → block, Calls xi ge (idOf 145) [tptr tP, tptr cp] .Tvoid
+  { pre := fun args m => args = [.Vptr (V (idOf 127)) (ofs 0), .Vptr (V (idOf 143)) (ofs 0)] ∧ ∃ m₀ e, init m₀ ∧ Lcl ge m₀ varsQ e m V
+    post := fun _ m t _ m' => A.acts t = hist ∧ Only (fun _ _ => True) m m' ∧ ld8 m' (V (idOf 127)) (.Vptr tb (ofs 0)) ∧ ld8 m' (V (idOf 143)) (.Vptr zb (ofs 0)) ∧
       (∀ x ∈ varsQ, V x.1 ≠ tb ∧ ¬ A.own m' (V x.1)) ∧ (batchSpec A tb st pkt txn zb z).pre [.Vptr tb (ofs 0), .Vptr zb (ofs 0)] m' }
 
 /-- What the whole run did: it asked `A.acts t2` of the connection, and ended with `r`. -/
@@ -36,13 +36,13 @@ def Did (A : Out xi) (st pkt txn : Nat) (z : List UInt8) (hist : List Act) (t : 
   ∃ t1 t2, t = t1 ++ t2 ∧ A.acts t1 = hist ∧ ((st ≠ 3 ∧ r = ir (-1) ∧ A.acts t2 = []) ∨ (st = 3 ∧ ∃ ok : Bool, Went A (request pkt txn z) ok t2 ∧ r = ir (if ok then 0 else -1)))
 
 theorem mainQ_ok (A : Out xi) {tb : block} {st pkt txn : Nat} {zb : block} {z : List UInt8} {hist : List Act} {init : mem → Prop} (told : ToldQ A ge tb st pkt txn zb z hist init)
-    (B : Calls xi ge (idOf 143) [tP, cp] tint (batchSpec A tb st pkt txn zb z)) :
+    (B : Calls xi ge (idOf 144) [tP, cp] tint (batchSpec A tb st pkt txn zb z)) :
     Satisfies xi ge (.Internal sq.fn.main) { pre := fun args m => args = [] ∧ init m, post := fun _ _ t v _ => ∃ r, v = .Vint r ∧ Did A st pkt txn z hist t r } := by
   refine framed (by decide) (by decide) (by decide) ?_
   rintro args m₀ ⟨rfl, hi⟩
   refine ⟨_, rfl, fun e m₁ V L0 => ?_⟩
-  have h1 : (idOf 124, tP) ∈ varsQ := by decide
-  have h2 : (idOf 142, cp) ∈ varsQ := by decide
+  have h1 : (idOf 127, tP) ∈ varsQ := by decide
+  have h2 : (idOf 143, cp) ∈ varsQ := by decide
   have ev : ∀ {i : Nat} {t : type} {v : val} {le m}, (idOf i, t) ∈ varsQ → access_mode t = .By_value .Mint64 → ld8 m (V (idOf i)) v → Exec.evalExpr ge e le m (.Evar (idOf i) t) = some v := fun h hc hl => by
     simp only [Exec.evalExpr, Homeros.Reader.lval_var (L0.get _ h)]
     simp only [Exec.derefLoc, hc]; exact hl
@@ -83,29 +83,29 @@ kernel_rfl s86 : Genv.find_symbol sge.genv_genv (idOf 86) = some (bl 69)
 kernel_rfl f86 : Genv.find_funct sge.genv_genv (.Vptr (bl 69) Ptrofs.zero) = some (.Internal sq.fn.str_add)
 kernel_rfl s100 : Genv.find_symbol sge.genv_genv (idOf 100) = some (bl 74)
 kernel_rfl f100 : Genv.find_funct sge.genv_genv (.Vptr (bl 74) Ptrofs.zero) = some (.Internal sq.fn.str_free)
-kernel_rfl s117 : Genv.find_symbol sge.genv_genv (idOf 117) = some (bl 80)
-kernel_rfl f117 : Genv.find_funct sge.genv_genv (.Vptr (bl 80) Ptrofs.zero) = some (.Internal sq.fn.uni_len)
-kernel_rfl s119 : Genv.find_symbol sge.genv_genv (idOf 119) = some (bl 82)
-kernel_rfl f119 : Genv.find_funct sge.genv_genv (.Vptr (bl 82) Ptrofs.zero) = some (.Internal sq.fn.dec)
-kernel_rfl s120 : Genv.find_symbol sge.genv_genv (idOf 120) = some (bl 83)
-kernel_rfl f120 : Genv.find_funct sge.genv_genv (.Vptr (bl 83) Ptrofs.zero) = some (.Internal sq.fn.uni_cp)
-kernel_rfl s133 : Genv.find_symbol sge.genv_genv (idOf 133) = some (bl 89)
-kernel_rfl f133 : Genv.find_funct sge.genv_genv (.Vptr (bl 89) Ptrofs.zero) = some (.Internal sq.fn.uni_put16)
-kernel_rfl s136 : Genv.find_symbol sge.genv_genv (idOf 136) = some (bl 92)
-kernel_rfl f136 : Genv.find_funct sge.genv_genv (.Vptr (bl 92) Ptrofs.zero) = some (.Internal sq.fn.tds_send)
-kernel_rfl s137 : Genv.find_symbol sge.genv_genv (idOf 137) = some (bl 93)
-kernel_rfl f137 : Genv.find_funct sge.genv_genv (.Vptr (bl 93) Ptrofs.zero) = some (.Internal sq.fn.tds_le)
-kernel_rfl s141 : Genv.find_symbol sge.genv_genv (idOf 141) = some (bl 94)
-kernel_rfl f141 : Genv.find_funct sge.genv_genv (.Vptr (bl 94) Ptrofs.zero) = some (.Internal sq.fn.tds_utf16)
-kernel_rfl s143 : Genv.find_symbol sge.genv_genv (idOf 143) = some (bl 95)
-kernel_rfl f143 : Genv.find_funct sge.genv_genv (.Vptr (bl 95) Ptrofs.zero) = some (.Internal sq.fn.tds_batch)
-kernel_rfl sM : Genv.find_symbol sge.genv_genv sq.locals.prog_main = some (bl 97)
-kernel_rfl fM : Genv.find_funct_ptr sge.genv_genv (bl 97) = some (.Internal sq.fn.main)
+kernel_rfl s117 : Genv.find_symbol sge.genv_genv (idOf 121) = some (bl 81)
+kernel_rfl f117 : Genv.find_funct sge.genv_genv (.Vptr (bl 81) Ptrofs.zero) = some (.Internal sq.fn.uni_len)
+kernel_rfl s119 : Genv.find_symbol sge.genv_genv (idOf 123) = some (bl 83)
+kernel_rfl f119 : Genv.find_funct sge.genv_genv (.Vptr (bl 83) Ptrofs.zero) = some (.Internal sq.fn.dec)
+kernel_rfl s120 : Genv.find_symbol sge.genv_genv (idOf 124) = some (bl 84)
+kernel_rfl f120 : Genv.find_funct sge.genv_genv (.Vptr (bl 84) Ptrofs.zero) = some (.Internal sq.fn.uni_cp)
+kernel_rfl s133 : Genv.find_symbol sge.genv_genv (idOf 135) = some (bl 90)
+kernel_rfl f133 : Genv.find_funct sge.genv_genv (.Vptr (bl 90) Ptrofs.zero) = some (.Internal sq.fn.uni_put16)
+kernel_rfl s136 : Genv.find_symbol sge.genv_genv (idOf 138) = some (bl 93)
+kernel_rfl f136 : Genv.find_funct sge.genv_genv (.Vptr (bl 93) Ptrofs.zero) = some (.Internal sq.fn.tds_send)
+kernel_rfl s137 : Genv.find_symbol sge.genv_genv (idOf 139) = some (bl 94)
+kernel_rfl f137 : Genv.find_funct sge.genv_genv (.Vptr (bl 94) Ptrofs.zero) = some (.Internal sq.fn.tds_le)
+kernel_rfl s141 : Genv.find_symbol sge.genv_genv (idOf 142) = some (bl 95)
+kernel_rfl f141 : Genv.find_funct sge.genv_genv (.Vptr (bl 95) Ptrofs.zero) = some (.Internal sq.fn.tds_utf16)
+kernel_rfl s143 : Genv.find_symbol sge.genv_genv (idOf 144) = some (bl 96)
+kernel_rfl f143 : Genv.find_funct sge.genv_genv (.Vptr (bl 96) Ptrofs.zero) = some (.Internal sq.fn.tds_batch)
+kernel_rfl sM : Genv.find_symbol sge.genv_genv sq.locals.prog_main = some (bl 98)
+kernel_rfl fM : Genv.find_funct_ptr sge.genv_genv (bl 98) = some (.Internal sq.fn.main)
 kernel_rfl z8 : sizeof sge.genv_cenv (tarray tschar 8) = zOfInt 8
 kernel_rfl z4 : sizeof sge.genv_cenv (tarray tushort 2) = zOfInt 4
 kernel_rfl zP : sizeof sge.genv_cenv (tarray tschar 32768) = zOfInt 32768
 
-theorem batch_fn (E : OutsideQ xi) (tb : block) (st pkt txn : Nat) (zb : block) (z : List UInt8) : Calls xi sge (idOf 143) [tP, cp] tint (batchSpec E.A tb st pkt txn zb z) :=
+theorem batch_fn (E : OutsideQ xi) (tb : block) (st pkt txn : Nat) (zb : block) (z : List UInt8) : Calls xi sge (idOf 144) [tP, cp] tint (batchSpec E.A tb st pkt txn zb z) :=
   have grow : ∀ tb b d s n, Calls xi sge (idOf 84) [tptr tStr, tulong] tint (growSpec E.A tb b d s n) := fun tb b d s n => ⟨_, _, s84, f84, rfl, grow_ok slay E.K tb b d s n⟩
   have add : Adds E.A sge := fun tb b d s pb po x => ⟨_, _, s86, f86, rfl, add_ok slay E.K grow tb b d s pb po x⟩
   have le : Lows E.A sge := fun tb b d s v n => ⟨_, _, s137, f137, rfl, le_ok add tb b d s v n z8⟩

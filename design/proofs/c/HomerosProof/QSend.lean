@@ -76,22 +76,22 @@ def tsendSpec (A : Out xi) (tb : block) (ty pkt : Nat) (sb : block) (s : List UI
     ((r = .Vint (ir 0) ∧ p = packets (pkt - 8) ty 1 s ∧ A.acts t = p.map .put ++ [.flush true]) ∨
      (r = .Vint (ir (-1)) ∧ (p ≠ packets (pkt - 8) ty 1 s ∧ A.acts t = p.map .put ++ [.bad] ∨ p = packets (pkt - 8) ty 1 s ∧ A.acts t = p.map .put ++ [.flush false])))
 
-abbrev tD : expr := .Ederef (tmp 124 (tptr tTds)) tTds
+abbrev tD : expr := .Ederef (tmp 127 (tptr tTds)) tTds
 abbrev pA : expr := .Evar (idOf 85) (tarray tschar 32768)
 abbrev px (k : Int) : expr := .Ederef (.Ebinop .Oadd pA (ci k tint) cp) tschar
 abbrev kT : expr := tmp 110 tulong
 abbrev k8 : expr := .Ebinop .Oadd kT (ci 8 tint) tulong
 abbrev netE : expr := .Eaddrof (.Efield tD (idOf 20) tNet) (tptr tNet)
-abbrev minS : statement := .Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 3 tulong) (tmp 103 tulong) tint) (skip1 (.Sset (idOf 165) (.Ecast (tmp 3 tulong) tulong))) (skip1 (.Sset (idOf 165) (.Ecast (tmp 103 tulong) tulong))))) (.Sset (idOf 110) (tmp 165 tulong))
+abbrev minS : statement := .Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 3 tulong) (tmp 103 tulong) tint) (skip1 (.Sset (idOf 166) (.Ecast (tmp 3 tulong) tulong))) (skip1 (.Sset (idOf 166) (.Ecast (tmp 103 tulong) tulong))))) (.Sset (idOf 110) (tmp 166 tulong))
 abbrev hdrS : statement := .Ssequence (.Ssequence (.Ssequence (skip1 (.Sassign (px 1) (.Ebinop .Oeq kT (tmp 3 tulong) tint)))
   (.Sassign (px 2) (.Ecast (.Ebinop .Odiv k8 (ci 256 tint) tulong) tschar))) (.Sassign (px 3) (.Ecast k8 tschar))) (.Sassign (px 6) (.Ebinop .Oadd (px 6) (ci 1 tint) tint))
-abbrev sendS : statement := .Ssequence (skip1 (.Scall (some (idOf 166)) (.Evar (idOf 134) (tfun [tptr tNet, vp, tulong] tint)) [netE, pA, k8])) (.Sifthenelse (tmp 166 tint) retN .Sskip)
+abbrev sendS : statement := .Ssequence (skip1 (.Scall (some (idOf 167)) (.Evar (idOf 136) (tfun [tptr tNet, vp, tulong] tint)) [netE, pA, k8])) (.Sifthenelse (tmp 167 tint) retN .Sskip)
 abbrev onS : statement := .Ssequence (skip1 (.Sset (idOf 2) (.Ebinop .Oadd (tmp 2 cp) kT cp))) (.Sset (idOf 3) (.Ebinop .Osub (tmp 3 tulong) kT tulong))
 abbrev pktS : statement := .Ssequence minS (.Ssequence hdrS (.Ssequence (skip1 (.Scall none (.Evar (idOf 77) (tfun [vp, vp, tulong] vp)) [.Ebinop .Oadd pA (ci 8 tint) cp, tmp 2 cp, kT])) (.Ssequence sendS onS)))
 kernel_rfl send_body : sq.body.tds_send = .Ssequence (skip1 (.Sset (idOf 103) (.Ecast (.Ebinop .Osub (.Efield tD (idOf 29) tuint) (ci 8 tint) tuint) tulong)))
   (.Ssequence (.Ssequence (skip1 (.Scall none (.Evar (idOf 78) (tfun [vp, tint, tulong] vp)) [pA, ci 0 tint, ci 8 tint])) (.Sassign (px 0) (.Ecast (tmp 14 tuchar) tschar)))
   (.Ssequence (.Sloop pktS (skip1 (.Sifthenelse (tmp 3 tulong) .Sskip .Sbreak)))
-  (.Ssequence (skip1 (.Sassign (.Efield tD (idOf 28) tint) (ci 0 tint))) (.Ssequence (skip1 (.Scall (some (idOf 167)) (.Evar (idOf 135) (tfun [tptr tNet] tint)) [netE])) (.Sreturn (some (tmp 167 tint)))))))
+  (.Ssequence (skip1 (.Sassign (.Efield tD (idOf 28) tint) (ci 0 tint))) (.Ssequence (skip1 (.Scall (some (idOf 168)) (.Evar (idOf 137) (tfun [tptr tNet] tint)) [netE])) (.Sreturn (some (tmp 168 tint)))))))
 
 /-- A message's first packet, and the rest. -/
 theorem packets_eq {room ty id : Nat} {s : List UInt8} (h : 0 < room) : packets room ty id s =
@@ -130,7 +130,7 @@ theorem wp_hdr {pb : block} {k n ty j : Nat} {x1 x2 x3 : UInt8} (hp : PTree.get 
   rw [ofNat_succ] at h4
   exact hq m4 (((w1.trans w2).trans w3).trans w4) h4
 
-theorem eval_net (L : Lay ge) (g : PTree.get (idOf 124) le = some (.Vptr tb (ofs 0))) : Exec.evalExpr ge e le m netE = some (.Vptr tb (ofs 0)) := by
+theorem eval_net (L : Lay ge) (g : PTree.get (idOf 127) le = some (.Vptr tb (ofs 0))) : Exec.evalExpr ge e le m netE = some (.Vptr tb (ofs 0)) := by
   have h : Exec.evalExpr ge e le m tD = some (.Vptr tb (ofs 0)) := by simp only [Exec.evalExpr, g]; rfl
   simp only [Exec.evalExpr, Exec.evalLvalue] at h ⊢
   simp only [h, show typeof tD = tTds from rfl, L.net tb (ofs 0), ofs_add]
@@ -149,12 +149,12 @@ theorem tsend_ok (L : Lay ge) (K : Asks A ge) (hsz : sizeof ge.genv_cenv (tarray
   have hz4 : intOfZ (sizeof ge.genv_cenv (tarray tschar 32768)) = 32768 := by rw [hsz, intOfZ_zOfInt]
   have only : ∀ {P : ident → Prop}, P (idOf 85) → ∀ x ∈ sq.fn.tds_send.fn_vars, P x.1 := fun h x hx => by cases List.mem_singleton.1 hx; exact h
   obtain ⟨s1, hm⟩ := E.enter hc (by intro x hx; cases List.mem_singleton.1 hx; show 0 < intOfZ (sizeof ge.genv_cenv (tarray tschar 32768)); omega)
-  have g : Tmp (PTree.set (idOf 3) (.Vlong (lr s.length)) (PTree.set (idOf 2) (.Vptr sb (ofs 0)) (PTree.set (idOf 14) (.Vint (ir ty)) (PTree.set (idOf 124) (.Vptr tb (ofs 0)) (create_undef_temps sq.fn.tds_send.fn_temps)))))
-      [(idOf 3, .Vlong (lr s.length)), (idOf 2, .Vptr sb (ofs 0)), (idOf 14, .Vint (ir ty)), (idOf 124, .Vptr tb (ofs 0))] := by
+  have g : Tmp (PTree.set (idOf 3) (.Vlong (lr s.length)) (PTree.set (idOf 2) (.Vptr sb (ofs 0)) (PTree.set (idOf 14) (.Vint (ir ty)) (PTree.set (idOf 127) (.Vptr tb (ofs 0)) (create_undef_temps sq.fn.tds_send.fn_temps)))))
+      [(idOf 3, .Vlong (lr s.length)), (idOf 2, .Vptr sb (ofs 0)), (idOf 14, .Vint (ir ty)), (idOf 127, .Vptr tb (ofs 0))] := by
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl | rfl <;> simp (config := {decide := true}) only [temps_gso, temps_gss]
-  change Wp xi ge _ _ _ e (PTree.set (idOf 3) _ (PTree.set (idOf 2) _ (PTree.set (idOf 14) _ (PTree.set (idOf 124) _ _)))) _
-  revert g; generalize PTree.set (idOf 3) _ (PTree.set (idOf 2) _ (PTree.set (idOf 14) _ (PTree.set (idOf 124) _ _))) = le1; intro g
+  change Wp xi ge _ _ _ e (PTree.set (idOf 3) _ (PTree.set (idOf 2) _ (PTree.set (idOf 14) _ (PTree.set (idOf 127) _ _)))) _
+  revert g; generalize PTree.set (idOf 3) _ (PTree.set (idOf 2) _ (PTree.set (idOf 14) _ (PTree.set (idOf 127) _ _))) = le1; intro g
   have mp := hm _ iz
   have ep := E.get _ iz
   have rp : Room m1 (V (idOf 85)) 0 32768 := (E.own _ iz).room (n := 32768) hz4
@@ -176,7 +176,7 @@ theorem tsend_ok (L : Lay ge) (K : Asks A ge) (hsz : sizeof ge.genv_cenv (tarray
       (fun b' hv ⟨x, hx, e⟩ => (only (P := fun i => V i ≠ b') (E.old hv iz) x hx e).elim) fun _ _ _ => False.elim⟩
   rw [sq.fn.tds_send.fn_body_eq, send_body]
   apply wp_seq; apply wp_seq; apply wp_skip
-  have etD : ∀ {le}, PTree.get (idOf 124) le = some (.Vptr tb (ofs 0)) → ∀ {m}, Exec.evalExpr ge e le m tD = some (.Vptr tb (ofs 0)) := fun h _ => by simp only [Exec.evalExpr, h]; rfl
+  have etD : ∀ {le}, PTree.get (idOf 127) le = some (.Vptr tb (ofs 0)) → ∀ {m}, Exec.evalExpr ge e le m tD = some (.Vptr tb (ofs 0)) := fun h _ => by simp only [Exec.evalExpr, h]; rfl
   refine wp_set (eval_cast (w := .Vlong (lr room)) (eval_bin ((eval_fld L.pkt rfl (etD g.tail.tail.tail.head) rfl (by omega)).trans (by rw [Nat.zero_add]; exact pk1)) ev_ci (subk (k := 8) (by omega))) ?_) ?_
   · refine (rfl : _ = some (Common.Values.val.Vlong (Lib.Integers.Int64.repr (Lib.Integers.Int.unsigned (ir (pkt - 8 : Nat)))))).trans ?_
     rw [show Lib.Integers.Int.unsigned (ir (pkt - 8 : Nat)) = zOfInt (pkt - 8 : Nat) from intOfZ_injective (by rw [usg (by omega), intOfZ_zOfInt]), hroom]
@@ -188,7 +188,7 @@ theorem tsend_ok (L : Lay ge) (K : Asks A ge) (hsz : sizeof ge.genv_cenv (tarray
   refine wp_hd (k := 0) (l := List.replicate 8 0) (c := UInt8.ofNat ty) ep (rp.keep w2) (by decide) rfl h2 (eval_cast (eval_tmp g1.tail.tail.tail.head) char_byte) (Homeros.Reader.cast_char _) fun m3 w3 h3 => ?_
   have s3 : Step A tb (fun _ => False) W m1 m3 := (Step.wrote s1.conn ((w2.mono fun _ _ h => ⟨h.1, by have := h.2.1; omega, by have := h.2.2; omega⟩).trans w3) mp.ne mp.own).mono (fun _ _ => id) fun _ _ _ => hP _ _
   apply wp_seq
-  let L' : List (ident × val) := [(idOf 103, .Vlong (lr room)), (idOf 124, .Vptr tb (ofs 0))]
+  let L' : List (ident × val) := [(idOf 103, .Vlong (lr room)), (idOf 127, .Vptr tb (ofs 0))]
   let T : Nat → temp_env → Prop := fun o le' => Tmp le' ((idOf 3, .Vlong (lr (s.length - o : Nat))) :: (idOf 2, .Vptr sb (ofs o)) :: L')
   let R : Nat → Nat → List (List UInt8) → trace → mem → Prop := fun o j p t m' => o ≤ s.length ∧ A.acts t = p.map .put ∧ Step A tb (fun _ => False) W m1 m' ∧ ∃ x1 x2 x3, Held m' pb 0 (hdr ty x1 x2 x3 j)
   let I : Nat → trace → Assn := fun k t e' le' m' => e' = e ∧ ∃ o j p, k = s.length - o ∧ T o le' ∧ R o j p t m' ∧ (o < s.length ∨ o = 0) ∧ packets room ty 1 s = p ++ packets room ty (j + 1) (s.drop o)
@@ -213,7 +213,7 @@ theorem tsend_ok (L : Lay ge) (K : Asks A ge) (hsz : sizeof ge.genv_cenv (tarray
     rw [decide_eq_true (by omega)]
     apply wp_break
     have hp := h1 (by omega)
-    have gt : PTree.get (idOf 124) le' = some (.Vptr tb (ofs 0)) := gT.tail.tail.tail.head
+    have gt : PTree.get (idOf 127) le' = some (.Vptr tb (ofs 0)) := gT.tail.tail.tail.head
     apply wp_seq; apply wp_seq; apply wp_skip
     refine wp_sfld (n := 4) (v := .Vint (ir 0)) L.eom rfl (etD gt) rfl rfl rfl ((room_tb s1.conn st re1)) (by omega) ev_ci rfl rfl fun m4 w4 _ => ?_
     have s4 : Step A tb (fun _ => False) W m' m4 := (Step.here st.conn (Homeros.Reader.Only.thru w4) id (fun b q => ⟨id, fun i h => (A.tds st.conn).1 (h.1 ▸ q)⟩) fun i h q => by have := h.2.1; have : intOfZ i < (0 : Nat) + (552 : Nat) := q.2; omega).mono (fun _ _ => id)
@@ -229,7 +229,7 @@ theorem tsend_ok (L : Lay ge) (K : Asks A ge) (hsz : sizeof ge.genv_cenv (tarray
     | true => exact .inl ⟨rfl, hp.symm, by simp [A.app, ha, a5]⟩
     | false => exact .inr ⟨rfl, .inr ⟨hp.symm, by simp [A.app, ha, a5]⟩⟩
   rintro k t e' le' m' ⟨rfl, o, j, p, rfl, gT, ⟨ho, ha, st, x1, x2, x3, hh⟩, hlo, hp⟩
-  have gt : PTree.get (idOf 124) le' = some (.Vptr tb (ofs 0)) := gT.tail.tail.tail.head
+  have gt : PTree.get (idOf 127) le' = some (.Vptr tb (ofs 0)) := gT.tail.tail.tail.head
   have gr : PTree.get (idOf 103) le' = some (.Vlong (lr room)) := gT.tail.tail.head
   obtain ⟨k, hk⟩ : ∃ k, k = min (s.length - o) room := ⟨_, rfl⟩
   -- how much goes in this packet
@@ -238,8 +238,8 @@ theorem tsend_ok (L : Lay ge) (K : Asks A ge) (hsz : sizeof ge.genv_cenv (tarray
     (eval_cast (eval_tmp gT.head) rfl) (eval_cast (eval_tmp gr) rfl) ?_
   rw [show (if decide (s.length - o < room) then Common.Values.val.Vlong (lr (s.length - o : Nat)) else .Vlong (lr room)) = .Vlong (lr k) by by_cases q : s.length - o < room <;> simp [q, hk] <;> congr 2 <;> omega]
   refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
-  have gK := (gT.set (idOf 165) (.Vlong (lr k)) rfl).put (idOf 110) (.Vlong (lr k)) rfl
-  revert gK; generalize PTree.set (idOf 110) _ (PTree.set (idOf 165) _ _) = le4; intro gK
+  have gK := (gT.set (idOf 166) (.Vlong (lr k)) rfl).put (idOf 110) (.Vlong (lr k)) rfl
+  revert gK; generalize PTree.set (idOf 110) _ (PTree.set (idOf 166) _ _) = le4; intro gK
   have rp' := mp.room st rp id
   apply wp_seq
   refine wp_hdr ep rp' hh gK.head gK.tail.head (by omega) (by omega) fun m4 w4 h4 => ?_
@@ -285,7 +285,7 @@ theorem tsend_ok (L : Lay ge) (K : Asks A ge) (hsz : sizeof ge.genv_cenv (tarray
     rw [← hroom, hp, hpq]; simp
   | true =>
     refine wp_if (v := .Vint (ir 0)) (b := false) (eval_tmp (temps_gss _ _ _)) rfl (wp_skip ?_)
-    have g6 := gK.set (idOf 166) (.Vint (ir 0)) rfl
+    have g6 := gK.set (idOf 167) (.Vint (ir 0)) rfl
     apply wp_seq; apply wp_seq; apply wp_skip
     refine wp_set (eval_bin (eval_tmp g6.tail.tail.head) (eval_tmp g6.head) addc) ?_
     refine wp_set (eval_bin (w := .Vlong (lr k)) (eval_tmp ((temps_gso _ _ (by decide)).trans g6.tail.head)) (eval_tmp ((temps_gso _ _ (by decide)).trans g6.head)) (sub_ll ..)) ?_

@@ -71,18 +71,18 @@ abbrev up : type := tptr tuchar
 abbrev sx (i : expr) : expr := .Ederef (.Ebinop .Oadd (tmp 2 up) i up) tuchar
 abbrev cT : expr := tmp 82 tuchar
 abbrev castN : Nat → Int → statement
-  | 0, k => skip1 (.Sset (idOf 165) (.Ecast (ci k tint) tint))
-  | n + 1, k => .Ssequence (castN n k) (.Sset (idOf 165) (.Ecast (tmp 165 tint) tint))
+  | 0, k => skip1 (.Sset (idOf 166) (.Ecast (ci k tint) tint))
+  | n + 1, k => .Ssequence (castN n k) (.Sset (idOf 166) (.Ecast (tmp 166 tint) tint))
 abbrev ltS (k : Int) (a b : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Olt cT (ci k tint) tint) a b)
 abbrev saysS : statement := ltS 128 (castN 0 1) (ltS 192 (castN 1 0) (ltS 224 (castN 2 2) (ltS 240 (castN 3 3) (ltS 248 (castN 4 4) (castN 4 0)))))
-abbrev ijE : expr := .Ebinop .Oadd iT (tmp 116 tulong) tulong
-abbrev contL : statement := .Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 116 tulong) (tmp 110 tulong) tint) .Sskip .Sbreak))
-  (.Ssequence (skip1 (orS 167 (.Ebinop .Olt (sx ijE) (ci 128 tint) tint) (.Ebinop .Oge (sx ijE) (ci 192 tint) tint))) (thenRet 167 (ci 1 tint))))
-  (skip1 (.Sset (idOf 116) (.Ebinop .Oadd (tmp 116 tulong) (ci 1 tint) tulong)))
+abbrev ijE : expr := .Ebinop .Oadd iT (tmp 120 tulong) tulong
+abbrev contL : statement := .Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 120 tulong) (tmp 110 tulong) tint) .Sskip .Sbreak))
+  (.Ssequence (skip1 (orS 168 (.Ebinop .Olt (sx ijE) (ci 128 tint) tint) (.Ebinop .Oge (sx ijE) (ci 192 tint) tint))) (thenRet 168 (ci 1 tint))))
+  (skip1 (.Sset (idOf 120) (.Ebinop .Oadd (tmp 120 tulong) (ci 1 tint) tulong)))
 kernel_rfl len_body : sq.body.uni_len = .Ssequence (skip1 (.Sset (idOf 82) (.Ecast (sx iT) tuchar)))
-  (.Ssequence (.Ssequence saysS (.Sset (idOf 110) (.Ecast (tmp 165 tint) tulong)))
-  (.Ssequence (.Ssequence (skip1 (orS 166 (.Ebinop .Oeq (tmp 110 tulong) (ci 0 tint) tint) (.Ebinop .Ogt (tmp 110 tulong) (.Ebinop .Osub (tmp 3 tulong) iT tulong) tint))) (thenRet 166 (ci 1 tint)))
-  (.Ssequence (.Ssequence (skip1 (.Sset (idOf 116) (.Ecast (ci 1 tint) tulong))) contL) (skip1 (.Sreturn (some (tmp 110 tulong)))))))
+  (.Ssequence (.Ssequence saysS (.Sset (idOf 110) (.Ecast (tmp 166 tint) tulong)))
+  (.Ssequence (.Ssequence (skip1 (orS 167 (.Ebinop .Oeq (tmp 110 tulong) (ci 0 tint) tint) (.Ebinop .Ogt (tmp 110 tulong) (.Ebinop .Osub (tmp 3 tulong) iT tulong) tint))) (thenRet 167 (ci 1 tint)))
+  (.Ssequence (.Ssequence (skip1 (.Sset (idOf 120) (.Ecast (ci 1 tint) tulong))) contL) (skip1 (.Sreturn (some (tmp 110 tulong)))))))
 
 /-! ## Reading it -/
 
@@ -104,14 +104,14 @@ theorem gec {a k : Nat} (ha : a < 256) (hk : k < 256) : sem_binary_operation ge.
   refine (rfl : _ = some (Val.of_bool (!Lib.Integers.Int.lt (ir a) (ir k)))).trans ?_
   rw [ir_lt ⟨by omega, by omega⟩ ⟨by omega, by omega⟩]; congr 4; exact propext Int.ofNat_lt
 
-theorem wp_castN {k : Nat} : ∀ n {Q : Post}, (∀ le', (∀ i, i ≠ idOf 165 → PTree.get i le' = PTree.get i le) → PTree.get (idOf 165) le' = some (.Vint (ir k)) → Q.normal E0 e le' m) → Wp xi ge f (castN n k) Q e le m
+theorem wp_castN {k : Nat} : ∀ n {Q : Post}, (∀ le', (∀ i, i ≠ idOf 166 → PTree.get i le' = PTree.get i le) → PTree.get (idOf 166) le' = some (.Vint (ir k)) → Q.normal E0 e le' m) → Wp xi ge f (castN n k) Q e le m
   | 0, _, h => by apply wp_seq; apply wp_skip; exact wp_set (eval_cast ev_ci rfl) (h _ (fun i hi => temps_gso _ _ hi) (temps_gss _ _ _))
   | n + 1, _, h => by
     apply wp_seq
     exact wp_castN n fun le' h1 h2 => wp_set (eval_cast (eval_tmp h2) rfl) (h _ (fun i hi => (temps_gso _ _ hi).trans (h1 i hi)) (temps_gss _ _ _))
 
 theorem wp_says {c : Nat} (hc : c < 256) (g : PTree.get (idOf 82) le = some (.Vint (ir c)))
-    (h : ∀ le', (∀ i, i ≠ idOf 165 → PTree.get i le' = PTree.get i le) → PTree.get (idOf 165) le' = some (.Vint (ir (says c))) → Q.normal E0 e le' m) : Wp xi ge f saysS Q e le m := by
+    (h : ∀ le', (∀ i, i ≠ idOf 166 → PTree.get i le' = PTree.get i le) → PTree.get (idOf 166) le' = some (.Vint (ir (says c))) → Q.normal E0 e le' m) : Wp xi ge f saysS Q e le m := by
   have st : ∀ {k : Nat} {a b : statement}, k < 256 → (c < k → Wp xi ge f a Q e le m) → (¬ c < k → Wp xi ge f b Q e le m) → Wp xi ge f (ltS k a b) Q e le m := by
     intro k a b hk h1 h2
     apply wp_seq; apply wp_skip
@@ -174,7 +174,7 @@ theorem len_ok (b : block) (s : List UInt8) (i : Nat) : Satisfies xi ge (.Intern
     rw [lr_eq (by omega) (by omega)]
   · rw [lr_sub, show ((s.length : Int) - (i : Int)) = ((s.length - i : Nat) : Int) by omega]
     exact (Exec.gt_ll ..).trans (by rw [lr_ltu (by omega) (by omega)])
-  have g3 := g2.put (idOf 166) (Val.of_bool (decide (k = 0) || decide (s.length - i < k))) rfl
+  have g3 := g2.put (idOf 167) (Val.of_bool (decide (k = 0) || decide (s.length - i < k))) rfl
   refine wp_thenRet g3.head (fun hp => ?_) fun hp => ?_
   · refine wp_retL rfl ev_ci rfl ⟨rfl, rfl, ?_⟩
     rw [hl, ite_eq_left hp]; rfl
@@ -182,9 +182,9 @@ theorem len_ok (b : block) (s : List UInt8) (i : Nat) : Satisfies xi ge (.Intern
   have hp : ¬ (k = 0 ∨ s.length - i < k) := by simpa using hp
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (eval_cast (v := .Vint (ir 1)) (w := .Vlong (lr (1 : Nat))) ev_ci rfl) ?_
-  let I : Nat → trace → Assn := fun n t e' le' m' => t = E0 ∧ e' = empty_env ∧ m' = m ∧ ∃ j, n = k - j ∧ 1 ≤ j ∧ j ≤ k ∧ Tmp le' ((idOf 116, .Vlong (lr j)) :: (idOf 110, .Vlong (lr k)) :: Ps b s.length i) ∧
+  let I : Nat → trace → Assn := fun n t e' le' m' => t = E0 ∧ e' = empty_env ∧ m' = m ∧ ∃ j, n = k - j ∧ 1 ≤ j ∧ j ≤ k ∧ Tmp le' ((idOf 120, .Vlong (lr j)) :: (idOf 110, .Vlong (lr k)) :: Ps b s.length i) ∧
     ∀ x < j - 1, stops (byte s (i + (x + 1))) = false
-  refine wp_loop (I := I) (J := fun n t e' le' m' => t = E0 ∧ e' = empty_env ∧ m' = m ∧ ∃ j, n = k - j ∧ 1 ≤ j ∧ j < k ∧ Tmp le' ((idOf 116, .Vlong (lr j)) :: (idOf 110, .Vlong (lr k)) :: Ps b s.length i) ∧
+  refine wp_loop (I := I) (J := fun n t e' le' m' => t = E0 ∧ e' = empty_env ∧ m' = m ∧ ∃ j, n = k - j ∧ 1 ≤ j ∧ j < k ∧ Tmp le' ((idOf 120, .Vlong (lr j)) :: (idOf 110, .Vlong (lr k)) :: Ps b s.length i) ∧
     ∀ x < j, stops (byte s (i + (x + 1))) = false) ?_ ?_ (n := k - 1) ⟨rfl, rfl, rfl, 1, rfl, Nat.le_refl _, by omega, g3.tail.put _ _ rfl, fun x hx => by omega⟩
   case refine_2 =>
     rintro n t e' le' m' ⟨rfl, rfl, rfl, j, rfl, h1, h2, g4, hs⟩
@@ -201,7 +201,7 @@ theorem len_ok (b : block) (s : List UInt8) (i : Nat) : Satisfies xi ge (.Intern
     have hb := byte_lt s (i + j)
     apply wp_seq; apply wp_seq; apply wp_skip
     refine wp_orS (eval_bin ex ev_ci (ltc hb (k := 128) (by omega))) rfl rfl (fun _ => eval_bin ex ev_ci (gec hb (k := 192) (by omega))) ?_
-    have g5 := g4.set (idOf 167) (Val.of_bool (stops (byte s (i + j)))) rfl
+    have g5 := g4.set (idOf 168) (Val.of_bool (stops (byte s (i + j)))) rfl
     refine wp_thenRet (temps_gss _ _ _) (fun hp => ?_) fun hp => ?_
     · refine wp_retL rfl ev_ci rfl ⟨rfl, rfl, ?_⟩
       rw [hl, ite_eq_left]; · rfl

@@ -1,4 +1,5 @@
 /* Reading a file whole: src/file/load.c; opening it (file.c) is outside. */
+#define _GNU_SOURCE   /* PATH_MAX */
 #include "file/load.c"
 
 /* The program the theorem about the machine code speaks of: it is told what to load, loads it, and says

@@ -166,11 +166,11 @@ def cpSpec (b : block) (s : List UInt8) (i : Nat) : FunSpec where
   pre args m := args = [.Vptr b (ofs 0), .Vlong (lr s.length), .Vlong (lr i)] ∧ Held m b 0 s ∧ i < s.length ∧ s.length < 2 ^ 63
   post _ m t v m' := t = E0 ∧ m' = m ∧ v = .Vint (ir (pointAt s i))
 
-kernel_rfl cp_body : sq.body.uni_cp = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 165)) (.Evar (idOf 117) (tfun [up, tulong, tulong] tulong)) [tmp 2 up, tmp 3 tulong, iT])) (.Sset (idOf 110) (tmp 165 tulong)))
-  (.Ssequence (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Oeq (tmp 110 tulong) (ci 1 tint) tint) (skip1 (.Sset (idOf 166) (.Ecast (.Ebinop .Oge (sx iT) (ci 128 tint) tint) tbool))) (.Sset (idOf 166) (ci 0 tint))))
-    (.Sifthenelse (tmp 166 tint) (skip1 (.Sset (idOf 167) (.Ecast (ci 65533 tint) tuint)))
-      (.Ssequence (skip1 (.Scall (some (idOf 168)) (.Evar (idOf 119) (tfun [up, tulong, tulong, tulong] tuint)) [tmp 2 up, tmp 3 tulong, iT, tmp 110 tulong])) (.Sset (idOf 167) (.Ecast (tmp 168 tuint) tuint)))))
-  (.Sreturn (some (tmp 167 tuint))))
+kernel_rfl cp_body : sq.body.uni_cp = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 166)) (.Evar (idOf 121) (tfun [up, tulong, tulong] tulong)) [tmp 2 up, tmp 3 tulong, iT])) (.Sset (idOf 110) (tmp 166 tulong)))
+  (.Ssequence (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Oeq (tmp 110 tulong) (ci 1 tint) tint) (skip1 (.Sset (idOf 167) (.Ecast (.Ebinop .Oge (sx iT) (ci 128 tint) tint) tbool))) (.Sset (idOf 167) (ci 0 tint))))
+    (.Sifthenelse (tmp 167 tint) (skip1 (.Sset (idOf 168) (.Ecast (ci 65533 tint) tuint)))
+      (.Ssequence (skip1 (.Scall (some (idOf 169)) (.Evar (idOf 123) (tfun [up, tulong, tulong, tulong] tuint)) [tmp 2 up, tmp 3 tulong, iT, tmp 110 tulong])) (.Sset (idOf 168) (.Ecast (tmp 169 tuint) tuint)))))
+  (.Sreturn (some (tmp 168 tuint))))
 
 theorem wp_retV {r : expr} {i : Lib.Integers.int} (hf : f.fn_return = tuint) (hr : Exec.evalExpr ge empty_env le m r = some (.Vint i)) (ht : typeof r = tuint) (h : Q.ret E0 (.Vint i) m) :
     Wp xi ge f (.Sreturn (some r)) Q empty_env le m := by
@@ -178,8 +178,8 @@ theorem wp_retV {r : expr} {i : Lib.Integers.int} (hf : f.fn_return = tuint) (hr
   rw [hr, hf, ht]
   exact h
 
-def Lens (xi : ExternalCalls) (ge : genv) : Prop := ∀ b s i, Calls xi ge (idOf 117) [up, tulong, tulong] tulong (lenSpec b s i)
-def Decs (xi : ExternalCalls) (ge : genv) : Prop := ∀ b s i, Calls xi ge (idOf 119) [up, tulong, tulong, tulong] tuint (decSpec b s i)
+def Lens (xi : ExternalCalls) (ge : genv) : Prop := ∀ b s i, Calls xi ge (idOf 121) [up, tulong, tulong] tulong (lenSpec b s i)
+def Decs (xi : ExternalCalls) (ge : genv) : Prop := ∀ b s i, Calls xi ge (idOf 123) [up, tulong, tulong, tulong] tuint (decSpec b s i)
 
 theorem cp_ok (N : Lens xi ge) (D : Decs xi ge) (b : block) (s : List UInt8) (i : Nat) : Satisfies xi ge (.Internal sq.fn.uni_cp) (cpSpec b s i) := by
   refine plain rfl (by decide) (by decide) ?_
@@ -197,12 +197,12 @@ theorem cp_ok (N : Lens xi ge) (D : Decs xi ge) (b : block) (s : List UInt8) (i 
   refine wp_calls (N b s i) (nov _) (argsC (eval_tmp g.head) rfl (argsC (eval_tmp g.tail.head) rfl (args1 (eval_tmp g.tail.tail.head) rfl))) ⟨rfl, h, hi, hn⟩ ?_
   rintro t v m1 ⟨rfl, rfl, rfl⟩
   refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
-  have g1 := (g.set (idOf 165) (.Vlong (lr (Homeros.lenAt s i))) rfl).put (idOf 110) (.Vlong (lr (Homeros.lenAt s i))) rfl
-  change Wp xi ge _ _ _ _ (PTree.set (idOf 110) _ (PTree.set (idOf 165) _ _)) _
-  revert g1; generalize PTree.set (idOf 110) _ (PTree.set (idOf 165) _ _) = le2; intro g1
+  have g1 := (g.set (idOf 166) (.Vlong (lr (Homeros.lenAt s i))) rfl).put (idOf 110) (.Vlong (lr (Homeros.lenAt s i))) rfl
+  change Wp xi ge _ _ _ _ (PTree.set (idOf 110) _ (PTree.set (idOf 166) _ _)) _
+  revert g1; generalize PTree.set (idOf 110) _ (PTree.set (idOf 166) _ _) = le2; intro g1
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
-  have hset : ∀ {Q : Post}, Q.normal E0 empty_env (PTree.set (idOf 166) (Val.of_bool (decide (Homeros.lenAt s i = 1) && !decide (byte s i < 128))) le2) m1 →
-      Wp xi ge sq.fn.uni_cp (.Sifthenelse (.Ebinop .Oeq (tmp 110 tulong) (ci 1 tint) tint) (skip1 (.Sset (idOf 166) (.Ecast (.Ebinop .Oge (sx iT) (ci 128 tint) tint) tbool))) (.Sset (idOf 166) (ci 0 tint))) Q empty_env le2 m1 := by
+  have hset : ∀ {Q : Post}, Q.normal E0 empty_env (PTree.set (idOf 167) (Val.of_bool (decide (Homeros.lenAt s i = 1) && !decide (byte s i < 128))) le2) m1 →
+      Wp xi ge sq.fn.uni_cp (.Sifthenelse (.Ebinop .Oeq (tmp 110 tulong) (ci 1 tint) tint) (skip1 (.Sset (idOf 167) (.Ecast (.Ebinop .Oge (sx iT) (ci 128 tint) tint) tbool))) (.Sset (idOf 167) (ci 0 tint))) Q empty_env le2 m1 := by
     intro Q hq
     refine wp_if (v := Val.of_bool (decide (Homeros.lenAt s i = 1))) (b := decide (Homeros.lenAt s i = 1)) (eval_bin (eval_tmp g1.head) ev_ci (eqk (k := 1) (by omega) (by omega))) (by simp [typeof]) ?_
     by_cases h1 : Homeros.lenAt s i = 1
@@ -212,8 +212,8 @@ theorem cp_ok (N : Lens xi ge) (D : Decs xi ge) (b : block) (s : List UInt8) (i 
     · rw [decide_eq_false h1] at hq ⊢
       exact wp_set (v := .Vint (ir 0)) ev_ci hq
   refine hset ?_
-  have g2 := g1.put (idOf 166) (Val.of_bool (decide (Homeros.lenAt s i = 1) && !decide (byte s i < 128))) rfl
-  revert g2; generalize PTree.set (idOf 166) _ le2 = le3; intro g2
+  have g2 := g1.put (idOf 167) (Val.of_bool (decide (Homeros.lenAt s i = 1) && !decide (byte s i < 128))) rfl
+  revert g2; generalize PTree.set (idOf 167) _ le2 = le3; intro g2
   refine wp_if (b := decide (Homeros.lenAt s i = 1) && !decide (byte s i < 128)) (eval_tmp g2.head) (by simp [typeof]) ?_
   cases hc : decide (Homeros.lenAt s i = 1) && !decide (byte s i < 128) with
   | true =>

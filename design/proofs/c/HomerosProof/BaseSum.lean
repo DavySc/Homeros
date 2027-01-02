@@ -19,7 +19,7 @@ theorem _root_.Homeros.Held.valid {m : mem} {b : block} {o : Nat} {s : List UInt
   valid_load (h.byte_at hs)
 
 abbrev sumFn (xi : ExternalCalls) (ge : genv) : Prop := ∀ hb ho sb so H s,
-  Calls xi ge jr.id.sum_text [tptr tulong, tptr tschar, tulong] .Tvoid (sumSpec hb ho sb so H s)
+  Calls xi ge jr.id.str_sum [tptr tulong, tptr tschar, tulong] .Tvoid (sumSpec hb ho sb so H s)
 
 /-- The bytes of the journal from where the base starts are `s₀`. -/
 structure Src (m₁ : mem) (O : Out) (so₀ : Nat) (s₀ : List UInt8) : Prop where
@@ -40,7 +40,7 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 
 theorem of_not (b : Bool) : sem_unary_operation .Onotbool (Val.of_bool b) tint m = some (Val.of_bool (!b)) := by cases b <;> rfl
 
-/-- `if (!old) sum_text(h, base, len);` -/
+/-- `if (!old) str_sum(h, base, len);` -/
 theorem wp_sumB {rest : statement} (C : Ctx xi ge e V O m₁) (hs : sumFn xi ge) (S : Src m₁ O so₀ s₀) (h : St m₁ V O m so s k ((.h, List.replicate 32 0) :: vs))
     (hv : (vs.map Prod.fst).contains .h = false) {lb : List UInt8} (hl : (.len, lb) ∈ vs) (hll : lb.length = 8) (hln : num lb = n) (ha : a + n ≤ s₀.length)
     (g : Tmp le ts) (hO : (TOLD, Val.of_bool old) ∈ ts) (hB : (TBASE, .Vptr O.j (ofs (so₀ + a))) ∈ ts) (h0 : 0 < s₀.length)

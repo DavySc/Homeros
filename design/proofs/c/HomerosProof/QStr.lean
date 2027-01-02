@@ -21,13 +21,13 @@ abbrev needE : expr := .Ebinop .Oadd (.Ebinop .Oadd fN (tmp 3 tulong) tulong) (c
 abbrev neg1 : expr := .Eunop .Oneg (ci 1 tint) tint
 abbrev retN : statement := skip1 (.Sreturn (some neg1))
 
-abbrev capS : statement := .Ssequence (skip1 (.Sifthenelse fC (skip1 (.Sset (idOf 165) (.Ecast fC tulong))) (skip1 (.Sset (idOf 165) (.Ecast (ci 256 tint) tulong))))) (.Sset (idOf 82) (tmp 165 tulong))
+abbrev capS : statement := .Ssequence (skip1 (.Sifthenelse fC (skip1 (.Sset (idOf 166) (.Ecast fC tulong))) (skip1 (.Sset (idOf 166) (.Ecast (ci 256 tint) tulong))))) (.Sset (idOf 82) (tmp 166 tulong))
 abbrev dblS : statement := .Sloop (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 82 tulong) needE tint) .Sskip .Sbreak)) (skip1 (.Sset (idOf 82) (.Ebinop .Omul (tmp 82 tulong) (ci 2 tint) tulong)))) .Sskip
-abbrev reS : statement := .Ssequence (skip1 (.Scall (some (idOf 166)) (.Evar (idOf 75) (tfun [vp, tulong] vp)) [fS, tmp 82 tulong])) (.Sset (idOf 83) (tmp 166 vp))
+abbrev reS : statement := .Ssequence (skip1 (.Scall (some (idOf 167)) (.Evar (idOf 75) (tfun [vp, tulong] vp)) [fS, tmp 82 tulong])) (.Sset (idOf 83) (tmp 167 vp))
 abbrev tookS : statement := .Ssequence (skip1 (.Sifthenelse (.Eunop .Onotbool (tmp 83 cp) tint) retN .Sskip)) (.Ssequence (skip1 (.Sassign fS (tmp 83 cp))) (skip1 (.Sassign fC (tmp 82 tulong))))
 
 kernel_rfl grow_body : sq.body.grow = .Ssequence (skip1 (.Sifthenelse (.Ebinop .Ogt needE fC tint) (.Ssequence capS (.Ssequence dblS (.Ssequence reS tookS))) .Sskip)) (retI 0)
-kernel_rfl add_body : sq.body.str_add = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 165)) (.Evar (idOf 84) (tfun [tptr tStr, tulong] tint)) [tmp 2 (tptr tStr), tmp 3 tulong])) (.Sifthenelse (tmp 165 tint) retN .Sskip))
+kernel_rfl add_body : sq.body.str_add = .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 166)) (.Evar (idOf 84) (tfun [tptr tStr, tulong] tint)) [tmp 2 (tptr tStr), tmp 3 tulong])) (.Sifthenelse (tmp 166 tint) retN .Sskip))
   (.Ssequence (skip1 (.Sifthenelse (tmp 3 tulong) (skip1 (.Scall none (.Evar (idOf 77) (tfun [vp, vp, tulong] vp)) [.Ebinop .Oadd fS fN cp, tmp 85 cp, tmp 3 tulong])) .Sskip))
   (.Ssequence (skip1 (.Sassign fN (.Ebinop .Oadd fN (tmp 3 tulong) tulong))) (.Ssequence (skip1 (.Sassign (.Ederef (.Ebinop .Oadd fS fN cp) tschar) (ci 0 tint))) (retI 0))))
 
@@ -140,8 +140,8 @@ theorem grow_ok (L : Lay ge) (K : Asks A ge) (tb b : block) (d : Dat) (s : List 
   rw [decide_eq_true hlt]
   -- c, where the doubling starts
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
-  obtain ⟨c, hc0, hcc, hcd, hset⟩ : ∃ c, 0 < c ∧ c < 2 ^ 63 ∧ d.cap ≤ c ∧ ∀ {Q : Post}, (∀ le2, le2 = PTree.set (idOf 165) (.Vlong (lr c)) le1 → Q.normal E0 empty_env le2 m) →
-      Wp xi ge sq.fn.grow (.Sifthenelse fC (skip1 (.Sset (idOf 165) (.Ecast fC tulong))) (skip1 (.Sset (idOf 165) (.Ecast (ci 256 tint) tulong)))) Q empty_env le1 m := by
+  obtain ⟨c, hc0, hcc, hcd, hset⟩ : ∃ c, 0 < c ∧ c < 2 ^ 63 ∧ d.cap ≤ c ∧ ∀ {Q : Post}, (∀ le2, le2 = PTree.set (idOf 166) (.Vlong (lr c)) le1 → Q.normal E0 empty_env le2 m) →
+      Wp xi ge sq.fn.grow (.Sifthenelse fC (skip1 (.Sset (idOf 166) (.Ecast fC tulong))) (skip1 (.Sset (idOf 166) (.Ecast (ci 256 tint) tulong)))) Q empty_env le1 m := by
     have hb : bool_val (.Vlong (lr d.cap)) (typeof fC) m = some (!decide (d.cap = (0 : Nat))) := (Exec.bool_ulong ..).trans (by rw [← lr_eq (by omega) (by omega)]; rfl)
     by_cases h0 : d.cap = 0
     · refine ⟨256, by omega, by omega, by omega, fun hq => wp_if (eval_fC L g.head h) hb ?_⟩
@@ -153,16 +153,16 @@ theorem grow_ok (L : Lay ge) (K : Asks A ge) (tb b : block) (d : Dat) (s : List 
   refine hset ?_
   rintro le2 rfl
   refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
-  have g2 := (g.set (idOf 165) (.Vlong (lr c)) rfl).put (idOf 82) (.Vlong (lr c)) rfl
+  have g2 := (g.set (idOf 166) (.Vlong (lr c)) rfl).put (idOf 82) (.Vlong (lr c)) rfl
   apply wp_seq
   refine wp_dbl (l := []) L h hn hc0 (by omega) g2 rfl fun c' le3 h1 h2 h3 g3 => ?_
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_calls' (K.realloc tb d s c') (nov _) (argsC (eval_fS L g3.tail.head h) Dat.cast (args1 (eval_tmp g3.head) rfl)) ⟨rfl, hc, fun q c e => (h.some q c e).1, h.none, by omega, by omega, by omega⟩ ?_
   rintro t1 v m1 ⟨a1, h4⟩
   refine wp_set (eval_tmp (temps_gss _ _ _)) ?_
-  have g4 := (g3.set (idOf 166) v rfl).put (idOf 83) v rfl
-  change Wp xi ge _ _ _ _ (PTree.set (idOf 83) v (PTree.set (idOf 166) v le3)) _
-  revert g4; generalize PTree.set (idOf 83) v (PTree.set (idOf 166) v le3) = le4; intro g4
+  have g4 := (g3.set (idOf 167) v rfl).put (idOf 83) v rfl
+  change Wp xi ge _ _ _ _ (PTree.set (idOf 83) v (PTree.set (idOf 167) v le3)) _
+  revert g4; generalize PTree.set (idOf 83) v (PTree.set (idOf 167) v le3) = le4; intro g4
   have nb : ¬ d.gone b := fun ⟨c, e⟩ => (h.some b c e).2 rfl
   apply wp_seq; apply wp_seq; apply wp_skip
   rcases h4 with ⟨rfl, s1, k⟩ | ⟨s1, q, rfl, mv, is, hd, mq⟩
@@ -236,9 +236,9 @@ theorem add_ok (L : Lay ge) (K : Asks A ge) (G : ∀ tb b d s n, Calls xi ge (id
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_calls' (G tb b d s x.length) (nov _) (argsC (eval_tmp g.head) rfl (args1 (eval_tmp g.tail.head) rfl)) ⟨rfl, h, hc, hn⟩ ?_
   rintro t1 v m1 ⟨a1, d', h1, mv, s1, hv⟩
-  have g1 := g.put (idOf 165) v rfl
-  change Wp xi ge _ _ _ _ (PTree.set (idOf 165) v le1) _
-  revert g1; generalize PTree.set (idOf 165) v le1 = le2; intro g1
+  have g1 := g.put (idOf 166) v rfl
+  change Wp xi ge _ _ _ _ (PTree.set (idOf 166) v le1) _
+  revert g1; generalize PTree.set (idOf 166) v le1 = le2; intro g1
   rcases hv with ⟨rfl, hcap⟩ | rfl
   case inr =>
     refine wp_if (v := .Vint (ir (-1))) (b := true) (eval_tmp g1.head) rfl ?_
