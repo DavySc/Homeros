@@ -143,5 +143,6 @@ void close_othertabs(Editor *e, Buf *b);
 /* do_ecmd() after a split, with no oldwin (:new, :tabnew) */
 int  edit_split(Editor *e, const char *path);
 Buf *buf_unlisted(void);                 /* the buffers :bd left, by number */
+const char *session_name(const char *real, char *out);   /* the name a waiting layout has for the file (file_real()) a journal is of, into out (PATH_MAX bytes); real: none has it */
 void core_wininfo_set(Buf *b, Win *w, int close);   /* buflist_setfpos() */
 #endif
