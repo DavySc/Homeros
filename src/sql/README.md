@@ -8,7 +8,8 @@ branch `claude/project-thread-osg6me`, which is never merged.
 | File | What |
 |---|---|
 | `net.c` | one non-blocking connection: socket, TLS on OpenSSL memory buffers, certificate check; a value's text escaped for one cell |
-| `tds.c` | SQL Server (TDS 7.4): prelogin, TLS, SQL login, batches, the token reader, cancel, every type as the server's CONVERT shows it (varchar read as code page 1252, the code page of Davy's servers: another code page shows wrong) |
+| `tds_send.c` | what goes to SQL Server apart from the login: a batch as UTF-16 and its packets (proved down to machine code, `design/proofs/c`) |
+| `tds.c` | SQL Server (TDS 7.4): prelogin, TLS, SQL login, the token reader, cancel, every type as the server's CONVERT shows it (varchar read as code page 1252, the code page of Davy's servers: another code page shows wrong) |
 | `pg.c` | PostgreSQL (protocol 3.0): SSLRequest, TLS (or plain text when the server has none and the line says `trust`, as libpq's `sslmode=prefer`), SCRAM-SHA-256, simple queries, cancel on a second connection, values in the server's own text |
 | `db2.c` | Db2 for i (the IBM i database host server, TLS on 9471): the SHA-1 password substitute, SQL naming with the line's schema as the default, prepare and fetch in blocks or execute, cancel on a second connection; values as the server's own VARCHAR shows them, character data in CCSID 37, 1140, 273, 1208, 1200 and 819 (`ccsid.inc`, recorded from an IBM i 7.5) |
 | `ora.c` | Oracle Database 12.1 and later (Oracle Net and TTC, as python-oracledb's thin mode speaks them; no Oracle client installed): a login with a 12c or 11g password verifier, the server proving its key too, statements cut as SQL*Plus cuts them, DBMS_OUTPUT, compilation errors, cancel on the same connection (`design/specs/OraCancel.tla`), every type decoded here |
