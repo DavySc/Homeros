@@ -254,6 +254,9 @@ typedef struct Editor {
    list, a git refresh, a language server's reply): main.c redraws after the
    loop and clears it.  One flag for every package, defined in the core. */
 extern int core_changed;
+/* keys runs what was typed at the other cursors (Neovim's mc_replaying()):
+   those edits leave `. and the change list (changed_common()) alone */
+extern int core_mc_replay;
 /* an error message (E486: ...) came: keys.c ends a macro at it, as emsg()
    does, and clears it before each key */
 extern int core_error;

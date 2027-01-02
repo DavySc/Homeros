@@ -1274,7 +1274,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	return 0;
 }
 
-int core_changed, core_changing;
+int core_changed, core_changing, core_mc_replay;
 int core_error;
 
 /* setpcmark(): the cursor becomes the '' mark and joins the window's jump
@@ -1780,6 +1780,7 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
    the last one's line or 79 columns ('textwidth' 0) off it */
 static void change_mark(Editor *e, Buf *b, Mark m)
 {
+	if (core_mc_replay) return;
 	Mark *z = b->change + b->nchange - 1;
 	b->mark[MARK_DOT] = m;
 	if (!b->nchange || (b->change_new && (z->line != m.line || z->col + 79 < m.col || m.col + 79 < z->col))) {

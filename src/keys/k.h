@@ -263,7 +263,7 @@ void redo_keep(int keep);   /* save (1) and restore (0) the redo buffers around 
 void search_set(const char *pat);   /* setreg('/') */
 
 /* multiple cursors (mc.c) */
-extern int mc_replay, mc_edit, mc_ran_reg, mc_anchor;
+extern int mc_edit, mc_ran_reg, mc_anchor;
 long mc_n(void);
 void mc_Q(long count0);
 void mc_clear(void);

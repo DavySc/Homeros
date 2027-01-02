@@ -531,16 +531,36 @@ keys: multiple cursors: a command that changed nothing (a case swap of blanks) r
 keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~	B->tick++;            /* its changed_lines()~	(void)0;            /* its changed_lines()
 keys: multiple cursors: J moves the cursors as one edit of the lines, not joint by joint (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~		if (t > 0) core_mc_follow(B, ~		if (t < 0) core_mc_follow(B, 
 keys: multiple cursors: an insert that typed nothing leaves the cursor the primary stood on behind (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!edit && ins && B == ob) sync(pos_byte(cur()));~
-keys: multiple cursors: the overlap cursor stays where the primary's own edit moved it (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!span) sync(pos_byte(cur()));¶	Sandbox s;~	Sandbox s;
+keys: multiple cursors: the overlap cursor stays where the primary's own edit moved it (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	sync(pos_byte(cur()));¶	Sandbox s;~	Sandbox s;
+keys: multiple cursors: Page Down in an insert runs at the cursors too (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	return page(k) || mouse(k)~	return mouse(k)
+keys: multiple cursors: Page Down right after O, or a click after o, runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (none || sp.leap) nck--;~		if (none || (sp.leap && !sp.first)) nck--;
+keys: multiple cursors: an arrow right after a page key or a click runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~ || (sp.leap && arrow(k));~;
+keys: multiple cursors: the cursors stay after the typed text when a click went into the primary's (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (c >= a && c < tmp()[sp.k - 1].at)~	if (0)
+keys: multiple cursors: what was typed before a page key runs again at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	rebase();¶	sp.from = nck;~	rebase();
+keys: multiple cursors: Home in an insert is previewed at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	    || k == KEY_DEL || arrow(k);~	    || k == KEY_DEL || (k >= KEY_UP && k <= KEY_RIGHT);
+keys: multiple cursors: a page key that did nothing ends an insert's span (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~int none = page(c) ? beeped :~int none = page(c) ? 0 :
+keys: multiple cursors: a page key that only scrolls does not end an insert's span (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~int none = page(c) ? beeped :~int none = page(c) ? beeped || pos_byte(cur()) == sp.at :
+keys: multiple cursors: a click or the wheel that left the cursor in place ends an insert's span (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(mouse(c) || c == KEY_BS~(c == KEY_BS
+keys: multiple cursors: a page key that did nothing after another ends the jump (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (!none) sp.leap = leap(c);~		sp.leap = !none && leap(c);
+keys: multiple cursors: a key with text that did nothing after a jump ends the jump (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	rebase();¶	sp.from = nck;~	rebase();¶	sp.from = nck, sp.leap = 0;
+keys: multiple cursors: a page key that did nothing makes the next one nothing too (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~sp.at = pos_byte(cur()), beeped = 0;~sp.at = pos_byte(cur());
+keys: multiple cursors: an insert starts with the jump the one before it ended on (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~sp.joined = sp.leap = 0, sp.k = 0;~sp.joined = 0, sp.k = 0;
+keys: multiple cursors: CTRL-C after a click takes the cursors into their text (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~k != KEY_ESC && k != KEY_CTRL_C && k != 15) restart();~k != KEY_ESC && k != 15) restart();
+keys: multiple cursors: CTRL-O after a click takes the cursors into their text (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~k != KEY_ESC && k != KEY_CTRL_C && k != 15) restart();~k != KEY_ESC && k != KEY_CTRL_C) restart();
+keys: multiple cursors: a click into the typed text moves the cursor the primary stood on too (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~if (at()[i].id != over) move(i, tmp()[f].at + c - a), f += 2;~move(i, tmp()[f].at + c - a), f += 2;
+keys: multiple cursors: the cursor the primary stood on stays behind while an insert jumps (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	sync(pos_byte(cur()));¶	Sandbox s;~	if (!span) sync(pos_byte(cur()));¶	Sandbox s;
+keys: multiple cursors: g; goes to another cursor's change (conform-mc replay)~test TESTS=keys_mc~~src/core/core.c~	if (core_mc_replay) return;¶~
+keys: multiple cursors: g; goes to the text an insert shows at another cursor (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	core_mc_replay = 1;¶	for (size_t f = 0;~	for (size_t f = 0;
 keys: multiple cursors: a Normal mode paste goes in at every cursor (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	mc_edit = 0;   /* Neovim 0.13: at the primary~	/* Neovim 0.13: at the primary
 keys: multiple cursors: an insert at the cursors loses what was pasted into it (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		if (mc_n()) paste_each(typed);~		if (0) paste_each(typed);
-keys: multiple cursors: a paste in an insert is taken for a click (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~ck[nck - 1] >= KEY_MOUSE && ck[nck - 1] < KEY_PASTE~ck[nck - 1] >= KEY_MOUSE
+keys: multiple cursors: a paste in an insert is taken for a click (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~k >= KEY_MOUSE && k < KEY_PASTE~k >= KEY_MOUSE
 keys: multiple cursors: the cursors left on one place stay two (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	size_t p = pos_byte(cur());¶	dedupe(&p);~	size_t p = pos_byte(cur());
 keys: multiple cursors: CTRL-L keeps the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	B->mc.n = 0;¶	over = 0;~	over = 0;
 keys: multiple cursors: ]C after CTRL-L steps to the primary's place then out of their order on the lines (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (k) qsort(p, (size_t)k, sizeof *p, byte_cmp);~	if (!k) qsort(p, (size_t)k, sizeof *p, byte_cmp);
 keys: multiple cursors: a replay starts from the registers the replay before it left (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	regs_keep(2);¶	int b0 = beeped, b;~	int b0 = beeped, b;
 keys: multiple cursors: of two cursors an edit puts on one place the later on the lines stays (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~|| mark_at(at()[i].at, 0) != i) cut(i);~|| mark_at(at()[i].at, i + 1) >= 0) cut(i);
-keys: multiple cursors: a cursor a replay moves goes after those at its new place (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	while (j < n && at()[j].at < c.at) j++;~	while (j < n && at()[j].at <= c.at) j++;
+keys: multiple cursors: a cursor a replay moves goes after those at its new place (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~(at()[j].at == c.at && at()[j].id == over)~at()[j].at == c.at
+keys: multiple cursors: a cursor a replay moves goes before the overlap (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(at()[j].at < c.at || (at()[j].at == c.at && at()[j].id == over))~at()[j].at < c.at
 keys: multiple cursors: the cursors run in the marktree's order, not as they were placed (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~if (at()[i].id > d && (j < 0 || at()[i].id < at()[j].id)) j = i;~if (at()[i].id > d && j < 0) j = i;
 keys: multiple cursors: a replay that leaves the cascade's window or buffer goes on there (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~static int home(void) { return B == ob && W == ow; }~static int home(void) { return 1; }
 keys: multiple cursors: a Visual command runs again from its redo buffer (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!mc_ran_reg && !vis) n = redo_get(&k);~	if (!mc_ran_reg) n = redo_get(&k);
@@ -553,7 +573,7 @@ keys: multiple cursors: ]C leaves the cursor on the line break (test_keys_mc)~te
 keys: multiple cursors: 3Q toggles a cursor (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~(!VIsual_active && cap->count0 > 2)) beep();~(!VIsual_active && cap->count0 > 9)) beep();
 keys: multiple cursors: Q in a recording toggles (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	if (E->ks.recording || E->ks.executing || (!VIsual_active~	if ((!VIsual_active
 keys: multiple cursors: d[C with cursors is not refused (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~(oap->op_type != OP_NOP && mc_n()) || ~
-keys: multiple cursors: every replay writes the clipboard (test_keys_mc)~test TESTS=keys_mc~~src/keys/ops.c~(r && r != '+' && r != '*') || mc_replay) return;~(r && r != '+' && r != '*')) return;
+keys: multiple cursors: every replay writes the clipboard (test_keys_mc)~test TESTS=keys_mc~~src/keys/ops.c~(r && r != '+' && r != '*') || core_mc_replay) return;~(r && r != '+' && r != '*')) return;
 keys: multiple cursors: the register "" uses is the last replay's (test_keys_mc)~test TESTS=keys_mc~~src/keys/ops.c~	else y_previous = base_prev;~
 keys: multiple cursors: the primary's Visual and Insert marks are the last replay's (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	B->mark[MARK_LT] = s->m[0], B->mark[MARK_GT] = s->m[1], B->mark[MARK_CARET] = s->m[2];~
 keys: multiple cursors: the view's top line is the last replay's (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	core_set_top(W, (size_t)pos_at(t[1].at).lnum);¶~
@@ -570,11 +590,11 @@ keys: multiple cursors: an insert's command that beeped and changed nothing keep
 keys: multiple cursors: an insert span starts on the last character, not past the line's end (test_keys_mc)~test TESTS=keys_mc~~src/keys/buf.c~VIsual_active || restart_edit || mc_anchor; }~VIsual_active || restart_edit; }
 keys: multiple cursors: an insert span's anchor past the line's end holds for the commands it stuffs too (test_keys_mc)~test TESTS=keys_mc~~src/keys/normal.c~	mc_anchor = 0;   /* normal_cmd()~	(void)0;   /* normal_cmd()
 keys: multiple cursors: a replay's keys go after the Esc that ends it, so what its command stuffs runs last (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	else if (n) typebuf_ins(k + 1, n - 1), run(*k, 0);~	else if (n) stuff(k + 1, n - 1), run(*k, 0);
-keys: multiple cursors: a replay's keys are mapped (conform-mc replay)~test TESTS=keys_mc~~src/keys/keys.c~	key_stuffed = q != &tb || mc_replay;~	key_stuffed = q != &tb;
-keys: multiple cursors: a replayed BS joins lines the primary's did not (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!mc_replay) sp.joined = 1;¶	return sp.joined;~	return 1;
+keys: multiple cursors: a replay's keys are mapped (conform-mc replay)~test TESTS=keys_mc~~src/keys/keys.c~	key_stuffed = q != &tb || core_mc_replay;~	key_stuffed = q != &tb;
+keys: multiple cursors: a replayed BS joins lines the primary's did not (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (!core_mc_replay) sp.joined = 1;¶	return sp.joined;~	return 1;
 keys: multiple cursors: an insert span's Esc takes the autoindent it began with (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~did_ai_flag && !mc_ins_replaying() && (esc~did_ai_flag && (esc
 keys: multiple cursors: a counted change runs in spans at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/edit.c~return count_s <= 1 && change_count <= 1 && !replacing();~return count_s <= 1 && !replacing();
-keys: multiple cursors: a BS that did nothing runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(c >= KEY_UP && c <= KEY_RIGHT))) nck--;~(c >= KEY_UP && c <= KEY_RIGHT))) (void)0;
+keys: multiple cursors: a BS that did nothing runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (none || sp.leap) nck--;~		if (sp.leap || (none && page(c))) nck--;
 keys: multiple cursors: Enter leaves a cursor after it on the line it split (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));~		if (splice) mc_hold(0), core_mc_follow(B, a, 0, 0);
 keys: multiple cursors: a replay runs in the primary's Insert mode state (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	ins_state(1);¶	E->mode = MODE_NORMAL;~	ins_state(1);
 keys: multiple cursors: an insert at the cursors is more than one undo step (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~		core_u_save(E, W->line);~		(void)0;
@@ -676,10 +696,10 @@ keys: multiple cursors: an insert CTRL-O resumed without the cursors runs whole 
 keys: multiple cursors: an insert goes on after its cursors were dropped (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (sp.on && B->mclast.n < sp.k * sizeof(MCursor))~	if (0 && sp.on && B->mclast.n < sp.k * sizeof(MCursor))
 keys: multiple cursors: CTRL-R and CTRL-G run at the cursors without the key after them (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (ins_waiting()) return;¶~¶
 keys: multiple cursors: CTRL-A runs at the cursors as a key, not as what it inserted (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~else if (!w && (k == 1 || k == 0)) {~else if (!w && 0) {
-keys: multiple cursors: a click in an insert runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (nck > sp.from && ck[nck - 1] >= KEY_MOUSE && ck[nck - 1] < KEY_PASTE) {~	if (0) {
+keys: multiple cursors: a click in an insert runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	return page(k) || mouse(k)~	return page(k)
 keys: multiple cursors: CTRL-G and its key run at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~if (w == 7 || (!w && k == 7)) n = 0;~if (0) n = 0;
-keys: multiple cursors: an arrow key in an insert is previewed at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~|| k == KEY_DEL || (k >= KEY_UP && k <= KEY_RIGHT);~|| k == KEY_DEL;
-keys: multiple cursors: an arrow key that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || (c >= KEY_UP && c <= KEY_RIGHT))) nck--;~c == 21)) nck--;
+keys: multiple cursors: an arrow key in an insert is previewed at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	    || k == KEY_DEL || arrow(k);~	    || k == KEY_DEL;
+keys: multiple cursors: an arrow key that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || (c >= KEY_UP && c <= KEY_RIGHT));~c == 21);
 keys: multiple cursors: a CTRL-W that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 8 || c == 23 || c == 21~c == 8 || c == 21
 keys: multiple cursors: a CTRL-U that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 23 || c == 21 ||~c == 23 ||
 keys: multiple cursors: a key that did nothing at the primary is dropped wherever the cursor is (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~B->tick == sp.tick && pos_byte(cur()) == sp.at~B->tick == sp.tick
@@ -742,7 +762,7 @@ keys: a p stopped in a line leaves the cursor where the whole count ends (test_k
 keys: J looks for Ctrl-C before its second line (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~t < count && (t < 2 || !loop_breakcheck())~t < count && !loop_breakcheck()
 keys: gq looks for Ctrl-C before its first line (test_keys_ex)~test TESTS=keys_ex~~src/keys/ops.c~count != 0 && (count == line_count || !loop_breakcheck())~count != 0 && !loop_breakcheck()
 keys: @a copies its register for the whole count on Ctrl-C (test_keys_ex)~test TESTS=keys_ex~~src/keys/normal.c~	while (cap->count1-- && !loop_breakcheck())¶		if (!do_execreg(cap->nchar))~	while (cap->count1--)¶		if (!do_execreg(cap->nchar))
-keys: multiple cursors: an error at one cursor drops the next one's macro (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	core_error = 0;   /* one at another~	if (!mc_replay) core_error = 0;   /* one at another
+keys: multiple cursors: an error at one cursor drops the next one's macro (test_keys_mc)~test TESTS=keys_mc~~src/keys/keys.c~	core_error = 0;   /* one at another~	if (!core_mc_replay) core_error = 0;   /* one at another
 keys: curs_columns() looks for a column that coladvance() left unknown, so 4| inside a Tab then V goes to the Tab's last cell (recorded traces)~test TESTS=~~src/keys/buf.c~	if (W->vc.ok == 2 && W->vc.line == W->line && W->vc.col == W->col && vc_coladd == coladd) return;¶~
 keys: multiple cursors: Ctrl-C does not stop the rest (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~for (long j; !loop_breakcheck() && home()~for (long j; home()
 keys: C-v on a Tab starts at the Tab's last cell when Normal mode showed none (recorded traces)~test TESTS=~~src/keys/normal.c~{ validate_virtcol(); coladvance((long)W->vc.v); }~coladvance(vcol_end((long)W->line, (long)W->col));
@@ -836,6 +856,8 @@ keys: multiple cursors: zq's target from Insert's CTRL-O is typed as text (confo
 keys: multiple cursors: zq from Insert's CTRL-O at a line's end moves the primary off its step (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (mark_at(pos_byte(zq.at), 0) < 0) o = f, set_curswant = 1;~		if (mark_at(pos_byte(o), 0) < 0) o = f, set_curswant = 1;
 keys: multiple cursors: zqg'a steps without its mark (conform-mc replay)~test TESTS=keys_mc~~src/keys/normal.c~		if (cap->extra_char) q.k[q.n++] = cap->extra_char;   /* g'a's mark */~		/* g'a's mark dropped */
 keys: multiple cursors: zq with a motion that fails at the cursor is dropped (conform-mc replay)~test TESTS=keys_mc~~src/keys/normal.c~	if (oap->op_type == OP_ZQ && oap->motion_type >= 0) return;~	if (oap->op_type == OP_ZQ) return;
+keys: multiple cursors: zq with gn is kept for . past the end of the operators' table (conform-mc replay)~test TESTS=keys_mc~~src/keys/normal.c~oap->op_type != OP_COLON && oap->op_type != OP_ZQ && oap->motion_force == 0)~oap->op_type != OP_COLON && oap->motion_force == 0)
+keys: multiple cursors: gn after Visual zq takes the place of its area (conform-mc replay)~test TESTS=keys_mc~~src/keys/normal.c~	} else if (VIsual_active && oap->op_type != OP_ZQ) {~	} else if (VIsual_active) {
 keys: multiple cursors: a Visual zq leaves the next zq keeping to its area (conform-mc replay)~test TESTS=keys_mc~~src/keys/normal.c~		zq_vis = VIsual_active;~		zq_vis |= VIsual_active;
 keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		col += cur().coladd;~		col += 0;
 keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)~test TESTS=~~src/keys/ops.c~totlen - 1 : 0, 0 };~totlen - 1 : 0, b_op_end.coladd };

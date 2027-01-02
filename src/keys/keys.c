@@ -114,7 +114,7 @@ static int next(int *k)
 	if (!q) return 0;
 	*k = q->k[q->head++];
 	q->n--;
-	key_stuffed = q != &tb || mc_replay;   /* a replay's keys are not mapped (feedkeys(…, "n")) */
+	key_stuffed = q != &tb || core_mc_replay;   /* a replay's keys are not mapped (feedkeys(…, "n")) */
 	key_typed = 0;   /* an executed register's keys are not typed either */
 	return 1;
 }

@@ -1535,7 +1535,7 @@ static void op_zq(Oparg *oap, Cmdarg *cap, Pos origin)
 {
 	int c = cap->cmdchar;
 	setcur(origin);
-	if (mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
+	if (core_mc_replay || oap->motion_type < 0 || c == 'i' || c == 'a' || c == ':') { beep(); return; }   /* not a motion, or not one it takes */
 	Zq q = { .search = has("*#/?nN", c) || (c == 'g' && has("*#nN", cap->nchar)), .lines = oap->motion_type == MLINE,
 	         .b = { origin, { MAXCOL, 0, 0 } }, .at = origin };
 	if (q.search) q.k[q.n++] = '/', q.k[q.n++] = '\n';
@@ -2275,7 +2275,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 		}
 		cap->count0 = redo_VIsual.count;
 		cap->count1 = cap->count0 ? cap->count0 : 1;
-	} else if (VIsual_active) {
+	} else if (VIsual_active && oap->op_type != OP_ZQ) {   /* gn after Visual zq: its area stays */
 		vis_set(0, VIsual);
 		vis_set(1, cur());
 		b_visual.mode = VIsual_mode;
@@ -2326,7 +2326,7 @@ static void do_pending_operator(Cmdarg *cap, long old_col)
 			}
 			resel_VIsual_line_count = oap->line_count;
 		}
-		if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->motion_force == 0) {
+		if (oap->op_type != OP_YANK && oap->op_type != OP_COLON && oap->op_type != OP_ZQ && oap->motion_force == 0) {
 			/* a CR from CTRL-V is repeated as a typed one ("reverse what nv_replace() did") */
 			int nchar = oap->op_type != OP_REPLACE ? 0 : cap->nchar == -'\r' ? '\r' : cap->nchar;
 			if (cap->cmdchar == 'g' && (cap->nchar == 'n' || cap->nchar == 'N'))   /* "." finds the next match */
