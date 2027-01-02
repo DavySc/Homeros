@@ -1621,12 +1621,13 @@ void core_draw(Editor *e, Tab *t, Grid *g)
 	typing = e->win;
 	if (!t || t == cur) { draw(e, g, 1); return; }
 	struct Frame *drag = e->drag;   /* the current tab page's: still held */
-	Win *carry = e->carry;
+	Win *carry = e->carry, *onto = e->onto;
 	tab_use(e, t);
 	draw(e, g, 0);
 	tab_use(e, cur);
 	e->drag = drag;
 	e->carry = carry;
+	e->onto = onto;
 }
 
 /* Under the sanitizers (every test run) each frame is drawn a second

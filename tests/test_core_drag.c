@@ -627,7 +627,7 @@ int main(void)
 	fresh(50, 180);
 	CHECK(!core_split(&e, 1, 0));
 	press(48, 3); drag(48, 5); release(48, 5);
-	CHECK(e.win == e.wins);
+	CHECK(e.win == e.wins && !e.carry && at(48, 30)->face == FACE_STATUS_LINE);
 	snap(v);
 	press(48, 93); drag(20, 120); release(20, 120);   /* let go over itself */
 	CHECK(e.win == e.wins && e.win->line == 0);
@@ -643,6 +643,72 @@ int main(void)
 		snap(w);
 		CHECK(same(v, w) && !e.carry && e.win == e.wins && e.win->line == (how > 0));
 	}
+	/* over the command line nothing is dropped */
+	press(48, 93);
+	drag(49, 20);
+	CHECK(e.carry && !e.onto);
+	release(49, 20);
+	/* an operator's click holds nothing, and a press lets go of what one
+	   without its release held: a drag over text selects */
+	for (int lost = 0; lost < 2; lost++) {
+		if (!lost) keys_input(&e, 'y', 0);
+		press(48, 93 + lost);
+		CHECK(!e.carry == !lost);
+		if (lost) drag(20, 20);
+		else release(48, 93);
+		press(0, 10 + lost);
+		CHECK(!e.carry && !e.onto);
+		drag(0, 7);
+		release(0, 7);
+		snap(w);
+		CHECK(same(v, w) && e.ks.visual == 'v');
+		keys_input(&e, KEY_ESC, 0);
+		core_goto(&e, 0, 0);
+	}
+	/* a drop ends Visual mode; what :set gave a window goes along */
+	core_win_goto(&e, 'b', 1);
+	core_set_wrap(&e, 0);
+	keys_input(&e, 'v', 0);
+	press(48, 103); drag(24, 45);
+	CHECK(e.ks.visual && e.dock == 'x');
+	release(24, 45);
+	CHECK(!e.ks.visual && e.win == e.wins && !e.win->frame->s.allwrap && e.win->next->frame->s.allwrap);
+	core_set_wrap(&e, 1);
+	core_win_move(&e, 'x', 0);
+	/* another frame drawn meanwhile changes nothing */
+	Tab *front = e.tab;
+	CHECK(!core_tabnew(&e, NULL));
+	core_tab_enter(&e, front);
+	cw = e.wins->next;
+	press(48, 93); drag(20, 20);
+	core_draw(&e, front->next, &g);
+	CHECK(e.carry == cw && e.onto == e.wins && e.dock == 'H');
+	release(20, 20);
+	CHECK(e.wins == cw && !core_win_move(&e, 'x', 0) && !core_tabonly(&e));
+	/* zoomed it is not moved by its name */
+	core_zoom(&e);
+	draw();
+	CHECK(!e.win->namew);
+	core_zoom(&e);
+	/* windows swapped on a smaller frame leave their places the sizes they
+	   have on the larger one */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 1, 0));
+	core_resize(&e, 1, 89, 1);
+	core_win_goto(&e, 't', 1);
+	core_resize(&e, 1, 40, 1);
+	frame(50, 91);
+	snap(v);
+	cw = e.wins->next->next;
+	press(48, cw->x + cw->name); drag(24, 10);
+	CHECK(e.carry == cw && e.dock == 'x');
+	release(24, 10);
+	snap(w);
+	CHECK(e.wins == cw && same(v, w));
+	frame(50, 180);
+	CHECK(WIDTHS(40, 49, 89));
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_win_goto(&e, 'h', 1));
 	/* a window closed while held is let go; the only one is not held */
 	press(48, 93);
 	drag(20, 20);

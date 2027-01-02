@@ -631,3 +631,11 @@ core: the half shown is the other one (test_core_drag)~test TESTS=core_drag~~src
 core: the pointer over a window's name is the line's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~if (z) z->attr = ATTR_NAME;~(void)z;
 core: the only window can be held by its name (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~i < n1 && w->frame->parent && !e~i < n1 && !e
 core: a window held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~ || w == e->carry;~;
+core: another frame drawn lets go of the window held (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->carry = carry;¶~
+core: another frame drawn forgets where the window held would drop (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->onto = onto;¶~
+core: a zoomed window has a name to move it by (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~w->frame->parent && !e->layout->zoom~w->frame->parent
+core: windows swapped leave what :set gave them behind (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	WinState s = f->s;¶	f->s = g->s; g->s = s;¶~
+core: windows swapped on a smaller frame are a size chosen (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	let_go(e);¶	if (d != 'x') {~	sizes_changed(e);¶	if (d != 'x') {
+core: a window let go over the command line drops (test_core_drag)~test TESTS=core_drag~~src/core/win.c~t == e->carry || row > t->h~t == e->carry
+core: a status line cut short has the name's start where it was (test_core_status)~test TESTS=core_status~~src/core/draw.c~			n0 = n0 - cut < k ? cut : n0 - k + 1;¶~
+core: a status line cut short has the name's end where it was (test_core_status)~test TESTS=core_status~~src/core/draw.c~			n1 = n1 - cut < k ? cut : n1 - k + 1;¶~

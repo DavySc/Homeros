@@ -1053,7 +1053,7 @@ void core_drop(Editor *e)
 {
 	Win *w = e->carry, *t = e->onto, *two[] = { w, t };
 	int d = e->dock, a = d == 'H' || d == 'L' ? COLS : ROWS;
-	sizes_changed(e);
+	let_go(e);
 	if (d != 'x') {
 		splitmove(e, w, t, (a == COLS ? WSP_VERT : 0) | (d == 'H' || d == 'K' ? WSP_ABOVE : 0), w->pane && pane_axis(w->pane) == a ? *wsize(w, a) : 0);
 		return;

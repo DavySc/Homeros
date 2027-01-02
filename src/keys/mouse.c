@@ -114,9 +114,9 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 		   where a quick drag ended is none, though its count is 2.  Its
 		   release is a drag's: the line may have left the pointer */
 		int twice = line && clicks == 2 && row == press_row && col == press_col;
-		int name = status_off && !twice && (unsigned)(c - wp->name) < (unsigned)wp->namew;
-		if (name && !release) E->carry = wp;
-		else if (line && !release) core_drag_start(E, wp, sep_off, (did_drag = twice) && sep_off);
+		/* an operator's motion holds nothing: its release is ignored */
+		if (got_click && status_off && (unsigned)(c - wp->name) < (unsigned)wp->namew) E->carry = wp;
+		else if (got_click && line) core_drag_start(E, wp, sep_off, (did_drag = twice) && sep_off);
 		if (status_off && twice) core_zoom(E);
 		if (!release) press_row = row, press_col = col;
 		if (VIsual_active && (wp->buf != B || (!line && (flags & MOUSE_MAY_STOP_VIS)))) end_visual_mode();
@@ -197,7 +197,7 @@ int do_mouse(Oparg *oap, int k)
 	if (key_stuffed) row = mrow, col = mcol;
 	else multiclick(row, col, is_click);
 	int n = key_stuffed ? 1 : clicks;
-	if (is_click) got_click = 1;
+	if (is_click) core_drag_end(E), got_click = 1;   /* a release may have been lost */
 	else {
 		if (!got_click) return 0;    /* a drag or release without its press */
 		if (!is_drag) got_click = 0;
