@@ -1,0 +1,17 @@
+a\nfoo\n\n | :2d<CR>u`.
+a\nfoo\n\n | jddu`.
+a\nfoo\n\n | jddji<BS><Esc>uu`.
+a\nfoo\n\n | jddjxuu`.
+a\nfoo\n\n | jddjix<Esc>uu`.
+a\nfoo\n\n | jddjJuu`.
+a\nfoo\n\n | jddkJuu`.
+a\nfoo\nb\nc\n | jddjix<Esc>uu`.
+a\nfoo\nb\nc\n | jddjji<BS><Esc>uu`.
+a\nfoo\nb\nc\n | jddji<BS><Esc>uu`.
+a\nfoo\nb\nc\n | jddji<BS><Esc>u`.
+a\nfoo\nb\nc\n | jxGi<BS><Esc>uu`.
+a\nfoo\nb\nc\n | Gxggjji<BS><Esc>uu`.
+a\nfoo\nb\nc\n | Gxggjji<BS><Esc>uuug;
+a\nfoo\nb\nc\n | jji<BS><Esc>u<C-r>u`.
+a\nfoo\nb\nc\n | jji<BS><Esc>Gxuu`.
+a\nfoo\nb\nc\n | jji<BS><Esc>Gxuu<C-r>u`.

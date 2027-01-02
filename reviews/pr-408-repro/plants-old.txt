@@ -1,0 +1,225 @@
+core: undo does not bring back the group's marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~		if (saved[i].set) b->mark[i] = saved[i];~		(void)0;
+core: a reused buffer keeps the old undo marks (finding 7) (test_core_undo)~test TESTS=core_undo~~src/core/core.c~			umarks_drop(b);            /* by address~			(void)0;                  /* by address
+core: undo forgets that a step joined lines (test_core_undo)~test TESTS=core_undo~~src/core/core.c~	if (line_amount < 0) join_next = b;~	(void)0;
+core: a list mark on a line deleted from mid-line stays off the joined line (test_core_undo)~test TESTS=core_undo~~src/core/core.c~(m = list_mark(e, b, &i));) nodel_join(m, L, d, col);~(m = list_mark(e, b, &i));) (void)d;
+core: the jump list is not a list of marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~if (w->jump[k].buf == b) return &w->jump[k].m;~if (0) return &w->jump[k].m;
+core: the wanted column on a Tab follows the Visual rule while the keys still show Visual mode (recorded traces)~test TESTS=~~src/core/core.c~	w->want = win_vcols(w, w->line, w->col, &s, &w->want) && e->mode != MODE_INSERT ? w->want : s;~	w->want = win_vcol(e, w, NULL, NULL); (void)s;
+core: a group the keys open saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~"", 0, "", 0, c, b->flags)) umarks_new(b, seq, snap, &b->mc);~"", 0, "", 0, c, b->flags)) umarks_new(b, seq ? undo_seq(b->undo) : undo_seq(b->undo), snap, &b->mc);
+core: multiple cursors: an edit does not move the cursors (conform-mc replay)~test TESTS=keys_mc~~src/core/core.c~	core_mc_follow(b, pos, ndel, nins);¶	if (b->syn)~	if (b->syn)
+core: :wa stops at the first buffer that fails (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				n += !str_addf(&err, "%s\n", e->msg);~				n += !str_addf(&err, "%s\n", e->msg);¶				break;
+core: :wa leaves the buffer it wrote current (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	e->buf = ob, e->win = ow;¶	/* an empty~	/* an empty
+core: written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (*said) core_msg(~	if (*said && *said == *wrote) core_msg(
+core: the change list never grows (recorded traces)~test TESTS=~~src/core/core.c~	b->change_new = 1;¶~
+core: an operator's every edit counts for g; (recorded traces)~test TESTS=~~src/core/core.c~!reloading && !core_changing~!reloading
+core: :wa puts one file's message before the next one's~test TESTS=keys_gq~~src/core/core.c~	*e->msg = 0;¶	keys_write_pre(e);~	keys_write_pre(e);
+core: :wa does not tell where another program's version is kept~test TESTS=keys_gq~~src/core/core.c~	return r == SAVE_KEPT;~	return 0;
+keys: BS in Replace mode puts back one byte, not the whole cluster (recorded traces)~test TESTS=~~src/keys/edit.c~	long i = e + (long)uni_gprev(~	long i = rs_n - 1 + 0 * (long)uni_gprev(
+keys: a linewise change deletes its lines with the cursor on the first, so undo after 3S puts the cursor a line too high (recorded traces)~test TESTS=~~src/keys/ops.c~				W->line++;¶				del_lines(~				del_lines(
+keys: CTRL-V then a special key inserts nothing, not its name (recorded traces)~test TESTS=~~src/keys/edit.c~(lit.i == 0 || cc <= 0x10FFFF)~(cc <= 0x10FFFF)
+keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/edit.c~	return !u_save(W->line + (dir == FORWARD), W->line + (dir == FORWARD)) && open_line(dir);~	return !u_save(W->line, W->line) && open_line(dir);
+keys: gq breaks before the blank at textwidth, not at it (recorded traces)~test TESTS=~~src/keys/ops.c~				if (i > wantcol) {~				if (i >= wantcol) {
+keys: u after gq puts the cursor at the start of the lines, not where gq was typed (recorded traces)~test TESTS=~~src/keys/ops.c~	setcur(oap->cursor_start);¶	u_save(~	u_save(
+keys: gq breaks a line in its indent (recorded traces)~test TESTS=~~src/keys/ops.c~			if (w && prev) {~			if (w && (prev || 1)) {
+keys: gq ignores the window's width (recorded traces)~test TESTS=~~src/keys/ops.c~long tw = W->w - 1 < 79 ? W->w - 1 : 79,~long tw = 79,
+keys: the cursor below sqlfmt's edit does not move with it, so it lands on other text (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~p = p >= z ? p - (z - a) + n : p > a~p = p >= z ? p : p > a
+keys: gq on a long line it cannot break recomputes w_virtcol, so a later gg keeps the cursor's column, not textwidth (recorded traces)~test TESTS=~~src/keys/ops.c~			if (vcol_of(l, wantcol) == tw) W->vc.v = (size_t)tw;¶			else W->vc.ok = 0;~			W->vc.ok = 0;
+keys: gq sends verible the whole text, not its lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (0) snprintf(
+keys: a hanging verible is never killed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~30000 : 1000)~30000 : 1 << 30)
+keys: a whole-text format replaces the whole text, so a mark on a line it leaves is lost (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~			while (p < len && p < n && in[p] == res[p]) p++;¶~¶
+keys: gq sends clang-format verible's --lines a-b (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu"~"--lines=%zu-%zu"
+keys: a failed verible's output is applied, emptying the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (bad) { core_msg(E, none ?~	if (none) { core_msg(E, none ?
+keys: :w lays out all of a C file in a repository, not only the lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~int nc = k == 4 && save ?~int nc = 0 && save ?
+keys: a CR LF file's lines all count as changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"\r\n", z < len ? 2 : 0)~"\n", z < len)
+keys: an unchanged last line without its newline is laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	len -= B->noeol != 0;¶~
+keys: a blame.ignoreRevsFile the repository lacks lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--no-ignore-revs-file", ~
+keys: dotnet format's copy left beside the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~		file_remove(name);¶~
+keys: dotnet format runs on an unwritten copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~ != SAVE_OK) { core_msg(E, "Cannot write %s", name); return -1; }~ != SAVE_OK) {}
+keys: Insert mode does not keep the window on the cursor while keys come, so a long CTRL-R scrolls it sideways only at the end (recorded traces)~test TESTS=~~src/keys/edit.c~	if (more) core_update(E);~	(void)more;
+keys: gq's new indent is not counted in the marks it moves (recorded traces)~test TESTS=~~src/keys/ops.c~(size_t)q, 1, b.n - 1 - q, 0);~(size_t)q, 1, -q, 0);
+keys: Enter at a line's start is two places in the change list (recorded traces)~test TESTS=~~src/keys/edit.c~			core_changing = splice;   /* changed() below is its one place in the change list */¶~
+keys: = indents the first of several lines too (recorded traces)~test TESTS=~~src/keys/ops.c~		if (i != oap->line_count - 1 || oap->line_count == 1 || go_buf()) {~		if (1) {
+keys: J keeps the ; of a joined Racket comment line (recorded traces)~test TESTS=~~src/keys/ops.c~			if (t > 0 && prev_comment) curr += comment_leader(~			if (t > 0 && prev_comment > 1) curr += comment_leader(
+keys: CTRL-U in Racket does not redo the indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if (fix) fix_indent();~	if (fix > 1) fix_indent();
+keys: the wheel in Insert mode taken as a click (recorded traces)~test TESTS=~~src/keys/edit.c~is_wheel(c) ? do_mousescroll(NULL, c) : do_mouse(NULL, c)~do_mouse(NULL, c)
+keys: multiple cursors: g; goes to another cursor's change (conform-mc replay)~test TESTS=keys_mc~~src/core/core.c~	if (core_mc_replay) return;¶~
+keys: multiple cursors: every replay writes the clipboard (test_keys_mc)~test TESTS=keys_mc~~src/keys/ops.c~(r && r != '+' && r != '*') || core_mc_replay) return;~(r && r != '+' && r != '*')) return;
+keys: multiple cursors: a counted change runs in spans at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/edit.c~return count_s <= 1 && change_count <= 1 && !replacing();~return count_s <= 1 && !replacing();
+keys: a block I whose CTRL-U or Left went before the block keeps its old start (recorded traces)~test TESTS=~~src/keys/ops.c~ && lt(b_op_start_orig, oap->start)) oap->start = b_op_start_orig;~ && lt(b_op_start_orig, oap->start)) {}
+keys: CTRL-V x takes three digits (recorded traces)~test TESTS=~~src/keys/edit.c~lit.hex ? lit.i < 2~lit.hex ? lit.i < 3
+keys: the view is not looked at before the last repeat of a counted insert (recorded traces)~test TESTS=~~src/keys/edit.c~		else insert_check(1);   /* edit()~		/* edit()
+keys: g+ takes the marks of the step before its own (recorded traces)~test TESTS=~~src/core/core.c~	if (undo_seq(b->undo) > seq) seq~	if (redo == 1) seq
+keys: a formatter that prints only a line end empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) ||~((!match_trim(&now, vout.n) && !vout.n) ||
+paste: a paste in Insert mode is indented as typed text~test TESTS=~~src/keys/edit.c~put_pasted(BACKWARD, PUT_CURSEND);~for (long i = 0; i < pasted.n; i++) insert_key(pasted.s[i] == '\n' ? KEY_ENTER : (unsigned char)pasted.s[i], 1);
+keys: gv then d leaves half a character~test TESTS=~~src/keys/ops.c~	if (oap->inclusive && oap->end.col < len) {~	if (0 && oap->end.col < len) {
+keys: ]p on a selection takes the split line's whole indent (recorded traces)~test TESTS=~~src/keys/ops.c~orig = get_indent((long)W->line), diff = MAXCOL~orig = get_indent((long)new_cursor.lnum + 1), diff = MAXCOL
+keys: Page Down left out of a macro (recorded traces)~test TESTS=~~src/keys/ops.c~, { KEY_PGDN, 'k', 'N' },~,
+keys: a block insert leaves `. where it wrote last (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum < oap->end.lnum && oap->start.lnum + 1 < nlines()) changed(oap->start.lnum + 1, 0);¶~
+keys: ]p indents empty lines (recorded traces)~test TESTS=~~src/keys/ops.c~if (len && (*s != '#' || !cindent)) {~if (*s != '#' || !cindent) {
+keys: a recorded End plays back as another key (recorded traces)~test TESTS=~~src/keys/ops.c~{ KEY_END, '@', '7' }~{ KEY_END, '@', '8' }
+keys: Visual r marks column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~changed(oap->start.lnum, oap->start.col);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;~changed(oap->start.lnum, 0);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;
+keys: a count of J on the last line is no place for g; (recorded traces)~test TESTS=~~src/keys/ops.c~	if (count == 1) changed(l0, len);~	if (0) changed(l0, len);
+keys: core_set_want() takes a column that coladvance() left unknown (recorded traces)~test TESTS=~~src/core/core.c~	if (w->vc.ok & 1 && w->vc.line~	if (w->vc.ok && w->vc.line
+keys: a change of case over plain letters on a later line leaves a place for g; too (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (B->change_new)
+keys: a typed } does not move back in Go (recorded traces)~test TESTS=~~src/keys/edit.c~&& go_key(c, white)) fix_indent();~&& go_key(c, white) && c != '}') fix_indent();
+keys: an indent made by hand in Go is redone by the } after it (recorded traces)~test TESTS=~~src/keys/edit.c~		if (white && (c == ' ' || c == '\t')) can_cindent = 0;¶~
+keys: Enter in Go keeps the line above's indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if ((lisp() && !lead) || go_buf()) {~	if (lisp() && !lead) {
+keys: >> in Go counts its tabs from the wrong column (recorded traces)~test TESTS=~~src/keys/ops.c~put_white(sp, v, v + total)~put_white(sp, v + 1, v + 1 + total)
+keys: a repeated CTRL-V 127 in Insert mode writes <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~!lit.i && !key_stuffed)~!lit.i)
+keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		col += cur().coladd;~		col += 0;
+keys: CTRL-D in Insert mode after a page down leaves the view a line off (recorded traces)~test TESTS=~~src/keys/edit.c~	core_set_top(W, W->top);   /* changed_cline_bef_curs(): update_topline() looks again */~	
+keys: a Visual put up to a line's end keeps the offset a block left (recorded traces)~test TESTS=~~src/keys/ops.c~				setcur((Pos){ l, head(ml_get(l), c - 1), 0 });~				W->col = (size_t)head(ml_get(l), c - 1);
+snip: Enter in a line moves the rest of it whole~test TESTS=snip~~src/keys/edit.c~				memcpy(b + 1, nl, (size_t)(ind + lead));¶				replace_bytes(l, rest, extra - rest, b, ind + lead + 1);~				memcpy(b + 1, nl, (size_t)nl_len);¶				replace_bytes(l, rest, len - rest, b, nl_len + 1);
+snip: a block surrounded corner to corner~test TESTS=snip~~src/core/core.c~	int chars = e->ks.visual == 'v';~	int chars = e->ks.visual != 'V';
+core: the connections file's undo is kept, passwords and all~test TESTS=core_undo_kept~~src/core/core.c~	file_stdpath(f, sizeof f, 2, "/sql");~	file_stdpath(f, sizeof f, 2, "/sq");
+core: a history read back counts as changes to save~test TESTS=core_undo_kept~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = b->jerr = 0;~	b->saved_seq = 0;¶	b->changed = b->jerr = 0;
+core: the first typing after a crash's text joins its change~test TESTS=core_undo_kept~~src/core/core.c~	undo_close(b->undo);¶	text_free(b->text);¶~	text_free(b->text);¶
+core: redo of a join forgets the joined line (test_core_undo)~test TESTS=core_undo~~src/core/core.c~n < before && !(u && u->join)) last~n < before) last
+core: an undo group takes its neighbour's marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~	if (u && (u->b != b || u->seq != seq)) u = NULL;~	(void)0;
+core: a mark on a line deleted from mid-line stays off the joined line (test_core_undo)~test TESTS=core_undo~~src/core/core.c~{ m->line = L; m->col += col; }~{ m->col += col; }
+core: the change list is not a list of marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~if (k < (size_t)b->nchange) return &b->change[k];~if (k < (size_t)b->nchange) continue;
+core: a group's marks are saved again at each of its edits (test_core_undo)~test TESTS=core_undo~~src/core/core.c~	if (undo_seq(b->undo) == seq) return;~	if (seq == (unsigned long)-1) return;
+core: a write skips the BufWritePre (test_keys_gq's format on :w)~test TESTS=keys_gq~~src/core/core.c~	keys_write_pre(e);¶~
+core: a group an edit opens saves no marks (test_core_undo)~test TESTS=core_undo~~src/core/core.c~				umarks_new(b, seq, snap, mcs);~				(void)seq, (void)mcs;
+core: multiple cursors: undo leaves the cursors out of place order (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~a[j - 1].at > a[j].at; j--)~a[j - 1].at > a[j].at && 0; j--)
+core: :wa hides a failed write behind the next message (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n) core_msg(e, "%.*s"~	if (0) core_msg(e, "%.*s"
+core: :wa tells only the first failure (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~	if (n > 1) core_float(~	if (0) core_float(
+core: the lists' marks not moved by a join (test_core_undo, review of PR 310 R14)~test TESTS=core_undo~~src/core/core.c~	Mark *m;¶	for (size_t i = 0; (m = list_mark(e, b, &i));) col_adjust(m, line, mincol, line_amount, col_amount, spaces_removed);~
+core: the full change list drops its newest entry (recorded traces)~test TESTS=~~src/core/core.c~if (full) memmove(~if (0) memmove(
+core: a change 80 columns left of the last one is no new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 79 < m.col
+core: :wa formats a hidden file with another file's cursor~test TESTS=keys_gq~~src/core/core.c~w.buf = b, w.line = w.col = 0;~w.buf = b;
+core: :wa leaves an unlisted buffer unsaved~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;
+keys: CTRL-R . does not quote a trailing ^, so CTRL-D after it deletes the indent (recorded traces)~test TESTS=~~src/keys/edit.c~(no_esc || (k[0] == 4 && count > 1))) last = k[--n];~(0)) last = k[--n];
+keys: a linewise put ends '] on the last byte, so gv after V p of a 4-byte character lands inside it (recorded traces)~test TESTS=~~src/keys/ops.c~end > yll ? end - 1 : (long)uni_gprev((const unsigned char *)yle, (size_t)yll, (size_t)end);~end - 1 + 0 * (long)(yle - yle);
+keys: CTRL-V Del inserts nothing, not <Del> (recorded traces)~test TESTS=~~src/keys/edit.c~{ KEY_DEL, "<Del>" }, ~
+keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (reg->type == MLINE && !(flags & PUT_LINE_SPLIT) && !is_empty_buf() ?~if (0 ?
+keys: gq leaves the cursor on the last paragraph line, not the last line it went over (recorded traces)~test TESTS=~~src/keys/ops.c~	}¶	W->line = (size_t)l;¶}~	}¶}
+keys: gq} stays on the paragraph's last line instead of going to the next (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->end_adjusted && (long)W->line < nlines() - 1) W->line++;~	if (0) W->line++;
+keys: gq after ^ CTRL-D does not give the first broken line the indent back (recorded traces)~test TESTS=~~src/keys/ops.c~		if (!ind) ind = old_indent;~
+keys: gq joins a whole paragraph before breaking it, so its undo grows with the square of its size (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~force_format = ml_len(l) > max_len;~force_format = 0 * max_len;
+keys: Insert mode drops a typed or register CTRL-L instead of inserting it (recorded traces)~test TESTS=~~src/keys/edit.c~if (c < ' ' && !has("\t\x02\x06\x0c\x1a\x1c\x1f", c)) break;~if (c < ' ' && c != 26 && c != '\t') break;
+keys: a charwise delete that ends before it starts (]] with an operator past a last line starting with }) deletes a huge byte count (recorded traces)~test TESTS=~~src/keys/ops.c~			if (n > 0) replace_bytes(l, c, n, "", 0);~			replace_bytes(l, c, n, "", 0);
+keys: :Format sends verible --lines (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (k == 2 && (a || z < len)) snprintf(~	if (k == 2) snprintf(
+keys: verible's stderr goes into the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (stream == 1 && b)~	if (stream && b)
+keys: :Format on a Zig file that does not parse, or with no zig fmt for the zig on PATH, says nothing (test_keys_gq, zig)~test TESTS=keys_gq~~src/keys/ops.c~		if (k == 3 && r != -2 && r) core_msg(E, r == -1 ? "zig fmt: the file does not parse" : "zig fmt: none for the zig on PATH, only 0.15 to 0.17");¶~¶
+keys: gq over several lines sends clang-format the first line only (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"--lines=%zu:%zu", l0, l1~"--lines=%zu:%zu", l0, l0
+keys: dotnet format given the others' 1 s (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~k == 5 ? 30000 : 1000)~1000)
+keys: :w runs clang-format on a file with no line changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (!nc) { *res = in, *n = len; return 0; }~	if (!nc) nc = -1;
+keys: a C file new since HEAD is not laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	if (bad) return -1;¶	/* "<object>~	if (bad) return 0;¶	/* "<object>
+keys: an unchanged CR LF file's last line without its newline is laid out on :w (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"\r\n", z < len ? 2 : 0)~"\r\n", 2)
+keys: git that ends before the text is sent leaves the file unformatted (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~if (in && proc_write(id, in, len)) bad = 1;~if (in) bad |= proc_write(id, in, len);
+keys: dotnet format's CRs reach the buffer (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), ~
+keys: dotnet format's stdout kept before the file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~on = file_crlf(out, on), vout.n = 0, ~on = file_crlf(out, on), 
+keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)~test TESTS=~~src/keys/ops.c~	if (did) changed(oap->start.lnum, oap~	if (0 && did) changed(oap->start.lnum, oap
+keys: gq moves a mark in the blanks at its break (recorded traces)~test TESTS=~~src/keys/ops.c~(size_t)q, 1, b.n - 1 - q, 0);~(size_t)foundcol, 1, b.n - 1 - q, 0);
+keys: CTRL-T in a block insert counts from the character, not from the column past it (recorded traces)~test TESTS=~~src/keys/edit.c~	long vcol = getviscol(), start_col~	long vcol = vcol_of(l, (long)W->col), start_col
+keys: cc in Racket keeps the old indent (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->motion_type == MLINE) fix_indent();¶~¶
+keys: a Lisp indent on an empty line stays when Insert mode ends (recorded traces)~test TESTS=~~src/keys/edit.c~	if (linewhite((long)W->line)) did_ai_flag = 1;~
+keys: = leaves '[ and '] alone (recorded traces)~test TESTS=~~src/keys/ops.c~	beginline(BL_SOL | BL_FIX);¶	b_op_start = oap->start;¶	b_op_end = oap->end;~	beginline(BL_SOL | BL_FIX);
+keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~	B->tick++;            /* its changed_lines()~	(void)0;            /* its changed_lines()
+keys: multiple cursors: a reload keeps the cursors (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~	if (r) return r;¶	mc_drop(b);~	if (r) return r;
+keys: multiple cursors: the register "" uses is the last replay's (test_keys_mc)~test TESTS=keys_mc~~src/keys/ops.c~	else y_previous = base_prev;~
+keys: multiple cursors: Enter leaves a cursor after it on the line it split (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));~		if (splice) mc_hold(0), core_mc_follow(B, a, 0, 0);
+keys: CTRL-A on a block that cuts a number leaves the digits before the cut (recorded traces)~test TESTS=~~src/keys/ops.c~	long todel = length;~	long todel = length - 1;
+keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)~test TESTS=~~src/keys/ops.c~	changed(oap->start.lnum, 0);   /*~	/*
+keys: Del on a combining mark leaves its blank (recorded traces)~test TESTS=~~src/keys/edit.c~c = (long)(W->col = (size_t)head(ml_get(l), (long)W->col));~c = (long)W->col;
+keys: a block I that Up took to an earlier line is copied to the block's lines (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && lt(~	if (lt(
+keys: a formatter's output that stops in a line is taken~test TESTS=keys_gq~~src/keys/ops.c~(!match_trim(&now, vout.n) || vout.s[vout.n - 1] != '\n');~!match_trim(&now, vout.n);
+paste: Replace mode inserts it~test TESTS=~~src/keys/edit.c~n < left ? n : left, pasted.s~0 * (n < left ? n : left), pasted.s
+keys: ]p gives each line the cursor's indent (recorded traces)~test TESTS=~~src/keys/ops.c~if (*diff == MAXCOL) *diff = orig~*diff = orig
+keys: = that changes no indent is a change for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if (first >= 0) changed(first, 0);~changed(first >= 0 ? first : start, 0);
+keys: a block insert after CTRL-O keeps the line of the insert before it (recorded traces)~test TESTS=~~src/keys/edit.c~	if (ins_at_eol) o_lnum = (long)W->line;   /* edit()~	/* edit()
+keys: a block change leaves `. where it wrote last (recorded traces)~test TESTS=~~src/keys/ops.c~	check_cursor();¶	if (oap->start.lnum + 1 < nlines()) changed(oap->start.lnum + 1, 0);¶~	check_cursor();¶
+keys: ]p forgets the bytes the last line lost (recorded traces)~test TESTS=~~src/keys/ops.c~		lost = len - ml_len(l);¶~
+keys: CTRL-A marks the number, not column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~if (do_addsub(oap->op_type, &pos, 0, amount, 0)) changed(pos.lnum, 0);~if (do_addsub(oap->op_type, &pos, 0, amount, 0)) changed(pos.lnum, pos.col);
+keys: Home and End in Insert mode keep the wanted column (recorded traces)~test TESTS=~~src/keys/edit.c~		W->want = c == KEY_HOME ? 0 : WANT_EOL;¶~
+keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~ || (c == KEY_BS && !lit.i && !key_stuffed)~
+keys: a block insert is repeated though a Delete joined its lines (recorded traces)~test TESTS=~~src/keys/ops.c~		if (oap->end.lnum < nlines()) block_insert(~		block_insert(
+keys: a join keeps the column past the line's end that a block's c and Right left (recorded traces)~test TESTS=~~src/keys/ops.c~setcur((Pos){ l0, col, 0 });~setcur((Pos){ l0, col, cur().coladd });
+keys: a : typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~	return c == ':' || (white~	return (white
+keys: a page key in Insert mode leaves Go's { where a hand-made indent put it (recorded traces)~test TESTS=~~src/keys/edit.c~1 : -1, 1))) start_arrow(t), can_cindent = 1;~1 : -1, 1))) start_arrow(t);
+keys: BS deletes back to a tab stop in a Go line's text (recorded traces)~test TESTS=~~src/keys/edit.c~(in_indent || go_buf() ? in_indent :~(in_indent ? in_indent :
+keys: a ] typed first in a Go line does not indent it (recorded traces)~test TESTS=~~src/keys/edit.c~has("{})]#", c)~has("{})#", c)
+keys: a block's A pads a short line with 256 blanks at most (recorded traces)~test TESTS=~~src/keys/ops.c~bspaces(&sp, bd.endspaces);~bspaces(&sp, bd.endspaces < 256 ? bd.endspaces : 256);
+keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)~test TESTS=~~src/keys/ops.c~totlen - 1 : 0, 0 };~totlen - 1 : 0, b_op_end.coladd };
+keys: a block put keeps the cursor's offset, so the next one counts it again (recorded traces)~test TESTS=~~src/keys/ops.c~		setcur((Pos){ (long)W->line, (long)W->col, 0 });~		
+keys: Visual r CR from inside a Tab stops one character early (recorded traces)~test TESTS=~~src/keys/ops.c~			if (gchar_cursor() == '\t') setcur((Pos){ p.lnum, p.col, 0 });~			
+snip: unmapped S-Tab does nothing in Insert mode~test TESTS=snip~~src/keys/edit.c~	case KEY_S_TAB:   /* an unmapped <S-Tab> is a Tab (insert_handle_key's K_S_TAB) */¶~
+core: :w keeps no undo (UndoKeep_nowrite)~test TESTS=core_undo_kept~~src/core/core.c~	int r = undo_keeps(b) && (undo_write~	int r = 0 && (undo_write
+core: an undo file that cannot be written is not said~test TESTS=core_undo_kept~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (undo_keep(b) && 0) 
+core: a file read again keeps no undo (UndoKeep_noreload)~test TESTS=core_undo_kept~~src/core/core.c~	if (b->saved_seq) undo_keep(b);~	(void)0;
+core: an undo file that cannot be written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (undo_keep(b)) 
+core: an undone insert at a line start counts as lines removed (test_core_undo)~test TESTS=core_undo~~src/core/core.c~at_start && n < before &&~at_start &&
+core: marks kept for 3 undo groups only (test_core_undo)~test TESTS=core_undo~~src/core/core.c~enum { UMARKS_MAX = 2000, UMARKS_TRIM = 64 };~enum { UMARKS_MAX = 3, UMARKS_TRIM = 64 };
+core: '> on a line deleted from mid-line stays off the joined line (test_core_undo)~test TESTS=core_undo~~src/core/core.c~nodel_join(&b->mark[MARK_GT], L, d, col);~(void)0;
+core: another buffer's jump list entries move with this one (test_core_undo)~test TESTS=core_undo~~src/core/core.c~if (w->jump[k].buf == b) return &w->jump[k].m;~return &w->jump[k].m;
+core: a split marks the next edit a join (test_core_undo)~test TESTS=core_undo~~src/core/core.c~	if (line_amount < 0) join_next = b;~	if (line_amount) join_next = b;
+core: a charwise delete from a line's start to a line's end moves the other windows' top as del_lines() does (recorded traces)~test TESTS=~~src/core/core.c~ && join_next != b;~;
+core: multiple cursors: undo leaves the cursors where the inverse edits put them (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~if (s[k].id == a[i].id) a[i].at = s[k].at;~if (s[k].id == a[i].id) (void)0;
+core: multiple cursors: an insert's region starts move with the text put in at them (conform-mc replay)~test TESTS=keys_mc~~src/core/core.c~c->id <= SIZE_MAX / 2, pos, ndel, nins);~1, pos, ndel, nins);
+core: :wa formats the current buffer, not the one it writes (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~		e->buf = b, e->win = bw ? bw : &w;~
+core: :wa does not say which buffer has no name (test_keys_gq)~test TESTS=keys_gq~~src/core/core.c~				if (!b->path) core_msg(e, "E141~				if (0) core_msg(e, "E141
+core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
+core: another window's place in the change list is not moved (recorded traces)~test TESTS=~~src/core/core.c~w->changeidx += (w->changeidx == b->nchange) - (full && w->changeidx);~w->changeidx += 0;
+core: 79 columns off is already a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~z->col + 79 < m.col || m.col + 79 < z->col~z->col + 78 < m.col || m.col + 78 < z->col
+core: :wa formats a file apart from the window that shows it, whose cursor slips~test TESTS=keys_gq~~src/core/core.c~*bw = e->wins;~*bw = NULL;
+keys: Delete at the end of the last line keeps redo (recorded traces)~test TESTS=~~src/keys/edit.c~	} else if (ins_need_undo && !u_save_cursor()) ins_need_undo = 0;~	} else if (ins_need_undo) ins_need_undo = 0;
+keys: block I ignores a cursor moved before typing, so C-v j I Right x puts the wrong text below (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && !bd.is_MAX && !did_indent) {~	if (0) {
+keys: a block change that starts past a short line's end leaves that line without its spaces (recorded traces)~test TESTS=~~src/keys/ops.c~		if (virtual_op && (cur().coladd > 0 || gchar_cursor() == 0)) coladvance_force(getviscol());~		if (0) coladvance_force(getviscol());
+keys: after a block change whose text broke the line, the cursor stays inside a character (recorded traces)~test TESTS=~~src/keys/ops.c~Esc") */¶	W->col = (size_t)head(ml_get((long)W->line), (long)W->col);¶}~Esc") */¶}
+keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~	return n > k && !memcmp(B->path + n - k, ext, k);~	return n > k && 0;
+keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)~test TESTS=~~src/keys/ops.c~if (need_set_indent) set_indent(~if (need_set_indent && 0) set_indent(
+keys: gq joins a nroff paragraph macro line into the paragraph (recorded traces)~test TESTS=~~src/keys/ops.c~return linewhite(l) || startPS(l, 0, 0);~return linewhite(l);
+keys: gq gives every later break the indent from ^ CTRL-D (recorded traces)~test TESTS=~~src/keys/ops.c~		old_indent = 0;¶		Sbuf b~		Sbuf b
+keys: u after a gq that changed nothing puts the cursor on the first line, not back where gq was typed (recorded traces)~test TESTS=~~src/keys/ops.c~	u_save((size_t)oap->start.lnum, (size_t)oap->end.lnum + 1);~	u_save((size_t)oap->start.lnum, (size_t)oap->start.lnum);
+keys: internal_format() does not validate w_virtcol on each line, so a stale textwidth column survives a gq that moved the cursor (recorded traces)~test TESTS=~~src/keys/ops.c~		W->col = (size_t)c;¶		validate_virtcol();~		W->col = (size_t)c;
+keys: verible without Davy's 4-space indent (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~"verible-verilog-format", "--indentation_spaces=4", "-"~"verible-verilog-format", "-", NULL
+keys: verible's edit runs to the end of the text, so the cursor below it moves onto other text (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~			while (q < len - p && q < n - p && in[len - 1 - q] == res[n - 1 - q]) q++;¶~
+keys: .svh, .v and .vh buffers are not formatted with Verible (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~is_ft(".sv") || is_ft(".svh") || is_ft(".v") || is_ft(".vh")~is_ft(".sv")
+keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~argv[0] = "clang-format", argv[1] = name,~argv[0] = "clang-format", argv[1] = "-",
+keys: gq formats one line less than the operator covers (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1), 0);~(size_t)oap->end.lnum), 0);
+keys: dotnet format's copy named by the path as typed (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~real : B->full, *b~real : B->path, *b
+keys: :Format of a C file in a repository lays out only the lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~int nc = k == 4 && save ?~int nc = k == 4 && (save || 1) ?
+keys: clang-format is told only the first lines changed since HEAD (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~for (int i = 0; i < nc; i++, s +=~for (int i = 0; i < 1; i++, s +=
+keys: :w through a symlink lays out the whole file (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~!file_real(B->full, real)~!file_full(B->full, real)
+keys: a .cs buffer has no formatter (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~f && !strcmp(f, "cs") ? 5 : is_ft(".odin") ? 6 :~is_ft(".odin") ? 6 :
+keys: dotnet format given a CR LF copy (test_keys_gq)~test TESTS=keys_gq~~src/keys/ops.c~file_save(name, B->text, len, 0, &fid~file_save(name, B->text, len, B->dos, &fid
+keys: a click in Insert mode is ignored (recorded traces)~test TESTS=~~src/keys/edit.c~if (c >= KEY_MOUSE) { ins_mouse(c); break; }~if (c >= KEY_MOUSE) { if (0) ins_mouse(c); break; }
+keys: gq leaves the marks and the other windows' cursors before the break (recorded traces)~test TESTS=~~src/keys/ops.c~		core_mark_join(E, (size_t)l, (size_t)q, 1, b.n - 1 - q, 0);   /* open_line()'s OPENLINE_MARKFIX */¶~
+keys: gq leaves a mark on the first character it moves (recorded traces)~test TESTS=~~src/keys/ops.c~(size_t)q, 1, b.n - 1 - q, 0);~(size_t)q + 1, 1, b.n - 1 - q, 0);
+keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();¶		else insert_check(1);~		if (!ins_esc(0)) insert_check(1);
+keys: Enter after a Racket comment does not continue it (recorded traces)~test TESTS=~~src/keys/edit.c~	long lead = insert && lisp() ? comment_leader(line, c, 1) : 0, lw = 0;~	long lead = 0, lw = 0;
+keys: CTRL-T and CTRL-D keep an unused autoindent (recorded traces)~test TESTS=~~src/keys/edit.c~	change_indent(n);¶	if (did_ai_flag && !linewhite(l)) did_ai_flag = 0;~	change_indent(n);
+keys: Replace mode's Enter does not stack the leader (recorded traces)~test TESTS=~~src/keys/edit.c~i < ind + lead; i++) replace_push_nul();~i < ind; i++) replace_push_nul();
+keys: multiple cursors: J moves the cursors as one edit of the lines, not joint by joint (conform-mc replay)~test TESTS=keys_mc~~src/keys/ops.c~		if (t > 0) core_mc_follow(B, ~		if (t < 0) core_mc_follow(B, 
+keys: multiple cursors: a buffer filled anew keeps the cursors (test_keys_mc)~test TESTS=keys_mc~~src/core/core.c~	undo_drop(b);¶	mc_drop(b);~	undo_drop(b);
+keys: multiple cursors: an insert span's Esc takes the autoindent it began with (test_keys_mc)~test TESTS=keys_mc~~src/keys/edit.c~did_ai_flag && !mc_ins_replaying() && (esc~did_ai_flag && (esc
+keys: Shift-Tab left out of a macro (recorded traces)~test TESTS=~~src/keys/ops.c~ { KEY_S_TAB, 'k', 'B' },~
+keys: CTRL-V o takes an 8 as an octal digit (recorded traces)~test TESTS=~~src/keys/edit.c~if (d < 0 || d > 7) brk = 1;~if (d < 0) brk = 1;
+keys: c on a selection up to the line end scrolls the view (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l)~if (oap->op_type == OP_DELETE && !virtual_op && c > 0 && c + n >= ml_len(l)
+keys: "9 names no register (recorded traces)~test TESTS=~~src/keys/ops.c~((r >= '0' && r <= '9') || (r >= 'a'~((r >= '0' && r < '9') || (r >= 'a'
+keys: a formatter that prints nothing empties the file on :w~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim~	bad |= 0 && match_trim
+keys: a file of blanks that a formatter empties is refused~test TESTS=keys_gq~~src/keys/ops.c~	bad |= match_trim(&was, len) &&~	bad |= match_trim(&was, len) + 1 &&
+put: text ending in a line break takes the line's marks along~test TESTS=~~src/core/core.c~	putting = 1;~	putting = 0;
+keys: ]p indents a C file's # line (recorded traces)~test TESTS=~~src/keys/ops.c~if (len && (*s != '#' || !cindent)) {~if (len && (*s || cindent)) {
+keys: CTRL-V Home inserts nothing, not <Home> (recorded traces)~test TESTS=~~src/keys/edit.c~{ KEY_HOME, "<Home>" }, ~
+keys: ]p in a .glsl file indents its # lines (recorded traces)~test TESTS=~~src/keys/ops.c~|| !strcmp(f, "glsl"));~);
+keys: a delete over lines forgets the change on its last line for g; (recorded traces)~test TESTS=~~src/keys/ops.c~			changed(sl, oap->start.col);   /* truncate_line(), before the joined line's change list entries move here */¶~
+keys: ]p indents a charwise put from its first line (recorded traces)~test TESTS=~~src/keys/ops.c~lnum + 1 - y_size + (y_type == MCHAR), lnum + 1, orig, &diff)~lnum + 1 - y_size, lnum + 1, orig, &diff)
+keys: a block delete leaves no change mark (recorded traces)~test TESTS=~~src/keys/ops.c~		check_cursor_col();¶		changed((long)W->line, (long)W->col);~		check_cursor_col();¶		core_changing = 0;
+keys: End in Insert mode stops on the last character (recorded traces)~test TESTS=~~src/keys/edit.c~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		W->want~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		if (c == KEY_END) dec_cursor();¶		W->want
+keys: Ctrl-V then the code 127 inserts <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~(c == KEY_BS && !lit.i && !key_stuffed)~(c == KEY_BS && !key_stuffed)
+keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces)~test TESTS=~~src/keys/ops.c~if ((c >= 0x80 || nc >= 0x80) && B->change_new)~if (0)
+keys: Go's Tab key inserts spaces (recorded traces)~test TESTS=~~src/keys/edit.c~		if (!go_buf()) { ins_tab(); break; }~		if (1) { ins_tab(); break; }
+keys: else typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~(c == 'e' && W->col >= 4 &&~(c == 'e' && W->col >= 4000 &&
+keys: Page Up in Insert mode leaves Go's } where a hand-made indent put it (recorded traces)~test TESTS=~~src/keys/edit.c~1 : -1, 1))) start_arrow(t), can_cindent = 1;~1 : -1, 1))) start_arrow(t), can_cindent = c == KEY_PGDN;
+keys: J in Go keeps the // of a joined comment line (recorded traces)~test TESTS=~~src/keys/ops.c~if (use_formatoptions && (lisp() || go_buf())) {~if (use_formatoptions && lisp()) {
+keys: r CTRL-V CR on a block breaks its lines (recorded traces)~test TESTS=~~src/keys/ops.c~if (cr || (c != '\r' && c != '\n')) {~if (c != '\r' && c != '\n') {
+keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
+keys: whole lines put over a selection take the line's marks down with its rest (recorded traces)~test TESTS=~~src/keys/ops.c~			append_lines(l, ml_get(l) + c, n - c);   /* a mark on the line stays on it */¶			replace_bytes(l, c, n - c, "", 0);~			replace_bytes(l, c, 0, "\n", 1);
+keys: a Visual put over several lines keeps the offset a block left (recorded traces)~test TESTS=~~src/keys/ops.c~			setcur((Pos){ sl, oap->start.col, 0 });~			
+snip: the core never tells the stops of an edit~test TESTS=snip~~src/core/core.c~	snip_edit(b, t, pos, ndel, ins, nins);~
+snip: a character area misses its last character~test TESTS=snip~~src/core/core.c~c2 + uni_glen(l, len, c2) : len + 1~c2 + uni_glen(l, len, c2) - 1 : len + 1
+core: a crash's text is shown without a change of its own (UndoKeep_ontree)~test TESTS=core_undo_kept~~src/core/core.c~	int r = !p || undo_record(b->undo, 0, p,~	int r = !p || undo_record(undo_new(), 0, p,
+core: the changes of a history read back reach nobody, the journal neither~test TESTS=core_undo_kept~~src/core/core.c~	undo_hook(b->undo, undo_seen, b);¶	if (!path) return 0;~	if (!path) return undo_hook(b->undo, undo_seen, b), 0;
+core: the connections file's undo is kept once the file is gone, passwords and all~test TESTS=core_undo_kept~~src/core/core.c~	return b->full && b->id.exists && ~	return b->full && 
+core: no undo kept when another program's version was set aside~test TESTS=keys_gq~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (r == SAVE_OK && undo_keep(b) && !*said) 

@@ -1,0 +1,7 @@
+caught: 3801 sequences: 1 differ from Neovim	core: u leaves `. where the change was (recorded traces)	40s
+caught: 3801 sequences: 1 differ from Neovim	keys: gq leaves '] where the last edit was (recorded traces)	39s
+caught: 3801 sequences: 2 differ from Neovim	keys: gq leaves '[ where the last join was (recorded traces)	41s
+caught: 3801 sequences: 2 differ from Neovim	keys: '. after an undone insert is the first line changed, not the one it began on (recorded traces)	40s
+caught: 3801 sequences: 1 differ from Neovim	keys: '. after a redo is the last line changed (recorded traces)	40s
+caught: 3801 sequences: 2 differ from Neovim	keys: CTRL-T inside a new Tab pads space by space, so '. is the last (recorded traces)	42s
+END

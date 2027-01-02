@@ -1,0 +1,38 @@
+ab\ncd\nef\n | jji<BS>x<Esc>u`.
+ab\ncd\nef\n | jji<BS><Esc>u`.
+ab\ncd\nef\n | jji<BS><BS><BS><BS>x<Esc>u`.
+ab\ncd\nef\n | jjA<C-u><C-u>x<Esc>u`.
+ab\ncd\nef\n | jA<Del>x<Esc>u`.
+ab\ncd\nef\n | jix<CR>y<CR>z<Esc>u`.
+ab\ncd\nef\n | jji<BS>x<Esc>u<C-r>`.
+ab\ncd\nef\n | jji<BS>x<Esc>uu`.
+ab\ncd\nef\n | ddjji<BS>x<Esc>uu`.
+ab\ncd\nef\n | jji<BS>x<Esc>ug;rZ
+ab\ncd\nef\n | jddu`.
+ab\ncd\nef\n | jJu`.
+ab\ncd\nef\n | Vjj>uG`.
+ab\ncd\nef\n | jddpu`.
+ab\ncd\nef\n | jji<BS>x<Esc>Gu.`.
+ab\ncd\nef\n | u`.rZ
+ab\ncd\nef\n | xuu`.rZ
+ab\ncd\nef\n | Gxggdduu`.rZ
+ab\ncd\nef\n | jjo<BS><BS>x<Esc>u`.
+ab\ncd\nef\n | :2,3s/./X/<CR>u`.
+ab\ncd\nef\n | jjixy<Esc>ggdGu`.uG`.
+a b\nc d\n | lgqj`[
+a b\nc d\n | lgqj`]
+a b\nc d\n | jlgqk`]rZ
+a b\nc d\n | jlgqk`[rZ
+a b\nc d\n | lgqju`]
+a b\nc d\n | lgqjjgqq`[
+a b\n\nc d\n | lvGgq`]rZ
+a b\n\nc d\n | l<C-v>Gbgq`[rZ
+a b\nc d\n | lgqj.`[rZ
+a b\nc d\n | lgqjyy`[p
+    \n | li<C-t><Esc>`. | .go
+    \n | li<C-t><C-t><C-d><Esc>`. | .go
+ \t  \n | lli<C-t><Esc>`. | .go
+ \t  \n | i<C-d><Esc>`. | .go
+  \t  x\n | lli<C-d><Esc>`. | .go
+  \t  x\n | llR<C-t><Esc>`. | .go
+      \t  x\n | 4li<C-d><C-d>x<Esc>u | .go

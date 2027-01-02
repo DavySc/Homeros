@@ -1,0 +1,225 @@
+caught: FAIL test_core_undo	core: undo does not bring back the group's marks (test_core_undo)	3s
+caught: FAIL test_core_undo	core: a reused buffer keeps the old undo marks (finding 7) (test_core_undo)	4s
+caught: FAIL test_core_undo	core: undo forgets that a step joined lines (test_core_undo)	3s
+caught: FAIL test_core_undo	core: a list mark on a line deleted from mid-line stays off the joined line (test_core_undo)	3s
+caught: FAIL test_core_undo	core: the jump list is not a list of marks (test_core_undo)	3s
+caught: 3801 sequences: 2 differ from Neovim	core: the wanted column on a Tab follows the Visual rule while the keys still show Visual mode (recorded traces)	100s
+caught: FAIL test_core_undo	core: a group the keys open saves no marks (test_core_undo)	5s
+caught: FAIL test_keys_mc	core: multiple cursors: an edit does not move the cursors (conform-mc replay)	4s
+caught: FAIL test_keys_gq	core: :wa stops at the first buffer that fails (test_keys_gq)	4s
+caught: FAIL test_keys_gq	core: :wa leaves the buffer it wrote current (test_keys_gq)	5s
+caught: FAIL test_keys_gq	core: written hides what the formatter said	5s
+caught: 3801 sequences: 27 differ from Neovim	core: the change list never grows (recorded traces)	136s
+caught: 3801 sequences: 6 differ from Neovim	core: an operator's every edit counts for g; (recorded traces)	131s
+caught: FAIL test_keys_gq	core: :wa puts one file's message before the next one's	5s
+caught: FAIL test_keys_gq	core: :wa does not tell where another program's version is kept	5s
+caught: 3801 sequences: 2 differ from Neovim	keys: BS in Replace mode puts back one byte, not the whole cluster (recorded traces)	141s
+caught: 3801 sequences: 4 differ from Neovim	keys: a linewise change deletes its lines with the cursor on the first, so undo after 3S puts the cursor a line too high (recorded traces)	121s
+caught: 3801 sequences: 5 differ from Neovim	keys: CTRL-V then a special key inserts nothing, not its name (recorded traces)	136s
+caught: 3801 sequences: 3 differ from Neovim	keys: o's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)	142s
+caught: 3801 sequences: 55 differ from Neovim	keys: gq breaks before the blank at textwidth, not at it (recorded traces)	133s
+caught: 3801 sequences: 3 differ from Neovim	keys: u after gq puts the cursor at the start of the lines, not where gq was typed (recorded traces)	150s
+caught: 3801 sequences: 31 differ from Neovim	keys: gq breaks a line in its indent (recorded traces)	191s
+caught: 3801 sequences: 9 differ from Neovim	keys: gq ignores the window's width (recorded traces)	128s
+caught: FAIL test_keys_gq	keys: the cursor below sqlfmt's edit does not move with it, so it lands on other text (test_keys_gq)	5s
+caught: 3801 sequences: 3 differ from Neovim	keys: gq on a long line it cannot break recomputes w_virtcol, so a later gg keeps the cursor's column, not textwidth (recorded traces)	115s
+caught: FAIL test_keys_gq	keys: gq sends verible the whole text, not its lines (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: a hanging verible is never killed (test_keys_gq)	15s
+caught: FAIL test_keys_gq	keys: a whole-text format replaces the whole text, so a mark on a line it leaves is lost (test_keys_gq, zig)	14s
+caught: FAIL test_keys_gq	keys: gq sends clang-format verible's --lines a-b (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: a failed verible's output is applied, emptying the buffer (test_keys_gq)	5s
+caught: FAIL test_keys_gq	keys: :w lays out all of a C file in a repository, not only the lines changed since HEAD (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: a CR LF file's lines all count as changed since HEAD (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: an unchanged last line without its newline is laid out on :w (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: a blame.ignoreRevsFile the repository lacks lays out the whole file (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: dotnet format's copy left beside the file (test_keys_gq)	8s
+caught: FAIL test_keys_gq	keys: dotnet format runs on an unwritten copy (test_keys_gq)	15s
+caught: 3801 sequences: 9 differ from Neovim	keys: Insert mode does not keep the window on the cursor while keys come, so a long CTRL-R scrolls it sideways only at the end (recorded traces)	128s
+caught: 3801 sequences: 1 differ from Neovim	keys: gq's new indent is not counted in the marks it moves (recorded traces)	123s
+caught: 3801 sequences: 3 differ from Neovim	keys: Enter at a line's start is two places in the change list (recorded traces)	117s
+caught: 3801 sequences: 19 differ from Neovim	keys: = indents the first of several lines too (recorded traces)	134s
+caught: 3801 sequences: 6 differ from Neovim	keys: J keeps the ; of a joined Racket comment line (recorded traces)	143s
+caught: 3801 sequences: 11 differ from Neovim	keys: CTRL-U in Racket does not redo the indent (recorded traces)	152s
+caught: 3801 sequences: 46 differ from Neovim	keys: the wheel in Insert mode taken as a click (recorded traces)	138s
+caught: 2727 sequences: 11 differ from Neovim	keys: multiple cursors: g; goes to another cursor's change (conform-mc replay)	104s
+caught: FAIL test_keys_mc	keys: multiple cursors: every replay writes the clipboard (test_keys_mc)	8s
+caught: FAIL test_keys_mc	keys: multiple cursors: a counted change runs in spans at the cursors (conform-mc replay)	6s
+caught: 3801 sequences: 2 differ from Neovim	keys: a block I whose CTRL-U or Left went before the block keeps its old start (recorded traces)	130s
+caught: 3801 sequences: 1 differ from Neovim	keys: CTRL-V x takes three digits (recorded traces)	137s
+caught: 3801 sequences: 1 differ from Neovim	keys: the view is not looked at before the last repeat of a counted insert (recorded traces)	134s
+caught: 3801 sequences: 2 differ from Neovim	keys: g+ takes the marks of the step before its own (recorded traces)	136s
+caught: FAIL test_keys_gq	keys: a formatter that prints only a line end empties the file on :w	9s
+caught: 3801 sequences: 77 differ from Neovim	paste: a paste in Insert mode is indented as typed text	148s
+caught: 3801 sequences: 2 differ from Neovim	keys: gv then d leaves half a character	123s
+caught: 3801 sequences: 21 differ from Neovim	keys: ]p on a selection takes the split line's whole indent (recorded traces)	118s
+caught: 3801 sequences: 2 differ from Neovim	keys: Page Down left out of a macro (recorded traces)	111s
+caught: 3801 sequences: 2 differ from Neovim	keys: a block insert leaves `. where it wrote last (recorded traces)	118s
+caught: 3801 sequences: 1 differ from Neovim	keys: ]p indents empty lines (recorded traces)	131s
+caught: 3801 sequences: 1 differ from Neovim	keys: a recorded End plays back as another key (recorded traces)	132s
+caught: 3801 sequences: 1 differ from Neovim	keys: Visual r marks column 0 (recorded traces)	127s
+caught: 3801 sequences: 1 differ from Neovim	keys: a count of J on the last line is no place for g; (recorded traces)	113s
+caught: 3801 sequences: 2 differ from Neovim	keys: core_set_want() takes a column that coladvance() left unknown (recorded traces)	124s
+caught: 3801 sequences: 1 differ from Neovim	keys: a change of case over plain letters on a later line leaves a place for g; too (recorded traces)	132s
+caught: 3801 sequences: 4 differ from Neovim	keys: a typed } does not move back in Go (recorded traces)	121s
+caught: 3801 sequences: 13 differ from Neovim	keys: an indent made by hand in Go is redone by the } after it (recorded traces)	124s
+caught: 3801 sequences: 30 differ from Neovim	keys: Enter in Go keeps the line above's indent (recorded traces)	121s
+caught: 3801 sequences: 3 differ from Neovim	keys: >> in Go counts its tabs from the wrong column (recorded traces)	153s
+caught: 3801 sequences: 2 differ from Neovim	keys: a repeated CTRL-V 127 in Insert mode writes <BS> (recorded traces)	149s
+caught: 3801 sequences: 5 differ from Neovim	keys: a block put forgets how far past the line's end a Visual block left the cursor (recorded traces)	110s
+caught: 3801 sequences: 1 differ from Neovim	keys: CTRL-D in Insert mode after a page down leaves the view a line off (recorded traces)	97s
+caught: 3801 sequences: 1 differ from Neovim	keys: a Visual put up to a line's end keeps the offset a block left (recorded traces)	96s
+caught: FAIL test_snip	snip: Enter in a line moves the rest of it whole	13s
+caught: FAIL test_snip	snip: a block surrounded corner to corner	13s
+caught: FAIL test_core_undo_kept	core: the connections file's undo is kept, passwords and all	6s
+caught: FAIL test_core_undo_kept	core: a history read back counts as changes to save	4s
+caught: FAIL test_core_undo_kept	core: the first typing after a crash's text joins its change	4s
+caught: FAIL test_core_undo	core: redo of a join forgets the joined line (test_core_undo)	3s
+caught: FAIL test_core_undo	core: an undo group takes its neighbour's marks (test_core_undo)	4s
+caught: FAIL test_core_undo	core: a mark on a line deleted from mid-line stays off the joined line (test_core_undo)	3s
+caught: FAIL test_core_undo	core: the change list is not a list of marks (test_core_undo)	3s
+caught: FAIL test_core_undo	core: a group's marks are saved again at each of its edits (test_core_undo)	4s
+caught: FAIL test_keys_gq	core: a write skips the BufWritePre (test_keys_gq's format on :w)	4s
+caught: FAIL test_core_undo	core: a group an edit opens saves no marks (test_core_undo)	3s
+caught: FAIL test_keys_mc	core: multiple cursors: undo leaves the cursors out of place order (test_keys_mc)	4s
+caught: FAIL test_keys_gq	core: :wa hides a failed write behind the next message (test_keys_gq)	5s
+caught: FAIL test_keys_gq	core: :wa tells only the first failure (test_keys_gq)	4s
+caught: FAIL test_core_undo	core: the lists' marks not moved by a join (test_core_undo, review of PR 310 R14)	4s
+caught: 3801 sequences: 3 differ from Neovim	core: the full change list drops its newest entry (recorded traces)	119s
+caught: 3801 sequences: 1 differ from Neovim	core: a change 80 columns left of the last one is no new entry for g; (recorded traces)	134s
+caught: FAIL test_keys_gq	core: :wa formats a hidden file with another file's cursor	5s
+caught: FAIL test_keys_gq	core: :wa leaves an unlisted buffer unsaved	5s
+caught: 3801 sequences: 2 differ from Neovim	keys: CTRL-R . does not quote a trailing ^, so CTRL-D after it deletes the indent (recorded traces)	132s
+caught: 3801 sequences: 1 differ from Neovim	keys: a linewise put ends '] on the last byte, so gv after V p of a 4-byte character lands inside it (recorded traces)	138s
+caught: 3801 sequences: 2 differ from Neovim	keys: CTRL-V Del inserts nothing, not <Del> (recorded traces)	117s
+caught: 3801 sequences: 3 differ from Neovim	keys: a linewise put's undo step starts on the cursor line, so undo moves another window's cursor on it to column 0 (recorded traces)	136s
+caught: 3801 sequences: 9 differ from Neovim	keys: gq leaves the cursor on the last paragraph line, not the last line it went over (recorded traces)	140s
+caught: 3801 sequences: 4 differ from Neovim	keys: gq} stays on the paragraph's last line instead of going to the next (recorded traces)	132s
+caught: 3801 sequences: 2 differ from Neovim	keys: gq after ^ CTRL-D does not give the first broken line the indent back (recorded traces)	147s
+caught: FAIL test_keys_gq	keys: gq joins a whole paragraph before breaking it, so its undo grows with the square of its size (test_keys_gq)	20s
+caught: 3801 sequences: 2 differ from Neovim	keys: Insert mode drops a typed or register CTRL-L instead of inserting it (recorded traces)	145s
+caught: 3801 sequences: 2 differ from Neovim	keys: a charwise delete that ends before it starts (]] with an operator past a last line starting with }) deletes a huge byte count (recorded traces)	131s
+caught: FAIL test_keys_gq	keys: :Format sends verible --lines (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: verible's stderr goes into the buffer (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: :Format on a Zig file that does not parse, or with no zig fmt for the zig on PATH, says nothing (test_keys_gq, zig)	13s
+caught: FAIL test_keys_gq	keys: gq over several lines sends clang-format the first line only (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: dotnet format given the others' 1 s (test_keys_gq)	14s
+caught: FAIL test_keys_gq	keys: :w runs clang-format on a file with no line changed since HEAD (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: a C file new since HEAD is not laid out on :w (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: an unchanged CR LF file's last line without its newline is laid out on :w (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: git that ends before the text is sent leaves the file unformatted (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: dotnet format's CRs reach the buffer (test_keys_gq)	10s
+caught: FAIL test_keys_gq	keys: dotnet format's stdout kept before the file (test_keys_gq)	8s
+caught: 3801 sequences: 13 differ from Neovim	keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)	109s
+caught: 3801 sequences: 1 differ from Neovim	keys: gq moves a mark in the blanks at its break (recorded traces)	102s
+caught: 3801 sequences: 2 differ from Neovim	keys: CTRL-T in a block insert counts from the character, not from the column past it (recorded traces)	132s
+caught: 3801 sequences: 47 differ from Neovim	keys: cc in Racket keeps the old indent (recorded traces)	115s
+caught: 3801 sequences: 1 differ from Neovim	keys: a Lisp indent on an empty line stays when Insert mode ends (recorded traces)	128s
+caught: 3801 sequences: 2 differ from Neovim	keys: = leaves '[ and '] alone (recorded traces)	139s
+caught: 2727 sequences: 6 differ from Neovim	keys: multiple cursors: < on an unindented line does not run again at the cursors, as Neovim's changed_lines() makes it (conform-mc replay)	98s
+caught: FAIL test_keys_mc	keys: multiple cursors: a reload keeps the cursors (test_keys_mc)	9s
+caught: FAIL test_keys_mc	keys: multiple cursors: the register "" uses is the last replay's (test_keys_mc)	7s
+caught: FAIL test_keys_mc	keys: multiple cursors: Enter leaves a cursor after it on the line it split (test_keys_mc)	6s
+caught: 3801 sequences: 28 differ from Neovim	keys: CTRL-A on a block that cuts a number leaves the digits before the cut (recorded traces)	147s
+caught: 3801 sequences: 11 differ from Neovim	keys: < on a selection without an indent leaves the view where the mouse scrolled it (recorded traces)	146s
+caught: 3801 sequences: 1 differ from Neovim	keys: Del on a combining mark leaves its blank (recorded traces)	136s
+caught: 3801 sequences: 1 differ from Neovim	keys: a block I that Up took to an earlier line is copied to the block's lines (recorded traces)	131s
+caught: FAIL test_keys_gq	keys: a formatter's output that stops in a line is taken	9s
+caught: 3801 sequences: 7 differ from Neovim	paste: Replace mode inserts it	139s
+caught: 3801 sequences: 5 differ from Neovim	keys: ]p gives each line the cursor's indent (recorded traces)	139s
+caught: 3801 sequences: 1 differ from Neovim	keys: = that changes no indent is a change for g; (recorded traces)	115s
+caught: 3801 sequences: 5 differ from Neovim	keys: a block insert after CTRL-O keeps the line of the insert before it (recorded traces)	116s
+caught: 3801 sequences: 2 differ from Neovim	keys: a block change leaves `. where it wrote last (recorded traces)	123s
+caught: 3801 sequences: 3 differ from Neovim	keys: ]p forgets the bytes the last line lost (recorded traces)	116s
+caught: 3801 sequences: 1 differ from Neovim	keys: CTRL-A marks the number, not column 0 (recorded traces)	114s
+caught: 3801 sequences: 1 differ from Neovim	keys: Home and End in Insert mode keep the wanted column (recorded traces)	120s
+caught: 3801 sequences: 4 differ from Neovim	keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces)	129s
+caught: 3801 sequences: 2 differ from Neovim	keys: a block insert is repeated though a Delete joined its lines (recorded traces)	132s
+caught: 3801 sequences: 3 differ from Neovim	keys: a join keeps the column past the line's end that a block's c and Right left (recorded traces)	127s
+caught: 3801 sequences: 13 differ from Neovim	keys: a : typed in Go indents nothing (recorded traces)	109s
+caught: 3801 sequences: 2 differ from Neovim	keys: a page key in Insert mode leaves Go's { where a hand-made indent put it (recorded traces)	129s
+caught: 3801 sequences: 1 differ from Neovim	keys: BS deletes back to a tab stop in a Go line's text (recorded traces)	122s
+caught: 3801 sequences: 1 differ from Neovim	keys: a ] typed first in a Go line does not indent it (recorded traces)	121s
+caught: 3801 sequences: 1 differ from Neovim	keys: a block's A pads a short line with 256 blanks at most (recorded traces)	122s
+caught: 3801 sequences: 1 differ from Neovim	keys: a block put leaves ']'s old offset, so the cursor after gP stands past its column (recorded traces)	128s
+caught: 3801 sequences: 1 differ from Neovim	keys: a block put keeps the cursor's offset, so the next one counts it again (recorded traces)	148s
+caught: 3801 sequences: 1 differ from Neovim	keys: Visual r CR from inside a Tab stops one character early (recorded traces)	147s
+caught: FAIL test_snip	snip: unmapped S-Tab does nothing in Insert mode	23s
+caught: FAIL test_core_undo_kept	core: :w keeps no undo (UndoKeep_nowrite)	5s
+caught: FAIL test_core_undo_kept	core: an undo file that cannot be written is not said	13s
+caught: FAIL test_core_undo_kept	core: a file read again keeps no undo (UndoKeep_noreload)	5s
+caught: FAIL test_keys_gq	core: an undo file that cannot be written hides what the formatter said	4s
+caught: FAIL test_core_undo	core: an undone insert at a line start counts as lines removed (test_core_undo)	3s
+caught: FAIL test_core_undo	core: marks kept for 3 undo groups only (test_core_undo)	4s
+caught: FAIL test_core_undo	core: '> on a line deleted from mid-line stays off the joined line (test_core_undo)	3s
+caught: FAIL test_core_undo	core: another buffer's jump list entries move with this one (test_core_undo)	4s
+caught: FAIL test_core_undo	core: a split marks the next edit a join (test_core_undo)	3s
+caught: 3801 sequences: 4 differ from Neovim	core: a charwise delete from a line's start to a line's end moves the other windows' top as del_lines() does (recorded traces)	100s
+caught: FAIL test_keys_mc	core: multiple cursors: undo leaves the cursors where the inverse edits put them (test_keys_mc)	4s
+caught: FAIL test_keys_mc	core: multiple cursors: an insert's region starts move with the text put in at them (conform-mc replay)	4s
+caught: FAIL test_keys_gq	core: :wa formats the current buffer, not the one it writes (test_keys_gq)	5s
+caught: FAIL test_keys_gq	core: :wa does not say which buffer has no name (test_keys_gq)	5s
+caught: 3801 sequences: 6 differ from Neovim	core: every edit is a new entry for g; (recorded traces)	134s
+caught: 3801 sequences: 3 differ from Neovim	core: another window's place in the change list is not moved (recorded traces)	128s
+caught: 3801 sequences: 1 differ from Neovim	core: 79 columns off is already a new entry for g; (recorded traces)	138s
+caught: FAIL test_keys_gq	core: :wa formats a file apart from the window that shows it, whose cursor slips	6s
+caught: 3801 sequences: 14 differ from Neovim	keys: Delete at the end of the last line keeps redo (recorded traces)	122s
+caught: 3801 sequences: 3 differ from Neovim	keys: block I ignores a cursor moved before typing, so C-v j I Right x puts the wrong text below (recorded traces)	131s
+caught: 3801 sequences: 3 differ from Neovim	keys: a block change that starts past a short line's end leaves that line without its spaces (recorded traces)	142s
+caught: 3801 sequences: 4 differ from Neovim	keys: after a block change whose text broke the line, the cursor stays inside a character (recorded traces)	129s
+caught: FAIL test_keys_gq	keys: gq on a .sql buffer is not recognised as SQL (test_keys_gq)	6s
+caught: 3801 sequences: 15 differ from Neovim	keys: gq keeps a Tab in a paragraph's indent instead of making it spaces (recorded traces)	146s
+caught: 3801 sequences: 1 differ from Neovim	keys: gq joins a nroff paragraph macro line into the paragraph (recorded traces)	144s
+caught: 3801 sequences: 1 differ from Neovim	keys: gq gives every later break the indent from ^ CTRL-D (recorded traces)	136s
+caught: 3801 sequences: 1 differ from Neovim	keys: u after a gq that changed nothing puts the cursor on the first line, not back where gq was typed (recorded traces)	112s
+caught: 3801 sequences: 6 differ from Neovim	keys: internal_format() does not validate w_virtcol on each line, so a stale textwidth column survives a gq that moved the cursor (recorded traces)	112s
+caught: FAIL test_keys_gq	keys: verible without Davy's 4-space indent (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: verible's edit runs to the end of the text, so the cursor below it moves onto other text (test_keys_gq)	5s
+caught: FAIL test_keys_gq	keys: .svh, .v and .vh buffers are not formatted with Verible (test_keys_gq)	5s
+caught: FAIL test_keys_gq	keys: clang-format not told the file's name, so it finds no .clang-format (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: gq formats one line less than the operator covers (test_keys_gq)	4s
+caught: FAIL test_keys_gq	keys: dotnet format's copy named by the path as typed (test_keys_gq)	13s
+caught: FAIL test_keys_gq	keys: :Format of a C file in a repository lays out only the lines changed since HEAD (test_keys_gq)	7s
+caught: FAIL test_keys_gq	keys: clang-format is told only the first lines changed since HEAD (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: :w through a symlink lays out the whole file (test_keys_gq)	6s
+caught: FAIL test_keys_gq	keys: a .cs buffer has no formatter (test_keys_gq)	8s
+caught: FAIL test_keys_gq	keys: dotnet format given a CR LF copy (test_keys_gq)	17s
+caught: 3801 sequences: 166 differ from Neovim	keys: a click in Insert mode is ignored (recorded traces)	135s
+caught: 3801 sequences: 6 differ from Neovim	keys: gq leaves the marks and the other windows' cursors before the break (recorded traces)	118s
+caught: 3801 sequences: 1 differ from Neovim	keys: gq leaves a mark on the first character it moves (recorded traces)	121s
+caught: 3801 sequences: 4 differ from Neovim	keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)	134s
+caught: 3801 sequences: 13 differ from Neovim	keys: Enter after a Racket comment does not continue it (recorded traces)	143s
+caught: 3801 sequences: 1 differ from Neovim	keys: CTRL-T and CTRL-D keep an unused autoindent (recorded traces)	149s
+caught: 3801 sequences: 1 differ from Neovim	keys: Replace mode's Enter does not stack the leader (recorded traces)	140s
+caught: 2727 sequences: 25 differ from Neovim	keys: multiple cursors: J moves the cursors as one edit of the lines, not joint by joint (conform-mc replay)	100s
+caught: FAIL test_keys_mc	keys: multiple cursors: a buffer filled anew keeps the cursors (test_keys_mc)	7s
+caught: 2727 sequences: 3 differ from Neovim	keys: multiple cursors: an insert span's Esc takes the autoindent it began with (test_keys_mc)	91s
+caught: 3801 sequences: 8 differ from Neovim	keys: Shift-Tab left out of a macro (recorded traces)	133s
+caught: 3801 sequences: 1 differ from Neovim	keys: CTRL-V o takes an 8 as an octal digit (recorded traces)	137s
+caught: 3801 sequences: 2 differ from Neovim	keys: c on a selection up to the line end scrolls the view (recorded traces)	138s
+caught: 3801 sequences: 1 differ from Neovim	keys: "9 names no register (recorded traces)	112s
+caught: FAIL test_keys_gq	keys: a formatter that prints nothing empties the file on :w	8s
+caught: FAIL test_keys_gq	keys: a file of blanks that a formatter empties is refused	7s
+caught: 3801 sequences: 9 differ from Neovim	put: text ending in a line break takes the line's marks along	123s
+caught: 3801 sequences: 5 differ from Neovim	keys: ]p indents a C file's # line (recorded traces)	122s
+caught: 3801 sequences: 1 differ from Neovim	keys: CTRL-V Home inserts nothing, not <Home> (recorded traces)	112s
+caught: 3801 sequences: 1 differ from Neovim	keys: ]p in a .glsl file indents its # lines (recorded traces)	115s
+caught: 3801 sequences: 3 differ from Neovim	keys: a delete over lines forgets the change on its last line for g; (recorded traces)	128s
+caught: 3801 sequences: 4 differ from Neovim	keys: ]p indents a charwise put from its first line (recorded traces)	130s
+caught: 3801 sequences: 1 differ from Neovim	keys: a block delete leaves no change mark (recorded traces)	128s
+caught: 3801 sequences: 7 differ from Neovim	keys: End in Insert mode stops on the last character (recorded traces)	120s
+caught: 3801 sequences: 2 differ from Neovim	keys: Ctrl-V then the code 127 inserts <BS> (recorded traces)	107s
+caught: 3801 sequences: 1 differ from Neovim	keys: a change of case over an accented letter on a later line leaves no place of its own for g; (recorded traces)	139s
+caught: 3801 sequences: 88 differ from Neovim	keys: Go's Tab key inserts spaces (recorded traces)	120s
+caught: 3801 sequences: 1 differ from Neovim	keys: else typed in Go indents nothing (recorded traces)	124s
+caught: 3801 sequences: 1 differ from Neovim	keys: Page Up in Insert mode leaves Go's } where a hand-made indent put it (recorded traces)	114s
+caught: 3801 sequences: 2 differ from Neovim	keys: J in Go keeps the // of a joined comment line (recorded traces)	144s
+caught: 3801 sequences: 1 differ from Neovim	keys: r CTRL-V CR on a block breaks its lines (recorded traces)	150s
+caught: 3801 sequences: 4 differ from Neovim	keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)	136s
+caught: 3801 sequences: 1 differ from Neovim	keys: whole lines put over a selection take the line's marks down with its rest (recorded traces)	95s
+caught: 3801 sequences: 2 differ from Neovim	keys: a Visual put over several lines keeps the offset a block left (recorded traces)	102s
+caught: FAIL test_snip	snip: the core never tells the stops of an edit	9s
+caught: FAIL test_snip	snip: a character area misses its last character	18s
+caught: FAIL test_core_undo_kept	core: a crash's text is shown without a change of its own (UndoKeep_ontree)	4s
+caught: FAIL test_core_undo_kept	core: the changes of a history read back reach nobody, the journal neither	4s
+caught: FAIL test_core_undo_kept	core: the connections file's undo is kept once the file is gone, passwords and all	7s
+caught: FAIL test_keys_gq	core: no undo kept when another program's version was set aside	4s

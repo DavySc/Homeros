@@ -1,0 +1,14 @@
+a b\na b\na b\nshort line\n | gqju`[iZ<Esc>
+a b\na b\na b\nshort line\n | gqjuu`[iZ<Esc>
+a b\na b\na b\nshort line\n | gqjuu`]iZ<Esc>
+a b\na b\na b\nshort line\n | Juu`[iZ<Esc>
+a b\na b\na b\nshort line\n | xuu`[iZ<Esc>
+a b\na b\na b\nshort line\n | jxuu`[iZ<Esc>
+a b\na b\na b\nshort line\n | jxuu`.iZ<Esc>
+a b\na b\na b\nshort line\n | jxuug;iZ<Esc>
+\n  two words\n | jgqju<C-r>`[rZ
+\n  two words\n | gqju<C-r>`[rZ
+\n  two words\n | gqj`[rZ
+\n  two words\n | gqj`]rZ
+\n\n  two words\n | jgqk`]rZ
+\n\n  two words\n | jgqk`[rZ

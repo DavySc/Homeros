@@ -1,0 +1,4 @@
+x\n  ab\n | j<C-v>=rX
+x\n  ab\n | jV=rX
+x\n  ab\n | j==rX
+x\n  ab\n | j=j

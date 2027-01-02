@@ -1,0 +1,14 @@
+    \nfoo bar baz\n\n | :2d<CR>
+    \nfoo bar baz\n\n | :2d<CR>w
+    \nfoo bar baz\n\n | :2d<CR>wj
+    \nfoo bar baz\n\n | :2d<CR>wji<BS><Esc>
+    \nfoo bar baz\n\n | :2d<CR>wji<BS><Esc>u
+    \nfoo bar baz\n\n | :2d<CR>wji<BS><Esc>uu
+    \nfoo bar baz\n\n | :2d<CR>wu`.
+    \nfoo bar baz\n\n | :2d<CR>u`.
+    \nfoo bar baz\n\n | :2d<CR>wji<BS><Esc>u`.
+    \nfoo bar baz\n\n | jddwji<BS><Esc>uu`.
+    \nfoo bar baz\n\n | jddu`.
+    \nfoo bar baz\n\n | jddkwu`.
+    \nfoo bar baz\n\nx\n | jddu`.
+    \nfoo bar baz\n\nx\n | jddu`[
