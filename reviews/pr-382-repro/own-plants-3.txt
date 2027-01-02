@@ -1,0 +1,25 @@
+own2: a decimal's largest number one digit too long~test TESTS=sql_same~~src/sql/same.c~c->hi = p < 0 ? 0 : c->hi - (c->dec ? .5 : 1);~c->hi = p < 0 ? 0 : c->hi;
+own2: a year compared with a date column makes no date~test TESTS=sql_same~~src/sql/same.c~if (!str) return v > 1900 && v < 2079 &&~if (!str) return 0 && v > 1900 && v < 2079 &&
+own2: a string's neighbour not tried~test TESTS=sql_same~~src/sql/same.c~(str && k < c->len && value(m, l, x, (size_t)j))~(str && 0 && k < c->len && value(m, l, x, (size_t)j))
+own2: a time constant not tried~test TESTS=sql_same~~src/sql/same.c~if (c->f == 'h') return (d = clock_of(s, t)) &&~if (c->f == 'h') return 0 && (d = clock_of(s, t)) &&
+own2: keys compared with their case~test TESTS=sql_same~~src/sql/same.c~all = all && !strcasecmp(m->v.s + a, m->v.s + b);~all = all && !strcmp(m->v.s + a, m->v.s + b);
+own2: minus zero beside zero~test TESTS=sql_same~~src/sql/same.c~neg = *b == '-' && strtod(b, NULL) == 0;~neg = 0;
+own2: a long fraction printed past the buffer~test TESTS=sql_same~~src/sql/same.c~c->dec < 38 ? c->dec : 38~c->dec < 380 ? c->dec : 380
+own2: a string cut inside a character~test TESTS=sql_same~~src/sql/same.c~if ((s[i] & 0xC0) != 0x80 && k++ == c->len) break;~if (k++ == c->len) break;
+own2: a NULL copied into a NOT NULL foreign key column~test TESTS=sql_same~~src/sql/same.c~if (!hole && !match(m, k, i, p))~if (!match(m, k, i, p))
+own2: two NULLs never one key~test TESTS=sql_same~~src/sql/same.c~.nulls = k == 3 && *f[5] == '1' }~.nulls = 0 }
+own2: the first query first on every database~test TESTS=sql_same~~src/sql/same.c~int i = k ^ (d > 0 && d % 2);~int i = k;
+own2: a query that never ran shown as a difference~test TESTS=sql_same~~src/sql/same.c~if (least >= ERR && !(m->ok[0] && m->ok[1])) best = NULL;~if (0 && !(m->ok[0] && m->ok[1])) best = NULL;
+own2: a database with one error counted as run~test TESTS=sql_same~~src/sql/same.c~if (size < ERR) ++*ran, *some += n > 0;~++*ran, *some += n > 0;
+own2: February always 28 days~test TESTS=sql_same~~src/sql/same.c~28 + (y % 4 == 0 && (y % 100 || y % 400 == 0))~28
+own2: midnight spelled beside the bare date~test TESTS=sql_same~~src/sql/same.c~	if (!strcmp(c->type, "date") || !strcmp(t, "00:00:00")) *t = 0;¶~
+own2: an enum without its labels~test TESTS=sql_same~~src/sql/same.c~	if (*labels) c->f = 'o', w = labels;¶~
+own2: TOP's columns not named~test TESTS=sql_same~~src/sql/flow.c~sub && i < cols && !f.bad~sub && i < 0 && !f.bad
+own2: a cancelled step takes the last comparison's counts~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~if (s->vs == MADE && s->bad <= 1) s->made~if (s->vs == MADE) s->made
+own2: three selected statements compared as two~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~if (sel != 2) return~if (sel < 2) return
+own2: the last comparison's count said of this one~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~		s->made = s->gave = 0;¶~
+own2: the second selected statement compared with itself~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~return copy(&s->old, b->text, u[i][0], u[i][1]) ?~return copy(&s->old, b->text, u[i + 1][0], u[i + 1][1]) ?
+own2: a filtered unique index read as a key~test TESTS=sql~~src/sql/names.c~ AND i.has_filter = 0~
+own2: a partial unique index read as a key~test TESTS=sql~~src/sql/names.c~indisunique AND indpred IS NULL AND~indisunique AND
+own2: a domain's NOT NULL not read~test TESTS=sql~~src/sql/names.c~WHEN attnotnull OR typnotnull THEN~WHEN attnotnull THEN
+own2: SQL Server's columns never counted~test TESTS=sql~~src/sql/same.c~CASE WHEN COUNT(DISTINCT name) < COUNT(*) THEN COUNT(*) ELSE 0 END~0
