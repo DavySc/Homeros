@@ -447,7 +447,7 @@ core: a window left does not end the zoom (test_core_drag)~test TESTS=core_drag~
 core: a zoomed frame loses its window's line for good (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	f->vsep = t->zoom - 1;¶~
 core: a resized frame ends the zoom (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (zoom) core_zoom(e);~	if (zoom < 0) core_zoom(e);
 core: a window closed while zoomed takes its neighbour's line along (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);¶	Frame *parent = w->frame->parent, *alt;~	Frame *parent = w->frame->parent, *alt;
-core: a layout changed under a zoom keeps it (test_core_drag)~test TESTS=core_drag~~src/core/win.c~{¶	core_unzoom(e);¶	e->drag = NULL;~{¶	e->drag = NULL;
+core: a layout changed under a zoom keeps it (test_core_drag)~test TESTS=core_drag~~src/core/win.c~{¶	core_unzoom(e);¶	let_go(e);~{¶	let_go(e);
 core: CTRL-W = evens a zoomed window (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);¶	e->layout->set = 0;~	e->layout->set = 0;
 core: CTRL-W > works on the zoomed size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);¶	e->layout->set |= !one_window(e);~	e->layout->set |= !one_window(e);
 core: the only window zooms (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (t->zoom || t->win) {~	if (t->zoom) {
@@ -460,7 +460,7 @@ core: window mode takes the mouse's keys (test_core_drag)~test TESTS=core_drag~~
 core: Esc does not end window mode (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~{ win_mode = npend = 0; return; }~{ npend = 0; return; }
 core: CTRL-W typed in window mode counts twice (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~!npend && k != 23) pend~!npend) pend
 core: CTRL-W j from a zoomed window looks from the zoomed place (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);   /* from its own place, not the zoomed one */¶~
-core: a double click that zooms keeps the hidden line held (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (t->zoom || t->win) { core_unzoom(e); return; }¶	e->drag = NULL;~	if (t->zoom || t->win) { core_unzoom(e); return; }
+core: a double click that zooms keeps the hidden line held (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (t->zoom || t->win) { core_unzoom(e); return; }¶	let_go(e);~	if (t->zoom || t->win) { core_unzoom(e); return; }
 core: a zoomed window lies over the tabline (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->win->y = t->top;~	e->win->y = 0;
 core: the status line does not say zoomed (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (e->layout->zoom) stl_add(&t, "(zoomed) ", c, 0);¶~
 core: CTRL-O CTRL-W SPC starts window mode (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~win_mode = !win_mode && !restart_edit;~win_mode = !win_mode;
@@ -470,6 +470,8 @@ core: Backspace does not end window mode (test_core_drag)~test TESTS=core_drag~~
 core: SPC in window mode starts a map (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~	if (win_mode || oa.op_type != OP_NOP) return 0;~	if (oa.op_type != OP_NOP) return 0;
 core: Esc in window mode keeps a half typed count (test_core_drag)~test TESTS=core_drag~~src/keys/normal.c~{ win_mode = npend = 0; return; }~{ win_mode = 0; return; }
 core: window mode shows no keys (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~	if (win_mode) {¶~	if (0) {¶
+core: a line stays held when the layout changes, its window freed (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	let_go(e);¶	e->layout->fitted = 0;~	e->layout->fitted = 0;
+core: a line stays held when another tab page is entered (test_core_drag)~test TESTS=core_drag~~src/core/win.c~void tab_use(Editor *e, Tab *t)¶{¶	let_go(e);¶~void tab_use(Editor *e, Tab *t)¶{¶
 core: every edit is a new entry for g; (recorded traces)~test TESTS=~~src/core/core.c~if (!b->nchange || (b->change_new && (z->line~if (!b->nchange || ((z->line
 core: the change list never grows (recorded traces)~test TESTS=~~src/core/core.c~	b->change_new = 1;¶~
 core: the full change list drops its newest entry (recorded traces)~test TESTS=~~src/core/core.c~if (full) memmove(~if (0) memmove(
@@ -487,10 +489,8 @@ core: :wa does not tell where another program's version is kept~test TESTS=keys_
 core: :wa leaves an unlisted buffer unsaved~test TESTS=keys_gq~~src/core/core.c~	for (int k = 0; k < 2; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;~	for (int k = 0; k < 1; k++)¶		for (Buf *b = k ? unlisted : e->bufs; b; b = b->next) {¶			if (!core_modified(b)) continue;
 core: :q! in a split deletes a buffer without changes too (test_core_contract)~test TESTS=core_contract~~src/core/win.c~	if (!force || !core_modified(b)) return 0;~	if (!force) return 0;
 core: :wa does not write the file manager's buffer (test_tools_oilbuf)~test TESTS=tools_oilbuf~~src/core/core.c~	if (oil) core_write(e, oil, force);¶~	if (0 && oil) core_write(e, oil, force);¶
-core: a line stays held when the layout changes, its window freed (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->drag = NULL;¶	e->layout->fitted = 0;~	e->layout->fitted = 0;
-core: a line stays held when another tab page is entered (test_core_drag)~test TESTS=core_drag~~src/core/win.c~void tab_use(Editor *e, Tab *t)¶{¶	e->drag = NULL;¶~void tab_use(Editor *e, Tab *t)¶{¶
 core: another frame drawn lets go of the line (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->drag = drag;¶~	(void)drag;¶
-core: a size chosen on the smaller frame is lost with its old size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->drag = NULL;¶	e->layout->fitted = 0;~	e->drag = NULL;
+core: a size chosen on the smaller frame is lost with its old size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	let_go(e);¶	e->layout->fitted = 0;~	let_go(e);
 core: a second resize starts from the sizes on screen (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!e->layout->fitted) keep(e->layout);¶	e->layout->fitted = 1;~	keep(e->layout);
 core: a click on a line of the smaller frame counts as a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	} else if (!e->layout->fitted) keep(e->layout);~	} else keep(e->layout);
 core: a drag on the smaller frame starts from the larger one's sizes (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (e->layout->fitted) keep(e->layout);¶~
@@ -501,8 +501,8 @@ core: a resize of the columns widens only a window whose kept size had room (tes
 core: a resize widens a window made narrow by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~t->entered || f->was[a] - edge(f, a) >= p_wsz[a])~t->entered || f->was[a])
 core: a line held still on the smaller frame counts as a size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!f || (!by && e->layout->fitted)) return;~	if (!f) return;
 core: a line put back leaves the sizes set (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= by != 0;~	e->layout->set = 1;
-core: windows changing places on the smaller frame keep the larger one's sizes (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	sizes_changed(e);¶	switch (how) {¶	case 'x'~	e->drag = NULL;¶	switch (how) {¶	case 'x'
-core: a split on a fitted screen is no size chosen (test_core_screens)~test TESTS=core_screens~~src/core/win.c~old = old->next; }¶	sizes_changed(e);~old = old->next; }¶	e->drag = NULL;
+core: windows changing places on the smaller frame keep the larger one's sizes (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	sizes_changed(e);¶	switch (how) {¶	case 'x'~	let_go(e);¶	switch (how) {¶	case 'x'
+core: a split on a fitted screen is no size chosen (test_core_screens)~test TESTS=core_screens~~src/core/win.c~old = old->next; }¶	sizes_changed(e);~old = old->next; }¶	let_go(e);
 core: CTRL-W > leaves the splits even (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= !one_window(e);¶~
 core: a size of the only window counts (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= !one_window(e);~	e->layout->set = 1;
 core: a drag leaves the splits even (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->layout->set |= by != 0;¶~
@@ -519,10 +519,10 @@ core: a drag starts from the last drag's sizes, as Neovim's (test_core_drag)~tes
 core: windows inside a dragged one share it by their size now, not at the press (test_core_drag)~test TESTS=core_drag~~src/core/win.c~			g[k].cum += c->was[a];~			g[k].cum += c->size[a];
 core: a drag shrinks only the nearest window (conform)~conform CONFORM_N=300 SEED=1~~src/core/win.c~	for (Frame *c = back ? f : f->next; c; c = back ? c->prev : c->next) {~	for (Frame *c = back ? f : f->next; c; c = NULL) {
 core: the line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~line_frame(e, w, 1) == e->drag ? ~0 ? 
-core: a double click that evens nothing keeps hold of the line (test_core_drag)~test TESTS=core_drag~~src/core/win.c~		e->drag = NULL;   /* even already, no size changed */¶~
+core: a double click that evens nothing keeps hold of the line (test_core_drag)~test TESTS=core_drag~~src/core/win.c~		let_go(e);   /* even already, no size changed */¶~
 core: a line stays held when its windows change places (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	sizes_changed(e);¶	switch (how) {¶	case 'x'~	switch (how) {¶	case 'x'
 core: a share's edge is cut, not rounded (test_core_drag)~test TESTS=core_drag~~src/core/win.c~(2 * g[k].cum * g[k].size + g[k].sum) / (2 * g[k].sum)~(2 * g[k].cum * g[k].size) / (2 * g[k].sum)
-core: the status line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	int held = line && line == e->drag;~	int held = 0;
+core: the status line held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	int held = (line && line == e->drag) || w == e->carry;~	int held = 0;
 core: the last status line looks movable (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (line && r < g->rows)~	if (r < g->rows)
 core: the pointer over a separator is the text's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~3, 1, ATTR_COL_LINE)~3, 1, ATTR_NONE)
 specs: Drag with a line kept through a change of the layout~specs~find design/specs -name '*.cfg' ! -name Drag_ok.cfg -delete~design/specs/Drag_ok.cfg~ Variant = "ok"~ Variant = "keep"
@@ -607,6 +607,8 @@ session: a file emptied but not saved is lost in a crash (test_core_session)~tes
 session: the unsaved text of a file that is gone has no window (test_core_session)~test TESTS=core_session~~src/core/session.c~core_buf_path(e, rel) || file_id(name, &id)~file_id(name, &id)
 session: a start of which nothing is left says E784 (test_core_session)~test TESTS=core_session~~src/core/session.c~	if (spare && e->tabs->next) core_tabclose~	if (spare) core_tabclose
 session: the start screen's frame takes the letter of one of which nothing is left (test_core_session)~test TESTS=core_session~~src/core/session.c~		if (spare) continue;¶~
+session: a linked file's unsaved text is in a second buffer, in no window (test_core_session)~test TESTS=core_session~~src/core/core.c~session_name(path, name)~(session_name(path, name), path)
+session: on Windows a file's unsaved text is in a second buffer, in no window~win WIN=tools~~src/core/core.c~session_name(path, name)~(session_name(path, name), path)
 core: the float over the completion popup's side of the cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	if (pum) {¶~	if (0) {¶
 core: the float cut where the popup's side had room for it (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~far = height > room && left > room;~far = 0 && height > room && left > room;
 core: the last line of a suggestion's documentation cut (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	if (md && !pum) {~	if (md) {
@@ -614,3 +616,29 @@ core: a suggestion's float over its whole list (test_lsp_locs)~test TESTS=lsp_lo
 core: a suggestion's float over the list though the other side has five rows (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~		if (room < 5 && left < 5) left~		if (left < 5) left
 core: no rows left for a suggestion's float beside a full list (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~		if (room < 5 && left < 5) left = its / 2;¶~
 core: a suggestion's float not drawn over its list (test_lsp_locs)~test TESTS=lsp_locs~~src/core/draw.c~	if (e->pum) draw_pop(e, g);~	if (e->pum && !e->pop) draw_pop(e, g);
+core: a drop above or left lands below or right (test_core_drag)~test TESTS=core_drag~~src/core/win.c~		before = !after;~		before = 0;
+core: a drop right of a window takes its left half (test_core_drag)~test TESTS=core_drag~~src/core/win.c~(d == 'H' || d == 'K' ? WSP_ABOVE : 0)~WSP_ABOVE
+core: a drop evens out sizes set by hand (test_core_drag)~test TESTS=core_drag~~src/core/win.c~w, to && e->layout->set ? 0 : dir, alt)~w, dir, alt)
+core: a drop without room leaves another window current (test_core_drag)~test TESTS=core_drag~~src/core/win.c~		e->win = cur;¶		return -1;~		(void)cur;¶		return -1;
+core: a window dropped above another takes its own height, not half (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	if (!to && !size && !(flags~	if (!size && !(flags
+core: a tool pane dropped at a side takes half (test_core_drag)~test TESTS=core_drag~~src/core/win.c~w->pane && pane_axis(w->pane) == a ? *wsize(w, a) : 0)~0)
+core: a tool pane swapped takes the other's size (test_core_drag)~test TESTS=core_drag~~src/core/win.c~if (two[i]->pane && two[i]->frame->parent~if (0 && two[i]->frame->parent
+core: windows swapped keep their turn in the window order (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	*p = t; *q = w;¶	n = w->next; w->next = t->next; t->next = n;~	(void)p; (void)q; (void)n;
+core: windows swapped keep the sizes of their old places (test_core_drag)~test TESTS=core_drag~~src/core/win.c~win_new_size(e, two[i], two[i]->frame->size[a] - edge(two[i]->frame, a), a);¶	win_comp_pos(e);¶	/* but~(void)a;¶	win_comp_pos(e);¶	/* but
+core: a window swapped is not entered (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	win_enter(e, w);¶}¶¶/* ---- sizes ---- */~}¶¶/* ---- sizes ---- */
+core: a window dropped on itself moves (test_core_drag)~test TESTS=core_drag~~src/core/win.c~if (!t || t == e->carry || row > t->h) return;~if (!t || row > t->h) return;
+core: the middle of a window docks (test_core_drag)~test TESTS=core_drag~~src/core/win.c~2 * d[s] < h * w ?~1 ?
+core: a window closed stays held by the mouse (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	e->drag = NULL;¶	e->carry = e->onto = NULL;~	e->drag = NULL;
+core: the place a window would drop is not shown (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	if (cur && e->onto) draw_drop(e, g);~	if (0) draw_drop(e, g);
+core: the half shown is the other one (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~d == 'L' ? w->w - 1 - c : c)~d == 'H' ? w->w - 1 - c : c)
+core: the pointer over a window's name is the line's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~if (z) z->attr = ATTR_NAME;~(void)z;
+core: the only window can be held by its name (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~i < n1 && w->frame->parent && !e~i < n1 && !e
+core: a window held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~ || w == e->carry;~;
+core: another frame drawn lets go of the window held (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->carry = carry;¶~	(void)carry;¶
+core: another frame drawn forgets where the window held would drop (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->onto = onto;¶~	(void)onto;¶
+core: a zoomed window has a name to move it by (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~w->frame->parent && !e->layout->zoom~w->frame->parent
+core: windows swapped leave what :set gave them behind (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	WinState s = f->s;¶	f->s = g->s; g->s = s;¶~
+core: windows swapped on a smaller frame are a size chosen (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	let_go(e);¶	if (d != 'x') {~	sizes_changed(e);¶	if (d != 'x') {
+core: a window let go over the command line drops (test_core_drag)~test TESTS=core_drag~~src/core/win.c~t == e->carry || row > t->h~t == e->carry
+core: a status line cut short has the name's start where it was (test_core_status)~test TESTS=core_status~~src/core/draw.c~			n0 = n0 - cut < k ? cut : n0 - k + 1;¶~
+core: a status line cut short has the name's end where it was (test_core_status)~test TESTS=core_status~~src/core/draw.c~			n1 = n1 - cut < k ? cut : n1 - k + 1;¶~

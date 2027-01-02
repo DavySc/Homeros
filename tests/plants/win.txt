@@ -101,3 +101,7 @@ win: the pointer's shape read from before the row in the margin (PR 351's review
 win: a grid for an older, larger size painted past the bitmap (PR 351's review S1)~win WIN=win~~src/win/backend.c~	if (g->rows * w->ch > cr.bottom - 2 * p || g->cols * w->cw > cr.right - 2 * p) return;~	(void)cr;
 win: the wallpaper under the cells taken from the window's corner, not past the margin (PR 351's review S3)~win WIN=win~~src/win/backend.c~w->wbits ? w->wbits + at : NULL~w->wbits
 win: a title past 63 units is not set~win WIN=win~~src/win/backend.c~	wchar_t u[1024];¶	if (w && MultiByteToWideChar(CP_UTF8, 0, s, -1, u, 1024))~	wchar_t u[64];¶	if (w && MultiByteToWideChar(CP_UTF8, 0, s, -1, u, 64))
+win: the pointer over a window's name is the text cursor~win WIN=win~~src/win/backend.c~a == ATTR_NAME ? IDC_HAND~0 ? IDC_HAND
+win: the session's end goes on as if nothing was said, so a WM_CLOSE makes it a quit~win WIN=win~~src/win/backend.c~		ended |= w != 0;~		(void)w;
+win: a session whose end another program refused ends the editor~win WIN=win~~src/win/backend.c~		ended |= w != 0;~		ended = 1;
+win: only an update's end ends the editor, not a sign-out~win WIN=win~~src/win/backend.c~		ended |= w != 0;~		ended |= w && l == ENDSESSION_CLOSEAPP;

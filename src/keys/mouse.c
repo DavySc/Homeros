@@ -3,7 +3,8 @@
    defaults 'mouse' nvi, 'mousemodel' popup_setpos, 'mousetime' 500 and
    'selection' inclusive.  No modifier key reaches here, so Ctrl, Shift and
    Alt clicks, the middle and right buttons, the tabline and folds are not
-   built.  A status line or separator is dragged by core_drag().  The wheel scrolls
+   built.  A status line or separator is dragged by core_drag(), a
+   window by the name on its status line by core_carry().  The wheel scrolls
    the window under it (do_mousescroll()); Shift and Ctrl with it, a page,
    are not built. */
 #include "k.h"
@@ -80,8 +81,14 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 	if (flags & MOUSE_RELEASED) {
 		/* a status line pressed and let go without a drag focuses its window */
 		if ((status_off || sep_off) && !did_drag) flags &= ~(MOUSE_FOCUS | MOUSE_DID_MOVE);
-		core_drag_end(E);
 		did_drag = 0;
+		if (E->onto) {
+			Win *w = W;
+			end_visual_mode();
+			core_drop(E);
+			return W == w ? IN_STATUS_LINE : IN_STATUS_LINE | CURSOR_MOVED;
+		}
+		core_drag_end(E);
 	}
 	if ((flags & MOUSE_DID_MOVE) && prev_row == row && prev_col == col) {
 		if (status_off) return IN_STATUS_LINE;
@@ -107,7 +114,9 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 		   where a quick drag ended is none, though its count is 2.  Its
 		   release is a drag's: the line may have left the pointer */
 		int twice = line && clicks == 2 && row == press_row && col == press_col;
-		if (line && !release) core_drag_start(E, wp, sep_off, (did_drag = twice) && sep_off);
+		/* an operator's motion holds nothing: its release is ignored */
+		if (got_click && status_off && !twice && (unsigned)(c - wp->name) < (unsigned)wp->namew) E->carry = wp;
+		else if (got_click && line) core_drag_start(E, wp, sep_off, (did_drag = twice) && sep_off);
 		if (status_off && twice) core_zoom(E);
 		if (!release) press_row = row, press_col = col;
 		if (VIsual_active && (wp->buf != B || (!line && (flags & MOUSE_MAY_STOP_VIS)))) end_visual_mode();
@@ -122,6 +131,10 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 		}
 		if (status_off) return W == old_curwin ? IN_STATUS_LINE : IN_STATUS_LINE | CURSOR_MOVED;
 		if (sep_off) return W == old_curwin ? IN_SEP_LINE : IN_SEP_LINE | CURSOR_MOVED;
+	} else if (E->carry) {
+		core_carry(E, row, col);
+		did_drag |= E->onto || row != press_row;   /* a pointer that slips along the name still clicks it */
+		return IN_STATUS_LINE;
 	} else if (status_off || sep_off) {
 		/* a drag off the line pressed counts even where the line cannot
 		   go: its release then leaves the cursor and the window alone */
@@ -184,7 +197,7 @@ int do_mouse(Oparg *oap, int k)
 	if (key_stuffed) row = mrow, col = mcol;
 	else multiclick(row, col, is_click);
 	int n = key_stuffed ? 1 : clicks;
-	if (is_click) got_click = 1;
+	if (is_click) core_drag_end(E), got_click = 1;   /* a release may have been lost */
 	else {
 		if (!got_click) return 0;    /* a drag or release without its press */
 		if (!is_drag) got_click = 0;

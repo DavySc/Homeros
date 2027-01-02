@@ -215,6 +215,21 @@ int main(void)
 	CHECK(!core_split(&e, 1, 0));
 	core_draw(&e, NULL, &g);
 	status(&g, e.wins == e.win ? e.win->next : e.wins, "git other");
+	/* cut short, the name the mouse moves the window by is what '<' left */
+	int shortened = 0;
+	for (int c = 60; c > 35; c--) {
+		core_resize(&e, 1, c, 1);
+		core_draw(&e, NULL, &g);
+		char s[64] = "";
+		for (int i = 0; i < g.cols; i++) {
+			const Cell *z = &g.c[(e.win->y + e.win->h) * g.cols + i];
+			if (i >= e.win->x && i < e.win->x + e.win->w && z->attr == ATTR_NAME) strncat(s, (const char *)z->ch, 1);
+		}
+		size_t n = strlen(s);
+		CHECK((int)n == e.win->namew && (!n || !strcmp(s, " q.sql ") || (*s == '<' && n < 8 && !strcmp(s + 1, " q.sql " + 8 - n))));
+		shortened += *s == '<';
+	}
+	CHECK(shortened > 2);
 	CHECK(!core_only(&e));
 
 	/* the window's cells: the cursor line's number in CursorLineNr, the

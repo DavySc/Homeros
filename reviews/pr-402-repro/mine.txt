@@ -1,0 +1,7 @@
+mine: ended never read~win WIN=win~~src/win/backend.c~	if (ended) return -1;~
+mine: ended set on the question~win WIN=win~~src/win/backend.c~	case WM_ENDSESSION:¶		ended |= w != 0;~	case WM_QUERYENDSESSION: ended = 1; return 1;¶	case WM_ENDSESSION:¶		ended |= w != 0;
+mine: ended only for the Restart Manager's end~win WIN=win~~src/win/backend.c~		ended |= w != 0;~		ended |= w != 0 && l == ENDSESSION_CLOSEAPP;
+mine: ended not for the Restart Manager's end~win WIN=win~~src/win/backend.c~		ended |= w != 0;~		ended |= w != 0 && l != ENDSESSION_CLOSEAPP;
+mine: ended forgotten after one read~win WIN=win~~src/win/backend.c~	if (ended) return -1;~	if (ended) { ended = 0; return -1; }
+mine: no restart asked~win WIN=win~~src/win/backend.c~	RegisterApplicationRestart(NULL, 0);~
+mine: the end refuses the question~win WIN=win~~src/win/backend.c~	case WM_ENDSESSION:¶		ended |= w != 0;~	case WM_QUERYENDSESSION: return 0;¶	case WM_ENDSESSION:¶		ended |= w != 0;

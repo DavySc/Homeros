@@ -6,6 +6,7 @@
    picker ranks a visited file first), the files picker never runs
    find.exe but walks the folder itself, a git project's files come from git alone, in '\' spelling,
    :make's errors name C:\ paths, SPC m g and SPC m m quote for cmd.exe,
+   what a crash left unsaved is back in its file's window,
    and the terminal (Ctrl+.) runs cmd.exe on a pseudo-console. */
 #ifdef _WIN32
 #include <windows.h>
@@ -16,6 +17,7 @@
 #include "check.h"
 #include "core.h"
 #include "loop.h"
+#include "session.h"
 #include "shada.h"
 #include "tools.h"
 static Editor e;
@@ -66,8 +68,25 @@ static void rows(char *out, size_t cap)
 	}
 }
 
-int main(void)
+/* an editor of its own that dies with unsaved text in Left.txt, and the next,
+   which has it in that file's window: its journal's name is in lower case */
+static int crash(const char *step)
 {
+	int dies = !strcmp(step, "dies");
+	CHECK(!core_open(&e, NULL) && !grid_resize(&g, 40, 140));
+	core_session_start(&e, 1);
+	if (dies) { CHECK(!core_edit_file(&e, "Left.txt", 0)); keys_input(&e, 'x', 0); }
+	const Buf *b = core_buf_path(&e, "Left.txt");
+	CHECK(b == e.buf && core_modified(b) && text_len(b->text) == 4 && !core_buf_find(&e, b->nr + 1));
+	core_session_end(&e, !dies);
+	if (!dies) core_free(&e);
+	fflush(stdout);
+	_exit(0);
+}
+
+int main(int argc, char **argv)
+{
+	if (argc > 1) return crash(argv[1]);
 	char d[MAX_PATH], f[3 * MAX_PATH], st[3 * MAX_PATH], got[4096];
 	CHECK(GetTempPathA(sizeof d, d));
 	strcat(d, "homeros-pick");
@@ -82,6 +101,12 @@ int main(void)
 	CHECK(!_putenv("XDG_DATA_HOME="));   /* the frecency into %LOCALAPPDATA%: set it here */
 	snprintf(st, sizeof st, "LOCALAPPDATA=%s\\state", d);
 	CHECK(!_putenv(st));
+	put("Left.txt", "left\n");
+	for (int i = 0; i < 2; i++) {
+		snprintf(st, sizeof st, "\"%s\" %s", argv[0], i ? "back" : "dies");
+		CHECK(!system(st));
+	}
+	remove("Left.txt");
 	/* v:oldfiles: b (also a buffer below, typed with '/'), sub\zqc and zqd, a file of
 	   homeros' own, and a (the current buffer) */
 	snprintf(f, sizeof f, "9 %s\\b.txt\n8 %s\\sub\\zqc.txt\n7 %s\\sub\\zqd.txt\n6 %s\\state\\homeros-data\\x\n5 %s\\a.txt\n", d, d, d, d, d);

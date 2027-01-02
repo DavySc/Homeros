@@ -53,6 +53,7 @@ static struct win {
 static HANDLE timer;
 static LONGLONG armed;          /* when the timer is set for */
 static int ring[RING][2], rh, rn;   /* keys the window procedure turned out, with their window */
+static int ended;                /* Windows is ending us (WM_ENDSESSION) */
 static int focused = -1;        /* the last of ours that had the keyboard */
 static WCHAR surr;              /* a high surrogate waiting for its low one */
 static int mrow, mcol, wheel[2];   /* the last mouse key's cell; wheel delta not yet a key, up and sideways */
@@ -219,7 +220,7 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 		if (LOWORD(l) != HTCLIENT || !GetCursorPos(&pt) || !ScreenToClient(h, &pt)) break;
 		pt.x -= pad(x), pt.y -= pad(x);   /* the margin is no cell: the I-beam */
 		int r = pt.y / x->ch, c = pt.x / x->cw, a = pt.x >= 0 && pt.y >= 0 && r < x->on.rows && c < x->on.cols ? x->on.c[r * x->on.cols + c].attr : ATTR_NONE;
-		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : IDC_IBEAM)));
+		SetCursor(LoadCursorW(NULL, (LPCWSTR)(a == ATTR_COL_LINE ? IDC_SIZEWE : a == ATTR_ROW_LINE ? IDC_SIZENS : a == ATTR_NAME ? IDC_HAND : IDC_IBEAM)));
 		return TRUE;
 	}
 	/* the button held captures the mouse, so the drag goes on outside the
@@ -288,6 +289,12 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l)
 	case WM_CLOSE:   /* the editor decides (:qa), not DefWindowProc */
 		put(KEY_CLOSE, x->id);
 		return 0;
+	/* Windows ends (a sign-out, an update): not a quit, so what is open
+	   comes back as after a crash (DESIGN.md, Sessions).  The Restart Manager
+	   sends a WM_CLOSE next to who stays, and :qa would ask about unsaved text */
+	case WM_ENDSESSION:
+		ended |= w != 0;
+		return 0;
 	}
 	return DefWindowProcW(h, m, w, l);
 }
@@ -329,6 +336,9 @@ static int win_open(void)
 	if (!RegisterClassW(&wc)) return -1;
 	timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
 	if (!timer) { win_close(); return -1; }
+	/* started again after an update that ended it, without the file it was
+	   given: its session has that.  0: after a crash or a hang too */
+	RegisterApplicationRestart(NULL, 0);
 	return 0;
 }
 
@@ -431,6 +441,7 @@ static int win_input(int *out, int *from, int n)
 		TranslateMessage(&m);
 		DispatchMessageW(&m);
 	}
+	if (ended) return -1;
 	int k = 0;
 	for (struct win *w = wins; w && k < n; w = w->link)
 		if (w->resized) { w->resized = 0; out[k] = KEY_RESIZE; from[k++] = w->id; }

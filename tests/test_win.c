@@ -280,10 +280,11 @@ int main(void)
 	PostMessageW(win, WM_MOUSEMOVE, 0, MAKELPARAM(pad() + 6 * cw, pad() + 4 * ch));
 	CHECK(input(k, 8) == 4 && k[0] == key_mouse(KEY_MOUSE_LEFT, 2, 3) && k[1] == key_mouse(KEY_MOUSE_DRAG, 4, 5)
 	      && k[2] == key_mouse(KEY_MOUSE_DRAG, 4, 0) && k[3] == key_mouse(KEY_MOUSE_RELEASE, 4, 0));
-	/* the pointer over a line between windows: the resize arrows */
+	/* the pointer over a line between windows: the resize arrows,
+	   over a window's name a hand */
 	static const struct { int attr; LPCWSTR id; } sh[] = {
-		{ ATTR_COL_LINE, (LPCWSTR)IDC_SIZEWE }, { ATTR_ROW_LINE, (LPCWSTR)IDC_SIZENS }, { ATTR_NONE, (LPCWSTR)IDC_IBEAM } };
-	for (int i = 0; i < 3; i++) {
+		{ ATTR_COL_LINE, (LPCWSTR)IDC_SIZEWE }, { ATTR_ROW_LINE, (LPCWSTR)IDC_SIZENS }, { ATTR_NAME, (LPCWSTR)IDC_HAND }, { ATTR_NONE, (LPCWSTR)IDC_IBEAM } };
+	for (int i = 0; i < 4; i++) {
 		put(&g, 3, 6, " ", 1, sh[i].attr);
 		present(&g, &shown);
 		POINT at = { pad() + 6 * cw + 1, pad() + 3 * ch + 1 };
@@ -609,6 +610,14 @@ int main(void)
 	grid_free(&g1);
 	grid_free(&shown1);
 
+	/* Windows ends the session: only once all agreed, and then not as a
+	   close, which would be a quit; at a sign-out or shutdown too (0), not only
+	   for an update */
+	input(k, 1024);
+	CHECK(SendMessageW(win, WM_QUERYENDSESSION, 0, ENDSESSION_CLOSEAPP) && !SendMessageW(win, WM_ENDSESSION, FALSE, ENDSESSION_CLOSEAPP));
+	CHECK(b->input(k, from, 1024) >= 0);
+	CHECK(!SendMessageW(win, WM_ENDSESSION, TRUE, 0) && b->input(k, from, 1024) == -1);
+
 	b->close();
 	CHECK(!FindWindowW(L"homeros", NULL));
 	grid_free(&g);
@@ -616,7 +625,7 @@ int main(void)
 	puts("test_win: keys, mouse and clipboard; identical frame draws nothing; one change draws its row; "
 	     "text, dim, face, face background, long cluster, wide and image cells; cursor drawn, restored and at (0,0) after a whole redraw; WM_PAINT; "
 	     "resize and DPI redraw whole; wallpaper; close is a key; paced; idle quiet; minimised draws nothing; "
-	     "a second window: its focus, keys and pacing, raised back with KEY_RAISED after the focus");
+	     "a second window: its focus, keys and pacing, raised back with KEY_RAISED after the focus; the session's end is no close");
 	return 0;
 }
 #else
