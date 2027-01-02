@@ -1,0 +1,17 @@
+$ printf 'one\n' > a.txt
+start a.txt
+see 1   one
+keys A two<Esc>A three<Esc>u
+not three
+keys :w<CR>
+see written
+keys :q<CR>
+end
+start a.txt
+see one two
+keys <C-r>
+see one two three
+keys uu
+not two
+keys :q!<CR>
+end

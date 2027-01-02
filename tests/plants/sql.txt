@@ -652,8 +652,8 @@ sql: explorer R on an object reads the object (test_sql_explore)~test TESTS=sql_
 sql: explorer no version from its own login (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (!c->ready) used(c->key, db_ver(&c->db));~if (0) used(c->key, db_ver(&c->db));
 sql: explorer no password asked for a line without pass= (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (*asking && keyed) askx = X[i].id, askpass(E, sp.user);~if (*asking && keyed && 0) askx = X[i].id, askpass(E, sp.user);
 sql: explorer the password answered does not read the node (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (askx = 0, i >= 0) xask((size_t)i, 0), xshow();~else askx = 0, (void)i;
-sql: explorer F8 leaves Insert and Visual mode on (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);~if (0) keys_feed(e, KEY_ESC, 0);
-sql: explorer F8 leaves Visual mode on (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);~if (e->mode != MODE_NORMAL) keys_feed(e, KEY_ESC, 0);
+sql: explorer F8 leaves Insert and Visual mode on (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~while (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);~if (0) keys_feed(e, KEY_ESC, 0);
+sql: explorer F8 leaves Visual mode on (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~while (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);~if (e->mode != MODE_NORMAL) keys_feed(e, KEY_ESC, 0);
 sql: explorer takes l in Insert mode (rv10) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->mode == MODE_NORMAL && !e->ks.visual && !e->ks.pending) {~!e->ks.visual && !e->ks.pending) {
 sql: explorer F8 as the only window says nothing (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->wins->next ? core_close(e, 0) : (core_msg(e, "sql: the explorer is the only window"), 0)~core_close(e, 0)
 sql: explorer F8 does not read the file again (rv21) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~if (xroots()) return core_msg(e, "sql: out of memory"), -1;~if (!nX && xroots()) return core_msg(e, "sql: out of memory"), -1;
@@ -953,6 +953,7 @@ sql: Db2 for i counts batches, not statements, when the connection goes (flow_sq
 sql: each result set of a Db2 CALL counts as a finished statement (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~s->ended += !s->spec.db2 || s->db.i.left <= 0, ~s->ended++, 
 sql: names asked for again leave a read alone whose query is out (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~if (!c || c->st == 1) continue;~if (!c || c->st == 1 || c->st == 3) continue;
 sql: a read that is out, no session left, waits for a login once begun again (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~int now = c->st == 3 || (s->fd >= 0~int now = (s->fd >= 0
+sql: F8 halfway Insert's CTRL-R leaves the explorer in Insert mode (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		while (e->mode != MODE_NORMAL || e->ks.visual) keys_feed~		if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed
 sql: a line that cannot be read left out in silence (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (bad.n) str_add(~if (0) str_add(
 sql: its number not the file's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			ln++;~			ln += *g != '\n';
 sql: :Connect of such a line taken for a host (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~			if (no && !all && hit) {~			if (no && !all && hit && !l[0]) {

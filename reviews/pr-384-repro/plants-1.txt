@@ -1,0 +1,29 @@
+core: a save leaves the outside-change flag set (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	b->changed = 0;¶	if (b->journal) journal_saved(b->journal);¶~	if (b->journal) journal_saved(b->journal);¶
+flows: a start does not read the undo the last editor kept (UndoKeep_today)~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~	if ((u = undo_kept(b))) ~	if (0 && (u = undo_kept(b))) 
+undo file: its sum not looked at, so a torn one is believed (UndoKeep_torn, UndoKeep_nostamp)~test TESTS=undo_file~~src/undo/undo.c~	if (memcmp(p + 8, h, sizeof h) || get(&in, &tl)~	if (get(&in, &tl)
+undo file: the text left out of its sum (UndoKeep_nostamp)~test TESTS=undo_file~~src/undo/undo.c~	for (; (k = text_read(t, at, b, sizeof b)); at += k) str_sum(h, b, k);~	(void)at, (void)k, (void)t, (void)b;
+undo file: a shorter one leaves the end of the longer~test TESTS=core_undo_kept~~src/file/load.c~	int r = ftruncate(fd, 0) || file_write_all~	int r = file_write_all
+core: :w keeps no undo (UndoKeep_nowrite)~test TESTS=core_undo_kept~~src/core/core.c~	int r = undo_keeps(b) && (undo_write~	int r = 0 && (undo_write
+core: a crash's text is shown without a change of its own (UndoKeep_ontree)~test TESTS=core_undo_kept~~src/core/core.c~	int r = !p || undo_record(b->undo, 0, p,~	int r = !p || undo_record(undo_new(), 0, p,
+core: a start with no memory for the change a crash's text becomes goes on without it~test TESTS=core_nomem~~src/core/core.c~	if (r) { text_free(t); return -1; }~	if (r) { text_free(t); return 0; }
+core: a start refused for want of memory removes the crash's journal~test TESTS=core_nomem~~src/core/core.c~			journal_leave(b->journal);¶			text_free(b->text);~			journal_close(b->journal);¶			text_free(b->text);
+core: the connections file's undo is kept, passwords and all~test TESTS=core_undo_kept~~src/core/core.c~	file_stdpath(f, sizeof f, 2, "/sql");~	file_stdpath(f, sizeof f, 2, "/sq");
+core: an undo file that cannot be written is not said~test TESTS=core_undo_kept~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (undo_keep(b) && 0) 
+core: the changes of a history read back reach nobody, the journal neither~test TESTS=core_undo_kept~~src/core/core.c~	undo_hook(b->undo, undo_seen, b);¶	if (!path) return 0;~	if (!path) return undo_hook(b->undo, undo_seen, b), 0;
+core: a history read back counts as changes to save~test TESTS=core_undo_kept~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = b->jerr = 0;~	b->saved_seq = 0;¶	b->changed = b->jerr = 0;
+journal: the base's last bytes left out of its sum~test TESTS=file_journal~~src/str/str.c~	for (size_t i = 0; i < n; i += 32) {~	for (size_t i = 0; i + 32 <= n; i += 32) {
+journal: one lane left out of the base's sum~test TESTS=file_journal~~src/str/str.c~		for (int l = 0; l < 4; l++) {~		for (int l = 0; l < 3; l++) {
+journal: another multiplier in the base's sum, so journals on disk go unread~test TESTS=file_journal~~src/str/str.c~0xC2B2AE3D27D4EB4FULL~0xC2B2AE3D27D4EB4DULL
+journal: the base's sum without its rotation, so journals on disk go unread~test TESTS=file_journal~~src/str/str.c~(x << 31 | x >> 33) *~x *
+mine: the change a crash's text becomes stays open, so the next typing joins it~test TESTS=core_undo_kept~~src/core/core.c~	undo_close(b->undo);¶	text_free(b->text);¶	b->text = t;~	text_free(b->text);¶	b->text = t;
+mine: a recovered text never counts as the file's, as before this PR~test TESTS=core_undo_kept~~src/core/core.c~	b->dos = !!(st & J_DOS);¶	b->changed = !same_id~	b->dos = !!(st & J_DOS);¶	b->saved_seq = (unsigned long)-1;¶	b->changed = !same_id
+mine: the undo file's own bytes left out of its sum~test TESTS=undo_file~~src/undo/undo.c~	str_sum(h, p, n);¶}~	(void)p, (void)n;¶}
+mine: the text's length in the undo file not compared~test TESTS=undo_file~~src/undo/undo.c~|| get(&in, &tl) || tl != text_len(t) || get(&in, &nh)~|| get(&in, &tl) || get(&in, &nh)
+mine: redo of a crash's emptied text forgets it is empty~test TESTS=core_undo_kept~~src/core/core.c~(UndoCursor){ 0, 0, b->flags }, st & CORE_EMPTY);~(UndoCursor){ 0, 0, b->flags }, 0);
+mine: a start refused for want of memory leaves the buffer half made~test TESTS=core_nomem~~src/core/core.c~			*b = was;¶			free(name);~			free(name);
+mine: the undo file's sum left out of what is written~test TESTS=undo_file~~src/undo/undo.c~	memcpy(f->s + 8, h, sizeof h);¶	return 0;~	return 0;
+mine: a failed undo write is not told to save()~test TESTS=core_undo_kept~~src/core/core.c~(undo_write(b->undo, b->text, &s) || file_keep("undo", b->path, s.s, s.n));~(undo_write(b->undo, b->text, &s) || (file_keep("undo", b->path, s.s, s.n), 0));
+mine: the undo file is read for a nameless text's empty path too / kept under kind journal~test TESTS=core_undo_kept~~src/core/core.c~	if (undo_keeps(b)) file_kept("undo", b->path, &p, &n);~	if (undo_keeps(b)) file_kept("journal", b->path, &p, &n);
+mine: the magic not looked at~test TESTS=undo_file~~src/undo/undo.c~	if (n < HEAD || memcmp(p, MAGIC, 8)) return NULL;~	if (n < HEAD) return NULL;
+mine: a write's short count loses the rest~test TESTS=file_journal~~src/file/load.c~		if (w > 0) i += (size_t)w;¶	}¶	return 0;¶}¶¶int file_load~		if (w > 0) i = n;¶	}¶	return 0;¶}¶¶int file_load
+mine: E828 also hides the formatter's word~test TESTS=core_undo_kept~~src/core/core.c~	if (undo_keep(b) && !*said) strcpy~	if (undo_keep(b)) strcpy

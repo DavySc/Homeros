@@ -2240,7 +2240,7 @@ void lsp_goals(Editor *e)
 		if (pane.how != (v ? 'l' : 'j')) pane = (ToolPane){ .how = v ? 'l' : 'j' };   /* a width is no height */
 		pane.usual = (v ? e->cols : e->rows) / 3;
 		if (core_pane(e, &G.nr, &pane, 0)) return;
-		gbuf()->nonumber = 1;
+		gbuf()->nonumber = gbuf()->nomodifiable = gbuf()->nofile = 1;
 		gbuf()->faces = gfaces;
 	}
 	size_t pos = core_line_start(e, e->win->line) + e->win->col;

@@ -169,7 +169,7 @@ endif
 # then the undo package against live nvim on one fake clock: short sequences
 # with the real cap and with a cap of 3 that they reach, and long ones that
 # reach the real cap (tools/undo_conform.py comes with package 2)
-UNDO_CONFORM = python3 tools/undo_conform.py "gcc $(WARN) $(SAN)" $(call pick,text) $(call pick,undo) --
+UNDO_CONFORM = python3 tools/undo_conform.py "gcc $(WARN) $(SAN)" $(call pick,text) $(call pick,undo) $(call pick,str) --
 undo-diff: | build
 	python3 design/ref/undo/undo_diff.py $(UNDO_N) 30 $${SEED:-2} | tee build/undo-diff.log
 	grep -q ": 0 differ" build/undo-diff.log

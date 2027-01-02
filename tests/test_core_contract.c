@@ -22,7 +22,7 @@
 
 static size_t r1, r2;   /* syntax_update's changed fold rows, unused here */
 
-static char path[] = "/tmp/core_contractXXXXXX";
+static char path[] = "/tmp/core_contractXXXXXX", state[] = "/tmp/core_stateXXXXXX";
 
 static void at(Editor *e, size_t l)
 {
@@ -49,7 +49,7 @@ int main(void)
 {
 	static Editor e;
 	static Grid g;
-	CHECK(mkstemp(path) >= 0);
+	CHECK(mkstemp(path) >= 0 && mkdtemp(state) && !setenv("XDG_STATE_HOME", state, 1));
 	FILE *f = fopen(path, "w");
 	CHECK(f);
 	for (int i = 1; i <= 100; i++) fprintf(f, "%d\n", i);
@@ -173,6 +173,17 @@ int main(void)
 	CHECK(!core_close(&e, 0) && e.quit);
 	e.buf->nofile = e.quit = 0;
 	CHECK(!core_close(&e, 1) && e.quit);
+
+	/* a tool's empty buffer is not taken for a file, which the tool would then
+	   fill: a nomodifiable one (:make's) and a nofile one (Racket's) */
+	for (int i = 0; i < 2; i++) {
+		Buf *was = e.buf, *tool;
+		const char *file = i ? "not-rackets" : "not-makes";
+		CHECK(!core_edit_file(&e, "", 1) && (tool = e.buf) != was && text_len(tool->text) == 1);
+		*(i ? &tool->nofile : &tool->nomodifiable) = 1;
+		CHECK(!core_edit_file(&e, file, 0) && e.buf != tool && !tool->path);
+		CHECK(!core_buf_goto(&e, was->nr) && !core_buf_delete(&e, core_buf_path(&e, file)->nr, 1) && !core_buf_delete(&e, tool->nr, 1));
+	}
 
 	/* another buffer's changes keep it open: that one is shown (Neovim's
 	   check_changed_any()), and :q! drops only the current one's */
@@ -625,6 +636,9 @@ int main(void)
 		CHECK(!core_win_goto(&e, 'p', 0));
 	}
 	core_free(&e);
+	char rm[64];
+	snprintf(rm, sizeof rm, "rm -r %s", state);
+	CHECK(!system(rm));
 	printf("test_core_contract: ok\n");
 	return 0;
 }

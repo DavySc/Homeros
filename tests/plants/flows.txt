@@ -213,6 +213,7 @@ flows: only the first change above a draft moves it~flows FLOWS=tests/flow_revie
 flows: a draft on a text Git does not have keeps its line's number~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (!s || !*on) return 0;~	if (!s || !*on) return n;
 flows: a review's text is sent with a draft that lost its line meanwhile~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (lost(e, p)) return;   /* the page~	/* the page
 forge: b does nothing when a file changed since the status was read~test TESTS=forge~~src/git/keys.c~	W.slow = W.any = 1;~	W.slow = 1;
+flows: a start does not read the undo the last editor kept (UndoKeep_today)~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~	if ((u = undo_kept(b))) ~	if (0 && (u = undo_kept(b))) 
 flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	if (c == 'S' && d) {~	if (c == 'Z' && d) {
 flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~
 flows: \Tab in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~

@@ -1750,7 +1750,7 @@ int sql_key(Editor *e, int key)
 	W = NULL, *pickfor = 0;
 	if (key == KEY_F8) {   /* from any mode, ended as Esc ends it: SSMS's F8 lands ready to move */
 		E = e;
-		if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);
+		while (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);   /* twice after Insert's CTRL-R */
 		return xtoggle(e), 1;
 	}
 	if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual) return E = e, xcompare(e), 1;
