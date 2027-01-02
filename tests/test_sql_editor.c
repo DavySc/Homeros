@@ -658,7 +658,7 @@ int main(int argc, char **argv)
 	CHECK(sql_key(&e, KEY_CTRL_C) == 1 && sql_key(&e, KEY_CTRL_C) == 0);
 	WAIT(strstr(results(), "cancelled"));
 	for (int i = 0; i < 100; i++) loop_once(10);
-	CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e, KEY_CTRL_C) == 0);
+	CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && !strstr(e.wins->next->buf->status, "3000000 rows") && sql_key(&e, KEY_CTRL_C) == 0);   /* cut short: the server heard it */
 	/* the cancel ends with its answer: the next run sends all its batches */
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1 as a\ngo\nselect 2 as b\ngo\nselect 3 as c\n", 48));
 	CHECK(f5_once_idle() && strstr(until("Completion time"), one("c", "3")));
@@ -684,8 +684,7 @@ int main(int argc, char **argv)
 	CHECK(strstr(until("undone"), "\n2 of 5 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n") && !strstr(res, "\xe2\x94\x82 c\n"));
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1 from sys.objects\n", 26) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && until("Completion time") && sql_key(&e, 'K') == 1);
 	cut(1433);
-	for (int i = 0; i < 50; i++) loop_once(10);
-	CHECK(strstr(results(), "closed the connection") && !strstr(res, "undone"));
+	CHECK(strstr(until("closed the connection"), "closed the connection") && !strstr(res, "undone"));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	cut(1433);
 	for (int i = 0; i < 50; i++) loop_once(10);
@@ -891,7 +890,7 @@ int main(int argc, char **argv)
 	CHECK(!core_edit_file(&e, "ms/pgq.sql", 0) && !sql_connect(&e, "pg") && (core_goto(&e, 0, 15), *e.msg = 0, sql_def(&e) == 1));
 	WAIT(*e.msg);
 	int nd = -1;
-	for (int i = 0; i < 100; i++) loop_once(10);
+	WAIT((lsp_diags(e.buf->lsp, &nd), nd > 0));
 	CHECK(strstr(e.buf->path, "ms/public.hkv.sql") && !strncmp(sql_status(&e, e.buf), "pg", 2) && (lsp_diags(e.buf->lsp, &nd), nd > 0) && !core_edit_file(&e, "ms/pgq.sql", 0) && !sql_disconnect(&e));   /* checked again once its dialect is known: none without it */
 	put("ms/hk.txt", "hkx\n", 0600);   /* elsewhere K is not ours */
 	CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K') && !sql_def(&e));
