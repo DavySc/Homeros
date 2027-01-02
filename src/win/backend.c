@@ -337,7 +337,7 @@ static int win_open(void)
 	timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
 	if (!timer) { win_close(); return -1; }
 	/* started again after an update that ended it, without the file it was
-	   given: its session has that */
+	   given: its session has that.  0: after a crash or a hang too */
 	RegisterApplicationRestart(NULL, 0);
 	return 0;
 }

@@ -610,11 +610,12 @@ int main(void)
 	grid_free(&shown1);
 
 	/* Windows ends the session: only once all agreed, and then not as a
-	   close, which would be a quit */
+	   close, which would be a quit; at a sign-out or shutdown too (0), not only
+	   for an update */
 	input(k, 1024);
 	CHECK(SendMessageW(win, WM_QUERYENDSESSION, 0, ENDSESSION_CLOSEAPP) && !SendMessageW(win, WM_ENDSESSION, FALSE, ENDSESSION_CLOSEAPP));
 	CHECK(b->input(k, from, 1024) >= 0);
-	CHECK(!SendMessageW(win, WM_ENDSESSION, TRUE, ENDSESSION_CLOSEAPP) && b->input(k, from, 1024) == -1);
+	CHECK(!SendMessageW(win, WM_ENDSESSION, TRUE, 0) && b->input(k, from, 1024) == -1);
 
 	b->close();
 	CHECK(!FindWindowW(L"homeros", NULL));

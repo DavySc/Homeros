@@ -295,6 +295,15 @@ static void useful(void)
 	dies();
 }
 static void quit_only_nameless(void) { start(NULL); keys("ix\x1b"); quits(); }
+/* the unsaved text of a file opened by a link is in the window that named the
+   link, not in a second buffer under the file's own name, which the journal has */
+static void linked(void) { start(NULL); keys(":e a\n:vs link\nix\x1b"); dies(); }
+static void linked_back(void)
+{
+	start(NULL);
+	CHECK(nbufs() == 2 && !strcmp(strrchr(e.buf->full, '/'), "/link") && text_len(e.buf->text) == 6 && core_modified(e.buf));
+	dies();
+}
 /* nothing at all is left: the start screen, in its own window */
 static void only_useless(void) { start(NULL); keys(":e brandnew\n"); core_tabnew(&e, "soon"); keys("gt:q\n"); dies(); }
 
@@ -433,6 +442,11 @@ int main(void)
 	CHECK(!slot(1));
 	child(none);
 	puts("  empty windows, tools' lists and copies of a neighbour stay away");
+
+	sh("rm -r state; ln -s never link");
+	child(linked);
+	child(linked_back);
+	puts("  a linked file's unsaved text is in the link's window");
 
 	sh("rm -r state");
 	child(deep);
