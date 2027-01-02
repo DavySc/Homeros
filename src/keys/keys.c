@@ -394,11 +394,14 @@ static int later(const void *x, const void *y)
 	return a->l != b->l ? (a->l < b->l) - (a->l > b->l) : a->c != b->c ? (a->c < b->c) - (a->c > b->c) : b->i - a->i;
 }
 
-/* The name clangd gives what it extracts, while an Extract action of its is
-   being done: typed anew in place (snip_name).  NULL: none */
+/* The name clangd gives what it extracts (a function's with its "(", which no
+   type in the same text has), while an Extract action of its is being done:
+   typed anew in place (snip_name).  NULL: none.  The next key ends it, and
+   the places below (keys_feed()) */
 static const char *extracted;
 /* where the last one's name is, in each buffer the later in the text first
-   (clangd's: the use, the definition, a method's declaration) */
+   (clangd's: the use, the definition, a method's declaration), while the
+   command line asks it */
 static struct { int nr; size_t at; } named[4];
 static int nnamed;
 
@@ -406,12 +409,12 @@ static int nnamed;
    clangd puts a new variable on the line that uses it, and a new function's
    lines as they were, its first one without indent: here the variable gets
    a line of its own, and the function starts at its place, its lines as
-   deep as the next function's (moved only when no string can hold a line
+   deep as the next function's body (moved only when no string can hold a line
    break) */
 static char *laid(const LspEdit *v, int n, int k)
 {
 	static const char blanks[] = " \t";
-	const char *t = v[k].text, *e = t + strlen(t), *b = strchr(t, '\n'), *l = ml_get((long)v[k].l);
+	const char *t = v[k].text, *e = t + strlen(t), *b = strchr(t, '\n'), *l = ml_get((long)v[k].l), *y;
 	size_t w = strspn(l, blanks), deep = w, from = 0;
 	Str o = { 0 }, ind = { 0 };
 	int var = e - t > 2 && !strcmp(e - 2, "; ");
@@ -421,7 +424,11 @@ static char *laid(const LspEdit *v, int n, int k)
 	else if (!b[1]) str_addz(&o, t);   /* the declaration in the header */
 	else {
 		for (int i = 0; i < n; i++) if (i != k && !strcmp(v[i].path, v[k].path) && strstr(v[i].text, extracted)) from = strspn(ml_get((long)v[i].l), blanks);
-		for (long j = (long)v[k].l; j < nlines() && deep <= w; j++) l = ml_get(j), deep = strspn(l, blanks);
+		for (long j = (long)v[k].l, in = 0; j < nlines() && deep <= w; j++) {   /* in: past a { left open */
+			l = ml_get(j);
+			if (in) deep = strspn(l, blanks);
+			else in = (y = strrchr(l, '{')) && !strchr(y, '}');
+		}
 		size_t cut = from > deep && !strstr(t, "R\"") && !strstr(t, "\\\n") ? from - deep : 0;
 		str_add(&o, t, (size_t)(b - t) + 1);
 		str_add(&o, l, deep);
@@ -508,13 +515,11 @@ static int apply_edits(const LspEdit *v, int n)
 	for (int i = 0; i < nnamed; i++) if (named[i].nr == B->nr) at[k++] = named[i].at;
 	if (r || !k) core_goto(E, l, c);
 	else {
-		undo_close(B->undo);
 		l = text_line_of(B->text, at[0]);
 		core_goto(E, l, at[0] - core_line_start(E, l));
 		if (k < nnamed) cmdline(':', "Rename ");   /* a header's place too: rename_new() */
-		else snip_name(E, at, k, strlen(extracted));
+		else snip_name(E, at, k, strcspn(extracted, "("));
 	}
-	extracted = NULL;
 	core_changed = 1;
 	return r;
 }
@@ -542,28 +547,21 @@ static void rename_ask(void)
 static void renamed(void *ctx, const char *err)
 {
 	(void)ctx;
-	extracted = NULL;
 	core_msg(E, "%s", *err ? err : "Language server couldn't provide rename result");
 	core_changed = 1;
 }
 
-/* :Rename on a function just extracted whose declaration is in a header:
-   clangd knows it only once that is saved, so its places are changed here.
-   0: not there, or changed since */
+/* :Rename on the command line an extraction opened, its declaration in a
+   header: clangd knows the function only once that is saved, so its places
+   are changed here.  0: another :Rename, or no name (clangd says so) */
 static int rename_new(const char *name)
 {
-	static const char old[] = "extracted";
-	size_t w = sizeof old - 1, l = W->line, c = W->col, at = core_line_start(E, l) + c;
-	char was[sizeof old];
-	Buf *home = B, *b;
-	int here = 0, r = 0;
-	for (int i = 0; i < nnamed; i++) {
-		if (!(b = core_buf_find(E, named[i].nr)) || text_read(b->text, named[i].at, was, w) != w || memcmp(was, old, w)) return 0;
-		here |= b == B && at == named[i].at;
-	}
-	for (int i = 0; here && i < nnamed && !r; i++) r = core_buf_enter(E, core_buf_find(E, named[i].nr)) || core_edit(E, named[i].at, w, name, strlen(name));
-	if (here) core_buf_enter(E, home), core_goto(E, l, c);
-	return here;
+	size_t w = strlen("extracted"), l = W->line, c = W->col;
+	Buf *home = B;
+	if (!nnamed || name[strspn(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_")]) return 0;
+	for (int i = 0, r = 0; i < nnamed && !r; i++) r = core_buf_enter(E, core_buf_find(E, named[i].nr)) || core_edit(E, named[i].at, w, name, strlen(name));
+	core_buf_enter(E, home), core_goto(E, l, c);
+	return 1;
 }
 
 /* :Rename {name}: an empty name does nothing, as an empty input() */
@@ -579,7 +577,7 @@ static Str kinds;   /* each action's: v extracts a variable, f a function, - nei
 static void chosen(Editor *e, int i)
 {
 	E = e;
-	extracted = kinds.s[i] == 'v' ? "placeholder" : kinds.s[i] == 'f' ? "extracted" : NULL;
+	extracted = kinds.s[i] == 'v' ? "placeholder" : kinds.s[i] == 'f' ? "extracted(" : NULL;
 	const char *m = lsp_action(i, renamed, NULL);
 	if (m) core_msg(E, "%s", m);
 	core_changed = 1;
@@ -989,6 +987,7 @@ void keys_feed(Editor *e, int k, int pending)
 	if (B == op_buf) opmarks(0);   /* not into a buffer the key went to */
 	visual_sync();
 	E->ks.pending = E->mode == MODE_CMDLINE || sub_asking || (E->mode != MODE_INSERT && normal_pending());
+	if (E->mode != MODE_CMDLINE) nnamed = 0, extracted = NULL;
 	core_update(e);
 }
 

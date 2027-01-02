@@ -676,7 +676,9 @@ def picks():
     The range asked about and its diagnostics are Neovim 0.12's code_action()
     (read in its source, not recorded: hypothesis); the edits are clangd
     23.1.5's own (recorded), the new name typed in place and the layout
-    ours.  keys from cur, name typed once the edit is in, then undone"""
+    ours.  keys from cur, name typed once the edit is in; then's first keys
+    rename (ren, the server's answer), its second follow, after is the text
+    then; all undone at last"""
     e = lambda l, c, el, ec, t: {'range': {'start': {'line': l, 'character': c}, 'end': {'line': el, 'character': ec}}, 'newText': t}
     rg = lambda l, c, el, ec: '"range": {"end": {"character": %d, "line": %d}, "start": {"character": %d, "line": %d}}' % (ec, el, c, l)
     var, fun = 'Extract subexpression to variable', 'Extract to function'
@@ -688,6 +690,14 @@ def picks():
     ef = [e(0, 0, 0, 0, 'void extracted(int &k, int &t) {\nfor (;;)\n\n\t\t\tt += k;\n}\n'), e(4, 2, 6, 10, 'extracted(k, t);')]
     dg = [{'range': {'start': {'line': 2, 'character': 1}, 'end': {'line': 2, 'character': 4}}, 'severity': 2, 'message': 'far'}]
     gv = f.replace('\tint t = g(k + 1)', '\tauto nn = k + 1;\n\tint t = g(nn)')
+    nf = 'void nn(int &k, int &t) {\n\tfor (;;)\n\n\t\tt += k;\n}\n'
+    use = lambda s, w='nn(k, t);': s.replace('for (;;)\n\n\t\t\tt += k;', w)
+    f2 = f.replace('int k)', 'int k, S s = {},\n      int j = 0)')
+    fs = 'struct S {\n' + ''.join('\t' * (l != '\n') + l for l in f.splitlines(True)) + '};\n'
+    hd = dict(files={'m.c': f, 'm.h': 'struct S {\n\tint f(int k);\n};\n'},
+              cmdedit={'changes': {'ROOT/m.c': ef, 'ROOT/m.h': [e(1, 1, 1, 1, 'void extracted(int &k, int &t);\n')]}})
+    head = 'struct S {\n\tvoid nn(int &k, int &t);\n\tint f(int k);\n};'
+    clang = lambda s: s.replace('nn(', 'extracted(')
     return [
         c([2, 11], 'v4l', ev, want=gv, req=rg(2, 11, 2, 16)),
         c([2, 15], 'v4h', ev, want=gv, req=rg(2, 11, 2, 16)),
@@ -704,13 +714,30 @@ def picks():
         # laid out by a .clang-format already, and an edit that is no extraction
         c([2, 11], 'v4l', [e(1, 1, 2, 1, '\n    auto placeholder = k + 1;\n    '), e(2, 11, 2, 16, 'placeholder')],
           want=f.replace('\n\tint t = g(k + 1)', '\n    auto nn = k + 1;\n    int t = g(nn)'), req=rg(2, 11, 2, 16)),
-        c([2, 11], 'v4l', [e(2, 1, 2, 1, 'int extracted; ')], 'Fix', f.replace('\tint t', '\tint extracted; int t'), name='', req=rg(2, 11, 2, 16)),
+        c([2, 11], 'v4l', [e(2, 1, 2, 1, 'extracted(k); ')], 'Fix', f.replace('\tint t', '\textracted(k); int t'), name='', req=rg(2, 11, 2, 16)),
         # in the middle of a line: it stays there
         c([2, 11], 'v4l', [e(3, 9, 3, 9, 'auto placeholder = k; ')], want=f.replace('{\n\t\t', '{auto nn = k; \n\t\t'), req=rg(2, 11, 2, 16)),
         # a method: its declaration goes in the header, its name asked for
-        c([4, 2], 'V2j', ef, fun, 'void nn(int &k, int &t) {\n\tfor (;;)\n\n\t\tt += k;\n}\n' + f.replace('for (;;)\n\n\t\t\tt += k;', 'nn(k, t);'), 'nn\r', req=rg(4, 0, 6, 10),
-          files={'m.c': f, 'm.h': 'struct S {\n\tint f(int k);\n};\n'}, head='struct S {\n\tvoid nn(int &k, int &t);\n\tint f(int k);\n};',
-          cmdedit={'changes': {'ROOT/m.c': ef, 'ROOT/m.h': [e(1, 1, 1, 1, 'void extracted(int &k, int &t);\n')]}}),
+        c([4, 2], 'V2j', ef, fun, nf + use(f), 'nn\r', req=rg(4, 0, 6, 10), head=head, **hd),
+        # the cursor is on the name again; no name of C++ goes to the server
+        c([4, 2], 'V2j', ef, fun, nf + use(f, 'Xn(k, t);'), 'nn\rrX', req=rg(4, 0, 6, 10), head=head, **hd),
+        c([4, 2], 'V2j', ef, fun, clang(nf + use(f)), 'n-n\r', req=rg(4, 0, 6, 10), head=clang(head), then=['', ''], after=clang(nf + use(f))[:-1], **hd),
+        # the function it stands before: its parameters on two lines, a {} in them; in a struct
+        c([5, 2], 'V2j', [ef[0], e(5, 2, 7, 10, ef[1]['newText'])], fun, nf + use(f2), req=rg(5, 0, 7, 10), files={'m.c': f2}),
+        c([5, 3], 'V2j', [e(1, 1, 1, 1, ef[0]['newText'].replace('\t\tt +', '\t\t\tt +')), e(5, 3, 7, 11, ef[1]['newText'])], fun,
+          'struct S {\n\tvoid nn(int &k, int &t) {\n\t\tfor (;;)\n\n\t\t\tt += k;\n\t}\n' + fs[11:].replace('for (;;)\n\n\t\t\t\tt += k;', 'nn(k, t);'),
+          req=rg(5, 0, 7, 11), files={'m.c': fs}),
+        # a string goes on past a line's end: it keeps it all
+        c([4, 2], 'v', [e(0, 0, 0, 0, 'void extracted() {\nputs("a\\\n\t\t\tb");\n}\n'), e(4, 2, 4, 3, 'extracted();')], fun,
+          'void nn() {\n\tputs("a\\\n\t\t\tb");\n}\n' + f.replace('\t\tfor', '\t\tnn();or'), req=rg(4, 2, 4, 3)),
+        # a type with the same word in it
+        c([6, 0], 'V2k', [e(0, 0, 0, 0, ef[0]['newText'].replace('void', 'extracted_t')), ef[1]], fun, nf.replace('void', 'extracted_t') + use(f), req=rg(4, 0, 6, 10)),
+        # the name kept: a rename later is the server's
+        c([6, 0], 'V2k', ef, fun, clang(nf + use(f)), '', req=rg(4, 0, 6, 10), then=[':Rename zz\r', ''],
+          ren={'changes': {'ROOT/m.c': [e(0, 5, 0, 14, 'zz')]}}, after=(nf.replace('nn', 'zz') + clang(use(f)))[:-1]),
+        # refused, then another edit with the word: no name to type
+        c([2, 11], 'v4l', [], name='', req=rg(2, 11, 2, 16), cmderr='too hard', msg='-32001: too hard', then=[':Rename placeholder\r', 'rZ'],
+          ren={'changes': {'ROOT/m.c': [e(2, 5, 2, 6, 'placeholder')]}}, after=f.replace('int t = g(k + 1', 'int placeholder = g(k + Z')[:-1]),
         # the server says why not
         c([2, 11], 'v4l', [], name='', req=rg(2, 11, 2, 16), cmderr='too hard', msg='-32001: too hard'),
     ]
@@ -833,6 +860,7 @@ def serve(path, log, nvim):
             res = root + 'o.c' if m['method'] == 'textDocument/switchSourceHeader' else \
                 place(c['prep'], root, c) if m['method'] == 'textDocument/prepareCallHierarchy' else \
                 c['by_line'][p['position']['line']] if 'by_line' in c else \
+                place(c.get('ren'), root, c) if c['kind'] == 'pick' and m['method'] == 'textDocument/rename' else \
                 place(c.get('result'), root, c)
             # hold: the first completion answered after the nreq-th, with
             # hold's items (its request was cancelled: not taken)

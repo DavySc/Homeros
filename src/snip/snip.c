@@ -527,16 +527,14 @@ static void begin(Editor *e, size_t a, size_t z)
 void snip_name(Editor *e, const size_t *at, int n, size_t len)
 {
 	Out o = { .up = -1 };
-	size_t a = at[0], z = a;
+	size_t z = at[0] + len;
 	stop();
 	for (int i = 0; i < n; i++) {
 		int k = add(&o, KEY(1, 0, 0), at[i], 1);
 		if (k >= 0) o.st[k].z.at += len;
-		if (at[i] < a) a = at[i];
-		if (at[i] + len > z) z = at[i] + len;
 	}
 	if (add(&o, 0, z, 1) < 0) { free(o.st); return; }
-	begin(e, a, z);
+	begin(e, at[n - 1], z);
 	if (take(&o, 0, -1)) { stop(); return; }
 	jump(e, 1, 0);
 }

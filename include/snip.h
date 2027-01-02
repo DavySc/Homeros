@@ -70,7 +70,7 @@ int snip_insert(struct Editor *e, const char *name);
 enum { SNIP_NEW, SNIP_EDIT, SNIP_CUT };
 int snip_manage(struct Editor *e, const char *name, int how);
 /* CLion's naming in place after Extract: the n places at[] of the current
-   buffer, each holding the same name of len bytes, become one blank; the
+   buffer, the last first, each holding the same name of len bytes, become one blank; the
    name is selected and typing replaces it in all of them.  It ends as a
    snippet does (Esc in Normal mode, or leaving the places): mirrored
    stops, no multiple cursors. */

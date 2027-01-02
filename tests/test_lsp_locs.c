@@ -770,7 +770,20 @@ int main(int argc, char **argv)
 				free(hw); str_free(&h);
 			}
 			if ((strcmp(got.s, w) || !strstr(want.s, rq) || vis || !told) && bad++ < 5) fprintf(stderr, "case %ld (pick): want [%s], core [%s] [%s], asked %s\n", k, w, got.s, e.msg, want.s);
-			type(&e, "uu", 0);
+			int th = json_get(line, tk, 0, "then");
+			if (th >= 0) {
+				char *ren = str(line, json_at(tk, th, 0)), *more = str(line, json_at(tk, th, 1)), *aw = str(line, json_get(line, tk, 0, "after"));
+				unsigned long tick = e.buf->tick;
+				type(&e, ren, 0);
+				for (int t = 0; t < 1000 && e.buf->tick == tick && !*e.msg; t++) loop_once(10);
+				type(&e, more, 0);
+				type(&e, "\x1b", 0);
+				got.n = 0;
+				text_of(&got, e.buf);
+				if (strcmp(got.s, aw) && bad++ < 5) fprintf(stderr, "case %ld (pick): then want [%s], core [%s] [%s]\n", k, aw, got.s, e.msg);
+				free(ren); free(more); free(aw);
+			}
+			type(&e, "uuuu", 0);
 			got.n = 0;
 			text_of(&got, e.buf);
 			if (strcmp(got.s, was.s) && bad++ < 5) fprintf(stderr, "case %ld (pick): undone to [%s]\n", k, got.s);

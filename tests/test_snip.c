@@ -1054,6 +1054,17 @@ static const char *since(Editor *e, const char *s)
 
 /* The catalogue from the picker: a snippet made, used, edited and taken
    out, each a change to its buffer that is read once it is saved */
+/* snip_name(): one name typed in its places, the blanks of a snippet before it
+   gone */
+static void named(void)
+{
+	Editor *e = at("ab ab ab|", "\x1b");
+	snip_name(e, (size_t[]){ 6 }, 1, 2);
+	snip_name(e, (size_t[]){ 3, 0 }, 2, 2);
+	type(e, "xy<Esc>");
+	is(e, "xy xy ab\n");
+}
+
 static void manage(void)
 {
 	static Editor e;
@@ -1181,6 +1192,7 @@ int main(int argc, char **argv)
 		repeats(200);
 		complete();
 		manage();
+		named();
 	}
 	return 0;
 }

@@ -217,6 +217,7 @@ snip: windows: a SELECT into a variable gives rows~test TESTS=snip_scope~~src/sn
 snip: windows: a name after LIKE is an alias~test TESTS=snip_scope~~src/snip/scope.c~TK(q, x - 1)->k != TQ_OP && !joins(q, x - 1) && !type_on(q, x)) as = x~TK(q, x - 1)->k != TQ_OP && !type_on(q, x)) as = x
 snip: windows: a truth value is one~test TESTS=snip_scope~~src/snip/scope.c~ && ", NM(q, t->w)) : ~ && ", "x") : 
 snip: windows: a refused value hides the column it names~test TESTS=snip_scope~~src/snip/scope.c~AT(Val, vals, j).x != NONE && (~(
+snip: a name asked while a snippet is filled leaves that one's stops~test TESTS=snip~~src/snip/snip.c~	size_t z = at[0] + len;¶	stop();~	size_t z = at[0] + len;
 snip: windows: a comparison in a CASE makes it a truth value~test TESTS=snip_scope~~src/snip/scope.c~if (call < 0 && !cs) {~if (call < 0) {
 snip: windows: a comparison in a call makes it a truth value~test TESTS=snip_scope~~src/snip/scope.c~if (call < 0 && !cs) {~if (!cs) {
 snip: windows: a collation names a value~test TESTS=snip_scope~~src/snip/scope.c~ && !names_one(q, z - 1) && !type_on(q, z)) return z;~ && !type_on(q, z)) return z;
