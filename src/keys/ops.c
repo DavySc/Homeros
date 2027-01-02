@@ -1149,7 +1149,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 		   passes use_formatoptions for those): after a comment line (one
 		   with a ; or // anywhere, as get_last_leader_offset() finds) a line
 		   loses its leader (skip_comment()) */
-		if (use_formatoptions && lisp()) {
+		if (use_formatoptions && (lisp() || go_buf())) {
 			if (t > 0 && prev_comment) curr += comment_leader(curr, ml_len(l0 + t), insert_space);
 			prev_comment = strstr(ml_get(l0 + t), lisp() ? ";" : "//") != NULL;
 		}
