@@ -346,7 +346,7 @@ snip: a [ of Postgres's arrays taken for a quote~test TESTS=snip_sql~~src/snip/s
 snip: a ] after a picked name kept~test TESTS=snip~~src/snip/snip.c~z += text_read(e->buf->text, z, &y, 1) && y ==~z += text_read(e->buf->text, z, &y, 1) && y == 1 && y ==
 snip: Oracle's and Db2's small letters without quotes~test TESTS=snip_sql~~src/snip/scope.c~ : d && *p >= 'a' && *p <= 'z');~ : 0);
 snip: Oracle's and Db2's reserved words without quotes~test TESTS=snip_sql~~src/snip/scope.c~r->pg : d ? r->any :~r->pg : d ? 0 :
-snip: a name that starts with a digit without brackets~test TESTS=snip~~src/snip/scope.c~(*w == '_' ? !d || d == 'p' : alpha(*w))~(1 || alpha(*w))
+snip: a name that starts with a digit without brackets~test TESTS=snip~~src/snip/scope.c~(*w == '_' ? !d || d == 'p' || d == 'c' : alpha(*w))~(1 || alpha(*w))
 snip: a ] in a name not doubled~test TESTS=snip~~src/snip/scope.c~if ((o[k++] = *w) == z) o[k++] = z;~if ((o[k++] = *w) == z && 0) o[k++] = z;
 snip: the name being typed between [ and ] offered~test TESTS=snip~~src/snip/scope.c~|| (end > a && p < e)) continue;~|| (p >= a && p < e)) continue;
 # what a query's names mean (scope.c), held to the servers' answers
@@ -366,7 +366,7 @@ scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scop
 scope: a UNION's second list names the columns~test TESTS=snip_scope~~src/snip/scope.c~b.first = cont ? blk(q, f->own)->first : k;~b.first = k;
 scope: the outer blocks not seen~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	if (clause~	} while (0);¶	if (clause
 scope: Q of an outer block unknown~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	return -1;~	} while (0);¶	return -1;
-scope: Oracle's unquoted names as the file writes them~test TESTS=snip_scope~~src/snip/scope.c~dia ? toupper((unsigned char)*c) : *c);~*c);
+scope: Oracle's unquoted names as the file writes them~test TESTS=snip_scope~~src/snip/scope.c~dia && dia != 'c' ? toupper((unsigned char)*c) : *c);~*c);
 scope: Oracle's names in capitals among small ones~test TESTS=snip_scope~~src/snip/scope.c~	low = small && (dia == 'o' || dia == 'd');¶~
 scope: a common table expression of Postgres's reads itself without RECURSIVE~test TESTS=snip_scope~~src/snip/scope.c~f->rec = dia != 'p' || kw~f->rec = 1 || kw
 scope: T-SQL's words in the other dialects~test TESTS=snip_sql~~src/snip/scope.c~for (size_t i = 1; !dia && i <= tsql_nwords~for (size_t i = 1; i <= tsql_nwords
@@ -415,6 +415,10 @@ snip: a list that waited opens in another buffer~test TESTS=snip_sql~~src/snip/s
 sql: a later query of the names that fails loses them all~test TESTS=sql_names~~src/sql/sql.c~		if (v && !c->q) {~		if (v) {
 snip: a SQL Server connection's names quoted as another server's (test_snip_sql)~test TESTS=snip_sql~~src/snip/scope.c~return d == 't' ? 0 : d; }~return d; }
 snip: a [ before a name stays on a SQL Server connection (test_snip_sql)~test TESTS=snip_sql~~src/snip/snip.c~!scope_dialect(e->buf->text)~!sql_dialect(e->buf->text)
+scope: ClickHouse's names in capitals~test TESTS=snip_scope~~src/snip/scope.c~dia && dia != 'c' ? toupper~dia ? toupper
+scope: a ClickHouse name with small letters quoted~test TESTS=snip_scope~~src/snip/scope.c~: d == 'c' ? (unsigned char)*p > 127 : d &&~: d &&
+scope: a ClickHouse name that starts with _ quoted~test TESTS=snip_scope~~src/snip/scope.c~d == 'p' || d == 'c' : alpha(*w)~d == 'p' : alpha(*w)
+scope: ClickHouse's seven words bare~test TESTS=snip_scope~~src/snip/scope.c~if (d == 'c') return !!bsearch(w, ch_all~if (d == 'c') return 0 && !!bsearch(w, ch_all
 snip: each key cancels the completion asked before (Complete cancel, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (linc) lsp_ask(e, 0, 1);¶	lsp_show(e);~	else if (linc) lsp_ask(e, 0, 0);¶	lsp_show(e);
 snip: a word that grew while two requests were out is not asked about (Complete noagain, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (grown) lsp_ask(e, 0, 1);¶~
 snip: a server's equal suggestions by length, not its sortText (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~given = cmp == 2 ? 2 : cmp && !nq;~given = cmp && !nq;
