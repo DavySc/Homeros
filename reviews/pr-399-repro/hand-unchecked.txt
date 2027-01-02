@@ -1,0 +1,135 @@
+ 0 int = 7	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 1 int = 7 /* seven */	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 2 varchar(20) = 'it''s'	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 3 varchar(20) = '--'	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 4 varchar(20) = '/*'	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 5 varchar(20) = '['	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 6 varchar(20) = '"'	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 7 nvarchar(20) = N'\xc3\xa9'	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 8 varchar(20) = 'a' /* ' */	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+ 9 int = 7 - 1	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+10 int = 7 -	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near ';'.
+Msg 137, Level 15, State 2, Line | ✗ Query completed with errors · 0 row
+11 int = 7 /	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near ';'.
+Msg 137, Level 15, State 2, Line | ✗ Query completed with errors · 0 row
+12 int = 7 /* a /* b */ c */	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+13 int = 7 /* -- */	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+14 int = 7 -- x\x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+15 int = 7 -- x\x0d	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+16 int = 7 -- x\x0d\x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+17 int = 7 -- x\x0d 	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+18 float = 7e	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+19 float = 7e-- x	| sent first=0 second=0 | Msg 207, Level 16, State 1, Line 1
+Invalid column name 'x'.
+
+Completion time: 1 ms
+ | ✗ Query completed with errors · 0 row
+20 int = 7 --	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+21 int = 7--	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+22 varchar(9) = '7' --	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+23 int = 7 /*	| sent first=0 second=0 | Msg 113, Level 15, State 1, Line 3
+Missing end comment mark '*/'.
+
+Completion time: 1 ms
+ | ✗ Query completed with errors · 0 row
+24 int = 7 /*/	| sent first=0 second=0 | Msg 113, Level 15, State 1, Line 3
+Missing end comment mark '*/'.
+
+Completion time: 1 ms
+ | ✗ Query completed with errors · 0 row
+25 int = 7 /* /* */	| sent first=0 second=0 | Msg 113, Level 15, State 1, Line 3
+Missing end comment mark '*/'.
+
+Completion time: 0 ms
+ | ✗ Query completed with errors · 0 row
+26 varchar(9) = 'a	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a; sele | ✗ Query completed with errors · 0 row
+27 varchar(9) = 'a'''	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+28 varchar(9) = N'a	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a; sele | ✗ Query completed with errors · 0 row
+29 sysname = "a	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a; sele | ✗ Query completed with errors · 0 row
+30 sysname = [a	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a; sele | ✗ Query completed with errors · 0 row
+31 sysname = [a]]	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a]; sel | ✗ Query completed with errors · 0 row
+32 int = 7 /* ' */	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+33 int = 7 -- ' \x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+34 varchar(9) = '--' -- x	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+35 varchar(9) = '/*' /* */	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+36 int = 7 /**/	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+37 int = 7 -- x\x0b	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+38 int = 7 -- x\x0c	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+39 int = 7 -- x\xc2\x85	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+40 int = 7 -- x\xe2\x80\xa8	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+41 int = 7 -- x\xe2\x80\xa9	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+42 int = 7 return	| sent first=0 second=0 |  | ✓ Query executed successfully · 0 row
+43 int = 0x--	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+44 int = 7 --\x0a--	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+45 int = 7 /* */ --	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+46 nvarchar(9) = N'a\xe2\x80\x99	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a’; s | ✗ Query completed with errors · 0 row
+47 int = 7 \xef\xbc\x8d\xef\xbc\x8d x	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near '－'.
+Msg 137, Level 15, State 2, Li | ✗ Query completed with errors · 0 row
+48 nvarchar(9) = \xef\xbc\x87 x	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near '＇'.
+Msg 137, Level 15, State 2, Li | ✗ Query completed with errors · 0 row
+49 nvarchar(9) = \xe2\x80\x98 x	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near '‘'.
+Msg 137, Level 15, State 2, Li | ✗ Query completed with errors · 0 row
+50 int = 7 \xe2\x80\x94 x	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near '—'.
+Msg 137, Level 15, State 2, Li | ✗ Query completed with errors · 0 row
+51 int = 7 \x1a-- x\x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+52 int = 7 -\x09-	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near ';'.
+Msg 137, Level 15, State 2, Line | ✗ Query completed with errors · 0 row
+53 varchar(9) = 'a\	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a\; sel | ✗ Query completed with errors · 0 row
+54 int = 7 /* x *\/	| sent first=0 second=0 | Msg 113, Level 15, State 1, Line 3
+Missing end comment mark '*/'.
+
+Completion time: 0 ms
+ | ✗ Query completed with errors · 0 row
+55 varchar(9) = 'a' 'b	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'b; sele | ✗ Query completed with errors · 0 row
+56 varchar(9) = 'a''b' + 'c'	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+57 varchar(9) = N'a' + n'b'	| sent first=0 second=0 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near 'b'.
+Msg 137, Level 15, State 2, Line | ✗ Query completed with errors · 0 row
+58 varchar(9) = xn'a	| sent first=1 second=1 | Msg 105, Level 15, State 1, Line 1
+Unclosed quotation mark after the character string 'a; sele | ✗ Query completed with errors · 0 row
+59 int = 1n'a	| sent first=1 second=1 | Msg 102, Level 15, State 1, Line 1
+Incorrect syntax near 'n'.
+Msg 105, Level 15, State 1, Line | ✗ Query completed with errors · 0 row
+60 int = 7 /* x */ -- y\x0a/* z	| sent first=0 second=0 | Msg 113, Level 15, State 1, Line 4
+Missing end comment mark '*/'.
+
+Completion time: 1 ms
+ | ✗ Query completed with errors · 0 row
+61 varchar(9) = "a""b"	| sent first=0 second=0 | Msg 207, Level 16, State 1, Line 1
+Invalid column name 'a"b'.
+
+Completion time: 1 ms
+ | ✗ Query completed with errors · 0 row
+62 varchar(9) = [a]]b]	| sent first=0 second=0 | Msg 207, Level 16, State 1, Line 1
+Invalid column name 'a]b'.
+
+Completion time: 1 ms
+ | ✗ Query completed with errors · 0 row
+63 int = @@spid	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+64 int = 7;	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+65 int = 7; --	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+66 int = 7 /* -- \x0a */	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+67 int = 7 -- /* \x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+68 int = 7 -- /*	| sent first=0 second=1 |  | ✓ Query executed successfully · 1 row
+69 money = $7	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+70 int = 7 -- x\\x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+71 varchar(9) = 'a\\x0a'	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+72 int = 7 -- \xe2\x80\xa8 y\x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+73 int = 7 /*\xe2\x80\xa8*/	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+74 int = 7 --\x0d+ 1	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
+75 int = 7 -- x \x0d-- y\x0a	| sent first=1 second=1 |  | ✓ Query executed successfully · 2 row
