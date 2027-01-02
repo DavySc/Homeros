@@ -13,7 +13,7 @@
    offset in it: its MethodDef row times 2^32 plus the offset.  Lines and names come from the
    assembly's Portable PDB (../engine/ppdb.c) beside it; methods of other assemblies have none.
 
-   First slice: launch, F5 to breakpoints, F10, F11, Shift+F11, Shift+F5, the Call Stack, the
+   First slice: launch, F5 to breakpoints, F10, F11, Shift+F11, Shift+F5, Ctrl-C, the Call Stack, the
    threads, Locals and Watch; Set Next Statement, Run To Cursor, conditions, Memory and the
    Disassembly are not here yet (an ask of them has an empty answer). */
 #include <dlfcn.h>
@@ -135,12 +135,13 @@ static uint32_t run_count;
 /* Method row m's sequence points into v (cap of them): how many, 0 for none */
 static long points(uint32_t m, PpdbPoint *v, size_t cap) { long k = have_pdb ? ppdb_points(&pdb, m, v, cap) : -1; return k < 0 ? 0 : k; }
 
-/* The sequence point that holds IL offset il of method m: the last at or before it, hidden ones too; NULL: none */
-static PpdbPoint *point_at(uint32_t m, uint32_t il, PpdbPoint *v, size_t cap)
+/* The sequence point that holds IL offset il of method m: the last at or before it, hidden ones too unless seen (a frame's line:
+   a halt in a loop's test, a hidden point, is on the line before it, as netcoredbg's); NULL: none */
+static PpdbPoint *point_at(uint32_t m, uint32_t il, PpdbPoint *v, size_t cap, int seen)
 {
 	long k = points(m, v, cap);
 	PpdbPoint *p = NULL;
-	for (long i = 0; i < k; i += 1) if (v[i].il <= il && (!p || v[i].il >= p->il)) p = &v[i];
+	for (long i = 0; i < k; i += 1) if (v[i].il <= il && (!p || v[i].il >= p->il) && !(seen && v[i].line == PPDB_HIDDEN)) p = &v[i];
 	return p;
 }
 
@@ -222,7 +223,7 @@ static int step(Obj *t, int how)
 	Obj *m = NULL;
 	uint64_t at = where(t, &m);
 	struct { uint32_t a, z; } range = {0, 0};
-	if (how != ENGINE_STEP_OUT && m == app && (p = point_at((uint32_t)(at >> 32), (uint32_t)at, v, 1024))) {
+	if (how != ENGINE_STEP_OUT && m == app && (p = point_at((uint32_t)(at >> 32), (uint32_t)at, v, 1024, 0))) {
 		range.a = p->il, range.z = UINT32_MAX;
 		long k = points((uint32_t)(at >> 32), v, 1024);
 		for (long i = 0; i < k; i += 1) if (v[i].il > p->il && v[i].il < range.z) range.z = v[i].il;   /* to the next point */
@@ -370,7 +371,7 @@ static void framed(Obj *fr, Obj *il, uint32_t n, void *ctx)
 	if (method(m, (uint32_t)(x->addr >> 32), &md, name, sizeof name, &cls, &attr) && cls) type_name(m, cls, type, sizeof type);
 	snprintf(x->name, sizeof x->name, "%.40s%s%.50s", type, *type ? "." : "", name);   /* cut to fit (ask.h) */
 	PpdbPoint v[1024], *p;
-	if (m == app && (p = point_at((uint32_t)(x->addr >> 32), (uint32_t)x->addr, v, 1024)) && p->line != PPDB_HIDDEN && ppdb_doc(&pdb, p->doc, x->file, sizeof x->file) > 0) x->line = p->line;
+	if (m == app && (p = point_at((uint32_t)(x->addr >> 32), (uint32_t)x->addr, v, 1024, 1)) && ppdb_doc(&pdb, p->doc, x->file, sizeof x->file) > 0) x->line = p->line;
 	RELEASE(md), RELEASE(m);
 }
 
@@ -567,6 +568,8 @@ static void locals(Obj *fr, Obj *il, uint32_t k, void *ctx)
 	RELEASE(md), RELEASE(m);
 }
 
+static void none(Obj *fr, Obj *il, uint32_t n, void *ctx) { (void)fr, (void)il, (void)n, (void)ctx; }
+
 static uint32_t threads(uint32_t *ids, uint32_t cap)
 {
 	Obj *e = NULL, *t = NULL;
@@ -756,7 +759,7 @@ int main(void)
 				stop.addr = where(e.a, &m);
 				int mine = 0;
 				for (uint32_t i = 0; e.kind == BREAKPOINT && i < run_count && !mine; i += 1) mine = run_at[i] == stop.addr;
-				PpdbPoint v[1024], *p = m == app ? point_at((uint32_t)(stop.addr >> 32), (uint32_t)stop.addr, v, 1024) : NULL;
+				PpdbPoint v[1024], *p = m == app ? point_at((uint32_t)(stop.addr >> 32), (uint32_t)stop.addr, v, 1024, 0) : NULL;
 				int out = e.kind == STEP_COMPLETE && m == app && e.why == STEP_CALL && step_how == ENGINE_STEP_INTO_LINE && skipped((uint32_t)(stop.addr >> 32)),
 				    back = e.kind == STEP_COMPLETE && e.why == STEP_RETURN && over;
 				over = e.kind == STEP_COMPLETE ? out : over;
@@ -803,6 +806,15 @@ int main(void)
 			state = RUNNING;
 			if (owed) owed = 0, CALL(process, 4, HR (*)(Obj *, int), 0);   /* Continue */
 		} else if (cmd.c.kind == SESSION_ASK) answer(n, state == HELD);
+		else if (cmd.c.kind == SESSION_HALT && state == RUNNING && !quit && !CALL(process, 3, HR (*)(Obj *, uint32_t), 0xffffffff)) {
+			/* Ctrl-C (Break All), or F9 while it runs: Stop, which owes a Continue as a stop does (ClrStop.tla, Halt); a step
+			   it cuts short ends at the next run, as after a breakpoint.  The stop is the first thread's with a frame of IL (the
+			   runtime's own threads have none; before a first stop the editor has no thread).  One that comes while nothing runs is dropped, as the engine thread's (DebugPlace.tla) */
+			uint32_t t[64], k = threads(t, 64), i = 0;
+			state = HELD, owed = 1;
+			while (i < k && !frames(t[i], 0, 1, none, NULL)) i += 1;
+			tell((SessionEvent){.stop = {.kind = TARGET_HALT, .thread = i < k ? t[i] : 0}});
+		}
 		else if (cmd.c.kind == SESSION_QUIT) {
 			/* Terminate, which the runtime takes only from a stopped process (0x80131302 from a running one, measured): one that runs
 			   is stopped first, which owes a Continue as a stop does; its ExitProcess comes (DONE), the events before it continued

@@ -1,0 +1,13 @@
+--- src/debug/clr/clr.c	2027-01-01 21:21:27.365427724 +0000
++++ src/debug/clr/clr.c	2027-01-01 22:49:13.699423814 +0000
+@@ -370,7 +370,9 @@
+ 	if (method(m, (uint32_t)(x->addr >> 32), &md, name, sizeof name, &cls, &attr) && cls) type_name(m, cls, type, sizeof type);
+ 	snprintf(x->name, sizeof x->name, "%.40s%s%.50s", type, *type ? "." : "", name);   /* cut to fit (ask.h) */
+ 	PpdbPoint v[1024], *p;
+-	if (m == app && (p = point_at((uint32_t)(x->addr >> 32), (uint32_t)x->addr, v, 1024)) && p->line != PPDB_HIDDEN && ppdb_doc(&pdb, p->doc, x->file, sizeof x->file) > 0) x->line = p->line;
++	if (m == app) { long k = points((uint32_t)(x->addr >> 32), v, 1024); p = NULL; for (long i = 0; i < k; i += 1) if (v[i].il <= (uint32_t)x->addr && v[i].line != PPDB_HIDDEN && (!p || v[i].il >= p->il)) p = &v[i]; }
++	else p = NULL;
++	if (p && ppdb_doc(&pdb, p->doc, x->file, sizeof x->file) > 0) x->line = p->line;
+ 	RELEASE(md), RELEASE(m);
+ }
+ 
