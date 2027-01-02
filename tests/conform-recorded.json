@@ -195550,5 +195550,241 @@
 0
 ]
 }
+},
+{
+"text": "aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n",
+"keys": [
+"8",
+"0",
+"|",
+"m",
+"a",
+"0",
+"g",
+"q",
+"q",
+"`",
+"a",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+1,
+78
+],
+"lines": [
+"aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttX",
+"uuu vvv www xxx yyy zzz",
+"second line"
+]
+}
+},
+{
+"text": "aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n",
+"keys": [
+"8",
+"3",
+"|",
+"m",
+"a",
+"0",
+"g",
+"q",
+"q",
+"`",
+"a",
+"r",
+"X"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt",
+"Xuu vvv www xxx yyy zzz",
+"second line"
+]
+}
+},
+{
+"text": "line 0 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 1 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 2 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 3 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 4 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 5 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 6 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 7 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 8 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 9 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 10 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 11 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 12 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 13 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 14 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 15 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 16 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 17 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 18 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 19 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 20 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 21 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 22 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 23 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 24 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 25 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 26 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 27 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 28 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 29 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 30 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 31 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 32 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 33 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 34 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 35 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 36 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 37 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 38 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\nline 39 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end\n",
+"keys": [
+"<C-w>v",
+"d",
+"<LeftMouse:2,50>",
+"<ScrollWheelRight:5,60>",
+"."
+],
+"nvim": {
+"size": [
+[
+22,
+39
+],
+[
+22,
+40
+]
+],
+"view": [
+[
+1,
+0,
+1,
+0
+],
+[
+1,
+6,
+1,
+6
+]
+],
+"lines": [
+" ab cdkl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 8 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 9 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 10 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 11 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 12 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 13 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 14 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 15 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 16 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 17 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 18 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 19 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 20 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 21 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 22 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 23 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 24 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 25 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 26 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 27 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 28 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 29 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 30 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 31 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 32 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 33 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 34 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 35 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 36 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 37 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 38 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end",
+"line 39 ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz ab cd ef gh ij kl mn op qr st uv wx yz end"
+],
+"cursor": [
+1,
+6
+]
+}
+},
+{
+"text": "func f0() {\n\tx := 1\nfunc f1() {\n\tx := 1\nfunc f2() {\n\tx := 1\nfunc f3() {\n\tx := 1\nfunc f4() {\n\tx := 1\nfunc f5() {\n\tx := 1\nfunc f6() {\n\tx := 1\nfunc f7() {\n\tx := 1\nfunc f8() {\n\tx := 1\nfunc f9() {\n\tx := 1\nfunc f10() {\n\tx := 1\nfunc f11() {\n\tx := 1\nfunc f12() {\n\tx := 1\nfunc f13() {\n\tx := 1\nfunc f14() {\n\tx := 1\nfunc f15() {\n\tx := 1\nfunc f16() {\n\tx := 1\nfunc f17() {\n\tx := 1\nfunc f18() {\n\tx := 1\nfunc f19() {\n\tx := 1\nfunc f20() {\n\tx := 1\nfunc f21() {\n\tx := 1\nfunc f22() {\n\tx := 1\nfunc f23() {\n\tx := 1\nfunc f24() {\n\tx := 1\nfunc f25() {\n\tx := 1\nfunc f26() {\n\tx := 1\nfunc f27() {\n\tx := 1\nfunc f28() {\n\tx := 1\nfunc f29() {\n\tx := 1\nfunc f30() {\n\tx := 1\nfunc f31() {\n\tx := 1\nfunc f32() {\n\tx := 1\nfunc f33() {\n\tx := 1\nfunc f34() {\n\tx := 1\nfunc f35() {\n\tx := 1\nfunc f36() {\n\tx := 1\nfunc f37() {\n\tx := 1\nfunc f38() {\n\tx := 1\nfunc f39() {\n\tx := 1\n",
+"keys": [
+"G",
+"k",
+"g",
+"I",
+"<Tab>",
+"<PageUp>",
+"<PageUp>",
+"}",
+"<Esc>"
+],
+"ext": ".go",
+"nvim": {
+"cursor": [
+34,
+0
+],
+"lines": [
+"func f0() {",
+"\tx := 1",
+"func f1() {",
+"\tx := 1",
+"func f2() {",
+"\tx := 1",
+"func f3() {",
+"\tx := 1",
+"func f4() {",
+"\tx := 1",
+"func f5() {",
+"\tx := 1",
+"func f6() {",
+"\tx := 1",
+"func f7() {",
+"\tx := 1",
+"func f8() {",
+"\tx := 1",
+"func f9() {",
+"\tx := 1",
+"func f10() {",
+"\tx := 1",
+"func f11() {",
+"\tx := 1",
+"func f12() {",
+"\tx := 1",
+"func f13() {",
+"\tx := 1",
+"func f14() {",
+"\tx := 1",
+"func f15() {",
+"\tx := 1",
+"func f16() {",
+"}x := 1",
+"func f17() {",
+"\tx := 1",
+"func f18() {",
+"\tx := 1",
+"func f19() {",
+"\tx := 1",
+"func f20() {",
+"\tx := 1",
+"func f21() {",
+"\tx := 1",
+"func f22() {",
+"\tx := 1",
+"func f23() {",
+"\tx := 1",
+"func f24() {",
+"\tx := 1",
+"func f25() {",
+"\tx := 1",
+"func f26() {",
+"\tx := 1",
+"func f27() {",
+"\tx := 1",
+"func f28() {",
+"\tx := 1",
+"func f29() {",
+"\tx := 1",
+"func f30() {",
+"\tx := 1",
+"func f31() {",
+"\tx := 1",
+"func f32() {",
+"\tx := 1",
+"func f33() {",
+"\tx := 1",
+"func f34() {",
+"\tx := 1",
+"func f35() {",
+"\tx := 1",
+"func f36() {",
+"\tx := 1",
+"func f37() {",
+"\tx := 1",
+"func f38() {",
+"\tx := 1",
+"\tfunc f39() {",
+"\tx := 1"
+]
+}
 }
 ]
