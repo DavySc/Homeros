@@ -117,14 +117,19 @@ see SESSION_NOT_FOUND
 see 0 statements finished. The next one was not run: the server restarted
 keys <Esc>ccselect count() + 40 as x from hk_flow where id = 77<Esc><F5>
 see 1 │ 40
+# a ` without its end takes no name after it
+keys <Esc>ccselect 1 ` from hk_flow<Esc>K
+see MergeTree ORDER BY id
 # K and gd on a name in backticks, as the server writes them
 keys <Esc>ccselect * from default.`hk flow`<Esc>K
 see MergeTree ORDER BY `a b`
 keys <Esc>hgd
 see CREATE TABLE default.`hk flow`
 keys <Esc>:q!<CR>
-# a cancel whose KILL finds nothing is sent again, each 100 ms
-$ python3 "$FLOW_SRC/chproxy.py" > proxy.log 2>&1 &
+# a cancel whose KILL finds nothing is sent again, each 100 ms; what a
+# run that failed left on the server ends first, as the steps below count
+$ curl -sf --noproxy 127.0.0.1 http://127.0.0.1:8123 -d "kill query where query like 'select count(sleepEachRow(1))%' sync"
+$ python3 "$FLOW_SRC/chproxy.py" > proxy.log 2>&1 & echo $! > chpid
 $ for i in $(seq 100); do test -s chport && break; sleep 0.1; done; test -s chport
 $ mkdir -p p && printf 'select count(sleepEachRow(1)) from numbers(1000) settings max_block_size = 1\n' > p/k.sql && printf 'px clickhouse 127.0.0.1:%s default default trust\nbad clickhouse 127.0.0.1 nobody default trust pass=x\ndir %s/p px\n' "$(cat chport)" "$FLOW_DIR" >> "$XDG_CONFIG_HOME/homeros/sql"
 keys <Esc><C-w>o:e! p/k.sql<CR>
@@ -134,6 +139,13 @@ $ for i in $(seq 100); do curl -sf --noproxy 127.0.0.1 http://127.0.0.1:8123 -d 
 keys <C-c>
 see Query was canceled by user
 $ n=$(wc -c < chkills) && test "$n" -ge 2 && test "$n" -le 7
+# the connection gone while a statement runs: ClickHouse undoes nothing
+keys <F5>
+$ for i in $(seq 100); do curl -sf --noproxy 127.0.0.1 http://127.0.0.1:8123 -d "select count() from system.processes where query like 'select count(sleepEachRow(1))%' and not is_cancelled" | grep -q 1 && exit; sleep 0.1; done; exit 1
+$ kill $(cat chpid)
+see 0 statements finished. The next one may or may not have been carried out.
+not Anything not committed
+$ curl -sf --noproxy 127.0.0.1 http://127.0.0.1:8123 -d "kill query where query like 'select count(sleepEachRow(1))%'"
 # a login the server refuses, and what to change
 keys :Connect bad<CR><F5>
 see Check the user and pass= on its line

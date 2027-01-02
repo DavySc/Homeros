@@ -233,6 +233,8 @@ flow sql_ch: a connection at rest is never closed~flows FLOWS=tests/flow_sql_ch.
 flow sql_ch: SPC L sends SQL Server's SET~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~if (!s->plan || s->spec.ch || (s->plan >= COUNTS~if (!s->plan || (s->plan >= COUNTS
 flow sql_ch: a refused login gives no hint~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~ || strstr(m, "AUTHENTICATION_FAILED")~
 flow sql_ch: a lost session leaves it open whether the statement ran~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~strstr(db_net(&s->db)->err, "SESSION_NOT_FOUND")~strstr(db_net(&s->db)->err, "SESSION_NOT_FOUND!")
+flow sql_ch: a lost connection says ClickHouse undoes what was not committed~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~: s->spec.ch ? " may or may not have been carried out.\n" :~: 0 ? " may or may not have been carried out.\n" :
+flow sql_ch: a ` without its end is a name to the text's end~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~if (tsql_byte(&r, j) == '`') n = j + 1~if (1) n = j + 1
 flow sql_ch: the row counts are explained, not run~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.plan = s->plan % COUNTS,~s->db.c.plan = s->plan,
 flows: a start does not read the undo the last editor kept (UndoKeep_today)~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~	if ((u = undo_kept(b))) ~	if (0 && (u = undo_kept(b))) 
 flow ch_test: the test's name keeps its suffix~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~	if (!x && n > 4 && !strcmp(b + n, ".j2")) while~	if (n) while
