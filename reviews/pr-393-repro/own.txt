@@ -1,0 +1,15 @@
+own a: only Page Up leaps (replay)~test TESTS=keys_mc~~src/keys/mc.c~static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }~static int page(int k) { return k == KEY_PGUP; }
+own b: only Page Down leaps (replay)~test TESTS=keys_mc~~src/keys/mc.c~static int page(int k) { return k == KEY_PGUP || k == KEY_PGDN; }~static int page(int k) { return k == KEY_PGDN; }
+own c: a click right after the insert's command runs at the cursors (replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (leaps()) nck--;~		if (page(ck[nck - 1])) nck--;
+own d: a Page Down that did nothing is not dropped (replay)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || page(c) || ~c == 21 || c == KEY_PGUP || 
+own e: a Page Up that did nothing is not dropped (replay)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || page(c) || ~c == 21 || c == KEY_PGDN || 
+own f: the leap test without nck > sp.from (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (nck > sp.from && leaps()) {~	if (leaps()) {
+own g: a replay sets `. but not the change list (replay)~test TESTS=keys_mc~~src/core/core.c~	if (core_mc_replay) return;¶	Mark *z = b->change + b->nchange - 1;¶	b->mark[MARK_DOT] = m;~	Mark *z = b->change + b->nchange - 1;¶	b->mark[MARK_DOT] = m;¶	if (core_mc_replay) return;
+own h: a replay's change is kept out only once the list has an entry (replay)~test TESTS=keys_mc~~src/core/core.c~	if (core_mc_replay) return;¶~	if (core_mc_replay && b->nchange) return;¶
+own i: the flag stays set after a preview (replay)~test TESTS=keys_mc~~src/keys/mc.c~	core_mc_replay = 0;¶	B->mclast.n -= sizeof t;~	B->mclast.n -= sizeof t;
+own j: enter() does not set the flag (replay)~test TESTS=keys_mc~~src/keys/mc.c~	E->mode = MODE_NORMAL;¶	core_mc_replay = 1;~	E->mode = MODE_NORMAL;
+own k: leave() does not clear the flag (replay)~test TESTS=keys_mc~~src/keys/mc.c~	core_mc_replay = 0;¶	ins_state(0);~	ins_state(0);
+own p: a leap as the first key after the command: no entry replay (replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (leaps()) nck--;~		if (leaps()) return;
+own q: a preview's edit is in the change list only when it is the first entry (replay)~test TESTS=keys_mc~~src/keys/mc.c~	core_mc_replay = 1;¶	for (size_t f = 0;~	core_mc_replay = !!B->nchange;¶	for (size_t f = 0;
+own r: gn after Visual zq keeps its area only for gn, by the old test (replay)~test TESTS=keys_mc~~src/keys/normal.c~	} else if (VIsual_active && oap->op_type != OP_ZQ) {~	} else if (VIsual_active && (oap->op_type != OP_ZQ || cap->nchar != 'n')) {
+own s: zq with gN is still kept for . (replay)~test TESTS=keys_mc~~src/keys/normal.c~oap->op_type != OP_COLON && oap->op_type != OP_ZQ && oap->motion_force == 0)~oap->op_type != OP_COLON && (oap->op_type != OP_ZQ || cap->nchar == 'N') && oap->motion_force == 0)

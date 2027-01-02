@@ -86,12 +86,13 @@ int search_regcomp(const char *pat, int save, int use, int ic, const char **msg)
 }
 
 /* set_last_search_pat() from setreg('/'), as Davy's <C-n> sets it: a
-   new pattern searches forward with no offset */
-void search_set(const char *pat)
+   new pattern searches with no offset, towards dir */
+void search_set(const char *pat, int dir)
 {
 	const char *msg;
 	search_regcomp(pat, RE_SEARCH, RE_SEARCH, -1, &msg);
 	off_reset();
+	off.dir = dir;
 }
 
 /* mr_pattern compiled again as search_regcomp() did ('hlsearch' compiles

@@ -1,0 +1,11 @@
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggI<ScrollWheelUp:1,1><End>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggA<ScrollWheelUp:1,1><Home>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggA<ScrollWheelDown:1,1><ScrollWheelUp:1,1><Home>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggAX<ScrollWheelUp:1,1><Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggAX<ScrollWheelUp:1,1><Up>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjjAX<ScrollWheelUp:1,1><Up>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggA<LeftMouse:0,30><Home>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggA<LeftMouse:0,30><Left>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggI<LeftMouse:0,4><End>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggA<LeftRelease:0,30><Home>W<Esc>
+abc def\nghi jkl\nmno pq\nrst\n | QjQjggA<LeftMouse:0,30><LeftRelease:0,30><Home>W<Esc>

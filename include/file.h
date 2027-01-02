@@ -91,6 +91,16 @@ void file_stdpath(char *f, size_t n, int which, const char *name);
    0700; f is unchanged after.  A directory that cannot be made shows as the
    file's open failing. */
 void file_mkdirs(char *f);
+/* What is kept for the file at path, in $XDG_STATE_HOME/homeros/<kind>/ (0600)
+   under its full name as its journal is.  keep: the n bytes at p in place of
+   what was there; neither synced nor renamed into place, since once the
+   file is saved the undo file from before is for another text: a crash may
+   leave a part of them, so they carry a sum of their own (UndoKeep.tla
+   "torn").  The one cost: a crash while the same text is written again loses
+   its undo.  kept: into *data as file_load, no bytes if there is none.  0 ok,
+   -1 error. */
+int file_keep(const char *kind, const char *path, const char *p, size_t n);
+int file_kept(const char *kind, const char *path, char **data, size_t *n);
 /* removes the file at path (UTF-8): 0, or -1 with errno set; unlink on POSIX,
    DeleteFileW on Windows, where remove() takes the ANSI code page and so
    misses a non-ASCII name.  src/file removes files only through it, but for

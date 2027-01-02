@@ -1,15 +1,13 @@
 /* libFuzzer on undo_read() with arbitrary file bodies.  Input: 1 byte text
-   length, the text, then the file after its hash; the harness puts the right
-   magic and hash in front, so the body is what undo_read() has to judge.  If
+   length, the text, then the file after its sum; the harness puts the right
+   magic and sum in front, so the body is what undo_read() has to judge.  If
    the file is accepted, it reads back as written, and then no move fails
    and nothing overflows or leaks.  From the review
    of package 2 (reviews/r2/fuzz_read.c, which also writes a seed corpus). */
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <unistd.h>
 #include "undo.h"
 
 static time_t now = 1700000000;
@@ -48,39 +46,27 @@ static void op(Text *t, Undo *u, unsigned k)
 	}
 }
 
-static char path[64];
-static unsigned char head[40];
-
-static void hash_of(const Text *t)
-{
-	Undo *e = undo_new();
-	if (undo_write(e, t, path)) abort();
-	FILE *f = fopen(path, "rb");
-	if (fread(head, 1, 40, f) != 40) abort();
-	fclose(f);
-	undo_free(e);
-}
-
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 {
-	if (!*path) snprintf(path, sizeof path, "/tmp/homeros-fuzz-undo-read-%d", (int)getpid());
+	static Str f;
 	if (n < 1 || n < 1u + d[0]) return 0;
 	size_t tl = d[0];
 	Text *t = text_new((const char *)d + 1, tl);
 	if (!t) abort();
-	hash_of(t);
-	FILE *f = fopen(path, "wb");
-	fwrite(head, 1, 40, f);
-	fwrite(d + 1 + tl, 1, n - 1 - tl, f);
-	fclose(f);
-	Undo *u = undo_read(t, path);
+	uint64_t h[4] = { 0 };
+	str_sum(h, (const char *)d + 1, tl);
+	str_sum(h, (const char *)d + 1 + tl, n - 1 - tl);
+	f.n = 0;
+	if (str_add(&f, "HomUndo1", 8) || str_add(&f, (char *)h, sizeof h) || str_add(&f, (const char *)d + 1 + tl, n - 1 - tl)) abort();
+	Undo *u = undo_read(t, f.s, f.n);
 	if (u) {
 		rng = 88172645463325252ULL;
 		for (size_t i = 0; i < n; i++) rng = rng * 31 + d[i] + 1;
 		if (!rng) rng = 1;
 		/* accepted: it must be writable and readable again as it is */
-		if (undo_write(u, t, path)) abort();
-		Undo *v = undo_read(t, path);
+		f.n = 0;
+		if (undo_write(u, t, &f)) abort();
+		Undo *v = undo_read(t, f.s, f.n);
 		if (!v) abort();
 		undo_free(v);
 		for (int i = 0; i < 60; i++) op(t, u, rnd(10));
@@ -88,8 +74,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		/* written again; it may now be refused, as numbers read just under
 		   the reader's bounds can have grown past them (fuzz_undo and
 		   test_undo_file check that ordinary trees always read back) */
-		if (undo_write(u, t, path)) abort();
-		undo_free(undo_read(t, path));
+		f.n = 0;
+		if (undo_write(u, t, &f)) abort();
+		undo_free(undo_read(t, f.s, f.n));
 		undo_free(u);
 	}
 	text_free(t);

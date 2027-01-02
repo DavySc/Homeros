@@ -17,8 +17,8 @@ for l in io.lines(_G.arg[2]) do
 end
 -- a command line that writes (:x file) writes there, not in the repository
 vim.fn.chdir(vim.fs.dirname(_G.arg[3]))
--- many of these run at once: one in 230 then hung for good while it opened
--- its swap file (13 of 3,000, 64 at a time; without one 0 of 5,000)
+-- many of these run at once: their swap files' names collide, and the error
+-- (E300, E303) stops this script (13 of 3,000, 64 at a time; without 0 of 5,000)
 vim.o.swapfile = false
 vim.o.ignorecase = true
 vim.o.smartcase = true
@@ -37,12 +37,12 @@ vim.bo.undolevels = -1
 vim.api.nvim_buf_set_lines(0, 0, -1, false, text)
 vim.bo.undolevels = 1000
 -- test_keys_ex.c's fold phase (a .h TEXT): tree-sitter's C folds, as
--- Davy's config has them, with his 'foldlevel' 99 (FEATURES.md); not
--- start(), whose colours a redraw between a change and its parse can look up
--- past the text's end: that error replaced the keys' own in v:errmsg
+-- Davy's config has them, with his 'foldlevel' 99 (FEATURES.md); no
+-- vim.treesitter.start(), whose colours a redraw between a change and its
+-- parse can look up past the text's end: that error replaced the keys' own in
+-- v:errmsg
 local folds = _G.arg[1]:match('%.h$')
 if folds then
-  vim.treesitter.get_parser(0, 'c')
   vim.o.foldlevel = 99
   vim.wo.foldmethod = 'expr'
   vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'

@@ -785,6 +785,8 @@ debug test 781 (slice 6, second part): case 'e': return value(S32, equal);~test 
 debug test 782 (slice 6, second part): case 'n': return value(S32, !equal);~test TESTS=debug_eval~~src/debug/engine/eval.c~case 'n': return value(S32, !equal);~case 'n': return value(S32, less || more);
 debug test 783 (slice 6, second part): case '+': r = u + w, d += f; break;~test TESTS=debug_eval~~src/debug/engine/eval.c~case '+': r = u + w, d += f; break;~case '+': r = u + w, d -= f; break;
 debug test 784 (slice 6, second part): case '+': r = u + w, d += f; break;~test TESTS=debug_eval~~src/debug/engine/eval.c~case '+': r = u + w, d += f; break;~case '+': r = u - w, d += f; break;
+debug front: a program started from a zoomed window has its windows hidden (PR 388)~test TESTS=debug_front~~src/debug/debug.c~	core_unzoom(e);¶	tidy(e);~	tidy(e);
+debug front: :Watch from a zoomed window shows nothing (PR 388)~test TESTS=debug_front~~src/debug/debug.c~	nwatch += *expression != 0;¶	core_unzoom(e);~	nwatch += *expression != 0;
 debug test 785 (slice 6, second part): case '-': r = u - w, d -= f; break;~test TESTS=debug_eval~~src/debug/engine/eval.c~case '-': r = u - w, d -= f; break;~case '-': r = w - u, d -= f; break;
 debug test 786 (slice 6, second part): case '-': r = u - w, d -= f; break;~test TESTS=debug_eval~~src/debug/engine/eval.c~case '-': r = u - w, d -= f; break;~case '-': r = u - w, d = f - d; break;
 debug test 787 (slice 6, second part): case '*': r = u * w, d *= f; break;~test TESTS=debug_eval~~src/debug/engine/eval.c~case '*': r = u * w, d *= f; break;~case '*': r = u * w, d /= f; break;

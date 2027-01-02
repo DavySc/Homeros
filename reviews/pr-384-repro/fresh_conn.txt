@@ -1,0 +1,10 @@
+$ mkdir -p $XDG_CONFIG_HOME/homeros
+start CONFIG_HOME/homeros/sql
+see New
+keys ilab mssql lab.invalid me shop pass=secret<Esc>:w<CR>
+see written
+keys A2<Esc>:w<CR>
+$ sleep 0.5
+keys :q<CR>
+end
+$ grep -q secret2 $XDG_CONFIG_HOME/homeros/sql && ! grep -rq secret $XDG_STATE_HOME

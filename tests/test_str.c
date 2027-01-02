@@ -76,6 +76,19 @@ int main(void)
 	/* FNV-1a's published values: a journal's sums written by an older
 	   build must still read */
 	CHECK(str_hash(STR_HASH0, "", 0) == 0x811c9dc5u && str_hash(STR_HASH0, "a", 1) == 0xe40c292cu && str_hash(STR_HASH0, "foobar", 6) == 0xbf9cf968u);
+	/* a text's sum: the pieces it comes in do not show, each byte does */
+	for (size_t len = 0; len < 200; len++) {
+		uint64_t a[4] = { 0 }, b[4] = { 0 };
+		size_t cut = rnd((unsigned)len / 32 + 1) * 32, at = rnd((unsigned)len + 1);
+		str_sum(a, want, len);
+		str_sum(b, want, cut), str_sum(b, want + cut, len - cut);
+		CHECK(!memcmp(a, b, sizeof a));
+		if (at == len) continue;
+		want[at] ^= 1;
+		memset(b, 0, sizeof b), str_sum(b, want, len);
+		want[at] ^= 1;
+		CHECK(memcmp(a, b, sizeof a));
+	}
 	/* RFC 4648's own examples, without the padding; bytes past ASCII */
 	static const char *const b64[] = { "", "Zg", "Zm8", "Zm9v", "Zm9vYg", "Zm9vYmE", "Zm9vYmFy" };
 	for (size_t i = 0; i <= 6; i++) {
@@ -84,6 +97,6 @@ int main(void)
 	}
 	CHECK(!str_base64(&s, (const uint8_t *)"\xfb\xff\xbf\x00", 4) && !strcmp(s.s, "+/+/AA"));
 	str_free(&s);
-	puts("test_str: str_base64 as RFC 4648; str_hash as FNV-1a; str_lines over 2000 random cuts; str_addf from empty and on each side of the room's edge, up to 3000 bytes at once; a failed str_addf leaves the text; str_addurl over a URL's characters; str_add keeps NULs");
+	puts("test_str: str_base64 as RFC 4648; str_sum in any pieces; str_hash as FNV-1a; str_lines over 2000 random cuts; str_addf from empty and on each side of the room's edge, up to 3000 bytes at once; a failed str_addf leaves the text; str_addurl over a URL's characters; str_add keeps NULs");
 	return 0;
 }

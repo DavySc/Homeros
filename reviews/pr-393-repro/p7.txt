@@ -1,0 +1,20 @@
+ab ab ab\n  cd\n\tef\nx\n | QjQjggI<ScrollWheelDown:1,1><End>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggI<ScrollWheelUp:1,1><End>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggA<ScrollWheelUp:1,1><Home>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggA<ScrollWheelDown:1,1><Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggAX<ScrollWheelUp:1,1><Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggAX<ScrollWheelUp:1,1><Left><Left>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggAX<ScrollWheelUp:1,1>W<Left>V<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggAX<ScrollWheelUp:1,1><BS>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjggAX<ScrollWheelUp:1,1><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<LeftMouse:3,8><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<PageDown><BS>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<PageDown><C-u>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQl0iXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | lQlQ0iXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iX<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0iXYZ<C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QlQlQ0i<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggiXYZ<PageDown><C-w>W<Esc>
+ab ab ab\n  cd\n\tef\nx\n | QjQjQggA XYZ<PageDown><C-w>W<Esc>

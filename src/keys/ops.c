@@ -166,7 +166,7 @@ static void clip_text(const Reg *r, Sbuf *b)
 
 static void set_clipboard(int r, const Reg *y)
 {
-	if (!E->clip_set || (r && r != '+' && r != '*') || mc_replay) return;
+	if (!E->clip_set || (r && r != '+' && r != '*') || core_mc_replay) return;
 	Sbuf b = { 0 };
 	clip_text(y, &b);
 	if (!E->clip_set(b.s, (size_t)b.n) && y != &y_regs[37]) {

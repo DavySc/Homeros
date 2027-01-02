@@ -138,6 +138,7 @@ flows: stylua looks for no stylua.toml above the file~flows FLOWS=tests/flow_lua
 flows: stylua formats a file its .styluaignore names~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"--respect-ignores", "--stdin-filepath"~"--syntax=All", "--stdin-filepath"
 flows: LuaLS reads the whole folder of a file with no mark above it~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~s->loose = is_lua(s) && none;~s->loose = 0 && none;
 flows: :w in a .lua file does not format~flows FLOWS=tests/flow_lua.txt~~src/keys/keys.c~k == 7 || k == 8~k == 8
+flows: window mode's keys start a map once its panel is drawn~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~		panel(g);¶		nlead = 0;~		panel(g);
 flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
 flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_lean_key(e, m[1]);~			else if (m[1] != '\\') ;
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
@@ -214,6 +215,7 @@ flows: only the first change above a draft moves it~flows FLOWS=tests/flow_revie
 flows: a draft on a text Git does not have keeps its line's number~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (!s || !*on) return 0;~	if (!s || !*on) return n;
 flows: a review's text is sent with a draft that lost its line meanwhile~flows FLOWS=tests/flow_review_care.txt~~src/git/pr.c~	if (lost(e, p)) return;   /* the page~	/* the page
 forge: b does nothing when a file changed since the status was read~test TESTS=forge~~src/git/keys.c~	W.slow = W.any = 1;~	W.slow = 1;
+flows: a start does not read the undo the last editor kept (UndoKeep_today)~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~	if ((u = undo_kept(b))) ~	if (0 && (u = undo_kept(b))) 
 flows: \S in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	if (c == 'S' && d) {~	if (c == 'Z' && d) {
 flows: Lean neither told of \S's sorry nor its goals shown until a key~flows FLOWS=tests/flow_lean.txt~~src/lsp/lsp.c~	lsp_goals(e);                             /* nor to show the sorry's goals and tell Lean */¶~
 flows: \Tab in a Lean file does nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~ { "\\\t", "Jump to the current infoview" },~

@@ -343,8 +343,10 @@ int main(void)
 	core_resize(&e, 0, 9, 1);          /* sizes set: no evening gives the others their room */
 	CHECK(!core_pane(&e, &ln, &left, 1) && e.wins->w == 39 && !core_pane(&e, &ln, &left, -1));
 	fresh(50, 180);
-	CHECK(!core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127));
-	/* closed in a frame that squeezed it, it keeps its size too */
+	CHECK(!core_pane(&e, &ln, &left, 1) && WIDTHS(52, 127));
+	/* closed while zoomed, or in a frame that squeezed it, it keeps its size too */
+	core_zoom(&e);
+	CHECK(!core_close(&e, 0) && !core_pane(&e, &ln, &left, 0) && WIDTHS(52, 127));
 	frame(50, 50);
 	CHECK(WIDTHS(29, 20) && !core_pane(&e, &ln, &left, -1));
 	fresh(50, 180);
@@ -410,7 +412,7 @@ int main(void)
 	below.size = 0;
 	CHECK(!core_split(&e, 0, 0) && !core_pane(&e, &bn, &below, 0));
 	core_resize(&e, 0, 0, 1);
-	CHECK(!core_win_goto(&e, 'b', 1) && e.win->h == 1 && !core_pane(&e, &mn, &other, 1) && e.win->h > 2 && e.prev->h > 2 && !below.size);
+	CHECK(!core_win_goto(&e, 'b', 1) && e.win->h == 1 && !core_pane(&e, &mn, &other, 1) && e.win->h > 2 && e.prev->h > 2 && !below.size && !core_win_goto(&e, 't', 1));
 
 	/* the layout changes while the button is held: the line is let go of
 	   and the window it was may be gone (ASan) */
@@ -446,6 +448,180 @@ int main(void)
 	}
 	CHECK(!core_tabonly(&e));
 
+	/* zoomed, the current window has the frame alone; again, or anything
+	   that changes the layout or the current window, puts it back */
+	static int v[64], w[64];
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 0, 0) && !core_split(&e, 1, 0) && !core_win_goto(&e, 'b', 1));
+	draw();
+	snap(v);
+	for (int how = 0; how < 7; how++) {
+		core_win_goto(&e, 'b', 1);
+		Win *z = e.win;
+		core_zoom(&e);
+		draw();
+		CHECK(z->y == 0 && z->x == 0 && z->h == 48 && z->w == 180 && at(10, 89)->face != FACE_WIN_SEPARATOR && at(48, 5)->attr == ATTR_NONE);
+		CHECK(core_mouse_win(&e, &(int){ 3 }, &(int){ 5 }) == z);
+		if (how == 0) core_zoom(&e);
+		else if (how == 1) core_win_goto(&e, 'h', 1);
+		else if (how == 2) CHECK(!core_split(&e, 1, 0) && !core_close(&e, 0));
+		else if (how == 3) { core_resize(&e, 1, 3, 0); core_resize(&e, 1, -3, 0); }
+		else if (how == 4) core_equal(&e);
+		else if (how == 5) CHECK(!core_win_move(&e, 'x', 0) && !core_win_goto(&e, 'b', 1) && !core_win_move(&e, 'x', 0));
+		else {   /* a line that is not there is not held; the frame resized: zoomed still */
+			press(48, 100);
+			drag(30, 100);
+			release(30, 100);
+			CHECK(!e.drag && z->h == 48);
+			frame(30, 100);
+			CHECK(z->h == 28 && z->w == 100);
+			frame(50, 180);
+			core_zoom(&e);
+		}
+		CHECK(!e.layout->zoom);
+		snap(w);
+		CHECK(how == 5 || same(v, w));
+		snap(v);
+	}
+	/* from the top right one the window below is the right one's, its place
+	   and not the zoomed one decides */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 0, 0) && !core_split(&e, 1, 0) && !core_win_goto(&e, 't', 1) && !core_split(&e, 1, 0));
+	draw();
+	core_zoom(&e);
+	core_win_goto(&e, 'j', 1);
+	CHECK(!e.layout->zoom && e.win->x == 90 && e.win->y > 0);
+	snap(v);
+	/* a tool pane open under it: filled unasked (go 0) it stays hidden,
+	   entered it is seen (SQL's results, the explorer, git's text) */
+	static int below_nr;
+	fresh(50, 180);
+	CHECK(!core_pane(&e, &below_nr, &below, 0));
+	core_zoom(&e);
+	CHECK(!core_pane(&e, &below_nr, &below, 0) && e.layout->zoom);
+	CHECK(!core_pane(&e, &below_nr, &below, 1) && !e.layout->zoom && e.win->pane == &below);
+	CHECK(!core_close(&e, 0));
+	fresh(50, 180);
+	CHECK(!core_split(&e, 0, 0) && !core_split(&e, 1, 0) && !core_win_goto(&e, 'k', 1));
+	snap(v);
+	/* a line hidden under it is not held */
+	core_win_goto(&e, 'b', 1);
+	core_win_goto(&e, 'k', 1);
+	core_zoom(&e);
+	press(48, 100);
+	CHECK(!e.drag && at(48, 5)->attr == ATTR_NONE);
+	release(48, 100);
+	core_zoom(&e);
+	/* a double click on a status line, and one on the zoomed window's */
+	draw();
+	Win *z = e.wins;
+	int line = z->y + z->h;
+	press(line, 30); release(line, 30); press(line, 30);
+	drag(line - 6, 30);   /* the line under the pointer went with the zoom */
+	release(line - 6, 30);
+	CHECK(e.win == z && z->w == 180 && z->h == 48);
+	press(48, 100); release(48, 100); press(48, 100); release(48, 100);
+	snap(w);
+	CHECK(e.win == z && same(v, w));
+	/* closed while zoomed, the window between two leaves them their line */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 1, 0) && !core_win_goto(&e, 'h', 1));
+	core_zoom(&e);
+	CHECK(!core_close(&e, 0) && WIDTHS(90, 89) && e.wins->next->x == 91);
+	/* the only window has nothing to hide */
+	fresh(50, 180);
+	core_zoom(&e);
+	CHECK(!e.layout->zoom);
+
+	/* under the terminal's tabline; the status line says so */
+	e.tabline = 1;
+	CHECK(!core_tabnew(&e, NULL) && !core_split(&e, 0, 0));
+	core_zoom(&e);
+	draw();
+	int c = 0;
+	while (c < 180 && memcmp(at(48, c)->ch, "(", 1)) c++;
+	CHECK(e.win->y == 1 && e.win->h == 47 && c < 180);
+	CHECK(!core_tabonly(&e));
+	e.tabline = 0;
+	fresh(50, 180);
+
+	/* window mode: every key is CTRL-W's, with its count, until Esc */
+	static const char *const seq = "\x17 v>>>3<h>\x17w";
+	for (const char *s = seq; *s; s++) {
+		keys_input(&e, *s, 0);
+		CHECK(e.ks.pending);   /* a tool's buffer leaves the keys alone (git_key()) */
+		draw();
+		keys_draw(&e, &g);
+	}
+	CHECK(WIDTHS(90, 89) && e.win == e.wins->next && at(46, 1)->bg == FACE_NORMAL_FLOAT);
+	core_goto(&e, 0, 0);
+	keys_input(&e, KEY_ESC, 0);
+	keys_input(&e, 'j', 0);
+	draw();
+	keys_draw(&e, &g);
+	CHECK(e.win == e.wins->next && e.win->line == 1 && at(46, 1)->bg != FACE_NORMAL_FLOAT);
+	/* the mouse works on in it, and a half typed count goes with Esc */
+	for (const char *s = "\x17 5"; *s; s++) keys_input(&e, *s, 0);
+	press(5, 90); drag(5, 100); release(5, 100);
+	CHECK(WIDTHS(100, 79));
+	keys_input(&e, KEY_ESC, 0);
+	keys_input(&e, 'k', 0);
+	CHECK(e.win->line == 0 && WIDTHS(100, 79));
+	/* what ends it, a half typed count too; the panel shows while it is on;
+	   CTRL-O does not start it */
+	static const struct { const char *keys; int on; } ends[] = { { "\x17 \x7f", 1 }, { "\x17  ", 1 }, { "\x17 :\x1b", 1 }, { "\x17 5\x1b", 2 }, { "i\x0f\x17 \x1b", 0 } };
+	for (int i = 0; i < 5; i++) {
+		for (const char *s = ends[i].keys; *s; s++) {
+			keys_input(&e, *s, 0);
+			draw();
+			keys_draw(&e, &g);
+			CHECK((at(46, 1)->bg == FACE_NORMAL_FLOAT) == (s > ends[i].keys && s <= ends[i].keys + ends[i].on));
+		}
+		CHECK(!e.ks.pending && e.mode == MODE_NORMAL);
+	}
+
+	/* every command that changes the windows or enters one, zoomed at
+	   random: the windows tile the screen, or the current one has it */
+	fresh(50, 180);
+	int zooms = 0;
+	for (int k = 0; k < 5000; k++) {
+		static const char mv[] = "xrRHJKL", to[] = "wWpjkhltb";
+		static ToolPane *const p[] = { &left, &below, &other };
+		static int nr[3];
+		Tab *cur = e.tab;
+		int i = (int)rnd(3);
+		if (rnd(2)) core_zoom(&e);
+		zooms += e.layout->zoom != 0;
+		switch (rnd(14)) {
+		case 0: case 1: core_split(&e, (int)rnd(2), (int)rnd(3) * 5); break;
+		case 2: core_new(&e, (int)rnd(2)); break;
+		case 3: if (e.wins->next) core_close(&e, 0); break;
+		case 4: core_win_goto(&e, to[rnd(9)], 1 + (long)rnd(2)); break;
+		case 5: core_win_move(&e, mv[rnd(7)], (long)rnd(3)); break;
+		case 6: core_resize(&e, (int)rnd(2), (long)rnd(60) - 30, (int)rnd(2)); break;
+		case 7: core_equal(&e); break;
+		case 8: core_pane(&e, &nr[i], p[i], (int)rnd(3) - 1); break;
+		case 9: CHECK(!core_buf_goto(&e, e.bufs->nr)); break;
+		case 10: if (!rnd(4)) core_only(&e); break;
+		case 11: core_tabnew(&e, NULL); if (rnd(2)) core_tab_enter(&e, cur); break;
+		case 12: core_win_to_tab(&e, (int)rnd(3)); break;
+		default: core_tab_enter(&e, e.tab->next ? e.tab->next : e.tabs);
+		}
+		if (e.tabs->next && e.tabs->next->next) core_tabclose(&e, e.tabs->next);
+		for (Tab *t = e.tabs, *nx; t; t = nx) {   /* each frame drawn, as the main loop does */
+			nx = t->next;
+			core_draw(&e, t, &g);
+		}
+		int zoom = e.layout->zoom, nw = 0;
+		for (Win *x = e.wins; x; x = x->next) nw++;
+		CHECK(!zoom || (e.wins->next && e.win->y == 0 && e.win->x == 0 && e.win->w == 180 && e.win->h + 1 == e.layout->size[ROWS]));
+		if (zoom) core_zoom(&e);
+		CHECK(snap(w) == e.layout->size[ROWS] * 180);
+		if (zoom) core_zoom(&e);
+		if (nw > 12) core_only(&e);
+	}
+	CHECK(zooms > 1000 && !core_tabonly(&e));
+
 	/* random layouts and ways */
 	int n = 0;
 	for (int k = 0; k < 4000; k++) {
@@ -456,14 +632,19 @@ int main(void)
 			if (!rnd(4)) e.win->pane = rnd(2) ? &left : &below;
 			if (rnd(2)) core_resize(&e, (int)rnd(2), (long)rnd(30) - 15, 0);
 			core_win_goto(&e, 'w', 1 + (long)rnd(2));
+			if (!rnd(4)) core_zoom(&e);
 		}
+		if (e.layout->zoom) core_zoom(&e);
 		draw();
 		int area = snap(was), full = e.layout->size[ROWS] * e.cols;
 		CHECK(area == full);
 		/* the frame through any sizes, the smallest too, and back */
 		int cmd = e.rows - e.layout->size[ROWS];
 		for (int i = 0; i < 3; i++) {
+			int zoom = (int)rnd(2);
+			if (zoom) core_zoom(&e);
 			frame(2 + (int)rnd(80), 1 + (int)rnd(250));
+			if (zoom) core_zoom(&e);
 			CHECK(snap(now) == e.layout->size[ROWS] * e.layout->size[COLS]);
 			CHECK(e.layout->size[COLS] == e.cols || e.cols < 16);   /* 8 windows */
 			CHECK(e.layout->size[ROWS] + cmd == e.rows || e.rows < 16 + cmd || cmd > 1);
