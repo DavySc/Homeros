@@ -687,7 +687,6 @@ static int whole(Sess *s)
 	}
 	if ((i = i || str_add(&v, "", 1))) core_msg(E, "sql: out of memory");
 	if (i || core_pane(E, &nr, &pane, 1)) return str_free(&v), 1;
-	E->buf->nomodifiable = 1;
 	v.n = net_unesc(v.s, v.n - 1), v.s[v.n++] = '\n';   /* a line, as a file's */
 	core_buf_fill(E, E->buf, v.s, v.n, 0);
 	E->buf->status = name;
@@ -1242,7 +1241,6 @@ static void wake(void *ctx, int fd)
 
 static void dress(Sess *s)   /* the current buffer, s's results */
 {
-	E->buf->nonumber = E->buf->nomodifiable = 1;
 	E->buf->faces = rfaces, E->buf->status = s->status;
 }
 
@@ -2083,8 +2081,7 @@ int sql_compare(Editor *e, const char *names)
 	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
 	for (int i = 0; i < n; i++) {
 		Sess *s = G.s[i];
-		if (!i ? core_pane(E, &s->res, &results, 1) : s->res && core_buf_find(E, s->res) ? core_split(E, 1, 0) || core_buf_goto(E, s->res) : core_new(E, 1)) return -1;
-		s->res = E->buf->nr;
+		if (!i ? core_pane(E, &s->res, &results, 1) : core_split(E, 1, 0) || core_tool(E, &s->res)) return -1;
 		dress(s);
 	}
 	if (core_win_goto(E, 'w', core_buf_shown(E, qb->nr))) return -1;
@@ -2866,7 +2863,6 @@ static int xtoggle(Editor *e)
 	if (xroots()) return core_msg(e, "sql: out of memory"), -1;
 	static ToolPane pane = { .how = 'H', .usual = 40 };
 	if (core_pane(e, &xbuf, &pane, 1)) return -1;
-	e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;
 	e->buf->faces = xfaces, e->buf->status = "Objects";
 	xshow();
 	return 0;
@@ -2953,7 +2949,7 @@ static int xopen(Editor *e, long i, const char *path, const char *text)
 	for (int k = 1; !path; k++) snprintf(q, sizeof q, "SQLQuery%d.sql", k), path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;
 	Buf *b = core_buf_path(e, path);
 	int there = (b && core_buf_find(e, b->nr)) || !stat(path, &st);   /* one :bd deleted (nodef's) is made anew */
-	if (((void)core_win_goto(e, 'p', 1), (xsplit = e->buf->nonumber) && core_new(e, 1)) || core_edit_file(e, path, 0)) return -1;
+	if (((void)core_win_goto(e, 'p', 1), (xsplit = e->buf->nofile) && core_new(e, 1)) || core_edit_file(e, path, 0)) return -1;
 	if (there) return core_msg(e, "sql: %s is there already: opened, not replaced", path), 1;
 	if (*text) core_buf_fill(e, e->buf, text, strlen(text), 0);
 	return sql_connect(e, nm) ? -1 : 0;

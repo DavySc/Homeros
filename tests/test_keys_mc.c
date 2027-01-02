@@ -337,6 +337,7 @@ int main(void)
 	feed("Q:e!\r");
 	CHECK(e.buf->mc.n == 0);
 	feed("Q");
+	e.buf->id.exists = 0;   /* as a buffer no file is read into: a file's is never filled */
 	core_buf_fill(&e, e.buf, "x\n", 2, 0);
 	CHECK(e.buf->mc.n == 0);
 
@@ -408,6 +409,7 @@ int main(void)
 	/* the cursors dropped while the insert runs end it there */
 	fresh("ab\nab");
 	feed("QjAx");
+	e.buf->id.exists = 0;
 	core_buf_fill(&e, e.buf, "x\n", 2, 0);
 	feed("y\x1b");
 	CHECK(!e.buf->mc.n && !e.buf->mclast.n && e.mode == MODE_NORMAL);

@@ -594,6 +594,7 @@ int main(void)
 	Tab *first = d.tabs;
 	CHECK(d.tab != first);
 	Buf *big = first->win->buf;
+	big->id.exists = 0;   /* as theirs: a file's buffer is never filled */
 	core_buf_fill(&d, big, "x\ny\n", 4, SIZE_MAX);
 	core_draw(&d, first, &gf);
 	CHECK(first->win->line == 1 && row_has(&gf, 0, "x") && row_has(&gf, 1, "y"));

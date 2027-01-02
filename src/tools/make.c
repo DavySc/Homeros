@@ -168,7 +168,6 @@ static int show(Editor *e, int go)
 	static ToolPane pane = { .how = 'j' };
 	if (core_pane(e, &M.nr, &pane, go)) return -1;
 	Buf *b = buf();
-	b->nonumber = b->nomodifiable = 1;
 	clear();
 	M.list = 0;
 	text_delete(b->text, 0, text_len(b->text));

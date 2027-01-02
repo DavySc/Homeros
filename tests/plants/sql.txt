@@ -93,7 +93,7 @@ sql: Alt+Break while logging in sends a cancel (test_sql_editor)~test TESTS=sql_
 sql: Postgres's port by default not 5432 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->pg ? 5432 : o->db2~o->pg ? 5433 : o->db2
 sql: GO 0 runs its batch once (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->left <= 0)~s->left < 0)
 sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		drop(s);¶		core_changed = 1;~		core_changed = 1;
-sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E->buf->nonumber = E->buf->nomodifiable = 1;~	E->buf->nonumber = 1;
+sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nonumber = 1;
 sql: F5 in the results is not their query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;~Buf *qb = e->buf;
 sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (port <= 0 || port > 65535 || (p && *p))~if (0)
 sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !o->ch && !*o->pass && strcmp(o->user, "-") && kp < 0)~if (0)
@@ -676,8 +676,8 @@ sql: explorer Databases count leaves out the system ones (rv18) (test_sql_explor
 sql: explorer shows loading under a closed node (rv20) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (!r && x->open && (x->st == 1 || x->st == 3))~else if (!r && (x->st == 1 || x->st == 3))
 sql: explorer keeps the last answer's rows for the next (rv23) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~o->n = 0, c->id = 0, c->ready = 1;~c->id = 0, c->ready = 1;
 sql: explorer Postgres procedures and functions swapped (rv32) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"prokind = 'p'", "prokind = 'f'"~"prokind = 'f'", "prokind = 'p'"
-sql: explorer buffer can be changed (rv33) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nofile = 1;
-sql: explorer buffer asks to be saved (rv34) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nomodifiable = 1;
+sql: explorer buffer can be changed (rv33) (test_sql_explore)~test TESTS=sql_explore~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nonumber = 1;
+sql: explorer buffer asks to be saved (rv34) (test_sql_explore)~test TESTS=sql_explore~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nomodifiable = e->buf->nonumber = 1;
 sql: explorer error not in the error face (rv35) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xword(xs.s + x->err, FACE_DIAG_ERROR)~xword(xs.s + x->err, FACE_NONE)
 sql: an abandoned explorer prompt takes :Connect's answer (review 273 pass 2, A) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(askx = 0, askpass(e, c.user))~askpass(e, c.user)
 sql: explorer R on a heading or server leaves the cursor on the first line (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')~(k == 's')
@@ -781,9 +781,9 @@ sql: explorer Ctrl-N not taken (test_sql_explore)~test TESTS=sql_explore~~src/sq
 sql: explorer New Query and compare drop the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 && !X[i].ora && !X[i].db2 ? xup((size_t)i, 'd') : -1;~d = -1;
 sql: New Query on a group opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~nm) < 0) return core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"), -1;~nm) < 0) core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it");
 sql: New Query reuses SQLQuery1 (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;~path = !stat(q, &st) ? NULL : q;
-sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~0) ||
-sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~e->buf->nonumber && core_new(e, 0)) ||
-sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 1)) ||
+sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nofile) && core_new(e, 1)) ||~0) ||
+sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nofile) && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 0)) ||
+sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nofile) && core_new(e, 1)) ||~e->buf->nr == xbuf && core_new(e, 1)) ||
 sql: New Query takes a name a file on disk has (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;~path = core_buf_path(e, q) || (!stat(q, &st) && 0) ? NULL : q;
 sql: New Query not connected (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return sql_connect(e, nm) ? -1 : 0;~	return (void)nm, 0;
 sql: explorer Enter and K on an object not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (key == 'K' || key == KEY_ENTER || key == 's') return xact(e, key);~		if (key == 's') return xact(e, key);

@@ -533,9 +533,10 @@ int page_write(Editor *e, Page *p, const char *name, const char *start, void (*t
 	int r = t && file_save(T.path, t, text_len(t), 0, &id, 1, kept, sizeof kept) != SAVE_OK;
 	text_free(t);
 	if (r) { core_msg(e, "Cannot write %s", T.path); return -1; }
-	if (core_pane(e, &T.nr, &pane, 1)) return -1;
-	if (core_edit_file(e, T.path, 0)) { core_close(e, 1); return -1; }
-	T.nr = e->buf->nr;
+	Buf *b = core_buf_add(e, T.path);   /* a file's, not the tool buffer a new pane gets */
+	if (!b) { core_msg(e, "out of memory"); return -1; }
+	T.nr = b->nr;
+	if (core_pane(e, &T.nr, &pane, 1)) return -1;   /* the text is there for the next try */
 	/* a newer text of the site can stand behind it */
 	core_msg(e, "%s: Z Z to send, Z Q to drop", old ? "Your text from before, not sent yet" : "Your text");
 	return 0;

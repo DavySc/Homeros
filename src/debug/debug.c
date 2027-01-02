@@ -314,15 +314,6 @@ static void disassembly(Str *s)
 	}
 }
 
-/* Buffer *nr (the windows', Output) in a window below the code unless one shows it, the cursor staying (as :make's); 0 ok, -1 msg set */
-static int show(Editor *e, int *nr, ToolPane *p)
-{
-	if (core_pane(e, nr, p, 0)) return -1;
-	Buf *b = core_buf_find(e, *nr);
-	b->nonumber = b->nomodifiable = 1;
-	return 0;
-}
-
 /* A row's name: the part it adds to its parent's, a member's without its dot; its cells (a name or a string may not be ASCII) */
 static const char *named(const AskRow *r) { const char *n = r->row.text + r->row.label; return n + (*n == '.'); }
 static int cells(const char *s) { return grid_width(s, strlen(s)); }
@@ -401,7 +392,7 @@ static void framed(Editor *e, const void *answer, uint32_t n)
 	frames_in += 1, core_float(e, NULL, 0, 0, NULL);
 	memcpy(frames, answer, nframes * sizeof *frames);
 	stood(e, nframes ? frames : NULL);
-	show(e, &pane, &panes[0]);
+	core_pane(e, &pane, &panes[0], 0);
 	if (nframes) look();
 	else empty(e);
 }
@@ -496,7 +487,7 @@ static int take(Editor *e)
 		return 1;   /* every ask was answered before it (session.c, in order): no look is out (DebugLook.tla, EndsClean) */
 	}
 	if (ev->said) {   /* a breakpoint's message, the program running on: a line of Output */
-		Buf *b = show(e, &out, &panes[1]) ? NULL : core_buf_find(e, out);
+		Buf *b = core_pane(e, &out, &panes[1], 0) ? NULL : core_buf_find(e, out);
 		char *t = (char *)(&in.ev + 1);
 		t[ev->answer] = '\n';   /* the answer has room for it (session.c, ROOM) */
 		if (b && text_len(b->text) == 1) core_buf_fill(e, b, t, ev->answer + 1, SIZE_MAX);   /* an empty buffer's one line is the first */
@@ -733,7 +724,7 @@ int debug_watch(Editor *e, const char *expression)
 	if (*expression && !(watches[nwatch] = strdup(expression))) { core_msg(e, "debug: out of memory"); return -1; }
 	nwatch += *expression != 0;
 	core_unzoom(e);
-	if (show(e, &pane, &panes[0])) return -1;
+	if (core_pane(e, &pane, &panes[0], 0)) return -1;
 	if (state == STOPPED && nframes) look();
 	else fill(e);
 	return 0;

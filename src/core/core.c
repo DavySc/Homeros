@@ -422,6 +422,7 @@ static void undo_drop(Buf *b)
 
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 {
+	if (b->id.exists) { core_msg(e, "%s is a file: an answer meant for another buffer was dropped", b->path); return; }
 	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);   /* the tree hears of a fill as of any change, or it colours the new text with the old one's tokens */
 	text_delete(b->text, 0, text_len(b->text));
 	text_insert(b->text, 0, s, n);
@@ -1390,7 +1391,7 @@ static int edit_file(Editor *e, const char *path, int force, int split);
    window shows, and not a tool's: Git's answer would land in the file */
 static int reusable(Editor *e, const Buf *b)
 {
-	return !b->path && !b->nofile && !b->nomodifiable && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
+	return !b->path && !b->nofile && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
 }
 
 typedef struct { Editor *e; int opened; } Crashed;
@@ -1444,6 +1445,15 @@ int core_edit_file(Editor *e, const char *path, int force) { return edit_file(e,
 int core_new(Editor *e, int vertical)
 {
 	return core_split(e, vertical, 0) ? -1 : edit_split(e, "");
+}
+
+int core_tool(Editor *e, int *nr)
+{
+	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr);
+	if (core_edit_file(e, "", 0)) return -1;
+	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;
+	*nr = e->buf->nr;
+	return 0;
 }
 
 int edit_split(Editor *e, const char *path) { return edit_file(e, path, 0, 1); }

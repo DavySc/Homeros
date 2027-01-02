@@ -12,7 +12,7 @@ flows: SPC l after :Compare leaves comparison windows open~flows FLOWS=tests/flo
 flows: SPC l on PostgreSQL shows the plan's JSON, not its tree~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(0 && s->plan && s->spec.pg && n == 11
 flows: Git's s, u and x take the point, not the Visual selection~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~a = vis ? e->ks.vline : c;~a = c;
 flows: Git's s, u and x keep the selection, so the mode's name hides their question~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~	if (vis) keys_visual(e, 0, 0);¶~¶
-flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/git/status.c~	b->nonumber = 1;¶~¶
+flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nomodifiable = 1;
 flows: the Git status buffer is unnamed~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~		e->buf->status = r->name;¶~¶
 flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)
 flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
