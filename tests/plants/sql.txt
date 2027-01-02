@@ -86,6 +86,7 @@ sql: dir /a/ms holds /a/msx (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql
 sql: a tilde in a dir line not HOME (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int home = *fs~int home = 0 * *fs
 sql: a dir folder ends at its first space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(int)(fe - fs - home), fs + home);~(int)strcspn(fs + home, " "), fs + home);
 sql: Alt+Break while logging in sends a cancel (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~if (db_cancel(&s->db)) drop(s);
+sql: Ctrl-C says cancelled but tells the server nothing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~if (db_state(&s->db) != DB_BUSY || (key == KEY_BREAK && db_cancel(&s->db))) drop(s);
 sql: Postgres's port by default not 5432 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->pg ? 5432 : o->db2~o->pg ? 5433 : o->db2
 sql: GO 0 runs its batch once (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->left <= 0)~s->left < 0)
 sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		drop(s);¶		core_changed = 1;~		core_changed = 1;
@@ -206,6 +207,7 @@ sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sq
 sql: :Declare takes a value whose comment swallows the batch's first line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (k == TQ_COMMENT && tsql_byte(&r, at) == '-')~open = r.open
 sql: :Declare takes a value that leaves a quote open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (~open = (
 sql: :Declare refuses a value with an ended comment in it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (~open |= r.open || (
+sql: :Declare refuses 1e-, a number to the server (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(k == TQ_COMMENT && tsql_byte~(tsql_byte
 sql: :Declare takes a value that is not text (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || rest[untext(rest, strlen(rest))]~
 sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~p = kind(&s->spec) ? 0 : params(s, b);~p = params(s, b);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
@@ -381,7 +383,12 @@ sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)
 sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd != -1)~if (S[i] == s && S[i]->fd != -1)
 sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->base + s->text.n, s->plan);~s->base + s->text.n, 0);
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.n = 0, s->on = 0,~s->q.n = 0,
-sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
+sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~
+sql: :Compare queries the old server after the connection's line names another (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (strcmp(s->spec.name, c.name)) drop(s);
+sql: :Compare keeps the connection when its line's port changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, port)) || s->spec.trust != c.trust) drop(s);
+sql: :Compare keeps the connection when its line loses trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, trust))) drop(s);
+sql: :Compare logs in again when only the line's color= changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, sizeof c)) drop(s);
+sql: :Compare logs in again with an unchanged line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~drop(s);
 sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
 sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)
 sql: F5 in the query closes one of its comparison's windows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++

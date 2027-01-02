@@ -1,0 +1,27 @@
+ 0 a mssql 127.0.0.1 sa master trust pass= | Messages /(1 row affected)// 1 │ 1 │ master/
+ 1 a mssql 127.0.0.1 sa master trust pass= | Messages /(1 row affected)// 1 │ 2 │ master/
+ 2 a mssql 127.0.0.1 sa master trust color=red pass= | Messages /(1 row affected)// 1 │ 3 │ master/
+ 3 a mssql 127.0.0.1 sa master color=blue trust pass= | Messages /(1 row affected)// 1 │ 4 │ master/
+ 4 a mssql	127.0.0.1 sa master trust pass= | Messages /(1 row affected)// 1 │ 5 │ master/
+ 5 a mssql 127.0.0.1 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 1 │ msdb/
+ 6 a mssql 127.0.0.1 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 2 │ msdb/
+ 7 a mssql localhost sa msdb trust pass= | Messages /(1 row affected)// 1 │ 1 │ msdb/
+ 8 a mssql localhost:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 2 │ msdb/
+ 9 a mssql localhost,1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 3 │ msdb/
+10 a mssql localhost\X:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 4 │ msdb/
+11 a mssql localhost:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 5 │ msdb/
+12 a mssql localhost:1 sa msdb trust pass= | Messages /send: Connection refused/
+13 a mssql localhost:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 1 │ msdb/
+14 a mssql localhost:1433 nobody msdb trust pass= | Messages /Msg 18456, Level 14, State 1, Line 1/Login failed for user 'nobody'./Check the user and 
+15 a mssql localhost:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 1 │ msdb/
+16 a mssql localhost:1433 sa msdb trust pass= | Messages /Msg 18456, Level 14, State 1, Line 1/Login failed for user 'sa'./Check the user and pass= on
+17 a mssql localhost:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 1 │ msdb/
+18 a mssql localhost:1433 sa msdb pass= | Messages /TLS: certificate verify failed (certificate: self-signed certificate)/Its certificate is not trust
+19 a mssql localhost:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 1 │ msdb/
+20 a pg localhost:1433 sa msdb trust pass= | Messages /the server closed the connection/
+21 a mssql localhost:1433 sa msdb trust pass= | Messages /(1 row affected)// 1 │ 1 │ msdb/
+22 a mssql localhost:1433 sa - trust pass= | Messages /(1 row affected)// 1 │ 1 │ master/
+23 a mssql localhost:1433 sa master trust pass= | Messages /(1 row affected)// 1 │ 1 │ master/
+24 a mssql localhost:1433 sa master trust pass= | Messages /(1 row affected)// 1 │ 2 │ master/
+25 a mssql localhost:1433 sa master pass= | Messages /TLS: certificate verify failed (certificate: self-signed certificate)/Its certificate is not tru
+26 a mssql localhost:1 sa master pass= | Messages /send: Connection refused/
