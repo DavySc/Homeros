@@ -125,8 +125,6 @@ Not yet like Neovim:
 - `] after [ Space or ] Space: the end of g@ and count l in Neovim, so count
   - 1 characters on, or the line above from an empty line; ours is where the
   cursor was.
-- a Visual block from a control character (two cells) up to an empty line,
-  deleted: Neovim takes both cells, ours stops before the character.
 
 Neovim's own oddities, not copied:
 - . after a Visual operator on a selection that ends in $ ("ab 7 9",

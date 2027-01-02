@@ -195460,5 +195460,49 @@
 ""
 ]
 }
+},
+{
+"ext": ".go",
+"text": "b\ndefault\n",
+"keys": [
+"<C-v>",
+"E",
+"="
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"b",
+"default"
+]
+}
+},
+{
+"text": "ab c\n",
+"keys": [
+"w",
+"c",
+"w",
+"<C-u>",
+"<PasteStart>\n(\u0001\u0016<PasteEnd>",
+"<Esc>",
+"<C-v>",
+"gg",
+"aw",
+"<Del>"
+],
+"nvim": {
+"lines": [
+"",
+" "
+],
+"cursor": [
+1,
+0
+]
+}
 }
 ]
