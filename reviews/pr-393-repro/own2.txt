@@ -1,0 +1,15 @@
+own2 a: Home and End after a jump run at the cursors (replay)~test TESTS=keys_mc~~src/keys/mc.c~static int arrow(int k) { return (k >= KEY_UP && k <= KEY_RIGHT) || k == KEY_HOME || k == KEY_END; }~static int arrow(int k) { return (k >= KEY_UP && k <= KEY_RIGHT); }
+own2 b: End after a jump runs at the cursors (replay)~test TESTS=keys_mc~~src/keys/mc.c~|| k == KEY_HOME || k == KEY_END; }~|| k == KEY_HOME; }
+own2 c: Esc restarts after a jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!leap(k) && k != KEY_ESC && k != KEY_CTRL_C && k != 15) restart();~	if (!leap(k) && k != KEY_CTRL_C && k != 15) restart();
+own2 d: CTRL-C restarts after a jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!leap(k) && k != KEY_ESC && k != KEY_CTRL_C && k != 15) restart();~	if (!leap(k) && k != KEY_ESC && k != 15) restart();
+own2 e: CTRL-O restarts after a jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!leap(k) && k != KEY_ESC && k != KEY_CTRL_C && k != 15) restart();~	if (!leap(k) && k != KEY_ESC && k != KEY_CTRL_C) restart();
+own2 f: the primary at its text's start counts as outside it (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (c >= a && c < tmp()[sp.k - 1].at)~	if (c > a && c < tmp()[sp.k - 1].at)
+own2 g: the primary at its text's end counts as inside it (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (c >= a && c < tmp()[sp.k - 1].at)~	if (c >= a && c <= tmp()[sp.k - 1].at)
+own2 h: the overlap cursor is moved too (replay)~test TESTS=keys_mc~~src/keys/mc.c~for (long i = 0, f = 0; i < mc_n(); i++) if (at()[i].id != over) move(i, tmp()[f].at + c - a), f += 2;~for (long i = 0, f = 0; i < mc_n(); i++) move(i, tmp()[f].at + c - a), f += 2;
+own2 i: no rebase at the restart (replay)~test TESTS=keys_mc~~src/keys/mc.c~f += 2;¶	rebase();¶	sp.from = nck, sp.leap = 0;~f += 2;¶	sp.from = nck, sp.leap = 0;
+own2 j: the jump is remembered into the next key after text (replay)~test TESTS=keys_mc~~src/keys/mc.c~	sp.from = nck, sp.leap = 0;~	sp.from = nck;
+own2 k: a key that did nothing after a jump forgets the jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (!none) sp.leap = leap(c);~		sp.leap = !none && leap(c);
+own2 l: the beep is not cleared after the key (replay)~test TESTS=keys_mc~~src/keys/mc.c~sp.at = pos_byte(cur()), beeped = 0;~sp.at = pos_byte(cur());
+own2 m: a new insert session keeps the last one's jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~sp.joined = sp.leap = 0, sp.k = 0;~sp.joined = 0, sp.k = 0;
+own2 n: a Page Up that beeped is a jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~int none = page(c) ? beeped :~int none = c == KEY_PGDN ? beeped : c == KEY_PGUP ? 0 :
+own2 o: the wheel is no jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~(k >= KEY_MOUSE && k < KEY_PASTE) || (sp.leap~(k >= KEY_MOUSE && k < KEY_PASTE && key_mouse_what(k) != KEY_WHEEL_UP && key_mouse_what(k) != KEY_WHEEL_DOWN) || (sp.leap

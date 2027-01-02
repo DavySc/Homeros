@@ -15,9 +15,10 @@
 
 enum { END, NOTHING, CHAR, ANY, SET, CLASS, BOL, EOL, BOW, EOW, BOF, EOFILE, NEWLINE,
 	OPEN, CLOSE, BRANCH, REP, REPEND, BACKREF, ZS, ZE, LOOK, LOOKEND };
-/* CHAR: a = code point.  ANY, SET, CLASS: nl = a line break matches too
-   (\_); SET: rng[a .. b), neg; CLASS: a = its letter.  OPEN, CLOSE,
-   BACKREF: a = group.  BRANCH: a = this alternative, b = the next BRANCH
+/* CHAR: a = code point, rng[b .. c) the composing ones typed after it.
+   ANY, SET, CLASS: nl = a line break matches too (\_);
+   SET: rng[a .. b), neg; CLASS: a = its letter.  OPEN, CLOSE, BACKREF:
+   a = group.  BRANCH: a = this alternative, b = the next BRANCH
    or -1.  REP: a = body, b = min, c = max (-1: none), lazy, simple (a body
    of one character node).  REPEND: a = its REP.  LOOK: a = body ending in
    LOOKEND, b = '=', '!', '>' or '<', neg. */
@@ -325,7 +326,18 @@ static Frag atom(int *simple)
 		if (c > MAGIC) c -= MAGIC;   /* magic with no meaning here: itself */
 	}
 	*simple = 1;
-	return one_node(CHAR, c);
+	Frag ch = one_node(CHAR, c);
+	/* nfa_do_multibyte: with composing characters it is one atom
+	   (NFA_COMPOSING); one alone is on any character (a = -1) */
+	const char *z = at + clen(at, (long)strlen(at), 0);
+	int alone = composes(c);
+	if (alone || rp < z) {
+		prog[ch.first].b = nrng;
+		if (alone) prog[ch.first].a = -1, range(c, 0);
+		for (; rp < z; rp += cplen(rp)) range(cpat(rp), 0);
+		prog[ch.first].c = nrng;
+	}
+	return ch;
 }
 
 static int ismulti(int c)
@@ -456,7 +468,7 @@ static void needed(void)
 {
 	int n = 0, i = past_empty(start, 1);
 	for (nneed = odd = 0;; i = past_empty(prog[i].next, 1)) {
-		int c = prog[i].op == CHAR && prog[i].a < 0x80 ? map_case(prog[i].a, 0) : 0;
+		int c = prog[i].op == CHAR && !prog[i].c && prog[i].a < 0x80 ? map_case(prog[i].a, 0) : 0;
 		if (!c || n == sizeof need) return;
 		/* U+0130 is an i and U+212A a k once their case is ignored */
 		odd |= ic && (c == 'i' || c == 'k');
@@ -684,7 +696,17 @@ static long one(const Node *n, long l, long c, int rep)
 	/* a composing character after it in the text does not match;
 	   both engines' repeats take the character and leave it */
 	case CHAR: {
-		long cp = len == 1 ? 1 : (long)uni_len((const unsigned char *)ml_get(l), (size_t)ml_len(l), (size_t)c);
+		const unsigned char *s = (const unsigned char *)ml_get(l);
+		size_t ll = (size_t)ml_len(l);
+		long cp = len == 1 ? 1 : (long)uni_len(s, ll, (size_t)c);
+		if (n->c) {   /* each of its composing characters is one of the text's, in any order */
+			for (int i = n->b; i < n->c; i++) {
+				long k = cp;
+				while (k < len && (int)uni_cp(s, ll, (size_t)(c + k)) != rng[i][0]) k += (long)uni_len(s, ll, (size_t)(c + k));
+				if (k >= len) return -1;
+			}
+			return n->a < 0 || ch == n->a ? len : -1;
+		}
 		return fold(ch) == fold(n->a) && (rep || cp == len) ? cp : -1;
 	}
 	case SET: return inset(n, ch) != n->neg ? len : -1;
@@ -762,11 +784,7 @@ static int m(int n, long l, long c)
 		case END:
 			/* nfa_regmatch(): a match that ends before a composing
 			   character is none */
-			if (c && c < ml_len(l)) {
-				const unsigned char *t = (const unsigned char *)ml_get(l);
-				size_t h = uni_gprev(t, (size_t)ml_len(l), (size_t)c);
-				if (h + uni_glen(t, (size_t)ml_len(l), h) != (size_t)c) goto fail;
-			}
+			if (c && c < ml_len(l) && composes((int)uni_cp((const unsigned char *)ml_get(l), (size_t)ml_len(l), (size_t)c))) goto fail;
 			mend = (Pos){ l, c, 0 };
 			nbt = b0, npos = p0;
 			return 1;

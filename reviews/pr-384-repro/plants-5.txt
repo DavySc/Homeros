@@ -1,0 +1,46 @@
+mine5: a named file emptied is let go of by its journal~test TESTS=core_session~~src/core/core.c~if (b->journal && !b->path && text_len(b->text) == 1) journal_saved~if (b->journal && text_len(b->text) == 1) journal_saved
+mine5: the last window without a text is closed too~test TESTS=core_session~~src/core/session.c~if (w->frame->topline == NONE && e->wins->next) win_close(e, w);~if (w->frame->topline == NONE) win_close(e, w);
+mine5: the only frame is closed when nothing of it is left~test TESTS=core_session~~src/core/session.c~if (spare && e->tabs->next) core_tabclose~if (spare) core_tabclose
+mine5: a frame of nothing is the one in front~test TESTS=core_session~~src/core/session.c~if (i == front && !spare) to = e->tab;~if (i == front) to = e->tab;
+mine5: a gone file whose text was left is not named again~test TESTS=core_session~~src/core/session.c~core_buf_path(e, rel) || file_id(name, &id) || id.exists ? ~file_id(name, &id) || id.exists ? 
+mine5: a window that cannot enter its buffer stays~test TESTS=core_session~~src/core/session.c~		w->frame->topline = NONE;¶		if (b >= in->nb || !in->b[b]) return;~		if (b >= in->nb || !in->b[b]) { w->frame->topline = NONE; return; }
+session: splits written deeper than they are read (test_core_session)~test TESTS=core_session~~src/core/session.c~c && depth; c = c->next~c; c = c->next
+session: sizes set by hand are evened by the next split (test_core_session)~test TESTS=core_session~~src/core/session.c~		e->layout->set = !even;~		(void)even;
+session: a file that is gone comes back as an empty window (test_core_session)~test TESTS=core_session~~src/core/session.c~core_buf_path(e, rel) || file_id(name, &id) || id.exists ? ~file_id(name, &id) || 1 ? 
+session: a window without its text shows its neighbour's (test_core_session)~test TESTS=core_session~~src/core/session.c~		if (w->frame->topline == NONE && e->wins->next) win_close(e, w);¶~		(void)w;¶
+session: a frame of only windows without a text stays (test_core_session)~test TESTS=core_session~~src/core/session.c~		spare = e->wins->frame->topline == NONE;~		spare = 0;
+session: the last frame stays when nothing of it is left (test_core_session)~test TESTS=core_session~~src/core/session.c~	if (spare && e->tabs->next) core_tabclose(e, NULL);¶~
+session: a session of which nothing is left is said to be open (test_core_session)~test TESTS=core_session~~src/core/session.c~any |= open_layout(~any |= 1 | open_layout(
+core: a text without a name that is emptied stays in the journal (test_core_session)~test TESTS=core_session~~src/core/core.c~	emptied(b);¶	if (b->jerr > 0)~	if (b->jerr > 0)
+core: u at the oldest change puts an empty text in the journal (test_core_session)~test TESTS=core_session~~src/core/core.c~		emptied(b);   /* based() may have written it */¶~
+core: the file manager's list goes in the journal of the text before it (test_core_session)~test TESTS=core_session~~src/core/core.c~		} else journal_close(b->journal), b->journal = NULL;~		}
+session: a session of which nothing is left is offered again (test_core_session)~test TESTS=core_session~~src/core/session.c~		if (!core_session_waits()) drop_old();~		;
+session: only the first dead editor's layout is opened (Session first)~test TESTS=core_session~~src/core/session.c~	for (int i = 0; i < nold; i++) {¶		if (!old[i].t) continue;~	for (int i = 0; i < 1; i++) {¶		if (!old[i].t) continue;
+session: the unmarked are taken beside a marked one (Session all)~test TESTS=core_session~~src/core/session.c~if (marks >> i & 1 && !journal_edit~if (!journal_edit
+session: the old layout goes before the new one is written (Session early)~test TESTS=core_session~~src/core/session.c~	if (n) core_session_open(e);~	for (int i = 0; i < n; i++) journal_close(old[i].j), old[i].j = NULL;¶	if (n) core_session_open(e);
+session: the marks stay while the files are opened (Session retry)~test TESTS=core_session~~src/core/session.c~"", 0, VERSION)) old[n++]~"", 0, VERSION | MARK)) old[n++]
+session: a quit leaves the mark (Session quitmark)~test TESTS=core_session~~src/core/session.c~write_layout(e, quit ? 0 : MARK);~write_layout(e, MARK);
+session: no layout is ever marked (Session nevermark)~test TESTS=core_session~~src/core/session.c~VERSION | (unsigned)mark);~VERSION);
+session: an editor started with a file leaves its layout (Session filekeeps)~test TESTS=core_session~~src/core/session.c~if (quit && role == GUEST)~if (0)
+session: a second dead editor's windows go over the first's~test TESTS=core_session~~src/core/session.c~if (!spare && core_tabnew~if (i && core_tabnew
+session: a size of 0 is taken as it is~test TESTS=core_session~~src/core/session.c~return v && v < 10000 ? (int)v : 1;~return (int)v;
+session: a buffer's place past the list~test TESTS=core_session~~src/core/session.c~if (b >= in->nb || !in->b[b]) return;~if (!in->b[b]) return;
+session: a name longer than the layout~test TESTS=core_session~~src/core/session.c~if (n > in->n || n >= PATH_MAX)~if (n >= PATH_MAX)
+session: a newer Homeros's layout is taken~test TESTS=core_session~~src/core/session.c~if (empty || (st | MARK) != (VERSION | MARK))~if (empty)
+session: the folder changes under a file open by its short name~test TESTS=core_session~~src/core/session.c~b = b->next) cd &= !b->path;~b = b->next) cd &= 1;
+session: a refused write counts as written~test TESTS=core_session~~src/core/session.c~	if (r) return;¶~	(void)r;¶
+session: the windows' shares are not put back~test TESTS=core_session~~src/core/session.c~	layout_fit(e);¶~
+session: the splits are made in the start's size~test TESTS=core_session~~src/core/session.c~		layout_resize(e, rows, cols);¶~		(void)rows, (void)cols;¶
+session: the start's empty buffer stays in the list~test TESTS=core_session~~src/core/session.c~!core_buf_nwindows(e, start)) core_buf_delete(e, start->nr, 0);~!core_buf_nwindows(e, start)) {}
+session: a layout with nothing in it stays~test TESTS=core_session~~src/core/session.c~		journal_close(own.j);¶		own.j = NULL;¶		own.text.n = 0;~		journal_leave(own.j);¶		own.j = NULL;¶		own.text.n = 0;
+core: a file added to the list is read at once~test TESTS=core_session~~src/core/core.c~buf_make(e, path, 0);~buf_make(e, path, 1);
+session: a row with no window kept is written~test TESTS=core_session~~src/core/session.c~	else s->n = at;¶~
+session: the top line is not put back~test TESTS=core_session~~src/core/session.c~		if (w->frame->topline <= w->line) core_set_top(w, w->frame->topline);¶~		;¶
+session: the tab page in front is widened by its entering~test TESTS=core_session~~src/core/session.c~core_tab_enter(e, to), get_sizes(e);~core_tab_enter(e, to);
+session: a tab page's letter is not put back~test TESTS=core_session~~src/core/session.c~		if (!t) e->tab->key = key;¶~		(void)t;¶
+session: a seventeenth layout is taken~test TESTS=core_session~~src/core/session.c~if (nold == SLOTS || journal_nameless~if (journal_nameless
+session: a text without a name is in the layout a quit leaves~test TESTS=core_session~~src/core/session.c~return b->journal && !quitting;~return b->journal != NULL;
+session: the start screen's selection past its last item~test TESTS=core_session~~src/tools/dash.c~	if (D.sel >= nkey()) D.sel = nkey() - 1;   /* its session was written over */¶~
+core: a file added that was deleted from the list stays off it~test TESTS=core_session~~src/core/core.c~	return b ? buf_list(e, b), b : buf_make(e, path, 0);~	return b ? b : buf_make(e, path, 0);
+core: a buffer not read has the terminal's descriptor as its watch~test TESTS=core_session~~src/core/core.c~	b->watch = -1;¶	if (load ?~	if (load ?
+session: of two texts without a name the first is shown for both~test TESTS=core_session~~src/core/session.c~b->journal && nr && journal_nr(b->journal) == nr~b->journal && nr

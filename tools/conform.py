@@ -125,6 +125,7 @@ def insert(r, keys, cmd=True, sure=True, typed=False):
     if cmd:
         keys.append(r.choice(['i', 'a', 'I', 'A', 'o', 'O', 'gI', 'gi', 'R', 's', 'S', 'C']))
         # 3S and 3C fail past the last line
+        if typed and keys[-1] == 'gi': keys[-1] = 'i'
         if keys[-1] in ('S', 'C') and len(keys) > 1 and keys[-2].isdigit(): sure = False
     if typed:
         keys += [r.choice(TYPED) for _ in range(r.randint(1, 5))] + ['<Esc>']
@@ -370,10 +371,10 @@ def gen_line(r):
 # cursors are compared too; zq{motion} places them too.  Not built yet,
 # so not sent: Visual mode at the cursors (so no v_zq: the cursors move
 # with a Visual motion) and v_Q (its 'follow' mode),
-# yanks and puts (each cursor's own registers), : and macros at the cursors,
+# yanks and puts (each cursor's own registers), gi (its own '^), : and macros at the cursors,
 # g- and g+ (they take the cursors back too: Q j Q j g- leaves none).
 MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>', 'zq', 'zq']
-MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.')]
+MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.', ']p', '[p', ']P')]
 def mc_command(r, keys):
     x = r.random()
     if x < .3:
@@ -400,6 +401,22 @@ def mc_command(r, keys):
         k = r.choice(MC_SIMPLE)
         keys.append(k)
         if k in ('C', 's', 'S', 'cc'): insert(r, keys, False, False, True)
+
+# Neovim's default maps of * and # in Visual mode, by themselves: the seeds
+# chosen for the cases above would change.  Only motions that cannot fail:
+# after a beep Neovim drops the next mapped key
+def gen_star(r):
+    at = lambda: r.choice([[], [str(r.randint(1, 4)), 'G'], [str(r.randint(1, 12)), '|'], [str(r.randint(1, 4)), 'G', str(r.randint(1, 12)), '|'], ['$']])
+    keys = at() + [r.choice('vvV')] + at() + r.choice([[], ['o']])
+    count(r, keys)
+    keys.append(r.choice('*#'))
+    keys += r.choice([[], ['n'], ['N'], ['d', 'w'], ['g', 'v', 'x'], ['i', 'x', '<Esc>', 'n']])
+    # no character both with a mark and without: Neovim's NFA engine misses a
+    # pattern whose first character comes again with a mark on it; nor two
+    # cases of one letter that do not fold together there (src/keys/README)
+    t = gen_text(r).replace('\u1e9e', '\u00df')
+    bare = set(re.sub('.[\u0300\u0301]+', '', t).lower())
+    return {'text': re.sub('(.)[\u0300\u0301]+', lambda m: m[0] if m[1].lower() not in bare else m[1], t), 'keys': keys}
 
 def gen_mc(r):
     keys = []
@@ -698,6 +715,8 @@ def main():
             cases += [gen_case(rm, '.go') for _ in range(n // 10)]
             rm = random.Random(seed * 7919 + 6)
             cases += [gen_paste(rm) for _ in range(n // 5)]
+            rm = random.Random(seed * 7919 + 7)
+            cases += [gen_star(rm) for _ in range(n // 10)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]

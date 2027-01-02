@@ -1,0 +1,18 @@
+# a file saved as one empty line's history, then emptied outside to the same buffer text
+$ printf 'x\n' > a.txt
+start a.txt
+see 1   x
+keys x:w<CR>
+see written
+keys :q<CR>
+end
+$ wc -c a.txt && : > a.txt
+start a.txt
+see 0L
+keys u
+see 1   x
+keys <C-r>:w<CR>
+see written
+keys :q<CR>
+end
+$ wc -c a.txt; test $(wc -c < a.txt) = 0

@@ -1,0 +1,16 @@
+$ printf 'select 1\n' > a.sql
+start a.sql
+see select 1
+keys Aselect   a,b   from t where x=1<Esc>:w<CR>
+see written
+keys :q<CR>
+end
+$ cat a.sql
+start a.sql
+keys u
+$ sleep 0.5
+keys u
+$ sleep 0.5
+keys :w! out.txt<CR>
+keys :q!<CR>
+end

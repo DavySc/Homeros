@@ -1,0 +1,42 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'more mssql 127.0.0.1 sa master trust pass=x\n' > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql" && printf 'select 1\n' > q.sql
+start q.sql
+see select
+keys i<C-r><F8>
+see more
+keys <F8>
+see select
+keys i<C-v><F8>
+see more
+keys <F8>
+keys i<C-k><F8>
+see more
+keys <F8>
+keys :<C-r><F8>
+see more
+keys <F8>
+keys /sel<F8>
+see more
+keys <F8>
+keys R<F8>
+see more
+keys <F8>
+keys qa<F8>
+see more
+keys <F8>q
+keys d<F8>
+see more
+keys <F8>
+keys i<C-x><F8>
+see more
+keys <F8>
+keys vi<F8>
+see more
+keys <F8>
+keys :echo<Space><C-v><F8>
+see more
+keys <F8>
+keys <Esc><Esc>
+$ sleep 1
+keys Aone<Esc>
+see one
+end

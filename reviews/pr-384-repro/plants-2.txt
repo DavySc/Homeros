@@ -1,0 +1,68 @@
+mine2: a start refused for want of memory leaves the buffer half made~test TESTS=core_nomem~~src/core/core.c~			*b = was;¶			free(name);~			(void)was;¶			free(name);
+mine2: the fresh tree leaks when a kept one is read~test TESTS=core_undo_kept~~src/core/core.c~	if ((u = undo_kept(b))) undo_free(b->undo), b->undo = u;~	if ((u = undo_kept(b))) b->undo = u;
+mine2: undo of a crash's text forgets the file was empty~test TESTS=core_undo_kept~~src/core/core.c~(UndoCursor){ 0, 0, b->flags }, st & CORE_EMPTY);~(UndoCursor){ 0, 0, 0 }, st & CORE_EMPTY);
+mine2: a cut undo file of 8 to 39 bytes is read past its end~test TESTS=undo_file~~src/undo/undo.c~	if (n < HEAD || memcmp(p, MAGIC, 8)) return NULL;~	if (n < 8 || memcmp(p, MAGIC, 8)) return NULL;
+mine2: the undo file for everybody to read~test TESTS=core_undo_kept~~src/file/state.c~	int fd = open(out, flags | O_CLOEXEC, 0600);¶	if (fd >= 0 || errno != ENOENT) return fd;~	int fd = open(out, flags | O_CLOEXEC, 0644);¶	if (fd >= 0 || errno != ENOENT) return fd;
+mine2: the kept tree's hook is the fresh tree's (none)~test TESTS=core_undo_kept~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = b->jerr = 0;~	b->saved_seq = undo_seq(u ? u : b->undo);¶	b->changed = b->jerr = 0;
+mine2: what a crash left is put on the file's text only when no undo was kept~test TESTS=core_undo_kept~~src/core/core.c~		if (j == 1 && recover(b, rt, rs, &rid, n)) {~		if (j == 1 && (undo_seq(b->undo) ? (text_free(rt), 0) : recover(b, rt, rs, &rid, n))) {
+mine2: undo kept for the file as named, not the file it is (a link)~test TESTS=core_undo_kept~~src/file/load.c~	int fd = file_real(path, abs) ? -1 : state_open(kind, abs, name, sizeof name, O_WRONLY | O_CREAT);~	int fd = file_real(path, abs) ? -1 : state_open(kind, path, name, sizeof name, O_WRONLY | O_CREAT);
+mine2: a save that another program's version was kept aside from keeps no undo~test TESTS=core_undo_kept~~src/core/core.c~	if (undo_keep(b) && !*said) strcpy~	if (r == SAVE_OK && undo_keep(b) && !*said) strcpy
+core: followers hear of an edit before its memory is there~test TESTS=core_nomem~~src/core/core.c~	based(b);¶	/* all that~	based(b);¶	if (b->journal) journal_edit(b->journal, pos, ndel, ins, nins, js);¶	/* all that
+main: a key the git window holds spins the loop (tests/watch.py)~test TESTS=core_nomem~~src/main.c~loop_once(ready() || ~loop_once(qn || 
+undo: a failed undo counts as done~test TESTS=core_nomem~~src/undo/undo.c~	if (undoredo(u, t, h, 1, w)) return -1;¶	u->curhead = h;¶	return 1;~	u->curhead = h;¶	return undoredo(u, t, h, 1, w) ? -1 : 1;
+undo: a group's first edits stay undone when a later one finds no memory~test TESTS=core_nomem~~src/undo/undo.c~			while (k--) step(u, t, &h->e[undo ? h->n - 1 - k : k], !undo);~
+journal: record sum not checked~test TESTS=file_journal~~src/file/journal.c~		if (!r.ok || s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at))) return 0;~		if (!r.ok || (s != str_hash(STR_HASH0, at, (size_t)(r.p - 4 - at)) && 0)) return 0;
+journal: torn tail left before appending~test TESTS=file_journal~~src/file/journal.c~!ftruncate(j->fd, (off_t)j->len) && *t;~*t != NULL;
+journal: no lock~test TESTS=file_journal~~src/file/state.c~	if (flock(fd, (look ? LOCK_SH : LOCK_EX) | LOCK_NB)) return -1;~
+journal: no new base after a save~test TESTS=file_journal~~src/file/journal.c~	j->len = j->durable = 0;¶	j->based = 0;¶}~	j->len = 0;¶}
+journal: due counted from the last record~test TESTS=file_journal~~src/file/journal.c~	if (!j->dirty) { j->dirty = 1; j->first_ms = loop_now() / 1000000; }~	j->dirty = 1; j->first_ms = loop_now() / 1000000;
+journal: sync without fdatasync~test TESTS=file_journal~~src/file/journal.c~	int r = fdatasync(j->fd);~	int r = 0;
+journal: a sync the disk refuses counts as done (Journal.tla deaf)~test TESTS=file_journal~~src/file/journal.c~	if (r) j->len = j->durable, j->based = 0;~	if (0) j->len = j->durable, j->based = 0;
+journal: a new base behind what a refused sync may have lost~test TESTS=file_journal~~src/file/journal.c~j->len = j->durable, j->based = 0;~j->based = 0;
+journal: a save leaves the old durable length~test TESTS=file_journal~~src/file/journal.c~	j->len = j->durable = 0;~	j->len = 0;
+journal: a sync that works counts a base that failed~test TESTS=file_journal~~src/file/journal.c~	else j->durable = j->len;~	else j->durable = j->len, j->based = 1;
+journal: directory never fsynced~test TESTS=file_journal~~src/file/journal.c~	if (!j->dir_synced) j->dir_synced = !state_sync_dir(j->name);~	if (0) j->dir_synced = !state_sync_dir(j->name);
+journal: readable by others~test TESTS=file_journal~~src/file/state.c~mkdir(f, 0700)~mkdir(f, 0755)
+journal: no new base after a failed append (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	j->based = 0;¶	return -1;~	return -1;
+journal: a record that does not apply blocks the journal (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~		if (e[0] > text_len(*t) || e[1] > text_len(*t) - e[0]) return 0;¶~
+journal: an edit appended without a base (review of PR 16, 2)~test TESTS=file_journal~~src/file/journal.c~	if (!j->based) { errno = EINVAL; return -1; }~
+journal: an older build's journal not recovered~test TESTS=file_journal~~src/file/journal.c~	int old = m[7] == 1;~	int old = 0;
+journal: an older build's base sum not checked~test TESTS=file_journal~~src/file/journal.c~	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;~	if (s != (old ? s : str_hash(want, h, sizeof h))) return 0;
+journal: the base's text left out of its sum~test TESTS=file_journal~~src/file/journal.c~	if (s != (old ? want : str_hash(want, h, sizeof h))) return 0;~	if (old && s != want) return 0;
+file: stdpath reads the data variable for state~test TESTS=file_journal~~src/file/state.c~{ "XDG_DATA_HOME", "XDG_STATE_HOME", "XDG_CONFIG_HOME" }~{ "XDG_STATE_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME" }
+journal: a new base cuts the old one off first, so a full disk or a kill leaves neither~test TESTS=file_journal~~src/file/journal.c~	size_t len = j->len;¶	/* after~	size_t len = j->len = 0;¶	/* after
+journal: only the first base is read back~test TESTS=file_journal~~src/file/journal.c~if (!*t || (r.n >= 8 && !memcmp(r.p, MAGIC, 7))) {~if (!*t) {
+journal: one read for the whole journal, which gives 2 GiB at most~test TESTS=file_journal~~src/file/journal.c~	while (buf && k && (k~	if (buf && k && (k
+journal: a new base after a torn piece that could not be cut off~test TESTS=file_journal~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)len)) return -1;~	if (ftruncate(j->fd, (off_t)len)) {}
+journal: a torn second base takes the text before it along~test TESTS=file_journal~~src/file/journal.c~			if (k <= 0) return k;~			if (!k) text_free(*t), *t = NULL;¶			if (k <= 0) return k;
+journal: a refused sync cuts off what a crash left~test TESTS=file_journal~~src/file/journal.c~	if (*t && !fdatasync(j->fd)) j->durable = j->len;¶~
+journal: records go behind a torn tail that could not be cut off~test TESTS=file_journal~~src/file/journal.c~j->based = !ftruncate(j->fd, (off_t)j->len) && *t;~j->based = *t != NULL;¶	if (ftruncate(j->fd, (off_t)j->len)) {}
+journal: a journal the disk refuses when recovered counts as on it~test TESTS=file_journal~~src/file/journal.c~*t && !fdatasync(j->fd)~*t && fdatasync(j->fd) + 2
+journal: a text without a name takes the number of one a crash left (Session reuse)~test TESTS=file_journal~~src/file/journal.c~		if (n || !r ||~		if (n || r >= 0 ||
+journal: a file whose folder is gone has no journal~test TESTS=file_journal~~src/file/state.c~*path == '/' && strlen(path) < PATH_MAX ?~0 ?
+journal: what holds no text counts as left by a crash~test TESTS=file_journal~~src/file/journal.c~	if (r != 1) return;~	if (r) return;
+journal: looking at what a crash left removes it (Session sweep)~test TESTS=file_journal~~src/file/journal.c~	text_free(t);¶	journal_leave(j);¶	l->n++;~	text_free(t);¶	journal_close(j);¶	l->n++;
+journal: what a newer build wrote is cut off and removed~test TESTS=file_journal~~src/file/journal.c~	if (r->ok && !memcmp(m, MAGIC, 7) && m[7] > MAGIC[7]) return -1;¶~
+journal: a start keeps each journal's lock while it reads it (review of PR 352, 1)~test TESTS=file_journal~~src/file/state.c~	if (look) flock(fd, LOCK_UN);¶~
+journal: a text without a name is listed as a file~test TESTS=file_journal~~src/file/journal.c~	int n = journal_nr(j);~	int n = 0;
+journal: a look goes on as an open and cuts what it looks at (review of PR 352, 11)~test TESTS=file_journal~~src/file/journal.c~	if (how == LOOK) return *t != NULL;¶~
+journal: the base's sum taken after a write that stopped short moved its pieces on~test TESTS=file_journal~~src/file/journal.c~	s = str_hash(s, h, sizeof h);~	s = str_hash(sums(STR_HASH0, head, 7), h, sizeof h);
+undo cap: 1,000 changes kept instead of 1,001~test TESTS=undo_file~~src/undo/undo.c~while (u->numhead > UNDO_LEVELS && u->oldhead) {~while (u->numhead >= UNDO_LEVELS && u->oldhead) {
+undo file: a change that does not apply is accepted~test TESTS=undo_file~~src/undo/undo.c~if (!bad) bad = check_text(c, u->oldhead);~if (!bad) bad = 0 && check_text(c, u->oldhead);
+undo file test: the clock ticks between the two copies' ops~test TESTS=undo_file~~tests/test_undo_file.c~			rng = s;~			rng = s;¶			now++;
+undo file: numbers from the file taken as they are~test TESTS=undo_file~~src/undo/undo.c~	if (v[0] >= MAX_NR || v[1] > v[0] || v[2] >= MAX_NR || v[3] > v[2] || v[4] >= MAX_TIME) goto out;¶~
+undo file: a newhead that is not the newest change accepted~test TESTS=undo_file~~src/undo/undo.c~	    || (!u->curhead && u->newhead && (u->newhead->prev || u->newhead->alt_prev)))~	    || 0)
+undo: a count at the end of long's range overflows (review finding 5)~test TESTS=undo_file~~src/undo/undo.c~	if (step > MAX_TIME) step = MAX_TIME;¶	if (step < -MAX_TIME) step = -MAX_TIME;¶~
+undo: flags after an undo are the group's after~test TESTS=undo_span~~src/undo/undo.c~w->flags = undo ? g->cur.flags : g->after;~w->flags = g->after;
+undo file: the saved cursor is lost~test TESTS=undo_span~~src/undo/undo.c~h->cur = (UndoCursor){ (size_t)w[7], (size_t)w[8], (unsigned)w[9] };~h->cur = (UndoCursor){ 0, 0, 0 };
+undo: the span ends too early after a redo~test TESTS=undo_span~~src/undo/undo.c~tail = l - e->pos - e->nins;¶			l = l - e->nins + e->ndel;~tail = l - e->pos;¶			l = l - e->nins + e->ndel;
+str: base64 drops the bits left at the end (test_str)~test TESTS=str~~src/str/str.c~i < n || bits; i++~i < n; i++
+str_lines: the unfinished tail is dropped (test_str)~test TESTS=str~~src/str/str.c~		if (!(nl = memchr(b, '\n', (size_t)(e - b)))) return str_add(part, b, (size_t)(e - b));~		if (!(nl = memchr(b, '\n', (size_t)(e - b)))) return 0;
+str_lines: a line's earlier pieces are lost (test_str)~test TESTS=str~~src/str/str.c~		if (str_add(part, b, (size_t)(nl - b))) return -1;¶		size_t k = part->n;~		part->n = 0;¶		if (str_add(part, b, (size_t)(nl - b))) return -1;¶		size_t k = part->n;
+str: a text longer than the room is left cut~test TESTS=str~~src/str/str.c~	if ((size_t)n >= room) {¶		va_start(ap, fmt);~	if (0) {¶		va_start(ap, fmt);
+str: the text that just fills the room loses its NUL's place~test TESTS=str~~src/str/str.c~((size_t)n >= room && grow~((size_t)n > room && grow
+str: a long text formatted again at the room's length~test TESTS=str~~src/str/str.c~		vsnprintf(s->s + s->n, (size_t)n + 1, fmt, ap);~		vsnprintf(s->s + s->n, room, fmt, ap);
+str: a failed str_addf leaves its cut text after the NUL's place~test TESTS=str~~src/str/str.c~		if (s->cap) s->s[s->n] = 0;   /* the cut text the first pass left */~		(void)0;
+str_hash: another start value, so journals written before are refused (test_str)~test TESTS=str~~include/str.h~#define STR_HASH0 2166136261u~#define STR_HASH0 2166136262u
+str_hash: another prime (test_str)~test TESTS=str~~include/str.h~(uint32_t)(v)) * 16777619u)~(uint32_t)(v)) * 16777621u)
+str_addurl: ? goes into a URL as it is~test TESTS=str~~src/str/str.c~(*p >= '0' && *p <= '9') || strchr(~(*p >= '0' && *p <= '9') || *p == '?' || strchr(

@@ -1,5 +1,8 @@
-/* Files read whole, both systems: into memory, or straight into a text. */
+/* Files read whole, both systems: into memory, or straight into a text; and
+   the files kept beside a file in the state directory. */
 #include <errno.h>
+#include <fcntl.h>
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -12,6 +15,16 @@ size_t file_read(int fd, char *b, size_t n)
 	/* Windows counts in an unsigned int */
 	do r = read(fd, b, n < 1u << 30 ? n : 1u << 30); while (r < 0 && errno == EINTR);
 	return (size_t)r;
+}
+
+int file_write_all(int fd, const char *b, size_t n)
+{
+	for (size_t i = 0; i < n;) {
+		long long w = write(fd, b + i, n - i < 1u << 30 ? n - i : 1u << 30);
+		if (w < 0 && errno != EINTR) return -1;
+		if (w > 0) i += (size_t)w;
+	}
+	return 0;
 }
 
 int file_load(const char *path, char **data, size_t *n, FileId *id)
@@ -77,4 +90,22 @@ Text *file_text(const char *path, int *dos, size_t *n, FileId *id)
 	if (!t) memset(id, 0, sizeof *id);
 	if (*dos < 0) *dos = file_eol(NULL, &(size_t){ 0 });   /* no LF: the system's own */
 	return t;
+}
+
+int file_keep(const char *kind, const char *path, const char *p, size_t n)
+{
+	char abs[PATH_MAX], name[PATH_MAX];
+	int fd = file_real(path, abs) ? -1 : state_open(kind, abs, name, sizeof name, O_WRONLY | O_CREAT);
+	if (fd < 0) return -1;
+	int r = ftruncate(fd, 0) || file_write_all(fd, p, n) ? -1 : 0;
+	close(fd);
+	return r;
+}
+
+int file_kept(const char *kind, const char *path, char **data, size_t *n)
+{
+	char abs[PATH_MAX], name[PATH_MAX];
+	FileId id;
+	*data = NULL;
+	return file_real(path, abs) || state_name(kind, abs, name, sizeof name) ? -1 : file_load(name, data, n, &id);
 }

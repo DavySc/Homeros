@@ -1,0 +1,118 @@
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgn
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgN
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgNx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgnx.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgnxu
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgniX<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgn<C-l>.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>2zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zq2gnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>Gzqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>GzqgNx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgNx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggvjzqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>gg<C-v>jlzqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgnx.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgn<C-l>gvd
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgn<C-l>gvzqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgnxgv<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgn`<iA<Esc>`>aB<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgnxVjzqjx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>xzqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>dwzqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgndw.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgndgn
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgncgnX<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgncgnX<Esc>.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>dgnzqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>cgnX<Esc>zqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggVjzqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | xVjzqj.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | xvjzqw.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | x<C-v>jzq$.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | dwVjzqjx.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | xVjzq/foo<CR>.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | xvjzqn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>xvjzqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggxVjzqgn.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>ggxVjzqgN.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /zz<CR>zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgn]Cx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgnzqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>vzqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>vezqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgngUiw
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgnAX<PageDown>Y<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>zqgnxg;
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>wzqgnx`.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>i<C-o>zqgnX<Esc>
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /foo<CR>qqzqgnxq
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /o<CR>zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /o<CR>Vjzqgnx.
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /o<CR>3Gzqgn.x
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /\<<CR>zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /$<CR>zqgnx
+foo bar foo\n  baz foo qux\nfoo\n\nlast foo line\n | /^<CR>ggVjzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgn
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgN
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgNx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnx.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnxu
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgniX<Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgn<C-l>.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>2zqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zq2gnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>Gzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>GzqgNx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgNx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggvjzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>gg<C-v>jlzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgnx.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgn<C-l>gvd
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgn<C-l>gvzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgnxgv<Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgn`<iA<Esc>`>aB<Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgnxVjzqjx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>xzqgn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>dwzqgn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgndw.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgndgn
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgncgnX<Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgncgnX<Esc>.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>dgnzqgn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>cgnX<Esc>zqgn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggVjzqgn.
+ab ab ab\nab x ab\n\nab\n | xVjzqj.
+ab ab ab\nab x ab\n\nab\n | xvjzqw.
+ab ab ab\nab x ab\n\nab\n | x<C-v>jzq$.
+ab ab ab\nab x ab\n\nab\n | dwVjzqjx.
+ab ab ab\nab x ab\n\nab\n | xVjzq/ab<CR>.
+ab ab ab\nab x ab\n\nab\n | xvjzqn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>xvjzqgn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggxVjzqgn.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>ggxVjzqgN.
+ab ab ab\nab x ab\n\nab\n | /zz<CR>zqgnx
+ab ab ab\nab x ab\n\nab\n | zqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgn]Cx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>vzqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>vezqgnx
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgngUiw
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnAX<PageDown>Y<Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>zqgnxg;
+ab ab ab\nab x ab\n\nab\n | /ab<CR>wzqgnx`.
+ab ab ab\nab x ab\n\nab\n | /ab<CR>i<C-o>zqgnX<Esc>
+ab ab ab\nab x ab\n\nab\n | /ab<CR>qqzqgnxq
+ab ab ab\nab x ab\n\nab\n | /o<CR>zqgnx
+ab ab ab\nab x ab\n\nab\n | /o<CR>Vjzqgnx.
+ab ab ab\nab x ab\n\nab\n | /o<CR>3Gzqgn.x
+ab ab ab\nab x ab\n\nab\n | /\<<CR>zqgnx
+ab ab ab\nab x ab\n\nab\n | /$<CR>zqgnx
+ab ab ab\nab x ab\n\nab\n | /^<CR>ggVjzqgnx

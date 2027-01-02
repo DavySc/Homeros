@@ -7,7 +7,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 #include "check.h"
 #include "undo.h"
 enum { CAP = 1 << 15, MAXG = 4096 };
@@ -52,8 +51,6 @@ static void edit(Text *t, Undo *u)
 }
 int main(int argc, char **argv)
 {
-	char path[] = "/tmp/homeros-undo-span-XXXXXX";
-	close(mkstemp(path));
 	if (argc > 1) rng ^= strtoull(argv[1], 0, 10) * 0x9e3779b97f4a7c15ULL;
 	Text *t = text_new("hello\nworld\n", 12);
 	Undo *u = undo_new();
@@ -75,15 +72,16 @@ int main(int argc, char **argv)
 		case 6: undo_saved(u); break;
 		default: {
 			undo_close(u);
-			CHECK(!undo_write(u, t, path));
-			Undo *v = undo_read(t, path);
+			Str f = { 0 };
+			Undo *v = undo_write(u, t, &f) ? NULL : undo_read(t, f.s, f.n);
 			CHECK(v);
+			str_free(&f);
 			undo_free(u); u = v;
 		}
 		}
 		if (undo_seq(u) > MAXG - 8) break;
 	}
 	printf("test_undo_span: %ld groups checked (span covers the change, cursor and flags right); span starts at the first changed byte in %ld\n", nchk, ntight);
-	undo_free(u); text_free(t); remove(path);
+	undo_free(u); text_free(t);
 	return 0;
 }
