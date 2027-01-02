@@ -112,7 +112,7 @@ typedef struct Buf {
 	                              line is concealed too (oil's "nvic"); NULL: "" */
 	int nomodifiable;          /* 'nomodifiable' (the quickfix buffer): the core's
 	                              edits refuse with E21; text_insert still writes */
-	int nofile;                /* 'buftype' nofile (the Racket interactions): never
+	int nofile;                /* 'buftype' nofile (a tool's, core_tool): never
 	                              modified, so :q does not ask, as Neovim's
 	                              bufIsChanged() skips bt_dontwrite() buffers; a
 	                              buffer with no undo is already never modified,
@@ -405,7 +405,9 @@ int  core_buf_alt(Editor *e);
 int  core_buf_delete(Editor *e, int nr, int force);   /* :bd */
 /* A buffer nobody edits (git status, Lean goals): its text becomes s[0, n)
    with no undo, and every window on it gets line (SIZE_MAX: its own line),
-   clamped to the text, at column 0, with top no further down. */
+   clamped to the text, at column 0, with top no further down.  A buffer
+   whose text came from a file on disk keeps it, and a message says so: a
+   late answer never takes its place. */
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line);
 /* core_edit on b, which need not be current, as Neovim's
    nvim_buf_set_text(): a group of its own for undo, the other windows'
@@ -477,10 +479,16 @@ int  core_split(Editor *e, int vertical, int size);
    step, so the new window records no position in the buffer it split from
    (do_ecmd runs with oldwin NULL). */
 int  core_new(Editor *e, int vertical);
+/* Tool buffer *nr in the current window, or a new one when *nr is 0 or gone;
+   *nr becomes its number.  The one way a tool gets a buffer: nobody's text
+   (nofile: no journal, never unsaved, never taken for a file opened in its
+   window), read-only and without line numbers.  The one exception: Racket's
+   interactions are typed in, so racket.c takes nomodifiable back.  0 ok,
+   -1 msg set. */
+int  core_tool(Editor *e, int *nr);
 /* Buffer *nr in tool pane p: the window that shows it, else a split where
-   p->how says that shows it, or a new empty buffer when *nr is 0 or gone;
-   *nr becomes the window's buffer.  The split has p's size as far as the
-   other window keeps room.
+   p->how says that shows it (core_tool).  The split has p's size as far as
+   the other window keeps room.
    go 0 comes back to the window the call started in (and a buffer already
    shown is left alone), go 1 stays in the new one; go -1 (SPC r) closes
    the window when it is shown, the cursor back where it was (above, when

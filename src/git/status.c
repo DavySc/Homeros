@@ -391,8 +391,7 @@ static void view_bytes(const Buf *b, size_t a, size_t z, unsigned char *f, int b
 static void view_faces(const Buf *b, size_t a, size_t z, unsigned char *f) { view_bytes(b, a, z, f, 0); }
 static void view_bgs(const Buf *b, size_t a, size_t z, unsigned char *f) { view_bytes(b, a, z, f, 1); }
 
-/* every window on it gets the cursor line cur; no line numbers, as
-   neogit's buffers, and magit's faces */
+/* every window on it gets the cursor line cur, and magit's faces */
 void git_fill(int nr, View *v, size_t cur)
 {
 	Buf *b = git_buf(nr);
@@ -400,7 +399,6 @@ void git_fill(int nr, View *v, size_t cur)
 	core_buf_fill(git_ed(), b, v->text.s, v->text.n, cur);
 	b->faces = view_faces;
 	b->bgs = v->bg.n ? view_bgs : NULL;
-	b->nonumber = 1;
 }
 
 void git_show(Repo *r, View *v)

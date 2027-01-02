@@ -170,12 +170,12 @@ void tools_dash(Editor *e, long long start_ns)
 	D.t0 = loop_now();
 }
 
-/* still shown?  Gone once the window shows a file or another buffer
+/* still shown?  Gone once the window shows a file, a tool or another buffer
    (bufhidden=wipe; after :Dashboard the file's buffer is still there, for
    CTRL-^ or SPC ,), the buffer changed or another window opened. */
 static int shown(Editor *e)
 {
-	if (D.open && (e->buf != D.buf || D.buf->path || e->wins->next || e->mode == MODE_INSERT || undo_seq(D.buf->undo) != D.seq)) {
+	if (D.open && (e->buf != D.buf || D.buf->path || D.buf->nofile || e->wins->next || e->mode == MODE_INSERT || undo_seq(D.buf->undo) != D.seq)) {
 		D.open = 0;
 		loop_timer(tick, NULL, -1);   /* M.stop on SnacksDashboardClosed */
 	}

@@ -660,8 +660,7 @@ int core_pane(Editor *e, int *nr, ToolPane *p, int go)
 	int room = p->how == 'H' ? e->cols : *wsize(e->win, a);
 	int n = p->size ? p->size : p->usual ? p->usual : room / 2, most = room / 2 > room - 1 - ROOM[a] ? room / 2 : room - 1 - ROOM[a];
 	if (!split_ins(e, n < most ? n : most, a == ROWS ? 0 : p->how == 'H' ? WSP_VERT | WSP_TOP : WSP_VERT, NULL, 0, NULL)) return -1;
-	if (b ? core_buf_goto(e, *nr) : edit_split(e, "")) return -1;
-	*nr = e->buf->nr;
+	if (core_tool(e, nr)) return -1;
 	e->win->pane = p;
 	if (!e->layout->set) core_equal(e);
 	return go > 0 ? 0 : core_win_goto(e, 'p', 1);

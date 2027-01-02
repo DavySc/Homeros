@@ -70,3 +70,6 @@ remove | \b(remove|_wremove|_?w?unlink(at)?|DeleteFile[AW]?)\s*\( | src/file/* s
 base64 | \+/" | src/str/*
 # a bracket pair's colour from its level (pairs_face)
 bracket-level | FACE_BRACKET_1 *\+ | src/syntax/tsql.c
+# a tool's buffer: nobody's text, read-only, no line numbers (core_tool).
+# racket.c: its interactions are typed in, so it takes nomodifiable back
+tool-buffer | ->\s*(nofile|nonumber|nomodifiable)\s*(\|?=(?!=)|\+\+) | src/core/* src/racket/racket.c
