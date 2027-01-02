@@ -631,8 +631,8 @@ core: the half shown is the other one (test_core_drag)~test TESTS=core_drag~~src
 core: the pointer over a window's name is the line's (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~if (z) z->attr = ATTR_NAME;~(void)z;
 core: the only window can be held by its name (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~i < n1 && w->frame->parent && !e~i < n1 && !e
 core: a window held is not lit (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~ || w == e->carry;~;
-core: another frame drawn lets go of the window held (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->carry = carry;¶~
-core: another frame drawn forgets where the window held would drop (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->onto = onto;¶~
+core: another frame drawn lets go of the window held (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->carry = carry;¶~	(void)carry;¶
+core: another frame drawn forgets where the window held would drop (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->onto = onto;¶~	(void)onto;¶
 core: a zoomed window has a name to move it by (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~w->frame->parent && !e->layout->zoom~w->frame->parent
 core: windows swapped leave what :set gave them behind (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	WinState s = f->s;¶	f->s = g->s; g->s = s;¶~
 core: windows swapped on a smaller frame are a size chosen (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	let_go(e);¶	if (d != 'x') {~	sizes_changed(e);¶	if (d != 'x') {
