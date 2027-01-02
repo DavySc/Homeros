@@ -1120,7 +1120,7 @@ void insert_block_done(Pos insstart)
 	if (pre_textlen >= 0 && ins_len > 0) {
 		char *t = malloc((size_t)ins_len);
 		if (!t) return;
-		if (add < 0) add++, ins_len--;   /* a Tab cut and then gone: Neovim reads the byte before the line */
+		if (add < 0) ins_len += add, add = 0;   /* a Tab cut and then gone: Neovim reads the byte before the line */
 		memcpy(t, ml_get(oap->start.lnum) + add, (size_t)ins_len);
 		/* u_save() fails once a Delete joined the block's lines away */
 		if (oap->end.lnum < nlines()) block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
@@ -1149,7 +1149,7 @@ int do_join(long count, int insert_space, int use_formatoptions)
 		   passes use_formatoptions for those): after a comment line (one
 		   with a ; or // anywhere, as get_last_leader_offset() finds) a line
 		   loses its leader (skip_comment()) */
-		if (use_formatoptions && (lisp() || go_buf())) {
+		if (use_formatoptions && lisp()) {
 			if (t > 0 && prev_comment) curr += comment_leader(curr, ml_len(l0 + t), insert_space);
 			prev_comment = strstr(ml_get(l0 + t), lisp() ? ";" : "//") != NULL;
 		}
