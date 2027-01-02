@@ -1,0 +1,12 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ch clickhouse 127.0.0.1:8124 default rv trust\ndir %s ch\n' "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select * from `my tbl`\nselect * from rv."my tbl"\nselect * from t\n' > q.sql
+start q.sql
+dump 1000
+keys $hK
+dump 1500
+keys <Esc>$hgd
+dump 1500
+keys <Esc>:e! q.sql<CR>:2<CR>$hgd
+dump 1500
+keys <Esc>:q!<CR>:q!<CR>
+end

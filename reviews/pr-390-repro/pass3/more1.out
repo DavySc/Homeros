@@ -1,0 +1,103 @@
+caught	snip: a completion word stays where an #include above moved it from (test_lsp_locs)	FAIL test_lsp_locs
+caught	snip: abbreviation: no eager replacement of a unique one	FAIL test_snip_abbrev
+caught	snip: abbreviation: a character no abbreviation goes on with is taken in	FAIL test_snip_abbrev
+caught	snip: abbreviation: the last shortest one, not the first	FAIL test_snip_abbrev
+caught	snip: abbreviation: an abbreviation shorter than the text compared past its end	FAIL test_snip_abbrev
+caught	snip: abbreviation: the cursor not put at $CURSOR	FAIL test_snip_abbrev
+caught	snip: abbreviation: a change before it does not move it	FAIL test_snip_abbrev
+caught	snip: abbreviation: a change that ends at its '\' ends it	FAIL test_snip_abbrev
+caught	snip: abbreviation: kept when its '\' goes	FAIL test_snip_abbrev
+caught	snip: abbreviation: finished stays set after a change inside	FAIL test_snip_abbrev
+caught	snip: abbreviation: no change in the middle grows it	FAIL test_snip_abbrev
+caught	snip: abbreviation: another buffer's change moves it	FAIL test_snip_abbrev
+caught	snip: abbreviation: text past KMAX read into w (track)	FAIL test_snip_abbrev
+caught	snip: abbreviation: text past KMAX read into w (after a change)	FAIL test_snip_abbrev
+caught	snip: abbreviation: text past KMAX read into w (replace)	FAIL test_snip_abbrev
+caught	snip: abbreviation: a fifth tracked one overruns the table	FAIL test_snip_abbrev
+caught	snip: abbreviation: a '\' typed inside one starts another	FAIL test_snip_abbrev
+caught	snip: abbreviation: a replacement's '\' starts one	FAIL test_snip_abbrev
+caught	snip: abbreviation: a '\' in another file type starts one	FAIL test_snip_abbrev
+caught	snip: abbreviation: no abbreviation starts with the text: the first of the table	FAIL test_snip_abbrev
+caught	snip: abbreviation: the text after the matched start dropped	FAIL test_snip_abbrev
+caught	snip: abbreviation: a cursor after it does not move with it	FAIL test_snip_abbrev
+caught	snip: abbreviation: a cursor inside stays where it was	FAIL test_snip_abbrev
+caught	snip: abbreviation: kept when the cursor goes before its '\'	FAIL test_snip_abbrev
+caught	snip: abbreviation: out of Insert mode (Ctrl-O) it stays	FAIL test_snip_abbrev
+caught	snip: abbreviation: another buffer's converted after a change	FAIL test_snip_abbrev
+caught	snip: abbreviation: Replace mode keeps them	FAIL test_snip_abbrev
+caught	snip: abbreviation: its underline stays once none is left	FAIL test_snip_abbrev
+caught	snip: abbreviation: the underline starts after the '\'	FAIL test_snip_abbrev
+caught	snip: abbreviation: the underline ends one byte early	FAIL test_snip_abbrev
+caught	snip: abbreviation: leaving Insert mode converts another buffer's	FAIL test_snip_abbrev
+caught	snip: abbreviation: Esc converts after the cursor steps back	FAIL test_snip_abbrev
+caught	snip: abbreviation: Ctrl-C converts after the cursor steps back	FAIL test_snip_abbrev
+caught	snip: abbreviation: Tab in a buffer with none tracked converts and is taken	FAIL test_snip_abbrev
+caught	snip: abbreviation: Tab is typed after converting	FAIL test_snip_abbrev
+caught	snip: abbreviation: the popup stays open over a conversion	FAIL test_snip_abbrev
+caught	snip: abbreviation: the newest one underlined, not the oldest	FAIL test_snip_abbrev
+caught	snip: \\ names only the first symbol there	FAIL test_snip_abbrev
+caught	snip: \\ names a symbol again at each abbreviation	FAIL test_snip_abbrev
+caught	snip: \\ without " or "	FAIL test_snip_abbrev
+caught	snip: \\ runs its symbols together	FAIL test_snip_abbrev
+caught	snip: \\ names symbols the text does not start with	FAIL test_snip_abbrev
+caught	snip: \\ shows an empty float where no symbol is	FAIL test_snip_abbrev
+caught	picker: longer texts first on a tie	FAIL test_tools_pick
+caught	picker: no frecency bonus	FAIL test_tools_pick
+caught	picker: grep keeps rg's ./ prefix	FAIL test_tools_pick
+caught	picker: a buffer's file listed again by fd/rg	FAIL test_tools_pick
+caught	picker: grep drops the rg arguments after --	FAIL test_tools_pick
+caught	recent: the current file listed	FAIL test_tools_pick
+caught	recent: a missing file listed	FAIL test_tools_pick
+caught	recent: a file listed twice	FAIL test_tools_pick
+caught	smart: a recent file listed again by rg	FAIL test_tools_pick
+caught	smart: a recent file's frecency not seeded from its mtime	FAIL test_tools_pick
+caught	files: smart's buffers listed too	FAIL test_tools_pick
+caught	recent: files in the state directory listed	FAIL test_tools_pick
+caught	recent: this session's buffers oldest first	FAIL test_tools_pick
+caught	picker: git never lists a project's files	FAIL test_tools_pick
+caught	picker: a failing git lists nothing	FAIL test_tools_pick
+caught	picker: a project's file opened against the cwd	FAIL test_tools_pick
+caught	picker: CTRL-S and CTRL-V split the other way	FAIL test_tools_pick
+caught	picker: the cwd, not the current file's project	FAIL test_tools_pick
+caught	picker: CTRL-T opens no frame	FAIL test_tools_pick
+caught	picker: a project opens as a file	FAIL test_tools_pick
+caught	picker: git's NUL-ended names run together	FAIL test_tools_pick
+caught	picker: the current file's project not listed	FAIL test_tools_pick
+caught	picker: the last picker's preview left in an empty one	FAIL test_tools_pick
+caught	picker: git output past the first read dropped	FAIL test_tools_pick
+caught	picker: the preview opened against the cwd	FAIL test_tools_pick
+caught	picker: grep searches the cwd, not the project	FAIL test_tools_pick
+caught	picker: no file open, the cwd's project not looked for	FAIL test_tools_pick
+caught	picker: a conflicted file listed once per index stage	FAIL test_tools_pick
+caught	picker: the walk stops after its first step	FAIL test_tools_pick
+caught	picker: no walk without a finder	FAIL test_tools_pick
+caught	picker: a walk step after the picker closed	src/tools/oil.c:352:10: runtime error: member access within null pointer of type 'struct OilWalk'
+caught	tools: the picked code action not the one run (test_lsp_locs)	FAIL test_lsp_locs
+caught	tools: SPC s s keeps every kind of symbol (snacks' filter)	FAIL test_lsp_locs
+caught	tools: SPC s s shows the symbols' files, not their names	FAIL test_lsp_locs
+caught	tools: SPC s s's Enter goes to the line's start	FAIL test_lsp_locs
+caught	tools: SPC s s asks once, not as typed	FAIL test_lsp_locs
+caught	tools: the picker's preview without its file's colours (tools_pick)	FAIL test_tools_pick
+caught	tools: the picker's preview draws a Tab as one blank (tools_pick)	FAIL test_tools_pick
+caught	tools: the picker's preview without line numbers (tools_pick)	FAIL test_tools_pick
+caught	tools: the picker says nothing when nothing matches (tools_pick)	FAIL test_tools_pick
+caught	tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)	FAIL test_lsp_locs
+caught	picker: a paste in the prompt goes nowhere	FAIL test_tools_pick
+caught	picker: typing into an empty list sorts no array	src/tools/pick.c:236:17: runtime error: null pointer passed as argument 1, which is declared to never be null
+caught	tools: the preview parsed from its first shown line (a comment opened above it not coloured)	FAIL test_tools_pick
+caught	tools: a picker's border lines in the text colour, not FloatBorder (tools_pick)	FAIL test_tools_pick
+caught	tools: a picker's side borders in the text colour, not FloatBorder (tools_pick)	FAIL test_tools_pick
+caught	tools: a picker's title not in FloatTitle (tools_pick)	FAIL test_tools_pick
+caught	tools: the picker's prompt not in SnacksPickerPrompt (tools_pick)	FAIL test_tools_pick
+caught	tools: the picker's selected row not on CursorLine (tools_pick)	FAIL test_tools_pick
+caught	tools: the picker not on NormalFloat (tools_pick)	FAIL test_tools_pick
+caught	picker: grep looks into submodules (test_tools_pick)	FAIL test_tools_pick
+caught	picker: grep leaves out every folder with a submodule's name (test_tools_pick)	FAIL test_tools_pick
+caught	picker: grep looks into the last submodule of a .gitmodules without its last newline (test_tools_pick)	FAIL test_tools_pick
+caught	tools: a picker's right side in the text colour, not FloatBorder (tools_pick)	FAIL test_tools_pick
+caught	tools: the selected row's borders on CursorLine (tools_pick)	FAIL test_tools_pick
+caught	tools: CursorLine stays on the first row as the selection moves (tools_pick)	FAIL test_tools_pick
+caught	tools: a CursorLine row when nothing is listed (tools_pick)	FAIL test_tools_pick
+caught	tools: the preview box not on NormalFloat (tools_pick)	FAIL test_tools_pick
+caught	tools: the preview reads before a line that starts with a NUL byte (PR 351's review)	src/tools/pick.c:946:9: runtime error: index 18446744073709551615 out of bounds for type 'char [4096]'
+END

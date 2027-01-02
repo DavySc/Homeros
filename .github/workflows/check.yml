@@ -77,7 +77,8 @@ jobs:
           docker run -d -p 5432:5432 -e POSTGRES_PASSWORD="$SQL_PG_PASSWORD" postgres:17
           -c ssl=on -c ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem
           -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key &&
-          docker run -d --name ora -p 1521:1521 -e ORACLE_PASSWORD="$SQL_ORA_PASSWORD" gvenzl/oracle-free:23-slim-faststart
+          docker run -d --name ora -p 1521:1521 -e ORACLE_PASSWORD="$SQL_ORA_PASSWORD" gvenzl/oracle-free:23-slim-faststart &&
+          docker run -d -p 127.0.0.1:8123:8123 -e CLICKHOUSE_SKIP_USER_SETUP=1 clickhouse/clickhouse-server:26.10
       - run: nix build -f tools.nix tools -o tools-env
       - run: |
           echo "$PWD/tools-env/bin" >> "$GITHUB_PATH"

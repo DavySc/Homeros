@@ -1179,6 +1179,17 @@ int main(int argc, char **argv)
 	core_goto(&e, 1, 0);
 	keys_visual(&e, 'V', 1);
 	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode != MODE_CMDLINE && strstr(until("Completion time"), MSGS "DECLARE @a int = 5;\n(1 row affected)\n\n  \xe2\x94\x82 d  \xe2\x94\x82 @c\n"));   /* the value that ran, shown */
+	/* a value that would hide the batch's first line (select @a came after 7 -- seven on its line), or be sent as other characters: refused, the old one kept */
+	static const char *const swallow[] = { "int = 7 -- seven", "int = 7 /* a /* b */", "char(1) = '7", "int = [7", "char(1) = '\xed\xa0\x80'", "char(1) = '\xff'" };
+	for (size_t i = 0; i < sizeof swallow / sizeof *swallow; i++) {
+		char v[40];
+		snprintf(v, sizeof v, "@a %s", swallow[i]);
+		CHECK(sql_declare(&e, v) && strstr(e.msg, "leaves a comment or a quote open") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @A int = 5;"));
+	}
+	CHECK(!sql_declare(&e, "@a int = 5 -- five\n/* V */"));   /* both ended */
+	core_goto(&e, 1, 0);
+	keys_visual(&e, 'V', 1);
+	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 10 \xe2\x94\x82 @b\n"));
 	CHECK(!sql_declare(&e, "@a") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: nothing declared"));
 	/* Esc forgets the F5: a :Declare typed later keeps its value and runs nothing */
 	core_goto(&e, 1, 0);
@@ -1473,19 +1484,19 @@ int main(int argc, char **argv)
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !rename("homeros", f) && !sql_connect(&e, "Edit connections") && e.buf != cn);
 	cf = fopen(conf, "r");
 	char head[128] = "", hd[64] = "";
-	CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  mssql|pg|db2|oracle  host", 33) && !strcmp(hd, "# dir folder name\n") && !stat(conf, &fs));
+	CHECK(cf && fgets(head, sizeof head, cf) && fgets(hd, sizeof hd, cf) && !fclose(cf) && !strncmp(head, "# name  mssql|pg|db2|oracle|clickhouse  host", 44) && !strcmp(hd, "# dir folder name\n") && !stat(conf, &fs));
 #ifndef _WIN32
 	CHECK(!(fs.st_mode & 077));
 #endif
 	/* a line that cannot be read: its number and why, not what is in it, last in the picker as a heading, and at :Connect (Davy, 2026-12-29) */
 	put(conf, "# c\nk1 ora h u SVC trust pass =secret\nk2 oracle h u pass=secret\n\nk3 oracle h u SVC trust pass =secret\nk4 oracle h\\I u SVC pass=x\ndir /x mssql a b k5\nk5 pg h u d trust color=red pass=x\nk6 pg h u d color=red trust pass =secret\n", 0600);
-	CHECK(item("Line 2: its second word is not mssql, pg, db2 or oracle", &d) == -1 && item("Line 3: it needs name, kind, host, user and database", &d) == -1 && item("Line 5: pass= takes no space before its =", &d) == -1);
-	CHECK(item("k1", &d) == -3 && item("k2", &d) == -3 && item("k3", &d) == -3 && item("k4", &d) == FACE_NONE && item("k5", &d) == FACE_MODE_REPLACE_FG && item("dir", &d) == -3 && item("Line 9: pass= takes no space before its =", &d) == -1 && item("Line 1: its second word is not mssql, pg, db2 or oracle", &d) == -3 && item("Line 7: its second word is not mssql, pg, db2 or oracle", &d) == -3);
+	CHECK(item("Line 2: its second word is not mssql, pg, db2, oracle or clickhouse", &d) == -1 && item("Line 3: it needs name, kind, host, user and database", &d) == -1 && item("Line 5: pass= takes no space before its =", &d) == -1);
+	CHECK(item("k1", &d) == -3 && item("k2", &d) == -3 && item("k3", &d) == -3 && item("k4", &d) == FACE_NONE && item("k5", &d) == FACE_MODE_REPLACE_FG && item("dir", &d) == -3 && item("Line 9: pass= takes no space before its =", &d) == -1 && item("Line 1: its second word is not mssql, pg, db2, oracle or clickhouse", &d) == -3 && item("Line 7: its second word is not mssql, pg, db2, oracle or clickhouse", &d) == -3);
 	int lastk = 0, ln1 = 0;   /* the headings after the connections */
 	const char *nm;
 	for (int i = 0; (nm = sql_pick(&e, i, &d, NULL)); i++) lastk = !strcmp(nm, "k5") ? i : lastk, ln1 = !strncmp(nm, "Line 2: ", 8) ? i : ln1;
 	CHECK(lastk < ln1 && sql_connect(&e, "k") < 0 && strstr(e.msg, "sql: k: no line names it"));   /* and k is not k1 */
-	CHECK(!strncmp(picked(), "k4 k5 ", 6) && !sql_connect(&e, "") && strstr(screen(), "Line 2: its second word is not mssql, pg, db2 or oracle") && !strstr(screen(), "secret") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
+	CHECK(!strncmp(picked(), "k4 k5 ", 6) && !sql_connect(&e, "") && strstr(screen(), "Line 2: its second word is not mssql, pg, db2, oracle or clickhouse") && !strstr(screen(), "secret") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
 	CHECK(sql_connect(&e, "k1") < 0 && strstr(e.msg, "sql: line 2 of ") && strstr(e.msg, ": its second word is not") && sql_connect(&e, "k3/x") < 0 && strstr(e.msg, "sql: line 5 of ") && !strstr(e.msg, "secret"));
 	CHECK(sql_connect(&e, "k4") < 0 && strstr(e.msg, "sql: k4: Oracle has no named instances: write host[:port], and the service name after the user"));
 #ifndef _WIN32

@@ -28,7 +28,7 @@ typedef struct { char *name, *desc, *body; const char *head; } Snip;
 static char *cat;              /* the catalogue's bytes, cut into Snips in place */
 static Snip *sn;
 static PumItem *items;         /* the popup's, best first */
-static int nsn, loaded;
+static int nsn;
 static Match m;
 
 /* An extmark: a position and its gravity (right: text inserted at it goes
@@ -66,15 +66,19 @@ static struct {
    outlives the snippet, as Vim's mode does */
 static int sel;
 
-/* Read once, at the first key in a .sql buffer: an edit to the catalogue
-   shows after a restart (step 1; reloading on a change can come later) */
+static void catalogue(char *f, size_t n) { file_stdpath(f, n, 2, "/snippets/sql.md"); }
+
+/* Reads the catalogue, again when its file is another than last read */
 static void load(void)
 {
+	static FileId id;   /* at first none, as a missing file's */
 	char f[4096];
 	size_t n;
-	FileId id;
-	loaded = 1;
-	file_stdpath(f, sizeof f, 2, "/snippets/sql.md");
+	FileId now;
+	catalogue(f, sizeof f);
+	if (file_id(f, &now) || file_same(&id, &now)) return;   /* one that cannot be looked at: the last list stays */
+	free(cat), free(sn);
+	cat = NULL, sn = NULL, nsn = 0;
 	if (file_load(f, &cat, &n, &id)) return;
 	file_eol(cat, &n);
 	char *c = realloc(cat, n + 1);
@@ -709,7 +713,7 @@ static int parts(const char *q, size_t n, const char *w)
 
 static const char *qs;           /* the query rank() sorts for */
 static size_t nqs;
-static int given;               /* the popup with nothing typed */
+static int given;               /* 1: the popup with nothing typed, in the given order (a table's columns); 2: a server's, by sortText */
 
 /* [x] and "x" match as x does */
 static const char *inner(const char *w) { return w + (*w == '[' || *w == '"'); }
@@ -719,8 +723,14 @@ static int exact(const char *w)
 	return nqs && !strncasecmp(x, qs, nqs) && (!x[nqs] || (x > w && !x[nqs + 1]));
 }
 
-/* nvim-cmp's comparators (exact, score, length, order), pri before the
-   score */
+static const LspItem *lv;        /* the server's items, kept until its next answer */
+static int lsp_on(const Buf *b) { return b->lsp && !ext(b, ".sql"); }
+
+/* nvim-cmp's default comparators (exact, score, sort_text, length, order),
+   pri before the score.  Its recently_used, locality and kind, between the
+   score and sort_text, are left out: they would put their guess before
+   clangd's (Davy, 2027-01-01, the CLion plan).  A server's every item has a
+   sortText, so length is only for ours. */
 static int by_rank(const void *x, const void *y)
 {
 	int i = *(const int *)x, j = *(const int *)y;
@@ -728,14 +738,16 @@ static int by_rank(const void *x, const void *y)
 	int ea = exact(pool.s + a->w), eb = exact(pool.s + b->w);
 	if (ea != eb) return eb - ea;
 	if (a->pri != b->pri) return a->pri - b->pri;
-	if (given) return i - j;   /* nothing typed: the given order, a table's columns in theirs */
 	if (score[i] != score[j]) return score[j] > score[i] ? 1 : -1;
+	int s = given == 2 ? strcmp(lv[a->of].sort, lv[b->of].sort) : 0;
+	if (given) return s ? s : i - j;
 	size_t la = strlen(pool.s + a->w), lb = strlen(pool.s + b->w);
 	return la != lb ? la < lb ? -1 : 1 : i - j;
 }
 
 /* items: the cands that match the n bytes of q (n 0: all), best first;
-   cmp: by nvim-cmp's word parts (the popup), else as snacks' picker */
+   cmp: by nvim-cmp's word parts (the popup; 2: the server's items), else
+   as snacks' picker */
 static int rank(const char *q, size_t nq, int cmp)
 {
 	int n = NCAND(cands);
@@ -757,7 +769,7 @@ static int rank(const char *q, size_t nq, int cmp)
 		score[i] = nq ? !cmp || parts(q, nq, w) || (d && parts(q, nq, d + 1)) ? match_score(&m, w, strlen(w), NULL, 0) : 0 : 1;
 		if (score[i] > 0) pick[npick++] = i;
 	}
-	qs = q, nqs = cmp ? nq : 0, given = cmp && !nq;   /* the picker keeps snip_get's order */
+	qs = q, nqs = cmp ? nq : 0, given = cmp == 2 ? 2 : cmp && !nq;   /* the picker keeps snip_get's order */
 	if (npick) qsort(pick, npick, sizeof *pick, by_rank);
 	for (int i = 0; i < npick; i++) {
 		const Cand *c = &CAND(cands, pick[i]);
@@ -771,7 +783,7 @@ static int rank(const char *q, size_t nq, int cmp)
 static void snippets(Editor *e, int pri)
 {
 	const char *g = group(e->buf);
-	if (!loaded) load();
+	load();
 	for (int i = 0; i < nsn; i++)
 		if (!heading_has(sn[i].head, "task") || (g && !strcmp(g, "task")))
 			cand(&cands, sn[i].name, strlen(sn[i].name), (size_t)-1, "Snippet", sn[i].desc, pri - (g && heading_has(sn[i].head, g)));
@@ -779,7 +791,6 @@ static void snippets(Editor *e, int pri)
 
 static const char *body_of(const char *name)
 {
-	if (!loaded) load();
 	for (int i = 0; i < nsn; i++) if (!strcmp(sn[i].name, name)) return sn[i].body;
 	return NULL;
 }
@@ -896,19 +907,16 @@ static void close_pum(Editor *e)
    that is still out is waited for, not cancelled by the next key as VS
    Code does while a list is incomplete: clangd takes longer than a key,
    and no list came until the typing stopped.  Its items are the cands
-   (pri 0, of: the index in lv), the server's order last. */
-static const LspItem *lv;
+   (pri 0, of: the index in lv). */
 static int linc, grown;         /* linc: that list was incomplete, or none came yet; grown: the word has, unasked */
 static size_t from;             /* the column last asked about */
-
-static int lsp_on(const Buf *b) { return b->lsp && !ext(b, ".sql"); }
 
 static void lsp_show(Editor *e)
 {
 	const unsigned char *l;
 	size_t a = word_start(e, &l, 0);
 	int ok = W.ok && !fresh(e, a);
-	core_pum(e, items, ok ? rank((const char *)l + a, e->win->col - a, 1) : 0, -1, a);
+	core_pum(e, items, ok ? rank((const char *)l + a, e->win->col - a, 2) : 0, -1, a);
 }
 
 static void lsp_got(void *ctx, const LspItem *v, int n, int inc);
@@ -923,9 +931,11 @@ static void lsp_ask(Editor *e, int trig, int more)
 static void lsp_got(void *ctx, const LspItem *v, int n, int inc)
 {
 	Editor *e = ctx;
-	pool.n = cands.n = 0;
-	for (int i = 0; i < n; i++) cand(&cands, v[i].word, strlen(v[i].word), (size_t)i, v[i].kind ? v[i].kind : "Text", v[i].menu, 0);
-	lv = v, linc = inc, W.ok = n > 0;
+	if (n >= 0) {
+		pool.n = cands.n = 0;
+		for (int i = 0; i < n; i++) cand(&cands, v[i].word, strlen(v[i].word), (size_t)i, v[i].kind ? v[i].kind : "Text", v[i].menu, 0);
+		lv = v, linc = inc, W.ok = n > 0;
+	}
 	if (e->mode != MODE_INSERT || W.b != e->buf) return;
 	lsp_show(e), core_changed = 1;
 	if (!inc) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);   /* an older question's answer would lack what this list has */
@@ -983,11 +993,11 @@ static int lsp_accept(Editor *e, const LspItem *it, size_t a, size_t z)
 	return 0;
 }
 
-int snip_insert(Editor *e, const char *name)
+/* The Visual area's text (malloc'd, NULL out of memory), Visual mode ended;
+   without one the cursor and no text */
+static char *area(Editor *e, size_t *ap, size_t *zp)
 {
-	const char *body = body_of(name);
 	size_t a = cursor(e), z = a;
-	if (!body) { core_msg(e, "no snippet %s", name); return -1; }
 	if (e->ks.visual) {
 		/* the Visual area (core_visual), for lines (also for a block) from
 		   the first one's indent to the last one's break; never the text's
@@ -997,13 +1007,82 @@ int snip_insert(Editor *e, const char *name)
 		if (z >= text_len(e->buf->text)) z = text_len(e->buf->text) - 1;
 		keys_feed(e, KEY_ESC, 0);
 	}
-	char *sel = malloc(z - a + 1);
-	if (!sel) return -1;
-	text_read(e->buf->text, a, sel, z - a);
+	char *t = malloc(z - a + 1);
+	if (t) text_read(e->buf->text, a, t, z - a);
+	*ap = a, *zp = z;
+	return t;
+}
+
+/* body in place of [a, z), t of n bytes at its $0 */
+static int insert(Editor *e, const char *body, size_t a, size_t z, const char *t, size_t n)
+{
 	set_cursor(e, a);
-	int r = expand(e, body, a, z, a < z ? sel : NULL, z - a);
-	free(sel);
+	int r = expand(e, body, a, z, n ? t : NULL, n);
 	if (!r && e->mode == MODE_INSERT) after(e, 1);   /* as snip_key after a key */
+	return r;
+}
+
+int snip_insert(Editor *e, const char *name)
+{
+	load();
+	const char *body = body_of(name);
+	size_t a, z;
+	if (!body) { core_msg(e, "no snippet %s", name); return -1; }
+	char *t = area(e, &a, &z);
+	int r = t ? insert(e, body, a, z, t, z - a) : -1;
+	free(t);
+	return r;
+}
+
+/* n bytes of t as a snippet's text: what the syntax would read is escaped,
+   and each line after the first loses w blanks */
+static int plain(Str *s, const char *t, size_t n, size_t w)
+{
+	size_t k = w;   /* blanks taken off this line */
+	for (size_t i = 0; i < n; i++) {
+		if (k < w && (t[i] == ' ' || t[i] == '\t')) { k++; continue; }
+		k = t[i] == '\n' ? 0 : w;
+		if ((memchr("$}\\", t[i], 3) && str_add(s, "\\", 1)) || str_add(s, t + i, 1)) return -1;
+	}
+	return 0;
+}
+
+int snip_manage(Editor *e, const char *name, int how)
+{
+	char f[4096];
+	size_t a, z, n;
+	char *t = area(e, &a, &z);
+	Str s = { 0 }, b = { 0 };
+	int r;
+	if (!t) return -1;
+	set_cursor(e, a);
+	if (how == SNIP_NEW)
+		r = plain(&s, t, z - a, indent(e, e->win->line)) || str_addz(&b, "\n```sql\n-- ${1:") || plain(&b, name, strlen(name), 0) || str_addz(&b, "} : ${2:what it does}\n$0\n```\n");
+	else r = str_addf(&s, "```sql\n-- %s", name);
+	free(t), t = NULL;
+	catalogue(f, sizeof f);
+	file_mkdirs(f);
+	if (r || (core_buf_path(e, f) != e->buf && core_edit_file(e, f, 0))) goto out;   /* :e of a changed buffer refuses */
+	n = text_len(e->buf->text);
+	if (how == SNIP_NEW) {
+		e->win->left = 0;   /* the last buffer's long line may have moved it: the name shows whole */
+		if (!(r = insert(e, b.s + (n < 2), n < 2 ? 0 : n, n, s.s, s.n))) core_msg(e, ":w keeps the snippet");
+		goto out;
+	}
+	r = -1;
+	if (!(t = malloc(n + 1))) goto out;
+	t[text_read(e->buf->text, 0, t, n)] = 0;
+	char *p = t;
+	while ((p = strstr(p, s.s)) && p[s.n] != '\n' && strncmp(p + s.n, " : ", 3)) p++;
+	char *q = p ? strstr(p, "\n```") : NULL;
+	if (!q) core_msg(e, "no snippet %s", name);
+	else if (how == SNIP_EDIT) r = 0, core_goto(e, text_line_of(e->buf->text, (size_t)(p - t)) + 1, 0);
+	else {
+		q += 4, q += strspn(q, "\n");
+		if (!(r = core_edit(e, (size_t)(p - t), (size_t)(q - p), "", 0))) core_goto(e, text_line_of(e->buf->text, (size_t)(p - t)), 0), core_msg(e, "%s is out: :w keeps it so, u brings it back", name);
+	}
+out:
+	free(t), str_free(&s), str_free(&b);
 	return r;
 }
 
@@ -1144,7 +1223,6 @@ static int key(Editor *e, int k, int pending)
 	if (!S.b && (e->mode != MODE_INSERT || e->ks.recording || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
 	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
 	if (!k && ins && ext(e->buf, ".sql")) { popup(e, 1); return 1; }
-	if (!loaded) load();
 	keys_feed(e, k, pending);
 	if (S.b && !pending) after(e, ins);
 	if (e->mode == MODE_INSERT && !pending && ext(e->buf, ".sql") && (word(k) || k == '.' || k == KEY_BS)) popup(e, 0);
