@@ -144,12 +144,13 @@ extern int (*lsp_apply)(const LspEdit *v, int n);
    edits[0] is the textEdit (its start replaced to the cursor); the
    additionalTextEdits follow (clangd's #include).  info: Markdown, the
    label with its detail (C's type before it, as declared) as a code block,
-   then the documentation. */
-typedef struct { char *word, *menu, *insert, *info; const char *kind; int snippet, range, nedits; LspEdit *edits; } LspItem;
-/* fn gets the items in the server's order (not sortText's: Davy's cmp
-   comparators leave it out), n -1 when there are
-   none (an error, a later request cancelled it, the server died), and
-   incomplete as the list said (asked again as the word grows).  A list
+   then the documentation.  sort: sortText, else the label. */
+typedef struct { char *word, *menu, *insert, *info, *sort; const char *kind; int snippet, range, nedits; LspEdit *edits; } LspItem;
+/* fn gets the items in the server's order, and incomplete as the list said
+   (asked again as the word grows).  n -1: no answer came, and the list
+   shown before stays.  After an error incomplete is 1: the word is asked
+   about again as it grows.  When the server died it is 0: nobody is left
+   to ask.  A list
    that comes after the text changed is still given: completion filters
    the last list locally (DESIGN.md, the LSP row). */
 typedef void (*LspItemsFn)(void *ctx, const LspItem *v, int n, int incomplete);

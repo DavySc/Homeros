@@ -565,10 +565,10 @@ def comps():
     at = lambda l, c, t: {'range': {'start': {'line': l, 'character': c}, 'end': {'line': l, 'character': c}}, 'newText': t}
     t = 'int x;\nint y;\n'
     return [
-        # Davy's comparators (exact, score, length, order) leave sortText out: print first, then the server's order
-        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': [pr(), {'label': 'print', 'sortText': 'b'}], 'want': 'int x;\nprint\nint y;\n', 'nreq': 1},
+        # equal scores in sortText's order (Davy, 2027-01-01: clangd's best guess first), not the shorter or the earlier first
+        {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': [{'label': 'print', 'sortText': 'b'}, pr()], 'want': 'int x;\nprintf\nint y;\n', 'nreq': 1},
         {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'opri\x19', 'result': [{'label': 'printb', 'sortText': 'b'}, {'label': 'printa', 'sortText': 'a'}],
-         'want': 'int x;\nprintb\nint y;\n', 'nreq': 1},
+         'want': 'int x;\nprinta\nint y;\n', 'nreq': 1},
         # a textEdit from the word's start
         {'files': {'m.c': t}, 'cur': [0, 0], 'keys': 'oval\x19', 'want': 'int x;\nvalue_t\nint y;\n',
          'result': [{'label': 'value_t', 'textEdit': {'range': {'start': {'line': 1, 'character': 0}, 'end': {'line': 1, 'character': 3}}, 'newText': 'value_t'}}]},
@@ -591,14 +591,19 @@ def comps():
          'req': '"triggerCharacter": "\\""'},
     ]
 
+FAIL, DIE = 'content modified', 'die'
+
 def slow():
     """Completion from a server slower than the keys (Davy, 2026-12-29):
     events [n, i, result, ms]: once the n-th request came, ms later, request
-    i is answered; one without is never.  pop: what the float beside the list
+    i is answered (FAIL: with an error; DIE: the server exits); one without is never.  before: c.c
+    is open too, \x1e goes there; cancels: how many requests were cancelled.
+    pop: what the float beside the list
     holds then, above the cursor, at the window's bottom or under the cursor,
     rows of it where cut;
     none: no float; sig: signatureHelp's answer; \x1c types C-Space"""
     it = lambda *w: [{'label': x} for x in w]
+    by = lambda **w: [{'label': x, 'sortText': s} for x, s in w.items()]
     inc = lambda *w: {'isIncomplete': True, 'items': it(*w)}
     t = 'int x;\nint y;\n'
     c = lambda **o: dict({'files': {'m.c': t}, 'cur': [0, 0]}, **o)
@@ -639,6 +644,25 @@ def slow():
         c(keys='opr\x05\x13\x1c\x13', events=[[1, 1, doc], [2, 2, doc]], sig={'signatures': [{'label': 'pr(long z)'}]}, want='int x;\npr\nint y;\n', nreq=2,
           pop=['void print(int x)', 'Prints x.'], bottom=1),
         dict(sig('opr\x13', pop=['void print(int x)', 'Prints x.']), files={'m.c': '\n' * 12}, cur=[9, 0], want='\n' * 10 + 'pr\n' + '\n' * 2),
+        # five rows or more on the other side: there, though cut, not over a full list
+        dict(sig('opr\x13', pop=['line 0', 'line 29'], rows=6), files={'m.c': '\n' * 30}, cur=[5, 0], want='\n' * 6 + 'pr\n' + '\n' * 24,
+             events=[[1, 1, many]]),
+        # the word typed in full is first, then a better match, whatever the server says
+        c(keys='oprint\x19', events=[[1, 1, by(printf='a', print='b')]], want='int x;\nprint\nint y;\n'),
+        c(keys='opr\x19', events=[[1, 1, by(xPr='a', print='b')]], want='int x;\nprint\nint y;\n'),
+        # nothing typed: sortText's order; no sortText: the label's
+        c(keys='ox.\x19', events=[[2, 2, by(bb='2', cc='1')]], want='int x;\nx.cc\nint y;\n'),
+        c(keys='ox.\x19', events=[[2, 2, it('bb', 'aa')]], want='int x;\nx.aa\nint y;\n'),
+        # an error takes neither the list shown away nor the answer still out,
+        # and the word that grew is asked about again
+        c(keys='opr\x19', events=[[1, 1, inc('printf')], [2, 2, FAIL]], want='int x;\nprintf\nint y;\n', nreq=2),
+        c(keys='opr\x19', events=[[2, 1, FAIL], [2, 2, inc('printf')]], want='int x;\nprintf\nint y;\n', nreq=2),
+        c(keys='opr\x19', events=[[2, 2, FAIL], [2, 1, inc('printf')]], want='int x;\nprintf\nint y;\n', nreq=2),
+        c(keys='oprin', events=[[2, 1, FAIL, 350]], want='int x;\nprin\nint y;\n', nreq=3),
+        # a new word cancels its own file's questions, not another's
+        c(files={'m.c': t, 'c.c': t}, before=1, keys='opr\x1b\x1eopr\x1b\x1e0Cpr', events=[], want='int x;\npr\nint y;\n', nreq=6, cancels=2),
+        # the server died: the list shown stays (the last case: no server after it)
+        c(keys='opr\x19', events=[[1, 1, inc('printf')], [2, 2, DIE]], want='int x;\nprintf\nint y;\n', nreq=2),
     ]
 
 def whole():
@@ -771,7 +795,8 @@ def serve(path, log, nvim):
                     for n, w, v, *ms in c['events']:
                         if n != len(ids): continue
                         time.sleep(ms[0] / 1000 if ms else 0)
-                        send({'jsonrpc': '2.0', 'id': ids[w - 1], 'result': v})
+                        if v == DIE: os._exit(0)
+                        send({'jsonrpc': '2.0', 'id': ids[w - 1], **({'error': {'code': -32801, 'message': v}} if v == FAIL else {'result': v})})
                 elif 'sig' in c: send({'jsonrpc': '2.0', 'id': m['id'], 'result': c['sig']})
                 continue
             send({'jsonrpc': '2.0', 'id': m['id'], 'error': {'code': -32603, 'message': c['error']}} if 'error' in c and c.get('errat', m['method']) == m['method'] else

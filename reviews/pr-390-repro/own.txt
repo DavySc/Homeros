@@ -1,0 +1,14 @@
+own: the old count kept over a new catalogue~test TESTS=snip~~src/snip/snip.c~cat = NULL, sn = NULL, nsn = 0;~cat = NULL, sn = NULL;
+own: snip_insert does not look at the file~test TESTS=snip~~src/snip/snip.c~	load();¶	const char *body = body_of(name);~	const char *body = body_of(name);
+own: the window stays scrolled sideways~test TESTS=snip~~src/snip/snip.c~e->win->left = 0;   /* the last~/* the last
+own: no word that :w keeps the snippet~test TESTS=snip~~src/snip/snip.c~core_msg(e, ":w keeps the snippet");~{}
+own: a snippet without a description is not found~test TESTS=snip~~src/snip/snip.c~&& p[s.n] != '\n' && strncmp(p + s.n~&& strncmp(p + s.n
+own: New snippet always says of the selection~test TESTS=snip~~src/tools/pick.c~d = P.e->ks.visual ? "of the selection" : "named as typed";~d = "of the selection";
+own: the cursor stays where it was after Ctrl-X~test TESTS=snip~~src/snip/snip.c~core_goto(e, text_line_of(e->buf->text, (size_t)(p - t)), 0), core_msg(e, "%s is out~core_msg(e, "%s is out
+own: a line with less indent loses blanks between its words~test TESTS=snip~~src/snip/snip.c~k = t[i] == '\n' ? 0 : w;~k = t[i] == '\n' ? 0 : k;
+own: the indent taken off is the cursor's line's~test TESTS=snip~~src/snip/snip.c~	if (!t) return -1;¶	set_cursor(e, a);~	if (!t) return -1;
+own: New snippet has no body in the arena~test TESTS=snip~~src/tools/pick.c~strlen(d) + 1, &at)) put("", 1, &at);~strlen(d) + 1, &at)) {}
+own: Ctrl-E goes to the fence, not the name~test TESTS=snip~~src/snip/snip.c~(size_t)(p - t)) + 1, 0);~(size_t)(p - t)), 0);
+own: a tab is not a blank of the indent~test TESTS=snip~~src/snip/snip.c~if (k < w && (t[i] == ' ' || t[i] == '\t'))~if (k < w && (t[i] == ' '))
+own: Ctrl-E works in every picker~test TESTS=snip~~src/tools/pick.c~		if (P.what == PICK_SNIPPETS) confirm(e, k);¶		return 1;¶	case KEY_DOWN~		confirm(e, k);¶		return 1;¶	case KEY_DOWN
+own: an unreadable catalogue keeps the old snippets~test TESTS=snip~~src/snip/snip.c~if (!file_id(f, &now) && file_same(&id, &now)) return;~if (file_id(f, &now) || file_same(&id, &now)) return;

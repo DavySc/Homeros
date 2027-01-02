@@ -1,0 +1,10 @@
+own 1: a changed range reaches one line too far~test TESTS=keys_gq~~src/keys/ops.c~at, at + k - 1)~at, at + k)
+own 2: git blame reads the user's blame.ignoreRevsFile~test TESTS=keys_gq~~src/keys/ops.c~"--incremental", "--no-ignore-revs-file", ~"--incremental", 
+own 3: git blame given no time~test TESTS=keys_gq~~src/keys/ops.c~B->dos ? crlf.n : len, 5000);~B->dos ? crlf.n : len, 0);
+own 4: grep's submodule arguments pile up from search to search~test TESTS=tools_pick~~src/tools/pick.c~	mods.n = 0;¶~
+own 5: a relative path's ClickHouse folder is not found~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~!file_full(path, full) && !file_root(full, mark, root)~snprintf(full, sizeof full, "%s", path) && !file_root(full, mark, root)
+own 6: ClickHouse's SQL is still checked~test TESTS=sqlfmt~~src/sqlfmt/sqlfmt.c~	if (foreign(path, t)) return *v = NULL, 0;~	if (foreign(NULL, t)) return *v = NULL, 0;
+own 7: the status screen's own diffs still read submodules (only d w does not)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");   /* the plumbing reads no diff.ignoreSubmodules */~	if (dt < 0) cmd_add(c, "--ignore-submodules=dirty");
+own 8: odinfmt runs in the editor's folder (the stranded plant, aimed again)~flows FLOWS=tests/flow_odin.txt~~src/keys/ops.c~filter(nc > 0 ? with : argv, k == 6 ? dir : NULL,~filter(nc > 0 ? with : argv, NULL,
+own 9: gq formats one line less (the stranded plant, aimed again)~test TESTS=keys_gq~~src/keys/ops.c~(size_t)oap->end.lnum + 1), 0);~(size_t)oap->end.lnum), 0);
+own 10: a failed verible's output is applied (the stranded plant, aimed again)~test TESTS=keys_gq~~src/keys/ops.c~	if (bad) { core_msg(E, none ?~	if (none) { core_msg(E, none ?

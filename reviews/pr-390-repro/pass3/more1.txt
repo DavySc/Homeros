@@ -1,0 +1,102 @@
+snip: a completion word stays where an #include above moved it from (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (ez <= a && ea <= ez) d += ~		if (0) d += 
+snip: abbreviation: no eager replacement of a unique one~test TESTS=snip_abbrev~~src/snip/snip.c~starting(w, n, &x) == 1 && strlen(ab[x][0]) == n)~starting(w, n, &x) == 2 && strlen(ab[x][0]) == n)
+snip: abbreviation: a character no abbreviation goes on with is taken in~test TESTS=snip_abbrev~~src/snip/snip.c~				T[i].fin = 1;¶				continue;~				T[i].fin = 0;
+snip: abbreviation: the last shortest one, not the first~test TESTS=snip_abbrev~~src/snip/snip.c~l < strlen(ab[*best][0])~l <= strlen(ab[*best][0])
+snip: abbreviation: an abbreviation shorter than the text compared past its end~test TESTS=snip_abbrev~~src/snip/snip.c~if (l >= n && !memcmp~if (!memcmp
+snip: abbreviation: the cursor not put at $CURSOR~test TESTS=snip_abbrev~~src/snip/snip.c~	if (c && at == o - 1 + m) at = o - 1 + (size_t)(c - y);¶~
+snip: abbreviation: a change before it does not move it~test TESTS=snip_abbrev~~src/snip/snip.c~		} else if (p + l < o) T[i].o = o - l + m;~		} else if (p + l < o) ;
+snip: abbreviation: a change that ends at its '\' ends it~test TESTS=snip_abbrev~~src/snip/snip.c~} else if (p + l < o) T[i].o~} else if (p + l < o - 1) T[i].o
+snip: abbreviation: kept when its '\' goes~test TESTS=snip_abbrev~~src/snip/snip.c~		else if (p < o + n) untrack(i--);¶~
+snip: abbreviation: finished stays set after a change inside~test TESTS=snip_abbrev~~src/snip/snip.c~			T[i].fin = 0, T[i].n = n - l + m, hit = 1;~			T[i].n = n - l + m, hit = 1;
+snip: abbreviation: no change in the middle grows it~test TESTS=snip_abbrev~~src/snip/snip.c~			T[i].fin = 0, T[i].n = n - l + m, hit = 1;~			T[i].fin = 0, T[i].n = n + (p == o + n) * m, hit = 1;
+snip: abbreviation: another buffer's change moves it~test TESTS=snip_abbrev~~src/snip/snip.c~		if (T[i].b != b) continue;¶~
+snip: abbreviation: text past KMAX read into w (track)~test TESTS=snip_abbrev~~src/snip/snip.c~n + m > KMAX || (text_read~(text_read
+snip: abbreviation: text past KMAX read into w (after a change)~test TESTS=snip_abbrev~~src/snip/snip.c~(n <= KMAX && (text_read~((text_read
+snip: abbreviation: text past KMAX read into w (replace)~test TESTS=snip_abbrev~~src/snip/snip.c~k = n < KMAX ? n : KMAX,~k = n,
+snip: abbreviation: a fifth tracked one overruns the table~test TESTS=snip_abbrev~~src/snip/snip.c~		if (nt == NT) untrack(0);¶~
+snip: abbreviation: a '\' typed inside one starts another~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && ext~(hit || 1) && !busy && ext
+snip: abbreviation: a replacement's '\' starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!hit && !busy && ext~!hit && ext
+snip: abbreviation: a '\' in another file type starts one~test TESTS=snip_abbrev~~src/snip/snip.c~!busy && ext(b, ".lean")~!busy
+snip: abbreviation: no abbreviation starts with the text: the first of the table~test TESTS=snip_abbrev~~src/snip/snip.c~	if (!k) return;¶~
+snip: abbreviation: the text after the matched start dropped~test TESTS=snip_abbrev~~src/snip/snip.c~	text_read(e->buf->text, o + k, r + ny, n - k);~	memset(r + ny, '?', n - k);
+snip: abbreviation: a cursor after it does not move with it~test TESTS=snip_abbrev~~src/snip/snip.c~	if (at >= o + n) at = at - n - 1 + m;¶	else if~	if
+snip: abbreviation: a cursor inside stays where it was~test TESTS=snip_abbrev~~src/snip/snip.c~	else if (at >= o) at = o - 1 + m;¶~
+snip: abbreviation: kept when the cursor goes before its '\'~test TESTS=snip_abbrev~~src/snip/snip.c~at + 1 < o || at > o + n~at > o + n
+snip: abbreviation: out of Insert mode (Ctrl-O) it stays~test TESTS=snip_abbrev~~src/snip/snip.c~pass ? e->mode != MODE_INSERT || at + 1 < o~pass ? at + 1 < o
+snip: abbreviation: another buffer's converted after a change~test TESTS=snip_abbrev~~src/snip/snip.c~if (T[i].b != e->buf || e->ks.replace) {~if (e->ks.replace) {
+snip: abbreviation: Replace mode keeps them~test TESTS=snip_abbrev~~src/snip/snip.c~if (T[i].b != e->buf || e->ks.replace) {~if (T[i].b != e->buf) {
+snip: abbreviation: its underline stays once none is left~test TESTS=snip_abbrev~~src/snip/snip.c~	e->under.b = nt ? e->buf : NULL;~	if (nt) e->under.b = e->buf;
+snip: abbreviation: the underline starts after the '\'~test TESTS=snip_abbrev~~src/snip/snip.c~e->under.a = T[0].o - 1~e->under.a = T[0].o
+snip: abbreviation: the underline ends one byte early~test TESTS=snip_abbrev~~src/snip/snip.c~T[0].o + T[0].n;~T[0].o + T[0].n - 1;
+snip: abbreviation: leaving Insert mode converts another buffer's~test TESTS=snip_abbrev~~src/snip/snip.c~		if (T[i].b == e->buf) replace(e, i);~		replace(e, i);
+snip: abbreviation: Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_CTRL_C)) convert
+snip: abbreviation: Ctrl-C converts after the cursor steps back~test TESTS=snip_abbrev~~src/snip/snip.c~(k == KEY_ESC || k == KEY_CTRL_C)) convert~(k == KEY_ESC)) convert
+snip: abbreviation: Tab in a buffer with none tracked converts and is taken~test TESTS=snip_abbrev~~src/snip/snip.c~if (on && k == KEY_TAB)~if (nt && k == KEY_TAB)
+snip: abbreviation: Tab is typed after converting~test TESTS=snip_abbrev~~src/snip/snip.c~		return 1;¶	}¶	return key(e, k, pending);~	}¶	return key(e, k, pending);
+snip: abbreviation: the popup stays open over a conversion~test TESTS=snip_abbrev~~src/snip/snip.c~		close_pum(e);¶		return 1;~		return 1;
+snip: abbreviation: the newest one underlined, not the oldest~test TESTS=snip_abbrev~~src/snip/snip.c~if (nt) e->under.a = T[0].o - 1, e->under.z = T[0].o + T[0].n;~if (nt) e->under.a = T[nt - 1].o - 1, e->under.z = T[nt - 1].o + T[nt - 1].n;
+snip: \\ names only the first symbol there~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;~		if (j < i || k) continue;
+snip: \\ names a symbol again at each abbreviation~test TESTS=snip_abbrev~~src/snip/snip.c~		if (j < i) continue;   /* said at its first abbreviation */¶~
+snip: \\ without " or "~test TESTS=snip_abbrev~~src/snip/snip.c~j > i ? " or " : " "~j > i ? " or " : " or "
+snip: \\ runs its symbols together~test TESTS=snip_abbrev~~src/snip/snip.c~k ? "\n\n" : ""~k ? "\n" : ""
+snip: \\ names symbols the text does not start with~test TESTS=snip_abbrev~~src/snip/snip.c~if (l > n || memcmp(ab[i][1], w, l)) continue;~if (l > n) continue;
+snip: \\ shows an empty float where no symbol is~test TESTS=snip_abbrev~~src/snip/snip.c~	if (k) core_float(~	core_float(
+picker: longer texts first on a tie~test TESTS=tools_pick~~src/tools/pick.c~	if (a->tlen != b->tlen) return a->tlen < b->tlen ? -1 : 1;~	if (a->tlen != b->tlen) return a->tlen > b->tlen ? -1 : 1;
+picker: no frecency bonus~test TESTS=tools_pick~~src/tools/pick.c~		r += (1 - 1 / (1 + i->frecency)) * 8;~		r += 0;
+picker: grep keeps rg's ./ prefix~test TESTS=tools_pick~~src/tools/pick.c~	if (n > 2 && s[0] == '.' && s[1] == '/') s += 2, n -= 2;~	(void)0;
+picker: a buffer's file listed again by fd/rg~test TESTS=tools_pick~~src/tools/pick.c~			if (same(P.a + P.it[k].file, P.it[k].flen, file, fn)) { P.an = i->text; return 0; }~			if (0 && same(P.a + P.it[k].file, P.it[k].flen, file, fn)) { P.an = i->text; return 0; }
+picker: grep drops the rg arguments after --~test TESTS=tools_pick~~src/tools/pick.c~	for (int i = 0; i < na; i++) argv[k++] = pa[i];~	for (int i = 0; i < na - na; i++) argv[k++] = pa[i];
+recent: the current file listed~test TESTS=tools_pick~~src/tools/pick.c~(P.what == PICK_PROJECTS || strcmp(f, cur)) && stat~(P.what == PICK_PROJECTS || strcmp(f, cur) || 1) && stat
+recent: a missing file listed~test TESTS=tools_pick~~src/tools/pick.c~strcmp(f, cur)) && stat(f, &st) == 0;~strcmp(f, cur)) && (stat(f, &st) == 0 || 1);
+recent: a file listed twice~test TESTS=tools_pick~~src/tools/pick.c~		for (size_t k = first; k < P.nit && want; k++) want = ~		for (size_t k = first; k < P.nit && 0; k++) want = 
+smart: a recent file listed again by rg~test TESTS=tools_pick~~src/tools/pick.c~P.nit && (P.it[k].buf || P.it[k].recent); k++)~P.nit && P.it[k].buf; k++)
+smart: a recent file's frecency not seeded from its mtime~test TESTS=tools_pick~~src/tools/pick.c~	if (i->recent) return stat(f, &st) ? 0 : exp(-LAMBDA * (now - (double)st.st_mtime));~	(void)st;
+files: smart's buffers listed too~test TESTS=tools_pick~~src/tools/pick.c~	if (what == PICK_SMART || what == PICK_BUFFERS) buffers(e);~	buffers(e);
+recent: files in the state directory listed~test TESTS=tools_pick~~src/tools/pick.c~			want = !(!strncmp(f, skip[k], sn) && (!f[sn] || sep(f[sn])));~			want = 1 + 0 * sn;
+recent: this session's buffers oldest first~test TESTS=tools_pick~~src/tools/pick.c~bs[j - 1]->lastused < b->lastused~bs[j - 1]->lastused > b->lastused
+picker: git never lists a project's files~test TESTS=tools_pick~~src/tools/pick.c~files(!git);~files(1 + 0 * git);
+picker: a failing git lists nothing~test TESTS=tools_pick~~src/tools/pick.c~		if (P.what != PICK_GREP && !P.finder && n) files(1);~		(void)0;
+picker: a project's file opened against the cwd~test TESTS=tools_pick~~src/tools/pick.c~	if (!path_abs(path)) snprintf(j, sizeof j, "%s/%s", P.cwd, path), path = j;~	(void)j;
+picker: CTRL-S and CTRL-V split the other way~test TESTS=tools_pick~~src/tools/pick.c~core_split(e, k == 22, 0)~core_split(e, k == 19, 0)
+picker: the cwd, not the current file's project~test TESTS=tools_pick~~src/tools/pick.c~	int git = !file_root(e->buf->path ? e->buf->full : f, git_mark, r);~	int git = !file_root(f, git_mark, r);
+picker: CTRL-T opens no frame~test TESTS=tools_pick~~src/tools/pick.c~k == 20 ? core_tabnew(e, NULL) : 0~0
+picker: a project opens as a file~test TESTS=tools_pick~~src/tools/pick.c~	if (what == PICK_PROJECTS) { pick(e, PICK_FILES, abs, 1); return; }~	(void)what;
+picker: git's NUL-ended names run together~test TESTS=tools_pick~~src/tools/pick.c~		for (size_t i = 0; i < k; i++) c[i] = b[i] ? b[i] : '\n';~		for (size_t i = 0; i < k; i++) c[i] = b[i];
+picker: the current file's project not listed~test TESTS=tools_pick~~src/tools/pick.c~(P.what == PICK_PROJECTS || strcmp(f, cur))~strcmp(f, cur)
+picker: the last picker's preview left in an empty one~test TESTS=tools_pick~~src/tools/pick.c~	P.pvfor = -1; P.pvn = 0;   /* no preview left from the last picker */~	P.pvfor = -1;
+picker: git output past the first read dropped~test TESTS=tools_pick~~src/tools/pick.c~		b += k, n -= k;~		b += k, n = 0;
+picker: the preview opened against the cwd~test TESTS=tools_pick~~src/tools/pick.c~	FILE *fp = fopen(abs, "r");~	FILE *fp = fopen(f, "r");
+picker: grep searches the cwd, not the project~test TESTS=tools_pick~~src/tools/pick.c~	P.proc = proc_spawn(argv, P.cwd, on_out, (void *)(intptr_t)P.gen);~	P.proc = proc_spawn(argv, P.what == PICK_GREP ? "." : P.cwd, on_out, (void *)(intptr_t)P.gen);
+picker: no file open, the cwd's project not looked for~test TESTS=tools_pick~~src/tools/pick.c~e->buf->path ? e->buf->full : f, git_mark, r)~e->buf->path ? e->buf->full : "", git_mark, r)
+picker: a conflicted file listed once per index stage~test TESTS=tools_pick~~src/tools/pick.c~"--exclude-standard", "--deduplicate", NULL~"--exclude-standard", NULL
+picker: the walk stops after its first step~test TESTS=tools_pick~~src/tools/pick.c~	if (more) loop_timer(walk, ctx, 0);~	if (0 && more) loop_timer(walk, ctx, 0);
+picker: no walk without a finder~test TESTS=tools_pick~~src/tools/pick.c~	P.done = !(P.walk = oil_walk_open(P.cwd));~	P.done = 1;
+picker: a walk step after the picker closed~test TESTS=tools_pick~~src/tools/pick.c~	if (!P.walk) return;~	(void)0;
+tools: the picked code action not the one run (test_lsp_locs)~test TESTS=lsp_locs~~src/tools/pick.c~		selfn(e, (int)it.idx - 1);~		selfn(e, 0);
+tools: SPC s s keeps every kind of symbol (snacks' filter)~test TESTS=lsp_locs~~src/tools/pick.c~		if (strstr(" Class Constructor~		if (1 || strstr(" Class Constructor
+tools: SPC s s shows the symbols' files, not their names~test TESTS=lsp_locs~~src/tools/pick.c~		if (P.what == PICK_SYMBOLS) {   /* format lsp_symbol~		if (0) {   /* format lsp_symbol
+tools: SPC s s's Enter goes to the line's start~test TESTS=lsp_locs~~src/tools/pick.c~(long)v[i].line + 1, (long)v[i].col, 0, 0);~(long)v[i].line + 1, 0, 0, 0);
+tools: SPC s s asks once, not as typed~test TESTS=lsp_locs~~src/tools/pick.c~	if (P.what == PICK_SYMBOLS) { symbols(); return; }¶	match_init~	if (0) { symbols(); return; }¶	match_init
+tools: the picker's preview without its file's colours (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~if (at[r] != SIZE_MAX) syntax_faces(~if (0) syntax_faces(
+tools: the picker's preview draws a Tab as one blank (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~c += 8 - (c - x0) % 8;~c += 1 + 0 * x0;
+tools: the picker's preview without line numbers (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~int nw = P.what == PICK_SNIPPETS ? 0 :~int nw = 1 ? 0 :
+tools: the picker says nothing when nothing matches (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~if (!P.nshown && P.plen && P.done)~if (0)
+tools: SPC s s keeps the selection over a new answer (test_lsp_locs, PR 222's review M10)~test TESTS=lsp_locs~~src/tools/pick.c~	P.nit = P.nshown = P.an = 0;¶	P.sel = P.top = 0;¶	lsp_symbols~	P.nit = P.nshown = P.an = 0;¶	lsp_symbols
+picker: a paste in the prompt goes nowhere~test TESTS=tools_pick~~src/tools/pick.c~(k >= 0x110000 && k < KEY_PASTE)~k >= 0x110000
+picker: typing into an empty list sorts no array~test TESTS=tools_pick~~src/tools/pick.c~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (P.nshown && sorting())~	for (size_t k = 0; k < P.nit; k++) if (score(&P.it[k]) > 0) show((unsigned)k);¶	if (sorting())
+tools: the preview parsed from its first shown line (a comment opened above it not coloured)~test TESTS=tools_pick~~src/tools/pick.c~enum { CTX = 200 };~enum { CTX = 0 };
+tools: a picker's border lines in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (int c = x + 1; c < x + w - 1; c++) grid_str(g, r, c, m, FACE_FLOAT_BORDER);~	for (int c = x + 1; c < x + w - 1; c++) grid_str(g, r, c, m, FACE_NONE);
+tools: a picker's side borders in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x, "│", FACE_NONE);
+tools: a picker's title not in FloatTitle (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~title, strlen(title), ATTR_NONE, FACE_FLOAT_TITLE);~title, strlen(title), ATTR_NONE, FACE_NONE);
+tools: the picker's prompt not in SnacksPickerPrompt (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"> ", 2, ATTR_NONE, FACE_PICK_PROMPT);~"> ", 2, ATTR_NONE, FACE_NONE);
+tools: the picker's selected row not on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT;~? FACE_NORMAL_FLOAT : FACE_NORMAL_FLOAT;
+tools: the picker not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~? FACE_CURSOR_LINE : FACE_NORMAL_FLOAT;~? FACE_CURSOR_LINE : 0;
+picker: grep looks into submodules (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~	for (s = mods.s; nm--;~	for (s = mods.s; 0 && nm--;
+picker: grep leaves out every folder with a submodule's name (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~"--glob=!/%s"~"--glob=!**/%s"
+picker: grep looks into the last submodule of a .gitmodules without its last newline (test_tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		if (part.n) module(&mods, part.s, part.n);¶~
+tools: a picker's right side in the text colour, not FloatBorder (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~		grid_str(g, r, b.x + b.w - 1, "│", FACE_FLOAT_BORDER);~		grid_str(g, r, b.x + b.w - 1, "│", FACE_NONE);
+tools: the selected row's borders on CursorLine (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~&& c > l.x && c < l.x + l.w - 1 ?~&& c >= l.x && c <= l.x + l.w - 1 ?
+tools: CursorLine stays on the first row as the selection moves (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~r == l.y + 3 + (int)(P.sel - P.top) &&~r == l.y + 3 + 0 * (int)(P.sel - P.top) &&
+tools: a CursorLine row when nothing is listed (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~!i && P.nshown && r ==~!i && r ==
+tools: the preview box not on NormalFloat (tools_pick)~test TESTS=tools_pick~~src/tools/pick.c~i < 1 + (P.what != PICK_SQL); i++)~i < 1; i++)
+tools: the preview reads before a line that starts with a NUL byte (PR 351's review)~test TESTS=tools_pick~~src/tools/pick.c~l += k && s[k - 1] == '\n';~l += s[k - 1] == '\n';

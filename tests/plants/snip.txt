@@ -35,10 +35,33 @@ snip: a surrounded line keeps the first line's indent~test TESTS=snip~~src/snip/
 snip: no $0, the area is lost~test TESTS=snip~~src/snip/snip.c~		r = k < 0 || (sel && put_sel(&o, k));~		r = k < 0;
 snip: a line area includes its indent~test TESTS=snip~~src/snip/snip.c~		if (e->ks.visual != 'v') a += indent(e, e->ks.vline < e->win->line ? e->ks.vline : e->win->line), z--;~		if (e->ks.visual != 'v') z--;
 snip: a character area misses its last character~test TESTS=snip~~src/core/core.c~c2 + uni_glen(l, len, c2) : len + 1~c2 + uni_glen(l, len, c2) - 1 : len + 1
+snip: a saved catalogue is not read again~test TESTS=snip~~src/snip/snip.c~if (file_id(f, &now) || file_same(&id, &now))~if (id.exists || file_id(f, &now) || file_same(&id, &now))
+snip: a new snippet's $ read as a blank~test TESTS=snip~~src/snip/snip.c~if ((memchr("$}\\", t[i], 3) &&~if ((0 &&
+snip: a new snippet keeps its first line's indent~test TESTS=snip~~src/snip/snip.c~if (k < w && (t[i]~if (0 && (t[i]
+snip: Ctrl-X in the changed catalogue refused as :e is~test TESTS=snip~~src/snip/snip.c~(core_buf_path(e, f) != e->buf && core_edit_file(e, f, 0))~core_edit_file(e, f, 0)
+snip: Ctrl-X takes a snippet whose name starts so~test TESTS=snip~~src/snip/snip.c~while ((p = strstr(p, s.s)) && p[s.n] != '\n' && strncmp(p + s.n, " : ", 3)) p++;~p = strstr(p, s.s);
+snip: a snippet taken out leaves its blank line~test TESTS=snip~~src/snip/snip.c~q += 4, q += strspn(q, "\n");~q += 5;
+snip: a first snippet's directory not made~test TESTS=snip~~src/snip/snip.c~	file_mkdirs(f);¶~
+snip: a first snippet after an empty line~test TESTS=snip~~src/snip/snip.c~b.s + (n < 2), n < 2 ? 0 : n~b.s, n
+snip: New snippet hidden by what is typed~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS && i->buf) return i->score = 1;~	if (0) return i->score = 1;
+snip: Ctrl-X on New snippet makes one~test TESTS=snip~~src/tools/pick.c~if (k != KEY_ENTER && it.buf) return;~
+snip: a new snippet not named as typed~test TESTS=snip~~src/tools/pick.c~P.plen ? P.prompt : "name"~"name"
+snip: the picker does not name its keys~test TESTS=snip~~src/tools/pick.c~P.what == PICK_SNIPPETS ? " Ctrl-E edits, Ctrl-X deletes " : NULL~NULL
+snip: Ctrl-E deletes~test TESTS=snip~~src/tools/pick.c~k == 5 ? SNIP_EDIT : SNIP_CUT~SNIP_CUT
+snip: Ctrl-E misses a snippet without a description~test TESTS=snip~~src/snip/snip.c~ && p[s.n] != '\n' && strncmp~ && strncmp
+snip: a less indented line of a new snippet loses blanks between words~test TESTS=snip~~src/snip/snip.c~k = t[i] == '\n' ? 0 : w;~k = t[i] == '\n' ? 0 : k;
+snip: a new snippet keeps its lines' tabs~test TESTS=snip~~src/snip/snip.c~(t[i] == ' ' || t[i] == '\t')~(t[i] == ' ')
+snip: a new snippet's indent is its last line's~test TESTS=snip~~src/snip/snip.c~	if (!t) return -1;¶	set_cursor(e, a);~	if (!t) return -1;
+snip: Ctrl-X leaves the cursor where it was~test TESTS=snip~~src/snip/snip.c~core_goto(e, text_line_of(e->buf->text, (size_t)(p - t)), 0), core_msg~core_msg
+snip: a new snippet's name scrolled out of view~test TESTS=snip~~src/snip/snip.c~		e->win->left = 0;~		
+snip: a new snippet does not say that :w keeps it~test TESTS=snip~~src/snip/snip.c~if (!(r = insert(e, b.s + (n < 2), n < 2 ? 0 : n, n, s.s, s.n))) core_msg(e, ":w keeps the snippet");~r = insert(e, b.s + (n < 2), n < 2 ? 0 : n, n, s.s, s.n);
+snip: New snippet does not say what names it~test TESTS=snip~~src/tools/pick.c~: "named as typed";~: "";
+snip: New snippet shows what was behind it as its body~test TESTS=snip~~src/tools/pick.c~&& !put(d, strlen(d) + 1, &at)) put("", 1, &at);~&& !put(d, strlen(d) + 1, &at)) {}
+snip: a catalogue that cannot be looked at empties the list~test TESTS=snip~~src/snip/snip.c~if (file_id(f, &now) || file_same(&id, &now))~if ((file_id(f, &now), file_same(&id, &now)))
 snip: the picker lists no snippets~test TESTS=snip~~src/tools/pick.c~	if (what == PICK_SNIPPETS || what == PICK_SQL) snippets();¶~	if (what == PICK_SQL) snippets();¶
 snip: the picker shows no description~test TESTS=snip~~src/tools/pick.c~c + 1, end, d, strlen(d), ATTR_DIM~c + 1, end, d, 0, ATTR_DIM
 snip: the picker previews no body~test TESTS=snip~~src/tools/pick.c~			snprintf(P.pv[P.pvn++], sizeof P.pv[0], "%.*s", k, b);~			P.pvn++;
-snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		close_picker();¶		snip_insert~	if (0) {¶		close_picker();¶		snip_insert
+snip: the picker opens a file on Enter~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) {¶		if (k~	if (0) {¶		if (k
 snip: SPC i s not in Visual mode~test TESTS=keys_map~~src/keys/keys.c~(e->mode != MODE_NORMAL || !normal_mappable(0))~(e->mode != MODE_NORMAL || e->ks.visual || !normal_mappable(0))
 snip: no SPC i s map~test TESTS=keys_map~~src/keys/keys.c~	{ " i", "+insert" }, { " is", "Snippet" },¶~¶
 snip: a surround takes the text's last line break~test TESTS=snip~~src/snip/snip.c~		if (z >= text_len(e->buf->text)) z = text_len(e->buf->text) - 1;¶~¶
@@ -53,7 +76,7 @@ snip: SPC i s runs git's leader~test TESTS=keys_map~~src/keys/keys.c~		case 's':
 snip: group() takes the last word, not the first~test TESTS=snip~~src/snip/snip.c~if (n == strlen(g[i]) && !strncmp(w, g[i], n)) return i == 8 ? "helpers" : g[i];~if (n == strlen(g[i]) && !strncmp(w, g[i], n) && !strchr(w + n, '_')) return i == 8 ? "helpers" : g[i];
 snip: a task file ranks no group first~test TESTS=snip~~src/snip/snip.c~"badge", "task", "trigger"~"badge", "tsk", "trigger"
 snip: a new prompt keeps the old preview~test TESTS=snip~~src/tools/pick.c~	P.pvfor = -1;¶	while ((n = sql ? sql_pick~	while ((n = sql ? sql_pick
-snip: Enter inserts the first snippet, not the selected one~test TESTS=snip~~src/tools/pick.c~		snip_insert(e, P.a + it.text);~		snip_insert(e, P.a + P.it[0].text);
+snip: Enter inserts the first snippet, not the selected one~test TESTS=snip~~src/tools/pick.c~KEY_ENTER) snip_insert(e, P.a + it.text);~KEY_ENTER) snip_insert(e, P.a + P.it[0].text);
 snip: the picker sorts by score again~test TESTS=snip~~src/tools/pick.c~	if (P.what == PICK_SNIPPETS) snippets();¶	else rematch();~	if (P.what == PICK_SNIPPETS) snippets(), rematch();¶	else rematch();
 snip: the area takes the text's last byte on a V area too~test TESTS=snip~~src/snip/snip.c~ : e->win->line), z--;~ : e->win->line);
 snip: a new prompt keeps the old selection~test TESTS=snip~~src/tools/pick.c~	P.sel = P.top = 0;¶	P.pvfor = -1;¶	while ((n = sql~	P.pvfor = -1;¶	while ((n = sql
@@ -299,6 +322,7 @@ snip: a mark at an edge of the change ignores its gravity~test TESTS=snip~~inclu
 snip: abbreviation: a repeat or a macro types the raw text~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));~	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n);¶	while (next(&k));¶	snip_after(E);
 snip: abbreviation: a repeat's Esc converts after the cursor steps back~test TESTS=snip_abbrev~~src/keys/keys.c~	do snip_before(E, k), buf_changed(), key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));~	snip_before(E, k), buf_changed();¶	do key(k, pending || rb1.n || rb2.n || tb.n), snip_after(E);¶	while (next(&k));
 snip: abbreviation: keys not told of a conversion between its keys~test TESTS=snip_abbrev~~src/keys/keys.c~snip_before(E, k), buf_changed(), key(~snip_before(E, k), key(
+snip: owners.txt: a changed file told apart by hand, not file_same~dupes~~src/snip/snip.c~file_same(&id, &now)) return;~id.mtime_ns == now.mtime_ns) return;
 snip: owners.txt: a stop that follows an edit with its own gravity rule, not text_follow~dupes~~src/snip/snip.c~{ k->at = text_follow(k->at, k->right, pos, ndel, nins); }~{ k->at = k->at > pos + ndel ? k->at - ndel + nins : k->at < pos ? k->at : k->right ? pos + nins : pos; }
 # lean.nvim's local leader keys (keys.c's maps, snip_lookup)
 snip: \r restarts nothing~test TESTS=snip_abbrev~~src/keys/keys.c~			else if (m[1] == 'r') lsp_restart(e->buf->lsp);~			else if (m[1] == 'r') ;
@@ -322,7 +346,7 @@ snip: a [ of Postgres's arrays taken for a quote~test TESTS=snip_sql~~src/snip/s
 snip: a ] after a picked name kept~test TESTS=snip~~src/snip/snip.c~z += text_read(e->buf->text, z, &y, 1) && y ==~z += text_read(e->buf->text, z, &y, 1) && y == 1 && y ==
 snip: Oracle's and Db2's small letters without quotes~test TESTS=snip_sql~~src/snip/scope.c~ : d && *p >= 'a' && *p <= 'z');~ : 0);
 snip: Oracle's and Db2's reserved words without quotes~test TESTS=snip_sql~~src/snip/scope.c~r->pg : d ? r->any :~r->pg : d ? 0 :
-snip: a name that starts with a digit without brackets~test TESTS=snip~~src/snip/scope.c~(*w == '_' ? !d || d == 'p' : alpha(*w))~(1 || alpha(*w))
+snip: a name that starts with a digit without brackets~test TESTS=snip~~src/snip/scope.c~(*w == '_' ? !d || d == 'p' || d == 'c' : alpha(*w))~(1 || alpha(*w))
 snip: a ] in a name not doubled~test TESTS=snip~~src/snip/scope.c~if ((o[k++] = *w) == z) o[k++] = z;~if ((o[k++] = *w) == z && 0) o[k++] = z;
 snip: the name being typed between [ and ] offered~test TESTS=snip~~src/snip/scope.c~|| (end > a && p < e)) continue;~|| (p >= a && p < e)) continue;
 # what a query's names mean (scope.c), held to the servers' answers
@@ -342,7 +366,7 @@ scope: Q.name of a Q hidden by an inner one~test TESTS=snip_scope~~src/snip/scop
 scope: a UNION's second list names the columns~test TESTS=snip_scope~~src/snip/scope.c~b.first = cont ? blk(q, f->own)->first : k;~b.first = k;
 scope: the outer blocks not seen~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	if (clause~	} while (0);¶	if (clause
 scope: Q of an outer block unknown~test TESTS=snip_scope~~src/snip/scope.c~	} while (out(q, &l));¶	return -1;~	} while (0);¶	return -1;
-scope: Oracle's unquoted names as the file writes them~test TESTS=snip_scope~~src/snip/scope.c~dia ? toupper((unsigned char)*c) : *c);~*c);
+scope: Oracle's unquoted names as the file writes them~test TESTS=snip_scope~~src/snip/scope.c~dia && dia != 'c' ? toupper((unsigned char)*c) : *c);~*c);
 scope: Oracle's names in capitals among small ones~test TESTS=snip_scope~~src/snip/scope.c~	low = small && (dia == 'o' || dia == 'd');¶~
 scope: a common table expression of Postgres's reads itself without RECURSIVE~test TESTS=snip_scope~~src/snip/scope.c~f->rec = dia != 'p' || kw~f->rec = 1 || kw
 scope: T-SQL's words in the other dialects~test TESTS=snip_sql~~src/snip/scope.c~for (size_t i = 1; !dia && i <= tsql_nwords~for (size_t i = 1; i <= tsql_nwords
@@ -391,8 +415,16 @@ snip: a list that waited opens in another buffer~test TESTS=snip_sql~~src/snip/s
 sql: a later query of the names that fails loses them all~test TESTS=sql_names~~src/sql/sql.c~		if (v && !c->q) {~		if (v) {
 snip: a SQL Server connection's names quoted as another server's (test_snip_sql)~test TESTS=snip_sql~~src/snip/scope.c~return d == 't' ? 0 : d; }~return d; }
 snip: a [ before a name stays on a SQL Server connection (test_snip_sql)~test TESTS=snip_sql~~src/snip/snip.c~!scope_dialect(e->buf->text)~!sql_dialect(e->buf->text)
+scope: ClickHouse's names in capitals~test TESTS=snip_scope~~src/snip/scope.c~dia && dia != 'c' ? toupper~dia ? toupper
+scope: a ClickHouse name with small letters quoted~test TESTS=snip_scope~~src/snip/scope.c~: d == 'c' ? (unsigned char)*p > 127 : d &&~: d &&
+scope: a ClickHouse name that starts with _ quoted~test TESTS=snip_scope~~src/snip/scope.c~d == 'p' || d == 'c' : alpha(*w)~d == 'p' : alpha(*w)
+scope: ClickHouse's seven words bare~test TESTS=snip_scope~~src/snip/scope.c~if (d == 'c') return !!bsearch(w, ch_all~if (d == 'c') return 0 && !!bsearch(w, ch_all
 snip: each key cancels the completion asked before (Complete cancel, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (linc) lsp_ask(e, 0, 1);¶	lsp_show(e);~	else if (linc) lsp_ask(e, 0, 0);¶	lsp_show(e);
 snip: a word that grew while two requests were out is not asked about (Complete noagain, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	else if (grown) lsp_ask(e, 0, 1);¶~
+snip: a server's equal suggestions by length, not its sortText (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~given = cmp == 2 ? 2 : cmp && !nq;~given = cmp && !nq;
+snip: a server's sortText before how well the word matches (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (score[i] != score[j]) return~	if (given != 2 && score[i] != score[j]) return
+snip: the word typed in full not first in a server's list (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (ea != eb) return eb - ea;~	if (ea != eb && given != 2) return eb - ea;
+snip: a server's error takes the list shown away (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (n >= 0) {¶		pool.n = cands.n = 0;~	if (1) {¶		pool.n = cands.n = 0;
 snip: an answer still out replaces a complete list (Complete late, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~	if (!inc) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);~	if (!inc) (void)0;
 snip: Backspace before the place asked about only filters (Complete noback, test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~!k || col < from)~!k)
 snip: an answer after Tab takes the choice away (test_lsp_locs)~test TESTS=lsp_locs~~src/snip/snip.c~		if (lsp) lsp_complete(e->buf->lsp, 0, 0, 0, NULL, NULL);¶~

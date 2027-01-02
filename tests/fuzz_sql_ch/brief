@@ -1,0 +1,13 @@
+	HTTP/1.1 200 OK
+Transfer-Encoding: chunked
+X-ClickHouse-Format: TabSeparatedWithNames
+X-ClickHouse-Exception-Tag: abcdefghijklmnop
+X-ClickHouse-Summary: {"read_rows":"3","read_bytes":"8","written_rows":"0","result_rows":"2","elapsed_ns":"1500000"}
+
+1D
+a	b
+1	x\ty\\z
+\N	ÿA\'\b\0Ã©
+
+0
+
