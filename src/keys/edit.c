@@ -339,6 +339,7 @@ static int open_line(int dir)
 				   moves this line's marks down: its text goes and comes
 				   back as a line appended below (ml_append() after this
 				   line: m' on "  " then r<CR> `` stays on line 1) */
+				core_changing = 1;   /* changed() below is its one place in the change list */
 				replace_bytes(l, 0, len, "", 0);
 				append_lines(l, nl, nl_len);
 			}
@@ -562,7 +563,7 @@ static void ins_shift(int c)
 static void change_indent(long n)
 {
 	long l = (long)W->line;
-	long vcol = vcol_of(l, (long)W->col), start_col = (long)W->col;
+	long vcol = getviscol(), start_col = (long)W->col;
 	long new_cursor_col = (long)W->col;
 	beginline(BL_WHITE);
 	new_cursor_col -= (long)W->col;

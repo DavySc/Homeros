@@ -46,12 +46,6 @@ Not built (FEATURES.md section 2), part two of package 5:
   from joined ones; ours treats it as text, as J does (conform.py sends no
   leaders).  Also not built: a cindent buffer's paragraph indent, 'textwidth'
   set (ours is Neovim's 0: the window's width less one, at most 79), gw.
-- gq leaves other windows' cursors and the marks past a break on the first
-  line; Neovim's open_line() moves them to the new line (OPENLINE_MARKFIX's
-  mark_col_adjust()).  core_mark_join() would mark the next edit a join, so
-  this waits for a core call from package 4 (reviews/pr-67.md, finding B).
-  The same holds for the '> mark of a Visual gq, so gv after it differs
-  (H2).
 - tag objects it at.
 - Insert mode's CTRL-E and CTRL-Y (the character below or above).
 - after a t or f that fails, Neovim drops a following & (Neovim's map to

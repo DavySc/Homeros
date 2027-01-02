@@ -195172,5 +195172,209 @@
 "third"
 ]
 }
+},
+{
+"text": "aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt uuu vvv www xxx yyy zzz\nsecond line\n",
+"keys": [
+"$",
+"<C-w>",
+"s",
+"gq",
+"q",
+"<C-w>",
+"w"
+],
+"nvim": {
+"lines": [
+"aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt",
+"uuu vvv www xxx yyy zzz",
+"second line"
+],
+"cursor": [
+2,
+22
+]
+}
+},
+{
+"text": "do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do,\n \tsupercalifragilistic\n",
+"keys": [
+"<C-v>",
+"+",
+"gq",
+"gv"
+],
+"nvim": {
+"lines": [
+"do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do, do,",
+"do, do, do, do, do, do, do, supercalifragilistic"
+],
+"cursor": [
+2,
+28
+]
+}
+},
+{
+"text": "aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt uuu vvv www xxx yyy zzz\nsecond line\n",
+"keys": [
+"$",
+"m",
+"a",
+"0",
+"gq",
+"q",
+"`a",
+"x"
+],
+"nvim": {
+"lines": [
+"aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt",
+"uuu vvv www xxx yyy zz",
+"second line"
+],
+"cursor": [
+2,
+21
+]
+}
+},
+{
+"text": "    aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt uuu vvv www xxx yyy zzz\nsecond line\n",
+"keys": [
+"2",
+"6",
+"w",
+"m",
+"a",
+"0",
+"gq",
+"q",
+"`a",
+"x"
+],
+"nvim": {
+"cursor": [
+2,
+28
+],
+"lines": [
+"    aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss",
+"    ttt uuu vvv www xxx yyy zz",
+"second line"
+]
+}
+},
+{
+"text": "aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt uuu vvv www xxx yyy zzz\nsecond line\n",
+"keys": [
+"v",
+"$",
+"gq",
+"gv",
+"d"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"second line"
+]
+}
+},
+{
+"text": "ab\ncd\nef\n",
+"keys": [
+"c",
+"c",
+"z",
+"<Esc>",
+"j",
+"x",
+"0",
+"i",
+"<CR>",
+"<Esc>",
+"2",
+"g;"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"z",
+"",
+"d",
+"ef"
+]
+}
+},
+{
+"text": "abcdefghij\n    \t (let\n",
+"keys": [
+"5",
+"l",
+"<C-v>",
+"I",
+"<Down>",
+"<C-t>",
+"x"
+],
+"nvim": {
+"lines": [
+"abcdefghij",
+"        x    (let"
+],
+"cursor": [
+2,
+8
+]
+}
+},
+{
+"text": "abcdefghij\n    \t (let\n",
+"keys": [
+"5",
+"l",
+"<C-v>",
+"I",
+"<Down>",
+"<C-d>",
+"x"
+],
+"nvim": {
+"lines": [
+"abcdefghij",
+"    x    (let"
+],
+"cursor": [
+2,
+4
+]
+}
+},
+{
+"text": "  ́\n",
+"keys": [
+"I",
+"<PasteStart>b\r<PasteEnd>",
+"<Esc>",
+"v",
+"<PasteStart>x\ny<PasteEnd>"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"  b́x",
+"y"
+]
+}
 }
 ]
