@@ -54,6 +54,13 @@ int  sql_count(struct Editor *e, const char *why);
    triggers, no constraints, a value before it becomes the column's type.
    Refused as sql_count is.  0 ok, -1 msg set. */
 int  sql_preview(struct Editor *e);
+/* SPC m s: is the statement under the cursor still the query its file has
+   (the statement of the same number there), or are the two selected ones
+   the same: both on 300 tiny made-up databases that keep the tables' keys
+   and NOT NULLs, then on the data there is.  Their rows in any order; what
+   differs goes to the results.  Finding none is no proof.  SQL Server and
+   PostgreSQL; refused with a transaction open.  0 ok, -1 msg set. */
+int  sql_same(struct Editor *e);
 /* :Connect name, or name/db (that connection with database db): the
    current buffer's connection; a connections-file line whose database is
    - is the server alone, logged in to its default database (master;

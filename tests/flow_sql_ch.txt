@@ -40,6 +40,9 @@ keys <Space>L
 # SPC m r: the rows after each step, as on the other servers
 keys Goselect 1 from hk_flow where id > 0<Esc><Space>mr
 see 2  drops 1
+# SPC m s: not on this server, and said so
+keys <Space>ms
+see compared on SQL Server and PostgreSQL only
 keys <Esc>dd
 # SPC m p: what an UPDATE would do, as a SELECT; one that finds no row says no more than that
 keys Goupdate hk_flow set tags = ['z'] where id = 1<Esc><Space>mp

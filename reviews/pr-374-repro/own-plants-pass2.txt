@@ -1,0 +1,12 @@
+own2: the preview's closing bracket missing~test TESTS=sql_flow~~src/sql/flow.c~	if (!kind) put(&f, "\n)");¶	if (oa)~	if (oa)
+own2: a sequence's next number previewed~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts || (more~if (f.two || (more
+own2: NEXT VALUE FOR not seen, nextval is~test TESTS=sql_flow~~src/sql/flow.c~(next && is(f, "value")) || in(f~in(f
+own2: openrowset not seen~test TESTS=sql_flow~~src/sql/flow.c~ nextval openquery openrowset opendatasource ~ nextval openquery opendatasource 
+own2: any schema's table of the name is the target~test TESTS=sql_flow~~src/sql/flow.c~	return !n || !strcasecmp(q, "dbo.") || !strcasecmp(q, "[dbo].") ? 1 : -1;~	return 1;
+own2: two candidates in FROM previewed~test TESTS=sql_flow~~src/sql/flow.c~		if (there < 0) return ODD;¶~
+own2: RETURNING ends SQL Server's FROM~test TESTS=sql_flow~~src/sql/flow.c~return in(f, l) && (f->kind || !in(f, " returning using "));~return in(f, l);
+own2: TOP takes any token that is no word~test TESTS=sql_flow~~src/sql/flow.c~(f.k != TQ_NUMBER && f.k != TQ_VAR && !punct(&f, '('))~f.k == TQ_WORD
+own2: a count's closing bracket missing~test TESTS=sql_flow~~src/sql/flow.c~	if (!f->kind) put(f, "\n)");¶	FlowStep~	FlowStep
+own2: words between a WITH's name and AS~test TESTS=sql_flow~~src/sql/flow.c~		f.two |= !is(&f, "as");¶~
+own2: a WITH's query not in brackets counted~test TESTS=sql_flow~~src/sql/flow.c~f.bad = g.bad, f.two |= g.two;~f.bad = g.bad;
+own2: :Why's bracket left open~test TESTS=sql_flow~~src/sql/flow.c~	return all && !d;~	return all;

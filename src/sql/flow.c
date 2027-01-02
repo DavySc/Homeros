@@ -273,11 +273,10 @@ long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, 
 		if (get(&f, z) && kind == 'p' && is(&f, "recursive")) all = 1, get(&f, z);
 		size_t n = f.p, nz = f.e;
 		if (get(&f, z) && punct(&f, '(')) close(&f, z), get(&f, z);
-		f.two |= !is(&f, "as");
 		while (get(&f, z) && !punct(&f, '(')) f.two |= !kind;
 		Flow g = f;
 		close(&f, z);
-		if (!all && !own(g, n, nz, g.e, f.p)) selects(&g, f.p), f.bad = g.bad, f.two |= g.two;
+		if (!all && !own(g, n, nz, g.e, f.p)) selects(&g, f.p), f.bad = g.bad;
 		f.w1 = f.e;
 		if (!get(&f, z)) break;
 	}
@@ -324,7 +323,7 @@ static int name(Flow *f, size_t z, Name *m)
 static int alias(Flow *f, size_t z, int more, Name *m)
 {
 	if (more && is(f, "as")) more = get(f, z);
-	if (!more || (f->k != TQ_IDENT && (f->k != TQ_WORD || in(f, " set output from where using option returning with on join inner left right full cross outer natural tablesample pivot unpivot for values ")))) return more;
+	if (!more || (f->k != TQ_IDENT && (f->k != TQ_WORD || stop(f, " set output from where using option returning with on join inner left right full cross outer natural tablesample pivot unpivot for values ")))) return more;
 	*m = (Name){ f->p, f->e, f->p };
 	return get(f, z);
 }
@@ -459,6 +458,77 @@ int preview(const Text *t, size_t a, size_t z, int kind, Str *q)
 	if (!kind) put(&f, "\n)");
 	if (oa) put(&f, "\n"), bytes(&f, oa, oz);
 	return f.bad ? -1 : f.var || s.var ? -2 : 0;
+}
+
+/* is the name [a, z), in [..] or "..", or not, s */
+static int called(Flow *f, size_t a, size_t z, const char *s)
+{
+	char b[256];
+	int c = tsql_byte(&f->r, a);
+	size_t in = c == '[' || c == '"', n = strlen(s);
+	return z - a == n + 2 * in && n < sizeof b && text_read(f->r.t, a + in, b, n) == n && !strncasecmp(b, s, n);
+}
+
+/* [a, z) into q, each dbo.t of h's as t; the tables it names are used */
+static void over(Flow f, size_t a, size_t z, FlowTable *h, size_t n)
+{
+	size_t p = 0, e = 0;
+	int c = 0;   /* 1 after a name's first part, 2 after its dot */
+	for (f.e = a; get(&f, z);) {
+		int id = f.k == TQ_WORD || f.k == TQ_IDENT;
+		if (id && c < 3)
+			for (size_t i = 0; i < n; i++) {
+				if (!called(&f, f.p, f.e, h[i].name) || (c == 2 ? !called(&f, p, e, h[i].schema) : !h[i].bare)) continue;
+				h[i].used = 1;
+				if (c == 2) bytes(&f, a, p), a = f.p;
+			}
+		if (id && c < 2) p = f.p, e = f.e;
+		c = punct(&f, '.') ? (c == 1 ? 2 : 3) : id && c < 2;   /* 3: after a later dot */
+	}
+	bytes(&f, a, z);
+}
+
+int flow_over(const Text *t, size_t a, size_t z, int kind, const char *made, FlowTable *h, size_t n, int cols, Str *q)
+{
+	enum { ODD = -3, TAKEN = -4 };
+	Flow f = { .r = { .t = t }, .kind = kind, .q = q, .e = a };
+	int more = get(&f, z), with = more && is(&f, "with"), own = 0, all = 0, top = 0;
+	size_t w = f.e, m = f.p, order = 0, opt = 0, oz = 0;
+	/* its own WITH, all of it as the grammar has it: SQL Server would run a statement in it */
+	for (int next = with; next; next = punct(&f, ',')) {
+		if (get(&f, z) && kind == 'p' && is(&f, "recursive")) all = 1, w = f.e, get(&f, z);
+		for (size_t i = 0; i < n; i++) own |= called(&f, f.p, f.e, h[i].name);
+		if (get(&f, z) && punct(&f, '(')) close(&f, z), get(&f, z);
+		if (!is(&f, "as")) return ODD;
+		while ((more = get(&f, z)) && kind && !punct(&f, '(')) {}   /* MATERIALIZED */
+		if (!more || !punct(&f, '(')) return ODD;
+		close(&f, z), more = get(&f, z), m = f.p;
+	}
+	if (!more || !(is(&f, "select") || punct(&f, '('))) return ODD;
+	size_t end = z;
+	for (int dot = 0; more; dot = punct(&f, '.'), more = get(&f, z)) {
+		if (punct(&f, '(')) close(&f, z);
+		if (punct(&f, ';')) { end = f.end, f.two |= get(&f, z); break; }
+		if (dot || f.k != TQ_WORD) continue;
+		if (is(&f, "into") || (is(&f, "for") && !as_of(f, z))) return ODD;
+		if (is(&f, "order")) order = f.p;
+		top |= in(&f, " top offset ");
+		if (kind || !is(&f, "option")) continue;
+		opt = f.p;
+		if (!get(&f, z) || !punct(&f, '(')) return ODD;
+		close(&f, z), oz = f.e;
+		if (get(&f, z) && (!punct(&f, ';') || get(&f, z))) return ODD;
+		break;
+	}
+	if (f.acts || f.two) return ODD;
+	if (own) return TAKEN;
+	int cut = !kind && order, sub = cut && top;   /* in brackets ORDER BY goes only with TOP or OFFSET, in a FROM */
+	put(&f, with || *made ? all ? "with recursive " : "with " : ""), put(&f, made);
+	if (with) put(&f, *made ? ", " : ""), over(f, w, m, h, n);
+	put(&f, sub ? "select * from (" : "("), over(f, m, cut && !sub ? order : opt ? opt : end, h, n), put(&f, sub ? "\n) q" : "\n)");
+	for (int i = 0; sub && i < cols && !f.bad; i++) f.bad |= str_addf(q, "%sc%d%s", i ? ", " : "(", i + 1, i == cols - 1 ? ")" : "");
+	if (opt) put(&f, " "), bytes(&f, opt, oz);
+	return f.bad ? -1 : f.var ? -2 : 0;
 }
 
 /* n with its thousands apart */

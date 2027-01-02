@@ -1,0 +1,12 @@
+own: a decimal's largest number one digit too long~test TESTS=sql_same~~src/sql/same.c~	if (c->f == 'n' && b) c->hi -= c->dec ? .5 : 1;¶~
+own: a year compared with a date column makes no date~test TESTS=sql_same~~src/sql/same.c~if (c->f == 't' && !str) return v > 1900~if (c->f == 't' && !str) return 0 && v > 1900
+own: no foreign key pointed at a row that is there~test TESTS=sql_same~~src/sql/same.c~for (int pass = 0; pass < 4; pass++)~for (int pass = 0; pass < 0; pass++)
+own: keys compared with their case~test TESTS=sql_same~~src/sql/same.c~all = all && !strcasecmp(m->v.s + a, m->v.s + b);~all = all && !strcmp(m->v.s + a, m->v.s + b);
+own: every database counted as giving rows~test TESTS=sql_same~~src/sql/same.c~++*ran, *some += n > 0;~++*ran, *some += 1;
+own: a string's neighbour not tried~test TESTS=sql_same~~src/sql/same.c~ || (str && n < c->len && value(m, l, x, (size_t)k)));~);
+own: a time constant not tried~test TESTS=sql_same~~src/sql/same.c~(c->f == 'h' && sscanf(s, "%2d:%2d", &y, &o) == 2) || ~
+own: a rowversion column cast from a string~test TESTS=sql_same~~src/sql/same.c~ : !strcasecmp(c->type, "timestamp"))) c->f = 'x';~ : 0)) c->f = 'x';
+own: the values of DECLAREs not made up~test TESTS=sql_same~~src/sql/same.c~ || constants(m, d);~;
+own: a foreign key's NULL where the column takes none, row kept~test TESTS=sql_same~~src/sql/same.c~if (k->to >= 0 && null >= 0) V(m, null, i) = 0; else cut(m, k->t, i);~if (k->to >= 0) V(m, k->col[0], i) = 0; else cut(m, k->t, i);
+own: the longer head not shown~test TESTS=sql_same~~src/sql/same.c~if ((int)n - 1 > *hn) *head~if ((int)n - 1 < *hn || !*hn) *head
+own: SQL Server's ORDER BY kept in brackets when OPTION follows~test TESTS=sql_same~~src/sql/flow.c~cut && !sub ? order : opt ? opt : end~opt ? opt : cut && !sub ? order : end
