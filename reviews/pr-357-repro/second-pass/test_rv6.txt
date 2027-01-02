@@ -1,0 +1,32 @@
+M: squeezed by C-w |, then clicks without a drag on its status line, its separator, the next status line
+C-w | in a text window                                     1x48 1x48 [176x48]  msg: "/tmp/rv6KbNvu3" 1L, 6B
+click on the pane's status line                            [1x48] 1x48 176x48
+  left.size 0
+click on its separator                                     [1x48] 1x48 176x48
+  left.size 0
+click on the next window's status line                     1x48 [20x48] 157x48
+  left.size 0
+click on the wide window's status line                     1x48 20x48 [157x48]
+  left.size 0
+N: results squeezed by C-w _, then a click on the query's status line (their line), no drag
+C-w _ in the query                                         [180x46] 180x1
+click on the line between                                  [180x46] 180x1
+  res.size 0
+click on the results' status line                          180x46 [180x1]
+  res.size 0
+back in the query                                          [180x46] 180x1
+  res.size 0
+O: the line above the results dragged 5 up, then j typed while held; then closed and opened
+opened                                                     [180x23] 180x24
+dragged, held                                              [180x18] 180x29
+j                                                          [180x18] 180x29
+  res.size 29
+closed and opened                                          [180x18] 180x29
+  res.size 29
+P: frame at 70 columns, the pane's line dragged 5 right and let go, frame back, closed, opened
+frame 70                                                   29x48 19x48 [20x48]
+dragged                                                    34x48 14x48 [20x48]
+  left.size 34
+frame 180                                                  34x48 61x48 [83x48]
+closed and opened                                          34x48 61x48 [83x48]
+3471 sequences: 0 differ from Neovim

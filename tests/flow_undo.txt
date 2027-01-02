@@ -1,0 +1,92 @@
+# requirements (design/FEATURES.md): F1.6
+# Undo outlives the editor (DESIGN.md, Sessions): after a quit and a start u
+# goes back past the last save, and Ctrl-R forth again.  What a crash left
+# unsaved is one change on top, so u shows the file's text and then goes on
+# into its history.  A file another program writes while it is open, whether
+# anew or longer as a log, keeps its history; one written in between has none.
+# A text emptied, or an empty file's first text, comes back after a crash as such.  The
+# connections file, which holds passwords, keeps none either, by a link to it too.
+$ mkdir -p $XDG_CONFIG_HOME/homeros && printf 'one\n' > a.txt && printf 'lab mssql lab.invalid me shop\n' > $XDG_CONFIG_HOME/homeros/sql && ln -s $XDG_CONFIG_HOME/homeros/sql link
+start a.txt
+see 1   one
+keys A two<Esc>:w<CR>A three<Esc>:w<CR>
+see one two three
+keys :q<CR>
+end
+start a.txt
+see one two three
+keys u
+not three
+keys u
+not two
+keys <C-r><C-r>
+see one two three
+keys A lost<Esc>
+see three lost
+$ sleep 1.2
+kill
+start a.txt
+see one two three lost
+see recovered from the crash journal
+keys u
+see one two three
+not lost
+keys u
+see one two
+not three
+keys <C-r>
+see one two three
+$ sleep 0.3; printf 'zero\nouter\n' > a.txt
+see outer
+$ sleep 0.3; printf 'grown\n' >> a.txt
+see grown
+keys :q<CR>
+end
+start a.txt
+see grown
+keys u
+see one two three
+not outer
+keys <C-r>
+see outer
+keys :q<CR>
+end
+$ printf 'other\n' > a.txt
+start a.txt
+see other
+keys u
+see Already at oldest change
+keys :e link<CR>
+see lab.invalid
+keys A pass=secret<Esc>:w<CR>
+$ sleep 0.5
+keys :q<CR>
+end
+$ grep -q secret $XDG_CONFIG_HOME/homeros/sql && ! grep -rq secret $XDG_STATE_HOME && ls $XDG_STATE_HOME/homeros/undo | grep -q a.txt
+$ printf 'x\n' > c.txt && : > d.txt
+start c.txt
+see 1   x
+keys dd
+$ sleep 1.2
+kill
+start c.txt
+see recovered
+keys u
+see 1   x
+keys <C-r>:w<CR>
+see written
+keys :e d.txt<CR>
+see 0L
+keys ix<Esc>
+$ sleep 1.2
+kill
+start d.txt
+see recovered
+see 1   x
+keys u
+$ sleep 0.3
+keys :w<CR>
+see written
+keys :q<CR>
+end
+$ wc -c c.txt d.txt; test $(wc -c < c.txt) = 0 && test $(wc -c < d.txt) = 0

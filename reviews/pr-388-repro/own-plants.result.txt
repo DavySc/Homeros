@@ -1,0 +1,19 @@
+caught	rv: a zoomed window always loses its line
+NOT CAUGHT	rv: a zoom keeps a line held
+caught	rv: a zoomed window stays at its column
+NOT CAUGHT	rv: a zoomed window is at row 0, under a tabline too
+caught	rv: the zoom's end gives back the height only
+NOT CAUGHT	rv: the status line does not say zoomed
+NOT CAUGHT	rv: CTRL-O CTRL-W SPC starts window mode
+NOT CAUGHT	rv: window mode outlives a reset of the keys
+NOT CAUGHT	rv: CTRL-W's maps are usable outside window mode
+caught	rv: CTRL-W's maps are usable outside window mode (keys_map)
+NOT CAUGHT	rv: the panel leaves its lead behind
+NOT CAUGHT	rv: a double click's release zooms too
+NOT CAUGHT	rv: window mode is not a pending command
+NOT CAUGHT	rv: window mode is not a pending command (keys_map)
+caught	rv: SPC in window mode starts a map
+caught	rv: the end of a zoom leaves the windows where they were drawn
+caught	rv: a count typed in window mode is not CTRL-W's
+NOT CAUGHT	rv: the window panel is drawn only with which-key's own up
+caught	rv: the zoom takes the frame's width less a line

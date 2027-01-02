@@ -173,7 +173,7 @@ static void on_s(void)
 }
 static void only_looks(void) { start(NULL); CHECK(core_session_waits()); quits(); }
 static void both(void) { start(NULL); core_session_open(&e); CHECK(nbufs() == 2 && e.tabs->next && !e.tabs->next->next); quits(); CHECK(!slot(1) && !slot(2) && slot(3)); }
-static void none(void) { start(NULL); CHECK(!core_session_waits() && !e.buf->path && !e.wins->next); quits(); }
+static void none(void) { start(NULL); CHECK(!core_session_waits() && !e.buf->path && !e.wins->next && !strstr(e.msg, "open again") && !strstr(e.msg, "E784") && e.tab->key == 'a'); quits(); }
 
 /* a text without a name is gone after a quit, so its window is too; a file
    deleted from the list is on it again */
@@ -258,6 +258,46 @@ static void nothing_left(void)
 	quits();
 }
 
+/* what a crash leaves that is no work of the person's (Davy, 2027-01-01:
+   "Crash recovery opens many useless windows"): a name neither typed in nor
+   written, a text undone or emptied, the file manager in that text's buffer, a file that
+   is gone by then (its window must not show its neighbour's), and two frames
+   of only such windows, the first and the last, which is in front.  A text undone and
+   redone is one again, and a file emptied but not saved and the unsaved text of
+   a file that is gone do come back */
+static void useless(void)
+{
+	start(NULL);
+	keys(":e brandnew\n");
+	core_tabnew(&e, "a");
+	keys(":vs emptied\nggdG:vs lost\nix\x1b:vs soon\n:new\nix\x1buu:new\nix\x1b" "dd:new\niredone\x1bu");
+	keys_input(&e, 18, 0);
+	core_tabnew(&e, "");
+	keys("iundone\x1bu");
+	CHECK(e.buf->journal && !tools_oil(&e, ".") && !e.buf->journal);
+	keys("dd");
+	CHECK(core_modified(e.buf) && !e.buf->journal);
+	core_tabnew(&e, "soon");
+	dies();
+}
+static void useful(void)
+{
+	char s[8] = "";
+	start(NULL);
+	int nw = 0;
+	for (Win *w = e.wins; w; w = w->next) nw++;
+	CHECK(!e.tabs->next && nbufs() == 4 && nw == 4);
+	Buf *emptied = core_buf_path(&e, "emptied"), *lost = core_buf_path(&e, "lost");
+	CHECK(text_len(emptied->text) == 1 && core_modified(emptied) && core_buf_shown(&e, emptied->nr));
+	CHECK(text_len(lost->text) == 6 && core_modified(lost) && core_buf_shown(&e, lost->nr));
+	for (Win *w = e.wins; w; w = w->next) if (!w->buf->path) text_read(w->buf->text, 0, s, 7);
+	CHECK(!strcmp(s, "redone\n") && core_buf_shown(&e, core_buf_path(&e, "a")->nr) && strstr(e.msg, "3 recovered"));
+	dies();
+}
+static void quit_only_nameless(void) { start(NULL); keys("ix\x1b"); quits(); }
+/* nothing at all is left: the start screen, in its own window */
+static void only_useless(void) { start(NULL); keys(":e brandnew\n"); core_tabnew(&e, "soon"); keys("gt:q\n"); dies(); }
+
 /* a file already open under a short name keeps its folder; gone files */
 static void elsewhere(void)
 {
@@ -267,8 +307,8 @@ static void elsewhere(void)
 	CHECK(core_session_waits());
 	keys(":e here\n");
 	core_session_open(&e);
-	CHECK(getcwd(cwd, sizeof cwd) && strstr(cwd, "/sub") && nbufs() == 3 && core_buf_path(&e, "here"));
-	CHECK(strchr(core_buf_path(&e, "../a")->path, '/') && core_buf_path(&e, "../b")->flags & CORE_EMPTY);
+	CHECK(getcwd(cwd, sizeof cwd) && strstr(cwd, "/sub") && nbufs() == 2 && core_buf_path(&e, "here"));
+	CHECK(strchr(core_buf_path(&e, "../a")->path, '/') && !core_buf_path(&e, "../b"));
 	quits();
 }
 
@@ -380,6 +420,19 @@ int main(void)
 	child(elsewhere);
 	sh("echo bbbb > b");
 	puts("  windows on no file are left out; a file that is gone; the folder stays while a file is open from it");
+
+	sh("rm -r state; echo ssss > soon; echo eeee > emptied; echo llll > lost");
+	child(useless);
+	sh("rm soon lost");
+	child(useful);
+	sh("rm -r state; echo ssss > soon");
+	child(only_useless);
+	sh("rm soon");
+	child(none);
+	child(quit_only_nameless);
+	CHECK(!slot(1));
+	child(none);
+	puts("  empty windows, tools' lists and copies of a neighbour stay away");
 
 	sh("rm -r state");
 	child(deep);

@@ -1,0 +1,16 @@
+S1 Reload.warned := sorry: red (caught) in 35s; error: HomerosProof.lean:8:0: Homeros.Reload.warned uses sorryAx
+S2 sorry for the whole proof of fileId_ok: red (caught) ['error: HomerosProof.lean:8:0: Homeros.Reader.Sv.fileId_ok uses sorryAx']
+Traceback (most recent call last):
+  File "/home/claude/rv/pl.py", line 7, in <module>
+    assert s.count(old) == 1, (name, s.count(old))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ('S3 a lemma by native_decide (Hash.lean, a new one nothing uses)', 0)
+S4 an axiom of ours that nothing uses: red (caught) in 31s; error: HomerosProof.lean:8:0: HomerosProof.Reload uses Homeros.Reload.rv_planted
+Traceback (most recent call last):
+  File "/home/claude/rv/pl.py", line 7, in <module>
+    assert s.count(old) == 1, (name, s.count(old))
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ('S5 a sorry inside a def (Disk.lean is data, not a theorem)', 0)
+S6 the compile guard reads a wrong answer as good (control of the guard: .error in place of .ok must be red): red (caught) in 27s; error: HomerosProof.lean:25:0: Expression
+S3 a new lemma by native_decide that nothing uses: red (caught) in 2s; error: HomerosProof/Hash.lean:7:49: `native_decide` uses native computation, which requires trusting the Lean compiler
+S5 a sorry inside a new def: red (caught) in 172s; error: HomerosProof.lean:8:0: Homeros.Hash.rv_planted uses sorryAx

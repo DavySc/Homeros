@@ -33,6 +33,19 @@ keys <Esc>
 not W16
 keys <LeftRelease:5,20>
 not VISUAL
+# the right window over the whole screen, then window mode: its panel stays
+# and each key is CTRL-W's, a frame drawn between them
+see L13x
+keys <C-w>m
+see (zoomed)
+not L13x
+keys <C-w><Space>
+see Zoom (toggle)
+keys h
+see L13x
+keys l<Esc>
+not Zoom (toggle)
+not (zoomed)
 # m.txt, changed and hidden, stops the second :q! (E162), as in Neovim
 keys :q!<CR>:q!<CR>
 see E162

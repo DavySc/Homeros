@@ -116,5 +116,12 @@ main: a picker over the git window waits for its fetch (flow_git)~flows FLOWS=te
 follow: the undo hook told a change one place off~follow~~src/undo/undo.c~u->hook(u->ctx, t, e->pos, nd, ins, ni)~u->hook(u->ctx, t, e->pos + (e->pos > 0), nd, ins, ni)
 follow: undo back to the file's text reads a file half written~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
 follow: undo back to the file's text leaves a file changed meanwhile unread~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) (void)settle;
+follow: a change between the load and the watch is marked, but never read~follow~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;
+follow: a move takes a file of another length for the one it had~follow~~src/core/core.c~ && id.size == b->id.size && (id.dev~ && (id.dev
+follow: a copy onto another file system counts as an outside change~follow~~src/core/core.c~ || id.ino != b->id.ino)) b->id = id;~ || id.ino != b->id.ino)) (void)0;
 follow: a Save that does not tell of a version it kept aside, as the C does~follow~~design/specs/Save.tla~told' = IF kept THEN "kept" ELSE "ok"~told' = "ok"
 follow: a SaveInPlace that forgets the file was moved away while it wrote~follow~~design/specs/SaveInPlace.tla~ELSE seen' = 0 /\~ELSE seen' = id /\
+follow: a new journal base goes behind what a refused sync may have lost~follow~~src/file/journal.c~	if (r) j->len = j->durable, j->based = 0;~	if (r) j->based = 0;
+follow: a new journal base goes over the old one~follow~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)len)) return -1;~	if (ftruncate(j->fd, 0)) return -1;
+follow: a torn record stays in the journal, before the next base~follow~~src/file/journal.c~	j->len = len;¶	j->based = 0;¶	return -1;~	(void)len;¶	j->based = 0;¶	return -1;
+follow: a Journal that keeps what a refused sync may have lost~follow~~design/specs/Journal.tla~ELSE IF bad /\ Variant # "behind" THEN safe ELSE mem~ELSE mem

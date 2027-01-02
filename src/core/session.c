@@ -121,6 +121,8 @@ static int layout(const Editor *e, Str *s)
 	return 1;
 }
 
+static void drop_old(void) { while (nold) journal_close(old[--nold].j), text_free(old[nold].t), old[nold].t = NULL; }
+
 /* Only the changed middle is appended (Layout.lean, splice_middle).  A failure
    is said by nobody: the layout is a hint, and the next change tries again. */
 static void write_layout(Editor *e, int mark)
@@ -131,6 +133,7 @@ static void write_layout(Editor *e, int mark)
 		own.j = NULL;
 		own.text.n = 0;
 		own.mark = 0;
+		if (!core_session_waits()) drop_old();   /* opened, and nothing of it is left */
 		return;
 	}
 	if (nomem) return;
@@ -152,7 +155,7 @@ static void write_layout(Editor *e, int mark)
 	now = was;
 	own.mark = mark;
 	/* only now, or a crash in between would leave neither (Session.tla "early") */
-	while (nold) journal_close(old[--nold].j), text_free(old[nold].t), old[nold].t = NULL;
+	drop_old();
 }
 
 static void on_due(void *e)
@@ -206,6 +209,8 @@ static void get_name(In *in, char *out)
 	in->p += n; in->n -= n;
 }
 
+static const size_t NONE = SIZE_MAX;   /* the top line of a window without a text: the window goes too */
+
 /* the splits into window w, which is split as :mksession's script does; NULL:
    there was no room for it, so they are only read past */
 static void get_splits(Editor *e, In *in, Win *w, int a, int depth)
@@ -215,7 +220,9 @@ static void get_splits(Editor *e, In *in, Win *w, int a, int depth)
 	if (w) w->frame->was[a] = size;
 	if (!node) {
 		uint64_t b = get(in), line = get(in), col = get(in), top = get(in);
-		if (!w || b >= in->nb || !in->b[b]) return;
+		if (!w) return;
+		w->frame->topline = NONE;
+		if (b >= in->nb || !in->b[b]) return;
 		win_enter(e, w);
 		if (core_buf_enter(e, in->b[b])) return;
 		core_goto(e, line, col);
@@ -234,18 +241,23 @@ static void get_splits(Editor *e, In *in, Win *w, int a, int depth)
 	}
 }
 
-/* the windows' sizes, and only then their top lines, which a size moves; after
-   the current one is entered, as 'winwidth' widens that */
+/* the windows without a text go; the others' sizes, and only then their top
+   lines, which a size moves; after the current one is entered, as 'winwidth'
+   widens that */
 static void get_sizes(Editor *e)
 {
+	for (Win *w = e->wins, *n; w; w = n) {
+		n = w->next;
+		if (w->frame->topline == NONE && e->wins->next) win_close(e, w);
+	}
 	layout_fit(e);
 	for (Win *w = e->wins; w; w = w->next)
 		if (w->frame->topline <= w->line) core_set_top(w, w->frame->topline);
 }
 
 /* a layout opened in tab pages after the current one, a start's first one in
-   the current window; cd: in its working directory */
-static void open_layout(Editor *e, const char *s, size_t n, int first, int cd)
+   the current window; cd: in its working directory.  0 nothing of it is left */
+static int open_layout(Editor *e, const char *s, size_t n, int first, int cd)
 {
 	In in = { s, n, NULL, 0 };
 	char cwd[PATH_MAX], name[PATH_MAX], con[PATH_MAX];
@@ -253,39 +265,47 @@ static void open_layout(Editor *e, const char *s, size_t n, int first, int cd)
 	if (cd && chdir(cwd)) {}   /* the folder is gone: where we are */
 	if (!getcwd(cwd, sizeof cwd)) strcpy(cwd, "/");
 	uint64_t nb = get(&in);
-	if (nb > in.n || !(in.b = calloc(nb + 1, sizeof *in.b))) return;
+	if (nb > in.n || !(in.b = calloc(nb + 1, sizeof *in.b))) return 0;
 	for (; in.nb < nb; in.nb++) {
 		get_name(&in, name);
 		int nr = (int)get(&in);
 		get_name(&in, con);
 		Buf *b = NULL;
 		size_t k = strlen(name);
-		if (k) b = core_buf_add(e, path_rel(cwd, strlen(cwd), name, &k));
+		FileId id;
+		const char *rel = k ? path_rel(cwd, strlen(cwd), name, &k) : NULL;
+		/* a file that is gone is not named again, unless its text was left */
+		if (rel) b = core_buf_path(e, rel) || file_id(name, &id) || id.exists ? core_buf_add(e, rel) : NULL;
 		else for (b = e->bufs; b && !(b->journal && nr && journal_nr(b->journal) == nr);) b = b->next;
 		if (b && *con) sql_named(e, b, con);
 		in.b[in.nb] = b;
 	}
 	uint64_t front = get(&in), nt = get(&in);
 	Tab *to = NULL;
+	int spare = first;   /* the current tab page is there to be used */
 	for (uint64_t i = 0; i < nt && in.n; i++) {
 		char key = (char)get(&in);
 		int rows = get_size(&in), cols = get_size(&in);
 		int even = !get(&in);
 		long now = (long)get(&in);
-		if ((i || !first) && core_tabnew(e, NULL)) break;
-		const Tab *t = e->tabs;
-		while (t && t->key != key) t = t->next;
-		if (!t) e->tab->key = key;
+		if (!spare && core_tabnew(e, NULL)) break;
 		/* the size it had, for its splits to fit; the next draw gives it its window's */
 		layout_resize(e, rows, cols);
 		get_splits(e, &in, e->win, ROWS, DEPTH);
 		core_win_goto(e, 'w', now + 1);
 		get_sizes(e);
 		e->layout->set = !even;   /* only now: the splits above need all the room */
+		spare = e->wins->frame->topline == NONE;
+		if (spare) continue;
+		const Tab *t = e->tabs;
+		while (t && t->key != key) t = t->next;
+		if (!t) e->tab->key = key;
 		if (i == front) to = e->tab;
 	}
+	if (spare && e->tabs->next) core_tabclose(e, NULL);
 	if (to) core_tab_enter(e, to), get_sizes(e);
 	free(in.b);
+	return !spare;
 }
 
 /* ---- the start ---- */
@@ -327,11 +347,10 @@ void core_session_open(Editor *e)
 		if (!old[i].t) continue;
 		size_t k = text_len(old[i].t);
 		char *s = malloc(k + 1);
-		if (s) open_layout(e, s, text_read(old[i].t, 0, s, k), !any, cd && !any);
+		if (s) any |= open_layout(e, s, text_read(old[i].t, 0, s, k), !any, cd && !any);
 		free(s);
 		text_free(old[i].t);
 		old[i].t = NULL;
-		any = 1;
 	}
 	if (any && start->text && !start->path && !start->journal && !core_buf_nwindows(e, start)) core_buf_delete(e, start->nr, 0);
 	if (n) strcpy(e->msg, m);

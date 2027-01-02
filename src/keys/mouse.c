@@ -107,8 +107,9 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 		/* a double click makes the windows along a separator equal; a press
 		   where a quick drag ended is none, though its count is 2.  Its
 		   release is a drag's: the line may have left the pointer */
-		int even = sep_off && clicks == 2 && row == press_row && col == press_col;
-		if (line && !release) core_drag_start(E, wp, sep_off, did_drag = even);
+		int twice = line && clicks == 2 && row == press_row && col == press_col;
+		if (line && !release) core_drag_start(E, wp, sep_off, (did_drag = twice) && sep_off);
+		if (status_off && twice) core_zoom(E);
 		if (!release) press_row = row, press_col = col;
 		if (VIsual_active && (wp->buf != B || (!line && (flags & MOUSE_MAY_STOP_VIS)))) end_visual_mode();
 		if ((!line || release) && wp != W) {   /* win_enter() returns for curwin */

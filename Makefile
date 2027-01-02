@@ -169,7 +169,7 @@ endif
 # then the undo package against live nvim on one fake clock: short sequences
 # with the real cap and with a cap of 3 that they reach, and long ones that
 # reach the real cap (tools/undo_conform.py comes with package 2)
-UNDO_CONFORM = python3 tools/undo_conform.py "gcc $(WARN) $(SAN)" $(call pick,text) $(call pick,undo) --
+UNDO_CONFORM = python3 tools/undo_conform.py "gcc $(WARN) $(SAN)" $(call pick,text) $(call pick,undo) $(call pick,str) --
 undo-diff: | build
 	python3 design/ref/undo/undo_diff.py $(UNDO_N) 30 $${SEED:-2} | tee build/undo-diff.log
 	grep -q ": 0 differ" build/undo-diff.log
@@ -221,12 +221,13 @@ specs:
 # here, test_file_save does: Save's "nofsync", SaveInPlace's "reuse"
 follow: $(OBJS) san-objs
 	@mkdir -p build/follow
-	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
-	@for t in test_file_save follow/reload follow/undo; do \
+	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla Journal.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
+	@for t in test_file_save follow/reload follow/journal follow/undo; do \
 	  gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/$${t##*/} tests/$$t.c $(call o,san,$(SRCS)) $(OBJS) $(LIBS) || exit 1; done
 	@TRACE=/dev/fd/3 build/follow/test_file_save 3>build/follow/save.log >build/follow/save.out || { cat build/follow/save.out; exit 1; }
 	@for m in Save SaveInPlace; do python3 tests/follow/save.py $$m build/follow/save.log >build/follow/$${m}T.tla || exit 1; done
 	build/follow/reload 600 1 >build/follow/FileReloadT.tla
+	build/follow/journal 60 1 >build/follow/JournalT.tla
 	bash build/follow/check.sh
 	build/follow/undo 200 1 >build/follow/undo.log
 	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean

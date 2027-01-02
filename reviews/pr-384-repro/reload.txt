@@ -1,0 +1,19 @@
+$ printf 'one\n' > a.txt
+start a.txt
+see 1   one
+keys A two<Esc>:w<CR>
+see written
+$ sleep 0.3; printf 'zero\nouter\n' > a.txt
+see outer
+keys u
+not outer
+keys <C-r>
+see outer
+keys :q<CR>
+end
+start a.txt
+see outer
+keys u
+see Already at oldest change
+keys :q<CR>
+end

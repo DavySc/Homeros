@@ -21,7 +21,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.3](#F1.3) Wrap | partial |  | off by default; no toggle key |
 | [F1.4](#F1.4) Indent | built | tools/conform.py |  |
 | [F1.5](#F1.5) Search case | built | tests/test_keys_ex.c |  |
-| [F1.6](#F1.6) Undo | partial | tests/test_undo_file.c | the tree, 1,000 levels; not kept across restarts (P2) |
+| [F1.6](#F1.6) Undo | built | tests/test_core_undo_kept.c | the tree, 1,000 levels, kept across restarts |
 | [F1.7](#F1.7) scrolloff | built | tests/test_core_screens.py |  |
 | [F1.8](#F1.8) :s preview | planned |  | :s works; no inccommand preview |
 | [F1.9](#F1.9) Visual block | built | tools/conform.py |  |
@@ -30,7 +30,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | [F1.12](#F1.12) Ligatures | built | tests/test_font.c |  |
 | [F1.13](#F1.13) After a crash | built | tests/flow_crash.txt |  |
 | [F1.14](#F1.14) Bracket pairs | built | tests/test_syntax_pairs.c | every language with brackets; a CASE's END keeps the keyword's colour |
-| [F1.15](#F1.15) Session | built | tests/test_core_session.c | files, frames, splits and cursors; not undo (F1.6) nor Windows' own restart |
+| [F1.15](#F1.15) Session | built | tests/test_core_session.c | files, frames, splits and cursors; not Windows' own restart |
 | [F1.16](#F1.16) End of buffer | built | tests/test_core_screens.py |  |
 | [F2.1](#F2.1) Core Vim | partial | tools/conform.py | see P5's missing commands; no digraphs (C-k), spell or :norm |
 | [F2.2](#F2.2) Neovim 0.12 defaults | partial | tests/test_lsp_locs.c | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD |
@@ -98,7 +98,7 @@ Made by `python3 tools/trace.py --write` from `design/status.txt`; edit that fil
 | <a id="F1.7"></a>scrolloff | 6 |
 | <a id="F1.8"></a>:s preview | live, with the affected lines in a split (inccommand=split) |
 | <a id="F1.9"></a>Visual block | may go past line ends (virtualedit=block) |
-| <a id="F1.10"></a>Splits | open right and below. Sizes stay (Davy, 2026-12-24, the tiling design): splits are even until a size is set by hand, with `C-w >`, `C-w _`, a drag or the like; from then on opening and closing windows in that frame touch only the window next to them (Neovim's `noequalalways`, `E36` when that window has no room), until `C-w =` or a single window is left. When the frame itself changes size every window keeps its share, and gets back what it had with the frame's old size. Tool panes (the object explorer, SQL results, Lean goals, build output, the debugger's windows, Racket's interactions) keep their width or height while other windows open, close, even out or the frame resizes (Neovim's `winfixwidth` and `winfixheight`); a size given one by hand (keys in it, or its own line dragged) is the size it opens with next time, until Homeros is closed; a double click on the line of one at the side gives back the usual size |
+| <a id="F1.10"></a>Splits | open right and below. Sizes stay (Davy, 2026-12-24, the tiling design): splits are even until a size is set by hand, with `C-w >`, `C-w _`, a drag or the like; from then on opening and closing windows in that frame touch only the window next to them (Neovim's `noequalalways`, `E36` when that window has no room), until `C-w =` or a single window is left. When the frame itself changes size every window keeps its share, and gets back what it had with the frame's old size. Tool panes (the object explorer, SQL results, Lean goals, build output, the debugger's windows, Racket's interactions) keep their width or height while other windows open, close, even out or the frame resizes (Neovim's `winfixwidth` and `winfixheight`); a size given one by hand (keys in it, or its own line dragged) is the size it opens with next time, until Homeros is closed; a double click on the line of one at the side gives back the usual size. `C-w m` or a double click on a status line zooms the window over the whole frame; again, or any other change of the windows, puts it back (LazyVim's key, tmux's behaviour). `C-w Space` is window mode: the key panel stays and every key is a `C-w` key, counts too, until Esc, Backspace or `:`; the mouse works as always |
 | <a id="F1.11"></a>Y | yanks to end of line (Neovim default) |
 | <a id="F1.12"></a>Ligatures | on: `->` drawn as an arrow (Davy 2026-11-17) |
 | <a id="F1.13"></a>After a crash | no unsaved text is lost, with or without a name (Davy 2026-12-24): the next start says how many texts a crash left, and `s` on the start screen (`SPC D`) opens them all, also when a file's folder is gone |
