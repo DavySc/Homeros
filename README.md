@@ -76,7 +76,7 @@ Tools: `nix build -f tools.nix tools -o tools-env` (design/env.nix's tools plus 
 | `make test` | unit tests under ASan and UBSan, and 1,000 recorded Neovim traces replayed |
 | `make fuzz` | libFuzzer on the text and on random key sequences, `FUZZ_SECONDS` each (default 30) |
 | `make conform` | `CONFORM_N` random key sequences (default 2,000, seed `SEED`, default 1; nightly CI takes a fresh one) against live `nvim --headless` |
-| `make follow` | what the real save, reload and undo code did, step by step, is what `Save.tla`, `SaveInPlace.tla`, `FileReload.tla` and `Undo.lean` allow (`tests/follow/`) |
+| `make follow` | what the real save, reload, crash journal, undo and SQL code did, step by step, is what `Save.tla`, `SaveInPlace.tla`, `FileReload.tla`, `Journal.tla`, `Undo.lean` and `SqlRun.lean` allow (`tests/follow/`) |
 | `make undo-diff` | the undo tree oracle against Neovim's recorded tree (`design/ref/undo/undo_diff.py`) |
 | `make lean` | `design/proofs/*.lean`, failing on any `sorry` |
 | `make frama` | Frama-C WP on the UTF-8 kernels; every goal must be proved |
@@ -93,7 +93,7 @@ Tags as CLAUDE.md asks.
 - **measured**: 0 of 16,000 fresh random key sequences, with 2-, 3- and 4-byte characters, differ from `nvim --headless` 0.12.6 (10,000 for seed 16, 3,000 for seed 77, 2,000 in `make check`, earlier 44,000 with 2-byte characters only); the 1,014 recorded cases (1,000 from seed 101 plus the 14 that once differed) replay with 0 differences.
 - **measured**: the undo oracle reports 0 of 5,000 sequences differing from Neovim's tree.
 - **proved**: Frama-C WP, 77 of 77 goals, for `uni_len`, `uni_prev` and `uni_cp`, with contracts in `include/uni.h` that state each result (a body that returns 1, or steps one byte back, fails).
-- **proved**: TLC passes or fails every design spec config as expected; Lean checks `Undo.lean`, `Layout.lean` and `Tiling.lean` with no `sorry`.
+- **proved**: TLC passes or fails every design spec config as expected; Lean checks `Undo.lean`, `Layout.lean`, `Tiling.lean` and `SqlRun.lean` with no `sorry`.
 - **measured**: `tools/planted.sh` catches all 19 plants in `tests/plants/` (one file per module, plus the harness's) (at least one per check), each by the failure its check reports.
 - **measured**: `test_uni` checks every 1 to 3 byte input exhaustively and 16.7 M random 4-byte inputs; `test_text` runs 200,000 random edits against an array model.
 

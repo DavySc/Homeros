@@ -214,7 +214,8 @@ specs:
 
 # what the C did must be what the models allow: the drivers log the steps of
 # their runs, TLC checks that each history is a path of Save, SaveInPlace and
-# FileReload, and Lean that each undo gives the text Undo.lean's `jump` gives.
+# FileReload, Lean that each undo gives the text Undo.lean's `jump` gives, and
+# that sql.c sends what SqlRun.lean's `step` and Split.lean's `batches` send.
 # The .cfg's number of states says the histories are as long as before: some
 # bugs only cut them short.  FileReload's also moves when an edit reads more
 # or fewer keys (every 32nd polls the watch), Follows does not.  Not told apart
@@ -232,6 +233,10 @@ follow: $(OBJS) san-objs
 	build/follow/undo 200 1 >build/follow/undo.log
 	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean
 	lean --run build/follow/Undo.lean build/follow/undo.log
+	gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/sql tests/follow/sql.c $(call o,san,$(filter-out src/sql/sql.c src/sql/db.c,$(SRCS))) $(OBJS) $(LIBS)
+	build/follow/sql 60 4 >build/follow/sql.log
+	sed '/^\/-! # What the user/,$$d' design/proofs/c/HomerosProof/Split.lean | cat - <(echo end Homeros.Split) design/proofs/SqlRun.lean tests/follow/SqlFollow.lean >build/follow/Sql.lean
+	lean --run build/follow/Sql.lean build/follow/sql.log
 
 # a proof with sorry only warns, so look for it
 lean: | build
@@ -332,8 +337,8 @@ trace:
 # gap in 6 runs) and no random fuzz run (libFuzzer's mutations follow
 # addresses: 400 unrelated functions linked in moved json.c's gaps, review
 # of PR 194, measured); tests run with SEED=1
-LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/load.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/pg.c src/lsp/json.c
-MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_eol file_journal file_core core_nomem uni uni_nvim lsp
+LEVEL_A = src/text/text.c src/undo/undo.c src/file/file.c src/file/load.c src/file/journal.c src/uni/uni.c src/sql/tds.c src/sql/tds_send.c src/sql/pg.c src/lsp/json.c
+MCDC_TESTS = text text_rope undo undo_file undo_span file file_save file_eol file_journal file_core core_nomem uni uni_nvim lsp sql_send
 MCDC_FUZZ = sql_tds sql_pg
 # (umask 0 and a writable build/mcdc: under root test_file_save's child
 # runs as nobody, and its counters count too)
