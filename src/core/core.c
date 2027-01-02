@@ -1409,7 +1409,8 @@ static void left(void *ctx, const char *path, int n)
 	unsigned st;
 	FileId id;
 	if (path) {
-		if (core_edit_file(e, path, 0)) return;
+		char name[PATH_MAX];
+		if (core_edit_file(e, session_name(path, name), 0)) return;
 	} else {
 		/* a buffer of its own: the empty one here may have a journal and undo
 		   history, and the start screen over it.  That one then goes */
