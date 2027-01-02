@@ -1,0 +1,57 @@
+# requirements (design/FEATURES.md): F5.14
+# ClickHouse's own tests (Davy, 2026-12-27: a key runs the test you are in,
+# another accepts its new output): a functional test through a stand-in for
+# the repository's tests/clickhouse-test, which leaves what a test gave where
+# the real one does (tried on 26.10's, by hand), then a C++ one.
+$ mkdir -p "$FLOW_DIR/r/tests/queries/0_stateless" && cd "$FLOW_DIR/r" && printf 'cmake_minimum_required(VERSION 3.20)\nproject(t CXX)\nadd_executable(unit t.cpp)\nadd_executable(other o.cpp)\n' > CMakeLists.txt && printf 'syntax error\n' > o.cpp
+$ cd "$FLOW_DIR/r" && printf '#include <cstdio>\n#define TEST(s, n) static void s##n()\n\nTEST(Sums, Small)\n{\n  puts("small");\n}\n\nTEST(Sums,\tBig) {\n  puts("big");\n}\n\nint main(int, char **v) { SumsSmall(), SumsBig(); puts(v[1]); }\n' > t.cpp
+$ cd "$FLOW_DIR/r/tests" && printf 'select 41\n' > queries/0_stateless/01_one.sql && printf '41\n' > queries/0_stateless/01_one.reference && printf '#!/bin/sh\necho "in $(basename "$PWD"): $*" | sed "s, /[^ ]*/clickhouse/, DIR/,"\nwhile [ "$1" != --tmp ]; do shift; done\nmkdir -p "$2/0_stateless"; o=$2/0_stateless/01_one.$$.stdout; r=tests/queries/0_stateless/01_one.reference\nsed "s/select //; s/ *--.*//" tests/queries/0_stateless/01_one.sql > "$o"\ndiff -U10 $r "$o" && rm "$o" && echo "1 tests passed"\n' > clickhouse-test && chmod +x clickhouse-test
+start r/tests/queries/0_stateless/01_one.sql
+see 01_one.sql
+keys <Space>m
+see Test: run this one
+keys n
+see in r: --no-random-settings --no-random-merge-tree-settings -r 1 --tmp DIR/01_one ^01_one\.
+see 1 tests passed
+# nothing to accept
+keys <Space>ma
+see 01_one gave nothing its .reference lacks
+# a write runs it again; what differs shows, expected (-) against actual (+)
+keys cc<C-u>select 42 -- not 41<Esc>:w<CR>
+see -41
+see +42
+# what an earlier run gave is gone once the test passes
+keys cc<C-u>select 41<Esc>:w<CR>
+see 1 tests passed
+keys <Space>ma
+see 01_one gave nothing its .reference lacks
+keys cc<C-u>select 42<Esc>:w<CR>
+see +42
+keys <Space>ma
+see 01_one.reference is now what the test gave
+$ grep -qx 42 "$FLOW_DIR/r/tests/queries/0_stateless/01_one.reference"
+# from its reference too
+keys :e r/tests/queries/0_stateless/01_one.reference<CR>
+see 01_one.reference 
+keys <Space>mn
+see 1 tests passed
+# the C++ test the cursor is in: its program alone is built, not the broken other
+keys :e r/t.cpp<CR>
+see TEST(Sums, Small)
+keys <Space>mn
+see the cursor is in no TEST
+keys 10G<Space>mn
+see SPC m t first picks the test program
+keys <Space>mg
+see Build files have been written to
+keys <Space>mt
+see CMake target
+keys unit<CR>
+see cmake: target unit
+keys <Space>mn
+see --gtest_filter=Sums.Big:*/Sums.Big/*:Sums/*.Big
+# between two tests: the one above
+keys 8G<Space>mn
+see --gtest_filter=Sums.Small:
+keys <C-w>o:q!<CR>
+end

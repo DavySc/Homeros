@@ -1125,9 +1125,9 @@ int main(void)
 	if (strcmp(e.buf->full, path) || e.win->line != 12 || e.win->col != 28) printf("gd to two framework files: in %s %zu:%zu, said %s\n", e.buf->full, e.win->line, e.win->col, e.msg);
 	CHECK(!strcmp(e.buf->full, path) && e.win->line == 12 && e.win->col == 28);
 	e.msg[0] = 0;
-	feed(":e p/src/deep/x.cpp\r:CMake nearest\r");   /* SPC m n is not mapped in a C++ buffer */
+	feed(":e p/src/deep/x.cpp\r:CMake nearest\r");   /* SPC m n where no test is */
 	for (int k = 0; k < 500 && !e.msg[0]; k++) loop_once(10);
-	CHECK(!strcmp(e.msg, "cmake: test at the cursor is C#'s"));
+	CHECK(!strcmp(e.msg, "cmake: the cursor is in no TEST"));
 	CHECK(!core_edit_file(&e, "s/tests/T.cs", 0));
 	feed(":CMake info\r");   /* a C# key last, which runs nothing: Zig's keys below must turn dotnet's runs off, dotnet installed or not */
 	for (int i = 0; i < 10; i++) loop_once(10);
