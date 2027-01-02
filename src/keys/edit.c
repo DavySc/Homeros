@@ -322,7 +322,7 @@ static int open_line(int dir)
 		if (splice) mc_hold(1);
 		if (b) {
 			core_changing = splice;   /* changed() below is its one place in the change list */
-			if (rest == len && !(insert && len)) {
+			if (rest == len) {
 				memcpy(b, nl, (size_t)nl_len);
 				b[nl_len] = '\n';
 				core_edit(E, core_line_start(E, (size_t)l + 1), 0, b, (size_t)nl_len + 1);

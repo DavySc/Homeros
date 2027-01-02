@@ -781,7 +781,6 @@ keys: a block delete leaves no change mark (recorded traces)~test TESTS=~~src/ke
 keys: Visual r marks column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~changed(oap->start.lnum, oap->start.col);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;~changed(oap->start.lnum, 0);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;
 keys: Home and End in Insert mode keep the wanted column (recorded traces)~test TESTS=~~src/keys/edit.c~		W->want = c == KEY_HOME ? 0 : WANT_EOL;¶~
 keys: End in Insert mode stops on the last character (recorded traces)~test TESTS=~~src/keys/edit.c~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		W->want~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		if (c == KEY_END) dec_cursor();¶		W->want
-keys: Enter after typed text is two places for g; (recorded traces)~test TESTS=~~src/keys/edit.c~if (rest == len && !(insert && len)) {~if (rest == len) {
 keys: a count of J on the last line is no place for g; (recorded traces)~test TESTS=~~src/keys/ops.c~	if (count == 1) changed(l0, len);~	if (0) changed(l0, len);
 keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~ || (c == KEY_BS && !lit.i && !key_stuffed)~
 keys: Ctrl-V then the code 127 inserts <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~(c == KEY_BS && !lit.i && !key_stuffed)~(c == KEY_BS && !key_stuffed)
