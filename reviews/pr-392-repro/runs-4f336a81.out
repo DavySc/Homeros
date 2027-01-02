@@ -1,0 +1,10 @@
+ok (79 s) make -s conform :: 4000 sequences (seed 1): 0 differ from Neovim (4 where Neovim wrote a split character), 6 more are known differences (tests/conform-known.json)
+ok (76 s) make -s conform SEED=379001 :: 4000 sequences (seed 379001): 0 differ from Neovim (3 where Neovim wrote a split character), 6 more are known differences (tests/conform-known.json)
+ok (71 s) make -s conform SEED=379002 :: 4000 sequences (seed 379002): 0 differ from Neovim (5 where Neovim wrote a split character), 8 more are known differences (tests/conform-known.json)
+ok (111 s) make -s conform SEED=52935570854 :: 4000 sequences (seed 52935570854): 0 differ from Neovim (5 where Neovim wrote a split character), 9 more are known differences (tests/conform-known.json)
+ok (188 s) make -s conform SEED=53113373713 CONFORM_N=4000 :: 8000 sequences (seed 53113373713): 0 differ from Neovim (12 where Neovim wrote a split character), 16 more are known differences (tests/conform-known.json)
+ok (69 s) make -s commands :: commands: of Neovim's 1213, 704 lack or differ, 172 change nothing here
+ok (63 s) python3 tools/conform.py build/san/conform_drv --replay tests/conform-recorded.json :: 3719 sequences: 0 differ from Neovim
+ok (43 s) python3 tools/conform.py build/san/conform_drv --replay tests/conform-mc-recorded.json :: 2595 sequences: 0 differ from Neovim
+ok (7 s) make -s dupes unused trace :: trace: 47 of 65 requirements are named by a test; 22 built, 29 partial, 11 planned, 3 paused, 2 out
+END

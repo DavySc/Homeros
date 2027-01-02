@@ -1,0 +1,104 @@
+head base  case
+same same  # on a text with ?
+same same  * on a text with /
+same same  * on a text with ~ . *
+DIFF DIFF  254 bytes, last differs
+       text=(765 bytes) keys=["v", "$", "h", "*"]
+       nvim [3, 0]   head [1, 253]   base [2, 0]
+same same  253 bytes
+DIFF DIFF  255 bytes
+       text=(768 bytes) keys=["v", "$", "h", "*"]
+       nvim [3, 0]   head [1, 254]   base [1, 254]
+DIFF DIFF  300 bytes
+       text=(602 bytes) keys=["v", "$", "h", "*"]
+       nvim [2, 0]   head [1, 299]   base [1, 299]
+DIFF DIFF  long with backslashes
+       text=(264 bytes) keys=["v", "$", "h", "*"]
+       nvim [3, 0]   head [1, 129]   base [1, 129]
+same same  V # same line col>0
+same same  V # col 0
+same same  V # up
+same same  v # on one char
+same same  v o #
+same same  count 2 *
+same same  * then dot n
+same same  * then cgn
+same same  block *
+same same  v$ *
+same same  v$ j *
+same same  empty line v *
+same same  empty lines V j *
+same DIFF  * in macro
+       text="ab cd ab cd ab\n" keys=["q", "a", "v", "l", "*", "q", "@", "a", "x"]
+       nvim [1, 12]   head [1, 12]   base [1, 0]
+same same  * NUL-ish tab
+same same  * then ? direction
+same same  * sets hist / then //
+same same  v * on é decomposed
+same same  v * on e before accent
+same same  gv after *
+DIFF DIFF  * last char multibyte cut
+       text=(510 bytes) keys=["v", "$", "h", "*"]
+       nvim [2, 0]   head [1, 252]   base [1, 252]
+same same  / flag
+same same  / half flag
+DIFF DIFF  / first half flag
+       text="a \ud83c\uddf3\ud83c\uddf1 b \ud83c\uddf3\n" keys=["/", "\ud83c\uddf3", "<CR>"]
+       nvim [1, 2]   head [1, 13]   base [1, 13]
+same same  / zwj family
+DIFF DIFF  / man in family
+       text="a \ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 b \ud83d\udc68\n" keys=["/", "\ud83d\udc68", "<CR>"]
+       nvim [1, 2]   head [1, 23]   base [1, 23]
+same same  / woman in family
+DIFF DIFF  / thumbs in skin tone
+       text="a \ud83d\udc4d\ud83c\udffd b \ud83d\udc4d c\n" keys=["/", "\ud83d\udc4d", "<CR>"]
+       nvim [1, 2]   head [1, 13]   base [1, 13]
+DIFF DIFF  / skin tone alone
+       text="a \ud83d\udc4d\ud83c\udffd b \ud83c\udffd c\n" keys=["/", "\ud83c\udffd", "<CR>"]
+       nvim [1, 0]   head [1, 2]   base [1, 2]
+same same  / thumbs + tone
+same same  / prepend star
+same same  / hangul jamo
+DIFF DIFF  / hangul L alone
+       text="a \u1100\u1161\u11a8 b \u1100 c\n" keys=["/", "\u1100", "<CR>"]
+       nvim [1, 2]   head [1, 14]   base [1, 14]
+same same  / hangul V alone
+DIFF DIFF  / 7 marks, ask the 7th
+       text="a e\u0300\u0301\u0302\u0303\u0304\u0305\u0306 b\n" keys=["/", "e\u0306", "<CR>"]
+       nvim [1, 0]   head [1, 2]   base [1, 2]
+DIFF DIFF  / ZWJ alone
+       text="a \ud83d\udc68\u200d\ud83d\udc69 b\n" keys=["/", "\u200d", "<CR>"]
+       nvim [1, 0]   head [1, 2]   base [1, 2]
+same same  / VS16
+DIFF DIFF  / devanagari
+       text="a \u0915\u093f b \u0915 c\n" keys=["/", "\u0915", "<CR>"]
+       nvim [1, 2]   head [1, 11]   base [1, 11]
+DIFF DIFF  / devanagari sign alone
+       text="a \u0915\u093f b \u0915 c\n" keys=["/", "\u093f", "<CR>"]
+       nvim [1, 0]   head [1, 2]   base [1, 2]
+same same  / accent star
+same same  / accent \{2}
+same same  / ic E accent
+DIFF DIFF  / [] with accent
+       text="a e\u0301 b e c\n" keys=["/", "[e\u0301]", "<CR>", "n"]
+       nvim [1, 2]   head [1, 8]   base [1, 8]
+same same  / \%[ ] accent
+same same  / space accent
+DIFF DIFF  / dot then accent
+       text="a e\u0301 b o\u0301 c\n" keys=["/", ".\u0301", "<CR>", "n"]
+       nvim [1, 8]   head [1, 7]   base [1, 7]
+same same  / \Z
+same DIFF  / backslash accent
+       text="a \\\u0301 b\n" keys=["/", "\\\\\u0301", "<CR>"]
+       nvim [1, 0]   head [1, 0]   base [1, 2]
+same DIFF  / \. accent
+       text="a .\u0301 b\n" keys=["/", "\\.\u0301", "<CR>"]
+       nvim [1, 0]   head [1, 0]   base [1, 2]
+same same  :s accent
+same same  / crlf
+same same  / tab accent end
+DIFF DIFF  / ctrl char accent
+       text="a\u0001\u0301b \u0001\n" keys=["/", "<C-v>", "<C-a>", "<CR>"]
+       nvim [1, 6]   head [1, 0]   base [1, 0]
+same same  / hl * flag
+62 cases; differ from Neovim: head 17, base 20

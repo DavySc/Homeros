@@ -12,6 +12,9 @@ keys: BS in Replace mode puts back one byte, not the whole cluster (recorded tra
 keys: CTRL-R . does not quote a trailing ^, so CTRL-D after it deletes the indent (recorded traces)~test TESTS=~~src/keys/edit.c~(no_esc || (k[0] == 4 && count > 1))) last = k[--n];~(0)) last = k[--n];
 keys: g_ skips blanks from the line end by byte, past a combining mark (recorded traces)~test TESTS=~~src/keys/normal.c~	while (i > 0 && (s[i] == ' ' || s[i] == '\t')) i--;~	while (i > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t')) i--, n--;
 keys: check_cursor_col moves a cursor inside a cluster to its head, so Enter before a combining mark loses it (recorded traces)~test TESTS=~~src/keys/buf.c~	if (c >= n && n > 0 && !one_more() && !virtual_active()) cursor_head(n - 1);~	if (c >= n && n > 0 && !one_more() && !virtual_active()) cursor_head(n - 1);¶	else if (c < n) cursor_head(c);
+keys: the cursor after = on a block stays on the line's last character (recorded traces)~test TESTS=~~src/keys/buf.c~one_more() || (virtual_active() && want < MAXCOL));~one_more());
+keys: the cursor after = on a block to $ goes past the line (recorded traces)~test TESTS=~~src/keys/buf.c~(virtual_active() && want < MAXCOL));~virtual_active());
+keys: aW at the start of the file leaves the cursor inside a block's Tab (recorded traces)~test TESTS=~~src/keys/motion.c~			setcur(p);   /* at the buffer's start too: dec() takes coladd away */¶			if (r == -1) return 0;~			if (r == -1) return 0;¶			setcur(p);
 keys: aw at the end of the buffer does not leave the cursor on the NUL it reached (recorded traces)~test TESTS=~~src/keys/motion.c~			int r = incl(&p);¶			setcur(p);~			int r = incl(&p);¶			if (r != -1) setcur(p);
 keys: an exclusive motion moved to the line before ends on its last character's head, so y } yanks one byte of it (recorded traces)~test TESTS=~~src/keys/normal.c~				oap->end.col--;~				oap->end.col = head(ml_get(oap->end.lnum), oap->end.col - 1);
 keys: block I ignores a cursor moved before typing, so C-v j I Right x puts the wrong text below (recorded traces)~test TESTS=~~src/keys/ops.c~	if (oap->start.lnum == b_op_start_orig.lnum && !bd.is_MAX && !did_indent) {~	if (0) {
@@ -414,9 +417,19 @@ keys: c in Visual mode begun from Insert mode goes back to Insert mode after its
 keys: the case operators (tilde, gu, gU) changing text after the cursor's column keep the window where a drag left it, inside 'scrolloff' (recorded traces)~test TESTS=~~src/keys/ops.c~	if (did) changed(oap->start.lnum, oap~	if (0 && did) changed(oap->start.lnum, oap
 keys: "." after an operator with a click counts the repeated click as a second one and selects a word (recorded traces)~test TESTS=~~src/keys/mouse.c~	int n = key_stuffed ? 1 : clicks;~	int n = clicks;
 keys: "." after an operator with a click clicks the cell of that click, not where the mouse was last (recorded traces)~test TESTS=~~src/keys/mouse.c~	if (key_stuffed) row = mrow, col = mcol;~	if (key_stuffed) (void)0;
+keys: gq leaves the marks and the other windows' cursors before the break (recorded traces)~test TESTS=~~src/keys/ops.c~		core_mark_join(E, (size_t)l, (size_t)q, 1, b.n - 1 - q, 0);   /* open_line()'s OPENLINE_MARKFIX */¶~
+keys: gq's new indent is not counted in the marks it moves (recorded traces)~test TESTS=~~src/keys/ops.c~(size_t)q, 1, b.n - 1 - q, 0);~(size_t)q, 1, -q, 0);
+keys: gq moves a mark in the blanks at its break (recorded traces)~test TESTS=~~src/keys/ops.c~(size_t)q, 1, b.n - 1 - q, 0);~(size_t)foundcol, 1, b.n - 1 - q, 0);
+keys: gq leaves a mark on the first character it moves (recorded traces)~test TESTS=~~src/keys/ops.c~(size_t)q, 1, b.n - 1 - q, 0);~(size_t)q + 1, 1, b.n - 1 - q, 0);
+keys: Enter at a line's start is two places in the change list (recorded traces)~test TESTS=~~src/keys/edit.c~			core_changing = splice;   /* changed() below is its one place in the change list */¶~
+keys: CTRL-T in a block insert counts from the character, not from the column past it (recorded traces)~test TESTS=~~src/keys/edit.c~	long vcol = getviscol(), start_col~	long vcol = vcol_of(l, (long)W->col), start_col
+keys: a paste over a selection goes in before an accent that joined the text before (recorded traces)~test TESTS=~~src/keys/normal.c~			W->col = (size_t)head(ml_get((long)W->line), (long)W->col);   /* mb_adjust_cursor(): an accent now on the character before the selection */¶~
+keys: "." after an operator with a click forgets where the wheel turned since (recorded traces)~test TESTS=~~src/keys/mouse.c~	mrow = row, mcol = col;   /* where "." puts a click again */¶~
+keys: a click where the wheel turned counts as a double click (recorded traces)~test TESTS=~~src/keys/mouse.c~row == orow && col == ocol && t - t0~row == mrow && col == mcol && t - t0
+keys: "." clicks at the wheel's place in its split window, not on the screen (recorded traces)~test TESTS=~~src/keys/mouse.c~	mrow = row, mcol = col;   /* where "." puts a click again */¶	Win *w = core_mouse_win(E, &row, &col);~	Win *w = core_mouse_win(E, &row, &col);¶	mrow = row, mcol = col;
 keys: Visual I or A in a Visual mode begun from Insert mode ends in Normal mode (recorded traces)~test TESTS=~~src/keys/normal.c~		op_insert(oap, cap->count1);¶		edit_restart(r);~		op_insert(oap, cap->count1);¶		(void)r;
 keys: Esc ends an insert that should go back to Insert mode for good (recorded traces)~test TESTS=~~src/keys/edit.c~		if (ins_esc(0)) restart_insert();¶		else insert_check(1);~		if (!ins_esc(0)) insert_check(1);
-keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum))~	else if (0)
+keys: CTRL-U after a double click in Insert mode leaves the selection's start past the line's end (recorded traces)~test TESTS=~~src/keys/buf.c~	else if (VIsual.col > ml_len(VIsual.lnum))~	else if (0)
 keys: a status line dragged into the text and let go selects up to there (recorded traces)~test TESTS=~~src/keys/mouse.c~		did_drag |= by;~		(void)did_drag;
 keys: a click on another window's status line in Visual mode takes that window's cursor (recorded traces)~test TESTS=~~src/keys/mouse.c~			if (VIsual_active) setcur(oc);~			(void)oc;
 keys: a later click on the same cell is a double click however long after (test_keys_clip)~test TESTS=keys_clip~~src/keys/mouse.c~ && t - t0 < 500000000LL~ && t - t0 < 500000000000000LL
@@ -702,7 +715,7 @@ paste: a password's copy stays in memory~test TESTS=keys_paste~~src/keys/keys.c~
 paste: a paste in Insert mode is indented as typed text~test TESTS=~~src/keys/edit.c~put_pasted(BACKWARD, PUT_CURSEND);~for (long i = 0; i < pasted.n; i++) insert_key(pasted.s[i] == '\n' ? KEY_ENTER : (unsigned char)pasted.s[i], 1);
 paste: Replace mode inserts it~test TESTS=~~src/keys/edit.c~n < left ? n : left, pasted.s~0 * (n < left ? n : left), pasted.s
 paste: over a linewise selection the cursor's column is lost~test TESTS=~~src/keys/normal.c~do_pending_operator(cap, curswant());¶			check_cursor_col();~do_pending_operator(cap, 0);¶			check_cursor_col();
-paste: over a block the cursor stays past the line's end~test TESTS=~~src/keys/normal.c~			check_cursor_col();¶			dir = ~			dir = 
+paste: over a block the cursor stays past the line's end~test TESTS=~~src/keys/normal.c~			check_cursor_col();¶			W->col = ~			W->col = 
 keys: Esc in Normal mode ends a macro that has a count~test TESTS=~~src/keys/normal.c~		set_curswant = 1;¶	}¶	clearop(cap->oap);¶}~		set_curswant = 1;¶	} else if (!cap->arg) beep();¶	clearop(cap->oap);¶}
 keys: a paste goes through a password asked over the terminal~test TESTS=tools_term~~src/keys/keys.c~(!tools_term() || sec.fn) &&~!tools_term() &&
 keys: CTRL-V or CTRL-R takes a paste as its key~test TESTS=keys_paste~~src/keys/edit.c~	if (c >= KEY_PASTE) lit.on = wait_for = 0;~	if (0) lit.on = wait_for = 0;
@@ -717,7 +730,7 @@ keys: multiple cursors: an insert goes on after its cursors were dropped (test_k
 keys: multiple cursors: CTRL-R and CTRL-G run at the cursors without the key after them (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	if (ins_waiting()) return;¶~¶
 keys: multiple cursors: CTRL-A runs at the cursors as a key, not as what it inserted (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~else if (!w && (k == 1 || k == 0)) {~else if (!w && 0) {
 keys: multiple cursors: a click in an insert runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	return page(k) || mouse(k)~	return page(k)
-keys: multiple cursors: CTRL-G and its key run at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~if (w == 7 || (!w && k == 7)) n = 0;~if (0) n = 0;
+keys: multiple cursors: CTRL-G and its key run at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~if (w == 7 || (!w && k == 7)) n = roll = 0;~if (0) n = roll = 0;
 keys: multiple cursors: an arrow key in an insert is previewed at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~	    || k == KEY_DEL || arrow(k);~	    || k == KEY_DEL;
 keys: multiple cursors: an arrow key that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 21 || (c >= KEY_UP && c <= KEY_RIGHT));~c == 21);
 keys: multiple cursors: a CTRL-W that did nothing at the primary runs at the cursors (test_keys_mc)~test TESTS=keys_mc~~src/keys/mc.c~c == 8 || c == 23 || c == 21~c == 8 || c == 21
@@ -771,7 +784,6 @@ keys: a block delete leaves no change mark (recorded traces)~test TESTS=~~src/ke
 keys: Visual r marks column 0 (recorded traces)~test TESTS=~~src/keys/ops.c~changed(oap->start.lnum, oap->start.col);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;~changed(oap->start.lnum, 0);¶	b_op_start = oap->start;¶	b_op_end = oap->end;¶	return 1;
 keys: Home and End in Insert mode keep the wanted column (recorded traces)~test TESTS=~~src/keys/edit.c~		W->want = c == KEY_HOME ? 0 : WANT_EOL;¶~
 keys: End in Insert mode stops on the last character (recorded traces)~test TESTS=~~src/keys/edit.c~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		W->want~coladvance(c == KEY_HOME ? 0 : MAXCOL);¶		if (c == KEY_END) dec_cursor();¶		W->want
-keys: Enter after typed text is two places for g; (recorded traces)~test TESTS=~~src/keys/edit.c~if (rest == len && !(insert && len)) {~if (rest == len) {
 keys: a count of J on the last line is no place for g; (recorded traces)~test TESTS=~~src/keys/ops.c~	if (count == 1) changed(l0, len);~	if (0) changed(l0, len);
 keys: Ctrl-V then Backspace inserts a DEL byte, not <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~ || (c == KEY_BS && !lit.i && !key_stuffed)~
 keys: Ctrl-V then the code 127 inserts <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~(c == KEY_BS && !lit.i && !key_stuffed)~(c == KEY_BS && !key_stuffed)
@@ -810,6 +822,8 @@ keys: a typed } does not move back in Go (recorded traces)~test TESTS=~~src/keys
 keys: a : typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~	return c == ':' || (white~	return (white
 keys: else typed in Go indents nothing (recorded traces)~test TESTS=~~src/keys/edit.c~(c == 'e' && W->col >= 4 &&~(c == 'e' && W->col >= 4000 &&
 keys: an indent made by hand in Go is redone by the } after it (recorded traces)~test TESTS=~~src/keys/edit.c~		if (white && (c == ' ' || c == '\t')) can_cindent = 0;¶~
+keys: a page key in Insert mode leaves Go's { where a hand-made indent put it (recorded traces)~test TESTS=~~src/keys/edit.c~1 : -1, 1))) start_arrow(t), can_cindent = 1;~1 : -1, 1))) start_arrow(t);
+keys: Page Up in Insert mode leaves Go's } where a hand-made indent put it (recorded traces)~test TESTS=~~src/keys/edit.c~1 : -1, 1))) start_arrow(t), can_cindent = 1;~1 : -1, 1))) start_arrow(t), can_cindent = c == KEY_PGDN;
 keys: Enter in Go keeps the line above's indent (recorded traces)~test TESTS=~~src/keys/edit.c~	if ((lisp() && !lead) || go_buf()) {~	if (lisp() && !lead) {
 keys: BS deletes back to a tab stop in a Go line's text (recorded traces)~test TESTS=~~src/keys/edit.c~(in_indent || go_buf() ? in_indent :~(in_indent ? in_indent :
 keys: = does nothing in Go (recorded traces)~test TESTS=~~src/keys/normal.c~return lisp() || go_buf() ? OP_INDENT~return lisp() ? OP_INDENT
@@ -871,6 +885,28 @@ keys: multiple cursors: after zq of a search gv selects the cursor's character, 
 keys: multiple cursors: zq runs while a macro is recorded (conform-mc replay)~test TESTS=keys_mc~~src/keys/normal.c~		if (E->ks.recording || E->ks.executing) { clearopbeep(cap->oap); return; }~		if (E->ks.executing) { clearopbeep(cap->oap); return; }
 keys: / and Enter with no pattern drop the last offset, where Neovim's do_search() keeps it (conform-mc replay)~test TESTS=keys_mc~~src/keys/search.c~	if (pat && *pat) {   /* none typed~	if (pat) {   /* none typed
 keys: multiple cursors: a mark motion of {} ( or ) inside a zq step ends keepjumps for the rest of it (conform-mc replay)~test TESTS=keys_mc~~src/keys/normal.c~			*p = cur(), m.set = 1;¶		keepjumps--;~			*p = cur(), m.set = 1;¶		keepjumps = 0;
+keys: multiple cursors: a command on what the mouse selected runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~|| vis & 2) return;~) return;
+keys: multiple cursors: a scroll key that moves nothing makes a selection the primary's alone (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~ && roll && pos_byte(cur()) != was)~ && roll)
+keys: multiple cursors: a double click that leaves the cursor in place in an insert from Visual mode runs at the cursors~test TESTS=keys_mc~~src/keys/mc.c~	was = VIsual_active ? pos_byte(cur()) : SIZE_MAX;~	was = vis ? pos_byte(cur()) : SIZE_MAX;
+keys: multiple cursors: CTRL-D after f in Visual mode is taken as a scroll (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	roll = scroll(k) && normal_mappable(0);~	roll = scroll(k);
+keys: multiple cursors: CTRL-D in Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~|| k == 4 || k == 5 || k == 6~|| k == 5 || k == 6
+keys: multiple cursors: CTRL-B in Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(k == 2 || k == 4~(k == 4
+keys: multiple cursors: CTRL-Y in Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~|| k == 21 || k == 25~|| k == 21
+keys: multiple cursors: a drag does not end the insert at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (live()) commit();¶		else {~		if (!live()) {
+keys: multiple cursors: an insert from Visual mode that a drag ends is lost at the cursors~test TESTS=keys_mc~~src/keys/mc.c~			if (vis == 1 && ins && mc_edit && B == ob && mc_n()) cascade(ck, nck, 0);~			(void)0;
+keys: multiple cursors: a drag's selection of text that the insert takes away ends past the line~test TESTS=keys_mc~~src/keys/mc.c~	if (!eol && !gchar_cursor() && p.col) dec(&p);~	(void)eol;
+keys: multiple cursors: a drag's selection becomes the kind the cursors selected (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~, VIsual_mode = s->vmode~
+keys: multiple cursors: a drag that ends past the line comes back onto its last character (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~int pe = !gchar_cursor(), ve~int pe = 0, ve
+keys: multiple cursors: a drag's selection that starts past the line comes back onto its last character (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~ve = (setcur(v), !gchar_cursor());~ve = (setcur(v), 0);
+keys: multiple cursors: a drag's selection on a line that the insert emptied goes to the line before (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!eol && !gchar_cursor() && p.col) dec(&p);~	if (!eol && !gchar_cursor()) dec(&p);
+keys: multiple cursors: a drag's selection starts past the line when its end is (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		VIsual = onto(v, ve);~		VIsual = onto(v, pe), (void)ve;
+keys: multiple cursors: a click in an insert from Visual mode runs at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	} else if (roll) nck--;~	}
+keys: multiple cursors: a click that CTRL-G took drops a key before it, or one before the first~test TESTS=keys_mc~~src/keys/mc.c~ n = roll = 0;~ n = 0;
+keys: multiple cursors: the text typed before a drag is lost at the first cursor~test TESTS=keys_mc~~src/keys/mc.c~	VIsual_active = 0;   /* in Neovim~	/* in Neovim
+keys: multiple cursors: a drag's selection starts past what the insert typed at a cursor~test TESTS=keys_mc~~src/keys/mc.c~			p = cur(), v = VIsual;¶		}¶		VIsual = onto(v, ve);~			p = cur();¶		}¶		v = VIsual;¶		VIsual = onto(v, ve);
+keys: multiple cursors: a drag's selection ends past what the insert typed at a cursor~test TESTS=keys_mc~~src/keys/mc.c~			p = cur(), v = VIsual;¶		}~			v = VIsual;¶		}¶		p = cur();
+keys: multiple cursors: CTRL-U in an insert from Visual mode or a register is skipped at the cursors (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~(E->mode == MODE_NORMAL && (k == 2~(1 && (k == 2
+keys: multiple cursors: the insert that a drag ends moves the selection off its text~test TESTS=keys_mc~~src/keys/mc.c~, VIsual = pos_at(t[2].at);~;
 keys: multiple cursors: zq from Insert's CTRL-O places its cursors only once the insert ends (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!VIsual_active && !normal_pending()) mc_zq_steps();¶	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }~	if (E->mode == MODE_INSERT && !VIsual_active) { ins_cascade(); return; }¶	if (!VIsual_active && !normal_pending()) mc_zq_steps();
 keys: multiple cursors: zq's target from Insert's CTRL-O is typed as text (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		E->mode = MODE_NORMAL, ins_state(1);~		ins_state(1);
 keys: multiple cursors: zq from Insert's CTRL-O at a line's end moves the primary off its step (conform-mc replay)~test TESTS=keys_mc~~src/keys/mc.c~		if (mark_at(pos_byte(zq.at), 0) < 0) o = f, set_curswant = 1;~		if (mark_at(pos_byte(o), 0) < 0) o = f, set_curswant = 1;

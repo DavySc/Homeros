@@ -1,0 +1,7 @@
+caught: 3769 sequences: 2 differ from Neovim	mine2: a linewise selection starts at the cursor's column
+caught: 3769 sequences: 1 differ from Neovim	mine2: a selection made upwards is read from the cursor to the cursor
+caught: 3769 sequences: 6 differ from Neovim	mine2: the selection's last character is left out
+caught: 3769 sequences: 3 differ from Neovim	mine2: only the first byte of the selection's last character is taken
+caught: 3769 sequences: 552 differ from Neovim	mine2: a blank before a line's end is no blank (whitechar reads past the end)
+caught: FAIL test_keys_regex	mine2: a pattern character takes the next cluster's marks only by code point
+control: regex-pass replay-pass
