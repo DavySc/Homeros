@@ -145,7 +145,7 @@ theorem wp_checkS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_retur
   cases old with
   | true => apply wp_seq; apply wp_skip; exact wp_set (eval_cast (eval_tmp (g _ hW)) rfl) (hQ _ (g.set _ _ h4) (temps_gss _ _ _))
   | false =>
-    refine hash_args hh C 235 (eval_tmp (g _ hW)) rfl (eval_array (C.inE.get .h)) rfl (vn := .Vlong (lr 32)) (by simp only [Exec.evalExpr]; rfl) (by rw [hhl]; rfl) hhH (by omega) ?_
+    refine hash_args hh C (t := 235) (eval_tmp (g _ hW)) rfl (eval_array (C.inE.get .h)) rfl (vn := .Vlong (lr 32)) (by simp only [Exec.evalExpr]; rfl) (by rw [hhl]; rfl) hhH (by omega) ?_
     exact wp_set (eval_cast (eval_tmp (temps_gss _ _ _)) rfl) (hQ _ ((g.set _ _ h5).set _ _ h4) (temps_gss _ _ _))
 end
 

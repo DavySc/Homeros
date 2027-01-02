@@ -12,7 +12,7 @@ defs = [(m[1], [x for g in re.findall(r"\(([\w ]+) : [^()]*\)", m[2]) for x in g
         for m in re.finditer(r"^(?:abbrev|def) (\w+)((?: [({][^(){}]*[)}])*) :[^\n]*?:=(.*?)(?=\n\S|\Z)", t, re.M | re.S)]
 def args_at(t, p):   # where each argument from p on starts, and its text
     r = []
-    while m := re.match(r" (\w+|\()", t[p:]):
+    while m := re.match(r" ([\w.']+|\()", t[p:]):
         q = p + 1; n = 0
         if m[1] != "(": p += m.end()
         else:
@@ -42,10 +42,10 @@ def imports(x, seen):
     return seen
 unit = {}   # a file speaks of the last of these it imports
 for x in text:
-    for s, u in ("JSource", "jr"), ("FSource", "fl"), ("RSource", "rl"):
+    for s, u in ("JSource", "jr"), ("FSource", "fl"), ("RSource", "rl"), ("QSource", "sq"), ("PSource", "sp"):
         if s in imports(x, {x}): unit[x] = u
 
-for u in "jr", "fl", "rl":
+for u in "jr", "fl", "rl", "sq", "sp":
     new = json.load(open(f"{here}/c/csyntax/{u}.json"))
     old = json.loads(subprocess.run(["git", "show", f"{rev}:./c/csyntax/{u}.json"], cwd=here, capture_output=True, check=True).stdout)
     def names(j):   # a struct without a name has a number for one, so it goes by its place among them

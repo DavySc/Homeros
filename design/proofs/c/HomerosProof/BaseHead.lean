@@ -267,7 +267,7 @@ theorem wp_newerS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_retur
   cases k with
   | false => exact wp_set (v := .Vint (ir 0)) (by simp only [Exec.evalExpr]) (hQ _ (g.set _ _ h5) (temps_gss _ _ _))
   | true =>
-    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 226 (x := mb.take 7) (y := NAME) C.mA rfl C.gA rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr]) (by rw [List.length_take, hl]; rfl)
+    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) (t := 226) (x := mb.take 7) (y := NAME) C.mA rfl C.gA rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr]) (by rw [List.length_take, hl]; rfl)
       (hH.sub 0 7 (by show 0 + 7 ≤ mb.length; omega)) ((C.magicAt h.only).split.1) (by rw [List.length_take, hl]; rfl) fun i hi => ?_
     refine wp_set (v := Val.of_bool (decide (mb.take 7 = NAME))) (eval_cast (eval_un (eval_tmp (temps_gss _ _ _)) (notI i)) (by rw [hi]; exact of_boolT _)) ?_
     exact hQ _ ((g.set _ _ h6).set _ _ h5) (temps_gss _ _ _)
@@ -353,7 +353,7 @@ theorem wp_magicS {rest : statement} (C : Ctx xi ge e V O m₁) (hf : f.fn_retur
     have h1 := hH.sub 0 n (by show 0 + n ≤ mb.length; omega)
     have h2 := (C.magicAt h.only).sub 0 n (by rw [Nat.zero_add]; exact h7)
     rw [List.drop_zero] at h1 h2
-    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) 229 C.mA rfl C.gA rfl hn (by rw [hx]; rfl) h1 h2 (hx.trans hy.symm) fun i hi => ?_
+    refine wp_cmpS C.cmp (C.inE.none _ (by decide)) (t := 229) C.mA rfl C.gA rfl hn (by rw [hx]; rfl) h1 h2 (hx.trans hy.symm) fun i hi => ?_
     rw [hd] at hi
     refine wp_set (v := Val.of_bool (!magicM mb)) (eval_cast (eval_tmp (temps_gss _ _ _)) (by rw [← hi]; exact castT i)) ?_
     exact hQ _ ((g.set _ _ h9).set _ _ h8) (temps_gss _ _ _)
