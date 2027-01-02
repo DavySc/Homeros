@@ -49,6 +49,10 @@ static const char *results(void)
 
 static int tran;   /* until's turns that showed TRAN or kept :q */
 
+/* runs the loop until c holds, at most 30 s as the turns wait: a server
+   under load took over 5 s for its names */
+#define WAIT(c) for (int i = 0; i < 3000 && !(c); i++) loop_once(10)
+
 /* runs the loop until the results hold s */
 static const char *until(const char *s)
 {
@@ -61,7 +65,7 @@ static const char *until(const char *s)
 /* runs the loop until the message holds s */
 static int told(const char *s)
 {
-	for (int i = 0; i < 1000 && !strstr(e.msg, s); i++) loop_once(10);
+	WAIT(strstr(e.msg, s));
 	if (!strstr(e.msg, s)) fprintf(stderr, "message: %s\nwant: %s\n", e.msg, s);
 	return !!strstr(e.msg, s);
 }
@@ -104,10 +108,10 @@ static void put(const char *path, const char *s, int mode)
 	CHECK(f && fputs(s, f) >= 0 && !fclose(f) && !chmod(path, (mode_t)mode));
 }
 
-/* F5 until the session takes it (a cancel answered), at most 3 s: 1 taken */
+/* F5 until the session takes it (a cancel answered): 1 taken */
 static int f5_once_idle(void)
 {
-	for (int i = 0; i < 300; i++) {
+	for (int i = 0; i < 3000; i++) {
 		e.msg[0] = 0;
 		if (sql_key(&e, KEY_F5) == 1 && !e.msg[0]) return 1;
 		loop_once(10);
@@ -216,7 +220,7 @@ static const char *picked(void)
 static int catalog(const char *want)
 {
 	char o[256];
-	for (int i = 0; i < 500; i++, loop_once(10)) if (sql_catalog(&e, e.buf, "", "hcat", hcat, (*o = 0, o)) >= 0 && !strcmp(o, want)) return 1;
+	for (int i = 0; i < 3000; i++, loop_once(10)) if (sql_catalog(&e, e.buf, "", "hcat", hcat, (*o = 0, o)) >= 0 && !strcmp(o, want)) return 1;
 	fprintf(stderr, "hcat: \"%s\", not \"%s\"\n", o, want);
 	return 0;
 }
@@ -267,7 +271,7 @@ static Buf *def(const char *name)
 	size_t at = (size_t)(strstr(t, name) - t), l = text_line_of(q->text, at);
 	core_goto(&e, l, at - text_line_start(q->text, l)), *e.msg = 0;
 	CHECK(sql_def(&e) == 1);
-	for (int i = 0; i < 1000 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	return e.buf != q ? e.buf : NULL;
 }
 
@@ -413,7 +417,7 @@ int main(int argc, char **argv)
 	CHECK(!core_edit_file(&e, "ms/b.sql", 0) && sql_key(&e, KEY_F5) == 1);
 	for (int i = 0; i < 20; i++) loop_once(10);
 	CHECK(sql_key(&e, KEY_BREAK) == 1 && strstr(until("cancelled by user"), "Query was cancelled by user.\n"));
-	for (int i = 0; i < 300 && !strstr(e.wins->next->buf->status, "canceled"); i++) loop_once(10);
+	WAIT(strstr(e.wins->next->buf->status, "canceled"));
 	CHECK(!strncmp(e.wins->next->buf->status, "Query was canceled by user \xc2\xb7 ", 30));
 	for (int i = 0; i < 100; i++) loop_once(10);
 	CHECK(!core_edit_file(&e, "ms/a.sql", 0) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), one("two", "2")));
@@ -477,7 +481,7 @@ int main(int argc, char **argv)
 	CHECK(sql_key(&e, KEY_F5) == 1);
 	for (int i = 0; i < 20; i++) loop_once(10);
 	CHECK(sql_key(&e, KEY_BREAK) == 1 && until("cancelled by user"));
-	for (int i = 0; i < 300 && !strstr(e.wins->next->buf->status, "canceled"); i++) loop_once(10);
+	WAIT(strstr(e.wins->next->buf->status, "canceled"));
 	keys_feed(&e, KEY_ESC, 0), core_goto(&e, 4, 0), keys_visual(&e, 'V', 4);
 	CHECK(!sql_plan(&e, 1) && strstr(e.msg, "no plan") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 2\n") && !strstr(res, "Query 1:"));
 	keys_feed(&e, KEY_ESC, 0);
@@ -566,47 +570,47 @@ int main(int argc, char **argv)
 	CHECK(SET("create or replace function hkf(x int) returns int language sql as E'select x\\r\\n+ 1';\ncreate or replace view hkv as select 1 as one;\nselect hkf(1) from hkv\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !text_insert(e.buf->text, text_len(e.buf->text), "select a.b.c.d\n", 15));
 	Buf *pq = e.buf;
 	CHECK((core_goto(&e, 2, 8), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "pg/hkf.sql") && strstr(text_of(e.buf), "SELECT set_config('search_path', '\"$user\", public', false);\nCREATE OR REPLACE FUNCTION public.hkf(x integer)") == text_of(e.buf) && strstr(text_of(e.buf), "select x\n+ 1"));   /* the server's CRLF as a file's lines */
 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 2, 20), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "pg/hkv.sql") && !strcmp(text_of(e.buf), "SELECT set_config('search_path', '\"$user\", public', false);\nCREATE OR REPLACE VIEW public.hkv AS\n SELECT 1 AS one;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
 	CHECK(!core_buf_goto(&e, pq->nr) && (core_goto(&e, 3, 7), *e.msg = 0, sql_def(&e) == 1));   /* the server's error */
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(e.buf == pq && strstr(e.msg, "dotted names"));
 	/* a view off the path named with its schema, its body's names read on
 	   that path (a public.hkt without wh would refuse it): F5 there changes it, not one in public */
 	CHECK(SET("create table if not exists public.hkt (other int);\nset search_path = \"S x\";\ncreate table if not exists hkt (wh int);\ncreate or replace view hkb as select wh from hkt;\ncreate or replace view hkw as select 2 as two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion"));
 	CHECK((core_goto(&e, 4, 23), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "pg/hkw.sql") && !strcmp(text_of(e.buf), "SELECT set_config('search_path', '\"S x\"', false);\nCREATE OR REPLACE VIEW \"S x\".hkw AS\n SELECT 2 AS two;\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
 	CHECK(strstr(f5("pg/hkw2.sql", "select to_regclass('public.hkw') is null as ok\n"), one("ok", "t")) && !sql_disconnect(&e) && !core_buf_goto(&e, pq->nr));
 	CHECK(SET("select 1 from \"S x\".hkb\n") && (core_goto(&e, 0, 22), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "pg/S x.hkb.sql") && strstr(text_of(e.buf), "SELECT set_config('search_path', '\"S x\"', false);\nCREATE OR REPLACE VIEW \"S x\".hkb AS\n SELECT wh\n") == text_of(e.buf) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e));
 	/* an empty path (pg_dump's own first line sets one) taken back as it was:
 	   SET cannot say it */
 	CHECK(!core_buf_goto(&e, pq->nr) && SET("create or replace view public.hke as select 3 as three;\nset search_path = '';\nselect 1 from public.hke\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && (core_goto(&e, 2, 22), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "pg/public.hke.sql") && strstr(text_of(e.buf), "SELECT set_config('search_path', '\"\"', false);\nCREATE OR REPLACE VIEW public.hke") == text_of(e.buf) && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR") && !sql_disconnect(&e) && !core_buf_goto(&e, pq->nr));
 	/* Enter on an F5 error after a gd: the query's place still */
 	CHECK(!core_buf_goto(&e, pq->nr) && SET("select nope;\nselect 1 from public.hkv\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "(at character 8)"));
 	CHECK((core_goto(&e, 1, 15), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.msg, "public.hkv from pg") && !core_buf_goto(&e, pq->nr) && enter_at("does not exist", 0) == 1 && e.buf == pq && e.win->line == 0 && e.win->col == 7 && !sql_disconnect(&e));
 	/* gd and K first in a buffer: the dialect known before the query is chosen */
 	put("pg/first.sql", "select 1 from hkv\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/first.sql", 0) && (core_goto(&e, 0, 15), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.msg, "there already") && !core_edit_file(&e, "pg/first.sql", 0) && !sql_disconnect(&e));
 	put("pg/first2.sql", "select 1 from hkv\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/first2.sql", 0) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && strstr(until("Completion time"), "Column_name") && !strstr(res, "ERROR") && !sql_disconnect(&e));
 	/* the name as a file's: quotes dropped, what a file name cannot hold as _; a lone CR kept; a materialized view has none */
 	CHECK(!core_buf_goto(&e, pq->nr) && SET("create or replace function \"hk:\"\"x\"() returns int language sql as E'select 1 --a\\rb\\n';\ncreate materialized view if not exists hkm as select 1 as one;\nselect \"hk:\"\"x\"() from hkm\n") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "ERROR"));
 	CHECK((core_goto(&e, 2, 8), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "pg/hk_x.sql") && strstr(text_of(e.buf), "select 1 --a\rb\n") && !core_buf_goto(&e, pq->nr) && (core_goto(&e, 2, 25), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(e.buf == pq && strstr(e.msg, "no definition of hkm on pg") && !sql_disconnect(&e));
 #undef SET
 	CHECK(!core_edit_file(&e, "pg/d.sql", 0) && !sql_connect(&e, "ms") && strstr(e.msg, "ms"));
@@ -654,8 +658,9 @@ int main(int argc, char **argv)
 	/* Ctrl-C cancels as Alt+Break; while that cancel waits, and with no
 	   run, it is Vim's */
 	CHECK(sql_key(&e, KEY_CTRL_C) == 1 && sql_key(&e, KEY_CTRL_C) == 0);
+	WAIT(strstr(results(), "cancelled"));
 	for (int i = 0; i < 100; i++) loop_once(10);
-	CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e, KEY_CTRL_C) == 0);
+	CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && !strstr(e.wins->next->buf->status, "3000000 rows") && sql_key(&e, KEY_CTRL_C) == 0);   /* cut short: the server heard it */
 	/* the cancel ends with its answer: the next run sends all its batches */
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1 as a\ngo\nselect 2 as b\ngo\nselect 3 as c\n", 48));
 	CHECK(f5_once_idle() && strstr(until("Completion time"), one("c", "3")));
@@ -681,8 +686,7 @@ int main(int argc, char **argv)
 	CHECK(strstr(until("undone"), "\n2 of 5 batches finished. Batch 3 may or may not have been carried out. Anything not committed is undone.\n") && !strstr(res, "\xe2\x94\x82 c\n"));
 	CHECK(!text_delete(e.buf->text, 0, text_len(e.buf->text)) && !text_insert(e.buf->text, 0, "select 1 from sys.objects\n", 26) && (core_goto(&e, 0, 15), sql_key(&e, 'K') == 1) && until("Completion time") && sql_key(&e, 'K') == 1);
 	cut(1433);
-	for (int i = 0; i < 50; i++) loop_once(10);
-	CHECK(strstr(results(), "closed the connection") && !strstr(res, "undone"));
+	CHECK(strstr(until("closed the connection"), "closed the connection") && !strstr(res, "undone"));
 	CHECK(sql_key(&e, KEY_F5) == 1 && until("Completion time"));
 	cut(1433);
 	for (int i = 0; i < 50; i++) loop_once(10);
@@ -863,32 +867,32 @@ int main(int argc, char **argv)
 	Buf *gq = e.buf;
 	core_goto(&e, 8, 6);
 	*e.msg = 0, typed("gd");   /* the key, through lsp_go */
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(e.buf != gq && strstr(e.buf->path, "ms/dbo.hkp.sql") && !strcmp(text_of(e.buf), "USE [tempdb]\nGO\n-- the proc\nCREATE OR ALTER procedure dbo.hkp as select 1 as one\n") && strstr(e.msg, "dbo.[hkp] from ms") && !strncmp(sql_status(&e, e.buf), "ms", 2) && strstr(results(), "Completion time") && !strstr(res, "the proc"));   /* the results as they were */
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "Completion") && !strstr(res, "Msg ") && !sql_disconnect(&e));   /* it runs: in tempdb */
 	CHECK(strstr(f5("ms/gdw.sql", "select case when object_id('master.dbo.hkp') is null and object_id('tempdb.dbo.hkp') is not null then 'tempdb' else 'wrong' end as w\n"), one("w", "tempdb")) && !sql_disconnect(&e));
 	CHECK(!core_buf_goto(&e, gq->nr));
 	*e.msg = 0, typed("\x1d");   /* CTRL-]: the same */
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "ms/dbo.hkp.sql") && strstr(e.msg, "there already"));
 	CHECK(!core_buf_goto(&e, gq->nr) && (core_goto(&e, 8, 0), *e.msg = 0, sql_def(&e) == 1));   /* exec: no object */
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(e.buf == gq && strstr(e.msg, "no definition of exec on ms"));
 	put("ms/hk_q.sql", "mine\n", 0600);   /* a file there: opened as it is; / is no folder */
 	CHECK((core_goto(&e, 10, 18), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "ms/hk_q.sql") && !strcmp(text_of(e.buf), "mine\n") && strstr(e.msg, "there already") && !core_buf_goto(&e, gq->nr));
 	core_goto(&e, 5, 5);   /* a comment */
 	CHECK(sql_def(&e) == 1 && strstr(e.msg, "gd opens the definition of the name under the cursor") && !sql_disconnect(&e));
 	/* a name outside the code page (N''; the server keeps OR ALTER as blanks); PostgreSQL's from a buffer in SQL Server's folder: checked in its dialect */
 	CHECK(strstr(f5("ms/gdu.sql", "use tempdb\ngo\ncreate or alter procedure dbo.[hk\xcf\x80] as select 3\ngo\nexec dbo.[hk\xcf\x80]\n"), "Completion") && (core_goto(&e, 4, 6), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	CHECK(strstr(e.buf->path, "ms/dbo.hk\xcf\x80.sql") && strstr(text_of(e.buf), "USE [tempdb]\nGO\ncreate OR ALTER   procedure dbo.[hk\xcf\x80]") && !core_edit_file(&e, "ms/gdu.sql", 0) && !sql_disconnect(&e));
 	put("ms/pgq.sql", "select 1 from public.hkv\n", 0600);
 	CHECK(!core_edit_file(&e, "ms/pgq.sql", 0) && !sql_connect(&e, "pg") && (core_goto(&e, 0, 15), *e.msg = 0, sql_def(&e) == 1));
-	for (int i = 0; i < 300 && !*e.msg; i++) loop_once(10);
+	WAIT(*e.msg);
 	int nd = -1;
-	for (int i = 0; i < 100; i++) loop_once(10);
+	WAIT((lsp_diags(e.buf->lsp, &nd), nd > 0));
 	CHECK(strstr(e.buf->path, "ms/public.hkv.sql") && !strncmp(sql_status(&e, e.buf), "pg", 2) && (lsp_diags(e.buf->lsp, &nd), nd > 0) && !core_edit_file(&e, "ms/pgq.sql", 0) && !sql_disconnect(&e));   /* checked again once its dialect is known: none without it */
 	put("ms/hk.txt", "hkx\n", 0600);   /* elsewhere K is not ours */
 	CHECK(!core_edit_file(&e, "ms/hk.txt", 0) && !sql_key(&e, 'K') && !sql_def(&e));
@@ -1009,7 +1013,7 @@ int main(int argc, char **argv)
 	CHECK(!sql_declare(&e, "@n int = 12"));   /* each run takes the query's values */
 	CHECK((*e.msg = 0, !sql_compare(&e, "ms cs")) && e.buf == cq && nwins() == 3);
 	Buf *c1 = e.wins->next->buf, *c2 = e.wins->next->next->buf;
-	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	WAIT(strstr(c1->status, "rows") && strstr(c2->status, "rows"));
 	CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master") && strstr(c2->status, " 5 rows \xc2\xb7 ") && strstr(c2->status, "cs / hcs"));
 #define FILL "   \xe2\x94\x82    \xe2\x94\x82 \n"
 	CHECK(strstr(text_of(c1), "\n   \xe2\x94\x82 k  \xe2\x94\x82 d     \n") && strstr(text_of(c1), "\n 1 \xe2\x94\x82 1  \xe2\x94\x82 master\n 2 \xe2\x94\x82 2  \xe2\x94\x82 master\n") && strstr(text_of(c1), "\n12 \xe2\x94\x82 12 \xe2\x94\x82 master\n" FILL "(12 rows)\n"));
@@ -1025,14 +1029,14 @@ int main(int argc, char **argv)
 	CHECK(dc[0] == FACE_DIFF_PLUS && dc[1] == FACE_DIFF_PLUS && dc[7] == FACE_NONE && dc[14] == FACE_NONE);
 #undef FILL
 	CHECK(!sql_compare(&e, "ms cs") && nwins() == 3 && e.wins->next->buf == c1);   /* again: the same results, this run's alone */
-	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	WAIT(strstr(c1->status, "rows") && strstr(c2->status, "rows"));
 	CHECK(strstr(text_of(c1), "(12 rows)\n") && !strstr(strstr(text_of(c1), "(12 rows)\n") + 1, "(12 rows)"));
 	t2 = text_of(c2), l11 = strstr(t2, " 1 \xe2\x94\x82 11");
 	c2->faces(c2, (size_t)(l11 - t2), (size_t)(l11 - t2) + 17, dc);   /* the marks again */
 	CHECK(dc[14] == FACE_DIFF_DELTA);
 	/* other names: each run's old connection goes (PR 230's review) */
 	CHECK(!sql_compare(&e, "cs ms"));
-	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	WAIT(strstr(c1->status, "rows") && strstr(c2->status, "rows"));
 	CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94\x82 master\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
 	/* F5 in the query: its own results, the comparison closed, all of it (Davy, 2026-12-07) */
 	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Completion time"), "(2 rows)") && e.wins->next->buf != c1 && e.wins->next->buf != c2);
@@ -1040,7 +1044,7 @@ int main(int argc, char **argv)
 	   pairs whatever order each sends (PR 230's review) */
 	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "select k, 'same' as v from (values ('0'),('1'),('2'),('9'),('19'),('4b'),('6'),('8'),('56'),('78'),('97'),('036'),('270'),('277'),('314'),('327'),('392'),('727'),('7a0'),('803'),('812'),('922'),('a06'),('a9'),('a91'),('b65')) v(k) order by case db_name() when 'master' then k else reverse(k) end\n", 296));
 	CHECK(!sql_compare(&e, "ms cs"));
-	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
+	WAIT(strstr(c1->status, "rows") && strstr(c2->status, "rows"));
 	for (int i = 0; i < 2; i++) CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82"));   /* no filler */
 	/* a line unchanged, or only its color=, keeps its login, with what the
 	   session holds; another database, port or no trust logs in anew, each
@@ -1063,14 +1067,14 @@ int main(int argc, char **argv)
 		snprintf(f, sizeof f, "%.*s\ncs mssql %s %s", (int)(csl - csw), csw, csline[k][0], csl + 33);
 		put(conf, f, 0600);
 		CHECK(!sql_compare(&e, "cs ms"));
-		for (int i = 0; i < 500 && (strstr(c1->status, "Executing") || strstr(c2->status, "Executing")); i++) loop_once(10);
+		WAIT(!strstr(c1->status, "Executing") && !strstr(c2->status, "Executing"));
 		CHECK(strstr(text_of(c1), csline[k][1]));
 	}
 	put(conf, csw, 0600);
 	/* a transaction a comparison leaves is the comparison's: no TRAN, and
 	   :Disconnect and :q end it (F5 in the query cannot reach it) */
 	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "begin tran select 7 as seven\n", 29) && !sql_compare(&e, "ms cs"));
-	for (int i = 0; i < 500 && !(strstr(text_of(c1), "Completion") && strstr(text_of(c2), "Completion")); i++) loop_once(10);
+	WAIT(strstr(text_of(c1), "Completion") && strstr(text_of(c2), "Completion"));
 	CHECK(strstr(text_of(c1), "seven") && strstr(text_of(c2), "seven") && !strstr(sql_status(&e, cq), "TRAN") && !sql_txn(&e));
 	/* :Disconnect in the query logs out of its comparison's connections,
 	   which hold logins and may hold transactions (PR 230's review) */
@@ -1109,7 +1113,7 @@ int main(int argc, char **argv)
 	CHECK(strstr(f5("ms/mkdb.sql", "if db_id('my db') is null create database [my db]\n"), "Completion") && !sql_disconnect(&e));
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !sql_connect(&e, "") && !strstr(screen(), "srv/") && (typed("srv"), strstr(screen(), " srv")));
 	typed("\r");
-	for (int i = 0; i < 300 && !strstr(picked(), "srv/hcs"); i++) loop_once(10);
+	WAIT(strstr(picked(), "srv/hcs"));
 	CHECK(strstr(picked(), "srv/master ") && strstr(picked(), "srv/hcs ") && strstr(picked(), "srv/my db ") && !strstr(picked(), "pgs/") && !strstr(picked(), "srvx/"));
 	CHECK(!strcmp(sql_status(&e, e.buf), "srv") && strstr(screen(), " Connections "));   /* open again */
 	typed("srv/hcs\r");
@@ -1131,21 +1135,21 @@ int main(int argc, char **argv)
 	CHECK(tools_term() && strstr(picked(), "srv/hcs") && !strstr(screen(), " Connections ") && (keys_input(&e, KEY_CTRL_DOT, 0), !tools_term()) && !strstr(screen(), " Connections "));
 	/* a name that starts another's (pg, pgms): each its own server's databases */
 	CHECK(!sql_connect(&e, "pgms") && (typed("j"), 1));
-	for (int i = 0; i < 300 && !strstr(picked(), "pgms/master"); i++) loop_once(10);
+	WAIT(strstr(picked(), "pgms/master"));
 	CHECK(strstr(picked(), " pgms/master ") && strstr(picked(), " pg/postgres ") && !strstr(picked(), " pg/master"));
 	CHECK(!sql_connect(&e, "srvx"));   /* a server that cannot be reached: the picker again, its error and the fix (the Connect design) */
-	for (int i = 0; i < 500 && !strstr(e.msg, "srvx: "); i++) loop_once(10);
+	WAIT(strstr(e.msg, "srvx: "));
 	CHECK(strstr(e.msg, "sql: srvx: ") && strstr(e.msg, "nohost.invalid") && strstr(e.msg, "Check the host on its line") && strstr(screen(), " Connections ") && strstr(screen(), "Check the host") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
 	CHECK(!sql_connect(&e, "nt"));
-	for (int i = 0; i < 500 && !strstr(e.msg, "nt: "); i++) loop_once(10);
+	WAIT(strstr(e.msg, "nt: "));
 	CHECK(strstr(e.msg, "certificate verify failed") && strstr(e.msg, "add trust to its line") && strstr(screen(), " Connections ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
 	put("pg/cn.sql", "select current_database() as d\n", 0600);
 	CHECK(!core_edit_file(&e, "pg/cn.sql", 0) && !sql_connect(&e, "pgs") && (typed("j"), 1));
-	for (int i = 0; i < 300 && !strstr(picked(), "pgs/postgres"); i++) loop_once(10);
+	WAIT(strstr(picked(), "pgs/postgres"));
 	CHECK(strstr(picked(), "pgs/postgres ") && !strstr(picked(), "template") && !strstr(screen(), " Connections ") && sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 postgres\n") && !sql_disconnect(&e));
 	/* a :Connect since drops the picker's reopening: none over a password prompt (whose keys never reach sql_key) */
 	CHECK(!sql_connect(&e, "pgs") && !sql_connect(&e, "nopw") && strstr(e.msg, "Password for sa on nopw"));
-	for (int i = 0; i < 300 && !strstr(picked(), "pgs/postgres"); i++) loop_once(10);
+	WAIT(strstr(picked(), "pgs/postgres"));
 	CHECK(strstr(picked(), "pgs/postgres ") && !strstr(screen(), " Connections ") && strstr(e.msg, "Password for sa on nopw") && (keys_input(&e, KEY_ESC, 0), !*e.msg));
 	/* the Connect design (Davy, 2026-12-18): the five servers logged in to
 	   last first, with the time since, each once, then the file's lines
@@ -1174,7 +1178,7 @@ int main(int argc, char **argv)
 	CHECK(!sql_connect(&e, "") && (typed("\r"), !strcmp(sql_status(&e, e.buf), "pgs")));
 	CHECK(!sql_connect(&e, "") && (typed("\x0e\x0e\x0e\x0e\x0e\r"), !strcmp(sql_status(&e, e.buf), "ms")));   /* down Recent's five, over the Connections heading to its ms (a heading picked: no connection) */
 	CHECK(!sql_connect(&e, "lim") && item("lim/postgres", &d) == -3 && !sql_connect(&e, "") && (typed("lim\t"), !strstr(screen(), "lim/postgres")));   /* :Connect dropped its list: Tab reads it again, the picker as it was */
-	for (int i = 0; i < 300 && !strstr(screen(), "lim/postgres"); i++) loop_once(10);
+	WAIT(strstr(screen(), "lim/postgres"));
 	CHECK(strstr(screen(), "lim/postgres") && strstr(screen(), "> lim ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && !sql_expand(&e, "lim") && sql_expand(&e, "nosuch") < 0 && (*e.msg = 0, sql_expand(&e, "Edit connections") < 0) && !*e.msg);   /* Tab on Edit, Save, Use: nothing */
 	CHECK(sql_connect(&e, "pink") && strstr(e.msg, "color= takes red, peach, green, blue or mauve"));
 	/* color=: the status line's connection on that colour's pill; :Use db
@@ -1185,7 +1189,7 @@ int main(int argc, char **argv)
 	CHECK(!sql_connect(&e, "srv") && (keys_input(&e, ':', 0), typed("Use tempdb\r"), !strcmp(sql_status(&e, e.buf), "srv/tempdb")));
 	CHECK((keys_input(&e, ':', 0), typed("Use\r"), strstr(screen(), " srv ")) && strstr(screen(), "msdb") && (typed("msdb\r"), !strcmp(sql_status(&e, e.buf), "srv/msdb")));
 	CHECK(!sql_connect(&e, "fresh") && !sql_use(&e, "") && strstr(e.msg, "its databases come in a list"));
-	for (int i = 0; i < 300 && !strstr(screen(), "msdb"); i++) loop_once(10);
+	WAIT(strstr(screen(), "msdb"));
 	CHECK(strstr(screen(), "\xe2\x94\x80 fresh \xe2\x94\x80") && strstr(screen(), "msdb") && (typed("msdb\r"), !strcmp(sql_status(&e, e.buf), "fresh/msdb")));
 	CHECK(!core_edit_file(&e, "nc.sql", 0) && sql_use(&e, "x") && strstr(e.msg, ":Connect one first"));
 	/* F5 asks for an undeclared @variable on the command line, the file's
@@ -1230,7 +1234,7 @@ int main(int argc, char **argv)
 	keys_visual(&e, 'V', 1);
 	CHECK(sql_key(&e, KEY_F5) == 1 && e.mode == MODE_CMDLINE);
 	put("ms/pa.sql", "declare @a int = 3\nselect @a * 4 as d, '@b' as [@c] -- @e\nselect 1/0\ngo\nselect 7 + @a as h\n", 0600);
-	for (int i = 0; i < 300 && !text_has(e.buf->text, 31, "4", 1); i++) loop_once(10);
+	WAIT(text_has(e.buf->text, 31, "4", 1));
 	CHECK(text_has(e.buf->text, 31, "4", 1));
 	typed("\x15" "Declare @a int = 9\r");
 	CHECK(e.mode == MODE_NORMAL && strstr(e.msg, "the file changed while F5 asked"));
@@ -1435,7 +1439,7 @@ int main(int argc, char **argv)
 	   SSMS's host,port; "trust" after it as a line's; the picker lists
 	   it, and a picked host/db keeps the word */
 	CHECK(!core_edit_file(&e, "ms/cn.sql", 0) && !sql_connect(&e, "127.0.0.1,1433"));   /* off Windows the error comes at once */
-	for (int i = 0; i < 300 && !strstr(e.msg, "Windows"); i++) loop_once(10);
+	WAIT(strstr(e.msg, "Windows"));
 	CHECK(strstr(e.msg, "sql: 127.0.0.1,1433: ") && strstr(e.msg, "Windows login") && strstr(screen(), " Connections ") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC) && strstr(picked(), " 127.0.0.1,1433 "));
 	CHECK(!sql_connect(&e, "127.0.0.1/my db trust") && !strcmp(sql_status(&e, e.buf), "127.0.0.1/my db") && strstr(e.msg, "sql: 127.0.0.1/my db (127.0.0.1, trust)") && sql_key(&e, KEY_F5) == 1 && strstr(until("Windows login"), "Windows login"));
 	CHECK(!sql_connect(&e, "127.0.0.1/hcs") && strstr(e.msg, "(127.0.0.1, trust)") && !sql_connect(&e, "127.0.0.1,1433/hcs") && strstr(e.msg, "(127.0.0.1)"));   /* the word kept per host */
@@ -1452,10 +1456,10 @@ int main(int argc, char **argv)
 	   here); a port given is used without asking; no name, or PostgreSQL,
 	   refused */
 	CHECK(!sql_connect(&e, "127.0.0.1\\NOPE"));
-	for (int i = 0; i < 300 && !strstr(e.msg, "Browser"); i++) loop_once(10);
+	WAIT(strstr(e.msg, "Browser"));
 	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE: the SQL Browser on 127.0.0.1 did not answer for NOPE") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));   /* in the picker again */
 	CHECK(!sql_connect(&e, "127.0.0.1\\NOPE,1433"));
-	for (int i = 0; i < 300 && !strstr(e.msg, "Windows"); i++) loop_once(10);
+	WAIT(strstr(e.msg, "Windows"));
 	CHECK(strstr(e.msg, "sql: 127.0.0.1\\NOPE,1433: ") && strstr(e.msg, "Windows login") && tools_key(&e, KEY_ESC) && tools_key(&e, KEY_ESC));
 	CHECK(sql_connect(&e, "127.0.0.1\\") && strstr(e.msg, "no instance name after the \\"));
 	/* a server whose line goes is no host; a line naming a host lists it once */
