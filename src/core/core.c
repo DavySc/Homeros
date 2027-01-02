@@ -1998,7 +1998,7 @@ int core_undo(Editor *e, int redo)
 	   line it became (an empty line joined to an empty line removes the
 	   same "\n" as dd) */
 	if (w.hi == w.lo && at_start && n < before && !(u && u->join)) last = first - 1;
-	else last = text_line_of(e->buf->text, w.hi > w.lo ? w.hi - 1 : w.lo);
+	else last = text_line_of(e->buf->text, w.hi - (w.hi > w.lo && !(u && u->join)));   /* a join's lines end without their "\n" */
 	/* the other windows: the step replaced lines first.. by last - first + 1 */
 	size_t kept = before - (n - (last + 1 - first));   /* lines the step replaced */
 	if (n != before) adjust(e, e->buf, first, first + kept, DEL, (long)n - (long)before);

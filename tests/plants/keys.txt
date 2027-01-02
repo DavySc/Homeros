@@ -937,5 +937,6 @@ keys: gq leaves '[ where the last join was (recorded traces)~test TESTS=~~src/ke
 keys: '. after an undone insert is the first line changed, not the one it began on (recorded traces)~test TESTS=~~src/core/core.c~undo_seq(b->undo) == seq ? first : text_line_of(b->text, undo_at)~first
 keys: '. after a redo is the last line changed (recorded traces)~test TESTS=~~src/core/core.c~undo_seq(b->undo) == seq ? first : text_line_of(b->text, undo_at)~text_line_of(b->text, undo_at)
 keys: CTRL-T inside a new Tab pads space by space, so '. is the last (recorded traces)~test TESTS=~~src/keys/edit.c~ins_bytes("       ", end_vcol - vcol);~for (long k = vcol; k < end_vcol; k++) ins_bytes(" ", 1);
+keys: a block append moved to the line's start, then CTRL-D, reads the byte before the line (recorded traces)~test TESTS=~~src/keys/ops.c~if (add < 0) add++, ins_len--;~
 keys: C-s again shows the same signature (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~again ? asked.turn + 1 : 0~again ? asked.turn : 0
 keys: C-s after its float was closed goes on, not from the active signature (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~asked.k == 6 && E->pop && ~asked.k == 6 && 

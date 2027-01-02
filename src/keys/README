@@ -161,6 +161,9 @@ Neovim's own oddities, not copied:
   what it put in ("aZc"), ours keeps it ("abXYZc").
 - `[ and `] before any change: Neovim's reading of the file set them to its
   first and last line, ours are not set (not built; found by gen_paste()).
+- a block A moved to the line's start before CTRL-D takes its indent ("\t\t  "
+  twice, f Space C-v j A x BS Right ^ C-D): op_insert() copies from the byte
+  before the line and puts a NUL in the lines below; ours puts nothing.
 - r, then R and CTRL-U, CTRL-W or BS back past where R began ("  0", r 3 l R
   C-u; "abcdef", r x l l R BS): Neovim's replace stack still holds what r
   replaced and puts it over another character.

@@ -1120,6 +1120,7 @@ void insert_block_done(Pos insstart)
 	if (pre_textlen >= 0 && ins_len > 0) {
 		char *t = malloc((size_t)ins_len);
 		if (!t) return;
+		if (add < 0) add++, ins_len--;   /* a Tab cut and then gone: Neovim reads the byte before the line */
 		memcpy(t, ml_get(oap->start.lnum) + add, (size_t)ins_len);
 		/* u_save() fails once a Delete joined the block's lines away */
 		if (oap->end.lnum < nlines()) block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
