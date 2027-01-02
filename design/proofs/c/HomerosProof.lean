@@ -1,5 +1,8 @@
 import HomerosProof.Final
+import HomerosProof.Same
 import HomerosProof.LMain
+import HomerosProof.QMain
+import HomerosProof.PMain
 
 /-! What the proofs rest on, and that they speak of something. -/
 
@@ -22,4 +25,4 @@ run_cmd do
 
 /- The compiler takes each program: the theorems about machine code say "if it does". -/
 open CompCert4Lean NautyVerified NautyVerified.Source Homeros in
-#guard [(prog.fresh, prog.program), (jr.fresh, jr.program), (fl.fresh, fl.program), (rl.fresh, rl.program)].all fun (n, p) => (Build.compile n p) matches .ok _
+#guard [(prog.fresh, prog.program), (jr.fresh, jr.program), (fl.fresh, fl.program), (rl.fresh, rl.program), (sq.fresh, sq.program), (sp.fresh, sp.program)].all fun (n, p) => (Build.compile n p) matches .ok _

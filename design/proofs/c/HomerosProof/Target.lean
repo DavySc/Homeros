@@ -16,7 +16,7 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 /-- What it asks of the C library and of the system. -/
 structure AskT (O : Fs xi ge) : Prop where
   /-- The whole name, or nothing said of what is at `rb`. -/
-  realpath : ∀ (pb rb : block) (p : FPath), Calls xi ge (idOf 101) [tptr tschar, tptr tschar] (tptr tschar)
+  realpath : ∀ (pb rb : block) (p : FPath), Calls xi ge (idOf 111) [tptr tschar, tptr tschar] (tptr tschar)
     { pre := fun args m => args = [.Vptr pb (ofs 0), .Vptr rb (ofs 0)] ∧ Str m pb p ∧ Room m rb 0 4096 ∧ rb ≠ pb ∧ rb ≠ O.sig ∧ rb ≠ O.err
       post := fun _ m t v m' => Sy' O rb 4096 m m' ∧ O.open_ m' = O.open_ m ∧ O.acts t = [] ∧ ((v = .Vptr rb (ofs 0) ∧ ∃ r, Str m' rb r) ∨ v = .Vlong (lr (0 : Nat))) }
   strlen : ∀ (pb : block) (p : FPath), Calls xi ge (idOf 68) [tptr tschar] tulong
@@ -26,7 +26,7 @@ structure AskT (O : Fs xi ge) : Prop where
     { pre := fun args m => args = [.Vptr rb (ofs 0), .Vptr pb (ofs 0)] ∧ Str m pb p ∧ Room m rb 0 (p.length + 1) ∧ rb ≠ pb
       post := fun _ m t _ m' => t = E0 ∧ Wrote rb 0 (p.length + 1) m m' ∧ Str m' rb p }
   /-- What the link says, without a 0: a link is not empty. -/
-  readlink : ∀ (rb lb : block) (p : FPath), Calls xi ge (idOf 118) [tptr tschar, tptr tschar, tulong] tlong
+  readlink : ∀ (rb lb : block) (p : FPath), Calls xi ge (idOf 128) [tptr tschar, tptr tschar, tulong] tlong
     { pre := fun args m => args = [.Vptr rb (ofs 0), .Vptr lb (ofs 0), .Vlong (lr (4096 : Nat))] ∧ Str m rb p ∧ Room m lb 0 4096 ∧ lb ≠ rb ∧ lb ≠ O.sig ∧ lb ≠ O.err
       post := fun _ m t v m' => Sy' O lb 4096 m m' ∧ O.open_ m' = O.open_ m ∧ O.acts t = [] ∧
         (v = .Vlong (lr (-1)) ∨ ∃ s : FPath, v = .Vlong (lr (s.length : Nat)) ∧ 0 < s.length ∧ s.length ≤ 4096 ∧ Held m' lb 0 s ∧ 0 ∉ s) }
@@ -37,43 +37,43 @@ structure AskT (O : Fs xi ge) : Prop where
 
 /-! ## The body -/
 
-abbrev realT : expr := tmp 137 (tptr tschar)
-abbrev linkA : expr := .Evar (idOf 150) (.Tarray tschar (zOfInt 4096) at0)
-abbrev kU : expr := .Ecast (tmp 92 tlong) tulong
-abbrev dkE : expr := .Ebinop .Oadd (tmp 153 tulong) kU tulong
+abbrev realT : expr := tmp 147 (tptr tschar)
+abbrev linkA : expr := .Evar (idOf 160) (.Tarray tschar (zOfInt 4096) at0)
+abbrev kU : expr := .Ecast (tmp 99 tlong) tulong
+abbrev dkE : expr := .Ebinop .Oadd (tmp 163 tulong) kU tulong
 /-- `k < 0`: no link (any more), or no name to follow. -/
-abbrev noLink : statement := skip1 (.Sifthenelse (.Ebinop .Olt (tmp 92 tlong) (ci 0 tint) tint)
-  (.Ssequence (.Ssequence (.Ssequence (eno 194) (.Sifthenelse (.Ebinop .Oeq (enoE 194) (ci 22 tint) tint) (.Sset (idOf 195) (ci 1 tint))
-      (.Ssequence (eno 196) (.Sset (idOf 195) (.Ecast (.Ebinop .Oeq (enoE 196) (ci 2 tint) tint) tbool)))))
-    (.Sifthenelse (tmp 195 tint) (skip1 (.Sset (idOf 197) (.Ecast (ci 0 tint) tint))) (skip1 (.Sset (idOf 197) (.Ecast neg1 tint)))))
-    (.Sreturn (some (tmp 197 tint)))) .Sskip)
+abbrev noLink : statement := skip1 (.Sifthenelse (.Ebinop .Olt (tmp 99 tlong) (ci 0 tint) tint)
+  (.Ssequence (.Ssequence (.Ssequence (eno 220) (.Sifthenelse (.Ebinop .Oeq (enoE 220) (ci 22 tint) tint) (.Sset (idOf 221) (ci 1 tint))
+      (.Ssequence (eno 222) (.Sset (idOf 221) (.Ecast (.Ebinop .Oeq (enoE 222) (ci 2 tint) tint) tbool)))))
+    (.Sifthenelse (tmp 221 tint) (skip1 (.Sset (idOf 223) (.Ecast (ci 0 tint) tint))) (skip1 (.Sset (idOf 223) (.Ecast neg1 tint)))))
+    (.Sreturn (some (tmp 223 tint)))) .Sskip)
 /-- `d`: how much of the old name the new one keeps. -/
-abbrev keepD : statement := .Ssequence (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Oeq (atc linkA (ci 0 tint)) (ci 47 tint) tint) (.Sset (idOf 199) (ci 1 tint))
-      (skip1 (.Sset (idOf 199) (.Ecast (.Eunop .Onotbool (tmp 152 (tptr tschar)) tint) tbool)))))
-    (.Sifthenelse (tmp 199 tint) (skip1 (.Sset (idOf 200) (.Ecast (ci 0 tint) tulong)))
-      (skip1 (.Sset (idOf 200) (.Ecast (.Ecast (.Ebinop .Osub (.Ebinop .Oadd (tmp 152 (tptr tschar)) (ci 1 tint) (tptr tschar)) realT tlong) tulong) tulong)))))
-  (.Sset (idOf 153) (tmp 200 tulong))
+abbrev keepD : statement := .Ssequence (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Oeq (atc linkA (ci 0 tint)) (ci 47 tint) tint) (.Sset (idOf 225) (ci 1 tint))
+      (skip1 (.Sset (idOf 225) (.Ecast (.Eunop .Onotbool (tmp 162 (tptr tschar)) tint) tbool)))))
+    (.Sifthenelse (tmp 225 tint) (skip1 (.Sset (idOf 226) (.Ecast (ci 0 tint) tulong)))
+      (skip1 (.Sset (idOf 226) (.Ecast (.Ecast (.Ebinop .Osub (.Ebinop .Oadd (tmp 162 (tptr tschar)) (ci 1 tint) (tptr tschar)) realT tlong) tulong) tulong)))))
+  (.Sset (idOf 163) (tmp 226 tulong))
 abbrev fits : statement := skip1 (.Sifthenelse (.Ebinop .Oge dkE (ci 4096 tint) tint)
-  (.Ssequence (.Ssequence (eno 201) (.Sassign (enoE 201) (ci 36 tint))) (skip1 (.Sreturn (some neg1)))) .Sskip)
-abbrev hopS : statement := .Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 151 tint) (ci 40 tint) tint) .Sskip .Sbreak))
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 193)) (.Evar (idOf 118) (tfun [tptr tschar, tptr tschar, tulong] tlong)) [realT, linkA, .Esizeof (.Tarray tschar (zOfInt 4096) at0) tulong]))
-      (.Sset (idOf 92) (tmp 193 tlong)))
+  (.Ssequence (.Ssequence (eno 227) (.Sassign (enoE 227) (ci 36 tint))) (skip1 (.Sreturn (some neg1)))) .Sskip)
+abbrev hopS : statement := .Ssequence (skip1 (.Sifthenelse (.Ebinop .Olt (tmp 161 tint) (ci 40 tint) tint) .Sskip .Sbreak))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 219)) (.Evar (idOf 128) (tfun [tptr tschar, tptr tschar, tulong] tlong)) [realT, linkA, .Esizeof (.Tarray tschar (zOfInt 4096) at0) tulong]))
+      (.Sset (idOf 99) (tmp 219 tlong)))
   (.Ssequence noLink
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 198)) (.Evar (idOf 67) (tfun [tptr tschar, tint] (tptr tschar))) [realT, ci 47 tint])) (.Sset (idOf 152) (tmp 198 (tptr tschar))))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 67) (tfun [tptr tschar, tint] (tptr tschar))) [realT, ci 47 tint])) (.Sset (idOf 162) (tmp 224 (tptr tschar))))
   (.Ssequence keepD
   (.Ssequence fits
-  (.Ssequence (skip1 (.Scall none (.Evar (idOf 63) (tfun [tptr .Tvoid, tptr .Tvoid, tulong] (tptr .Tvoid))) [.Ebinop .Oadd realT (tmp 153 tulong) (tptr tschar), linkA, kU]))
+  (.Ssequence (skip1 (.Scall none (.Evar (idOf 63) (tfun [tptr .Tvoid, tptr .Tvoid, tulong] (tptr .Tvoid))) [.Ebinop .Oadd realT (tmp 163 tulong) (tptr tschar), linkA, kU]))
     (skip1 (.Sassign (atc realT dkE) (ci 0 tint)))))))))
 kernel_rfl target_body : fl.body.target = .Ssequence
-  (.Ssequence (skip1 (.Scall (some (idOf 189)) (.Evar (idOf 101) (tfun [tptr tschar, tptr tschar] (tptr tschar))) [tmp 124 (tptr tschar), realT]))
-    (.Sifthenelse (tmp 189 (tptr tschar)) (retI 0) .Sskip))
-  (.Ssequence (.Ssequence (.Ssequence (eno 190) (.Sifthenelse (.Ebinop .One (enoE 190) (ci 2 tint) tint) (.Sset (idOf 191) (ci 1 tint))
-      (.Ssequence (skip1 (.Scall (some (idOf 192)) (.Evar (idOf 68) (tfun [tptr tschar] tulong)) [tmp 124 (tptr tschar)]))
-        (.Sset (idOf 191) (.Ecast (.Ebinop .Oge (tmp 192 tulong) (ci 4096 tint) tint) tbool)))))
-    (.Sifthenelse (tmp 191 tint) (skip1 (.Sreturn (some neg1))) .Sskip))
-  (.Ssequence (skip1 (.Scall none (.Evar (idOf 66) (tfun [tptr tschar, tptr tschar] (tptr tschar))) [realT, tmp 124 (tptr tschar)]))
-  (.Ssequence (.Ssequence (skip1 (.Sset (idOf 151) (ci 0 tint))) (.Sloop hopS (skip1 (.Sset (idOf 151) (.Ebinop .Oadd (tmp 151 tint) (ci 1 tint) tint)))))
-  (.Ssequence (.Ssequence (eno 202) (.Sassign (enoE 202) (ci 40 tint))) (skip1 (.Sreturn (some neg1)))))))
+  (.Ssequence (skip1 (.Scall (some (idOf 215)) (.Evar (idOf 111) (tfun [tptr tschar, tptr tschar] (tptr tschar))) [tmp 134 (tptr tschar), realT]))
+    (.Sifthenelse (tmp 215 (tptr tschar)) (retI 0) .Sskip))
+  (.Ssequence (.Ssequence (.Ssequence (eno 216) (.Sifthenelse (.Ebinop .One (enoE 216) (ci 2 tint) tint) (.Sset (idOf 217) (ci 1 tint))
+      (.Ssequence (skip1 (.Scall (some (idOf 218)) (.Evar (idOf 68) (tfun [tptr tschar] tulong)) [tmp 134 (tptr tschar)]))
+        (.Sset (idOf 217) (.Ecast (.Ebinop .Oge (tmp 218 tulong) (ci 4096 tint) tint) tbool)))))
+    (.Sifthenelse (tmp 217 tint) (skip1 (.Sreturn (some neg1))) .Sskip))
+  (.Ssequence (skip1 (.Scall none (.Evar (idOf 66) (tfun [tptr tschar, tptr tschar] (tptr tschar))) [realT, tmp 134 (tptr tschar)]))
+  (.Ssequence (.Ssequence (skip1 (.Sset (idOf 161) (ci 0 tint))) (.Sloop hopS (skip1 (.Sset (idOf 161) (.Ebinop .Oadd (tmp 161 tint) (ci 1 tint) tint)))))
+  (.Ssequence (.Ssequence (eno 228) (.Sassign (enoE 228) (ci 40 tint))) (skip1 (.Sreturn (some neg1)))))))
 
 /-! ## Its small steps -/
 
@@ -91,7 +91,7 @@ theorem In.syw {O : Fs xi ge} {vars V W} (F : Fr O vars e m₀ m₁ V W) (h : In
   ⟨h.only.trans (s.only.mono fun _ _ h => .inr (h.elim (F.sys _ _) fun h => by rw [h.1]; exact hb _ h.2)), s.er h.er, fun g hg => by rw [o]; exact h.fds g hg⟩
 
 /-- `errno = z;` -/
-theorem wp_setErr {O : Fs xi ge} {k : Nat} {z : Int} (hn : PTree.get (idOf 96) e = none) (hne : O.err ≠ O.sig) (hr : Room m O.err 0 4)
+theorem wp_setErr {O : Fs xi ge} {k : Nat} {z : Int} (hn : PTree.get (idOf 103) e = none) (hne : O.err ≠ O.sig) (hr : Room m O.err 0 4)
     (hq : ∀ m', Sy O m m' → O.open_ m' = O.open_ m → Q.normal E0 e (PTree.set (idOf k) (.Vptr O.err (ofs 0)) le) m') : Wp xi ge f (.Ssequence (eno k) (.Sassign (enoE k) (ci z tint))) Q e le m := by
   apply wp_seq
   refine wp_calls O.errno hn (vargs := []) rfl rfl ?_
@@ -109,7 +109,7 @@ theorem ltw {a b : Nat} (ha : a < 2 ^ 31) (hb : b < 2 ^ 31) : sem_binary_operati
   rw [ir_lt ⟨by omega, by omega⟩ ⟨by omega, by omega⟩]; congr 2; simp
 
 /-- No link: 0 if `errno` says that there is none, or no name; otherwise -1. -/
-theorem wp_noLink {O : Fs xi ge} (hf : f.fn_return = tint) (hn : PTree.get (idOf 96) e = none) (g : PTree.get (idOf 92) le = some (.Vlong (lr (-1)))) (h : Er O.err m)
+theorem wp_noLink {O : Fs xi ge} (hf : f.fn_return = tint) (hn : PTree.get (idOf 103) e = none) (g : PTree.get (idOf 99) le = some (.Vlong (lr (-1)))) (h : Er O.err m)
     (hq : ∀ v, good v ∨ bad v → ∃ m', Mem.free_list m (blocks_of_env ge e) = some m' ∧ Q.ret E0 v m') : Wp xi ge f noLink Q e le m := by
   obtain ⟨z, hz⟩ := h
   have hq : ∀ v t, t = E0 → good v ∨ bad v → ∃ m', Mem.free_list m (blocks_of_env ge e) = some m' ∧ Q.ret t v m' := fun v t h => h ▸ hq v
@@ -147,14 +147,14 @@ theorem wp_noLink {O : Fs xi ge} (hf : f.fn_return = tint) (hn : PTree.get (idOf
       exact wp_return_some (eval_tmp (temps_gss _ _ _)) (by rw [hf]; rfl) f' r
 
 /-- `d` is no more than the old name's length. -/
-theorem wp_keepD {lb rb : block} {v : val} {x : Lib.Integers.int} {n : Nat} (gl : PTree.get (idOf 150) e = some (lb, .Tarray tschar (zOfInt 4096) at0)) (gv : PTree.get (idOf 152) le = some v)
-    (gr : PTree.get (idOf 137) le = some (.Vptr rb (ofs 0))) (hx : Mem.load .Mint8signed m lb (zOfInt (0 + 0 : Nat)) = some (.Vint x))
+theorem wp_keepD {lb rb : block} {v : val} {x : Lib.Integers.int} {n : Nat} (gl : PTree.get (idOf 160) e = some (lb, .Tarray tschar (zOfInt 4096) at0)) (gv : PTree.get (idOf 162) le = some v)
+    (gr : PTree.get (idOf 147) le = some (.Vptr rb (ofs 0))) (hx : Mem.load .Mint8signed m lb (zOfInt (0 + 0 : Nat)) = some (.Vint x))
     (hv : v = .Vlong (lr (0 : Nat)) ∨ ∃ k, k < n ∧ v = .Vptr rb (ofs k) ∧ Mem.weak_valid_pointer m rb (Ptrofs.unsigned (ofs k)) = true)
-    (hq : ∀ (d : Nat) le', d ≤ n → (∀ k, k ≠ idOf 199 → k ≠ idOf 200 → PTree.get k le' = PTree.get k le) → Q.normal E0 e (PTree.set (idOf 153) (.Vlong (lr d)) le') m) : Wp xi ge f keepD Q e le m := by
-  have zero : ∀ {le1 : temp_env} {R : Post}, R.normal E0 e (PTree.set (idOf 200) (.Vlong (lr (0 : Nat))) le1) m → Wp xi ge f (skip1 (.Sset (idOf 200) (.Ecast (ci 0 tint) tulong))) R e le1 m := fun h => by
+    (hq : ∀ (d : Nat) le', d ≤ n → (∀ k, k ≠ idOf 225 → k ≠ idOf 226 → PTree.get k le' = PTree.get k le) → Q.normal E0 e (PTree.set (idOf 163) (.Vlong (lr d)) le') m) : Wp xi ge f keepD Q e le m := by
+  have zero : ∀ {le1 : temp_env} {R : Post}, R.normal E0 e (PTree.set (idOf 226) (.Vlong (lr (0 : Nat))) le1) m → Wp xi ge f (skip1 (.Sset (idOf 226) (.Ecast (ci 0 tint) tulong))) R e le1 m := fun h => by
     apply wp_seq; apply wp_skip
     exact wp_set (v := .Vlong (lr (0 : Nat))) (by simp only [Exec.evalExpr]; rfl) h
-  have end0 := hq 0 (PTree.set (idOf 200) (.Vlong (lr (0 : Nat))) (PTree.set (idOf 199) (Val.of_bool true) le)) (Nat.zero_le _) fun k h1 h2 => (temps_gso _ _ h2).trans (temps_gso _ _ h1)
+  have end0 := hq 0 (PTree.set (idOf 226) (.Vlong (lr (0 : Nat))) (PTree.set (idOf 225) (Val.of_bool true) le)) (Nat.zero_le _) fun k h1 h2 => (temps_gso _ _ h2).trans (temps_gso _ _ h1)
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_if (v := Val.of_bool (Lib.Integers.Int.eq x (ir 47))) (eval_bin (v := .Vint x) (w := .Vint (ir 47)) ((eval_atc (eval_ixc (eval_array gl) (.inr rfl) 0 (by omega)) (by omega)).trans hx) (by simp only [Exec.evalExpr]) rfl) (Exec.bool_of_bool _ _ _) ?_
   cases Lib.Integers.Int.eq x (ir 47) with
@@ -177,7 +177,7 @@ theorem wp_keepD {lb rb : block} {v : val} {x : Lib.Integers.int} {n : Nat} (gl 
       exact wp_set (eval_tmp (temps_gss _ _ _)) (hq (k + 1) _ hk fun j h1 h2 => (temps_gso _ _ h2).trans (temps_gso _ _ h1))
 
 theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Satisfies xi ge (.Internal fl.fn.target) (targetSpec O pb rb p) := by
-  let le0 := PTree.set (idOf 137) (.Vptr rb (ofs 0)) (PTree.set (idOf 124) (.Vptr pb (ofs 0)) (create_undef_temps fl.fn.target.fn_temps))
+  let le0 := PTree.set (idOf 147) (.Vptr rb (ofs 0)) (PTree.set (idOf 134) (.Vptr pb (ofs 0)) (create_undef_temps fl.fn.target.fn_temps))
   let vs := fl.fn.target.fn_vars
   let W : block → Z → Prop := fun b i => SysW O.sig O.err b i ∨ Span rb 0 4096 b i
   have hnd : (vs.map Prod.fst).Nodup := by decide
@@ -191,9 +191,9 @@ theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Sati
   obtain ⟨V, L0⟩ := lcl hE1 hnd
   have F : Fr O vs e m₀ m₁ V W := ⟨L0, hs, hr, hne, fun _ _ h => .inl h⟩
   have I0 : In O vs m₀ m₁ V W m₁ := In.first F hE
-  have hv : ((idOf 150, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ vs := .head _
-  let lb := V (idOf 150)
-  have gl : PTree.get (idOf 150) e = some (lb, .Tarray tschar (zOfInt 4096) at0) := L0.get _ hv
+  have hv : ((idOf 160, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ vs := .head _
+  let lb := V (idOf 160)
+  have gl : PTree.get (idOf 160) e = some (lb, .Tarray tschar (zOfInt 4096) at0) := L0.get _ hv
   have vP : Mem.valid_block m₀ pb := hP.1.valid (by simp)
   have vR : Mem.valid_block m₀ rb := valid_room hR (by omega)
   have lr' : lb ≠ rb := L0.old vR hv
@@ -202,9 +202,9 @@ theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Sati
   have rR : ∀ {m}, In O vs m₀ m₁ V W m → Room m rb 0 4096 := fun h => (hR.keep L0.ent.only).keep h.only
   have hW : ∀ i, Within 0 4096 i → W rb i := fun i h => .inr ⟨rfl, h⟩
   have hn := fun k h => L0.none k h
-  let L : List (ident × val) := [(idOf 137, .Vptr rb (ofs 0))]
+  let L : List (ident × val) := [(idOf 147, .Vptr rb (ofs 0))]
   have g7 : Tmp le0 L := by intro x hx; simp only [L, List.mem_cons, List.not_mem_nil, or_false] at hx; subst hx; exact temps_gss _ _ _
-  have g4 : PTree.get (idOf 124) le0 = some (.Vptr pb (ofs 0)) := by simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
+  have g4 : PTree.get (idOf 134) le0 = some (.Vptr pb (ofs 0)) := by simp (config := {decide := true}) only [le0, temps_gso, temps_gss]
   -- the end
   have out : ∀ {m tr v}, In O vs m₀ m₁ V W m → O.acts tr = [] → ((good v ∧ ∃ r, Str m rb r) ∨ bad v) →
       ∃ m', Mem.free_list m (blocks_of_env ge e) = some m' ∧ (targetSpec O pb rb p).post [.Vptr pb (ofs 0), .Vptr rb (ofs 0)] m₀ tr v m' := by
@@ -216,8 +216,8 @@ theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Sati
   refine wp_calls (A.realpath pb rb p) (hn _ (by decide)) (argsC (eval_tmp g4) rfl (args1 (eval_tmp g7.head) rfl)) ⟨rfl, sP I0, rR I0, hrp, hr2.1, hr2.2⟩ ?_
   rintro t1 v m2 ⟨s1, o1, a1, h1⟩
   have I1 := I0.syw F s1 hW o1
-  have g7' := g7.set (idOf 189) v rfl
-  have g4' : PTree.get (idOf 124) (PTree.set (idOf 189) v le0) = some (.Vptr pb (ofs 0)) := (temps_gso _ _ (by decide)).trans g4
+  have g7' := g7.set (idOf 215) v rfl
+  have g4' : PTree.get (idOf 134) (PTree.set (idOf 215) v le0) = some (.Vptr pb (ofs 0)) := (temps_gso _ _ (by decide)).trans g4
   rcases h1 with ⟨rfl, r, hs1⟩ | rfl
   · refine wp_if (v := .Vptr rb (ofs 0)) (b := true) (eval_tmp (opt_gss' _ _ _)) ?_ ?_
     · show (if Mem.weak_valid_pointer m2 rb (Ptrofs.unsigned (ofs 0)) = true then _ else _) = _
@@ -227,10 +227,10 @@ theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Sati
   refine wp_if (v := .Vlong (lr (0 : Nat))) (b := false) (eval_tmp (opt_gss' _ _ _)) rfl (wp_skip ?_)
   -- a name that nothing has, and that fits
   apply wp_seq; apply wp_seq
-  have mid : ∀ (R : Post) , (∀ (b : Bool) le', (b = false → p.length < 4096) → Tmp le' L → PTree.get (idOf 124) le' = some (.Vptr pb (ofs 0)) → PTree.get (idOf 191) le' = some (Val.of_bool b) → R.normal E0 e le' m2) →
-      Wp xi ge fl.fn.target (.Ssequence (eno 190) (.Sifthenelse (.Ebinop .One (enoE 190) (ci 2 tint) tint) (.Sset (idOf 191) (ci 1 tint))
-      (.Ssequence (skip1 (.Scall (some (idOf 192)) (.Evar (idOf 68) (tfun [tptr tschar] tulong)) [tmp 124 (tptr tschar)]))
-        (.Sset (idOf 191) (.Ecast (.Ebinop .Oge (tmp 192 tulong) (ci 4096 tint) tint) tbool))))) R e (PTree.set (idOf 189) (.Vlong (lr (0 : Nat))) le0) m2 := by
+  have mid : ∀ (R : Post) , (∀ (b : Bool) le', (b = false → p.length < 4096) → Tmp le' L → PTree.get (idOf 134) le' = some (.Vptr pb (ofs 0)) → PTree.get (idOf 217) le' = some (Val.of_bool b) → R.normal E0 e le' m2) →
+      Wp xi ge fl.fn.target (.Ssequence (eno 216) (.Sifthenelse (.Ebinop .One (enoE 216) (ci 2 tint) tint) (.Sset (idOf 217) (ci 1 tint))
+      (.Ssequence (skip1 (.Scall (some (idOf 218)) (.Evar (idOf 68) (tfun [tptr tschar] tulong)) [tmp 134 (tptr tschar)]))
+        (.Sset (idOf 217) (.Ecast (.Ebinop .Oge (tmp 218 tulong) (ci 4096 tint) tint) tbool))))) R e (PTree.set (idOf 215) (.Vlong (lr (0 : Nat))) le0) m2 := by
     intro R hq
     obtain ⟨z, hz⟩ := I1.er
     apply wp_seq
@@ -260,8 +260,8 @@ theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Sati
   have I2 : In O vs m₀ m₁ V W m3 := I1.wr F w2 (.inr fun i hi => hW i ⟨hi.1, by have := hi.2; omega⟩) hr2.1 hr2.2
   apply wp_seq; apply wp_seq; apply wp_seq; apply wp_skip
   refine wp_set (v := .Vint (ir (0 : Nat))) rfl ?_
-  let I : Nat → trace → Assn := fun n t e' le' m' => e' = e ∧ ∃ h, h ≤ 40 ∧ n = 40 - h ∧ Tmp le' ((idOf 151, .Vint (ir (h : Nat))) :: L) ∧ In O vs m₀ m₁ V W m' ∧ O.acts t = [] ∧ ∃ s : FPath, s.length < 4096 ∧ Str m' rb s
-  let J : Nat → trace → Assn := fun n t e' le' m' => e' = e ∧ ∃ h, h < 40 ∧ n = 40 - h ∧ Tmp le' ((idOf 151, .Vint (ir (h : Nat))) :: L) ∧ In O vs m₀ m₁ V W m' ∧ O.acts t = [] ∧ ∃ s : FPath, s.length < 4096 ∧ Str m' rb s
+  let I : Nat → trace → Assn := fun n t e' le' m' => e' = e ∧ ∃ h, h ≤ 40 ∧ n = 40 - h ∧ Tmp le' ((idOf 161, .Vint (ir (h : Nat))) :: L) ∧ In O vs m₀ m₁ V W m' ∧ O.acts t = [] ∧ ∃ s : FPath, s.length < 4096 ∧ Str m' rb s
+  let J : Nat → trace → Assn := fun n t e' le' m' => e' = e ∧ ∃ h, h < 40 ∧ n = 40 - h ∧ Tmp le' ((idOf 161, .Vint (ir (h : Nat))) :: L) ∧ In O vs m₀ m₁ V W m' ∧ O.acts t = [] ∧ ∃ s : FPath, s.length < 4096 ∧ Str m' rb s
   refine wp_loop (I := I) (J := J) ?_ ?_ (n := 40) ⟨rfl, 0, by omega, rfl, g1.put _ _ rfl, I2, O.nil, p, hpl, s2⟩
   case refine_2 =>
     rintro n t e' le' m' ⟨rfl, h, hh, rfl, g, hI, ha, hs⟩
@@ -290,9 +290,9 @@ theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Sati
   have I4 := I3.sy' F s4 ⟨_, hv, rfl⟩ fun g _ => by rw [o4]
   have hs5 : Str m5 rb s := ⟨hs.1.only s4.only fun i _ q => q.elim (fun q => q.elim hr2.1 hr2.2) fun q => lr' q.1.symm, hs.2⟩
   refine wp_set (v := v) (eval_tmp (temps_gss _ _ _)) ?_
-  have g3 := (g2.set (idOf 193) v rfl).put (idOf 92) v rfl
-  show Wp xi ge _ _ _ e (PTree.set (idOf 92) v (PTree.set (idOf 193) v le2)) m5
-  revert g3; generalize PTree.set (idOf 92) v (PTree.set (idOf 193) v le2) = le3; intro g3
+  have g3 := (g2.set (idOf 219) v rfl).put (idOf 99) v rfl
+  show Wp xi ge _ _ _ e (PTree.set (idOf 99) v (PTree.set (idOf 219) v le2)) m5
+  revert g3; generalize PTree.set (idOf 99) v (PTree.set (idOf 219) v le2) = le3; intro g3
   apply wp_seq
   rcases h4 with rfl | ⟨l, rfl, hl0, hl4, hlk, hlz⟩
   · -- no link
@@ -305,19 +305,19 @@ theorem target_ok (O : Fs xi ge) (A : AskT O) (pb rb : block) (p : FPath) : Sati
   refine wp_calls (A.strrchr rb s) (hn _ (by decide)) (argsC (eval_tmp g3.tail.tail.head) rfl (args1 (v := .Vint (ir 47)) (by simp only [Exec.evalExpr]) rfl)) ⟨rfl, hs5⟩ ?_
   rintro t5 v m6 ⟨rfl, rfl, h5⟩
   refine wp_set (v := v) (eval_tmp (temps_gss _ _ _)) ?_
-  have g4 := (g3.set (idOf 198) v rfl).put (idOf 152) v rfl
-  show Wp xi ge _ _ _ e (PTree.set (idOf 152) v (PTree.set (idOf 198) v le3)) m6
-  revert g4; generalize PTree.set (idOf 152) v (PTree.set (idOf 198) v le3) = le4; intro g4
+  have g4 := (g3.set (idOf 224) v rfl).put (idOf 162) v rfl
+  show Wp xi ge _ _ _ e (PTree.set (idOf 162) v (PTree.set (idOf 224) v le3)) m6
+  revert g4; generalize PTree.set (idOf 162) v (PTree.set (idOf 224) v le3) = le4; intro g4
   apply wp_seq
   obtain ⟨x, hx⟩ : ∃ x, Mem.load .Mint8signed m6 lb (zOfInt (0 + 0 : Nat)) = some (.Vint x) := ⟨_, hlk.char_at hl0⟩
   refine wp_keepD (rb := rb) (n := s.length) gl g4.head g4.tail.tail.tail.head hx (h5.imp id fun ⟨k, hk, hv⟩ => ⟨k, hk, hv, hs5.weak (by omega) (by omega)⟩) fun d le5 hd hle => ?_
-  have g5 : Tmp (PTree.set (idOf 153) (.Vlong (lr (d : Nat))) le5) ((idOf 153, .Vlong (lr (d : Nat))) :: (idOf 92, .Vlong (lr (l.length : Nat))) :: (idOf 151, .Vint (ir (h : Nat))) :: L) := by
+  have g5 : Tmp (PTree.set (idOf 163) (.Vlong (lr (d : Nat))) le5) ((idOf 163, .Vlong (lr (d : Nat))) :: (idOf 99, .Vlong (lr (l.length : Nat))) :: (idOf 161, .Vint (ir (h : Nat))) :: L) := by
     refine Tmp.put (fun y hy => (hle _ ?_ ?_).trans (g4 y (.tail _ hy))) _ _ rfl <;>
     · simp only [L, List.mem_cons, List.not_mem_nil, or_false] at hy
       rcases hy with rfl | rfl | rfl <;> (show idOf _ ≠ idOf _; decide)
-  show Wp xi ge _ _ _ e (PTree.set (idOf 153) (.Vlong (lr (d : Nat))) le5) m6
-  revert g5; generalize PTree.set (idOf 153) (.Vlong (lr (d : Nat))) le5 = le6; intro g5
-  have ek : ∀ {le m}, PTree.get (idOf 92) le = some (.Vlong (lr (l.length : Nat))) → Exec.evalExpr ge e le m kU = some (.Vlong (lr (l.length : Nat))) := fun h => eval_cast (eval_tmp h) rfl
+  show Wp xi ge _ _ _ e (PTree.set (idOf 163) (.Vlong (lr (d : Nat))) le5) m6
+  revert g5; generalize PTree.set (idOf 163) (.Vlong (lr (d : Nat))) le5 = le6; intro g5
+  have ek : ∀ {le m}, PTree.get (idOf 99) le = some (.Vlong (lr (l.length : Nat))) → Exec.evalExpr ge e le m kU = some (.Vlong (lr (l.length : Nat))) := fun h => eval_cast (eval_tmp h) rfl
   have edk : ∀ {m}, Exec.evalExpr ge e le6 m dkE = some (.Vlong (lr (d + l.length : Nat))) := by
     intro m
     refine eval_bin (eval_tmp g5.head) (ek g5.tail.head) ?_

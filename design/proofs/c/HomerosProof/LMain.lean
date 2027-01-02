@@ -20,22 +20,22 @@ variable {xi : ExternalCalls} {gf ge : genv}
 abbrev varsL : List (ident × type) := rl.fn.main.fn_vars
 abbrev loadTy : List type := [cpT, tptr cpT, tptr tulong, tptr tFid]
 abbrev givenTy : List type := [tint, cpT, tulong, tptr tFid]
-abbrev vPath : ident × type := (idOf 65, cpT)
-abbrev vData : ident × type := (idOf 66, cpT)
-abbrev vN : ident × type := (idOf 62, tulong)
-abbrev vId : ident × type := (idOf 67, tFid)
-kernel_rfl mainL_body : rl.body.main = .Ssequence (.Ssequence (skip1 (.Scall none (.Evar (idOf 82) (tfun [tptr cpT] .Tvoid)) [adr 65 cpT]))
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 106)) (.Evar (idOf 72) (tfun loadTy tint)) [.Evar (idOf 65) cpT, adr 66 cpT, adr 62 tulong, adr 67 tFid])) (.Sset (idOf 63) (tmp 106 tint)))
-    (.Ssequence (skip1 (.Scall none (.Evar (idOf 83) (tfun givenTy .Tvoid)) [tmp 63 tint, .Evar (idOf 66) cpT, .Evar (idOf 62) tulong, adr 67 tFid])) (retI 0)))) (retI 0)
+abbrev vPath : ident × type := (idOf 73, cpT)
+abbrev vData : ident × type := (idOf 74, cpT)
+abbrev vN : ident × type := (idOf 67, tulong)
+abbrev vId : ident × type := (idOf 75, tFid)
+kernel_rfl mainL_body : rl.body.main = .Ssequence (.Ssequence (skip1 (.Scall none (.Evar (idOf 96) (tfun [tptr cpT] .Tvoid)) [adr 73 cpT]))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 120)) (.Evar (idOf 80) (tfun loadTy tint)) [.Evar (idOf 73) cpT, adr 74 cpT, adr 67 tulong, adr 75 tFid])) (.Sset (idOf 68) (tmp 120 tint)))
+    (.Ssequence (skip1 (.Scall none (.Evar (idOf 97) (tfun givenTy .Tvoid)) [tmp 68 tint, .Evar (idOf 74) cpT, .Evar (idOf 67) tulong, adr 75 tFid])) (retI 0)))) (retI 0)
 
 /-- The world: from the program's start (`init`) it asks for the file `p`, and does nothing to the files that the model does not know of. -/
-def ToldL (O : Fs xi gf) (ge : genv) (pb : block) (p : FPath) (init : mem → Prop) : Prop := ∀ V : ident → block, Calls xi ge (idOf 82) [tptr cpT] .Tvoid
-  { pre := fun args m => args = [.Vptr (V (idOf 65)) (ofs 0)] ∧ ∃ m₀ e, init m₀ ∧ Lcl ge m₀ varsL e m V
-    post := fun _ m t _ m' => O.acts t = [] ∧ Only (fun _ _ => True) m m' ∧ ld8 m' (V (idOf 65)) (.Vptr pb (ofs 0)) ∧ Str m' pb p ∧ (pb ≠ O.sig ∧ pb ≠ O.err) ∧ Around O m' ∧
+def ToldL (O : Fs xi gf) (ge : genv) (pb : block) (p : FPath) (init : mem → Prop) : Prop := ∀ V : ident → block, Calls xi ge (idOf 96) [tptr cpT] .Tvoid
+  { pre := fun args m => args = [.Vptr (V (idOf 73)) (ofs 0)] ∧ ∃ m₀ e, init m₀ ∧ Lcl ge m₀ varsL e m V
+    post := fun _ m t _ m' => O.acts t = [] ∧ Only (fun _ _ => True) m m' ∧ ld8 m' (V (idOf 73)) (.Vptr pb (ofs 0)) ∧ Str m' pb p ∧ (pb ≠ O.sig ∧ pb ≠ O.err) ∧ Around O m' ∧
       ∀ x ∈ varsL, V x.1 ≠ pb ∧ V x.1 ≠ O.sig ∧ V x.1 ≠ O.err }
 
 /-- And it is said what was loaded: `says t r x s`, the answer, the identity and the bytes. -/
-def GivenL (O : Fs xi gf) (ge : genv) (says : trace → Lib.Integers.int → Option Fid → List UInt8 → Prop) : Prop := ∀ (r : Lib.Integers.int) (dv : val) (ib : block) (x : Option Fid) (s : List UInt8), Calls xi ge (idOf 83) givenTy .Tvoid
+def GivenL (O : Fs xi gf) (ge : genv) (says : trace → Lib.Integers.int → Option Fid → List UInt8 → Prop) : Prop := ∀ (r : Lib.Integers.int) (dv : val) (ib : block) (x : Option Fid) (s : List UInt8), Calls xi ge (idOf 97) givenTy .Tvoid
   { pre := fun args m => args = [.Vint r, dv, .Vlong (lr s.length), .Vptr ib (ofs 0)] ∧ IdAt m ib x ∧ (s ≠ [] → ∃ b, dv = .Vptr b (ofs 0) ∧ Held m b 0 s)
     post := fun _ m t _ m' => O.acts t = [] ∧ Only (fun _ _ => True) m m' ∧ says t r x s }
 
@@ -45,7 +45,7 @@ def Loaded (O : Fs xi gf) (p : FPath) (says : trace → Lib.Integers.int → Opt
     (x = none → s = [] ∧ ∃ w2, Did p w [] w2 ∧ World.at w2 p = none) ∧ Reload.Run (Reload.start x s (World.at w1 p) w1.used))
 
 theorem mainL_ok (O : Fs xi gf) (H : Heap O) (pb : block) (p : FPath) {says} {init : mem → Prop} (hs : sizeof ge.genv_cenv tFid = zOfInt 40) (told : ToldL O ge pb p init) (given : GivenL O ge says)
-    (load : ∀ dp np xb, Calls xi ge (idOf 72) loadTy tint (loadSpec O H pb p dp np xb)) :
+    (load : ∀ dp np xb, Calls xi ge (idOf 80) loadTy tint (loadSpec O H pb p dp np xb)) :
     Satisfies xi ge (.Internal rl.fn.main) { pre := fun args m => args = [] ∧ init m, post := fun _ _ t v _ => v = .Vint (ir 0) ∧ Loaded O p says t } := by
   let le0 := create_undef_temps rl.fn.main.fn_temps
   have hnd : (varsL.map Prod.fst).Nodup := by decide
@@ -72,24 +72,24 @@ theorem mainL_ok (O : Fs xi gf) (H : Heap O) (pb : block) (p : FPath) {says} {in
   rintro t1 v1 m1 ⟨a1, w1, l1, hP, hps, hA, hv⟩
   have rm : ∀ {x : ident × type} {n : Nat}, x ∈ varsL → intOfZ (sizeof ge.genv_cenv x.2) = n → Room m1 (V x.1) 0 n := fun hx hn => L0.room w1 hx hn
   apply wp_seq; apply wp_seq
-  refine wp_calls (load (V (idOf 66)) (V (idOf 62)) (V (idOf 67))) (L0.none _ (by decide)) (argsC (ev h1 rfl l1) rfl (argsC (ea h2) rfl (argsC (ea h3) rfl (args1 (ea h4) rfl))))
+  refine wp_calls (load (V (idOf 74)) (V (idOf 67)) (V (idOf 75))) (L0.none _ (by decide)) (argsC (ev h1 rfl l1) rfl (argsC (ea h2) rfl (argsC (ea h3) rfl (args1 (ea h4) rfl))))
     ⟨rfl, hP, hps, ⟨rm h4 (congrArg intOfZ hs), rm h2 rfl, rm h3 rfl⟩,
       ⟨(hv _ h4).1, (hv _ h2).1, (hv _ h3).1, ne h2 h4 (by decide), ne h3 h4 (by decide), ne h3 h2 (by decide)⟩, (hv _ h4).2, (hv _ h2).2, (hv _ h3).2, hA⟩ ?_
   rintro t2 v m2 R
   have G := load_fresh (pb := pb) R
-  obtain ⟨r, x, s, rfl, g, hr⟩ : ∃ r x s, v = .Vint r ∧ Gave (V (idOf 66)) (V (idOf 62)) (V (idOf 67)) m2 x s ∧ (r = ir (-1) ∧ x = none ∧ s = [] ∨ r = ir 0 ∧ ∀ w w1, Fine w → Did p w (O.acts t2) w1 →
+  obtain ⟨r, x, s, rfl, g, hr⟩ : ∃ r x s, v = .Vint r ∧ Gave (V (idOf 74)) (V (idOf 67)) (V (idOf 75)) m2 x s ∧ (r = ir (-1) ∧ x = none ∧ s = [] ∨ r = ir 0 ∧ ∀ w w1, Fine w → Did p w (O.acts t2) w1 →
       (x = none → s = [] ∧ ∃ w2, Did p w [] w2 ∧ World.at w2 p = none) ∧ Reload.Run (Reload.start x s (World.at w1 p) w1.used)) := by
     rcases G with ⟨hv, g⟩ | ⟨hv, x, s, g, h⟩
     · exact ⟨_, none, [], hv, g, .inl ⟨rfl, rfl, rfl⟩⟩
     · exact ⟨_, x, s, hv, g, .inr ⟨rfl, h⟩⟩
   refine wp_set (eval_tmp (opt_gss' _ _ _)) ?_
-  obtain ⟨dv, hd, hd'⟩ : ∃ dv, ld8 m2 (V (idOf 66)) dv ∧ (∃ d', sem_cast dv cpT cpT m2 = some d' ∧ (s ≠ [] → ∃ b, d' = .Vptr b (ofs 0) ∧ Held m2 b 0 s)) := by
+  obtain ⟨dv, hd, hd'⟩ : ∃ dv, ld8 m2 (V (idOf 74)) dv ∧ (∃ d', sem_cast dv cpT cpT m2 = some d' ∧ (s ≠ [] → ∃ b, d' = .Vptr b (ofs 0) ∧ Held m2 b 0 s)) := by
     rcases g.data with ⟨rfl, h⟩ | ⟨b, h, hH⟩
     · exact ⟨_, h, _, rfl, fun q => absurd rfl q⟩
     · exact ⟨_, h, _, rfl, fun _ => ⟨b, rfl, hH⟩⟩
   obtain ⟨d', hc, hd'⟩ := hd'
   apply wp_seq
-  refine wp_calls (given r d' (V (idOf 67)) x s) (L0.none _ (by decide)) (argsC (eval_tmp (temps_gss _ _ _)) rfl (argsC (ev h2 rfl hd) hc (argsC (ev h3 rfl g.n) rfl (args1 (ea h4) rfl)))) ⟨rfl, g.id, hd'⟩ ?_
+  refine wp_calls (given r d' (V (idOf 75)) x s) (L0.none _ (by decide)) (argsC (eval_tmp (temps_gss _ _ _)) rfl (argsC (ev h2 rfl hd) hc (argsC (ev h3 rfl g.n) rfl (args1 (ea h4) rfl)))) ⟨rfl, g.id, hd'⟩ ?_
   rintro t3 v3 m3 ⟨a3, w3, hsay⟩
   obtain ⟨m4, f, -, -⟩ := L0.leave (W := fun _ _ => True) (m := m3) (((w1.trans ((Thru.only' R.1.thru).mono fun _ _ _ => trivial)).trans w3).mono fun _ _ _ => .inr trivial)
   have ho : ∀ {t' : trace}, O.acts t' = O.acts t2 → (r = ir (-1) ∧ x = none ∧ s = [] ∨ r = ir 0 ∧ ∀ w w1, Fine w → Did p w (O.acts t') w1 →
@@ -122,19 +122,19 @@ structure OutsideL (xi : ExternalCalls) (gf : genv) where
   O : Fs xi gf
   H : Heap O
   A : AskL O H lge
-  opens : ∀ pb p xb, Calls xi lge (idOf 59) [cpT, tptr tFid] tint (openSpec O pb p xb)
+  opens : ∀ pb p xb, Calls xi lge (idOf 64) [cpT, tptr tFid] tint (openSpec O pb p xb)
 
 def StartL (m : mem) : Prop := Genv.init_mem (program_of_program rl.locals) = some m
 kernel_rfl linit : (Genv.init_mem (program_of_program rl.locals)).isSome = true
 kernel_rfl lvols : (rl.locals.prog_defs.all fun d => match d.2 with | .Gfun _ => true | .Gvar v => !v.gvar_volatile) = true
-kernel_rfl h1 : Genv.find_symbol lge.genv_genv (idOf 64) = some (bl 73)
-kernel_rfl k1 : Genv.find_funct lge.genv_genv (.Vptr (bl 73) Ptrofs.zero) = some (.Internal rl.fn.file_read)
-kernel_rfl h2 : Genv.find_symbol lge.genv_genv (idOf 72) = some (bl 74)
-kernel_rfl k2 : Genv.find_funct lge.genv_genv (.Vptr (bl 74) Ptrofs.zero) = some (.Internal rl.fn.file_load)
-kernel_rfl h3 : Genv.find_symbol lge.genv_genv rl.locals.prog_main = some (bl 81)
-kernel_rfl k3 : Genv.find_funct_ptr lge.genv_genv (bl 81) = some (.Internal rl.fn.main)
+kernel_rfl h1 : Genv.find_symbol lge.genv_genv (idOf 69) = some (bl 78)
+kernel_rfl k1 : Genv.find_funct lge.genv_genv (.Vptr (bl 78) Ptrofs.zero) = some (.Internal rl.fn.file_read)
+kernel_rfl h2 : Genv.find_symbol lge.genv_genv (idOf 80) = some (bl 80)
+kernel_rfl k2 : Genv.find_funct lge.genv_genv (.Vptr (bl 80) Ptrofs.zero) = some (.Internal rl.fn.file_load)
+kernel_rfl h3 : Genv.find_symbol lge.genv_genv rl.locals.prog_main = some (bl 89)
+kernel_rfl k3 : Genv.find_funct_ptr lge.genv_genv (bl 89) = some (.Internal rl.fn.main)
 
-theorem load_fn {xi : ExternalCalls} {gf : genv} (E : OutsideL xi gf) (pb : block) (p : FPath) (dp np xb : block) : Calls xi lge (idOf 72) loadTy tint (loadSpec E.O E.H pb p dp np xb) :=
+theorem load_fn {xi : ExternalCalls} {gf : genv} (E : OutsideL xi gf) (pb : block) (p : FPath) (dp np xb : block) : Calls xi lge (idOf 80) loadTy tint (loadSpec E.O E.H pb p dp np xb) :=
   ⟨_, _, h2, k2, rfl, load_ok E.O E.H E.A (fun fd i o b q n => ⟨_, _, h1, k1, rfl, read_ok E.O E.A.toAskR fd i o b q n⟩) lsz lsize E.opens pb p dp np xb⟩
 
 theorem lcalm : Homeros.Calm rl.locals := by

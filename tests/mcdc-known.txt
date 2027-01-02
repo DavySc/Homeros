@@ -427,7 +427,6 @@ src/sql/tds.c io: condition 0 never false alone: if (t->raw.n - at < n) break;
 src/sql/tds.c io: condition 0 never false alone: if (t->state == TDS_PRELOGIN) {
 src/sql/tds.c io: condition 0 never false alone: if (t->state == TDS_TLS) { /* handshake bytes in, ours out as one PRELOGIN message */
 src/sql/tds.c io: condition 0 never false alone: if (tds_parse(t)) return -1;
-src/sql/tds.c io: condition 0 never false alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
 src/sql/tds.c io: condition 0 never false alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
 src/sql/tds.c io: condition 0 never false alone: size_t a = e ? (size_t)e[0] * 256 + e[1] : 0;
 src/sql/tds.c io: condition 0 never false alone: while (t->raw.n - at >= 8) { /* whole packets into the message stream */
@@ -446,24 +445,19 @@ src/sql/tds.c io: condition 0 never true alone: if (t->raw.n - at < n) break;
 src/sql/tds.c io: condition 0 never true alone: if (t->state == TDS_PRELOGIN) {
 src/sql/tds.c io: condition 0 never true alone: if (t->state == TDS_TLS) { /* handshake bytes in, ours out as one PRELOGIN message */
 src/sql/tds.c io: condition 0 never true alone: if (tds_parse(t)) return -1;
-src/sql/tds.c io: condition 0 never true alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
 src/sql/tds.c io: condition 0 never true alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
 src/sql/tds.c io: condition 0 never true alone: size_t a = e ? (size_t)e[0] * 256 + e[1] : 0;
 src/sql/tds.c io: condition 0 never true alone: while (t->raw.n - at >= 8) { /* whole packets into the message stream */
 src/sql/tds.c io: condition 1 never false alone: for (uint8_t o; !c.bad && (o = (uint8_t)num(&c, 1)) != 0xFF;) {
 src/sql/tds.c io: condition 1 never false alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
 src/sql/tds.c io: condition 1 never false alone: if (enc != 1 && enc != 3) { snprintf(t->net.err, sizeof t->net.err, "the server cannot encrypt (encryption %d)", enc); return -1; }
-src/sql/tds.c io: condition 1 never false alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
 src/sql/tds.c io: condition 1 never false alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
 src/sql/tds.c io: condition 1 never true alone: for (uint8_t o; !c.bad && (o = (uint8_t)num(&c, 1)) != 0xFF;) {
 src/sql/tds.c io: condition 1 never true alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
 src/sql/tds.c io: condition 1 never true alone: if (enc != 1 && enc != 3) { snprintf(t->net.err, sizeof t->net.err, "the server cannot encrypt (encryption %d)", enc); return -1; }
-src/sql/tds.c io: condition 1 never true alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
 src/sql/tds.c io: condition 1 never true alone: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
 src/sql/tds.c io: condition 2 never false alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
-src/sql/tds.c io: condition 2 never false alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
 src/sql/tds.c io: condition 2 never true alone: if (e && o == 1 && a < t->msg.n) enc = (uint8_t)t->msg.s[a];
-src/sql/tds.c io: condition 2 never true alone: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
 src/sql/tds.c io: not run: Cur c = {(const uint8_t *)t->msg.s, (const uint8_t *)t->msg.s + t->msg.n, 0}; /* options: token, offset, length */
 src/sql/tds.c io: not run: Str b = {0};
 src/sql/tds.c io: not run: at += n;
@@ -488,7 +482,6 @@ src/sql/tds.c io: not run: int enc = -1;
 src/sql/tds.c io: not run: int r = net_shake(&t->net, t->msg.s, t->msg.n, &b);
 src/sql/tds.c io: not run: int was = t->state;
 src/sql/tds.c io: not run: memset(t->login.s, 0, t->login.n), str_free(&t->login);
-src/sql/tds.c io: not run: r = r < 0 || (b.n && send_msg(t, 0x12, b.s, b.n)) ? -1 : r;
 src/sql/tds.c io: not run: return r;
 src/sql/tds.c io: not run: return was == TDS_LOGIN && t->state == TDS_READY ? tds_batch(t, "set arithabort on") : 0;
 src/sql/tds.c io: not run: size_t a = e ? (size_t)e[0] * 256 + e[1] : 0;
@@ -498,9 +491,16 @@ src/sql/tds.c io: not run: static int io(Tds *t, int readable)
 src/sql/tds.c io: not run: str_free(&b);
 src/sql/tds.c io: not run: t->eom |= h[1] & 1;
 src/sql/tds.c io: not run: t->msg.n = 0;
-src/sql/tds.c io: not run: t->net.tls = 1, t->state = TDS_LOGIN, r = send_msg(t, 0x10, t->login.s, t->login.n);
 src/sql/tds.c io: not run: t->state = TDS_TLS, t->msg.n = 0;
 src/sql/tds.c io: not run: while (t->raw.n - at >= 8) { /* whole packets into the message stream */
+src/sql/tds.c io: condition 0 never false alone: r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 0 never true alone: r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 1 never false alone: r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 1 never true alone: r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 2 never false alone: r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: condition 2 never true alone: r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: not run: r = r < 0 || (b.n && tds_send(t, 0x12, b.s, b.n)) ? -1 : r;
+src/sql/tds.c io: not run: t->net.tls = 1, t->state = TDS_LOGIN, r = tds_send(t, 0x10, t->login.s, t->login.n);
 src/sql/tds.c name: condition 0 never true alone: size_t n = (size_t)num(c, wide ? 2 : 1) * 2;
 src/sql/tds.c put_char: condition 0 never false alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
 src/sql/tds.c put_char: condition 0 never false alone: if (net_esc(b, (const char *)s + a, i - a) || net_cp(b, s[i] < 160 ? cp1252[s[i] - 128] : s[i], 0)) return -1;
@@ -523,25 +523,7 @@ src/sql/tds.c put_dec: condition 2 never true alone: if (ch(b, d[i]) || (i == sc
 src/sql/tds.c put_dec: condition 2 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
 src/sql/tds.c put_dec: condition 3 never true alone: if (ch(b, d[i]) || (i == scale && scale && ch(b, '.'))) return -1;
 src/sql/tds.c put_dec: condition 3 never true alone: } while (l[0] || l[1] || l[2] || l[3]);
-src/sql/tds.c put_le: condition 0 never false alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
-src/sql/tds.c put_le: condition 0 never true alone: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
-src/sql/tds.c put_le: not run: for (size_t i = 0; i < n; i++) s[i] = (char)(v >> (8 * i));
-src/sql/tds.c put_le: not run: return str_add(b, s, n);
-src/sql/tds.c put_le: not run: static int put_le(Str *b, uint64_t v, size_t n)
 src/sql/tds.c put_time: condition 0 never true alone: if (str_addf(b, "%02u:%02u:%02u", (unsigned)(s / 3600), (unsigned)(s / 60 % 60), (unsigned)(s % 60))) return -1;
-src/sql/tds.c put_utf16: condition 0 never false alone: for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
-src/sql/tds.c put_utf16: condition 0 never false alone: for (size_t i = 0; i < n; i += uni_len(s, n, i))
-src/sql/tds.c put_utf16: condition 0 never false alone: if (put_le(b, w[x], 2)) return -1;
-src/sql/tds.c put_utf16: condition 0 never true alone: for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
-src/sql/tds.c put_utf16: condition 0 never true alone: for (size_t i = 0; i < n; i += uni_len(s, n, i))
-src/sql/tds.c put_utf16: condition 0 never true alone: if (put_le(b, w[x], 2)) return -1;
-src/sql/tds.c put_utf16: not run: const unsigned char *s = (const unsigned char *)z;
-src/sql/tds.c put_utf16: not run: for (int m = uni_put16(w, uni_cp(s, n, i)), x = 0; x < m; x++)
-src/sql/tds.c put_utf16: not run: for (size_t i = 0; i < n; i += uni_len(s, n, i))
-src/sql/tds.c put_utf16: not run: if (put_le(b, w[x], 2)) return -1;
-src/sql/tds.c put_utf16: not run: return 0;
-src/sql/tds.c put_utf16: not run: size_t n = strlen(z);
-src/sql/tds.c put_utf16: not run: static int put_utf16(Str *b, const char *z) /* UTF-8 in, UTF-16LE out */
 src/sql/tds.c put_val: condition 0 never false alone: case BIT: case BITN: return ch(b, s[0] ? '1' : '0');
 src/sql/tds.c put_val: condition 0 never false alone: return str_addf(b, "%s%llu", neg ? "-" : "", (unsigned long long)(neg ? (n == 8 ? ~v + 1 : (1ull << (8 * n)) - v) : v));
 src/sql/tds.c put_val: condition 0 never true alone: : ty == DECIMALN || ty == NUMERICN ? n < 1 || n > 17 : ty == SSVARIANT ? n < 2 || n < 2u + s[1] : 0) return -1;
@@ -598,49 +580,6 @@ src/sql/tds.c row: condition 1 never true alone: if (c->bad || t->quiet) continu
 src/sql/tds.c row: condition 1 never true alone: if (r || c->bad) return r;
 src/sql/tds.c row: condition 2 never false alone: for (size_t i = 0; i < t->ncol && !c->bad && !r; i++) {
 src/sql/tds.c row: condition 2 never true alone: if (!(bits && bits[i / 8] >> (i % 8) & 1) && value(c, &t->col[i], &t->plp, &s, &n)) return -1;
-src/sql/tds.c send_msg: condition 0 never false alone: if (net_send(&t->net, p, k + 8)) return -1;
-src/sql/tds.c send_msg: condition 0 never false alone: } while (n);
-src/sql/tds.c send_msg: condition 0 never true alone: if (net_send(&t->net, p, k + 8)) return -1;
-src/sql/tds.c send_msg: condition 0 never true alone: } while (n);
-src/sql/tds.c send_msg: not run: char p[32768] = {(char)type, k == n, (char)((k + 8) / 256), (char)(k + 8), 0, 0, (char)id++, 0};
-src/sql/tds.c send_msg: not run: if (net_send(&t->net, p, k + 8)) return -1;
-src/sql/tds.c send_msg: not run: memcpy(p + 8, s, k);
-src/sql/tds.c send_msg: not run: return net_flush(&t->net);
-src/sql/tds.c send_msg: not run: s += k, n -= k;
-src/sql/tds.c send_msg: not run: size_t k = n < room ? n : room;
-src/sql/tds.c send_msg: not run: size_t room = t->pkt - 8;
-src/sql/tds.c send_msg: not run: static int send_msg(Tds *t, uint8_t type, const char *s, size_t n)
-src/sql/tds.c send_msg: not run: t->eom = 0;
-src/sql/tds.c send_msg: not run: uint8_t id = 1;
-src/sql/tds.c send_msg: not run: } while (n);
-src/sql/tds.c tds_batch: condition 0 never false alone: if (!r) t->state = TDS_BUSY;
-src/sql/tds.c tds_batch: condition 0 never false alone: if (t->state != TDS_READY) return -1;
-src/sql/tds.c tds_batch: condition 0 never false alone: return r ? -1 : 0;
-src/sql/tds.c tds_batch: condition 0 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 0 never true alone: if (!r) t->state = TDS_BUSY;
-src/sql/tds.c tds_batch: condition 0 never true alone: if (t->state != TDS_READY) return -1;
-src/sql/tds.c tds_batch: condition 0 never true alone: return r ? -1 : 0;
-src/sql/tds.c tds_batch: condition 0 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 1 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 1 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 2 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 2 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 3 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 3 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 4 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 4 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 5 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 5 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 6 never false alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: condition 6 never true alone: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
-src/sql/tds.c tds_batch: not run: Str b = {0}; /* ALL_HEADERS: the transaction descriptor, one request outstanding */
-src/sql/tds.c tds_batch: not run: if (!r) t->state = TDS_BUSY;
-src/sql/tds.c tds_batch: not run: if (t->state != TDS_READY) return -1;
-src/sql/tds.c tds_batch: not run: int r = put_le(&b, 22, 4) || put_le(&b, 18, 4) || put_le(&b, 2, 2) || put_le(&b, t->txn, 8) || put_le(&b, 1, 4)
-src/sql/tds.c tds_batch: not run: int tds_batch(Tds *t, const char *sql)
-src/sql/tds.c tds_batch: not run: return r ? -1 : 0;
-src/sql/tds.c tds_batch: not run: str_free(&b);
-src/sql/tds.c tds_batch: not run: || put_utf16(&b, sql) || send_msg(t, 0x01, b.s, b.n);
 src/sql/tds.c tds_cancel: condition 0 never false alone: if (t->state != TDS_BUSY) return 0;
 src/sql/tds.c tds_cancel: condition 0 never false alone: return net_send(&t->net, h, 8) || net_flush(&t->net) ? -1 : 0;
 src/sql/tds.c tds_cancel: condition 0 never true alone: if (t->state != TDS_BUSY) return 0;
@@ -660,98 +599,98 @@ src/sql/tds.c tds_io: not run: int tds_io(Tds *t, int readable)
 src/sql/tds.c tds_io: not run: return 0;
 src/sql/tds.c tds_open: condition 0 never false alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
 src/sql/tds.c tds_open: condition 0 never false alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
-src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
-src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9; i++) {
 src/sql/tds.c tds_open: condition 0 never false alone: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
 src/sql/tds.c tds_open: condition 0 never false alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never false alone: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
 src/sql/tds.c tds_open: condition 0 never false alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never false alone: if (net_open(&t->net, host, port, trust)) return -1;
-src/sql/tds.c tds_open: condition 0 never false alone: if (put_utf16(&v, str[i])) return -1;
-src/sql/tds.c tds_open: condition 0 never false alone: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
 src/sql/tds.c tds_open: condition 0 never false alone: return r ? -1 : 0;
-src/sql/tds.c tds_open: condition 0 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 0 never false alone: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0 : 0x0083E0, 4)
-src/sql/tds.c tds_open: condition 0 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
 src/sql/tds.c tds_open: condition 0 never true alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
 src/sql/tds.c tds_open: condition 0 never true alone: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
-src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
-src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9; i++) {
 src/sql/tds.c tds_open: condition 0 never true alone: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
 src/sql/tds.c tds_open: condition 0 never true alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never true alone: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
 src/sql/tds.c tds_open: condition 0 never true alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: condition 0 never true alone: if (net_open(&t->net, host, port, trust)) return -1;
-src/sql/tds.c tds_open: condition 0 never true alone: if (put_utf16(&v, str[i])) return -1;
-src/sql/tds.c tds_open: condition 0 never true alone: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
 src/sql/tds.c tds_open: condition 0 never true alone: return r ? -1 : 0;
-src/sql/tds.c tds_open: condition 0 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 0 never true alone: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0 : 0x0083E0, 4)
-src/sql/tds.c tds_open: condition 0 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
-src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 1 never false alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: condition 1 never false alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
-src/sql/tds.c tds_open: condition 1 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 1 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
-src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: condition 1 never true alone: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: condition 1 never true alone: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
-src/sql/tds.c tds_open: condition 1 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 1 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 2 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 2 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 2 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 2 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 3 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 3 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 3 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 3 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 4 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 4 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 4 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 4 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 5 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 5 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 5 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 5 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 6 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 6 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 6 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 6 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 7 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 7 never false alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 7 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 7 never true alone: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
-src/sql/tds.c tds_open: condition 8 never false alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: condition 8 never true alone: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
 src/sql/tds.c tds_open: not run: *t = (Tds){ .pkt = 4096, .state = TDS_PRELOGIN, .net.fd = -1 };
 src/sql/tds.c tds_open: not run: Str v = {0}, sp = {0}, *l = &t->login;
 src/sql/tds.c tds_open: not run: const char *str[9] = {"homeros", user ? user : "", user ? pass : "", "homeros", host, "", "homeros", "", db};
-src/sql/tds.c tds_open: not run: for (int i = 0; i < 9 && !r; i++) r = put_le(l, off, 2) || put_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
 src/sql/tds.c tds_open: not run: for (int i = 0; i < 9; i++) {
 src/sql/tds.c tds_open: not run: for (size_t j = at; j < v.n; j++) v.s[j] = (char)(((unsigned char)v.s[j] % 16 * 16 + (unsigned char)v.s[j] / 16) ^ 0xA5);
 src/sql/tds.c tds_open: not run: if (!user && net_sspi(&t->net, spn, NULL, 0, &sp) < 0) return -1;
 src/sql/tds.c tds_open: not run: if (i == 2) /* the password's bytes: nibbles swapped, then xor 0xA5 */
 src/sql/tds.c tds_open: not run: if (inst && (port = net_browse(host, 1434, inst, t->net.err, sizeof t->net.err)) < 0) return -1;
 src/sql/tds.c tds_open: not run: if (net_open(&t->net, host, port, trust)) return -1;
-src/sql/tds.c tds_open: not run: if (put_utf16(&v, str[i])) return -1;
-src/sql/tds.c tds_open: not run: if (send_msg(t, 0x12, pre, sizeof pre)) return -1;
-src/sql/tds.c tds_open: not run: int r = put_le(l, 94 + v.n + sp.n, 4) || put_le(l, 0x74000004, 4) || put_le(l, 4096, 4) || put_le(l, 7, 4) || put_le(l, (uint64_t)getpid(), 4)
 src/sql/tds.c tds_open: not run: int tds_open(Tds *t, const char *host, int port, const char *inst, const char *user, const char *pass, const char *db, int trust)
 src/sql/tds.c tds_open: not run: len[i] = (uint16_t)((v.n - at) / 2);
 src/sql/tds.c tds_open: not run: memset(v.s, 0, v.n), str_free(&v), str_free(&sp);
-src/sql/tds.c tds_open: not run: r = r || str_add(l, "\0\0\0\0\0\0", 6) || put_le(l, off + sp.n * 65536, 4) || put_le(l, off + sp.n, 4) || put_le(l, off + sp.n, 4)
 src/sql/tds.c tds_open: not run: return r ? -1 : 0;
 src/sql/tds.c tds_open: not run: size_t at = v.n;
 src/sql/tds.c tds_open: not run: snprintf(spn, sizeof spn, "MSSQLSvc/%s:%d", t->net.name, port);
 src/sql/tds.c tds_open: not run: uint16_t off = 94, len[9];
-src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || put_le(l, 0x409, 4);
-src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || put_le(l, user ? 0x0003E0 : 0x0083E0, 4)
-src/sql/tds.c tds_open: not run: || put_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never false alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never false alone: if (tds_send(t, 0x12, pre, sizeof pre)) return -1;
+src/sql/tds.c tds_open: condition 0 never false alone: if (tds_utf16(&v, str[i])) return -1;
+src/sql/tds.c tds_open: condition 0 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 0 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 0 never false alone: || tds_le(l, 0, 4) || tds_le(l, user ? 0x0003E0 : 0x0083E0, 4)
+src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never true alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 0 never true alone: if (tds_send(t, 0x12, pre, sizeof pre)) return -1;
+src/sql/tds.c tds_open: condition 0 never true alone: if (tds_utf16(&v, str[i])) return -1;
+src/sql/tds.c tds_open: condition 0 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 0 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 0 never true alone: || tds_le(l, 0, 4) || tds_le(l, user ? 0x0003E0 : 0x0083E0, 4)
+src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never false alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 1 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never true alone: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: condition 1 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 1 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 2 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 2 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 2 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 2 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 3 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 3 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 3 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 3 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 4 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 4 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 4 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 4 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 5 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 5 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 5 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 5 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 6 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 6 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 6 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 6 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 7 never false alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 7 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 7 never true alone: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: condition 7 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 8 never false alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: condition 8 never true alone: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: not run: for (int i = 0; i < 9 && !r; i++) r = tds_le(l, off, 2) || tds_le(l, len[i], 2), off = (uint16_t)(off + 2 * len[i]);
+src/sql/tds.c tds_open: not run: if (tds_send(t, 0x12, pre, sizeof pre)) return -1;
+src/sql/tds.c tds_open: not run: if (tds_utf16(&v, str[i])) return -1;
+src/sql/tds.c tds_open: not run: int r = tds_le(l, 94 + v.n + sp.n, 4) || tds_le(l, 0x74000004, 4) || tds_le(l, 4096, 4) || tds_le(l, 7, 4) || tds_le(l, (uint64_t)getpid(), 4)
+src/sql/tds.c tds_open: not run: r = r || str_add(l, "\0\0\0\0\0\0", 6) || tds_le(l, off + sp.n * 65536, 4) || tds_le(l, off + sp.n, 4) || tds_le(l, off + sp.n, 4)
+src/sql/tds.c tds_open: not run: || tds_le(l, 0, 4) || str_add(l, v.s, v.n) || str_add(l, sp.s, sp.n);
+src/sql/tds.c tds_open: not run: || tds_le(l, 0, 4) || tds_le(l, 0x409, 4);
+src/sql/tds.c tds_open: not run: || tds_le(l, 0, 4) || tds_le(l, user ? 0x0003E0 : 0x0083E0, 4)
 src/sql/tds.c tds_parse: condition 0 never true alone: else if (t->at > 65536) memmove(t->msg.s, t->msg.s + t->at, t->msg.n - t->at), t->msg.n -= t->at, t->at = 0;
 src/sql/tds.c tds_parse: condition 0 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
 src/sql/tds.c tds_parse: condition 1 never true alone: if (!t->eom && t->msg.n - t->at < 2 * t->tried) return 0;
@@ -764,7 +703,6 @@ src/sql/tds.c token: condition 0 never false alone: if (k != 0xFF && !(st & 1) &
 src/sql/tds.c token: condition 0 never false alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 0 never false alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 0 never false alone: if (n && !col) return -1;
-src/sql/tds.c token: condition 0 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 0 never false alone: long z = p ? match_num(&p, p + v.n) : -1;
 src/sql/tds.c token: condition 0 never false alone: name(c, 0, t->quiet ? NULL : &t->out);
 src/sql/tds.c token: condition 0 never false alone: return r ? -1 : 0;
@@ -784,16 +722,12 @@ src/sql/tds.c token: condition 0 never true alone: if (t->quiet && no == 3980) r
 src/sql/tds.c token: condition 0 never true alone: if (t->state == TDS_LOGIN && k == 0xAA)
 src/sql/tds.c token: condition 0 never true alone: if (ty == 9 || ty == 10) t->txn = 0;
 src/sql/tds.c token: condition 0 never true alone: if (typeinfo(c, &col[i])) { snprintf(t->net.err, sizeof t->net.err, "unknown type 0x%02X", col[i].type); return -1; }
-src/sql/tds.c token: condition 0 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
-src/sql/tds.c token: condition 0 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 0 never true alone: return r ? -1 : 0;
 src/sql/tds.c token: condition 0 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 1 never false alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 1 never false alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
 src/sql/tds.c token: condition 1 never false alone: if (t->state == TDS_LOGIN && k == 0xAA)
 src/sql/tds.c token: condition 1 never false alone: if (ty == 8 && num(&e, 1) == 8) t->txn = num(&e, 8);
-src/sql/tds.c token: condition 1 never false alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
-src/sql/tds.c token: condition 1 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 1 never false alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, NET_END, 2)) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (!t->quiet && str_add(&t->out, i ? "\t" : NET_HEAD, 1)) return -1;
@@ -803,19 +737,13 @@ src/sql/tds.c token: condition 1 never true alone: if (n && !col) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
 src/sql/tds.c token: condition 1 never true alone: if (t->quiet && no == 3980) return 0; /* our own cancel aborting a procedure (as Postgres's 57014) */
 src/sql/tds.c token: condition 1 never true alone: if (t->state == TDS_LOGIN && k == 0xAA)
-src/sql/tds.c token: condition 1 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: send_msg's buffer holds one */
-src/sql/tds.c token: condition 1 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 1 never true alone: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
 src/sql/tds.c token: condition 2 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
-src/sql/tds.c token: condition 2 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 1 never true alone: if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 2 never true alone: if (k == 0xFD && !(st & 1) && t->state == TDS_LOGIN) t->state = t->net.err[0] ? TDS_DEAD : TDS_READY;
 src/sql/tds.c token: condition 2 never true alone: if (st & 0x10 && !t->quiet && str_addf(&t->out, "(%llu row%s affected)\n", (unsigned long long)cnt, cnt == 1 ? "" : "s")) return -1;
-src/sql/tds.c token: condition 2 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 3 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
-src/sql/tds.c token: condition 3 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 3 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
-src/sql/tds.c token: condition 3 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: condition 4 never false alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
 src/sql/tds.c token: condition 3 never true alone: if (r || net_u16(&t->out, tx, tn, 0, 1) || (k == 0xAA && str_add(&t->out, NET_ERR, 1)) || ch(&t->out, '\n')) return -1;
 src/sql/tds.c token: condition 4 never true alone: if (k != 0xFF && !(st & 1) && (t->state == TDS_BUSY || (t->state == TDS_CANCEL && st & 0x20))) t->state = TDS_READY, t->quiet = 0;
@@ -826,13 +754,24 @@ src/sql/tds.c token: not run: case 0xAE: /* FEATUREEXTACK */
 src/sql/tds.c token: not run: case 0xE4: take(c, (size_t)num(c, 4)); return 0; /* SESSIONSTATE */
 src/sql/tds.c token: not run: case 0xED: { /* SSPI: the Windows login's next token from the server; ours goes back as an SSPI message */
 src/sql/tds.c token: not run: const char *p = (const char *)take(c, len);
-src/sql/tds.c token: not run: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && send_msg(t, 0x11, o.s, o.n)));
 src/sql/tds.c token: not run: return 0;
 src/sql/tds.c token: not run: return r ? -1 : 0;
 src/sql/tds.c token: not run: size_t len = (size_t)num(c, 2);
 src/sql/tds.c token: not run: snprintf(t->net.err, sizeof t->net.err, "%.*s", (int)(t->out.n - mark - 3), t->out.s + mark + 1);
 src/sql/tds.c token: not run: str_free(&o);
 src/sql/tds.c token: not run: while (!c->bad && num(c, 1) != 0xFF) take(c, (size_t)num(c, 4));
+src/sql/tds.c token: condition 0 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 0 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: tds_send's buffer holds one */
+src/sql/tds.c token: condition 0 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 1 never false alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: tds_send's buffer holds one */
+src/sql/tds.c token: condition 1 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 1 never true alone: if (z >= 512 && z <= 32767) t->pkt = (uint32_t)z; /* [MS-TDS]'s range: tds_send's buffer holds one */
+src/sql/tds.c token: condition 1 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 2 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 2 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 3 never false alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: condition 3 never true alone: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
+src/sql/tds.c token: not run: int r = p && (net_sspi(&t->net, NULL, p, len, &o) < 0 || (o.n && tds_send(t, 0x11, o.s, o.n)));
 src/sql/tds.c typeinfo: condition 0 never false alone: for (uint64_t p = num(c, 1); p > 0 && !c->bad; p--) name(c, 1, NULL);
 src/sql/tds.c typeinfo: condition 0 never false alone: if (k->type != IMAGE) take(c, 5);
 src/sql/tds.c typeinfo: condition 0 never false alone: return c->bad ? 0 : -1; /* no type byte yet is a short token, not an unknown type (the fuzzer) */
@@ -864,6 +803,10 @@ src/sql/tds.c value: not run: case TEXT: case NTEXT: case IMAGE: {
 src/sql/tds.c value: not run: if (!p) return 0;
 src/sql/tds.c value: not run: take(c, p + 8); /* text pointer, timestamp */
 src/sql/tds.c value: not run: uint64_t p = num(c, 1);
+src/sql/tds_send.c tds_batch: condition 1 never true alone: || tds_utf16(&b, sql) || tds_send(t, 0x01, b.s, b.n);
+src/sql/tds_send.c tds_batch: condition 2 never true alone: || tds_utf16(&b, sql) || tds_send(t, 0x01, b.s, b.n);
+src/sql/tds_send.c tds_batch: condition 3 never true alone: || tds_utf16(&b, sql) || tds_send(t, 0x01, b.s, b.n);
+src/sql/tds_send.c tds_batch: condition 4 never true alone: || tds_utf16(&b, sql) || tds_send(t, 0x01, b.s, b.n);
 src/text/text.c text_free: condition 0 never false alone: if (t->r.p) drop(t->r.p, t->h);
 src/text/text.c text_new: condition 0 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
 src/text/text.c text_new: condition 1 never true alone: if (!t || !(t->r.p = calloc(1, sizeof *t->r.p)) || text_insert(t, 0, s, n)) {
@@ -922,4 +865,3 @@ src/undo/undo.c undo_time: condition 0 never false alone: for (int round = 1; ro
 src/undo/undo.c undo_time: condition 0 never true alone: if (!h) return 1;
 src/undo/undo.c undo_time: condition 2 never false alone: else if (h->alt_next && h->alt_next->walk != u->nomark && h->alt_next->walk != u->mark)
 src/undo/undo.c undo_time: condition 2 never false alone: else if (h->next && !h->alt_prev && h->next->walk != u->nomark && h->next->walk != u->mark) {
-src/uni/uni.c uni_cp: condition 1 never true alone: return k == 1 && s[i] >= 0x80 ? 0xFFFD : dec(s, n, i, k);

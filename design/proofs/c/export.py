@@ -4,9 +4,9 @@ import hashlib, json, os, re, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.normpath(here + "/../../..")
 front = sys.argv[1]; out = here + "/c/csyntax"
 used = set()
-for unit in "u16", "main", "jr", "fl", "rl":
+for unit in "u16", "main", "jr", "fl", "rl", "sq", "sp":
     src = root + "/src/lsp/u16.c" if unit == "u16" else f"{here}/c/{unit}.c"
-    ask = {"root": front, "source": src, "preprocessor": [f"-I{root}/include", f"-I{root}/src", f"-I{root}/src/file"], "language": [], "standard": "c18",
+    ask = {"root": front, "source": src, "preprocessor": [f"-I{root}/include", f"-I{root}/src", f"-I{root}/src/file", f"-I{root}/src/sql"], "language": [], "standard": "c18",
            "configuration": {"pic": False, "pie": False, "common": False, "optimization": "O0"}, "preprocessed": f"{out}/{unit}.i", "csyntax": f"{out}/{unit}.json"}
     r = subprocess.run([front + "/bin/bridge"], input=json.dumps(ask) + "\n", text=True, capture_output=True, env={**os.environ, "COMPCERT_CONFIG": front + "/compcert.ini"})
     if '"ok":true' not in r.stdout: sys.exit(f"{unit}: {r.stdout[:500]} {r.stderr[-500:]}")

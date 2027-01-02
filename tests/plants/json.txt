@@ -9,7 +9,7 @@ json: a line comment runs past its line (test_json)~test TESTS=json~~src/syntax/
 json: a block comment ends a byte early (test_json)~test TESTS=json~~src/syntax/tsql.c~c < 0 ? p : p + 2;~c < 0 ? p : p + 1;
 json: an unclosed block comment is no comment (test_json, lines)~test TESTS=json~~src/syntax/tsql.c~return *k = TQ_COMMENT, c < 0 ? p : p + 2;~return *k = c < 0 ? TQ_OP : TQ_COMMENT, c < 0 ? p : p + 2;
 json: a minus starts no number (test_json)~test TESTS=json~~src/syntax/tsql.c~(c == '-' && is_digit(d))) return~(c == '+' && is_digit(d))) return
-json: an exponent takes no plus (test_json, lines)~test TESTS=json~~src/syntax/tsql.c~if ((c = tsql_byte(r, e)) == '+' || c == '-') e++;~if ((c = tsql_byte(r, e)) == '-') e++;
+json: an exponent takes no plus (test_json, lines)~test TESTS=json~~src/syntax/tsql_lex.h~if ((c = tsql_byte(r, e)) == '+' || c == '-') e++;~if ((c = tsql_byte(r, e)) == '-') e++;
 json: a word runs on over digits (test_json)~test TESTS=json~~src/syntax/tsql.c~while ((c = tsql_byte(r, ++p)) >= 'a' && c <= 'z') ;~while ((c = tsql_byte(r, ++p)) >= '0' && c <= 'z') ;
 json: a key's colon is not found past a comment (test_json)~test TESTS=json~~src/syntax/tsql.c~(k == TQ_SPACE || k == TQ_COMMENT); ) e = n;~(k == TQ_SPACE); ) e = n;
 json: a key is a plain string (test_json)~test TESTS=json~~src/syntax/tsql.c~== ':' ? FACE_PROPERTY : FACE_STRING;~== ':' ? FACE_STRING : FACE_STRING;

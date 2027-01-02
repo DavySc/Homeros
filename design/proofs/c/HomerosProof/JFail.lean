@@ -15,13 +15,13 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 abbrev LEN := idOf 17
 abbrev FAIL := idOf 177
 abbrev failJ : statement := skip1 (.Sassign (jf 17 tulong) (tmp 17 tulong))
-abbrev failR : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 234)) (.Evar (idOf 124) (tfun [tint, tlong] tint)) [jf 15 tint, .Ecast (tmp 17 tulong) tlong])) .Sskip) (retS neg1)
+abbrev failR : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 234)) (.Evar (idOf 128) (tfun [tint, tlong] tint)) [jf 15 tint, .Ecast (tmp 17 tulong) tlong])) .Sskip) (retS neg1)
 abbrev appS (r : Nat) (a : expr) (k : Int) (rest : statement) : statement :=
   .Ssequence (.Ssequence (skip1 (.Scall (some (idOf r)) (.Evar (idOf 157) (tfun [tptr tJ, tptr tV, tint] tint)) [.Etempvar JJ (tptr tJ), a, ci k tint])) (.Sifthenelse (tmp r tint) (.Sgoto FAIL) .Sskip)) rest
 
 /-- `fail:` the room the torn base took is given back, if the system will. -/
 theorem wp_fail (O : Sys xi ge) (hj : JLayout ge) {jb : block} {y : Jr} {l : Nat} (hf : f.fn_return = tint) (hl : ∀ k, find_label FAIL f.fn_body k = some (failJ, .Kseq failR k))
-    (hn : PTree.get (idOf 124) e = none) (G : Jown O.toOs m jb y) (gJ : PTree.get JJ le = some (.Vptr jb (ofs 0))) (gL : PTree.get LEN le = some (.Vlong (lr l)))
+    (hn : PTree.get (idOf 128) e = none) (G : Jown O.toOs m jb y) (gJ : PTree.get JJ le = some (.Vptr jb (ofs 0))) (gL : PTree.get LEN le = some (.Vlong (lr l)))
     (hq : ∀ t m', Only (JW O.toOs jb) m m' → Jown O.toOs m' jb { y with len := l } → (O.ops y.fd t = [.cut l] ∨ O.ops y.fd t = []) →
       ∃ m3, Mem.free_list m' (blocks_of_env ge e) = some m3 ∧ Q.ret t (.Vint (ir (-1))) m3) : Wp xi ge f (.Sgoto FAIL) Q e le m := by
   have ej : ∀ {le1 m1}, PTree.get JJ le1 = some (.Vptr jb (ofs 0)) → Exec.evalExpr ge e le1 m1 jE = some (.Vptr jb (ofs 0)) := fun h => by simp only [Exec.evalExpr, h]; rfl
@@ -39,7 +39,7 @@ theorem wp_fail (O : Sys xi ge) (hj : JLayout ge) {jb : block} {y : Jr} {l : Nat
 
 /-- `if (append(j, a, k)) goto fail;` then `rest`. -/
 theorem wp_app (O : Sys xi ge) (hj : JLayout ge) (ha : appendFn O.toOs) {jb vb : block} {y : Jr} {l r : Nat} {k : Int} {ps : List Pc} {a : expr} {rest : statement} (hf : f.fn_return = tint)
-    (hl : ∀ k, find_label FAIL f.fn_body k = some (failJ, .Kseq failR k)) (hn : PTree.get (idOf 124) e = none) (hn' : PTree.get (idOf 157) e = none)
+    (hl : ∀ k, find_label FAIL f.fn_body k = some (failJ, .Kseq failR k)) (hn : PTree.get (idOf 128) e = none) (hn' : PTree.get (idOf 157) e = none)
     (hr : [JJ, LEN].contains (idOf r) = false) (gJ : PTree.get JJ le = some (.Vptr jb (ofs 0))) (gL : PTree.get LEN le = some (.Vlong (lr l)))
     (hk : k = ps.length) (hva : Exec.evalExpr ge e le m a = some (.Vptr vb (ofs 0))) (hca : sem_cast (.Vptr vb (ofs 0)) (typeof a) (tptr tV) m = some (.Vptr vb (ofs 0)))
     (G : Given O.toOs m jb y vb 0 ps)

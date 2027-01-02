@@ -19,25 +19,25 @@ abbrev varsM : List (ident × type) := fl.fn.main.fn_vars
 abbrev toldTy : List type := [tptr (tptr tschar), tptr (tptr tTx), tptr tulong, tptr tint, tptr (tptr tFid), tptr tint, tptr (tptr tschar), tptr tulong]
 abbrev adr (i : Nat) (t : type) : expr := .Eaddrof (.Evar (idOf i) t) (tptr t)
 kernel_rfl mainS_body : fl.body.main = .Ssequence
-  (.Ssequence (skip1 (.Scall none (.Evar (idOf 167) (tfun toldTy .Tvoid)) [adr 124 (tptr tschar), adr 85 (tptr tTx), adr 78 tulong, adr 87 tint, adr 122 (tptr tFid), adr 138 tint, adr 139 (tptr tschar), adr 140 tulong]))
-    (.Ssequence (skip1 (.Scall (some (idOf 189)) (.Evar (idOf 161) (tfun inplaceTy tint)) [.Evar (idOf 124) (tptr tschar), .Evar (idOf 85) (tptr tTx), .Evar (idOf 78) tulong, .Evar (idOf 87) tint, .Evar (idOf 122) (tptr tFid), .Evar (idOf 138) tint, .Evar (idOf 139) (tptr tschar), .Evar (idOf 140) tulong]))
-      (.Sreturn (some (tmp 189 tint)))))
+  (.Ssequence (skip1 (.Scall none (.Evar (idOf 193) (tfun toldTy .Tvoid)) [adr 134 (tptr tschar), adr 92 (tptr tTx), adr 85 tulong, adr 94 tint, adr 132 (tptr tFid), adr 148 tint, adr 149 (tptr tschar), adr 150 tulong]))
+    (.Ssequence (skip1 (.Scall (some (idOf 215)) (.Evar (idOf 171) (tfun inplaceTy tint)) [.Evar (idOf 134) (tptr tschar), .Evar (idOf 92) (tptr tTx), .Evar (idOf 85) tulong, .Evar (idOf 94) tint, .Evar (idOf 132) (tptr tFid), .Evar (idOf 148) tint, .Evar (idOf 149) (tptr tschar), .Evar (idOf 150) tulong]))
+      (.Sreturn (some (tmp 215 tint)))))
   (retI 0)
 
 /-- `main`'s variables hold what `file_save` is to be called with. -/
 structure ToldAt (a : Arg) (V : ident → block) (m : mem) : Prop where
-  path : Mem.load Mptr m (V (idOf 124)) (zOfInt (0 : Nat)) = some (.Vptr a.pb (ofs 0))
-  text : Mem.load Mptr m (V (idOf 85)) (zOfInt (0 : Nat)) = some (.Vptr a.xb (ofs 0))
-  n : Mem.load .Mint64 m (V (idOf 78)) (zOfInt (0 : Nat)) = some (.Vlong (lr a.n))
-  dos : Mem.load .Mint32 m (V (idOf 87)) (zOfInt (0 : Nat)) = some (Val.of_bool a.dos)
-  id : Mem.load Mptr m (V (idOf 122)) (zOfInt (0 : Nat)) = some (.Vptr a.ib (ofs 0))
-  force : Mem.load .Mint32 m (V (idOf 138)) (zOfInt (0 : Nat)) = some (Val.of_bool a.force)
-  kept : Mem.load Mptr m (V (idOf 139)) (zOfInt (0 : Nat)) = some (.Vptr a.kb (ofs 0))
-  ksz : Mem.load .Mint64 m (V (idOf 140)) (zOfInt (0 : Nat)) = some (.Vlong (lr a.ksz))
+  path : Mem.load Mptr m (V (idOf 134)) (zOfInt (0 : Nat)) = some (.Vptr a.pb (ofs 0))
+  text : Mem.load Mptr m (V (idOf 92)) (zOfInt (0 : Nat)) = some (.Vptr a.xb (ofs 0))
+  n : Mem.load .Mint64 m (V (idOf 85)) (zOfInt (0 : Nat)) = some (.Vlong (lr a.n))
+  dos : Mem.load .Mint32 m (V (idOf 94)) (zOfInt (0 : Nat)) = some (Val.of_bool a.dos)
+  id : Mem.load Mptr m (V (idOf 132)) (zOfInt (0 : Nat)) = some (.Vptr a.ib (ofs 0))
+  force : Mem.load .Mint32 m (V (idOf 148)) (zOfInt (0 : Nat)) = some (Val.of_bool a.force)
+  kept : Mem.load Mptr m (V (idOf 149)) (zOfInt (0 : Nat)) = some (.Vptr a.kb (ofs 0))
+  ksz : Mem.load .Mint64 m (V (idOf 150)) (zOfInt (0 : Nat)) = some (.Vlong (lr a.ksz))
 
 /-- The world: from the program's start (`init`) it asks for the save `a`, and does nothing to the files that the model does not know of. -/
-def Told (O : Fs xi ge) (T : FText xi ge) (a : Arg) (init : mem → Prop) : Prop := ∀ V : ident → block, Calls xi ge (idOf 167) toldTy .Tvoid
-  { pre := fun args m => args = [.Vptr (V (idOf 124)) (ofs 0), .Vptr (V (idOf 85)) (ofs 0), .Vptr (V (idOf 78)) (ofs 0), .Vptr (V (idOf 87)) (ofs 0), .Vptr (V (idOf 122)) (ofs 0), .Vptr (V (idOf 138)) (ofs 0), .Vptr (V (idOf 139)) (ofs 0), .Vptr (V (idOf 140)) (ofs 0)] ∧
+def Told (O : Fs xi ge) (T : FText xi ge) (a : Arg) (init : mem → Prop) : Prop := ∀ V : ident → block, Calls xi ge (idOf 193) toldTy .Tvoid
+  { pre := fun args m => args = [.Vptr (V (idOf 134)) (ofs 0), .Vptr (V (idOf 92)) (ofs 0), .Vptr (V (idOf 85)) (ofs 0), .Vptr (V (idOf 94)) (ofs 0), .Vptr (V (idOf 132)) (ofs 0), .Vptr (V (idOf 148)) (ofs 0), .Vptr (V (idOf 149)) (ofs 0), .Vptr (V (idOf 150)) (ofs 0)] ∧
       ∃ m₀ e, init m₀ ∧ Lcl ge m₀ varsM e m V
     post := fun _ m t _ m' => O.acts t = [] ∧ Only (fun _ _ => True) m m' ∧ ToldAt a V m' ∧ Pre O T a m' }
 
@@ -52,7 +52,7 @@ theorem saved_int {O : Fs xi ge} {T : FText xi ge} {a : Arg} {args m t v m'} (h 
   · rcases h with ⟨_, _, -, h, -⟩ | ⟨-, ⟨-, h⟩ | ⟨h, -⟩⟩ <;> exact ⟨_, h⟩
   · exact ⟨_, h⟩
 
-theorem mainS_ok (O : Fs xi ge) (T : FText xi ge) (a : Arg) {init : mem → Prop} (told : Told O T a init) (save : Calls xi ge (idOf 161) inplaceTy tint (saveSpec O T a)) :
+theorem mainS_ok (O : Fs xi ge) (T : FText xi ge) (a : Arg) {init : mem → Prop} (told : Told O T a init) (save : Calls xi ge (idOf 171) inplaceTy tint (saveSpec O T a)) :
     Satisfies xi ge (.Internal fl.fn.main) { pre := fun args m => args = [] ∧ init m, post := fun _ _ t v _ => ∃ r, v = .Vint r ∧ Saved O T a t r } := by
   let le0 := create_undef_temps fl.fn.main.fn_temps
   have hnd : (varsM.map Prod.fst).Nodup := by decide

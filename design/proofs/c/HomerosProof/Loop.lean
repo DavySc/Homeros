@@ -173,7 +173,7 @@ theorem wp_isB {rest : statement} (K : TextMake T) (hl : Layout ge) (hc : cmpFn 
     · rw [decide_eq_true h]
       apply wp_seq
       have h7 : (r.take 7).length = 7 := by simp; omega
-      refine wp_cmpS hc (hv.none _ (by decide)) 226 (x := r.take 7) (y := NAME) (eval_p (B := P.blk P.r) hl hv' hrd) rfl (vb := .Vptr P.g (ofs 0)) ?_ rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr])
+      refine wp_cmpS hc (hv.none _ (by decide)) (t := 226) (x := r.take 7) (y := NAME) (eval_p (B := P.blk P.r) hl hv' hrd) rfl (vb := .Vptr P.g (ofs 0)) ?_ rfl (vn := .Vint (ir 7)) (by simp only [Exec.evalExpr])
         (by rw [h7]; rfl) ?_ hg.split.1 h7 fun i hi => ?_
       · simp only [Exec.evalExpr, Exec.lvalOfVar, hv.none jr.id.MAGIC (by decide), hM]; rfl
       · have h3 := hrd.src

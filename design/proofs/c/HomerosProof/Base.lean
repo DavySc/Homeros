@@ -48,7 +48,7 @@ abbrev takeR (out n : expr) : statement :=
   skip1 (.Scall none (.Evar jr.id.take (tfun [tptr tRd, tptr .Tvoid, tulong] .Tvoid)) [.Etempvar R (tptr tRd), out, n])
 abbrev addr (i : ident) (t : type) : expr := .Eaddrof (.Evar i t) (tptr t)
 abbrev retS (r : expr) : statement := skip1 (.Sreturn (some r))
-abbrev errS (t : Nat) : statement := .Ssequence (skip1 (.Scall (some (idOf t)) (.Evar (idOf 121) (tfun [] (tptr tint))) []))
+abbrev errS (t : Nat) : statement := .Ssequence (skip1 (.Scall (some (idOf t)) (.Evar (idOf 125) (tfun [] (tptr tint))) []))
   (.Sassign (.Ederef (tmp t (tptr tint)) tint) (ci 17 tint))
 abbrev cmpS (t : Nat) (a b n : expr) : statement :=
   skip1 (.Scall (some (idOf t)) (.Evar jr.id.memcmp (tfun [tptr .Tvoid, tptr .Tvoid, tulong] tint)) [a, b, n])
@@ -71,7 +71,7 @@ abbrev magicS : statement := .Ssequence (.Ssequence
   (thenRet 230 (ci 0 tint))
 abbrev shortB : statement := .Ssequence (skip1 (orS 231 noOk (.Ebinop .Ogt lenV nE tint))) (thenRet 231 (ci 0 tint))
 abbrev sumB : statement := skip1 (.Sifthenelse (.Eunop .Onotbool oldT tint)
-  (skip1 (.Scall none (.Evar jr.id.sum_text (tfun [tptr tulong, tptr tschar, tulong] .Tvoid)) [hA, baseT, .Ecast lenV tulong])) .Sskip)
+  (skip1 (.Scall none (.Evar jr.id.str_sum (tfun [tptr tulong, tptr tschar, tulong] .Tvoid)) [hA, baseT, .Ecast lenV tulong])) .Sskip)
 abbrev hashE : expr := .Evar jr.id.str_hash (tfun [tuint, tptr .Tvoid, tulong] tuint)
 abbrev wantS : statement := .Ssequence (.Ssequence
     (skip1 (.Sifthenelse oldT (skip1 (.Sset (idOf 232) (.Ecast (.Ebinop .Osub pE (ci 4 tint) (tptr tschar)) (tptr tschar))))

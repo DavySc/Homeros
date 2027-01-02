@@ -52,7 +52,8 @@ static long go_line(TsqlRd *r, size_t p, size_t z, size_t *e)
 
 long sql_split(const Text *t, size_t a, size_t z, SqlBatches *out)
 {
-	TsqlRd r = { .t = t };
+	TsqlRd r;
+	r.t = t, r.a = r.n = 0;   /* tsql_byte fills its 4 KB window, tsql_token sets open, before either is read */
 	size_t start = a, line = 1;
 	int lead = 1;   /* only blanks and block comments so far on this line */
 	out->n = 0;
@@ -103,7 +104,8 @@ int sql_vars(const Text *t, size_t a, size_t z, Str *out, Str *decls)
 		"begin", "end", "exec", "execute", "print", "return", "with", "declare", "create", "alter", "drop",
 		"truncate", "open", "fetch", "close", "deallocate", "raiserror", "throw", "goto", "use", "waitfor", NULL };
 	static const char *const routine[] = { "proc", "procedure", "function", "trigger", NULL };
-	TsqlRd r = { .t = t };
+	TsqlRd r;
+	r.t = t, r.a = r.n = 0;   /* tsql_byte fills its 4 KB window, tsql_token sets open, before either is read */
 	Str decl = { 0 };
 	char w[130], c[130] = "";   /* the token; an EXEC's @name, a parameter's if = follows */
 	/* after: the token before was DECLARE or its comma (1), or EXEC (2);
