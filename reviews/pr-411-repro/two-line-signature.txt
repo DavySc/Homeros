@@ -1,0 +1,17 @@
+# Finding 3: the function after the new one has its parameters on two lines;
+# the new function's first line gets the second parameter's indent.
+$ printf -- "-std=c++20\n" > compile_flags.txt && printf "int total(int n,\n          int m)\n{\n    int sum = n + m;\n    for (int i = 0; i < n; i++) {\n        sum += i;\n    }\n    return sum;\n}\n" > a.cc
+start a.cc
+see NORMAL
+keys /sum;<CR>izz<Esc>
+see undeclared identifier
+keys u
+not undeclared identifier
+keys gg/for (<CR>V2j ca
+see Extract to function
+keys <CR>
+see extracted(n, sum);
+keys <Esc><Esc>:w<CR>
+$ sleep 1; grep -q '^    for (int i' a.cc
+keys :q!<CR>
+end

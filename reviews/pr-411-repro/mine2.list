@@ -1,0 +1,2 @@
+mine 6b: rename_new does not look whether the name is still there~test TESTS=lsp_locs~~src/keys/keys.c~ || memcmp(was, old, w)) return 0;~ || 0 * memcmp(was, old, w)) return 0;
+mine 9b: each line loses all its indent~test TESTS=lsp_locs~~src/keys/keys.c~			if (s > cut) s = cut;¶~			if (s > cut + 99) s = cut;¶

@@ -1,0 +1,17 @@
+# Finding 4: the return type holds the word "extracted"; the type is
+# selected for naming, not the function.
+$ printf -- "-std=c++20\n" > compile_flags.txt && printf "struct extracted_t { int v; };\nextracted_t make(int n)\n{\n    extracted_t r;\n    r.v = n;\n    r.v += 2;\n    return r;\n}\n" > a.cc
+start a.cc
+see NORMAL
+keys /r.v = n<CR>izz<Esc>
+see undeclared identifier
+keys u
+not undeclared identifier
+keys gg/r.v = n<CR>V2j ca
+see Extract to function
+keys <CR>
+see extracted(
+keys zz
+see extracted_t zz(int
+keys <Esc><Esc>:q!<CR>
+end

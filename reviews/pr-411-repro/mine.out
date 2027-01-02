@@ -1,0 +1,21 @@
+caught: test_lsp_locs: 2 of 344 cases differ from Neovim	mine 1: names of an earlier extraction kept
+NOT CAUGHT	mine 2: the name looked for stays set after the edit
+NOT CAUGHT	mine 3: the name looked for stays set after an error
+NOT CAUGHT	mine 4: no undo step closed before the naming
+caught: test_lsp_locs: 3 of 344 cases differ from Neovim	mine 5: one place kept only
+caught(build)	mine 6: rename_new does not look whether the name is still there
+NOT CAUGHT	mine 7: a line ending in a backslash moved
+NOT CAUGHT	mine 8: the closing brace without the place's indent
+caught(build)	mine 9: each line loses all its indent
+NOT CAUGHT	mine 10: the snippet's area ends at the first place
+caught: test_lsp_locs: 3 of 344 cases differ from Neovim	mine 11: the snippet's area starts at the first place given
+NOT CAUGHT	mine 12: a snippet being filled is not ended
+NOT CAUGHT	mine 13: the cursor not put back after the header's rename
+caught: test_lsp_locs: 2 of 344 cases differ from Neovim	mine 14: the cursor not put on the name
+caught: test_lsp_locs: 2 of 344 cases differ from Neovim	mine 15: every extraction taken for a function's
+caught: tests/flow_cpp.txt:40: FAIL command grep -q 'void addUp(int' shop.h && grep -q 'addUp(n, sum);' shop.cc	mine 16: clangd lays out with LLVM's style again
+caught: test_lsp_locs: 3 of 344 cases differ from Neovim	mine 17: the selection's end sent as its start
+NOT CAUGHT	mine 18: the command's answer for another file's server
+caught: test_lsp_locs: 2 of 344 cases differ from Neovim	mine 19: rename_new changes only the first place
+NOT CAUGHT	mine 20: a deeper block keeps its depth when the next function is as deep
+END

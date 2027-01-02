@@ -1,0 +1,19 @@
+caught: tests/test_kitten.c:221: CHECK(ms() - t0 < 400) failed	kitten: every draw arms the timer (redraws hold it back)
+caught: tests/test_kitten.c:211: CHECK(quiet(400)) failed	kitten: the timer arms the next frame itself (wakes a hidden window)
+caught: tests/test_kitten.c:176: CHECK(!gone()) failed	kitten: core_write does not tell it
+caught: tests/test_kitten.c:104: CHECK(t >= want_ms[fr] && t < want_ms[fr] + 35) failed	kitten: the blink as long as a frame
+caught: FAIL test_kitten	kitten: wide eyes
+caught: FAIL test_kitten	kitten: one column too far right
+caught: FAIL test_kitten	kitten: no "@@@" when cut
+caught: tests/test_kitten.c:189: CHECK(strstr(row(8), "-.-")) failed	kitten: a second save restarts it
+caught: tests/test_kitten.c:194: CHECK(gone()) failed	kitten: plays for another buffer's save
+caught: tests/test_kitten.c:180: CHECK(quiet(300)) failed	kitten: a key leaves its timer running
+caught: tests/test_kitten.c:129: CHECK(face_at(7, 14) == FACE_KITTEN_CAT && face_at(7, 22) == FACE_KITTEN_HEART) faile	kitten: the heart in the cat's colour
+caught: tests/test_kitten.c:138: CHECK(face_at(11, 5) == FACE_KITTEN_DIM && face_at(11, 11) == FACE_KITTEN_DIM) failed	kitten: the message loses its colours
+caught: tests/test_kitten.c:202: CHECK(!strcmp(e.msg, "Kitten on save: off")) failed	kitten: the toggle does nothing
+caught: ==6066==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x5070000013a8 at pc 0x564280ebb859 bp 0x7fff	kitten: draws on a screen too small for it (reads outside the grid)
+caught: tests/test_kitten.c:255: CHECK(strstr(row(4), "( o.o )") && strstr(row(5), " > ^ < ")) failed	kitten: ignores a taller command line
+caught: tests/test_kitten.c:257: CHECK(face_at(7, 0) == FACE_KITTEN_CAT && face_at(9, 0) == FACE_NONE) failed	kitten: the message tinted on the screen's last row
+caught: tests/test_kitten.c:199: CHECK(gone()) failed	kitten: plays for a save from a macro
+caught: test_lsp_locs: 1 of 344 cases differ from Neovim	keys: extract: the declaration's next line without indent (test_lsp_locs)
+END

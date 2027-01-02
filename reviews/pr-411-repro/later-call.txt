@@ -1,0 +1,22 @@
+# Finding 2: grn on a function that kept clangd's name changes only the two
+# places of the extraction; a call written since keeps the old name.
+$ printf -- "-std=c++20\n" > compile_flags.txt && printf "int total(int n)\n{\n    int sum = n + 2;\n    for (int i = 0; i < n; i++) {\n        sum += i;\n    }\n    return sum;\n}\n" > a.cc
+start a.cc
+see NORMAL
+keys /sum;<CR>izz<Esc>
+see undeclared identifier
+keys u
+not undeclared identifier
+keys gg/for (<CR>V2j ca
+see Extract to function
+keys <CR>
+see extracted(n, sum);
+keys <Esc><Esc>
+keys /return<CR>Oextracted(n, sum);<Esc>
+keys gg/extracted(n, sum)<CR>grn
+see :Rename extracted
+keys <BS><BS><BS><BS><BS><BS><BS><BS><BS>addUp<CR>
+see void addUp(
+not extracted(n, sum);
+keys :q!<CR>
+end

@@ -1,0 +1,3 @@
+caught(build)	mine 6b: rename_new does not look whether the name is still there
+caught: test_lsp_locs: 1 of 344 cases differ from Neovim	mine 9b: each line loses all its indent
+END
