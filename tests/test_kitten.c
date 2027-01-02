@@ -260,13 +260,14 @@ static void small(void)
 
 int main(void)
 {
+	CHECK(!setenv("PATH", "", 1));   /* main.c starts no clangd, whose answer would wake tick() early */
 	CHECK(mkdtemp(dir));
 	frames();
 	colours();
 	rules();
 	small();
 	char cmd[600];
-	snprintf(cmd, sizeof cmd, "rm -rf %s", dir);
+	snprintf(cmd, sizeof cmd, "/bin/rm -rf %s", dir);
 	CHECK(!system(cmd));
 	grid_free(&g);
 	puts("test_kitten: the frames of my-nvim's kitten, its timing and rules");
