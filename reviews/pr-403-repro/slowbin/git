@@ -1,0 +1,4 @@
+#!/bin/sh
+# git, every answer 1 s late (for d_late_git.txt)
+sleep 1
+exec /usr/bin/git "$@"

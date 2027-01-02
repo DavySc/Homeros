@@ -1,0 +1,15 @@
+caught(build)	m1 core_tool ignores split
+caught: tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed	m2 Racket's interactions stay read-only
+NOT CAUGHT	m3 a text's buffer stays when its window cannot be made
+NOT CAUGHT	m4 Git's side windows made as not split
+NOT CAUGHT	m5 the comparison's windows made as not split
+NOT CAUGHT	m6 a file's buffer is filled though the message says dropped
+caught: tests/test_core_contract.c:576: CHECK(text_len(e.buf->text) == was && strstr(e.msg, "is a file")) failed	m7 a file's buffer kept without a message
+NOT CAUGHT	m8 core_tool does not give the number back
+NOT CAUGHT	m9 Git status made as a split's buffer
+caught: tests/test_forge.c:337: CHECK(windows() == 2 && page_here(&e, &inbox_screen) == p && !strcmp(wrote, "Hello")) 	m10 a text's window gets a tool buffer, not the file's
+NOT CAUGHT	m11 core_tool takes an existing buffer's flags back
+caught: tests/test_sql_editor.c:1013: CHECK(strstr(c1->status, "14 rows \xc2\xb7 ") && strstr(c1->status, "ms / master	m12 the comparison's later windows keep a buffer of their own each run
+caught: tests/test_sql_explore.c:489: CHECK(to(query) && to(e.wins) && onin("red ", "dbo.v1") && sql_def(&e) == 1 && s	m13 New Query splits from any window
+caught: tests/test_tools_dash.c:217: CHECK(!on_grid("Find File") && !tools_key(&e, 'q')) failed	m14 the start screen stays over a tool only while it is empty
+END

@@ -1,0 +1,133 @@
+caught: tests/test_keys_map.c:486: CHECK(d.tab == d.tabs->next && !d.tab->next) failed	core: closing a tab page enters the first one, not alt_tabpage() (test_keys_map)
+caught: tests/test_keys_map.c:551: CHECK(d.win->top == 43 && d.win->line == 49) failed	core: a new tab page skips the status line's win_new_height() (test_keys_map)
+caught: tests/test_keys_map.c:533: CHECK(!core_buf_delete(&d, nr, 0) && !d.tabs->next) failed	core: :bd leaves the buffer's windows in other tab pages (test_keys_map)
+caught: tests/test_keys_map.c:560: CHECK(d.tab == d.tabs && d.win == was) failed	core: entering a tab page forgets its previous window (CTRL-W p after gt)
+caught: tests/test_keys_map.c:556: CHECK(d.tab == d.tabs && d.win->line == 59 && d.wins->next) failed	core: a window moved by SPC 5 m does not take its view
+caught: tests/test_keys_map.c:600: CHECK(first->win->line == 1 && row_has(&gf, 0, "x") && row_has(&gf, 1, "y")) failed	core: a refill clamps the current frame's windows only
+caught: tests/test_keys_map.c:500: CHECK(!strcmp(ks, "abcdeghijklpqrstuvwxyz0")) failed	core: f given as a frame letter, so SPC 5 f never reaches that frame (test_keys_map)
+caught: tests/test_keys_mc.c:64: CHECK(c[0].at == 0 && c[1].at == 8) failed	core: multiple cursors: undo leaves the cursors where the inverse edits put them (test_keys_mc)
+caught: tests/test_keys_mc.c:59: CHECK(is("X bar X baz X\n", 12, 2)) failed	core: multiple cursors: an edit does not move the cursors (conform-mc replay)
+caught: tests/test_keys_mc.c:165: CHECK(is("ab cd\nef\n", 1, 2) && cursor(0) == 0 && cursor(1) == 2) failed	core: multiple cursors: undo leaves the cursors out of place order (test_keys_mc)
+caught: tests/test_keys_mc.c:363: CHECK(is("abxy\nabxy\n", 4, 1) && e.mode == MODE_INSERT) failed	core: multiple cursors: an insert's region starts move with the text put in at them (conform-mc replay)
+caught: tests/test_debug_front.c:891: CHECK(wb->nonumber && wb->nomodifiable) failed	debug front: the windows' buffer can be changed (R13) (test_debug_front, PR 204's review)
+caught: tests/test_debug_front.c:891: CHECK(wb->nonumber && wb->nomodifiable) failed	debug front: the windows' buffer has numbers (R13) (test_debug_front, PR 204's review)
+caught: tests/flow_git.txt:13: FAIL not  Head:	flows: the Git status buffer keeps line numbers
+caught: 1 differences from magit	git: s on a file staged whole runs git add again, no "Already staged" (kinds check)
+caught: 1 differences from magit	git: a selection holding a mode change's line acts on lines, not the file (kinds check)
+caught: 6 differences from magit	git: a staged line's last line without its newline keeps its marker with lines after it (one_check)
+caught: 6 differences from magit	git: a kept last line without its newline joins the selected lines after it (one_check)
+caught: tests/test_forge.c:552: CHECK(nthen == 2 && code == 200 && renewed == 2) failed	forge: a change is not sent again when the login had ended
+caught: tests/test_forge.c:539: CHECK(page_send(&e, was, then, "PATCH", NULL, NULL, "https://api.github.com/x/6") < 0)	forge: a change is sent while the page is read or another is out
+caught: tests/test_forge.c:308: CHECK(!"never read") failed	forge: a page closed while curl runs is written to (ASan)
+caught: tests/test_forge.c:37: CHECK(!system(c)) failed	forge: ZQ keeps the text it dropped
+caught: tests/test_forge.c:574: CHECK(windows() == 1 && !strcmp(strrchr(e.buf->path, '/'), "/f.txt")) failed	forge: q leaves the second window open
+caught: tests/test_forge.c:527: CHECK(strstr(scr()->v.text.s, "Faster month close")) failed	forge: Azure DevOps' login without the rights for work items and builds
+caught: tests/test_forge.c:37: CHECK(!system(c)) failed	forge: a login goes to the site origin moved to
+caught: tests/test_forge.c:402: CHECK(!strcmp(e.msg, "Cannot open file:///etc/hosts")) failed	forge: Enter opens any address
+caught: tests/test_forge.c:397: CHECK(strstr(c.s, "\nlocation\nproto-redir = \"=https\"\n")) failed	forge: GitHub's redirect to a log is not followed
+caught: tests/test_forge.c:527: CHECK(strstr(scr()->v.text.s, "Faster month close")) failed	forge: Git asks for a login in Homeros' terminal
+caught: tests/test_forge.c:343: CHECK(strstr(e.msg, "not sent yet") && e.win->h == 7) failed	forge: an old text is shown as if it were new
+caught: tests/test_forge.c:331: CHECK(!git_key(&e, 'z') && !git_key(&e, 'f') && git_key(&e, 's')) failed	forge: a key Vim waits after is taken by the page
+caught: tests/test_git.c:1079: CHECK(git_hold(&e, 10) && git_hold(&e, 's') && !git_hold(&e, KEY_CTRL_C)) failed	git: a movement does not wait for our own command (hold_check)
+caught: tests/test_git.c:1123: CHECK(!git_hold(&e, 's') && !git_hold(&e, 10)) failed	git: s is held while a commit's message is written (hold_check)
+caught: tests/test_git.c:1085: CHECK(R()->busy && !git_hold(&e, 10) && !git_hold(&e, 's')) failed	git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)
+caught: tests/test_git.c:1123: CHECK(!git_hold(&e, 's') && !git_hold(&e, 10)) failed	git: a commit's end holds every key (hold_check)
+caught: tests/test_git.c:1082: CHECK(!git_hold(&e, 's')) failed	git: a : line's or a map's keys wait for a fetch (hold_check)
+caught: tests/test_git.c:1083: CHECK(!git_hold(&e, 's')) failed	git: a map's second key waits for a fetch (hold_check)
+caught: tests/test_git.c:145: CHECK(!"the repository never settled") failed	git: Ctrl-C leaves a diff's git that hangs running (hold_check)
+caught: tests/test_forge.c:324: CHECK(!git_hold(&e, 's') && !git_hold(&e, 'j')) failed	forge: a page's keys wait for a fetch
+caught: tests/test_forge.c:478: CHECK(curls() == n) failed	page: a page in no window is read again (Every.tla hidden)
+caught: tests/test_forge.c:471: CHECK(!scr()->reading && scr()->page->send.pid >= 0) failed	page: a page is read while a change is out (Every.tla, Forge.tla beside)
+caught: tests/flow_build.txt:17: FAIL see ✗ 1 error on main	page: the login goes to the host of GitHub's logs
+caught: tests/test_forge.c:433: CHECK(strstr(scr()->v.text.s, what)) failed	page: a reading without an answer is the last (Every.tla lost)
+caught: tests/test_forge.c:462: CHECK(strstr(scr()->v.text.s, "not read:") && !strcmp(l.s, l2.s)) failed	page: Git is asked for a login again and again by itself
+caught: tests/test_git.c:1206: CHECK(f) failed	git: c c with nothing staged runs git commit (commit_check)
+caught: 1 differences from magit	git: c c in a merge that changes no file says nothing is staged (commit_check)
+caught: 2 differences from magit	git: g r leaves the log and the tag (refs_check)
+NOT CAUGHT	n1 a text whose window could not be made is forgotten
+caught: tests/test_core_contract.c:602: CHECK(!core_pane(&e, &bn, &tp, 0) && bn != gone && core_buf_shown(&e, bn) && e	m16 a tool whose buffer was deleted cannot come back
+caught: tests/test_keys_gq.c:559: CHECK(!core_open(&e, txt) && core_undo(&e, 0) >= 0) failed	core: no undo kept when another program's version was set aside
+caught: tests/test_keys_gq.c:565: CHECK(strstr(e.msg, "1 statement kept as written; ") == e.msg && strstr(e.msg, " wri	core: an undo file that cannot be written hides what the formatter said
+caught: tests/test_git.c:681: CHECK(R()->nproc == 3) failed	git: s on a file reads the log again (buried log check)
+caught: tests/test_core_nomem.c:90: CHECK(!e.buf->path && is(e.buf->text, "\n") && !core_edit(&e, 0, 0, "ab", 2) && co	core: :e refused for want of memory leaves the empty buffer half made
+caught: tests/flow_undo.txt:92: FAIL command wc -c c.txt d.txt; test $(wc -c < c.txt) = 0 && test $(wc -c < d.txt) = 0	core: u below a crash's text in an empty file gives an empty line
+caught: tests/flow_undo.txt:92: FAIL command wc -c c.txt d.txt; test $(wc -c < c.txt) = 0 && test $(wc -c < d.txt) = 0	core: a crash's empty text comes back by Ctrl-R as an empty line
+caught: tests/test_core_undo_kept.c:122: CHECK(!strcmp(now.s[0], left)) failed	core: the first typing after a crash's text joins its change
+caught: tests/test_core_undo_kept.c:151: CHECK(!unlink(path) && !unlink(conns) && !core_edit_file(&e, NULL, 1) && acce	core: the connections file's undo is kept once the file is gone, passwords and all
+caught: tests/test_core_undo_kept.c:126: CHECK(now.n == kept.n + !!left) failed	core: a file read again keeps no undo (UndoKeep_noreload)
+caught: tests/test_core_undo_kept.c:115: CHECK(core_modified(e.buf) == !!left) failed	core: a history read back counts as changes to save
+caught: tests/test_core_undo_kept.c:122: CHECK(!strcmp(now.s[0], left)) failed	core: the changes of a history read back reach nobody, the journal neither
+caught: tests/test_core_undo_kept.c:141: CHECK(!core_write(&e, e.buf, 0) && !core_modified(e.buf) && !strncmp(e.msg, "	core: an undo file that cannot be written is not said
+caught: tests/test_git.c:681: CHECK(R()->nproc == 3) failed	git: S reads the log again (buried log check)
+caught: tests/test_core_undo_kept.c:149: CHECK(!core_write(&e, e.buf, 0) && access(undo, F_OK) == -1 && errno == ENOEN	core: the connections file's undo is kept, passwords and all
+caught: tests/test_core_nomem.c:93: CHECK(!e.buf->journal ? is(e.buf->text, "int x;\n") : is(e.buf->text, "ab int x;\n	core: a start refused for want of memory removes the crash's journal
+caught: tests/test_core_nomem.c:93: CHECK(!e.buf->journal ? is(e.buf->text, "int x;\n") : is(e.buf->text, "ab int x;\n	core: a start with no memory for the change a crash's text becomes goes on without it
+caught: tests/test_core_undo_kept.c:115: CHECK(core_modified(e.buf) == !!left) failed	core: a crash's text is shown without a change of its own (UndoKeep_ontree)
+caught: tests/test_core_undo_kept.c:126: CHECK(now.n == kept.n + !!left) failed	core: :w keeps no undo (UndoKeep_nowrite)
+caught: tests/test_tools_oilbuf.c:87: CHECK(!strcmp(e.buf->path, url) && core_lines(&e) == 4 && !core_modified(e.buf))	oil: a renamed file keeps its old grammar
+caught: tests/test_tools_oilbuf.c:87: CHECK(!strcmp(e.buf->path, url) && core_lines(&e) == 4 && !core_modified(e.buf))	oil: a renamed file's unsaved text is not in its new journal
+caught: 1 differences from magit	git: a file opened while the log loads goes in the log's buffer (loading check)
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: any command with the same first letter runs where the last ran
+caught: tests/test_git.c:717: CHECK(!core_buf_goto(&e, git->nr) && core_edit(&e, 0, 0, "x", 1) && !core_modified(git))	git: the log and the status take typing, which a crash brings back (loading check)
+caught: 1 of 500 differ; cases in /tmp/test_keys_exPnzrhY (| is Enter, ~ Esc)	keys: an undo step does not mark the jump (test_keys_ex)
+NOT CAUGHT	keys: multiple cursors: g; goes to another cursor's change (conform-mc replay)
+caught: tests/test_keys_mc.c:338: CHECK(e.buf->mc.n == 0) failed	keys: multiple cursors: a reload keeps the cursors (test_keys_mc)
+caught: tests/test_keys_mc.c:342: CHECK(e.buf->mc.n == 0) failed	keys: multiple cursors: a buffer filled anew keeps the cursors (test_keys_mc)
+caught: tests/test_file_core.c:178: CHECK(memcmp(l, "outside 2", 9) && core_modified(e.buf)) failed	core wiring: g- undoes, without undo_time()'s move
+caught: 1271/m.c:1:4: error: a b 	tools: the list's buffer may be a file another editor gave its number
+caught: tests/test_kitten.c:176: CHECK(!gone()) failed	kitten: core_write does not tell it
+caught: tests/test_lsp.c:1415: CHECK(b && nwin == 2 && e.win == lean && e.buf == lean->buf && b->nonumber && b->nomodi	lsp: a file opened in the empty goals window is overwritten with the goals (test_lsp)
+caught: tests/test_racket.c:121: CHECK(!racket_key(&e, KEY_CTRL_C)) failed	racket: an idle report is not heard, so Ctrl-C after a break is still taken (test_racket)
+caught: tests/test_racket.c:176: CHECK(e.buf != bad) failed	racket: a location names the line after its own (test_racket)
+caught: tests/test_racket.c:210: CHECK(e.win->h > h && racket_key(&e, KEY_F5) && e.win->h == h) failed	racket: a run stays hidden by a zoom (test_racket)
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: SPC c c with words added runs in the editor's directory
+caught: tests/test_tools_cmake.c:535: CHECK(logged(got, 64) == j) failed	make: a plain :make keeps the callback of the run before it
+caught: tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed	racket: keys typed right after output that ends in a line break come before the input and are lost (test_racket)
+caught: tests/test_racket.c:106: CHECK(strstr(shown(), "\n> (define (f x)\n  (* x 3))\n> \n")) failed	racket: Enter's blank line stays above the output (test_racket)
+caught: tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed	racket: a string's quote is sent unescaped (test_racket)
+caught: tests/test_racket.c:197: CHECK(uf[i] != FACE_DIAG_UNDER_ERROR) failed	racket: an error in another file is drawn in the Run's file (test_racket)
+caught: tests/test_tools_cmake.c:98: CHECK(!"the make buffer never ended in the line expected") failed	make: the same command again (SPC c c, Enter) runs in the editor's directory
+caught: tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed	racket: the input starts after the prompt's blank, so Esc there loses the next input's first character (test_racket)
+caught: tests/test_tools_cmake.c:650: CHECK(!tools_term() && stat("e/ran", &st)) failed	make: the callback called after a failed command
+caught: tests/test_tools_cmake.c:663: CHECK(!tools_term() && !stat("e/ran", &st) && st.st_size == 2) failed	make: a rerun calls the first run's callback
+caught: tests/test_tools_cmake.c:532: CHECK(!strcmp(got[j++], want[i])) failed	make: a command's directory not kept
+caught: tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed	racket: u past the prompt leaves the input start past the text, so Enter is Vim's (test_racket)
+caught: tests/test_tools_cmake.c:641: CHECK(!tools_qf(&e, 1) && !strcmp(e.buf->full + strlen(T), "/e/src/CMakeLists.tx	make: a relative error path read in the editor's directory, not the command's
+caught: tests/test_tools_make.c:206: CHECK(was == nwin && e.buf == here) failed	make: a list without its buffer opens a window
+caught: FAIL test_tools_make	make: a .NET stack names no place
+caught: tests/test_lsp_locs.c:409: CHECK(core_modified(e->buf) && e->win->line == 0 && e->win->col == 2 && !e->msg[0])	make: a place in the modified buffer's own file is :e'd (E37)
+caught: tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed	racket: output while the user types lands in the input (test_racket)
+caught: tests/test_racket.c:63: CHECK(!"the interactions never ended as expected") failed	racket: output before the input moves the cursor out of it (test_racket)
+caught: tests/test_racket.c:226: CHECK(!strcmp(shown(), "new run\n> \n")) failed	racket: a new Run shows what the last program printed before its shutdown (test_racket)
+caught: ==22539==ERROR: AddressSanitizer: requested allocation size 0xfffffffffffffff2 (0x7f8 after adjustments for al	snip: the core never tells the stops of an edit
+caught: tests/test_snip.c:95: CHECK(!strcmp(b, want)) failed	snip: a character area misses its last character
+caught: tests/test_snip.c:95: CHECK(!strcmp(b, want)) failed	snip: a block surrounded corner to corner
+caught: tests/test_sql_editor.c:375: CHECK(e.wins->next && e.wins->next->buf->nomodifiable && e.wins->next->line == te	sql: the results modifiable (test_sql_editor)
+caught: test_lsp_locs: 1 of 334 cases differ from Neovim	make: one place past the end of a new buffer leaves it on its first non-blank (:e), not 1,0 (:b)
+caught: tests/test_sql_editor.c:819: CHECK(!core_only(&e) && core_close(&e, 0) && !e.quit && strstr(e.msg, "p.sql\" ho	sql: quitting drops an open transaction (test_sql_editor)
+caught: tests/test_sql_explore.c:563: CHECK(query != e.wins && to(query) && key(KEY_F8) == 1 && e.buf == xb && key(KEY	sql: explorer F8 closing stays in the window that is left (test_sql_explore)
+caught: tests/test_sql_explore.c:563: CHECK(query != e.wins && to(query) && key(KEY_F8) == 1 && e.buf == xb && key(KEY	sql: explorer F8 goes back to the first window, not the last one left (test_sql_explore)
+caught: tests/test_sql_explore.c:320: CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiab	sql: explorer buffer can be changed (rv33) (test_sql_explore)
+caught: tests/test_sql_explore.c:320: CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiab	sql: explorer buffer asks to be saved (rv34) (test_sql_explore)
+caught: places: B.cs(2,3): error CS1002: ; expected	make: dotnet's path(line,col) is not an error
+caught: FAIL test_tools_make	make: a drive letter ends the path
+caught: tests/test_tools_make.c:144: CHECK(!strcmp(e.buf->path, "a.c") && e.win->line == 1 && e.win->col == 4 && strst	make: a missing file is an error
+caught: tests/test_tools_make.c:183: CHECK(lines_of(b) == 5 && runs() == 2) failed	make: a write does not run it again
+caught: tests/test_tools_make.c:191: CHECK(runs() == 2) failed	make: a write runs it with its buffer in no window
+caught: tests/test_tools_make.c:179: CHECK(lines_of(b) == 5 && runs() == 1) failed	make: an old run's output reaches the new one's buffer
+caught: tests/test_tools_make.c:196: CHECK(!tools_qf(&e, 1) && strstr(e.msg, "(1 of 2): crlf") && e.msg[strlen(e.msg) 	make on Windows and Linux: a CR LF's CR kept in the message
+caught: tests/test_tools_make.c:153: CHECK(!core_edit(&e, 0, 0, "int z;\n", 7) && !tools_qf(&e, 1)) failed	make: ]q in the current file reloads it (E37 when changed)
+caught: tests/test_tools_make.c:99: CHECK(strstr(e.msg, "E21") && lines_of(b) == 11 && !core_modified(b)) failed	make: its buffer is modifiable
+caught: tests/test_tools_make.c:95: CHECK(e.wins->next && e.wins->next->buf == b && e.wins->next->line == 10) failed	make: the window does not follow the output
+caught: tests/test_tools_make.c:196: CHECK(!tools_qf(&e, 1) && strstr(e.msg, "(1 of 2): crlf") && e.msg[strlen(e.msg) 	make: an unended last line is dropped
+caught: tests/test_tools_make.c:157: CHECK(!tools_qf(&e, 5) && strstr(e.msg, "(4 of 4)")) failed	make: ]q past the end stays put
+caught: tests/test_tools_make.c:176: CHECK(e.win->h == h) failed	make: a build asked for stays hidden by a zoom (test_tools_make)
+caught: tests/test_lsp_locs.c:373: CHECK(text_len(list->text) == n) failed	make: a write runs :make again over grr's list
+caught: tests/test_lsp_locs.c:167: CHECK(e->buf->nomodifiable && !core_close(e, 1)) failed	make: grr's list leaves the cursor where it was (not botright copen)
+caught: test_lsp_locs: 1 of 334 cases differ from Neovim	make: one place past the file's end goes to its last line (nvim_win_set_cursor())
+caught: test_lsp_locs: 1 of 336 cases differ from Neovim	make: grr's list keeps each line's indent
+caught: tests/test_lsp_locs.c:362: CHECK(e->buf->path && !strcmp(e->buf->path + strlen(e->buf->path) - 4, "/o.c")) fai	make: one place opened in the file it is in, not the current one
+caught: test_lsp_locs: 79 of 336 cases differ from Neovim	make: grr's list names files by their whole path, not from the current directory
+caught: test_lsp_locs: 40 of 336 cases differ from Neovim	make: grr's list opens on its last entry, not its first (copen)
+END
+caught: test_lsp_locs: 40 of 336 cases differ from Neovim	make: grr's list opens on its last entry, not its first (copen)

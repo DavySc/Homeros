@@ -1,0 +1,19 @@
+# from the start screen: SPC g s shows Git, q leaves it, a file opens after
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && seq 1 9 > f.txt && git add f.txt && git commit -qm init && sed -i 's/^2$/two/' f.txt
+cd p
+start
+see Find File
+keys <Space>gs
+see ○ modified   f.txt
+not Find File
+keys :e f.txt<CR>
+see two
+keys <Space>gs
+see ○ modified   f.txt
+keys :e f.txt<CR>
+see two
+not ○ modified
+$ echo u > u.txt && test "$(sed -n 2p f.txt)" = two
+keys <Space>gs
+see ○ untracked  u.txt
+kill

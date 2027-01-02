@@ -1,0 +1,15 @@
+# :make's pane: a file opened in it is not written over by the next :make
+$ printf 'all:\n\t@echo out-$$(cat n)\n' > Makefile && echo 1 > n && printf 'mine\n' > a.txt && printf 'other\n' > b.txt
+start a.txt
+see mine
+keys :make make -s all<CR>
+see out-1
+keys <C-w>j:e b.txt<CR>
+see other
+$ echo 2 > n
+keys :make make -s all<CR>
+see out-2
+see other
+keys :w<CR>
+$ test "$(cat b.txt)" = other
+kill

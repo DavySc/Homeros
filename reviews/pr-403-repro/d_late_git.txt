@@ -1,0 +1,33 @@
+# run with a git on PATH that answers 1 s late (slowbin/git):
+# a file opened while Git's status, and then its log, is still loading
+# keeps its own text, on screen and on disk
+$ mkdir p && cd p && /usr/bin/git init -q -b main && /usr/bin/git config user.email t@t && /usr/bin/git config user.name t && seq 1 9 > f.txt && printf 'mine\n' > a.txt && /usr/bin/git add f.txt && /usr/bin/git commit -qm first-commit && sed -i 's/^2$/two/' f.txt
+cd p
+start f.txt
+see two
+keys <Space>gs:e a.txt<CR>
+see mine
+$ sleep 4
+not modified   f.txt
+keys :w<CR>
+see written
+$ test "$(cat a.txt)" = mine
+keys <Space>gl:e f.txt<CR>
+see two
+$ sleep 4
+not first-commit
+keys :w<CR>
+see written
+$ test "$(sed -n 2p f.txt)" = two && test "$(wc -l < f.txt)" = 9
+# from the start of all: the start screen, Git, a file at once
+kill
+start
+see Find File
+keys <Space>gs:e a.txt<CR>
+see mine
+$ sleep 4
+not modified   f.txt
+not Find File
+keys :w<CR>
+$ test "$(cat a.txt)" = mine
+kill

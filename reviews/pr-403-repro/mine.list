@@ -1,0 +1,14 @@
+m1 core_tool ignores split~test TESTS=core_contract git forge sql_editor debug_front lsp tools_make racket core_session~~src/core/core.c~	if (edit_file(e, "", 0, split)) return -1;~	if (edit_file(e, "", 0, 0)) return -1;
+m2 Racket's interactions stay read-only~test TESTS=racket~~src/racket/racket.c~	ibuf()->nomodifiable = 0;   /* an expression is typed at its prompt */~
+m3 a text's buffer stays when its window cannot be made~test TESTS=forge~~src/git/page.c~{ core_buf_delete(e, T.nr, 1); T.nr = 0; return -1; }~{ return -1; }
+m4 Git's side windows made as not split~test TESTS=git forge~~src/git/keys.c~core_tool(e, &a->bufnr, split)~core_tool(e, &a->bufnr, 0)
+m5 the comparison's windows made as not split~test TESTS=sql_editor~~src/sql/sql.c~core_split(E, 1, 0) || core_tool(E, &s->res, 1)~core_split(E, 1, 0) || core_tool(E, &s->res, 0)
+m6 a file's buffer is filled though the message says dropped~test TESTS=core_contract~~src/core/core.c~was dropped", b->path); return; }~was dropped", b->path); }
+m7 a file's buffer kept without a message~test TESTS=core_contract~~src/core/core.c~	if (b->id.exists) { core_msg(e, "%s is a file: an answer meant for another buffer was dropped", b->path); return; }~	if (b->id.exists) return;
+m8 core_tool does not give the number back~test TESTS=core_contract git sql_editor debug_front lsp tools_make~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;¶	*nr = e->buf->nr;~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;
+m9 Git status made as a split's buffer~test TESTS=git~~src/git/keys.c~core_tool(e, &r->bufnr, 0)~core_tool(e, &r->bufnr, 1)
+m10 a text's window gets a tool buffer, not the file's~test TESTS=forge~~src/git/page.c~	T.nr = b->nr;¶~	(void)b;¶
+m11 core_tool takes an existing buffer's flags back~test TESTS=racket core_contract~~src/core/core.c~	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr);¶	if (edit_file(~	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr) ? -1 : (e->buf->nomodifiable = 1, 0);¶	if (edit_file(
+m12 the comparison's later windows keep a buffer of their own each run~test TESTS=sql_editor~~src/sql/sql.c~core_split(E, 1, 0) || core_tool(E, &s->res, 1)~core_split(E, 1, 0) || core_tool(E, &(int){ 0 }, 1)
+m13 New Query splits from any window~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nofile) && core_new(e, 1)) ||~(xsplit = 1) && core_new(e, 1)) ||
+m14 the start screen stays over a tool only while it is empty~test TESTS=tools_dash~~src/tools/dash.c~ D.buf->nofile || ~ (D.buf->nofile && text_len(D.buf->text) > 1) ||

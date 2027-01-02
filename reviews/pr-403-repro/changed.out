@@ -1,0 +1,23 @@
+caught: tests/test_core_contract.c:576: CHECK(text_len(e.buf->text) == was && strstr(e.msg, "is a file")) failed	core: a late answer fills a file's buffer (test_core_contract)
+caught: tests/test_core_contract.c:578: CHECK(!core_tool(&e, &again, 0) && again == bn && e.buf->nr == bn) failed	core: core_tool makes a new buffer each time (test_core_contract)
+caught: tests/test_core_contract.c:184: CHECK(!core_edit_file(&e, "not-a-tools", 0) && e.buf != tool && !tool->path) f	core: a file opened in a tool's empty window takes its buffer (test_core_contract)
+caught: 0x0000000000402030  ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ?? ??  ?????????????tests/test_debug_front.c:107	debug front: :Watch alone does not show the windows (test_debug_front)
+caught: tests/test_debug_front.c:891: CHECK(wb->nonumber && wb->nomodifiable) failed	debug front: the windows' buffer can be changed (R13) (test_debug_front, PR 204's review)
+caught: tests/test_debug_front.c:891: CHECK(wb->nonumber && wb->nomodifiable) failed	debug front: the windows' buffer has numbers (R13) (test_debug_front, PR 204's review)
+caught: tests/test_debug_front.c:338: CHECK(strstr(e.msg, "no frame") && shows(&e, "Call Stack\nLocals\nWatch 1\n", 1)	debug front: a stop does not show the windows (R18) (test_debug_front, PR 204's review)
+caught: tests/test_debug_front.c:590: CHECK(panes[1].size == 4 && !panes[0].size && !core_win_goto(&e, 'p', 1)) failed	debug front: Output shares the windows' height (test_debug_front)
+caught: tests/flow_git.txt:13: FAIL not  Head:	flows: the Git status buffer keeps line numbers
+caught: tests/test_forge.c:343: CHECK(strstr(e.msg, "not sent yet") && e.win->h == 7) failed	git: a text's window forgets the height it was given (test_forge)
+caught: 1 differences from magit	git: a file opened while the log loads goes in the log's buffer (loading check)
+caught: tests/test_git.c:717: CHECK(!core_buf_goto(&e, git->nr) && core_edit(&e, 0, 0, "x", 1) && !core_modified(git))	git: the log and the status take typing, which a crash brings back (loading check)
+caught: tests/test_lsp.c:1415: CHECK(b && nwin == 2 && e.win == lean && e.buf == lean->buf && b->nonumber && b->nomodi	lsp: a file opened in the empty goals window is overwritten with the goals (test_lsp)
+caught: tests/test_sql_editor.c:375: CHECK(e.wins->next && e.wins->next->buf->nomodifiable && e.wins->next->line == te	sql: the results modifiable (test_sql_editor)
+caught: tests/test_sql_explore.c:320: CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiab	sql: explorer buffer can be changed (rv33) (test_sql_explore)
+caught: tests/test_sql_explore.c:320: CHECK(key(KEY_F8) == 1 && e.win == e.wins && e.win != query && e.buf->nomodifiab	sql: explorer buffer asks to be saved (rv34) (test_sql_explore)
+caught: tests/test_sql_explore.c:545: CHECK(rw && to(rw) && key(KEY_F8) == 1 && e.buf == xb && on("pg ") && key(14) ==	sql: New Query in the explorer's own window when alone (test_sql_explore)
+caught: tests/test_sql_explore.c:621: CHECK(on("red ") && key(14) == 1 && e.wins->buf == xb && e.wins->next == e.win &	sql: New Query split above, not beside (test_sql_explore)
+caught: tests/test_sql_explore.c:545: CHECK(rw && to(rw) && key(KEY_F8) == 1 && e.buf == xb && on("pg ") && key(14) ==	sql: New Query hides the results it came from (test_sql_explore)
+caught: tests/test_tools_make.c:99: CHECK(strstr(e.msg, "E21") && lines_of(b) == 11 && !core_modified(b)) failed	make: its buffer is modifiable
+caught: tests/test_tools_dash.c:217: CHECK(!on_grid("Find File") && !tools_key(&e, 'q')) failed	dashboard: stays over Git opened from it
+caught: tests/test_debug_front.c:823: CHECK(shows(&e, "Locals\n\xe2\x96\xbe p    {1, 2}  Pair\n    a  1       int\n  n	debug front: a member keeps its dot (R8) (test_debug_front, PR 204's review)
+END

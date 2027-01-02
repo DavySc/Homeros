@@ -1,0 +1,5 @@
+m4 Git's side windows made as not split~test TESTS=git forge~~src/git/keys.c~core_tool(e, &a->bufnr, split)~core_tool(e, &a->bufnr, 0)
+m8 core_tool does not give the number back~test TESTS=core_contract git sql_editor debug_front lsp tools_make~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;¶	*nr = e->buf->nr;~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;
+m11 core_tool takes an existing buffer's flags back~test TESTS=racket core_contract~~src/core/core.c~	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr);¶	if (edit_file(~	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr) ? -1 : (e->buf->nomodifiable = 1, 0);¶	if (edit_file(
+m1b core_tool ignores split~test TESTS=core_contract git forge sql_editor debug_front lsp tools_make racket core_session~~src/core/core.c~	if (edit_file(e, "", 0, split)) return -1;~	if ((void)split, edit_file(e, "", 0, 0)) return -1;
+m15 core_pane asks for a buffer as not split~test TESTS=core_contract core_drag tools_make debug_front lsp sql_editor racket~~src/core/win.c~	if (core_tool(e, nr, 1)) return -1;~	if (core_tool(e, nr, 0)) return -1;

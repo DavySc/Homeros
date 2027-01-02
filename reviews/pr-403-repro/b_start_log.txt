@@ -1,0 +1,14 @@
+# from the start screen: SPC g l shows the log
+$ mkdir p && cd p && git init -q -b main && git config user.email t@t && git config user.name t && seq 1 9 > f.txt && git add f.txt && git commit -qm first-commit
+cd p
+start
+see Find File
+keys <Space>gl
+see first-commit
+not Find File
+keys :e f.txt<CR>
+see 9
+not first-commit
+keys :w<CR>
+$ test "$(wc -l < f.txt)" = 9
+kill

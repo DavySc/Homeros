@@ -1,0 +1,6 @@
+NOT CAUGHT	m4 Git's side windows made as not split
+caught: tests/test_core_contract.c:182: CHECK(!core_tool(&e, &nr, 0) && (tool = e.buf) != was && tool->nr == nr && tex	m8 core_tool does not give the number back
+NOT CAUGHT	m11 core_tool takes an existing buffer's flags back
+NOT CAUGHT	m1b core_tool ignores split
+NOT CAUGHT	m15 core_pane asks for a buffer as not split
+END
