@@ -115,7 +115,7 @@ static int jump_to_mouse(int row, int col, int flags, int *inclusive)
 		   release is a drag's: the line may have left the pointer */
 		int twice = line && clicks == 2 && row == press_row && col == press_col;
 		/* an operator's motion holds nothing: its release is ignored */
-		if (got_click && status_off && (unsigned)(c - wp->name) < (unsigned)wp->namew) E->carry = wp;
+		if (got_click && status_off && !twice && (unsigned)(c - wp->name) < (unsigned)wp->namew) E->carry = wp;
 		else if (got_click && line) core_drag_start(E, wp, sep_off, (did_drag = twice) && sep_off);
 		if (status_off && twice) core_zoom(E);
 		if (!release) press_row = row, press_col = col;

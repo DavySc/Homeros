@@ -665,6 +665,18 @@ int main(void)
 		keys_input(&e, KEY_ESC, 0);
 		core_goto(&e, 0, 0);
 	}
+	keys_input(&e, 'y', 0);
+	press(5, 89);
+	CHECK(!e.drag);
+	release(5, 89);
+	/* a double click on a name zooms, and its release moves no cursor */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 0, 0) && !core_win_goto(&e, 'k', 1));
+	draw();
+	for (int i = 0, r = e.win->h; i < 2; i++) press(r, 12), release(r, 12);
+	CHECK(e.layout->zoom && e.win == e.wins && e.win->line == 0 && e.win->col == 0);
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0));
 	/* a drop ends Visual mode; what :set gave a window goes along */
 	core_win_goto(&e, 'b', 1);
 	core_set_wrap(&e, 0);
