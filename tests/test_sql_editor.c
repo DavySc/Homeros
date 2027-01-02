@@ -1032,18 +1032,6 @@ int main(int argc, char **argv)
 	CHECK(!sql_compare(&e, "cs ms"));
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
 	CHECK(strstr(text_of(c1), "\xe2\x94\x82 hcs\n") && !strstr(text_of(c1), "\xe2\x94\x82 master\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
-	/* a name whose line names another database, then another port, since: not the old server's rows */
-	for (int k = 0; k < 2; k++) {
-		char was[8192] = "", *at;
-		FILE *cf = fopen(conf, "r");
-		CHECK(cf && fread(was, 1, sizeof was - 1, cf) && !fclose(cf) && (at = strstr(was, "\ncs mssql 127.0.0.1 sa hcs ")));
-		snprintf(f, sizeof f, "%.*s\ncs mssql 127.0.0.1%s sa tempdb %s", (int)(at - was), was, k ? ":1" : "", at + 27);
-		put(conf, f, 0600);
-		CHECK(!sql_compare(&e, "cs ms"));
-		for (int i = 0; i < 500 && !(strstr(text_of(c1), k ? "refused" : "Completion") && strstr(c2->status, "rows")); i++) loop_once(10);
-		CHECK(strstr(text_of(c1), k ? "refused" : "\xe2\x94\x82 tempdb\n") && strstr(text_of(c2), "\xe2\x94\x82 master\n"));
-		put(conf, was, 0600);
-	}
 	/* F5 in the query: its own results, the comparison closed, all of it (Davy, 2026-12-07) */
 	CHECK(sql_key(&e, KEY_F5) == 1 && nwins() == 2 && e.buf == cq && strstr(until("Completion time"), "(2 rows)") && e.wins->next->buf != c1 && e.wins->next->buf != c2);
 	/* keys of digits and of other text: digits first, so a key both hold
@@ -1052,6 +1040,24 @@ int main(int argc, char **argv)
 	CHECK(!sql_compare(&e, "ms cs"));
 	for (int i = 0; i < 500 && !(strstr(c1->status, "rows") && strstr(c2->status, "rows")); i++) loop_once(10);
 	for (int i = 0; i < 2; i++) CHECK(strstr(text_of(i ? c2 : c1), "(26 rows)") && !strstr(text_of(i ? c2 : c1), "\n   \xe2\x94\x82"));   /* no filler */
+	/* an unchanged line keeps its login, with what the session holds; one that
+	   names another database, then loses trust, then names another port since
+	   is logged in anew: not the old server's rows */
+	static const char *const csline[] = { "127.0.0.1 sa hcs trust", "127.0.0.1 sa hcs trust", "127.0.0.1 sa tempdb trust", "127.0.0.1 sa tempdb", "127.0.0.1:1 sa tempdb" },
+		*const csshow[] = { "\xe2\x94\x82 hcs    \xe2\x94\x82 NULL\n", "\xe2\x94\x82 hcs    \xe2\x94\x82 held\n", "\xe2\x94\x82 tempdb \xe2\x94\x82 NULL\n", "certificate verify failed", "refused" };
+	char csw[8192] = "", *csl;
+	FILE *csf = fopen(conf, "r");
+	CHECK(csf && fread(csw, 1, sizeof csw - 1, csf) && !fclose(csf) && (csl = strstr(csw, "\ncs mssql 127.0.0.1 sa hcs trust ")));
+	static const char csheld[] = "select db_name() as d, session_context(N'h') as h\nexec sp_set_session_context N'h', N'held'\n";
+	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, csheld, sizeof csheld - 1));
+	for (size_t k = 0; k < sizeof csline / sizeof *csline; k++) {
+		snprintf(f, sizeof f, "%.*s\ncs mssql %s %s", (int)(csl - csw), csw, csline[k], csl + 33);
+		put(conf, f, 0600);
+		CHECK(!sql_compare(&e, "cs ms"));
+		for (int i = 0; i < 500 && (strstr(c1->status, "Executing") || strstr(c2->status, "Executing")); i++) loop_once(10);
+		CHECK(strstr(text_of(c1), csshow[k]));
+	}
+	put(conf, csw, 0600);
 	/* a transaction a comparison leaves is the comparison's: no TRAN, and
 	   :Disconnect and :q end it (F5 in the query cannot reach it) */
 	CHECK(!text_delete(cq->text, 0, text_len(cq->text)) && !text_insert(cq->text, 0, "begin tran select 7 as seven\n", 29) && !sql_compare(&e, "ms cs"));
@@ -1197,6 +1203,7 @@ int main(int argc, char **argv)
 		CHECK(sql_declare(&e, v) && strstr(e.msg, "leaves a comment or a quote open") && !sql_declare(&e, "") && !strcmp(e.msg, "sql: @A int = 5;"));
 	}
 	CHECK(!sql_declare(&e, "@a int = 5 -- five\n/* V */"));   /* both ended */
+	CHECK(!sql_declare(&e, "@f float = 1e-") && !sql_declare(&e, "@f"));   /* a number to the server */
 	core_goto(&e, 1, 0);
 	keys_visual(&e, 'V', 1);
 	CHECK(sql_key(&e, KEY_F5) == 1 && strstr(until("Completion time"), "\n1 \xe2\x94\x82 10 \xe2\x94\x82 @b\n"));
