@@ -1,0 +1,11 @@
+x\ncd\nab\n | GgggqjGu''
+x\ncd\nab\n | GgggJGu''
+x\ncd\nab\n | GggvjJGu''
+x\ncd\nab\n | GggVjgqGu''
+x\ncd\nab\n | GgggqGu''
+x\ncd\nab\n | GmaggVjgqu`a
+x\ncd\nab\nq\n | Gix<Esc>gggqjug;g;
+x\ncd\nab\nq\n | jjix<Esc>gggqjug;g;
+x\ncd\nab\nq\n | jjix<Esc>gggqjjug;g;
+x\ncd\nab\nq\n | <C-w>sGgggqj<C-w>wjjj<C-w>wu<C-w>w
+x\ncd\nab\nq\n | <C-w>sgggqjG<C-w>wG<C-w>wu<C-w>w

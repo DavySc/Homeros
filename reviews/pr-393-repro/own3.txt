@@ -1,0 +1,6 @@
+own3 a: a moved cursor goes after every cursor but the overlap (replay)~test TESTS=keys_mc~~src/keys/mc.c~(at()[j].at == c.at && at()[j].id == over)~(at()[j].at == c.at && at()[j].id != over)
+own3 d: every key restarts (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!sp.leap || !live()) return;~	if (!live()) return;
+own3 e: the cursors never go into their text (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (c >= a && c < tmp()[sp.k - 1].at)~	if (0 && c >= a && c < tmp()[sp.k - 1].at)
+own3 f: an arrow is always a jump (replay)~test TESTS=keys_mc~~src/keys/mc.c~(sp.leap && arrow(k));~arrow(k);
+own3 g: a jump key restarts too (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!leap(k) && k != KEY_ESC~	if (k != KEY_ESC
+own3 h: a mouse key in place is nothing even if the text changed (replay)~test TESTS=keys_mc~~src/keys/mc.c~int none = page(c) ? beeped : B->tick == sp.tick && pos_byte(cur()) == sp.at~int none = page(c) ? beeped : mouse(c) ? pos_byte(cur()) == sp.at : B->tick == sp.tick && pos_byte(cur()) == sp.at

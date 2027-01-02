@@ -1,0 +1,16 @@
+ab\ncd\nef\n | QjQj<C-v>jI<LeftMouse:2,13><LeftDrag:1,6><LeftRelease:1,6>u
+ab\ncd\nef\n | QjQjs<C-d><LeftMouse:2,4><LeftDrag:0,9><LeftRelease:0,9>@aiZ
+ab\ncd\nef\n | QjQvs<LeftMouse:0,15><LeftDrag:1,7><LeftRelease:1,7><C-g>xAIAI
+a b c\nd e f\ng h i\n | Qo<LeftMouse:3,7><LeftDrag:0,12><LeftRelease:0,12>P~Pv
+ab\ncd\nef\n | QA<LeftMouse:1,6><LeftDrag:2,6><LeftRelease:2,6>u
+ab\ncd\nef\n | QjQvs<LeftMouse:0,15><LeftDrag:1,7><LeftRelease:1,7><C-g>xAIAI
+  ab\n  cd\n  ef\n\nxy\n | Qcw<LeftMouse:0,7><LeftDrag:2,11><LeftRelease:2,11>P
+ab\ncd\nef\n | QjQjkcwX<LeftMouse:4,13><LeftDrag:4,11><LeftRelease:4,11>P<C-d>p
+a b c\nd e f\ng h i\n | QwQjQcw<LeftMouse:0,15><LeftDrag:0,3><LeftRelease:0,3><C-o>.dj
+  ab\n  cd\n  ef\n\nxy\n | QwQjQi<LeftMouse:0,11><LeftDrag:0,7><LeftRelease:0,7>opc<C-c>x
+a b c\nd e f\ng h i\n | Q3i<Down>xy z<LeftMouse:1,14><LeftDrag:4,5><LeftRelease:4,5>~<C-g>
+a b c\nd e f\ng h i\n | QjQj3i<C-v><C-e>X<LeftMouse:1,14><LeftDrag:4,3><LeftRelease:4,3>jU
+a b c\nd e f\ng h i\n | GQkQkVc<LeftMouse:4,7><LeftDrag:1,5><LeftRelease:1,5>A<C-f>V
+é ü ab\n日本 cd\nef\n | GQkQkvec<Tab><C-u><LeftMouse:3,4><LeftDrag:2,14><LeftRelease:2,14><C-u>o
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjVcX<C-w><LeftMouse:3,14><LeftDrag:1,7><LeftRelease:1,7>dx@arZ<C-b>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | GQkQkVc<BS><C-v><C-e><LeftMouse:2,17><LeftDrag:3,9><LeftRelease:3,9><C-e>

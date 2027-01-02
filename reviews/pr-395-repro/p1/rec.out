@@ -1,0 +1,71 @@
+Nd ab\ncd\nef\ngh\n | QjQjAXY<BS><LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5><Esc>Q
+     nvim ["abX", "cdX", "efX", "gQh"] cur [4, 1] mc [[1, 2], [2, 2]]
+     head ["abX", "cdX", "efX", "gQh"] cur [4, 1] mc [[1, 2], [2, 2]]
+     base ERROR timeout after 20 s 
+Nd ab\ncd\nef\ngh\n | QjQjA<LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5><Esc>xQ
+     nvim ["ab", "cd", "ef", "gxQh"] cur [4, 2] mc [[1, 1], [2, 1]]
+     head ["ab", "cd", "ef", "gxQh"] cur [4, 2] mc [[1, 1], [2, 1]]
+     base ERROR 1 
+Nd ab\ncd\nef\ngh\n | QjQjAXY<BS><LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5>dW<Esc>x
+     nvim ["ab", "cd", "efX", ""] cur [4, 0] mc [[1, 1], [2, 1]]
+     head ["ab", "cd", "efX", ""] cur [4, 0] mc [[1, 1], [2, 1]]
+     base ["abXd", "cdXd", "efX", ""] cur [4, 0] mc [[1, 3], [2, 3]]
+Nd ab\ncd\nef\ngh\n | QjQjAXY<BS><LeftMouse:3,4><LeftMouse:3,4><Esc>W<Esc>
+     nvim ["abX", "cdX", "efX", "gh"] cur [4, 1] mc [[1, 2], [2, 2]]
+     head ["abX", "cdX", "efX", "gh"] cur [4, 1] mc [[1, 2], [2, 2]]
+     base ["abXW", "cdXW", "efX", "gh"] cur [4, 1] mc [[1, 3], [2, 3]]
+Nd     ab\n    cd\n  ef\ngh\n | QjQjo<LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5>dW<Esc>
+     nvim ["    ab", "    ", "    cd", " W ", "gh"] cur [4, 1] mc [[2, 3], [4, 2]]
+     head ["    ab", "    ", "    cd", " W ", "gh"] cur [4, 1] mc [[2, 3], [4, 2]]
+     base ["    ab", "    dW", "    cd", " dW ", "gh"] cur [4, 3] mc [[2, 5]]
+Nd     ab\n    cd\n  ef\ngh\n | QjQjAX<BS><LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5><Esc>W<LeftMouse:2,4><LeftDrag:2,5><LeftRelease:2,5>xV<Esc>Q
+     nvim ["    ab", "    cd", "Vef", "gWh"] cur [3, 0] mc [[1, 5], [2, 5], [3, 0]]
+     head ["    ab", "    cd", "Vef", "gWh"] cur [3, 0] mc [[1, 5], [2, 5], [3, 0]]
+     base ["    abxV", "    cdxV", "Vef", "gWh"] cur [3, 0] mc [[1, 7], [2, 7], [3, 0]]
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftDrag:2,7><LeftRelease:2,7>~
+     nvim ["ab cd", "ab cd", "aB Cd", "ab cd"] cur [3, 1] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd", "aB Cd", "ab cd"] cur [3, 1] mc [[1, 0], [2, 0]]
+     base ["Ab cd", "Ab cd", "aB Cd", "ab cd"] cur [3, 1] mc [[1, 1], [2, 1]]
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftDrag:2,7><LeftRelease:2,7>cXQ<Esc>
+     nvim ["ab cd", "ab cd", "aXQd", "ab cd"] cur [3, 2] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd", "aXQd", "ab cd"] cur [3, 2] mc [[1, 0], [2, 0]]
+     base ["ab cd", "ab cd", "aXQd", "ab cd"] cur [3, 2] mc []
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftDrag:2,7><LeftRelease:2,7>AX<Esc>
+     nvim ["ab cd", "ab cd", "ab cXd", "ab cd"] cur [3, 4] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd", "ab cXd", "ab cd"] cur [3, 4] mc [[1, 0], [2, 0]]
+     base ["ab cdX", "ab cdX", "ab cXd", "ab cd"] cur [3, 4] mc [[1, 5], [2, 5]]
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftRelease:2,5><LeftMouse:2,5><LeftRelease:2,5>d
+     nvim ["ab cd", "ab cd", " cd", "ab cd"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd", " cd", "ab cd"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["ab cd", "ab cd", "a cd"] cur [3, 0] mc [[3, 1]]
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQjv<PageDown>d
+     nvim ["ab cd", "ab cd", "b cd"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd", "b cd"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["cd"] cur [1, 0] mc []
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQjv<C-d>d
+     nvim ["ab cd", "ab cd", "b cd"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd", "b cd"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["cd"] cur [1, 0] mc []
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQjV<C-e>d
+     nvim ["ab cd", "ab cd"] cur [2, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd"] cur [2, 0] mc [[1, 0], [2, 0]]
+     base [""] cur [1, 0] mc []
+Nd ab cd\nab cd\nab cd\nab cd\n | QjQjV<C-f>d
+     nvim ["ab cd", "ab cd"] cur [2, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ab cd"] cur [2, 0] mc [[1, 0], [2, 0]]
+     base [""] cur [1, 0] mc []
+NN ab cd\nab cd\nab cd\nab cd\n | Qjv<C-y>x
+Nd ab cd\nab cd\nab cd\nab cd\n | Qjjjv<C-u>d
+     nvim ["b cd"] cur [1, 0] mc [[1, 0]]
+     head ["b cd"] cur [1, 0] mc [[1, 0]]
+     base [" cd"] cur [1, 0] mc []
+NN ab cd\nab cd\nab cd\nab cd\n | Qjjjv<PageUp>d
+NN ab cd\nab cd\nab cd\nab cd\n | Qjjjv<C-b>x
+Nd ab cd\nab cd\nab cd\nab cd\nab...(50 lines) | QjQGv<C-b>x
+     nvim {"24": "b cd"} (24 lines) cur [24, 0] mc [[1, 0], [2, 0]]
+     head {"24": "b cd"} (24 lines) cur [24, 0] mc [[1, 0], [2, 0]]
+     base {"1": " cd", "9": "b cd"} (9 lines) cur [9, 0] mc [[1, 0]]
+Nd ab cd\nab cd\nab cd\nab cd\nab...(50 lines) | QjQGv<PageUp>x
+     nvim {"24": "b cd"} (24 lines) cur [24, 0] mc [[1, 0], [2, 0]]
+     head {"24": "b cd"} (24 lines) cur [24, 0] mc [[1, 0], [2, 0]]
+     base {"1": " cd", "9": "b cd"} (9 lines) cur [9, 0] mc [[1, 0]]

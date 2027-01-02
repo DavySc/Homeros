@@ -1,0 +1,7 @@
+ab cd\nx\n | f 21lS<Tab><Del><Esc>.^wwvc<Up><Left><C-j><CR><Esc>2g,G^gI<End><C-r>.<C-u><Esc>`.u$83|vc<C-t><C-o>$<Esc>g;rZ
+ab cd\nx\n | f 21lS<Tab><Del><Esc>.^wwvc<Up><Left><C-j><CR><Esc>2g,G^gI<End><C-r>.<C-u><Esc>`.u$83|vc<C-t><Esc>2g;rZ
+ab cd\nx\n | f 21lS<Tab><Del><Esc>.^wwvc<Up><Left><C-j><CR><Esc>2g,G^gI<End><C-r>.<C-u><Esc>`.u2g;rZ
+ab cd\nx\n | f 21lS<Tab><Del><Esc>.^wwvc<Up><Left><C-j><CR><Esc>2g,G^gI<End><C-r>.<C-u><Esc>`.ug;rZ
+ab cd\nx\n | f 21lS<Tab><Del><Esc>.^wwvc<Up><Left><C-j><CR><Esc>2g,G^gI<End><C-r>.<C-u><Esc>`.u`.rZ
+ab cd\nx\n | f 21lS<Tab><Del><Esc>.^wwvc<Up><Left><C-j><CR><Esc>G^gI<End><C-r>.<C-u><Esc>u`.rZ
+ab cd\nx\n | f 21lS<Tab><Del><Esc>.^wwvc<Up><Left><C-j><CR><Esc>G^gI<End><C-r>.<C-u><Esc>ug;g;rZ

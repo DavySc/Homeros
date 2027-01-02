@@ -1,0 +1,12 @@
+# a selection made anew without moving the cursor, in a command that already went through Visual mode
+a b c\nd e f\ng h i\n | QjQjiX<C-o>vdY<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjiX<C-o>v<Esc>Y<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjvsX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjviwcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjVcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQj<C-v>IX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc><Esc>
+a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>W<Esc>
+a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6>dW<Esc>
+a b c\nd e f\ng h i\n | QjQjvcX<LeftMouse:0,4><LeftRelease:0,4><LeftMouse:0,4><LeftRelease:0,4><Esc>Q<Esc>
+a b c\nd e f\ng h i\n | vcX<LeftMouse:0,6><LeftRelease:0,6><LeftMouse:0,6><LeftRelease:0,6><Esc>Q<Esc>

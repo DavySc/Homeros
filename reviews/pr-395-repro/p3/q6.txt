@@ -1,0 +1,12 @@
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :new<CR>iother text<CR>more<Esc><C-w>jQjQjiXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Q
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :new<CR>iother text<CR>more<Esc><C-w>jQjQjiXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>d
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :new<CR>iother text<CR>more<Esc><C-w>jQjQjiXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>~
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :new<CR>iother text<CR>more<Esc><C-w>jQjQjvcXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Q
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :new<CR>iother text<CR>more<Esc><C-w>jQjQjvcXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>d
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :new<CR>iother text<CR>more<Esc><C-w>jQjQjvcXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>~
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :sp<CR><C-w>jQjQjiXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Q
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :sp<CR><C-w>jQjQjiXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>d
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :sp<CR><C-w>jQjQjiXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>~
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :sp<CR><C-w>jQjQjvcXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4><Esc>Q
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :sp<CR><C-w>jQjQjvcXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>d
+ab cd ef\nab cd ef\nij kl mn\nop qr st\n | :sp<CR><C-w>jQjQjvcXY<LeftMouse:0,6><LeftDrag:1,4><LeftRelease:1,4>~

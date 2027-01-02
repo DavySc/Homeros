@@ -1,0 +1,7 @@
+caught: FAIL test_core_screens	core: the modified flag wrong after a save (test_core_screens)	6s
+caught: FAIL test_core_contract	core: undo in a nomodifiable buffer (test_core_contract)	4s
+caught: FAIL test_core_contract	core: a nofile buffer counts as unsaved (test_core_contract)	4s
+caught: FAIL test_core_session	core: u at the oldest change puts an empty text in the journal (test_core_session)	13s
+caught: FAIL test_file_core	core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)	10s
+caught: FAIL test_file_core	core wiring: g- undoes, without undo_time()'s move	5s
+END

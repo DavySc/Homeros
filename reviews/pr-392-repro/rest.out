@@ -1,0 +1,49 @@
+FAIL sql :: FAIL test_sql
+ok sql_db2
+FAIL sql_editor :: FAIL test_sql_editor
+FAIL sql_explore :: FAIL test_sql_explore
+ok sql_flow
+FAIL sql_names :: FAIL test_sql_names
+FAIL sql_open :: FAIL test_sql_open
+ok sql_plan
+ok sql_run
+ok sql_vars
+ok sql_wake
+ok sqlfmt
+ok sqlfmt_dialect
+ok sqlfmt_lsp
+ok str
+ok syntax
+ok syntax_lean
+ok syntax_md
+ok syntax_org
+ok syntax_pairs
+ok syntax_zig
+ok text
+ok text_rope
+ok theme
+ok tools_cmake
+ok tools_dash
+ok tools_make
+ok tools_match
+ok tools_oil
+FAIL tools_oilbuf :: FAIL test_tools_oilbuf
+FAIL tools_pick :: FAIL test_tools_pick
+ok tools_term
+ok tools_win
+ok tsql
+ok tty_input
+ok tty_render
+ok tty_win
+ok undo
+ok undo_file
+ok undo_span
+ok undo_win
+ok uni
+ok uni_nvim
+ok win
+ok win_font
+ok win_remote
+ok wl
+ok flows (tests/flow_browse.txt tests/flow_build.txt tests/flow_complete.txt tests/flow_crash.txt tests/flow_edit.txt tests/flow_git.txt tests/flow_go.txt tests/flow_inbox.txt tests/flow_lean.txt tests/flow_lean_lake.txt tests/flow_lean_restart.txt tests/flow_login.txt tests/flow_lua.txt tests/flow_multicursor.txt tests/flow_odin.txt tests/flow_org.txt tests/flow_pr.txt tests/flow_project.txt tests/flow_review.txt tests/flow_review_care.txt tests/flow_rex.txt tests/flow_session.txt tests/flow_story.txt tests/flow_zig.txt )
+END

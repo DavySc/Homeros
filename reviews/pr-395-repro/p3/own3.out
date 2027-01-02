@@ -1,0 +1,9 @@
+NOT CAUGHT	own3 1: the cursor's end-of-line flag is dropped (replay)	65s
+NOT CAUGHT	own3 2: the selection start's end-of-line flag is dropped (replay)	64s
+caught: FAIL test_keys_mc	own3 3: the cursor is left at the selection's start while the insert ends (replay)	3s
+caught: FAIL test_keys_mc	own3 4: onto() does not bring the place into the text (replay)	4s
+NOT CAUGHT	own3 5: onto() steps back at column 0 too (replay)	39s
+NOT CAUGHT	own3 6: the cursor is not brought onto a character after the drag (replay)	67s
+caught: FAIL test_keys_mc	own3 7: the selection's start is not brought onto a character after the drag (replay)	4s
+NOT CAUGHT	own3 8: CTRL-D counts as a scroll in every mode but Insert (replay)	39s
+NOT CAUGHT	own3 9: the cursor's own flag is used for the selection's start (replay)	67s

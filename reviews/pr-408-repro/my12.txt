@@ -1,0 +1,19 @@
+ab cd\n | <C-v>$A<Tab><Esc>
+ab cd\n | l<C-v>$A<Tab><Esc>
+ab cd\n | $<C-v>$A<Tab><Esc>
+abcd\n | <C-v>$A<Tab><Esc>
+abc\n | <C-v>$A<Tab><Esc>
+abcde\n | ll<C-v>$A<Tab><Esc>
+ab cd\nxy\n | <C-v>j$A<Tab><Esc>
+ab cd\nxy\n | l<C-v>j$A<Tab><Esc>
+ab cd\n | <C-v>$Ax<Tab><Esc>
+ab cd\n | <C-v>$A<Tab><Tab><Esc>
+\tab\n | <C-v>$A<Tab><Esc>
+ab cd\n | <C-v>$A<Tab><Esc> | .go
+ab cd\n | <C-v>lA<Tab><Esc>
+ab cd\n | v$A<Tab><Esc>
+ab c\n | *gngUU
+ab c ab\n | *gngUU
+ab c ab\n | *gNgUU
+ab c ab\n | *gngU
+ab c ab\n | *vgngU

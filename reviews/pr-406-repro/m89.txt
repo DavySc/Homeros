@@ -1,0 +1,18 @@
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 79|ma0gqq`arX
+  aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 79|ma0gqq`arX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 79|<C-w>s0gqq<C-w>wrX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 80|ma0gqq`arX
+  aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 80|ma0gqq`arX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 80|<C-w>s0gqq<C-w>wrX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 81|ma0gqq`arX
+  aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 81|ma0gqq`arX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 81|<C-w>s0gqq<C-w>wrX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 82|ma0gqq`arX
+  aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 82|ma0gqq`arX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 82|<C-w>s0gqq<C-w>wrX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 83|ma0gqq`arX
+  aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 83|ma0gqq`arX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 83|<C-w>s0gqq<C-w>wrX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 84|ma0gqq`arX
+  aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 84|ma0gqq`arX
+aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo ppp qqq rrr sss ttt   uuu vvv www xxx yyy zzz\nsecond line\n | 84|<C-w>s0gqq<C-w>wrX

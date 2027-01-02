@@ -1,0 +1,6 @@
+core: the modified flag wrong after a save (test_core_screens)~test TESTS=core_screens~~src/core/core.c~undo_seq(b->undo) != b->saved_seq~undo_seq(b->undo) > b->saved_seq
+core: undo in a nomodifiable buffer (test_core_contract)~test TESTS=core_contract~~src/core/core.c~	if (!core_modifiable(e)) return -1;¶	unsigned long seq = undo_seq(b->undo);~	unsigned long seq = undo_seq(b->undo);
+core: a nofile buffer counts as unsaved (test_core_contract)~test TESTS=core_contract~~src/core/core.c~b->undo && !b->nofile && undo_seq~b->undo && undo_seq
+core: u at the oldest change puts an empty text in the journal (test_core_session)~test TESTS=core_session~~src/core/core.c~		emptied(b);   /* based() may have written it */¶~
+core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)~test TESTS=file_core~~src/core/core.c~	e->buf->flags = text_len(b->text) == 1 ? w.flags~	e->buf->flags = 1 ? w.flags
+core wiring: g- undoes, without undo_time()'s move~test TESTS=file_core~~src/core/core.c~	int r = (redo > 1 ? undo_step :~	int r = (redo > 2 ? undo_step :

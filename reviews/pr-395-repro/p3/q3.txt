@@ -1,0 +1,15 @@
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQj<C-v>jA~w<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQj<C-v>jA~w<Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQj<C-v>jAX<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQj<C-v>jAX<PageUp><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQj<C-v>jAX<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjk<C-v>jAX<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjk<C-v>jIX<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjk<C-v>jIX<PageUp><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjkvcX<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjvcX<PageUp><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjvcX<PageUp>Y<Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjkvcX<PageDown>Y<Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjk<C-v>jAX<PageDown>Y<Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjk<C-v>jAX<Down>Y<Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQj<C-v>jA~w<Down><Esc>

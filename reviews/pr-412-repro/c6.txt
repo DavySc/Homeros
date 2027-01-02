@@ -1,0 +1,15 @@
+\nab cd\n\n \n\nab cd\n | lv$duu.g;''kggS<BS><Esc><C-r>u<C-r>u2g;''rZ
+\nab cd\n\n \n\nab cd\n | lv$duu.g;''kggS<BS><Esc><C-r>u<C-r>u2g;
+\nab cd\n\n \n\nab cd\n | lv$duu.g;''kggS<BS><Esc><C-r>u<C-r>u''
+\nab cd\n\n \n\nab cd\n | v$duu.g;''u''
+\nab cd\n\n \n\nab cd\n | v$d''u''
+\nab cd\n\n \n\nab cd\n | Gggv$du''
+\nab\n\nq\n | jjggv$du''
+\nab\n\nq\n | jjggv$dGu''
+\nab\n\nq\n | jjix<Esc>ggv$dug;g;
+\nab\n\nq\n | jix<Esc>ggv$dug;g;
+\n\nab\nq\n | jix<Esc>ggv$dug;g;
+\n\nab\nq\n | jjix<Esc>ggv$dug;g;
+\n\nab\nq\n | jjix<Esc>ggJug;g;
+\n\nab\nq\n | jix<Esc>ggJug;g;
+\n\nab\nq\n | jjix<Esc>ggA<Del><Esc>ug;g;

@@ -1120,6 +1120,7 @@ void insert_block_done(Pos insstart)
 	if (pre_textlen >= 0 && ins_len > 0) {
 		char *t = malloc((size_t)ins_len);
 		if (!t) return;
+		if (add < 0) ins_len += add, add = 0;   /* a Tab cut and then gone: Neovim reads the byte before the line */
 		memcpy(t, ml_get(oap->start.lnum) + add, (size_t)ins_len);
 		/* u_save() fails once a Delete joined the block's lines away */
 		if (oap->end.lnum < nlines()) block_insert(oap, t, ins_len, oap->op_type == OP_INSERT, &bd);
@@ -2208,6 +2209,7 @@ static void internal_format(long tw)
 		bput(&b, "\n", 1);
 		bspaces(&b, ind);
 		replace_bytes(l, foundcol, q - foundcol, b.s, b.n);
+		core_mark_join(E, (size_t)l, (size_t)q, 1, b.n - 1 - q, 0);   /* open_line()'s OPENLINE_MARKFIX */
 		free(b.s);
 		W->line = (size_t)l + 1;
 	}
@@ -2262,4 +2264,5 @@ void op_format(Oparg *oap)
 	/* the first non-blank of the last formatted line; after "Q}" the next */
 	if (oap->end_adjusted && (long)W->line < nlines() - 1) W->line++;
 	beginline(BL_WHITE | BL_FIX);
+	b_op_start = oap->start, b_op_end = cur();
 }

@@ -1,0 +1,13 @@
+ab\n\nef\n | jjA<C-u><C-u><Esc>uix<Esc>2g;rZ
+ab\n\nef\n | jjA<C-u><C-u><Esc>uix<Esc>2g;iZ<Esc>
+ab\n\nef\n | jjA<C-u><C-u><Esc>ug;g;iZ<Esc>
+ab\n\nef\n | jjA<C-u><C-u><Esc>ug;iZ<Esc>
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>g;iZ<Esc>
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>g;g;iZ<Esc>
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>ug;iZ<Esc>
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>ug;g;iZ<Esc>
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>ug;g;g;iZ<Esc>
+ab\ncd\nef\n | jjA<C-u><BS><Esc>ug;g;iZ<Esc>
+ab\ncd\nef\n | jjI<BS><Esc>ug;g;iZ<Esc>
+ab\ncd\nef\n | jjIx<BS><BS><Esc>ug;g;iZ<Esc>
+ab\ncd\nef\n | jjA<C-u><C-u><Esc>u<C-r>g;g;iZ<Esc>

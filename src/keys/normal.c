@@ -1018,6 +1018,7 @@ static void nv_paste(Cmdarg *cap)
 			nv_abbrev(cap);
 			do_pending_operator(cap, curswant());
 			check_cursor_col();
+			W->col = (size_t)head(ml_get((long)W->line), (long)W->col);   /* mb_adjust_cursor(): an accent now on the character before the selection */
 			dir = (long)W->col < b_op_start.col ? FORWARD : BACKWARD;
 			if (mode == 'V') {
 				dir = BACKWARD;

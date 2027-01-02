@@ -1,0 +1,9 @@
+own3 1: the cursor's end-of-line flag is dropped (replay)~test TESTS=keys_mc~~src/keys/mc.c~		int pe = !gchar_cursor(), ve~		int pe = 0, ve
+own3 2: the selection start's end-of-line flag is dropped (replay)~test TESTS=keys_mc~~src/keys/mc.c~ve = (setcur(v), !gchar_cursor());~ve = (setcur(v), 0);
+own3 3: the cursor is left at the selection's start while the insert ends (replay)~test TESTS=keys_mc~~src/keys/mc.c~		setcur(p);¶		/* what shows at the cursors~		/* what shows at the cursors
+own3 4: onto() does not bring the place into the text (replay)~test TESTS=keys_mc~~src/keys/mc.c~	setcur(p);¶	check_cursor();¶	p = cur();~	setcur(p);¶	p = cur();
+own3 5: onto() steps back at column 0 too (replay)~test TESTS=keys_mc~~src/keys/mc.c~	if (!eol && !gchar_cursor() && p.col) dec(&p);~	if (!eol && !gchar_cursor()) dec(&p);
+own3 6: the cursor is not brought onto a character after the drag (replay)~test TESTS=keys_mc~~src/keys/mc.c~		setcur(onto(p, pe));~		setcur(p);
+own3 7: the selection's start is not brought onto a character after the drag (replay)~test TESTS=keys_mc~~src/keys/mc.c~		VIsual = onto(v, ve);~		VIsual = v;
+own3 8: CTRL-D counts as a scroll in every mode but Insert (replay)~test TESTS=keys_mc~~src/keys/mc.c~(E->mode == MODE_NORMAL && (k == 2~(E->mode != MODE_INSERT && (k == 2
+own3 9: the cursor's own flag is used for the selection's start (replay)~test TESTS=keys_mc~~src/keys/mc.c~		VIsual = onto(v, ve);~		VIsual = onto(v, pe);

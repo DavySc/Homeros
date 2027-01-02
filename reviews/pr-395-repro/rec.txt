@@ -1,0 +1,21 @@
+# the 20 cases this PR adds to tests/conform-mc-recorded.json
+ab\ncd\nef\ngh\n | QjQjAXY<BS><LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5><Esc>Q
+ab\ncd\nef\ngh\n | QjQjA<LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5><Esc>xQ
+ab\ncd\nef\ngh\n | QjQjAXY<BS><LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5>dW<Esc>x
+ab\ncd\nef\ngh\n | QjQjAXY<BS><LeftMouse:3,4><LeftMouse:3,4><Esc>W<Esc>
+    ab\n    cd\n  ef\ngh\n | QjQjo<LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5>dW<Esc>
+    ab\n    cd\n  ef\ngh\n | QjQjAX<BS><LeftMouse:3,4><LeftDrag:3,5><LeftRelease:3,5><Esc>W<LeftMouse:2,4><LeftDrag:2,5><LeftRelease:2,5>xV<Esc>Q
+ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftDrag:2,7><LeftRelease:2,7>~
+ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftDrag:2,7><LeftRelease:2,7>cXQ<Esc>
+ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftDrag:2,7><LeftRelease:2,7>AX<Esc>
+ab cd\nab cd\nab cd\nab cd\n | QjQj<LeftMouse:2,5><LeftRelease:2,5><LeftMouse:2,5><LeftRelease:2,5>d
+ab cd\nab cd\nab cd\nab cd\n | QjQjv<PageDown>d
+ab cd\nab cd\nab cd\nab cd\n | QjQjv<C-d>d
+ab cd\nab cd\nab cd\nab cd\n | QjQjV<C-e>d
+ab cd\nab cd\nab cd\nab cd\n | QjQjV<C-f>d
+ab cd\nab cd\nab cd\nab cd\n | Qjv<C-y>x
+ab cd\nab cd\nab cd\nab cd\n | Qjjjv<C-u>d
+ab cd\nab cd\nab cd\nab cd\n | Qjjjv<PageUp>d
+ab cd\nab cd\nab cd\nab cd\n | Qjjjv<C-b>x
+ab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\n | QjQGv<C-b>x
+ab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\nab cd\n | QjQGv<PageUp>x

@@ -1,0 +1,330 @@
+NNd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQjQ"ayiw@av<C-e>oX<CR><Esc>
+     nvim {"2": "line x", "3": "line x"} (36 lines) cur [3, 0] mc [[1, 0], [1, 3], [2, 0]]
+     drv3 {"2": "line x", "3": "line x"} (36 lines) cur [3, 0] mc [[1, 0], [1, 3], [2, 0]]
+     drv2 {"2": "line x", "3": "line x"} (36 lines) cur [3, 0] mc [[1, 0], [1, 3], [2, 0]]
+     drvbase {"1": "line x", "2": "line x", "3": "line x"} (19 lines) cur [2, 0] mc [[1, 0]]
+ddd a b c\nd e f\ng h i\n | QjQ<C-v>jAXY<PageDown>w<Esc><Esc>
+     nvim ["wa b c", "dXY e f", "g hw i"] cur [3, 3] mc [[1, 0], [3, 3]]
+     drv3 ["aXYw b c", "dXYwXY e f", "g hw i"] cur [3, 3] mc [[1, 0], [3, 3]]
+     drv2 ["aXYw b c", "dXYwXY e f", "g hw i"] cur [3, 3] mc [[1, 0], [3, 3]]
+     drvbase ["aXY b c", "dXY e f", "g hww i"] cur [3, 4] mc [[3, 3], [3, 4]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQwvecX<CR><PageDown>xy zd<C-w><Esc>
+     nvim {"1": "X", "2": "xy  X", "3": "xy ", "...": 8} (45 lines) cur [27, 2] mc [[2, 2], [3, 2]]
+     drv3 {"1": "X", "2": "xy X", "3": "xy ", "...": 8} (45 lines) cur [29, 2] mc [[2, 2], [3, 2]]
+     drv2 {"1": "X", "2": "xy X", "3": "xy ", "...": 8} (45 lines) cur [29, 2] mc [[2, 2], [3, 2]]
+     drvbase {"1": "X", "2": "X", "3": "", "...": 10} (45 lines) cur [29, 2] mc [[27, 2], [28, 2]]
+NNd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQ<C-v>jI<C-d>X<CR>x<PageDown><Esc>
+     nvim ["X", "xab cd ef gh", "X", "xab cd ef gh", "ij kl mn"] cur [5, 0] mc [[2, 0], [5, 0]]
+     drv3 ["X", "xab cd ef gh", "X", "xab cd ef gh", "ij kl mn"] cur [5, 0] mc [[2, 0], [5, 0]]
+     drv2 ["X", "xab cd ef gh", "X", "xab cd ef gh", "ij kl mn"] cur [5, 0] mc [[2, 0], [5, 0]]
+     drvbase ["X", "xab cd ef gh", "X", "xab cd ef gh", "ij kl mn"] cur [5, 0] mc [[5, 0]]
+ddd a b c\nd e f\ng h i\n | QwQjQi<C-o>v<C-v><C-e>x<C-y><Esc>
+     nvim ["a b c", "d b f", "g  i"] cur [2, 2] mc [[1, 0], [1, 1], [2, 3]]
+     drv3 ["a b c", "d  f", "g  i"] cur [2, 1] mc [[1, 0], [1, 1], [2, 2]]
+     drv2 ["a b c", "d  f", "g  i"] cur [2, 1] mc [[1, 0], [1, 1], [2, 2]]
+     drvbase ["a b c", "d  f", "g  i"] cur [2, 1] mc [[1, 0], [2, 1]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQjkv<Esc><C-v><C-e><PageDown>c<Esc>
+     nvim ["\tab cd", "ef gh", "ij kl"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drv3 ["\tab cd", "       ef gh", "       ij kl"] cur [2, 6] mc [[1, 0], [2, 7]]
+     drv2 ["\tab cd", "       ef gh", "       ij kl"] cur [2, 6] mc [[1, 0], [2, 7]]
+     drvbase ["       ab cd", "       f gh", "       j kl"] cur [2, 6] mc [[1, 6], [2, 6]]
+NNd a b c\nd e f\ng h i\n | QjQs<C-b><Esc>u<Esc><C-v><C-u>U<Esc>
+     nvim ["A b c", "D e f", "g h i"] cur [1, 0] mc [[1, 1], [2, 1]]
+     drv3 ["A b c", "D e f", "g h i"] cur [1, 0] mc [[1, 1], [2, 1]]
+     drv2 ["A b c", "D e f", "g h i"] cur [1, 0] mc [[1, 1], [2, 1]]
+     drvbase ["A b c", "D e f", "g h i"] cur [1, 0] mc [[1, 0], [1, 1]]
+NNd \tab cd\n\tef gh\n\tij kl\n | QjQjkV<C-f>w<C-f>X<CR>u<C-o><Esc>
+     nvim ["\tab cd", "\tef gh", "\tij kl"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv3 ["\tab cd", "\tef gh", "\tij kl"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drv2 ["\tab cd", "\tef gh", "\tij kl"] cur [1, 1] mc [[1, 0], [2, 0]]
+     drvbase ["\tab cd", "\tef gh", "\tij kl"] cur [1, 0] mc [[2, 0]]
+NNd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjkV.<PageUp><C-f>X<CR><C-w>"ay<Esc>
+     nvim ["ayb cd ef gh"] cur [1, 1] mc [[1, 1]]
+     drv3 ["ayb cd ef gh"] cur [1, 1] mc [[1, 1]]
+     drv2 ["ayb cd ef gh"] cur [1, 1] mc [[1, 1]]
+     drvbase ["y"] cur [1, 0] mc [[1, 0]]
+NNd \tab cd\n\tef gh\n\tij kl\n | QjQjkV<C-e><C-v><C-u>jx<Esc>
+     nvim ["\tab cd", "ef gh", "\tij kl"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drv3 ["\tab cd", "ef gh", "\tij kl"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drv2 ["\tab cd", "ef gh", "\tij kl"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drvbase ["ab cd", "", "\tij kl"] cur [2, 0] mc [[1, 0], [2, 0]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQ<C-v>jAX<C-v><C-e><PageDown><C-r>a<C-y><Esc>
+     nvim ["e\tab cd", "\tX\u0005ef gh", "\tij ekl"] cur [3, 4] mc [[1, 0], [3, 4]]
+     drv3 ["\tX\u0005ab cd", "\tX\u0005X\u0005ef gh", "\tij kl"] cur [3, 3] mc [[1, 1], [3, 3]]
+     drv2 ["\tX\u0012aab cd", "\tX\u0012aX\u0005ef gh", "\tij kl"] cur [3, 3] mc [[1, 1], [3, 3]]
+     drvbase ["\tX\u0005ab cd", "\tX\u0005ef gh", "\tij kl"] cur [3, 3] mc [[3, 3]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQjvjcxy zXY<PageDown><Esc>
+     nvim {"1": "xy zXYine x", "2": "line x", "3": "line x"} (39 lines) cur [27, 5] mc []
+     drv3 {"1": "xy zXYxy zXYline x", "2": "line x", "3": "line x"} (38 lines) cur [23, 5] mc [[1, 5], [1, 11]]
+     drv2 {"1": "xy zXYxy zXYline x", "2": "line x", "3": "line x"} (38 lines) cur [23, 5] mc [[1, 5], [1, 11]]
+     drvbase {"1": "xy zXYxy zXYline x", "2": "line x", "3": "line x"} (38 lines) cur [23, 5] mc [[25, 5], [27, 5]]
+ddd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQjvAA<End>j<PageDown>gv<Esc>
+     nvim ["Aab cd ef ghjgv", "Aab cAd ef ghjgv", "ij kAl mnjgv"] cur [3, 11] mc [[1, 14], [2, 15]]
+     drv3 ["Aab cd ef ghjgv", "Aab cAd ef ghjgvjgv", "ij kAl mnjgv"] cur [3, 11] mc [[1, 14], [2, 15], [2, 18]]
+     drv2 ["Aab cd ef ghjgv", "Aab cAd ef ghjgvjgv", "ij kAl mnjgv"] cur [3, 11] mc [[1, 14], [2, 15], [2, 18]]
+     drvbase ["Aab cd ef ghj", "Aab cAd ef ghjj", "ij kAl mnjgvggvgvv"] cur [3, 11] mc [[3, 14], [3, 16], [3, 17]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQjQ<C-v>jI<PageDown>J<C-v><C-e>gvpo<Esc>
+     nvim {"1": "J\u0005gvpoab J\u0005gvpocd", "27": "J\u0005gvpoline x"} (43 lines) cur [27, 5] mc [[1, 5], [1, 14], [27, 5]]
+     drv3 {"1": "J\u0005gvpoab J\u0005gvpocd", "2": "J\u0005gvpo", "27": "J\u0005gvpoline x"} (43 lines) cur [27, 5] mc [[1, 0], [1, 9], [27, 5]]
+     drv2 {"1": "Jgvpoab Jgvpocd", "2": "Jgvpo", "27": "J\u0005gvpoline x"} (43 lines) cur [27, 5] mc [[1, 0], [1, 8], [27, 5]]
+     drvbase {"27": "J\u0005J\u0005gvpogvpoJ\u0005gvpoline x"} (43 lines) cur [27, 17] mc [[27, 7], [27, 11], [27, 17]]
+ddd ab cd ef gh\nab cd ef gh\nij kl mn\n | QwQwvjiZ<C-d>X<CR>@a<Esc>
+     nvim [""] cur [1, 0] mc [[2, 0], [2, 0]]
+     drv3 [""] cur [1, 0] mc [[1, 0], [1, 0]]
+     drv2 [""] cur [1, 0] mc [[1, 0], [1, 0]]
+     drvbase [""] cur [1, 0] mc []
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQwQjvec<PageDown><Home><C-v><C-u>X<CR><Esc>
+     nvim {"1": "X", "2": "cd", "3": "", "...": 4} (43 lines) cur [29, 0] mc [[2, 0]]
+     drv3 {"1": "\u0015X", "2": "cd", "3": "\u0015X", "...": 8} (45 lines) cur [29, 0] mc [[2, 0], [5, 0]]
+     drv2 {"1": "\r cd", "2": "\r", "3": "line x", "...": 4} (42 lines) cur [26, 0] mc [[1, 0], [2, 0], [2, 1]]
+     drvbase {"1": " cd", "3": "line x", "25": "\u0015X", "...": 8} (45 lines) cur [29, 0] mc [[28, 0]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQjve<C-u><C-t>.Ugv<C-d><Esc>
+     nvim ["\taB CD", "\tEF GH", "\tij kl"] cur [3, 2] mc []
+     drv3 ["\taB CD", "\tEF GH", "\tij kl"] cur [3, 2] mc [[1, 0], [2, 0]]
+     drv2 ["\taB CD", "\tEF GH", "\tij kl"] cur [3, 2] mc [[1, 0], [2, 0]]
+     drvbase ["\tAB CD", "\tEF GH", "\tij kl"] cur [3, 2] mc [[1, 0]]
+ddd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQji<C-o>v<C-u>Xx~<C-f><Esc>
+     nvim ["x~\u0006"] cur [1, 2] mc [[2, 0], [2, 0], [2, 0]]
+     drv3 ["x~\u0006"] cur [1, 2] mc [[1, 3], [1, 3], [1, 3]]
+     drv2 ["x~\u0006"] cur [1, 2] mc [[1, 3], [1, 3], [1, 3]]
+     drvbase ["x~x~\u0006\u0006"] cur [1, 5] mc [[1, 4]]
+Ndd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQvec<C-v><C-u><PageDown>xA<Esc><Esc>
+     nvim {"1": "\u0015xA cd", "2": "\u0015", "3": "line x", "...": 4} (42 lines) cur [27, 3] mc [[1, 2], [27, 3]]
+     drv3 {"1": "\u0015xA cd", "2": "\u0015", "3": "line x", "...": 4} (42 lines) cur [27, 3] mc [[1, 2], [27, 3]]
+     drv2 {"1": " cd", "2": "\u0015", "3": "line x", "...": 4} (42 lines) cur [27, 3] mc [[1, 0], [27, 3]]
+     drvbase {"1": "\u0015 cd", "2": "\u0015", "3": "line x", "...": 4} (42 lines) cur [27, 5] mc [[27, 3], [27, 5]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQjvc<PageDown><Esc>
+     nvim {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [27, 0] mc [[1, 0]]
+     drv3 {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [26, 0] mc [[1, 0], [2, 0]]
+     drv2 {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [26, 0] mc [[1, 0], [2, 0]]
+     drvbase {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [26, 0] mc [[27, 0]]
+NNd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQve<C-u>J.<Left><C-e><Esc>
+     nvim {"1": "ab cd ef line x line x", "2": "line x", "3": "line x"} (39 lines) cur [8, 4] mc [[1, 8], [1, 15]]
+     drv3 {"1": "ab cd ef line x line x", "2": "line x", "3": "line x"} (39 lines) cur [8, 4] mc [[1, 8], [1, 15]]
+     drv2 {"1": "ab cd ef line x line x", "2": "line x", "3": "line x"} (39 lines) cur [8, 4] mc [[1, 8], [1, 15]]
+     drvbase {"1": "ab cd ef line x line x", "2": "line x", "3": "line x"} (39 lines) cur [8, 5] mc [[1, 8], [1, 15]]
+NNd a b c\nd e f\ng h i\n | QwQwvc<C-r>ap<PageDown><Esc>
+     nvim ["p p p", "d e f", "g h i"] cur [3, 4] mc [[1, 0], [1, 2]]
+     drv3 ["p p p", "d e f", "g h i"] cur [3, 4] mc [[1, 0], [1, 2]]
+     drv2 ["p p p", "d e f", "g h i"] cur [3, 4] mc [[1, 0], [1, 2]]
+     drvbase ["p p p", "d e f", "g h i"] cur [3, 4] mc [[3, 0], [3, 2]]
+Ndd \tab cd\n\tef gh\n\tij kl\n | QjQjvc<C-v><C-e><PageDown><C-b><Esc>
+     nvim ["\u0005\u0002ab cd", "\u0005\u0002ef gh", "\u0005\u0002ij kl"] cur [3, 1] mc [[1, 1], [2, 1]]
+     drv3 ["\u0005\u0002ab cd", "\u0005\u0002ef gh", "\u0005\u0002ij kl"] cur [3, 1] mc [[1, 1], [2, 1]]
+     drv2 ["\u001bab cd", "\u001bef gh", "\u0005\u0002ij kl"] cur [3, 1] mc [[1, 0], [2, 0]]
+     drvbase ["\u0005ab cd", "\u0005ef gh", "\u0005\u0002\u0002\u0002ij kl"] cur [3, 3] mc [[3, 1], [3, 2]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QwQjQvcXrZ<PageDown>d<Esc>
+     nvim ["XrZdb cd", "\tXrZf gh", "\tij dkl"] cur [3, 4] mc [[1, 3], [3, 4]]
+     drv3 ["XrZdXrZdb cd", "\tXrZf gh", "\tij dkl"] cur [3, 4] mc [[1, 3], [1, 7], [3, 4]]
+     drv2 ["XrZdXrZdb cd", "\tXrZf gh", "\tij dkl"] cur [3, 4] mc [[1, 3], [1, 7], [3, 4]]
+     drvbase ["XrZXrZb cd", "\tXrZf gh", "dd\tij dkl"] cur [3, 6] mc [[3, 0], [3, 1], [3, 6]]
+NNd a b c\nd e f\ng h i\n | QjQ<C-v><C-w><Tab><PageDown>c<Esc>
+     nvim ["a b c", " e f", " h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drv3 ["a b c", " e f", " h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drv2 ["a b c", " e f", " h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drvbase [" b c", "e f", "h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+NNd a b c\nd e f\ng h i\n | QjQv<C-u>rZ<Esc>
+     nvim ["ZZZZZ", "Z e f", "g h i"] cur [1, 0] mc [[1, 5], [2, 1]]
+     drv3 ["ZZZZZ", "Z e f", "g h i"] cur [1, 0] mc [[1, 5], [2, 1]]
+     drv2 ["ZZZZZ", "Z e f", "g h i"] cur [1, 0] mc [[1, 5], [2, 1]]
+     drvbase ["ZZZZZ", "Z e f", "g h i"] cur [1, 0] mc [[1, 0], [1, 4]]
+ddN \tab cd\n\tef gh\n\tij kl\n | QwQwV<C-d>X<C-v><C-u><End><C-v><C-u>iZ<Esc>
+     nvim ["Z"] cur [1, 0] mc []
+     drv3 ["Z"] cur [1, 0] mc [[1, 0]]
+     drv2 ["Z"] cur [1, 0] mc [[1, 0]]
+     drvbase ["Z"] cur [1, 0] mc []
+NNd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQwV<C-v><C-e>d<C-u><C-o><Tab>~<Esc>
+     nvim {"1": "Ab Cd", "3": "f", "4": "ine x", "...": 7} (43 lines) cur [1, 1] mc [[1, 1], [1, 4]]
+     drv3 {"1": "Ab Cd", "3": "f", "4": "ine x", "...": 7} (43 lines) cur [1, 1] mc [[1, 1], [1, 4]]
+     drv2 {"1": "Ab Cd", "3": "f", "4": "ine x", "...": 7} (43 lines) cur [1, 1] mc [[1, 1], [1, 4]]
+     drvbase {"1": "B D", "3": "", "4": "nex", "...": 9} (43 lines) cur [1, 1] mc [[1, 1], [1, 2]]
+NNd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQjv<C-f>~<Left><C-t>J<Esc>
+     nvim {"1": "ab cd EF LINE X", "2": "LINE X", "3": "LINE X", "...": 24} (40 lines) cur [1, 8] mc [[1, 4], [1, 5]]
+     drv3 {"1": "ab cd EF LINE X", "2": "LINE X", "3": "LINE X", "...": 24} (40 lines) cur [1, 8] mc [[1, 4], [1, 5]]
+     drv2 {"1": "ab cd EF LINE X", "2": "LINE X", "3": "LINE X", "...": 24} (40 lines) cur [1, 8] mc [[1, 4], [1, 5]]
+     drvbase {"1": "AB CD EF LINE X", "2": "LINE X", "3": "LINE X", "...": 24} (40 lines) cur [1, 8] mc [[1, 4], [1, 5]]
+NNd a b c\nd e f\ng h i\n | QwQjQ<C-v><C-r>a<Left><Tab><C-u>p<Esc>
+     nvim ["a  c", "d  f", "g h i"] cur [1, 2] mc [[1, 0], [1, 2], [2, 2]]
+     drv3 ["a  c", "d  f", "g h i"] cur [1, 2] mc [[1, 0], [1, 2], [2, 2]]
+     drv2 ["a  c", "d  f", "g h i"] cur [1, 2] mc [[1, 0], [1, 2], [2, 2]]
+     drvbase ["b bc", "ede  f", "g h i"] cur [1, 3] mc [[1, 0], [1, 2], [1, 3]]
+ddd a b c\nd e f\ng h i\n | QjQjvjc<C-b>x<PageDown><Tab><Esc>
+     nvim ["\u0002x  b c", "\u0002x  e f", "\u0002x  h i"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["\u0002x \u0002x h i"] cur [1, 6] mc [[1, 2], [1, 5]]
+     drv2 ["x   x   h i"] cur [1, 8] mc [[1, 3], [1, 7]]
+     drvbase ["\u0002x\u0002x    h i"] cur [1, 6] mc [[1, 5]]
+Ndd a b c\nd e f\ng h i\n | QjQVc<C-d><Home><Tab><PageDown><C-b><Esc>
+     nvim ["    \u0002", "    ", "g h \u0002i"] cur [3, 4] mc [[1, 4], [3, 4]]
+     drv3 ["    \u0002", "    ", "g h \u0002i"] cur [3, 4] mc [[1, 4], [3, 4]]
+     drv2 ["    ", "    ", "g h \u0002i"] cur [3, 4] mc [[1, 3], [3, 4]]
+     drvbase ["    ", "    ", "g h \u0002\u0002i"] cur [3, 5] mc [[3, 4], [3, 5]]
+NNd \tab cd\n\tef gh\n\tij kl\n | QwQjQv<PageDown><C-v><C-u>d<Esc>
+     nvim ["\tb cd", "\tf gh", "\tij kl"] cur [1, 1] mc [[1, 0], [1, 1], [2, 1]]
+     drv3 ["\tb cd", "\tf gh", "\tij kl"] cur [1, 1] mc [[1, 0], [1, 1], [2, 1]]
+     drv2 ["\tb cd", "\tf gh", "\tij kl"] cur [1, 1] mc [[1, 0], [1, 1], [2, 1]]
+     drvbase [" cd", "\tf gh", "\tij kl"] cur [1, 0] mc [[1, 0]]
+ddd a b c\nd e f\ng h i\n | QwQw<C-v>jAU<C-w><PageDown><C-u><Left><Esc>
+     nvim ["b c", "d e f", ""] cur [3, 0] mc [[1, 0]]
+     drv3 ["  c", "d e f", ""] cur [3, 0] mc [[1, 0]]
+     drv2 ["a b c", "d e f", ""] cur [3, 0] mc [[1, 0], [1, 1]]
+     drvbase ["a b c", "d e f", ""] cur [3, 0] mc []
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQ<C-v>jA<PageDown><C-v><C-u>@aA<Esc>
+     nvim ["@aA\tab cd", "\tef gh", "\t\u0015@aAij kl"] cur [3, 4] mc [[1, 2], [3, 4]]
+     drv3 ["\t\u0015@aAab cd", "\t\u0015@aAef gh", "\t\u0015@aAij kl"] cur [3, 4] mc [[1, 1], [3, 4]]
+     drv2 ["\t@aAab cd", "\t@aAef gh", "\t\u0015@aAij kl"] cur [3, 4] mc [[1, 1], [3, 4]]
+     drvbase ["\tab cd", "\tef gh", "\t\u0015@aA\u0015@aAij kl"] cur [3, 8] mc [[3, 4], [3, 8]]
+NNd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQwQjV<C-v><C-u><C-o>U<Esc>
+     nvim {"1": "Ab cd", "3": "Ef", "4": "Line x"} (43 lines) cur [1, 0] mc [[1, 1], [2, 0], [3, 1]]
+     drv3 {"1": "Ab cd", "3": "Ef", "4": "Line x"} (43 lines) cur [1, 0] mc [[1, 1], [2, 0], [3, 1]]
+     drv2 {"1": "Ab cd", "3": "Ef", "4": "Line x"} (43 lines) cur [1, 0] mc [[1, 1], [2, 0], [3, 1]]
+     drvbase {"1": "AB cd", "3": "EF", "4": "Line x"} (43 lines) cur [1, 0] mc [[1, 1]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQwQj"ayiw@aiZ<PageDown><End><Right><Esc>
+     nvim ["jiZ\tab cd", "jiZ\tjiZef gh", "\tjiZij kl"] cur [3, 8] mc [[1, 2], [2, 2], [2, 6]]
+     drv3 ["jiZ\tab cd", "jiZ\tjiZef gh", "\tjiZij kl"] cur [3, 8] mc [[1, 8], [2, 11]]
+     drv2 ["jiZ\tab cd", "jiZ\tjiZef gh", "\tjiZij kl"] cur [3, 8] mc [[1, 8], [2, 11]]
+     drvbase ["jiZ\tab cd", "jiZ\tjiZef gh", "\tjiZij kl"] cur [3, 8] mc []
+NNd a b c\nd e f\ng h i\n | QjQV<C-o>.<C-f><End>J<Esc>
+     nvim ["a b c", "d e f g h i"] cur [2, 5] mc [[1, 0], [2, 0]]
+     drv3 ["a b c", "d e f g h i"] cur [2, 5] mc [[1, 0], [2, 0]]
+     drv2 ["a b c", "d e f g h i"] cur [2, 5] mc [[1, 0], [2, 0]]
+     drvbase ["a b c d e f g h i"] cur [1, 11] mc [[1, 5], [1, 11]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQjk<C-v>jA<PageDown><C-v><C-e><C-d>.X<CR><Esc>
+     nvim ["    .X", "    ab cd", "\tef gh", "    \u0005.X", "    ij kl"] cur [5, 3] mc [[2, 3], [5, 3]]
+     drv3 ["    \u0005.X", "    ab cd", "\tef gh", "    \u0005.X", "    ij kl"] cur [5, 3] mc [[2, 3], [5, 3]]
+     drv2 ["\t.X", "        ab cd", "\tef gh", "    \u0005.X", "    ij kl"] cur [5, 3] mc [[2, 7], [5, 3]]
+     drvbase ["\tab cd", "\tef gh", "    \u0005.X", "ij k\u0005.X", "l"] cur [4, 0] mc [[4, 0], [5, 0]]
+NNd a b c\nd e f\ng h i\n | QjQjvc~<PageDown><Esc>
+     nvim ["~ b c", "~ e f", "~ h i"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["~ b c", "~ e f", "~ h i"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["~ b c", "~ e f", "~ h i"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["~ b c", "~ e f", "~ h i"] cur [3, 0] mc []
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQwvA<Home><Home>ox<PageDown><Esc>
+     nvim {"1": "oxab cd", "2": "ox"} (43 lines) cur [27, 1] mc [[1, 1]]
+     drv3 {"1": "oxoxab cd", "2": "ox"} (43 lines) cur [27, 1] mc [[1, 1], [1, 3]]
+     drv2 {"1": "oxoxab cd", "2": "ox"} (43 lines) cur [27, 1] mc [[1, 1], [1, 3]]
+     drvbase {"1": "oxoxab cd", "2": "ox"} (43 lines) cur [27, 1] mc []
+NNd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQi<C-o>v<C-v><C-u>xy z<Tab><Esc>
+     nvim ["y z b cd ef gh", "b cd ef gh", "ij kl mn"] cur [1, 3] mc [[1, 4], [2, 0]]
+     drv3 ["y z b cd ef gh", "b cd ef gh", "ij kl mn"] cur [1, 3] mc [[1, 4], [2, 0]]
+     drv2 ["y z b cd ef gh", "b cd ef gh", "ij kl mn"] cur [1, 3] mc [[1, 4], [2, 0]]
+     drvbase ["y z y z b cd ef gh", "b cd ef gh", "ij kl mn"] cur [1, 3] mc [[1, 3], [1, 7]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQjQvA<C-y>~<PageDown>o~<Esc>
+     nvim {"1": "a~o~ab ca~o~d", "2": "a~", "27": "lio~ne x"} (43 lines) cur [27, 3] mc [[1, 3], [1, 11], [27, 3]]
+     drv3 {"1": "~o~ab c~o~d", "2": "~", "27": "lo~ine x"} (43 lines) cur [27, 2] mc [[1, 2], [1, 9], [27, 2]]
+     drv2 {"1": "~o~ab c~o~d", "2": "~", "27": "lo~ine x"} (43 lines) cur [27, 2] mc [[1, 2], [1, 9], [27, 2]]
+     drvbase {"1": "~ab c~d", "2": "~", "27": "lo~o~io~ne x"} (43 lines) cur [27, 4] mc [[27, 2], [27, 4], [27, 7]]
+NNd \tab cd\n\tef gh\n\tij kl\n | QjQjvA<PageDown>~f XY<Esc>
+     nvim ["\t~f XYab cd", "\t~f XYef gh", "\t~f XYij kl"] cur [3, 5] mc [[1, 5], [2, 5]]
+     drv3 ["\t~f XYab cd", "\t~f XYef gh", "\t~f XYij kl"] cur [3, 5] mc [[1, 5], [2, 5]]
+     drv2 ["\t~f XYab cd", "\t~f XYef gh", "\t~f XYij kl"] cur [3, 5] mc [[1, 5], [2, 5]]
+     drvbase ["\tab cd", "\tef gh", "\t~f XY~f XY~f XYij kl"] cur [3, 15] mc [[3, 5], [3, 10]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQVc<PageDown><C-r>axy z<C-w><C-y><C-v><C-u><Esc>
+     nvim {"1": "xy e\u0015", "27": "xy e\u0015line x"} (43 lines) cur [27, 4] mc [[1, 4], [27, 4]]
+     drv3 {"1": "xy \u0015", "27": "xy \u0015line x"} (43 lines) cur [27, 3] mc [[1, 3], [27, 3]]
+     drv2 {"1": "xy \u001b", "27": "xy \u0015line x"} (43 lines) cur [27, 3] mc [[1, 3], [27, 3]]
+     drvbase {"1": "", "27": "xy \u0015xy \u0015line x"} (43 lines) cur [27, 7] mc [[27, 3], [27, 7]]
+ddd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQjvjcgv<C-e><C-y><PageDown>Uc<Esc>
+     nvim ["gvvUcb cd ef gh", "gvvUcb gvvUcd ef gh", "ij gvvUcl mn"] cur [3, 7] mc [[1, 4], [2, 4], [2, 11]]
+     drv3 ["gvUcgvUcgvUccl mn"] cur [1, 12] mc [[1, 3], [1, 7], [1, 11]]
+     drv2 ["gvUcgvUcgvUccl mn"] cur [1, 12] mc [[1, 3], [1, 7], [1, 11]]
+     drvbase ["gvgvUcgvUc gvUcl mn"] cur [1, 14] mc [[1, 5], [1, 9], [1, 10]]
+Ndd \tab cd\n\tef gh\n\tij kl\n | QwQw<C-v>jAx<C-b>iZ<PageDown><Esc>
+     nvim ["\tx\u0002iZax\u0002iZb cx\u0002iZd", "\tx\u0002iZex\u0002iZf gh", "\tij kl"] cur [3, 5] mc [[1, 1], [1, 5]]
+     drv3 ["\tx\u0002iZax\u0002iZb cx\u0002iZd", "\tx\u0002iZex\u0002iZf gh", "\tij kl"] cur [3, 5] mc [[1, 1], [1, 5]]
+     drv2 ["\txiZaxiZb cx\u0002iZd", "\txiZexiZf gh", "\tij kl"] cur [3, 5] mc [[1, 1], [1, 4]]
+     drvbase ["\tx\u0002iZax\u0002iZb cx\u0002iZd", "\tef gh", "\tij kl"] cur [3, 5] mc [[3, 6]]
+NNd a b c\nd e f\ng h i\n | QjQjkV<C-v><C-e>c<C-r>a<Esc>
+     nvim ["a b c", " e f", " h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drv3 ["a b c", " e f", " h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drv2 ["a b c", " e f", " h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+     drvbase [" b c", "e f", "h i"] cur [2, 0] mc [[1, 0], [2, 0]]
+NNd a b c\nd e f\ng h i\n | QwQjQ<C-v><C-u>cU"ay<C-r>a<Esc>
+     nvim ["a U\"ay c", "d U\"ay f", "g h i"] cur [1, 5] mc [[1, 0], [1, 6], [2, 6]]
+     drv3 ["a U\"ay c", "d U\"ay f", "g h i"] cur [1, 5] mc [[1, 0], [1, 6], [2, 6]]
+     drv2 ["a U\"ay c", "d U\"ay f", "g h i"] cur [1, 5] mc [[1, 0], [1, 6], [2, 6]]
+     drvbase ["U\"ay U\"ayU\"ayc", "d U\"ay f", "g h i"] cur [1, 8] mc [[1, 3], [1, 8], [1, 12]]
+NNd a b c\nd e f\ng h i\n | QwQjQi<C-o>v<C-f>p<Esc>
+     nvim ["a b c", "d  i"] cur [2, 1] mc [[1, 0], [1, 1], [2, 2]]
+     drv3 ["a b c", "d  i"] cur [2, 1] mc [[1, 0], [1, 1], [2, 2]]
+     drv2 ["a b c", "d  i"] cur [2, 1] mc [[1, 0], [1, 1], [2, 2]]
+     drvbase ["a b c", "d  i"] cur [2, 1] mc [[1, 0], [2, 1]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQjkvs<C-w><PageDown><BS>o<Esc>
+     nvim ["oab cdef gho\tij kl"] cur [1, 11] mc [[1, 0], [1, 11]]
+     drv3 ["oab cdef gh", "\tij ko"] cur [2, 5] mc [[1, 0], [2, 5]]
+     drv2 ["oab cdef gh", "\tij ko"] cur [2, 5] mc [[1, 0], [2, 5]]
+     drvbase ["ab cdef gho\tij ko"] cur [1, 16] mc [[1, 10], [1, 16]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QjQVco<Home><C-u><PageDown><Esc>
+     nvim ["\to\to", "\tij kl"] cur [2, 1] mc [[1, 0], [2, 1]]
+     drv3 ["\to", "\tij kl"] cur [2, 5] mc [[1, 0], [2, 5]]
+     drv2 ["\to", "\tij kl"] cur [2, 5] mc [[1, 0], [2, 5]]
+     drvbase ["\to", "\tij kl"] cur [2, 5] mc [[2, 0], [2, 5]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQ<C-v>jI<PageDown><C-v><C-u>gv<End>xy z<Home><Esc>
+     nvim {"1": "gvab cdxy z", "27": "\u0015gvline xxy z"} (43 lines) cur [27, 0] mc [[1, 0], [27, 0]]
+     drv3 {"1": "\u0015gvab cdxy z", "2": "\u0015gvab c", "27": "\u0015gvline xxy z"} (43 lines) cur [27, 0] mc [[1, 0], [27, 0]]
+     drv2 {"1": "gvab cdxy z", "2": "gvab c", "27": "\u0015gvline xxy z"} (43 lines) cur [27, 0] mc [[1, 0], [27, 0]]
+     drvbase {"27": "\u0015gv\u0015gvline xxy zxy z"} (43 lines) cur [27, 3] mc [[27, 0], [27, 3]]
+ddd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQj<C-v>jA~w<PageDown><Esc>
+     nvim ["a~wb cd ef gh", "a~wb c~wd ef gh", "ij k~wl mn"] cur [3, 3] mc [[1, 0], [2, 0], [2, 5]]
+     drv3 ["a~wb cd ef gh", "a~w~wb c~wd ef gh", "i~wj k~w~wl mn"] cur [3, 5] mc [[1, 0], [2, 0], [2, 7]]
+     drv2 ["a~wb cd ef gh", "a~w~wb c~wd ef gh", "i~wj k~w~wl mn"] cur [3, 5] mc [[1, 0], [2, 0], [2, 7]]
+     drvbase ["a~wb cd ef gh", "a~wb c~wd ef gh", "ij k~wl mn"] cur [3, 3] mc [[3, 2], [3, 7]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQwcw<Esc><C-v><C-e><C-t><Home><PageDown>J<Esc>
+     nvim {"1": " ", "2": "ef line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x", "3": "line x"} (17 lines) cur [2, 170] mc [[1, 0]]
+     drv3 {"2": "ef line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x", "3": "line x"} (17 lines) cur [2, 170] mc [[1, 0], [1, 3]]
+     drv2 {"2": "ef line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x", "3": "line x"} (17 lines) cur [2, 170] mc [[1, 0], [1, 3]]
+     drvbase ["ab cd ef line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x line x"] cur [1, 176] mc [[1, 0], [1, 281]]
+NNd \tab cd\n\tef gh\n\tij kl\n | QwQjQv<C-f>c<Esc>
+     nvim ["\tab cd", "\tj kl"] cur [2, 0] mc [[1, 0], [1, 1], [2, 1]]
+     drv3 ["\tab cd", "\tj kl"] cur [2, 0] mc [[1, 0], [1, 1], [2, 1]]
+     drv2 ["\tab cd", "\tj kl"] cur [2, 0] mc [[1, 0], [1, 1], [2, 1]]
+     drvbase [" kl"] cur [1, 0] mc [[1, 0]]
+ddd \tab cd\n\tef gh\n\tij kl\n | QwQwve<Esc>gv<Right><C-u><C-d>X<Esc>
+     nvim [""] cur [1, 0] mc [[2, 0]]
+     drv3 [""] cur [1, 0] mc [[1, 0], [1, 0]]
+     drv2 [""] cur [1, 0] mc [[1, 0], [1, 0]]
+     drvbase [""] cur [1, 0] mc []
+ddd \tab cd\n\tef gh\n\tij kl\n | QwQwVArZw<C-d>.<PageDown><Esc>
+     nvim ["rZw.arZw.b crZw.d", "\tef gh", "\tij kl"] cur [3, 5] mc [[1, 3], [1, 8]]
+     drv3 ["arZw.b crZw.d", "\tef gh", "\tij kl"] cur [3, 4] mc [[1, 4]]
+     drv2 ["    arZw.b crZw.d", "\tef gh", "\tij kl"] cur [3, 4] mc [[1, 8]]
+     drvbase ["arZw.b crZw.d", "\tef gh", "\tij kl"] cur [3, 4] mc [[3, 0]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQjvc<PageDown><End><Esc>
+     nvim {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [27, 5] mc [[1, 0]]
+     drv3 {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [26, 5] mc [[1, 3], [2, 0]]
+     drv2 {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [26, 5] mc [[1, 3], [2, 0]]
+     drvbase {"1": "b cd", "2": "f", "3": "line x"} (42 lines) cur [26, 5] mc [[27, 5]]
+NNd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QwQwVf <PageDown>pv<C-o>@a<Esc>
+     nvim {"2": "line x", "3": "line x"} (17 lines) cur [2, 0] mc [[1, 0], [1, 3]]
+     drv3 {"2": "line x", "3": "line x"} (17 lines) cur [2, 0] mc [[1, 0], [1, 3]]
+     drv2 {"2": "line x", "3": "line x"} (17 lines) cur [2, 0] mc [[1, 0], [1, 3]]
+     drvbase {"1": "", "2": "ef", "3": "line x", "...": 13} (51 lines) cur [51, 0] mc [[1, 0], [26, 0]]
+ddd ab cd\n\nef\nline x\nline x\nl...(43 lines) | QjQjvjc<PageDown><Esc>
+     nvim {"1": "ine x", "2": "line x", "3": "line x"} (39 lines) cur [27, 0] mc []
+     drv3 {"1": "ine x", "2": "line x", "3": "line x"} (39 lines) cur [24, 0] mc [[1, 0]]
+     drv2 {"1": "ine x", "2": "line x", "3": "line x"} (39 lines) cur [24, 0] mc [[1, 0]]
+     drvbase {"1": "ine x", "2": "line x", "3": "line x"} (39 lines) cur [24, 0] mc [[26, 0], [27, 0]]
+ddd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQi<C-o>v<Tab>UA<PageDown><End><Esc>
+     nvim ["Ab cd ef gh", "AAb cd ef gh", "ij kl mn"] cur [3, 7] mc [[1, 0], [3, 7]]
+     drv3 ["Aab cd ef gh", "AAb cd ef gh", "ij kl mn"] cur [3, 7] mc [[1, 11], [3, 7]]
+     drv2 ["Aab cd ef gh", "AAb cd ef gh", "ij kl mn"] cur [3, 7] mc [[1, 11], [3, 7]]
+     drvbase ["Aab cd ef gh", "AAb cd ef gh", "ij kl mn"] cur [3, 7] mc [[3, 7]]
+NNd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjqaiX<Esc>q@a<C-o><C-v><C-u>d<Esc>
+     nvim ["Xab cd ef gh", "Xab cd ef gh", "Xij kl mn"] cur [1, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Xab cd ef gh", "Xab cd ef gh", "Xij kl mn"] cur [1, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Xab cd ef gh", "Xab cd ef gh", "Xij kl mn"] cur [1, 0] mc [[1, 0], [2, 0]]
+     drvbase ["b cd ef gh", "ab cd ef gh", "Xij kl mn"] cur [1, 0] mc []
+NNd \tab cd\n\tef gh\n\tij kl\n | QwQwVc<PageDown>w<Esc>
+     nvim ["w", "\tef gh", "\twij kl"] cur [3, 1] mc [[1, 0]]
+     drv3 ["w", "\tef gh", "\twij kl"] cur [3, 1] mc [[1, 0]]
+     drv2 ["w", "\tef gh", "\twij kl"] cur [3, 1] mc [[1, 0]]
+     drvbase ["", "\tef gh", "w\twij kl"] cur [3, 2] mc [[3, 0]]
+NNd \tab cd\n\tef gh\n\tij kl\n | QjQjk<C-v><C-f>JX<CR>"ay<Esc>
+     nvim ["\tab cd", "\tef g ij kl"] cur [2, 5] mc [[1, 0], [2, 0]]
+     drv3 ["\tab cd", "\tef g ij kl"] cur [2, 5] mc [[1, 0], [2, 0]]
+     drv2 ["\tab cd", "\tef g ij kl"] cur [2, 5] mc [[1, 0], [2, 0]]
+     drvbase ["\tab c ef g ij kl"] cur [1, 10] mc [[1, 5], [1, 10]]
+NNd ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQ"ayiw@a<Home>JJxy z<PageDown>XY<Esc>
+     nvim ["JJxy zXYabb cd ef gh", "JJxy zabb cd ef gh", "ij kl XYmn"] cur [3, 7] mc [[1, 7], [3, 7]]
+     drv3 ["JJxy zXYabb cd ef gh", "JJxy zabb cd ef gh", "ij kl XYmn"] cur [3, 7] mc [[1, 7], [3, 7]]
+     drv2 ["JJxy zXYabb cd ef gh", "JJxy zabb cd ef gh", "ij kl XYmn"] cur [3, 7] mc [[1, 7], [3, 7]]
+     drvbase ["JJxy zabb cd ef gh", "JJxy zabb cd ef gh", "ij kl XYXYmn"] cur [3, 9] mc [[3, 7], [3, 9]]

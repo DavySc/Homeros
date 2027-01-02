@@ -1,0 +1,186 @@
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<PageDown>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 25} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 25} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 25} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 41} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 30} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-f>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 25} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 25} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 25} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 41} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-e>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 6} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 6} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 6} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 10} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjvl<C-e>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 6} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 6} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 6} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 10} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNN l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-y>~
+ddd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | 20GQjQjv<C-u>~
+     nvim {"11": "L11 AB CD EF", "12": "L12 AB CD EF", "13": "L13 AB CD EF", "...": 12} (60 lines) cur [11, 0] mc [[20, 1], [21, 1]]
+     head {"11": "L11 AB CD EF", "12": "L12 AB CD EF", "13": "L13 AB CD EF", "...": 12} (60 lines) cur [11, 0] mc [[20, 12], [21, 12]]
+     prev {"11": "L11 AB CD EF", "12": "L12 AB CD EF", "13": "L13 AB CD EF", "...": 12} (60 lines) cur [11, 0] mc [[20, 12], [21, 12]]
+     base {"9": "l09 ab cd eF", "10": "L10 AB CD Ef", "11": "L11 AB CD EF", "...": 13} (60 lines) cur [11, 11] mc [[9, 11], [10, 11]]
+ddd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | 40GQjQjv<C-b>~
+     nvim {"25": "L25 AB CD EF", "26": "L26 AB CD EF", "27": "L27 AB CD EF", "...": 18} (60 lines) cur [25, 0] mc [[40, 1], [41, 1]]
+     head {"25": "L25 AB CD EF", "26": "L26 AB CD EF", "27": "L27 AB CD EF", "...": 18} (60 lines) cur [25, 0] mc [[40, 12], [41, 12]]
+     prev {"25": "L25 AB CD EF", "26": "L26 AB CD EF", "27": "L27 AB CD EF", "...": 18} (60 lines) cur [25, 0] mc [[40, 12], [41, 12]]
+     base {"20": "l20 ab cd eF", "21": "L21 AB CD EF", "22": "L22 AB CD EF", "...": 22} (60 lines) cur [25, 11] mc [[20, 11]]
+ddd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | 40GQjQjv<PageUp>~
+     nvim {"25": "L25 AB CD EF", "26": "L26 AB CD EF", "27": "L27 AB CD EF", "...": 18} (60 lines) cur [25, 0] mc [[40, 1], [41, 1]]
+     head {"25": "L25 AB CD EF", "26": "L26 AB CD EF", "27": "L27 AB CD EF", "...": 18} (60 lines) cur [25, 0] mc [[40, 12], [41, 12]]
+     prev {"25": "L25 AB CD EF", "26": "L26 AB CD EF", "27": "L27 AB CD EF", "...": 18} (60 lines) cur [25, 0] mc [[40, 12], [41, 12]]
+     base {"20": "l20 ab cd eF", "21": "L21 AB CD EF", "22": "L22 AB CD EF", "...": 22} (60 lines) cur [25, 11] mc [[20, 11]]
+ddd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | 20GQjQjv<C-y>~
+     nvim {"21": "L21 AB CD EF", "22": "L22 ab cd ef"} (60 lines) cur [21, 0] mc [[20, 0], [21, 1]]
+     head {"21": "L21 AB CD EF", "22": "L22 ab cd ef"} (60 lines) cur [21, 0] mc [[20, 0], [21, 12]]
+     prev {"21": "L21 AB CD EF", "22": "L22 ab cd ef"} (60 lines) cur [21, 0] mc [[20, 0], [21, 12]]
+     base {"20": "L20 ab cd eF", "22": "L22 ab cd ef"} (60 lines) cur [21, 11] mc [[20, 0], [20, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d><C-u>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 5} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 5} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 5} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 7} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNN l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d><Esc>x
+ddd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d><Esc>gv~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 0] mc []
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 11] mc [[3, 0], [3, 12]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 11] mc [[3, 0], [3, 12]]
+     base {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 11] mc [[3, 0], [3, 12]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d>o~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 16} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 29} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d>ggjl~
+     nvim {"2": "l02 AB CD EF", "3": "L03 ab cd ef"} (60 lines) cur [2, 1] mc [[1, 0], [2, 0]]
+     head {"2": "l02 AB CD EF", "3": "L03 ab cd ef"} (60 lines) cur [2, 1] mc [[1, 0], [2, 0]]
+     prev {"2": "l02 AB CD EF", "3": "L03 ab cd ef"} (60 lines) cur [2, 1] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD EF", "3": "L03 ab cd ef"} (60 lines) cur [2, 1] mc [[1, 0]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d>cX<Esc>
+     nvim {"3": "X18 ab cd ef", "4": "l19 ab cd ef", "5": "l20 ab cd ef", "...": 43} (45 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "X18 ab cd ef", "4": "l19 ab cd ef", "5": "l20 ab cd ef", "...": 43} (45 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "X18 ab cd ef", "4": "l19 ab cd ef", "5": "l20 ab cd ef", "...": 43} (45 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "XX5 ab cd ef", "2": "l46 ab cd ef", "3": "l47 ab cd ef", "...": 16} (16 lines) cur [1, 2] mc [[1, 0], [1, 1]]
+NNN l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<C-d>y
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjv<ScrollWheelDown:3,8>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 14} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjvl<ScrollWheelDown:3,8>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 14} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd l01 ab cd ef\nl02 ab cd ef\nl0...(60 lines) | QjQjvl<ScrollWheelDown:3,8><ScrollWheelUp:3,8>~
+     nvim {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     head {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     prev {"3": "L03 AB CD EF", "4": "L04 AB CD EF", "5": "L05 AB CD EF", "...": 8} (60 lines) cur [3, 0] mc [[1, 0], [2, 0]]
+     base {"1": "L01 AB CD EF", "2": "L02 AB CD Ef", "3": "L03 AB CD EF", "...": 10} (60 lines) cur [3, 11] mc [[1, 0], [2, 11]]
+NNd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQj<LeftMouse:0,4><LeftDrag:0,6><LeftRelease:0,6>~
+     nvim ["AB cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 2], [2, 0]]
+     head ["AB cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 2], [2, 0]]
+     prev ["AB cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 2], [2, 0]]
+     base ["AB cd", "Ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 0], [2, 1]]
+NNN ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQj<LeftMouse:0,4><LeftDrag:0,6><LeftRelease:0,6><Esc>x
+NNd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQj<LeftMouse:0,4><LeftDrag:0,6><LeftRelease:0,6>cX<Esc>
+     nvim ["Xcd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 1], [2, 0]]
+     head ["Xcd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 1], [2, 0]]
+     prev ["Xcd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 1], [2, 0]]
+     base ["Xcd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQj<LeftMouse:0,4><LeftDrag:0,6><LeftRelease:0,6>cX<Esc>.
+     nvim ["Xf gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc []
+     head ["X", "Xf gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[2, 0]]
+     prev ["X", "Xf gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[2, 0]]
+     base ["X", "Xf gh", "ij kl", "ab cd", "ef gh"] cur [1, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvl<LeftMouse:2,5>~
+     nvim ["aB cd", "eF gh", "iJ kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 2], [2, 2]]
+     head ["Ab cd", "Ef gh", "iJ kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 1], [2, 1]]
+     prev ["Ab cd", "Ef gh", "iJ kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 1], [2, 1]]
+     base ["Ab cd", "Ef gh", "iJ kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 1], [2, 1]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvl<LeftMouse:2,5><LeftRelease:2,5>x
+     nvim ["a cd", "e gh", "i kl", "ab cd", "ef gh"] cur [3, 1] mc [[1, 1], [2, 1]]
+     head ["b cd", "f gh", "i kl", "ab cd", "ef gh"] cur [3, 1] mc [[1, 0], [2, 0]]
+     prev ["b cd", "f gh", "i kl", "ab cd", "ef gh"] cur [3, 1] mc [[1, 0], [2, 0]]
+     base ["b cd", "f gh", "i kl", "ab cd", "ef gh"] cur [3, 1] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvl<LeftRelease:2,5>~
+NNd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQj<LeftMouse:2,5><LeftRelease:2,5><LeftMouse:2,5><LeftRelease:2,5>~
+     nvim ["ab cd", "ef gh", "IJ kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ef gh", "IJ kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["ab cd", "ef gh", "IJ kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["ab cd", "ef gh", "iJ KL", "ab cd", "ef gh"] cur [3, 4] mc [[3, 0], [3, 1]]
+NNd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQj<LeftMouse:2,5><LeftRelease:2,5><LeftMouse:2,5><LeftRelease:2,5>d
+     nvim ["ab cd", "ef gh", " kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ef gh", " kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["ab cd", "ef gh", " kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["ab cd", "ef gh", "a cd", "ef gh"] cur [3, 0] mc [[3, 1]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv/c<CR>~
+     nvim ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 0], [2, 0]]
+     head ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     prev ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     base ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv/g<C-u>c<CR>~
+     nvim ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 0], [2, 0]]
+     head ["Ab cd", "Ef gh", "Ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["Ab cd", "Ef gh", "Ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["Ab cd", "Ef gh", "Ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv/g<C-u>c<CR>d
+     nvim ["d", "ef gh", "d", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["b cd", "f gh", "j kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["b cd", "f gh", "j kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["b cd", "f gh", "j kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv/cd<C-e><CR>~
+     nvim ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 0], [2, 0]]
+     head ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     prev ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     base ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv/c<C-b><CR>~
+     nvim ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 0], [2, 0]]
+     head ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     prev ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     base ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv/c<C-d><CR>~
+     nvim ["Ab cd", "Ef gh", "Ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     prev ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+     base ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 4] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv/g<C-w>c<CR>~
+     nvim ["AB Cd", "EF GH", "ij kl", "ab cd", "ef gh"] cur [3, 2] mc [[1, 0], [2, 0]]
+     head ["Ab cd", "Ef gh", "Ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["Ab cd", "Ef gh", "Ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["Ab cd", "Ef gh", "Ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv:<C-u>s/a/X/<CR>
+     nvim ["Xb cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["ab cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["ab cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvl:<C-b><C-e><C-u>normal x<CR>
+     nvim ["b cd", "f gh", "j kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["ab cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["ab cd", "ef gh", "ij kl", "ab cd", "ef gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+NdN a\u0004b c\u0004d\ne\u0004f g\u0004h\ni\u0004j k\u0004l\n | QjQjvf<C-d>~
+     nvim ["A\u0004b c\u0004d", "E\u0004f g\u0004h", "I\u0004j k\u0004l"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["A\u0004b c\u0004d", "E\u0004f g\u0004h", "I\u0004j k\u0004l"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["a\u0004b c\u0004d", "e\u0004f g\u0004h", "I\u0004j k\u0004l"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["A\u0004b c\u0004d", "E\u0004f g\u0004h", "I\u0004j k\u0004l"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN a\u0005b\nc\u0005d\ne\u0005f\n | QjQjvt<C-e>d
+NNN ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjv"<C-d>~
+NNN ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvi<C-d>l~
+NNd ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvl<C-d>~
+     nvim ["ab cd", "ef gh", "IJ KL", "AB CD", "EF gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     head ["ab cd", "ef gh", "IJ KL", "AB CD", "EF gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     prev ["ab cd", "ef gh", "IJ KL", "AB CD", "EF gh"] cur [3, 0] mc [[1, 0], [2, 0]]
+     base ["AB CD", "EF Gh", "IJ KL", "AB CD", "EF GH"] cur [3, 4] mc [[1, 0], [2, 4]]
+NNN ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvg<C-a>
+NNN ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvlr<C-e>
+NNN ab cd\nef gh\nij kl\nab cd\nef gh\n | QjQjvlr<C-y>
