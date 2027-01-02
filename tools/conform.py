@@ -359,7 +359,7 @@ def gen_line(r):
              ('v', 1): [39], ('v', 2): [26, 53], ('v', 3): [19, 39, 59]}[how, n]
     p = r.choice(lines)
     q = r.choice([x for x in range(24 if how == 's' else 80) if x != p])   # no backend sends a drag within a cell
-    o = r.randint(0, 20)
+    o = r.randint(0, 20) + 40 * (how == 's')   # past the name, which moves the window (core_carry())
     at = (lambda x: (x, o)) if how == 's' else (lambda x: (o, x))
     keys += [MOUSE[0] % at(p), MOUSE[1] % at(q), MOUSE[2] % at(q)]
     if r.random() < .5: keys += ['<C-w>' + r.choice('wx=+-<>'), 'x']

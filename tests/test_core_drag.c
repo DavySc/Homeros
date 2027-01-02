@@ -150,7 +150,7 @@ int main(void)
 	drag(20, 120);
 	CHECK(HEIGHTS(20, 20, 27) && at(20, 5)->face == FACE_STATUS_LINE_HELD && at(20, 150)->face != FACE_STATUS_LINE && at(48, 90)->face != FACE_STATUS_LINE_HELD);
 	release(20, 120);
-	CHECK(HEIGHTS(20, 20, 27) && at(20, 5)->attr == ATTR_ROW_LINE && at(20, 89)->attr == ATTR_ROW_LINE && at(20, 179)->attr == ATTR_ROW_LINE);
+	CHECK(HEIGHTS(20, 20, 27) && at(20, 40)->attr == ATTR_ROW_LINE && at(20, 89)->attr == ATTR_ROW_LINE && at(20, 179)->attr == ATTR_ROW_LINE);
 	press(48, 5);
 	drag(40, 5);
 	release(40, 5);
@@ -384,13 +384,13 @@ int main(void)
 	CHECK(HEIGHTS(35, 12) && !core_win_goto(&e, 'b', 1) && !core_split(&e, 1, 0) && !e.win->pane);
 	/* its height is set by the line above it with the window beside it */
 	draw();
-	press(35, 5);
-	drag(30, 5);
-	release(30, 5);
+	press(35, 100);
+	drag(30, 100);
+	release(30, 100);
 	CHECK(HEIGHTS(30, 17, 17) && below.size == 17);
-	press(30, 5);
-	drag(35, 5);
-	release(35, 5);
+	press(30, 100);
+	drag(35, 100);
+	release(35, 100);
 	/* the windows beside a pane keep its height with it, as :Compare's
 	   results: a window split and closed above, evened, and another pane
 	   opened and closed between */
@@ -580,10 +580,188 @@ int main(void)
 		CHECK(!e.ks.pending && e.mode == MODE_NORMAL);
 	}
 
+	/* a window is moved by the name on its status line, over which the
+	   pointer is a hand: near a side of another it gets that half, shown in
+	   Visual's background first */
+	for (const char *d = "HLKJx"; *d; d++) {
+		int col = *d == 'H' ? 122 : *d == 'L' ? 178 : 150, row = *d == 'K' ? 2 : *d == 'J' ? 46 : 25;
+		fresh(50, 180);
+		CHECK(!core_split(&e, 1, 0) && !core_split(&e, 1, 0));
+		core_goto(&e, 1, 0);
+		core_resize(&e, 1, 60, 1);
+		draw();
+		CHECK(WIDTHS(59, 59, 60) && at(48, 3)->attr == ATTR_NAME && at(48, 30)->attr == ATTR_NONE && at(48, 119)->attr != ATTR_NAME);
+		Win *a = e.wins, *c = e.win;
+		press(48, 3);
+		CHECK(e.carry == a && at(48, 30)->face == FACE_STATUS_LINE_HELD);
+		drag(30, 20);   /* over itself: nothing */
+		CHECK(!e.onto);
+		drag(row, col);
+		int in = 0;
+		for (int i = 0; i < 48 * 180; i++) in += g.c[i].bg == FACE_VISUAL;
+		CHECK(e.onto == c && e.dock == *d && e.win == c && in == (*d == 'x' ? 48 * 60 : *d == 'H' || *d == 'L' ? 48 * 30 : 24 * 60) && at(row, col)->bg == FACE_VISUAL);
+		release(row, col);
+		CHECK(e.win == a && !e.carry && !e.onto && e.buf == a->buf);
+		if (*d == 'H') CHECK(WIDTHS(119, 30, 29) && e.wins->next == a && a->next == c);
+		if (*d == 'L') CHECK(WIDTHS(119, 29, 30) && c->next == a);
+		if (*d == 'K') CHECK(WIDTHS(119, 60, 60) && HEIGHTS(48, 24, 23) && a->next == c && a->y == 0 && c->y == 25);
+		if (*d == 'J') CHECK(WIDTHS(119, 60, 60) && HEIGHTS(48, 23, 24) && c->next == a && c->y == 0 && a->y == 24);
+		if (*d == 'x') CHECK(WIDTHS(59, 59, 60) && e.wins == c && c->x == 0 && c->w == 59 && a->x == 120 && a->w == 60 && c->line == 1 && a->line == 0);
+	}
+	/* scrolled sideways under the pointer, the cursor taken along, then moved:
+	   j goes on in the column the wheel left, as after CTRL-W h */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0));
+	draw();
+	core_set_wrap(&e, 0);
+	e.wins->wrap = 0;
+	mouse(KEY_WHEEL_RIGHT, 5, 5);
+	press(48, 3); drag(2, 150); release(2, 150);
+	CHECK(e.win->col == 6 && e.win->y == 0 && e.wins->next->y > 0);
+	keys_input(&e, 'j', 0);
+	CHECK(e.win->line == 1 && e.win->col == 4);
+	core_goto(&e, 0, 0);
+	core_set_wrap(&e, 1);
+	/* a click on a name enters its window; Esc, any key, and letting go over
+	   the window itself move nothing */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0));
+	press(48, 3); drag(48, 5); release(48, 5);
+	CHECK(e.win == e.wins && !e.carry && at(48, 30)->face == FACE_STATUS_LINE);
+	snap(v);
+	press(48, 93); drag(20, 120); release(20, 120);   /* let go over itself */
+	CHECK(e.win == e.wins && e.win->line == 0);
+	for (int how = 0; how < 3; how++) {
+		press(48, 93);
+		drag(20, 20);
+		CHECK(e.onto == e.wins);
+		if (how < 2) keys_input(&e, how ? 'j' : KEY_ESC, 0);
+		else drag(20, 120);
+		CHECK(!e.onto && !e.carry == (how < 2));
+		draw();
+		release(20, how == 2 ? 120 : 20);
+		snap(w);
+		CHECK(same(v, w) && !e.carry && e.win == e.wins && e.win->line == (how > 0));
+	}
+	/* over the command line nothing is dropped */
+	press(48, 93);
+	drag(49, 20);
+	CHECK(e.carry && !e.onto);
+	release(49, 20);
+	/* an operator's click holds nothing, and a press lets go of what one
+	   without its release held: a drag over text selects */
+	for (int lost = 0; lost < 2; lost++) {
+		if (!lost) keys_input(&e, 'y', 0);
+		press(48, 93 + lost);
+		CHECK(!e.carry == !lost);
+		if (lost) drag(20, 20);
+		else release(48, 93);
+		press(0, 10 + lost);
+		CHECK(!e.carry && !e.onto);
+		drag(0, 7);
+		release(0, 7);
+		snap(w);
+		CHECK(same(v, w) && e.ks.visual == 'v');
+		keys_input(&e, KEY_ESC, 0);
+		core_goto(&e, 0, 0);
+	}
+	keys_input(&e, 'y', 0);
+	press(5, 89);
+	CHECK(!e.drag);
+	release(5, 89);
+	/* a double click on a name zooms, and its release moves no cursor */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 0, 0) && !core_win_goto(&e, 'k', 1));
+	draw();
+	for (int i = 0, r = e.win->h; i < 2; i++) press(r, 12), release(r, 12);
+	CHECK(e.layout->zoom && e.win == e.wins && e.win->line == 0 && e.win->col == 0);
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0));
+	/* a drop ends Visual mode; what :set gave a window goes along */
+	core_win_goto(&e, 'b', 1);
+	core_set_wrap(&e, 0);
+	keys_input(&e, 'v', 0);
+	press(48, 103); drag(24, 45);
+	CHECK(e.ks.visual && e.dock == 'x');
+	release(24, 45);
+	CHECK(!e.ks.visual && e.win == e.wins && !e.win->frame->s.allwrap && e.win->next->frame->s.allwrap);
+	core_set_wrap(&e, 1);
+	core_win_move(&e, 'x', 0);
+	/* another frame drawn meanwhile changes nothing */
+	Tab *front = e.tab;
+	CHECK(!core_tabnew(&e, NULL));
+	core_tab_enter(&e, front);
+	cw = e.wins->next;
+	press(48, 93); drag(20, 20);
+	core_draw(&e, front->next, &g);
+	CHECK(e.carry == cw && e.onto == e.wins && e.dock == 'H');
+	release(20, 20);
+	CHECK(e.wins == cw && !core_win_move(&e, 'x', 0) && !core_tabonly(&e));
+	/* zoomed it is not moved by its name */
+	core_zoom(&e);
+	draw();
+	CHECK(!e.win->namew);
+	core_zoom(&e);
+	/* windows swapped on a smaller frame leave their places the sizes they
+	   have on the larger one */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 1, 0));
+	core_resize(&e, 1, 89, 1);
+	core_win_goto(&e, 't', 1);
+	core_resize(&e, 1, 40, 1);
+	frame(50, 91);
+	snap(v);
+	cw = e.wins->next->next;
+	press(48, cw->x + cw->name); drag(24, 10);
+	CHECK(e.carry == cw && e.dock == 'x');
+	release(24, 10);
+	snap(w);
+	CHECK(e.wins == cw && same(v, w));
+	frame(50, 180);
+	CHECK(WIDTHS(40, 49, 89));
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_win_goto(&e, 'h', 1));
+	/* a window closed while held is let go; the only one is not held */
+	press(48, 93);
+	drag(20, 20);
+	CHECK(e.onto && !core_close(&e, 0) && !e.carry && !e.onto);
+	release(20, 20);
+	press(48, 25);
+	CHECK(!e.carry && at(48, 25)->attr == ATTR_NONE);
+	release(48, 25);
+	/* no room, with sizes set by hand: everything stays */
+	fresh(50, 180);
+	CHECK(!core_split(&e, 1, 0) && !core_split(&e, 0, 0));
+	core_resize(&e, 0, 2, 1);
+	core_win_goto(&e, 'k', 1);
+	draw();
+	snap(v);
+	press(48, 3);
+	drag(46, 150);
+	CHECK(e.dock == 'K' && e.onto == e.win->next);
+	release(46, 150);
+	snap(w);
+	CHECK(same(v, w) && !e.carry && e.win == e.wins->next && !strcmp(e.msg, "E36: Not enough room"));
+	/* a tool pane dropped keeps its size, beside a window or in its place */
+	for (int how = 0; how < 2; how++) {
+		fresh(50, 180);
+		int nr = 0;
+		CHECK(!core_pane(&e, &nr, &left, 1));
+		int size = e.win->w;
+		Win *pane = e.win, *other_win = pane->next;
+		draw();
+		e.carry = pane;
+		core_carry(&e, 25, how ? 178 : 110);
+		CHECK(e.dock == (how ? 'L' : 'x'));
+		core_drop(&e);
+		draw();
+		CHECK(e.win == pane && other_win->next == pane && pane->w == size && pane->x == 180 - size);
+	}
+
 	/* every command that changes the windows or enters one, zoomed at
 	   random: the windows tile the screen, or the current one has it */
 	fresh(50, 180);
-	int zooms = 0;
+	int zooms = 0, drops = 0;
 	for (int k = 0; k < 5000; k++) {
 		static const char mv[] = "xrRHJKL", to[] = "wWpjkhltb";
 		static ToolPane *const p[] = { &left, &below, &other };
@@ -592,7 +770,7 @@ int main(void)
 		int i = (int)rnd(3);
 		if (rnd(2)) core_zoom(&e);
 		zooms += e.layout->zoom != 0;
-		switch (rnd(14)) {
+		switch (rnd(15)) {
 		case 0: case 1: core_split(&e, (int)rnd(2), (int)rnd(3) * 5); break;
 		case 2: core_new(&e, (int)rnd(2)); break;
 		case 3: if (e.wins->next) core_close(&e, 0); break;
@@ -605,6 +783,13 @@ int main(void)
 		case 10: if (!rnd(4)) core_only(&e); break;
 		case 11: core_tabnew(&e, NULL); if (rnd(2)) core_tab_enter(&e, cur); break;
 		case 12: core_win_to_tab(&e, (int)rnd(3)); break;
+		case 13:
+			for (Win *x = e.wins; x && !e.carry && !e.layout->zoom; x = x->next) if (rnd(2)) e.carry = x;
+			if (!e.carry || (core_carry(&e, (int)rnd(50), (int)rnd(180)), !e.onto)) { e.carry = NULL; break; }
+			drops++;
+			core_drop(&e);
+			CHECK(!e.carry && !e.onto);
+			break;
 		default: core_tab_enter(&e, e.tab->next ? e.tab->next : e.tabs);
 		}
 		if (e.tabs->next && e.tabs->next->next) core_tabclose(&e, e.tabs->next);
@@ -620,7 +805,7 @@ int main(void)
 		if (zoom) core_zoom(&e);
 		if (nw > 12) core_only(&e);
 	}
-	CHECK(zooms > 1000 && !core_tabonly(&e));
+	CHECK(zooms > 1000 && drops > 50 && !core_tabonly(&e));
 
 	/* random layouts and ways */
 	int n = 0;

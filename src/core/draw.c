@@ -1220,7 +1220,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 	int m = !cur ? 0 : e->mode == MODE_CMDLINE ? 6 : e->mode == MODE_INSERT ? 4 + !!e->ks.replace
 	      : e->ks.visual == 'v' ? 1 : e->ks.visual == 'V' ? 2 : e->ks.visual ? 3 : 0;
 	const struct Frame *line = line_frame(e, w, 0);
-	int held = line && line == e->drag;
+	int held = (line && line == e->drag) || w == e->carry;
 	unsigned char c = held ? FACE_STATUS_LINE_HELD : cur ? FACE_STATUS_LINE : FACE_STATUS_LINE_NC;
 	unsigned char u0 = held ? c : 0;   /* under the pills' round ends */
 	t.n = 0;
@@ -1237,9 +1237,11 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 		stl_add(&t, br, c, 0);
 		stl_add(&t, " ", c, 0);
 	}
+	size_t n0 = t.n, n1;
 	stl_add(&t, " ", c, 0);
 	stl_add(&t, name_of(b), c, 0);
 	stl_add(&t, core_modified(b) ? " \xe2\x97\x8f " : " ", c, 0);
+	n1 = t.n;
 	if (e->layout->zoom) stl_add(&t, "(zoomed) ", c, 0);
 	/* a SQL buffer's connection, marked while logged in (package 22's,
 	   agreed by thread 0): SSMS's status bar names it */
@@ -1315,6 +1317,8 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 			f[cut] = fc;
 			bl[cut] = lc;
 			n -= k - 1;
+			n0 = n0 - cut < k ? cut : n0 - k + 1;
+			n1 = n1 - cut < k ? cut : n1 - k + 1;
 		}
 	} else fill = maxw - width;
 	/* the rest (half a double-width character) in the last face */
@@ -1328,6 +1332,7 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 		paint(g, r, w->x + w->w, 1, !on ? FACE_WIN_SEPARATOR : c);
 	}
 	int x = 0;
+	w->namew = 0;
 	for (size_t i = 0; i < n && x < maxw; i += uni_glen(u, n, i)) {
 		/* %=: the fill, in the face before it */
 		if (i == sep && fill) {
@@ -1342,12 +1347,20 @@ static void draw_status(Editor *e, Grid *g, Win *w)
 				Cell *z = wcell(g, w, w->h, x + k);
 				if (z) z->bg = bl[i];
 			}
+			if (i >= n0 && i < n1 && w->frame->parent && !e->layout->zoom) {
+				if (!w->namew) w->name = x;
+				w->namew += cw;
+			}
 		}
 		x += cw;
 	}
 	/* the row, with the cell under the separator when it runs on */
 	if (line && r < g->rows)
 		for (int i = w->x; i < w->x + maxw + stl_connected(w) && i < g->cols; i++) g->c[r * g->cols + i].attr = ATTR_ROW_LINE;
+	for (int k = 0; k < w->namew; k++) {
+		Cell *z = wcell(g, w, w->h, w->name + k);
+		if (z) z->attr = ATTR_NAME;
+	}
 }
 
 /* core_float's window while the cursor is where it was when it opened,
@@ -1608,10 +1621,13 @@ void core_draw(Editor *e, Tab *t, Grid *g)
 	typing = e->win;
 	if (!t || t == cur) { draw(e, g, 1); return; }
 	struct Frame *drag = e->drag;   /* the current tab page's: still held */
+	Win *carry = e->carry, *onto = e->onto;
 	tab_use(e, t);
 	draw(e, g, 0);
 	tab_use(e, cur);
 	e->drag = drag;
+	e->carry = carry;
+	e->onto = onto;
 }
 
 /* Under the sanitizers (every test run) each frame is drawn a second
@@ -1650,6 +1666,18 @@ static void draw(Editor *e, Grid *g, int cur)
 #endif
 }
 
+/* where core_drop() puts the window held, in Visual's background */
+static void draw_drop(Editor *e, Grid *g)
+{
+	Win *w = e->onto;
+	int d = e->dock, h = d == 'J' || d == 'K' ? w->h / 2 : w->h, n = d == 'H' || d == 'L' ? w->w / 2 : w->w;
+	for (int r = 0; r < h; r++)
+		for (int c = 0; c < n; c++) {
+			Cell *z = wcell(g, w, d == 'J' ? w->h - 1 - r : r, d == 'L' ? w->w - 1 - c : c);
+			if (z) z->bg = FACE_VISUAL;
+		}
+}
+
 static void draw_all(Editor *e, Grid *g, int cur)
 {
 	layout_resize(e, g->rows, g->cols);
@@ -1667,6 +1695,7 @@ static void draw_all(Editor *e, Grid *g, int cur)
 		}
 		draw_status(e, g, w);
 	}
+	if (cur && e->onto) draw_drop(e, g);
 	if (cur && tabline_height(e)) draw_tabline(e, g);
 	if (cur && !e->pum) draw_pop(e, g);
 	/* the command line, or the mode and the last message (showmode) */

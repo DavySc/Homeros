@@ -294,7 +294,8 @@ static void pointer(void)
 	const Grid *g = pwin && pwin->on ? &pwin->on->g : NULL;
 	int r = my / cell_h, c = mx / cell_w, a = g && r >= 0 && r < g->rows && c >= 0 && c < g->cols ? g->c[r * g->cols + c].attr : ATTR_NONE;
 	uint32_t s = a == ATTR_COL_LINE ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_COL_RESIZE
-	           : a == ATTR_ROW_LINE ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_ROW_RESIZE : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_TEXT;
+	           : a == ATTR_ROW_LINE ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_ROW_RESIZE
+	           : a == ATTR_NAME ? WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_GRAB : WP_CURSOR_SHAPE_DEVICE_V1_SHAPE_TEXT;
 	if (shape && s != shown_as && !(down && shown_as)) wp_cursor_shape_device_v1_set_shape(shape, in, shown_as = s);
 }
 

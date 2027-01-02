@@ -169,6 +169,7 @@ typedef struct Win {
 	                              org-toggle-pretty-entities): the core asks
 	                              syntax_conceal only when it is not 0 */
 	int y, x, h, w;
+	int name, namew;           /* the columns of its status line with the name, as drawn last; namew 0: it cannot be moved */
 	int set_want;              /* w_set_curswant left by the wheel while not current: keys takes it when it is */
 	struct Frame *frame;       /* its leaf in the layout */
 	ToolPane *pane;            /* set by core_pane(): the window keeps its width ('winfixwidth') or,
@@ -216,6 +217,8 @@ typedef struct Editor {
 	Win *wins;                 /* every window, in window order */
 	struct Frame *layout;
 	struct Frame *drag;        /* the mouse holds the line after this frame (core_drag_start()), or NULL */
+	Win *carry, *onto;         /* the window the mouse holds by its name (core_carry()) and the one it would drop on, or NULL */
+	int dock;                  /* where on onto: 'H' 'J' 'K' 'L' that side, 'x' the two swap */
 	Tab *tab;                  /* the current tab page (curtab) */
 	Tab *tabs;                 /* every tab page, in order (first_tabpage) */
 	/* the terminal: one screen for every tab page, which shows Neovim's
@@ -460,9 +463,17 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
    (a double click) instead makes the windows along the line equal. */
 void core_drag_start(Editor *e, Win *w, int vertical, int even);
 void core_drag(Editor *e, int by);
-/* The line is let go of where it is: a tool pane beside it, if it moved,
-   has a size given by hand. */
+/* The mouse lets go of the line or the window it holds: a tool pane beside
+   a line that moved has a size given by hand. */
 void core_drag_end(Editor *e);
+/* The mouse holds window e->carry by the name on its status line, now over
+   cell row, col of the screen: e->onto and e->dock say where core_drop()
+   puts it, and drawing shows it.  sway's tiling_drag, as Davy's mockup has
+   it (Neovim's mouse moves no window): near a side of another window it
+   gets that half, by Neovim's win_splitmove() (a tool pane keeps its size);
+   in the middle the two change places, sway's container_swap().  Any change of the layout lets go (carry NULL). */
+void core_carry(Editor *e, int row, int col);
+void core_drop(Editor *e);
 /* changed_lines(): the text changed from line, byte col on, with xtra
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls

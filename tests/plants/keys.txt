@@ -857,6 +857,17 @@ keys: r CTRL-V 010 writes an NL (test_keys_long)~test TESTS=keys_long~~src/keys/
 keys: a repeated CTRL-V 127 in Insert mode writes <BS> (recorded traces)~test TESTS=~~src/keys/edit.c~!lit.i && !key_stuffed)~!lit.i)
 keys: the key that ends r CTRL-V's code is lost (recorded traces)~test TESTS=~~src/keys/normal.c~	if (left) stuff_key(left);¶~	(void)left;¶
 keys: a block's A pads a short line with 256 blanks at most (recorded traces)~test TESTS=~~src/keys/ops.c~bspaces(&sp, bd.endspaces);~bspaces(&sp, bd.endspaces < 256 ? bd.endspaces : 256);
+keys: Esc drops a window held (test_core_drag)~test TESTS=core_drag~~src/keys/keys.c~		core_drag_end(e);¶		if~		e->drag = NULL;¶		if
+keys: a window's name moves the line below it (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~wp->namew) E->carry = wp;~wp->namew) core_drag_start(E, wp, 0, 0);
+keys: a window's name let go over its text is a click there (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag |= E->onto || row != press_row;~did_drag |= E->onto != NULL;
+keys: a window's name slipped along is no click (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~did_drag |= E->onto || row != press_row;~did_drag = 1;
+keys: letting go of a window drops it nowhere (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~			core_drop(E);¶~			E->carry = E->onto = NULL;¶
+keys: a click on a window's name holds it on (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~if (got_click && status_off && !twice~if ((got_click || flags & MOUSE_RELEASED) && status_off && !twice
+keys: an operator's click on a window's name holds it (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~if (got_click && status_off && !twice~if (!release && status_off && !twice
+keys: a press keeps the window held that a lost release left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~if (is_click) core_drag_end(E), got_click = 1;~if (is_click) got_click = 1;
+keys: a double click on a window's name moves the cursor (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~status_off && !twice && (unsigned)~status_off && (unsigned)
+keys: an operator's click on a line holds it (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~else if (got_click && line)~else if (!release && line)
+keys: a window dropped leaves Visual mode on (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~			end_visual_mode();¶			core_drop(E);~			core_drop(E);
 keys: a failed f or t leaves the operator's inclusive as it was, where Neovim's searchc() sets it first, so d then a failed t then d and the wheel sideways deletes a character less (recorded traces)~test TESTS=~~src/keys/normal.c~	cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {~	if (ok) cap->oap->inclusive = searchc_inclusive;¶	if (!ok) {
 keys: c at a line's end keeps the cursor on the line's end while the character goes, where del_bytes() backs it up first, so the view's first line is looked at again (recorded traces)~test TESTS=~~src/keys/ops.c~if (!virtual_op && c > 0 && c + n >= ml_len(l) && !restart_edit)~if (oap->op_type == OP_DELETE && !oap->is_visual && c > 0 && c + n >= ml_len(l) && !restart_edit)
 keys: a click into a window the wheel scrolled sideways while it was not current keeps the wheel's call to set the wanted column, where Neovim's jump_to_mouse() clears that window's w_set_curswant, so j after a click past a line's end lands in its first columns (recorded traces)~test TESTS=~~src/keys/mouse.c~	set_curswant = W->set_want = 0;~	set_curswant = 0;
