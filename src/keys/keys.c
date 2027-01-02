@@ -413,10 +413,10 @@ static char *laid(const LspEdit *v, int n, int k)
 	static const char blanks[] = " \t";
 	const char *t = v[k].text, *e = t + strlen(t), *b = strchr(t, '\n'), *l = ml_get((long)v[k].l);
 	size_t w = strspn(l, blanks), deep = w, from = 0;
-	Str o = { 0 };
+	Str o = { 0 }, ind = { 0 };
 	int var = e - t > 2 && !strcmp(e - 2, "; ");
 	if (v[k].c > w || !strstr(t, extracted) || !(var || (b && (!b[1] || !strchr(blanks, b[1]))))) return strdup(t);
-	char *ind = strndup(l, w);   /* the place's */
+	str_add(&ind, l, w);   /* the place's */
 	if (var) str_add(&o, t, (size_t)(e - t) - 1), str_addz(&o, "\n");
 	else if (!b[1]) str_addz(&o, t);   /* the declaration in the header */
 	else {
@@ -427,13 +427,13 @@ static char *laid(const LspEdit *v, int n, int k)
 		str_add(&o, l, deep);
 		for (const char *q = b + 1, *z; (z = strchr(q, '\n')); q = z + 1) {   /* q: a line, its break at z */
 			size_t s = q == b + 1 ? 0 : strspn(q, blanks);
-			if (z + 1 == e) str_add(&o, ind, w);   /* its } */
+			if (z + 1 == e) str_add(&o, ind.s, w);   /* its } */
 			if (s > cut) s = cut;
 			str_add(&o, q + s, (size_t)(z - q) + 1 - s);
 		}
 	}
-	str_add(&o, ind, w);
-	free(ind);
+	str_add(&o, ind.s, w);
+	str_free(&ind);
 	return o.s;
 }
 

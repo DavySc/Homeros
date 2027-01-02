@@ -514,7 +514,7 @@ keys: extract: the function's lines as deep as they were (test_lsp_locs)~test TE
 keys: extract: a string's lines moved (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~ && !strstr(t, "R\"")~
 keys: extract: the laid out text freed while the cursor still needs it (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~			if (B != home) { free(own); continue; }~			free(own); own = NULL; if (B != home) continue;
 keys: extract: a header's indent taken for the block's (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~!strcmp(v[i].path, v[k].path) && strstr(v[i].text, extracted)~strstr(v[i].text, extracted)
-keys: extract: the declaration's next line without indent (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	else if (!b[1]) str_addz(&o, t);~	else if (!b[1]) return free(ind), strdup(t);
+keys: extract: the declaration's next line without indent (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	else if (!b[1]) str_addz(&o, t);~	else if (!b[1]) return str_free(&ind), strdup(t);
 keys: extract: the name not changed in the header (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~		if (k < nnamed) cmdline(~		if (0) cmdline(
 keys: extract: the header's name asked of the server, which does not know it (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~here |= b == B && at == named[i].at;~here = at == 1;
 keys: grn's name only an identifier, not <cword> (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~	col = find_ident(1, &z, &i);¶	snprintf(c, sizeof c, "Rename~	col = find_ident(0, &z, &i);¶	snprintf(c, sizeof c, "Rename
