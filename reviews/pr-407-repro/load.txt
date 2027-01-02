@@ -1,0 +1,17 @@
+load run 1 rc=0 59s 
+load_old run 1 rc=1 9s tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e, KEY_CTRL_C) ==
+load run 2 rc=0 56s 
+load_old run 2 rc=1 10s tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e, KEY_CTRL_C) ==
+load run 3 rc=0 52s 
+load_old run 3 rc=0 50s 
+load run 4 rc=0 56s 
+load_old run 4 rc=0 54s 
+load run 5 rc=0 54s 
+load_old run 5 rc=0 53s 
+load run 6 rc=0 53s 
+load_old run 6 rc=0 53s 
+load run 7 rc=0 53s 
+load_old run 7 rc=1 9s tests/test_sql_editor_old.c:656: CHECK(!strstr(results(), "late") && strstr(results(), "Query was cancelled by user.\n") && sql_key(&e, KEY_CTRL_C) ==
+load run 8 rc=0 53s 
+load_old run 8 rc=0 53s 
+END

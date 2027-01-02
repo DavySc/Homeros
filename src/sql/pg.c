@@ -128,7 +128,11 @@ static int message(Pg *p, char k, const char *s, size_t n)
 	Str *o = &p->out;
 	const char *e = s + n;
 	switch (k) {
-	case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
+	case 'R':
+		if (n < 4) return dead(p, "bad message");
+		if (be(s, 4)) return sasl(p, be(s, 4), s + 4, n - 4);
+		memset(p->pass, 0, sizeof p->pass);   /* logged in, maybe without it (pg_hba.conf's trust) */
+		return 0;
 	case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
 	case 'Z':
 		p->txn = n ? s[0] : 'I';

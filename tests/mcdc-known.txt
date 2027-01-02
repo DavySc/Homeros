@@ -168,7 +168,6 @@ src/lsp/json.c ws: condition 2 never true alone: while (p->i < p->n && (p->s[p->
 src/lsp/json.c ws: condition 3 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
 src/lsp/json.c ws: condition 4 never true alone: while (p->i < p->n && (p->s[p->i] == ' ' || p->s[p->i] == '\t' || p->s[p->i] == '\n' || p->s[p->i] == '\r')) p->i++;
 src/sql/pg.c message: condition 0 never false alone: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
-src/sql/pg.c message: condition 0 never false alone: case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
 src/sql/pg.c message: condition 0 never false alone: const char *msg = f['M'] ? f['M'] : "";
 src/sql/pg.c message: condition 0 never false alone: else if (p->state != PG_DEAD) p->state = PG_READY, p->quiet = 0;
 src/sql/pg.c message: condition 0 never false alone: for (const char *q = s; q < e && *q;) {
@@ -187,7 +186,6 @@ src/sql/pg.c message: condition 0 never false alone: uint32_t c = n >= 2 ? be(s,
 src/sql/pg.c message: condition 0 never false alone: uint32_t c = n >= 2 ? be(s, 2) : 0;
 src/sql/pg.c message: condition 0 never false alone: uint32_t l = e - s >= 4 ? be(s, 4) : 0;
 src/sql/pg.c message: condition 0 never true alone: case 'K': if (n >= 8) p->pid = be(s, 4), p->key = be(s + 4, 4); return 0;
-src/sql/pg.c message: condition 0 never true alone: case 'R': return n < 4 ? dead(p, "bad message") : be(s, 4) == 0 ? 0 : sasl(p, be(s, 4), s + 4, n - 4);
 src/sql/pg.c message: condition 0 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_HEAD, 1) || net_esc(o, s, (size_t)(z - s)))) return -1;
 src/sql/pg.c message: condition 0 never true alone: if (!p->quiet && (str_add(o, i ? "\t" : NET_ROW, 1) || (l == 0xFFFFFFFF ? str_add(o, NET_NULL, 5) : net_esc(o, s, l)))) return -1;
 src/sql/pg.c message: condition 0 never true alone: if (!z || e - z < 19) return dead(p, "bad RowDescription");

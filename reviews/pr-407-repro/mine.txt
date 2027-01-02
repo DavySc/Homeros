@@ -1,0 +1,5 @@
+mine: Alt+Break and Ctrl-C tell the server nothing, the query runs to its end~test TESTS=sql_editor~~src/sql/sql.c~if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~if (db_state(&s->db) != DB_BUSY) drop(s);
+mine: SQL Server's cancel is never sent~test TESTS=sql_editor~~src/sql/tds.c~	if (t->state != TDS_BUSY) return 0;¶	static const char h[8] = {6, 1, 0, 8, 0, 0, 1, 0};~	if (1) return 0;¶	static const char h[8] = {6, 1, 0, 8, 0, 0, 1, 0};
+mine: PostgreSQL's cancel is never sent~test TESTS=sql_editor~~src/sql/pg.c~	if (p->state != PG_BUSY) return 0;¶	Str s = {0};¶	int r = str_add(&s,~	if (1) return 0;¶	Str s = {0};¶	int r = str_add(&s,
+mine: Oracle's break is never sent~test TESTS=sql_editor~~src/sql/ora.c~	if (o->state != ORA_BUSY) return 0;¶	o->state = ORA_CANCEL, o->quiet = o->broke = 1;~	if (1) return 0;¶	o->state = ORA_CANCEL, o->quiet = o->broke = 1;
+mine: Ctrl-C says cancelled and tells the server nothing (Alt+Break still does)~test TESTS=sql_editor~~src/sql/sql.c~if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~if (db_state(&s->db) != DB_BUSY || (key == KEY_BREAK && db_cancel(&s->db))) drop(s);

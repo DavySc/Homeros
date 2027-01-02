@@ -721,6 +721,10 @@ int main(int argc, char **argv)
 #endif
 	cancel_tokens();
 	const char *pf = "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k=";
+	/* a server that asks for no password (trust) ends the login with it forgotten too */
+	Pg nopw = { .net.fd = -1, .kill.fd = -1, .state = PG_AUTH, .pass = "pencil" };
+	CHECK(!str_add(&nopw.in, "R\0\0\0\10\0\0\0\0", 9) && !pg_parse(&nopw) && !nopw.pass[0]);
+	pg_close(&nopw);
 	CHECK(scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg=", pf));
 	CHECK(!scram(sf, "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOh=", pf));
 	CHECK(!scram("r=xOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096", "v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg=", pf));
