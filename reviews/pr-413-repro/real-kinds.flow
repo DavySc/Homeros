@@ -1,0 +1,21 @@
+# the real runner on a .sh test and a .sql.j2 test: run, accept, pass
+$ cp -r /tmp/chreal "$FLOW_DIR/r" && cd "$FLOW_DIR/r/tests/queries/0_stateless" && printf '#!/usr/bin/env bash\necho from sh\n' > 02_sh.sh && chmod +x 02_sh.sh && printf 'old\n' > 02_sh.reference && printf '{%% for i in [1, 2] %%}\nselect {{ i }};\n{%% endfor %%}\n' > 03_t.sql.j2 && printf 'old\n' > 03_t.reference
+start r/tests/queries/0_stateless/02_sh.sh
+see 02_sh.sh
+keys <Space>mn
+see +from sh
+keys <Space>ma
+see 02_sh.reference is now what the test gave
+keys <Space>mn
+see 1 tests passed
+keys :e r/tests/queries/0_stateless/03_t.sql.j2<CR>
+see endfor
+keys <Space>mn
+see Having 1 errors
+keys <Space>ma
+see 03_t.reference is now what the test gave
+keys <Space>mn
+see 1 tests passed
+$ cat "$FLOW_DIR/r/tests/queries/0_stateless/03_t.reference" > /tmp/rv/p/j2.reference
+keys <C-w>o:q!<CR>
+end

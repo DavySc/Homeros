@@ -1,0 +1,17 @@
+# SPC m a after a run that ended in an exception: clickhouse-test --record
+# leaves the .reference alone then; the editor cuts it to what came before
+# the exception.  Needs the real runner (/tmp/chreal/tests/clickhouse-test,
+# branch 26.10), clickhouse on PATH and a server with ports 9000 and
+# CLICKHOUSE_PORT_HTTP.
+$ cp -r /tmp/chreal "$FLOW_DIR/r" && cd "$FLOW_DIR/r/tests/queries/0_stateless" && printf 'select 41;\nselect throwIf(1);\nselect 42;\n' > 01_one.sql && printf '41\n42\n' > 01_one.reference
+start r/tests/queries/0_stateless/01_one.sql
+see 01_one.sql
+keys <Space>mn
+see Having 1 errors
+keys <Space>ma
+see 01_one.reference is now what the test gave
+$ cat "$FLOW_DIR/r/tests/queries/0_stateless/01_one.reference" > /tmp/rv/p/accept-error.reference
+# the same with the runner's own --record: the reference stays
+$ cd "$FLOW_DIR/r" && printf '41\n42\n' > tests/queries/0_stateless/01_one.reference && (tests/clickhouse-test --no-random-settings --no-random-merge-tree-settings -r 1 --record '^01_one\.' > /tmp/rv/p/record.out 2>&1; cat tests/queries/0_stateless/01_one.reference > /tmp/rv/p/record.reference)
+keys <C-w>o:q!<CR>
+end

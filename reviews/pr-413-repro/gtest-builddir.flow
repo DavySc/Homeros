@@ -1,0 +1,11 @@
+# a project whose .clangd names its build directory (PR 367): SPC m g, m m
+# and m r use it, SPC m n builds in "build"
+$ cp -r $FLOW_SRC/../reviews/pr-413-repro/gt "$FLOW_DIR/r" && printf 'CompileFlags:\n  CompilationDatabase: out\n' > "$FLOW_DIR/r/.clangd"
+start r/t.cpp
+see TEST(Sums, Small)
+keys <Space>mg
+see Build files have been written to
+keys <Space>mt
+see cmake: target unit
+keys 2G<Space>mn
+see 1 test from Sums

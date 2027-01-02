@@ -1,0 +1,41 @@
+caught	flows: cit is offered in Markdown files, not Org ones
+NOT CAUGHT	flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)
+caught	flows: SPC m in a .odin file takes CMake's keys, not odin's
+caught	flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)
+caught	flows: SPC m p counts rows instead of a preview (flow_sql_counts)
+caught	flows: SPC m m and m r do nothing in a Lean file
+caught	keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map)
+caught	keys: cit and ciT wait for their keys in every buffer, not only .org (test_keys_map)
+caught	keys: SPC m a not mapped in a C file
+caught	keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)
+caught	keys: SPC m's keys all build
+caught	keys: SPC x x does nothing
+caught	keys: SPC s s opens the snippets
+caught	keys: SPC m not mapped in a C# file
+caught	keys: SPC m's maps not offered in a SQL file
+caught	keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's
+caught	keys: which-key shows no +Lean group in a Lean file (test_keys_map)
+caught	snip: SPC i s runs git's leader
+caught	snip: the local leader keys in every file
+caught	cmake: :CMake info always says build
+caught	cmake: SPC m t runs the target
+caught	cmake: SPC m b configures instead of picking a build type
+caught	cmake: SPC m t runs instead of picking the target
+caught	cmake: SPC m r on a file alone does not write it first
+caught	cmake: SPC m t keeps the old target without asking
+caught	cmake: :CMake run outside a project compiles the file
+caught	cmake: :CMake reads its whole argument as the subcommand
+caught	cmake: any :CMake during a run's build takes its arguments
+caught	cmake: SPC m d runs the program instead of debugging it
+caught	cmake: F5 on a file alone says there is no project
+caught	cmake: F5 on a file alone does not write it first
+caught	dotnet: the configuration picked is not passed
+caught	dotnet: a .cs file outside a project is compiled alone
+caught	dotnet: SPC m T is not :CMake test
+caught	dotnet: a C# buffer is not .NET's
+caught	dotnet: the configurations are CMake's four (review rv8)
+caught	zig: SPC m in a Zig buffer drives CMake
+caught	keys: a Zig buffer offers C++'s SPC m maps, not Zig's
+caught	tools: SPC m in a Lean file runs CMake's
+caught	keys: no SPC m in a Lean file
+END

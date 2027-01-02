@@ -1,0 +1,22 @@
+NOT CAUGHT	mine: SPC m n runs a ClickHouse test without writing the buffer
+caught	mine: SPC m a looks in the test's directory, not its suite's
+NOT CAUGHT	mine: a .reference is not taken for its test
+NOT CAUGHT	mine: a file right under tests/queries is a test
+NOT CAUGHT	mine: a file without a suffix is a test
+NOT CAUGHT	mine: SPC m n in C++ runs without writing the buffer
+NOT CAUGHT	mine: any macro with two names is a TEST
+caught	mine: typed tests' instances are left out of the filter
+caught	mine: the test runs in the editor's directory, not the project's
+NOT CAUGHT	mine: a tests/queries file outside ClickHouse goes to clickhouse()
+caught	mine: SPC m a in a ClickHouse .sql counts rows
+caught	mine: SPC m n in a ClickHouse .sql counts rows
+NOT CAUGHT	mine: the Test keys show in every file
+caught	mine: SPC m a accepts nothing written (write error unseen)
+caught	mine: the accepted .reference is appended to
+caught	mine: SPC m n in C++ without a target runs anyway
+NOT CAUGHT	mine: the cursor's own line is not looked at
+caught	mine: the random merge tree settings are on
+caught	mine: the server is waited for 180 tries
+caught	mine: what a run left is looked for under another ending
+NOT CAUGHT	mine: the built clickhouse is never passed with -b
+caught	mine: -b is passed though nothing is built

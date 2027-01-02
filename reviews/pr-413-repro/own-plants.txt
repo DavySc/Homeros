@@ -1,0 +1,22 @@
+mine: SPC m n runs a ClickHouse test without writing the buffer~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~		return -bad;¶	}¶	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~		return -bad;¶	}¶	if (0 && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+mine: SPC m a looks in the test's directory, not its suite's~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~snprintf(q, sizeof q, "%s/%.*s", dir, (int)(b - 1 - sub), sub);~snprintf(q, sizeof q, "%s", dir);
+mine: a .reference is not taken for its test~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~const char *x = strstr(b, ".reference");~const char *x = NULL;
+mine: a file right under tests/queries is a test~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~if (!n || b < sub + 2) {~if (!n) {
+mine: a file without a suffix is a test~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~if (!n || b < sub + 2) {~if (b < sub + 2) {
+mine: SPC m n in C++ runs without writing the buffer~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~first picks the test program"); return -1; }¶	if (core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~first picks the test program"); return -1; }¶	if (0 && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+mine: any macro with two names is a TEST~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~== 3 && strstr(w[0], "TEST")) break;~== 3) break;
+mine: typed tests' instances are left out of the filter~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~"--gtest_filter=%s.%s:*/%s.%s/*:%s/*.%s", w[1], w[2], w[1], w[2], w[1], w[2]);~"--gtest_filter=%s.%s:*/%s.%s/*", w[1], w[2], w[1], w[2]);
+mine: the test runs in the editor's directory, not the project's~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~	quote(&c, l);¶	return run(e, &c, P[cur].root, NULL);~	quote(&c, l);¶	return run(e, &c, ".", NULL);
+mine: a tests/queries file outside ClickHouse goes to clickhouse()~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~ && !file_root(e->buf->full, runner, root)) return clickhouse(e, key, root);~ && (file_root(e->buf->full, runner, root), 1)) return clickhouse(e, key, root);
+mine: SPC m a in a ClickHouse .sql counts rows~flows FLOWS=tests/flow_ch_test.txt~~src/keys/keys.c~if (fmt_kind() != 1 || m[2] == 'n' || m[2] == 'a') tools_cmake~if (fmt_kind() != 1 || m[2] == 'n') tools_cmake
+mine: SPC m n in a ClickHouse .sql counts rows~flows FLOWS=tests/flow_ch_test.txt~~src/keys/keys.c~if (fmt_kind() != 1 || m[2] == 'n' || m[2] == 'a') tools_cmake~if (fmt_kind() != 1 || m[2] == 'a') tools_cmake
+mine: the Test keys show in every file~flows FLOWS=tests/flow_ch_test.txt~~src/keys/keys.c~E->buf->full && strstr(E->buf->full, "/tests/queries/")~1
+mine: SPC m a accepts nothing written (write error unseen)~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~int bad = !g || fwrite(t, 1, tn, g) < tn;~int bad = !g;
+mine: the accepted .reference is appended to~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~fopen(q, "wb")~fopen(q, "ab")
+mine: SPC m n in C++ without a target runs anyway~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~	if (!*P[cur].target) { core_msg(e, "cmake: SPC m t first picks the test program"); return -1; }~	if (0) { core_msg(e, "cmake: SPC m t first picks the test program"); return -1; }
+mine: the cursor's own line is not looked at~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~size_t i = e->win->line + 1;¶	while (i-- > 0) {¶		size_t in~size_t i = e->win->line;¶	while (i-- > 0) {¶		size_t in
+mine: the random merge tree settings are on~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~--no-random-settings --no-random-merge-tree-settings -r 1~--no-random-settings -r 1
+mine: the server is waited for 180 tries~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~--no-random-merge-tree-settings -r 1 --tmp~--no-random-merge-tree-settings --tmp
+mine: what a run left is looked for under another ending~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~named(q, ".stdout", out)~named(q, ".stderr", out)
+mine: the built clickhouse is never passed with -b~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~if (!stat(q, &st)) str_addz(&c, " -b build/programs/clickhouse");~if (!stat(q, &st) && 0) str_addz(&c, " -b build/programs/clickhouse");
+mine: -b is passed though nothing is built~flows FLOWS=tests/flow_ch_test.txt~~src/tools/cmake.c~if (!stat(q, &st)) str_addz(&c, " -b build/programs/clickhouse");~if (!stat(q, &st) || 1) str_addz(&c, " -b build/programs/clickhouse");

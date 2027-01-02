@@ -1,0 +1,40 @@
+flows: cit is offered in Markdown files, not Org ones~flows FLOWS=tests/flow_org.txt~~src/keys/keys.c~(*m != 'c' || is_ft(".org"))~(*m != 'c' || is_ft(".md"))
+flows: SPC m n in a Zig buffer is not offered (the keys' maps miss Zig's)~flows FLOWS=tests/flow_zig.txt~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()]~"\0S\0CC.O\0G"[fmt_kind()]
+flows: SPC m in a .odin file takes CMake's keys, not odin's~flows FLOWS=tests/flow_odin.txt~~src/tools/cmake.c~!strcmp(ft, "odin")) return odin(e, key);~!strcmp(ft, "odix")) return odin(e, key);
+flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~if (fmt_kind() != 1 || m[2]~if (1 || m[2]
+flows: SPC m p counts rows instead of a preview (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (m[2] == 'p') sql_preview(e);~else if (0) sql_preview(e);
+flows: SPC m m and m r do nothing in a Lean file~flows FLOWS=tests/flow_lean_lake.txt~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'
+keys: SPC maps other than SPC i s also run in Visual mode (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));~	    ;
+keys: cit and ciT wait for their keys in every buffer, not only .org (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~(*m != 'c' || is_ft(".org")) && ~
+keys: SPC m a not mapped in a C file~test TESTS=lsp_locs~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()])~"\0S\0Z\0.O\0G"[fmt_kind()])
+keys: SPC m maps in every file, not only C and C++ (test_lsp_locs)~test TESTS=lsp_locs~~src/keys/keys.c~d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))~d[*d == '+'] != 'Z')
+keys: SPC m's keys all build~test TESTS=tools_cmake~~src/keys/keys.c~tools_cmake(e, m[2], NULL);~tools_cmake(e, 'm', NULL);
+keys: SPC x x does nothing~test TESTS=lsp_locs~~src/keys/keys.c~		case 'x': diag_list(e); break;~		case 'x': if (0) diag_list(e); break;
+keys: SPC s s opens the snippets~test TESTS=lsp_locs~~src/keys/keys.c~m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS~PICK_SNIPPETS
+keys: SPC m not mapped in a C# file~test TESTS=tools_cmake~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()])~"\0S\0ZC\0O\0G"[fmt_kind()])
+keys: SPC m's maps not offered in a SQL file~test TESTS=keys_map~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()]~"\0\0\0ZC.O\0G"[fmt_kind()]
+keys: a C# buffer offers C++'s SPC m maps and SPC m d, not .NET's~test TESTS=keys_map~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()]~"\0S\0ZCCO\0G"[fmt_kind()]
+keys: which-key shows no +Lean group in a Lean file (test_keys_map)~test TESTS=keys_map~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'
+snip: SPC i s runs git's leader~test TESTS=keys_map~~src/keys/keys.c~		case 's': tools_pick(e, m[0] == ' ' && m[1] == 's' ? PICK_SYMBOLS : PICK_SNIPPETS); break;¶~¶
+snip: the local leader keys in every file~test TESTS=snip_abbrev~~src/keys/keys.c~ && (*m != '\\' || is_ft(".lean"))~
+cmake: :CMake info always says build~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].root, P[cur].root, P[cur].dir, t,~P[cur].root, P[cur].root, "build", t,
+cmake: SPC m t runs the target~test TESTS=tools_cmake~~src/tools/cmake.c~P[cur].target[0] = 0; running = 0; with_target(e);~P[cur].target[0] = 0; running = 1; with_target(e);
+cmake: SPC m b configures instead of picking a build type~test TESTS=tools_cmake~~src/tools/cmake.c~key == 'n' ? "nearest" : "type");~key == 'n' ? "nearest" : "configure");
+cmake: SPC m t runs instead of picking the target~test TESTS=tools_cmake~~src/tools/cmake.c~key == 't' ? "target" :~key == 't' ? "run" :
+cmake: SPC m r on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;¶~
+cmake: SPC m t keeps the old target without asking~test TESTS=tools_cmake~~src/tools/cmake.c~{ P[cur].target[0] = 0; running = 0; with_target(e); return 0; }~{ running = 0; with_target(e); return 0; }
+cmake: :CMake run outside a project compiles the file~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (!net && (key == 'm' || r) && e->buf->path) {
+cmake: :CMake reads its whole argument as the subcommand~test TESTS=tools_cmake~~src/tools/cmake.c~		size_t n = strcspn(cmd, " \t");~		size_t n = strlen(cmd);
+cmake: any :CMake during a run's build takes its arguments~test TESTS=tools_cmake~~src/tools/cmake.c~	if (r) snprintf(args, sizeof args, "%s", rest), debugs = d;~	snprintf(args, sizeof args, "%s", rest), debugs = d;
+cmake: SPC m d runs the program instead of debugging it~test TESTS=tools_cmake~~src/tools/cmake.c~snprintf(args, sizeof args, "%s", rest), debugs = d;~snprintf(args, sizeof args, "%s", rest), debugs = 0;
+cmake: F5 on a file alone says there is no project~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (!net && (key == 'm' || key == 'r') && e->buf->path) {
+cmake: F5 on a file alone does not write it first~test TESTS=tools_cmake~~src/tools/cmake.c~			if (r && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;~			if (r && !d && core_modified(e->buf) && core_write(e, e->buf, 0)) return -1;
+dotnet: the configuration picked is not passed~test TESTS=tools_cmake~~src/tools/cmake.c~	const char *t = net ? configs[P[cur].type & 1] : types[P[cur].type];~	const char *t = net ? configs[0] : types[P[cur].type];
+dotnet: a .cs file outside a project is compiled alone~test TESTS=tools_cmake~~src/tools/cmake.c~		if (!net && key && (key == 'm' || r) && e->buf->path) {~		if (key && (key == 'm' || r) && e->buf->path) {
+dotnet: SPC m T is not :CMake test~test TESTS=tools_cmake~~src/tools/cmake.c~ key == 'T' ? "test" :~
+dotnet: a C# buffer is not .NET's~test TESTS=tools_cmake~~src/tools/cmake.c~	net = ft && !strcmp(ft, "cs");~	net = ft && !strcmp(ft, "c#");
+dotnet: the configurations are CMake's four (review rv8)~test TESTS=tools_cmake~~src/tools/cmake.c~tools_select(e, "Configuration", configs, 2, typed)~tools_select(e, "Configuration", types, 4, typed)
+zig: SPC m in a Zig buffer drives CMake~test TESTS=tools_cmake~~src/tools/cmake.c~	if (key && ft && !strcmp(ft, "zig")) return zig(e, key);~	if (key && ft && !strcmp(ft, "zag")) return zig(e, key);
+keys: a Zig buffer offers C++'s SPC m maps, not Zig's~test TESTS=tools_cmake~~src/keys/keys.c~"\0S\0ZC.O\0G"[fmt_kind()]~"\0S\0CC.O\0G"[fmt_kind()]
+tools: SPC m in a Lean file runs CMake's~test TESTS=tools_cmake~~src/tools/cmake.c~!strcmp(ft, "lean")) return lean(e, key);~!strcmp(ft, "leax")) return lean(e, key);
+keys: no SPC m in a Lean file~test TESTS=tools_cmake~~src/keys/keys.c~is_ft(".lean") ? 'L'~is_ft(".lean") ? 'Q'

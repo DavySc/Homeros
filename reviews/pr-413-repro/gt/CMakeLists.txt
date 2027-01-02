@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(t CXX)
+find_package(GTest REQUIRED)
+add_executable(unit t.cpp)
+target_link_libraries(unit GTest::gtest_main)

@@ -1,0 +1,15 @@
+# SPC m n with the real GoogleTest: how many tests each filter runs
+$ cp -r $FLOW_SRC/../reviews/pr-413-repro/gt "$FLOW_DIR/r"
+start r/t.cpp
+see TEST(Sums, Small)
+keys <Space>mg
+see Build files have been written to
+keys <Space>mt
+see cmake: target unit
+keys 2G<Space>mn
+see 1 test from Sums
+see PASSED
+keys 16G<Space>mn
+see 2 tests from Some/Pre
+keys 10G<Space>mn
+see tests from My

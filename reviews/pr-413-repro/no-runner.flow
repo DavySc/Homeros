@@ -1,0 +1,8 @@
+# a SQL file under some tests/queries/ that is not ClickHouse's
+$ mkdir -p "$FLOW_DIR/mine/tests/queries" && printf 'select 1\n' > "$FLOW_DIR/mine/tests/queries/a.sql"
+start mine/tests/queries/a.sql
+see a.sql
+keys <Space>m
+see Test: run this one
+keys n
+see ZZZ
