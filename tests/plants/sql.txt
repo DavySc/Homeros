@@ -18,8 +18,12 @@ sql: a cancelled run ends at the first final DONE (SqlRun firstdone)~test TESTS=
 sql: a cancel while no batch runs (SqlRun noguard)~test TESTS=sql~~src/sql/tds.c~	if (t->state != TDS_BUSY) return 0;¶	static const char h[8]~	static const char h[8]
 sql: a refused login's reason lost~test TESTS=sql~~src/sql/tds.c~		if (t->state == TDS_LOGIN && k == 0xAA)¶~		if (0)¶
 sql: the certificate never checked~test TESTS=sql~~src/sql/net.c~SSL_set_verify(c->ssl, trust ? SSL_VERIFY_NONE : SSL_VERIFY_PEER, NULL);~SSL_set_verify(c->ssl, SSL_VERIFY_NONE, NULL);
-sql: a packet's header sealed apart from its body~test TESTS=sql~~src/sql/tds.c~		if (net_send(&t->net, p, k + 8)) return -1;~		if (net_send(&t->net, p, 8) || net_send(&t->net, p + 8, k)) return -1;
-sql: every packet of a long batch marked last~test TESTS=sql~~src/sql/tds.c~{(char)type, k == n,~{(char)type, 1,
+sql: a packet's header sealed apart from its body~test TESTS=sql~~src/sql/tds_send.c~		if (net_send(&t->net, p, k + 8)) return -1;~		if (net_send(&t->net, p, 8) || net_send(&t->net, p + 8, k)) return -1;
+sql: every packet of a long batch marked last~test TESTS=sql_send~~src/sql/tds_send.c~p[1] = k == n,~p[1] = 1,
+sql: a packet's number stays 1~test TESTS=sql_send~~src/sql/tds_send.c~, p[6]++;~, p[6] = 1;
+sql: a batch in no transaction whatever is open~test TESTS=sql_send~~src/sql/tds_send.c~tds_le(&b, t->txn, 8)~tds_le(&b, 0, 8)
+sql: a second batch sent while one runs~test TESTS=sql_send~~src/sql/tds_send.c~	if (t->state != TDS_READY) return -1;~
+sql: a batch cut short by memory running out sent as if whole~test TESTS=sql_send~~src/sql/tds_send.c~|| tds_utf16(&b, sql) ||~|| (tds_utf16(&b, sql), 0) ||
 sql: tab not escaped in a value~test TESTS=sql~~src/sql/net.c~u == '\t' ? 't' : ~
 sql: a short token's text kept when it restarts (fuzz)~fuzz FUZZERS=sql_tds FUZZ_SECONDS=60~~src/sql/tds.c~		if (c.bad) { t->out.n = mark, t->rows = rows,~		if (c.bad) { t->out.n += 0 * mark, t->rows = rows,
 sql: a column type cut at the packet's end is unknown (fuzz)~fuzz FUZZERS=sql_tds FUZZ_SECONDS=60~~src/sql/tds.c~	return c->bad ? 0 : -1;   /* no type byte yet~	return -1;   /* no type byte yet
@@ -46,7 +50,7 @@ sql: the Postgres transaction state not read~test TESTS=sql~~src/sql/pg.c~p->txn
 sql: a refused login's reason lost to the server's close_notify~test TESTS=sql~~src/sql/net.c~e == SSL_ERROR_WANT_READ || e == SSL_ERROR_ZERO_RETURN ? 0~e == SSL_ERROR_WANT_READ ? 0
 sql: a refused connect's reason lost~test TESTS=sql~~src/sql/net.c~"send: %s", why());~"send failed%s", "");
 sql: a Windows login tried off Windows~test TESTS=sql~~src/sql/net.c~"a Windows login needs Windows"~"Windows login: SEC_E_NO_CREDENTIALS"
-win: a message waits for the write wake Winsock sends only after a send would block~win WIN=sql~~src/sql/tds.c~	t->eom = 0;¶	return net_flush(&t->net);~	t->eom = 0;¶	return 0;
+win: a message waits for the write wake Winsock sends only after a send would block~win WIN=sql~~src/sql/tds_send.c~	t->eom = 0;¶	return net_flush(&t->net);~	t->eom = 0;¶	return 0;
 win: a Postgres message waits for the write wake Winsock sends only after a send would block~win WIN=sql~~src/sql/pg.c~strlen(sql) + 1) || net_flush(&p->net);~strlen(sql) + 1);
 win: a refused connect taken as done (FD_CONNECT's error dropped)~win WIN=sql~~src/sql/net.c~if (ne.lNetworkEvents & FD_CONNECT && ne.iErrorCode[FD_CONNECT_BIT]) {~if (0) {
 win: a send before the connect is done hides its refusal~win WIN=sql~~src/sql/net.c~	if (!c->up && woke(c)) return -1;¶~
@@ -86,10 +90,11 @@ sql: dir /a/ms holds /a/msx (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql
 sql: a tilde in a dir line not HOME (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int home = *fs~int home = 0 * *fs
 sql: a dir folder ends at its first space (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(int)(fe - fs - home), fs + home);~(int)strcspn(fs + home, " "), fs + home);
 sql: Alt+Break while logging in sends a cancel (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~if (db_cancel(&s->db)) drop(s);
+sql: Ctrl-C says cancelled but tells the server nothing (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (db_state(&s->db) != DB_BUSY || db_cancel(&s->db)) drop(s);~if (db_state(&s->db) != DB_BUSY || (key == KEY_BREAK && db_cancel(&s->db))) drop(s);
 sql: Postgres's port by default not 5432 (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~o->pg ? 5432 : o->db2~o->pg ? 5433 : o->db2
 sql: GO 0 runs its batch once (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->left <= 0)~s->left < 0)
 sql: a connection the server ended kept (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~		drop(s);¶		core_changed = 1;~		core_changed = 1;
-sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	E->buf->nonumber = E->buf->nomodifiable = 1;~	E->buf->nonumber = 1;
+sql: the results modifiable (test_sql_editor)~test TESTS=sql_editor~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nonumber = 1;
 sql: F5 in the results is not their query's (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~Buf *qb = s ? core_buf_find(e, s->nr) : e->buf;~Buf *qb = e->buf;
 sql: a wrong port used (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (port <= 0 || port > 65535 || (p && *p))~if (0)
 sql: no pass= sends an empty password (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (!o->pg && !o->db2 && !o->ch && !*o->pass && strcmp(o->user, "-") && kp < 0)~if (0)
@@ -206,6 +211,7 @@ sql: :Declare keeps the old value beside the new (test_sql_editor)~test TESTS=sq
 sql: :Declare takes a value whose comment swallows the batch's first line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (k == TQ_COMMENT && tsql_byte(&r, at) == '-')~open = r.open
 sql: :Declare takes a value that leaves a quote open (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (~open = (
 sql: :Declare refuses a value with an ended comment in it (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~open = r.open || (~open |= r.open || (
+sql: :Declare refuses 1e-, a number to the server (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(k == TQ_COMMENT && tsql_byte~(tsql_byte
 sql: :Declare takes a value that is not text (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ || rest[untext(rest, strlen(rest))]~
 sql: Postgres's @x asked for (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~p = kind(&s->spec) ? 0 : params(s, b);~p = params(s, b);
 sql: the file's own DECLARE not the prompt's default (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~f && !strpbrk(f, "\r\n") ? f : ""~f && 0 ? f : ""
@@ -381,7 +387,12 @@ sql: :Compare's digit keys mixed in among the others: no order (test_sql_editor)
 sql: :Disconnect in the query keeps its comparison's connections (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if ((S[i] == s || S[i]->nr == e->buf->nr) && S[i]->fd != -1)~if (S[i] == s && S[i]->fd != -1)
 sql: the estimated plan after a :Declare prompt runs the query (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->base + s->text.n, s->plan);~s->base + s->text.n, 0);
 sql: a dropped connection still counts its SET as sent (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->q.n = 0, s->on = 0,~s->q.n = 0,
-sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (strcmp(s->spec.name, c.name)) drop(s);~if (0 && strcmp(s->spec.name, c.name)) drop(s);
+sql: :Compare with another name keeps the old connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~
+sql: :Compare queries the old server after the connection's line names another (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (strcmp(s->spec.name, c.name)) drop(s);
+sql: :Compare keeps the connection when its line's port changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, port)) || s->spec.trust != c.trust) drop(s);
+sql: :Compare keeps the connection when its line loses trust (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, trust))) drop(s);
+sql: :Compare logs in again when only the line's color= changes (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, sizeof c)) drop(s);
+sql: :Compare logs in again with an unchanged line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~drop(s);
 sql: a plan's warning named by its child's child~test TESTS=sql_plan~~src/sql/plan.c~			warn += !self;~			warn = 1;
 sql: a plan's warning named by its last child~test TESTS=sql_plan~~src/sql/plan.c~if (warn == 1) { if (cur >= 0)~if (warn) { if (cur >= 0)
 sql: F5 in the query closes one of its comparison's windows (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(!one++ || (S[i]->cmp && S[i]->nr == s->nr))~!one++
@@ -438,7 +449,7 @@ sql: a value's nodes() taken for a table variable (test_sql_flow)~test TESTS=sql
 sql: PostgreSQL's $$ string read as words (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (s) f->e = s, f->k = TQ_STRING;~(void)s;
 sql: OPTION (MAXRECURSION) left out of the counts (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (oz) put(f, " ")~if (0) put(f, " ")
 sql: the brackets in TRIM's own not counted (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->trim + punct(f, '(') - punct(f, ')');~f->trim * !punct(f, ')');
-sql: an OPTION with no bracket hides a statement (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		if (!get(&f, z) || !punct(&f, '(')) return ODD;¶		close(&f, z), oz~		if (!get(&f, z)) return ODD;¶		close(&f, z), oz
+sql: an OPTION with no bracket hides a statement (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		if (!get(&f, z) || !punct(&f, '(')) return ODD;¶		close(&f, z), oz = f.e, more~		if (!get(&f, z)) return ODD;¶		close(&f, z), oz = f.e, more
 sql: SQL Server's $$ hides a statement as PostgreSQL's string would (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f->kind != 'p' || tsql_byte(&f->r, p) != '$')~if (tsql_byte(&f->r, p) != '$')
 sql: $1, $ starts a string on PostgreSQL (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (c < 0x80 && !isalnum(c) && c != '_') return 0;~
 sql: a second SELECT takes the first one's OPTION (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~finish(f, q0, opt, oz), q0 = f->q->n, opt = oz = 0;~finish(f, q0, opt, oz), q0 = f->q->n;
@@ -448,7 +459,7 @@ sql: a preview counts matches with no join (test_sql_flow)~test TESTS=sql_flow~~
 sql: a preview keeps UPDATE's table locks (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (!kind && more && is(&f, "with") && get(&f, z) && punct(&f, '(')) close(&f, z), more = get(&f, z);~if (!kind && more && is(&f, "with") && get(&f, z)) close(&f, z), tz = f.e, more = get(&f, z);
 sql: a preview's += shows only what is added (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~			if (op < eq) bytes(&f, m.a~			if (0) bytes(&f, m.a
 sql: a preview's line comment swallows its bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~bytes(&f, e, s.end), put(&f, "\n)");~bytes(&f, e, s.end), put(&f, ")");
-sql: a statement behind an UPDATE runs with its preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts~if (f.acts
+sql: a statement behind an UPDATE runs with its preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts || (~if (f.acts || (
 sql: a quote left open closes at its copy and lets the rest run (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~f->two |= f->r.open || f->e > z;   /*~/*
 sql: a bracket left open previewed (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	f->two |= d;~
 sql: a statement behind a ; runs unseen by the preview (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ || get(&f, z)) return ODD;~) return ODD;
@@ -461,7 +472,76 @@ sql: a text with a quote open is counted (test_sql_flow)~test TESTS=sql_flow~~sr
 sql: :Why's own ')' ends the count's bracket (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~, all = d >= 0;~;
 sql: :Why with a quote left open (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		d += r.open;¶~
 sql: an OPTION read behind another word (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (get(&g, z) && punct(&g, '(')) close(&g, z), opt~if (get(&g, z) && (punct(&g, '(') || get(&g, z))) close(&g, z), opt
-sql: a WITH's words before AS copied whatever they are (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		f.two |= !is(&f, "as");~		while (!is(&f, "as") && get(&f, z)) {}
+sql: a WITH's words before AS copied whatever they are (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~		while (get(&f, z) && !punct(&f, '(')) f.two |= !kind;~		while (get(&f, z) && !punct(&f, '(')) {}
+sql: a preview reads OPENROWSET, which runs its query (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ nextval openquery openrowset ~ nextval openquery 
+sql: a preview reads OPENDATASOURCE (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ openrowset opendatasource ~ openrowset 
+sql: SQL Server's alias named returning not seen (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(f->k != TQ_WORD || stop(f, " set output~(f->k != TQ_WORD || in(f, " set output
+sql: a made-up table's name with its schema still reads the real one (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~if (c == 2) bytes(&f, a, p), a = f.p;~
+sql: another schema's table taken for the made-up one (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~(c == 2 ? !called(&f, p, e, h[i].schema) : !h[i].bare)~(c == 2 ? 0 && called(&f, p, e, h[i].schema) : !h[i].bare)
+sql: a name alone taken for a table only its schema finds (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~: !h[i].bare)) continue;~: 0)) continue;
+sql: a table of another database made up (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~if (id && c < 3)~if (id)
+sql: a query's WITH named as a made-up table hides it (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~	if (own) return TAKEN;¶~
+sql: a statement in a WITH runs with a comparison (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~		if (!is(&f, "as")) return ODD;¶~
+sql: a statement behind AS runs with a comparison (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~while ((more = get(&f, z)) && kind && !punct~while ((more = get(&f, z)) && !punct
+sql: an OPTION read behind another word in a comparison (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~		if (!get(&f, z) || !punct(&f, '(')) return ODD;¶		close(&f, z), oz = f.e;~		if (!get(&f, z)) return ODD;¶		close(&f, z), oz = f.e;
+sql: a statement behind an OPTION runs with a comparison (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~		if (get(&f, z) && (!punct(&f, ';') || get(&f, z))) return ODD;¶~
+sql: a comparison makes a table (SELECT INTO) (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~is(&f, "into") || (is(&f, "for")~(is(&f, "for")
+sql: a comparison takes a sequence's next number (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~if (f.acts || f.two) return ODD;¶	if (own)~if (f.two) return ODD;¶	if (own)
+sql: an ORDER BY in SQL Server's brackets (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~cut && !sub ? order :~0 ? order :
+sql: a TOP query's ORDER BY left out of its comparison (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~, sub = cut && top;~, sub = 0 && top;
+sql: a comparison's brackets end in the query's comment (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~sub ? "\n) q" : "\n)");~sub ? "\n) q" : ")");
+sql: RECURSIVE lost in a comparison (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~all ? "with recursive " :~all && 0 ? "with recursive " :
+sql: NULL made up in a NOT NULL column (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(x->null && !rnd(m, 4))~!rnd(m, 4)
+sql: no NULL made up (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(x->null && !rnd(m, 4))~0
+sql: a key twice in a made-up table (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~int n = k->to < 0 ? i :~int n = k->to < 0 ? 0 :
+sql: a foreign key with a unique key's number read as part of it (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~ || l->to != to) {~) {
+sql: a foreign key's row not there (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (k->to < 0 ? j == n || match(m, k, i, j) < 0 : j < n~if (k->to < 0 ? j == n || match(m, k, i, j) < 0 : 1 || j < n
+sql: two NULLs of a key are two keys to SQL Server (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (!a && !k->nulls)~if (!a)
+sql: a constant's neighbours not tried (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(number(m, c, l, v - 1) || number(m, c, l, v) || number(m, c, l, v + 1))~number(m, c, l, v)
+sql: a date's neighbours not tried (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~for (int j = -1; j < 2; j++)~for (int j = 0; j < 1; j++)
+sql: a number its column cannot hold (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~return v <= c->hi && v >= (c->hi == 255 ? 0 : -c->hi) && value~return value
+sql: a string longer than its column (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(value(m, l, s, i) ||~(value(m, l, s, n) ||
+sql: a table no query reads sent (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~		if (!H(m)[t].used) continue;¶~
+sql: every made-up database of four rows at most (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~rnd(m, 2) ? ROWS + 1 : 5)~5)
+sql: two made-up tables of one name (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~!strcasecmp(H(m)[i].name, H(m)[j].name)) r = -5;~!strcasecmp(H(m)[i].name, H(m)[j].name)) r = 0;
+sql: the same rows in another order differ (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (n) qsort(r, n, sizeof *r, byrow);~if (0) qsort(r, n, sizeof *r, byrow);
+sql: a row that comes more often not seen (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~x = was > k ? was - k : k - was;~x = !was != !k;
+sql: an error's database counted as the same (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~a->ok[now] = -1, err = NULL;~err = NULL;
+sql: the first database that differs shown, not the smallest (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (!best || size < least) best~if (!best || size > least) best
+sql: a million differing rows shown (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~y < x && all + y < MOST~y < x
+sql: a made-up database that differs shown without its tables (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(a.d >= 0 && tables(m, a.d, show)) || str_addf~(0 && tables(m, a.d, show)) || str_addf
+sql: a comparison on PostgreSQL that may write (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(m->kind && str_addz(q, "set tr~(0 && str_addz(q, "set tr
+sql: a comparison's error of one query alone left out (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~(a.ok[0] == a.ok[1] ? 0 : ERR);~0;¶		if (a.ok[0] != a.ok[1]) continue;
+sql: a query that never ran differs from the other (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (least >= ERR && !(m->ok[0] && m->ok[1])) best~if (0) best
+sql: an error shown though rows differ elsewhere (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~size < least) best~size % ERR < least % ERR) best
+sql: a failed query's rows before its error shown (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~if (r[i].new != now) r[k++]~r[k++]
+sql: now never first, so an error of before's hides it (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~int i = k ^ (d > 0 && d % 2);~int i = k;
+sql: a TOP query's columns keep the names a FROM refuses (test_sql_same)~test TESTS=sql_same~~src/sql/flow.c~sub && i < cols && !f.bad~0 && i < cols && !f.bad
+sql: a text cut inside a character (test_sql)~test TESTS=sql~~src/sql/same.c~if ((s[i] & 0xC0) != 0x80 && k++~if (k++
+sql: a decimal one digit too long (test_sql)~test TESTS=sql~~src/sql/same.c~c->hi - (c->dec ? .5 : 1);~c->hi;
+sql: PostgreSQL's numeric(3, 5) up to 1 (test_sql)~test TESTS=sql~~src/sql/same.c~c->hi = p < 0 ? 0 : ~c->hi = 
+sql: a numeric's 500 decimals read past their buffer (test_sql)~test TESTS=sql~~src/sql/same.c~c->dec < 38 ? c->dec : 38~c->dec
+sql: -0 another key than 0 (test_sql)~test TESTS=sql~~src/sql/same.c~neg = *b == '-' && strtod(b, NULL) == 0;~neg = 0;
+sql: a year compared with a date column makes no date (test_sql)~test TESTS=sql~~src/sql/same.c~if (!str) return v > 1900~if (!str) return 0 && v > 1900
+sql: a date made up as its constant is written (test_sql)~test TESTS=sql~~src/sql/same.c~value(m, l, b, (size_t)snprintf(b, sizeof b, "%04d%02d%02d%s%s"~(j || !value(m, l, s, n)) && value(m, l, b, (size_t)snprintf(b, sizeof b, "%04d%02d%02d%s%s"
+sql: 30 February made up (test_sql)~test TESTS=sql~~src/sql/same.c~d + j <= last &&~d + j <= last + 9 &&
+sql: a string's neighbour not made up (test_sql)~test TESTS=sql~~src/sql/same.c~(str && k < c->len && value~(0 && k < c->len && value
+sql: a time constant not made up (test_sql)~test TESTS=sql~~src/sql/same.c~(d = clock_of(s, t)) && value~(d = clock_of(s, t)) && 0 && value
+sql: 25:00 made up (test_sql)~test TESTS=sql~~src/sql/same.c~|| h > 23 ||~|| h > 99 ||
+sql: a NOT NULL foreign key takes its unique column's NULL (test_sql)~test TESTS=sql~~src/sql/same.c~if (!hole && !match(m, k, i, p))~if (!match(m, k, i, p))
+sql: keys compared with their case (test_sql)~test TESTS=sql~~src/sql/same.c~all = all && !strcasecmp(~all = all && !strcmp(
+sql: no TOP query with an unnamed column compared (test_sql)~test TESTS=sql~~src/sql/same.c~{ m->cols[id != 0] = atoi(f[4]); continue; }~continue;
+sql: a filtered unique index read as a key (test_sql)~test TESTS=sql~~src/sql/names.c~ AND i.has_filter = 0~
+sql: a partial unique index read as a key (test_sql)~test TESTS=sql~~src/sql/names.c~indisunique AND indpred IS NULL AND~indisunique AND
+sql: PostgreSQL's NULLS NOT DISTINCT read as a plain key (test_sql)~test TESTS=sql~~src/sql/names.c~WHEN 'true' THEN '1' ELSE~WHEN 'true' THEN '0' ELSE
+sql: an enum's labels not made up (test_sql)~test TESTS=sql~~src/sql/names.c~WHERE enumtypid = y.b~WHERE enumtypid = y.b AND false
+sql: a domain's own type not looked up (test_sql)~test TESTS=sql~~src/sql/names.c~WHEN 'd' THEN typbasetype~WHEN 'x' THEN typbasetype
+sql: PostgreSQL's names asked for in capitals (test_sql_same)~test TESTS=sql_same~~src/sql/same.c~c = (char)(c + 32);~c = (char)(c + 0);
+sql: a unique key not read from SQL Server (test_sql)~test TESTS=sql~~src/sql/names.c~i.is_unique = 1 AND~i.is_unique = 2 AND
+sql: a foreign key not read from PostgreSQL (test_sql)~test TESTS=sql~~src/sql/names.c~contype = 'f' AND~contype = 'g' AND
+sql: a key's columns past the first not read from PostgreSQL (test_sql)~test TESTS=sql~~src/sql/names.c~j <= indnkeyatts AND~j <= 1 AND
+sql: a constant not tried on its own column (test_sql)~test TESTS=sql~~src/sql/same.c~no && rnd(m, 2) ? own[~no && 0 ? own[
+sql: no large group made up (HAVING count(*) > 5) (test_sql)~test TESTS=sql~~src/sql/same.c~int like = rnd(m, 2);~int like = 0;
 sql: a preview takes a sequence's next number (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~(next && is~(0 && next && is
 sql: a preview sends a query to another server, or takes nextval (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (f.two || f.acts || (more~if (f.two || (more
 sql: a second statement's FROM behind OUTPUT taken for the UPDATE's (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~ select insert update delete merge create alter ~ insert update delete merge create alter 
@@ -475,7 +555,7 @@ sql: a table named returning ends SQL Server's FROM (test_sql_flow)~test TESTS=s
 sql: a quoted column's ] ends its new name (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~, q = f->kind || c == '"';~, q = f->kind;
 sql: a preview of a table variable (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~	f.var |= tsql_byte(&f.r, f.p) == '@';¶~
 sql: a cursor's row previewed as all rows (test_sql_flow)~test TESTS=sql_flow~~src/sql/flow.c~if (more && is(&f, "current")) return ODD;~
-sql: a preview's second statement (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=30~~src/sql/flow.c~if (f.two || f.acts~if (f.acts
+sql: a preview's second statement (fuzz_sql_flow)~fuzz FUZZERS=sql_flow FUZZ_SECONDS=30~~src/sql/flow.c~if (f.two || f.acts || (~if (f.acts || (
 sql: a preview not READ ONLY on PostgreSQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->plan == PREVIEW && on ?~0 && on ?
 sql: a preview in a transaction is not READ ONLY (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~SAVEPOINT homeros; SET TRANSACTION READ ONLY~SAVEPOINT homeros
 sql: a preview's error taken to Davy's text (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (plan == PREVIEW) s->k = 1, core_msg~if (plan == PREVIEW) core_msg
@@ -601,7 +681,7 @@ sql: gd leaves CREATE as it is (test_sql_editor)~test TESTS=sql_editor~~src/sql/
 sql: gd reads a comment as the first word (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~while ((*e = tsql_token(r, p, k)) > p && (*k == TQ_SPACE || *k == TQ_COMMENT)) p = *e;~while ((*e = tsql_token(r, p, k)) > p && *k == TQ_SPACE) p = *e;
 sql: gd's buffer on the folder's connection (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (ns) ns->spec = s->spec;~if (0) ns->spec = s->spec;
 sql: gd in a buffer that is not SQL (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (!is_sql(b)) return 0;¶	Sess *s = sess(b->nr, 1);~	Sess *s = sess(b->nr, 1);
-sql: gd's answer not opened (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0; return; }~if (s->keep) { if (0) s->keep(s); s->keep = NULL, s->into = 0; return; }
+sql: gd's answer not opened (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->keep = NULL, keep(s), s->into = 0;~s->keep = NULL, s->into = 0, (void)keep;
 sql: gd takes the names' line (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~(h || !(h = p))) {~(h || (h = p))) {
 sql: gd replaces a file there (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~int there = core_buf_path(E, path) || !stat(path, &st);~int there = core_buf_path(E, path) || (stat(path, &st), 0);
 sql: gd's message without the name (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (gd) s->keep = opendef, s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1)] = 0;~if (gd) s->keep = opendef, s->defn[text_read(b->text, a, s->defn, z - a < NAME - 1 ? z - a : NAME - 1) * 0 + 1] = 0, *s->defn = 'x';
@@ -612,7 +692,7 @@ sql: gd's search path on a view's buffer only (review 258 pass 3, m12) (test_sql
 sql: gd's empty search path left out, F5 then refused (review 258 pass 3) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~#define PGB "select quote_literal(current_setting('search_path')) as b, "~#define PGB "select quote_literal(nullif(current_setting('search_path'), '\"\"')) as b, "
 sql: gd's view without its schema (review 258 finding 1) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~|| c.relnamespace::regnamespace || '.' || quote_ident(c.relname) ||~|| quote_ident(c.relname) ||
 sql: gd and K choose the dialect before the connection is known (review 258 finding 2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (idle(s, b)) return -1;¶	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : s->spec.ch ? ch : ms;~	const char *x = s->spec.pg ? pg : s->spec.ora ? ora : s->spec.db2 ? db2 : s->spec.ch ? ch : ms;¶	if (idle(s, b)) return -1;
-sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0; return; }~if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0, s->k = 1; return; }
+sql: gd's run leaves Enter on an error K's (review 258 finding 4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~s->keep = NULL, keep(s), s->into = 0;~s->keep = NULL, keep(s), s->into = 0, s->k = 1;
 sql: gd's batch marked in no results leaks (review 258 finding 5) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	Buf *r = s->keep ? NULL : core_buf_find(E, s->res);   /* a kept answer is in no results */¶	struct Mark *m = r ? realloc(s->mk, (s->nmk + 1) * sizeof *m) : NULL;¶	if (m) s->mk = m,~	Buf *r = s->keep ? NULL : core_buf_find(E, s->res);   /* a kept answer is in no results */¶	struct Mark *m = realloc(s->mk, (s->nmk + 1) * sizeof *m);¶	if (m && r) s->mk = m,
 sql: gd's buffer not checked again in its dialect (rv2) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~	if (ns && dialect(&s->spec)) lsp_restart(E->buf->lsp);   /* checked in its dialect */¶~
 sql: gd takes a materialized view for a view (rv4) (test_sql_editor)~test TESTS=sql_editor~~src/sql/sql.c~ and c.relkind = 'v')) as d",~)) as d",
@@ -672,8 +752,8 @@ sql: explorer Databases count leaves out the system ones (rv18) (test_sql_explor
 sql: explorer shows loading under a closed node (rv20) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~else if (!r && x->open && (x->st == 1 || x->st == 3))~else if (!r && (x->st == 1 || x->st == 3))
 sql: explorer keeps the last answer's rows for the next (rv23) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~o->n = 0, c->id = 0, c->ready = 1;~c->id = 0, c->ready = 1;
 sql: explorer Postgres procedures and functions swapped (rv32) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~"prokind = 'p'", "prokind = 'f'"~"prokind = 'f'", "prokind = 'p'"
-sql: explorer buffer can be changed (rv33) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nofile = 1;
-sql: explorer buffer asks to be saved (rv34) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~e->buf->nonumber = e->buf->nomodifiable = e->buf->nofile = 1;~e->buf->nonumber = e->buf->nomodifiable = 1;
+sql: explorer buffer can be changed (rv33) (test_sql_explore)~test TESTS=sql_explore~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nonumber = 1;
+sql: explorer buffer asks to be saved (rv34) (test_sql_explore)~test TESTS=sql_explore~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nomodifiable = e->buf->nonumber = 1;
 sql: explorer error not in the error face (rv35) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~xword(xs.s + x->err, FACE_DIAG_ERROR)~xword(xs.s + x->err, FACE_NONE)
 sql: an abandoned explorer prompt takes :Connect's answer (review 273 pass 2, A) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(askx = 0, askpass(e, c.user))~askpass(e, c.user)
 sql: explorer R on a heading or server leaves the cursor on the first line (pass 2, B) (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xcur = X[i].id, k == 's')~(k == 's')
@@ -777,9 +857,9 @@ sql: explorer Ctrl-N not taken (test_sql_explore)~test TESTS=sql_explore~~src/sq
 sql: explorer New Query and compare drop the database (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~d = s >= 0 && !X[i].ora && !X[i].db2 ? xup((size_t)i, 'd') : -1;~d = -1;
 sql: New Query on a group opens a buffer (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~nm) < 0) return core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it"), -1;~nm) < 0) core_msg(e, "sql: New Query opens on a server: the cursor on one, or below it");
 sql: New Query reuses SQLQuery1 (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;~path = !stat(q, &st) ? NULL : q;
-sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~0) ||
-sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~e->buf->nonumber && core_new(e, 0)) ||
-sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nonumber) && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 1)) ||
+sql: New Query in the explorer's own window when alone (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nofile) && core_new(e, 1)) ||~0) ||
+sql: New Query split above, not beside (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nofile) && core_new(e, 1)) ||~e->buf->nofile && core_new(e, 0)) ||
+sql: New Query hides the results it came from (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~(xsplit = e->buf->nofile) && core_new(e, 1)) ||~e->buf->nr == xbuf && core_new(e, 1)) ||
 sql: New Query takes a name a file on disk has (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~path = core_buf_path(e, q) || !stat(q, &st) ? NULL : q;~path = core_buf_path(e, q) || (!stat(q, &st) && 0) ? NULL : q;
 sql: New Query not connected (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~	return sql_connect(e, nm) ? -1 : 0;~	return (void)nm, 0;
 sql: explorer Enter and K on an object not taken (test_sql_explore)~test TESTS=sql_explore~~src/sql/sql.c~		if (key == 'K' || key == KEY_ENTER || key == 's') return xact(e, key);~		if (key == 's') return xact(e, key);
@@ -849,7 +929,7 @@ sql: a :Declare answer runs what a reload put there~test TESTS=sql_editor~~src/s
 sql: the F5 before a :Declare ends where the text did before Esc~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z > text_len(b->text)) z = text_len(b->text);
 sql: the F5 before a :Declare reads past the text Esc cut~test TESTS=sql_editor~~src/sql/sql.c~	if (all) z = text_len(b->text);~	if (all && z < text_len(b->text)) z = text_len(b->text);
 sql: the Cell value window draws nothing~test TESTS=sql_editor~~src/sql/sql.c~v.s[v.n++] = '\n';~v.s[v.n] = '\n';
-sql: a character past U+FFFF sent as its first half~test TESTS=sql_editor~~src/sql/tds.c~put_le(b, w[x], 2)~put_le(b, w[0], 2)
+sql: a character past U+FFFF sent as its first half~test TESTS=sql_send~~src/sql/tds_send.c~tds_le(b, w[x], 2)~tds_le(b, w[0], 2)
 sql: the reload check compares one byte~test TESTS=sql_editor~~src/sql/sql.c~s->base, s->text.s, s->text.n))   /* no key~s->base, s->text.s, 1))   /* no key
 sql: a Ctrl-V block in the results refuses F5~test TESTS=sql_editor~~src/sql/sql.c~if (e->ks.visual == 22 && qb == e->buf) return~if (e->ks.visual == 22) return
 sql: the not-text message counts lines from the selection~test TESTS=sql_editor~~src/sql/sql.c~->text, s->base + (s->k~->text, (s->k

@@ -15,7 +15,7 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 abbrev idE (i : Nat) (t : type) : expr := .Efield (.Ederef (tmp 35 (tptr tId)) tId) (idOf i) t
 abbrev putF (k : Int) (a : expr) : statement := skip1 (.Sassign (at_ fvE (ci k tint)) a)
 abbrev lenAt : statement := .Ssequence (skip1 (.Scall (some (idOf 224)) (.Evar (idOf 91) (tfun [tptr tschar] tulong)) [nameE])) (.Sassign (.Evar PL tulong) (tmp 224 tulong))
-abbrev lenTx : statement := .Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 128) (tfun [tptr tT] tulong)) [tmp 33 (tptr tT)])) (.Sassign (.Evar NV tulong) (tmp 225 tulong))
+abbrev lenTx : statement := .Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 132) (tfun [tptr tT] tulong)) [tmp 33 (tptr tT)])) (.Sassign (.Evar NV tulong) (tmp 225 tulong))
 
 kernel_rfl jbase_body : jr.body.journal_base = .Ssequence (skip1 (.Sifthenelse (jf 16 tint) (retS (ci 0 tint)) .Sskip)) (.Ssequence lenAt (.Ssequence (putF 0 (.Ecast (idE 9 tint) tulong)) (.Ssequence (putF 1 (idE 10 tulong))
   (.Ssequence (putF 2 (idE 11 tulong)) (.Ssequence (putF 3 (idE 12 tulong)) (.Ssequence (skip1 (.Sassign (.Evar MT tlong) (idE 13 tlong))) (.Ssequence (skip1 (.Sassign (.Evar ST tuint) (tmp 40 tuint))) (.Ssequence lenTx (headS writeJ)))))))))

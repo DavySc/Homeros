@@ -1,6 +1,6 @@
 # star.py DRV N SEED [macro]: N cases of the PR's gen_star against live nvim; with "macro", the same keys recorded into q and run once more with @q
 import sys, json, random
-sys.path.insert(0, '/home/claude/x394/tools')
+sys.path.insert(0, '/home/claude/x394/tools')  # the tree's own conform.py: gen_star is the head's
 import conform
 drv, n, seed = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
 r = random.Random(seed)

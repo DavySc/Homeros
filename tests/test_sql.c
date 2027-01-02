@@ -18,7 +18,12 @@
    working on), and reports the same.
      test_sql flow KIND < statements and :Why conditions in turn, each
    ended by a NUL: what flow() (flow.h) makes of each, its number of steps,
-   a blank and its query, ended by a NUL: for tests/test_sql_flow.py. */
+   a blank and its query, ended by a NUL: for tests/test_sql_flow.py.
+   preview and over KIND: preview()'s and flow_over()'s, the same way.
+     test_sql same KIND < a batch, then two queries in turn, each ended by a
+   NUL: the batch run, then what same.h finds of each two there: 1 or 0 (or
+   why not, below 0), the databases both ran on, those with rows, and what it
+   shows, ended by a NUL; -o: what the data there says before them: for tests/test_sql_same.py. */
 #include <fcntl.h>
 #include <string.h>
 #include <time.h>
@@ -26,6 +31,7 @@
 #include "check.h"
 #include "../src/sql/db.h"
 #include "../src/sql/flow.h"
+#include "../src/sql/same.h"
 #ifdef _WIN32   /* src/sql/check.sh: the same test, built for Windows, under Wine */
 #include <io.h>
 #include <windows.h>
@@ -436,7 +442,7 @@ static void close_notify(void)
 }
 #endif
 
-static int flows(int kind, int pre)
+static int flows(int kind, char what)   /* flow, preview or over */
 {
 	static char b[1 << 20];
 	size_t n = fread(b, 1, sizeof b - 1, stdin);
@@ -445,10 +451,44 @@ static int flows(int kind, int pre)
 		why = q + m + 1;
 		Text *t = text_new(q, m);
 		Str o = {0}, v = {0};
-		long k = pre ? preview(t, 0, m, kind, &o) : flow(t, 0, m, kind, why, &o, &v);
+		long k = what == 'p' ? preview(t, 0, m, kind, &o) : what == 'o' ? flow_over(t, 0, m, kind, "", NULL, 0, 0, &o) : flow(t, 0, m, kind, why, &o, &v);
 		printf("%ld %.*s%c", k, (int)o.n, o.n ? o.s : "", 0);
 		text_free(t), str_free(&o), str_free(&v);
 	}
+	return 0;
+}
+
+static int sames(int kind, int own)
+{
+	static char b[1 << 20];
+	size_t n = fread(b, 1, sizeof b - 1, stdin);
+	Db d;
+	pass = getenv(kind ? "SQL_PG_PASSWORD" : "SQL_SA_PASSWORD");
+	if (!pass || login(&d, kind ? DB_PG : DB_TDS, 1) || batch(&d, b, 0)) return 1;
+	if (memchr(db_out(&d)->s, NET_ERR[0], db_out(&d)->n)) fputs(db_out(&d)->s, stderr);
+	for (char *q = b + strlen(b) + 1, *w; q < b + n; q = w + strlen(w) + 1) {
+		w = q + strlen(q) + 1;
+		Same *m = same_new(kind, text_new(q, strlen(q)), text_new(w, strlen(w)), "");
+		Str t = {0}, o = {0}, show = {0};
+		int ran = 0, some = 0, r = same_ask(m, &t);
+		if (!r) r = batch(&d, t.s, 0) ? -9 : same_tables(m, db_out(&d));
+		if (r > 0) {
+			for (int i = r = 0; i < SAME_DBS && !r; i++) t.n = 0, r = same_db(m, i, &t) || batch(&d, t.s, 0) || str_add(&o, db_out(&d)->s, db_out(&d)->n) ? -9 : 0;
+			if (!r) r = same_judge(m, &o, &show, &ran, &some);
+			if (!ran && o.n) str_addz(&show, o.s);
+		}
+		if (own) {
+			Str x = {0};
+			int a, b;
+			t.n = o.n = 0;
+			if (same_db(m, -1, &t) || batch(&d, t.s, 0) || str_add(&o, db_out(&d)->s, db_out(&d)->n)) return 1;
+			int k = same_judge(m, &o, &x, &a, &b);
+			printf("%d ", k || a ? k : -1), str_free(&x);
+		}
+		printf("%d %d %d\n%.*s%c", r, ran, some, (int)show.n, show.n ? show.s : "", 0);
+		same_free(m), str_free(&t), str_free(&o), str_free(&show);
+	}
+	db_close(&d);
 	return 0;
 }
 
@@ -611,7 +651,8 @@ static int oracle_db(const char *argv0)
 
 int main(int argc, char **argv)
 {
-	if (argc > 2 && (!strcmp(argv[1], "flow") || !strcmp(argv[1], "preview"))) return flows(*argv[2] == '0' ? 0 : *argv[2], *argv[1] == 'p');
+	if (argc > 2 && (!strcmp(argv[1], "flow") || !strcmp(argv[1], "preview") || !strcmp(argv[1], "over"))) return flows(*argv[2] == '0' ? 0 : *argv[2], *argv[1]);
+	if (argc > 2 && !strcmp(argv[1], "same")) return sames(*argv[2] == '0' ? 0 : *argv[2], argc > 3 && !strcmp(argv[3], "-o"));
 	if (argc > 1) return pass = getenv("SQL_SA_PASSWORD"), driver(argc, argv);
 	Db d;
 	if (!up(&d, 0)) return 1;
@@ -744,6 +785,7 @@ int main(int argc, char **argv)
 #endif
 	oracle("tests/test_sql_pg.py", argv[0]);
 	oracle("tests/test_sql_flow.py", argv[0]);
+	oracle("tests/test_sql_same.py", argv[0]);
 	if (oracle_db(argv[0])) return 1;
 #ifdef _WIN32   /* winpass.sh's summary line */
 	fprintf(stderr, "test_sql: the servers: login, text, cancel, transactions, refusals\n");

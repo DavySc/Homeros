@@ -12,7 +12,7 @@ flows: SPC l after :Compare leaves comparison windows open~flows FLOWS=tests/flo
 flows: SPC l on PostgreSQL shows the plan's JSON, not its tree~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~(s->plan && s->spec.pg && n == 11~(0 && s->plan && s->spec.pg && n == 11
 flows: Git's s, u and x take the point, not the Visual selection~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~a = vis ? e->ks.vline : c;~a = c;
 flows: Git's s, u and x keep the selection, so the mode's name hides their question~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~	if (vis) keys_visual(e, 0, 0);¶~¶
-flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/git/status.c~	b->nonumber = 1;¶~¶
+flows: the Git status buffer keeps line numbers~flows FLOWS=tests/flow_git.txt~~src/core/core.c~	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;~	e->buf->nofile = e->buf->nomodifiable = 1;
 flows: the Git status buffer is unnamed~flows FLOWS=tests/flow_git.txt~~src/git/keys.c~		e->buf->status = r->name;¶~¶
 flows: the key line is gone~flows FLOWS=tests/flow_git.txt~~src/git/sec.c~sec_line(v, KEYS, sizeof KEYS - 1)~sec_line(v, "", 0)
 flows: an open transaction's TRAN not on the status line (flow_sql)~flows FLOWS=tests/flow_sql.txt~~src/sql/sql.c~return n && txn(s) ?~return n && 0 ?
@@ -76,7 +76,19 @@ flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)~flows FLOWS=tests/f
 flows: :Why no longer reaches the SQL client (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (why) sql_count(E, a);~else if (why) (void)a;
 flows: SPC m p counts rows instead of a preview (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (m[2] == 'p') sql_preview(e);~else if (0) sql_preview(e);
 flows: a preview runs the statement itself (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~		s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)~		if (plan != PREVIEW) s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)
-flows: row counts asked while SQL Server holds a transaction (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~if (!kind(&s->spec) && held(s)) return -1;~if (0) return -1;
+flows: a made-up database's differing rows never drawn (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~	str_free(&o), core_changed = 1;¶	if (!s->keep)~	str_free(&o);¶	if (!s->keep)
+flows: a comparison without the data there is (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~else if (versus(s, t ? MADE : OWN))~else if (s->vs == MADE) {}¶		else if (versus(s, t ? MADE : OWN))
+flows: a cancelled comparison says what the last one found (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~s->vs == MADE && s->bad <= 1~s->vs == MADE
+flows: the last comparison's count said of this one (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~		s->made = s->gave = 0;¶~
+flows: three selected statements compared as two (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~if (sel != 2) return~if (sel < 2) return
+flows: the second selected statement compared with itself (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~return copy(&s->old, b->text, u[i][0], u[i][1]) ?~return copy(&s->old, b->text, u[i + 1][0], u[i + 1][1]) ?
+flows: the databases both queries failed on not counted (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~s->made && s->made < SAME_DBS~0
+flows: a comparison while a transaction is open (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~(!kind(&s->spec) || plan == SAME) && held(s)~!kind(&s->spec) && held(s)
+flows: a query compared with itself, not with its file's (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~int bad = m == n && copy(&s->old, t, u[i][0], u[i][1]);~int bad = m == n && copy(&s->old, b->text, *a, *z);
+flows: a comparison's :Declare value never made up (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~text_new(s->text.s, s->text.n), s->decl.n ? s->decl.s : "")~text_new(s->text.s, s->text.n), "")
+flows: a comparison without its DECLAREs (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~.count = 1, .npre = s->decl.n };~.count = 1 };
+flows: SPC m s on a selection is its s (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/keys/keys.c~ || (fmt_kind() == 1 && !strncmp(m, " ms", strlen(m)))~
+flows: row counts asked while SQL Server holds a transaction (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~if ((!kind(&s->spec) || plan == SAME) && held(s)) return -1;~if (plan == SAME && held(s)) return -1;
 flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || ~
 flows: Db2 for i's INSERT and UPDATE name generated columns (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ AND HAS_DEFAULT IN ('N', 'Y')~
 flows: a Db2 for i table offers no CREATE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"012346", "016", "056", "056", "012346"~"12346", "016", "056", "056", "012346"
@@ -124,6 +136,8 @@ flows: an answer to a comment is sent as a new comment~flows FLOWS=tests/flow_re
 flows: a branch the site named -f throws your changes away on b~flows FLOWS=tests/flow_review.txt~~src/git/keys.c~	wgit("check-ref-format", "--branch", name, NULL);~
 flows: s on one read file takes every file's mark away~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~!strncmp(f, name, strlen(name))~!strncmp(f, name, 0)
 flows: a thread the site cut looks whole~flows FLOWS=tests/flow_pr.txt~~src/git/pr.c~		less |= cut(d, t, "comments");¶~
+flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if ((e->drag || e->carry) && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
+flows: a window dragged by its name stays where it is~flows FLOWS=tests/flow_browse.txt~~src/keys/mouse.c~		if (E->onto) {~		if (0 && E->onto) {
 flows: ZZ leaves without writing (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/normal.c~write_close(); break;   /* nv_Zet() */~core_close(E, 1); break;
 flows: a pattern typed at / is not gn's (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/keys/search.c~search_regcomp(NULL, -1, RE_LAST, -1, &msg);~search_regcomp("line", 4, RE_LAST, -1, &msg);
 flows: g; after a visit to another file starts from that file's place (flow_edit)~flows FLOWS=tests/flow_edit.txt~~src/core/core.c~	if (i) w->changeidx = i->changeidx;¶~
@@ -139,7 +153,6 @@ flows: stylua formats a file its .styluaignore names~flows FLOWS=tests/flow_lua.
 flows: LuaLS reads the whole folder of a file with no mark above it~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~s->loose = is_lua(s) && none;~s->loose = 0 && none;
 flows: :w in a .lua file does not format~flows FLOWS=tests/flow_lua.txt~~src/keys/keys.c~k == 7 || k == 8~k == 8
 flows: window mode's keys start a map once its panel is drawn~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~		panel(g);¶		nlead = 0;~		panel(g);
-flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
 flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_lean_key(e, m[1]);~			else if (m[1] != '\\') ;
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1
 flows: Db2 for i: a result set's close drops the CALL's others (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->left ? 0xF2 : 0xF0~0xF0
@@ -243,4 +256,5 @@ flows: zq places its cursors nowhere, as nothing runs it once its command is ove
 flow sql_ch: completion offers none of ClickHouse's own words~flows FLOWS=tests/flow_sql_ch.txt~~src/snip/scope.c~if (o->kind == 'K') name(~if (0) name(
 flow sql_ch: completion offers ClickHouse's words after a dot~flows FLOWS=tests/flow_sql_ch.txt~~src/snip/scope.c~	} else if (np) {¶		int s = np < 3~	} else if (np) {¶		words(0);¶		int s = np < 3
 flow sql_ch: completion offers ClickHouse's words in FROM~flows FLOWS=tests/flow_sql_ch.txt~~src/snip/scope.c~if (!np && (k == K_DELETE || k == K_MERGE || k == K_INSERT)) words(0)~if (!np) words(0)
+flow sql_ch: two queries compared on ClickHouse, which has no list of keys~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~plan == SAME && kind(&s->spec) && !s->spec.pg~plan == SAME && (s->spec.db2 || s->spec.ora)
 flow sql_ch: a preview that finds no row says the name is unknown~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.brief = (s->k && s->plan != PREVIEW) ||~s->db.c.brief = s->k ||

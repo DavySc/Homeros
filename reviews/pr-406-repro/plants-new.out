@@ -1,0 +1,20 @@
+caught: 3787 sequences: 2 differ from Neovim	keys: the cursor after = on a block stays on the line's last character (recorded traces)	137s
+caught: 3787 sequences: 1 differ from Neovim	keys: the cursor after = on a block to $ goes past the line (recorded traces)	164s
+caught: 3787 sequences: 2 differ from Neovim	keys: aW at the start of the file leaves the cursor inside a block's Tab (recorded traces)	169s
+caught: 3787 sequences: 5 differ from Neovim	keys: gq leaves the marks and the other windows' cursors before the break (recorded traces)	171s
+caught: 3787 sequences: 1 differ from Neovim	keys: gq's new indent is not counted in the marks it moves (recorded traces)	143s
+caught: 3787 sequences: 3 differ from Neovim	keys: Enter at a line's start is two places in the change list (recorded traces)	142s
+caught: 3787 sequences: 2 differ from Neovim	keys: CTRL-T in a block insert counts from the character, not from the column past it (recorded traces)	124s
+caught: 3787 sequences: 1 differ from Neovim	keys: a paste over a selection goes in before an accent that joined the text before (recorded traces)	127s
+caught: 3787 sequences: 1 differ from Neovim	keys: "." after an operator with a click forgets where the wheel turned since (recorded traces)	166s
+caught: 3787 sequences: 1 differ from Neovim	keys: a click where the wheel turned counts as a double click (recorded traces)	209s
+caught: 3787 sequences: 1 differ from Neovim	paste: over a block the cursor stays past the line's end	159s
+caught: 3787 sequences: 1 differ from Neovim	keys: a page key in Insert mode leaves Go's { where a hand-made indent put it (recorded traces)	150s
+caught: 2727 sequences: 2 differ from Neovim	keys: multiple cursors: a drag that ends past the line comes back onto its last character (conform-mc replay)	124s
+caught: 2727 sequences: 3 differ from Neovim	keys: multiple cursors: a drag's selection that starts past the line comes back onto its last character (conform-mc replay)	81s
+caught: 2727 sequences: 1 differ from Neovim	keys: multiple cursors: a drag's selection on a line that the insert emptied goes to the line before (conform-mc replay)	83s
+caught: 2727 sequences: 1 differ from Neovim	keys: multiple cursors: a drag's selection starts past the line when its end is (conform-mc replay)	99s
+caught: 3793 sequences: 1 differ from Neovim	keys: gq moves a mark in the blanks at its break (recorded traces)	151s
+caught: 3793 sequences: 1 differ from Neovim	keys: gq leaves a mark on the first character it moves (recorded traces)	163s
+caught: 3793 sequences: 1 differ from Neovim	keys: "." clicks at the wheel's place in its split window, not on the screen (recorded traces)	157s
+caught: 3793 sequences: 1 differ from Neovim	keys: Page Up in Insert mode leaves Go's } where a hand-made indent put it (recorded traces)	160s

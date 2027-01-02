@@ -1,0 +1,89 @@
+# requirements (design/FEATURES.md): F5.3
+# Is it still the same query (Davy, 2026-12-27)?  SPC m s runs the query
+# under the cursor and the one its file has on made-up databases, then on the
+# data there is, on PostgreSQL and SQL Server.
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\nora oracle 127.0.0.1 system FREEPDB1 trust pass=x\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select s.id\n  from hsamea s\n where s.id not in (select b.aid from hsameb b)\n' > s.sql
+start s.sql
+see s.sql  pg 
+keys ggVGcdrop table if exists hsamea, hsameb; create table hsamea (id int primary key); create table hsameb (aid int); insert into hsamea values (1), (2), (91); insert into hsameb values (1);<Esc><F5>
+see Query executed
+# the file's text again: the same query as itself, on both kinds of data
+keys <Space>ru
+see s.id not in
+keys <Space>ms
+see sql: no difference in 300 made-up databases
+see none on your own data
+# NOT IN and NOT EXISTS part at a NULL, which the data there has none of
+keys 3G0Cwhere not exists (select 1 from hsameb b where b.aid = s.id)<Esc><Space>ms
+see not the same: a made-up database below shows it
+see │ hsameb │ aid
+see │ only in │ id
+see │ now     │
+see Not the same query
+# made-up rows cannot know what a function gives: the data there shows it
+keys <Space>rggdGiselect id from hsamea<Esc>:w<CR>
+see written
+keys A where id <> 7 * 13<Esc><Space>ms
+see not the same
+# two selected ones, with a semicolon each, in a file that has another number
+keys <Space>rggdGiselect id from hsamea where id > 1;<CR>select id from hsamea where id >= 2;<CR>select 3;<Esc>ggVj<Space>ms
+see sql: no difference in 300 made-up databases
+see none on your own data
+keys <Esc>ggVG<Space>ms
+see select two statements to compare
+keys <Esc>2G:s/2/1/<CR>ggVj<Space>ms
+see not the same: a made-up database below shows it
+see │ now     │
+# what cannot be compared is said
+keys ggVGcselect id into hsamec from hsamea<Esc><Space>ms
+see each must be one SELECT
+keys ggVGcwith hsamea as (select 1 id) select id from hsamea<Esc><Space>ms
+see a WITH query has the name of a table
+keys ggVGcselect nope from hsamea<Esc><Space>ms
+see column "nope" does not exist
+keys ggVGcselect 1;<CR>select 2<Esc><Space>ms
+see the saved file has 1 statements, this one 2: select the two to compare
+keys gg^V<Space>ms
+see select two statements to compare
+keys <Esc>ggVGcbegin;<Esc><F5>
+see (BEGIN)
+keys ggVGcselect id from hsamea<Esc><Space>ms
+see a transaction is open
+keys ggVGcrollback; drop table hsamea, hsameb;<Esc><F5>
+see (DROP TABLE)
+# SQL Server: a variable asked for as F5 asks, its value one the rows are made of
+keys :Connect ms<CR>ggVGcdrop table if exists hsame; create table hsame (id int primary key, n int not null); insert into hsame values (1, 5);<Esc><F5>
+see (1 row affected)
+keys ggVGcselect top 3 id from dbo.hsame where n > @lim order by id<Esc>:w<CR>
+see written
+keys <Space>ms
+see :Declare @lim
+keys int = 731<CR>
+see sql: no difference in 300 made-up databases
+see none on your own data
+keys :s/>/>=/<CR><Space>ms
+see not the same: a made-up database below shows it
+see │ hsame │ id
+see 731
+# an error only one of them gives is a row that differs; one both give is counted
+keys ggVGcselect id, n / (id - 1) from dbo.hsame where id > 0<Esc>:w<CR>
+see written
+keys :s/ where/ where 1 = 1 and/<CR><Space>ms
+see gave rows, 
+see more an error)
+see your own data: Msg
+keys :s/id - 1/nullif(id, 1) - 1/<CR><Space>ms
+see not the same: a made-up database below shows it
+see Divide by zero error encountered.
+# Ctrl-C ends it, and claims nothing of the comparison before
+keys ggVGcselect a.n from hsame a where 1 = (select count(*) from sys.all_columns x, sys.all_columns y, sys.all_columns z)<Esc><Space>ms
+see comparing on made-up databases
+keys <C-c>
+see sql: cancelled
+keys :Connect ora<CR><Space>ms
+see SQL Server and PostgreSQL only
+keys :Connect ms<CR>ggVGcdrop table hsame; print 'gone' + ' again';<Esc><F5>
+see gone again
+keys :q!<CR>:q!<CR>
+end

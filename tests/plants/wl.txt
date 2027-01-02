@@ -63,3 +63,4 @@ wl: the grid drawn in the corner, no margin (test_wl's ink)~test TESTS=wl~~src/w
 wl: the margin left out of the window's size in cells (test_wl's size_is)~test TESTS=wl~~src/wl/wl.c~	*rows = !u && (w->bh - 2 * w->pad) / cell_h > 0 ? (w->bh - 2 * w->pad) / cell_h : 1;~	*rows = !u && w->bh / cell_h > 0 ? w->bh / cell_h : 1;
 wl: the pointer's cell counted from the window's corner, not the grid's (test_wl's mouse keys)~test TESTS=wl~~src/wl/wl.c~	my = wl_fixed_to_int(y) * pwin->scale / 120 - pwin->pad;~	my = wl_fixed_to_int(y) * pwin->scale / 120;
 wl: a grid for an older, larger size painted past the buffer (PR 351's review S3)~test TESTS=wl~~src/wl/wl.c~ || cur->rows * cell_h > w->bh - 2 * w->pad || cur->cols * cell_w > w->bw - 2 * w->pad) return;~) return;
+wl: the pointer over a window's name is the text cursor~test TESTS=wl~~src/wl/wl.c~a == ATTR_NAME ? WP~0 ? WP

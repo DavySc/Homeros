@@ -1,0 +1,15 @@
+core: another frame drawn lets go of the window held (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->carry = carry;¶~	(void)carry;¶
+core: another frame drawn forgets where the window held would drop (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~	e->onto = onto;¶~	(void)onto;¶
+core: a zoomed window has a name to move it by (test_core_drag)~test TESTS=core_drag~~src/core/draw.c~w->frame->parent && !e->layout->zoom~w->frame->parent
+core: windows swapped leave what :set gave them behind (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	WinState s = f->s;¶	f->s = g->s; g->s = s;¶~
+core: windows swapped on a smaller frame are a size chosen (test_core_drag)~test TESTS=core_drag~~src/core/win.c~	let_go(e);¶	if (d != 'x') {~	sizes_changed(e);¶	if (d != 'x') {
+core: a window let go over the command line drops (test_core_drag)~test TESTS=core_drag~~src/core/win.c~t == e->carry || row > t->h~t == e->carry
+core: a status line cut short has the name's start where it was (test_core_status)~test TESTS=core_status~~src/core/draw.c~			n0 = n0 - cut < k ? cut : n0 - k + 1;¶~
+core: a status line cut short has the name's end where it was (test_core_status)~test TESTS=core_status~~src/core/draw.c~			n1 = n1 - cut < k ? cut : n1 - k + 1;¶~
+keys: a window's name moves the line below it (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~wp->namew) E->carry = wp;~wp->namew) core_drag_start(E, wp, 0, 0);
+keys: a click on a window's name holds it on (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~if (got_click && status_off && (unsigned)~if ((got_click || flags & MOUSE_RELEASED) && status_off && (unsigned)
+keys: an operator's click on a window's name holds it (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~if (got_click && status_off && (unsigned)~if (!release && status_off && (unsigned)
+keys: a press keeps the window held that a lost release left (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~if (is_click) core_drag_end(E), got_click = 1;~if (is_click) got_click = 1;
+keys: a window dropped leaves Visual mode on (test_core_drag)~test TESTS=core_drag~~src/keys/mouse.c~			end_visual_mode();¶			core_drop(E);~			core_drop(E);
+own 15: an operator's click on a line between windows holds the line~test TESTS=core_drag~~src/keys/mouse.c~		else if (got_click && line) core_drag_start~		else if (line && !release) core_drag_start
+own 16: a drop forgets the dock side when another frame is drawn~test TESTS=core_drag~~src/core/draw.c~	e->onto = onto;¶~	e->onto = onto; e->dock = 'x';¶

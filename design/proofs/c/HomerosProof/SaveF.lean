@@ -41,7 +41,7 @@ theorem ResS.at {O : Fs xi ge} {a : Arg} {rl : FPath} {p q T t' v} (r : ResS O a
 
 abbrev varsS : List (ident × type) := fl.fn.file_save.fn_vars
 abbrev baseS (a : Arg) : List (ident × val) :=
-  [(idOf 85, .Vptr a.xb (ofs 0)), (idOf 78, .Vlong (lr a.n)), (idOf 87, Val.of_bool a.dos), (idOf 122, .Vptr a.ib (ofs 0)), (idOf 138, Val.of_bool a.force), (idOf 139, .Vptr a.kb (ofs 0)), (idOf 140, .Vlong (lr a.ksz))]
+  [(idOf 92, .Vptr a.xb (ofs 0)), (idOf 85, .Vlong (lr a.n)), (idOf 94, Val.of_bool a.dos), (idOf 132, .Vptr a.ib (ofs 0)), (idOf 148, Val.of_bool a.force), (idOf 149, .Vptr a.kb (ofs 0)), (idOf 150, .Vlong (lr a.ksz))]
 
 abbrev inplaceTy : List type := [tptr tschar, tptr tTx, tulong, tint, tptr tFid, tint, tptr tschar, tulong]
 
@@ -54,40 +54,40 @@ structure Cs (O : Fs xi ge) (T : FText xi ge) (a : Arg) (e : env) (m₀ m₁ : m
   L : SLayout ge
   L2 : SLayout2 ge
   N : Fns O T
-  move : ∀ tb pb t p, Calls xi ge (idOf 130) [tptr tschar, tptr tschar] tint (moveSpec O tb pb t p)
-  place : ∀ a', Calls xi ge (idOf 149) inplaceTy tint (placeSpec O T a')
+  move : ∀ tb pb t p, Calls xi ge (idOf 140) [tptr tschar, tptr tschar] tint (moveSpec O tb pb t p)
+  place : ∀ a', Calls xi ge (idOf 159) inplaceTy tint (placeSpec O T a')
 
 /-- What is written once the name is known and looked at. -/
-def Qs (O : Fs xi ge) (V : ident → block) (b : block) (_ : Z) : Prop := b = O.sig ∨ b = O.err ∨ b = V (idOf 121) ∨ b = V (idOf 131) ∨ b = V (idOf 155) ∨ b = V (idOf 157) ∨ b = V (idOf 159)
+def Qs (O : Fs xi ge) (V : ident → block) (b : block) (_ : Z) : Prop := b = O.sig ∨ b = O.err ∨ b = V (idOf 131) ∨ b = V (idOf 141) ∨ b = V (idOf 165) ∨ b = V (idOf 167) ∨ b = V (idOf 169)
 
 /-- Where the body is. -/
 structure As (O : Fs xi ge) (a : Arg) (m₀ m₁ : mem) (V : ident → block) (rl : FPath) (now : Option Fid) (le : temp_env) (m : mem) : Prop where
   I : In O varsS m₀ m₁ V (a.W O) m
   tmp : Tmp le (baseS a)
   seen : IdAt m a.ib a.seen
-  real : Str m (V (idOf 137)) rl
-  now_ : IdAt m (V (idOf 156)) now
+  real : Str m (V (idOf 147)) rl
+  now_ : IdAt m (V (idOf 166)) now
   ok : ∀ x, now = some x → FidOk x
 
-abbrev realE : expr := .Evar (idOf 137) (.Tarray tschar (zOfInt 4096) at0)
-abbrev tmpE : expr := .Evar (idOf 155) (.Tarray tschar (zOfInt 4128) at0)
-abbrev rmTmp : statement := skip1 (.Scall none (.Evar (idOf 71) (tfun [tptr tschar] tint)) [tmpE])
-abbrev placeS (r : Nat) : statement := .Ssequence (skip1 (.Scall (some (idOf r)) (.Evar (idOf 149) (tfun inplaceTy tint)) [realE, tmp 85 (tptr tTx), tmp 78 tulong, tmp 87 tint, tmp 122 (tptr tFid), tmp 138 tint, tmp 139 (tptr tschar), tmp 140 tulong]))
+abbrev realE : expr := .Evar (idOf 147) (.Tarray tschar (zOfInt 4096) at0)
+abbrev tmpE : expr := .Evar (idOf 165) (.Tarray tschar (zOfInt 4128) at0)
+abbrev rmTmp : statement := skip1 (.Scall none (.Evar (idOf 76) (tfun [tptr tschar] tint)) [tmpE])
+abbrev placeS (r : Nat) : statement := .Ssequence (skip1 (.Scall (some (idOf r)) (.Evar (idOf 159) (tfun inplaceTy tint)) [realE, tmp 92 (tptr tTx), tmp 85 tulong, tmp 94 tint, tmp 132 (tptr tFid), tmp 148 tint, tmp 149 (tptr tschar), tmp 150 tulong]))
   (.Sreturn (some (tmp r tint)))
-abbrev endS : statement := .Ssequence (skip1 (.Sassign (.Ederef (tmp 122 (tptr tFid)) tFid) (.Evar (idOf 157) tFid)))
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 236)) (.Evar (idOf 75) (tfun [tptr tschar] tint)) [realE]))
-    (.Sifthenelse (tmp 236 tint) (skip1 (.Sset (idOf 237) (.Ecast (ci 4 tint) tint))) (skip1 (.Sset (idOf 237) (.Ecast (tmp 135 tint) tint))))) (.Sreturn (some (tmp 237 tint))))
+abbrev endS : statement := .Ssequence (skip1 (.Sassign (.Ederef (tmp 132 (tptr tFid)) tFid) (.Evar (idOf 167) tFid)))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 262)) (.Evar (idOf 83) (tfun [tptr tschar] tint)) [realE]))
+    (.Sifthenelse (tmp 262 tint) (skip1 (.Sset (idOf 263) (.Ecast (ci 4 tint) tint))) (skip1 (.Sset (idOf 263) (.Ecast (tmp 145 tint) tint))))) (.Sreturn (some (tmp 263 tint))))
 
 section
 variable {O : Fs xi ge} {T : FText xi ge} {a : Arg} {V : ident → block} {rl : FPath} {now : Option Fid} (C : Cs O T a e m₀ m₁ V)
 
-theorem v137 : ((idOf 137, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ varsS := by decide
-theorem v155 : ((idOf 155, .Tarray tschar (zOfInt 4128) at0) : ident × type) ∈ varsS := by decide
-theorem v121 : ((idOf 121, tSt) : ident × type) ∈ varsS := by decide
-theorem v131 : ((idOf 131, tlong) : ident × type) ∈ varsS := by decide
-theorem v156 : ((idOf 156, tFid) : ident × type) ∈ varsS := by decide
-theorem v157 : ((idOf 157, tFid) : ident × type) ∈ varsS := by decide
-theorem v159 : ((idOf 159, tFid) : ident × type) ∈ varsS := by decide
+theorem v137 : ((idOf 147, .Tarray tschar (zOfInt 4096) at0) : ident × type) ∈ varsS := by decide
+theorem v155 : ((idOf 165, .Tarray tschar (zOfInt 4128) at0) : ident × type) ∈ varsS := by decide
+theorem v121 : ((idOf 131, tSt) : ident × type) ∈ varsS := by decide
+theorem v131 : ((idOf 141, tlong) : ident × type) ∈ varsS := by decide
+theorem v156 : ((idOf 166, tFid) : ident × type) ∈ varsS := by decide
+theorem v157 : ((idOf 167, tFid) : ident × type) ∈ varsS := by decide
+theorem v159 : ((idOf 169, tFid) : ident × type) ∈ varsS := by decide
 
 theorem As.set (h : As O a m₀ m₁ V rl now le m) (k : ident) (v : val) (hk : ((baseS a).map Prod.fst).contains k = false) : As O a m₀ m₁ V rl now (PTree.set k v le) m := ⟨h.I, h.tmp.set k v hk, h.seen, h.real, h.now_, h.ok⟩
 
@@ -97,7 +97,7 @@ theorem Cs.vid : Mem.valid_block m₀ a.ib := valid_room C.P.rid (by omega)
 theorem Cs.vkb : Mem.valid_block m₀ a.kb := valid_room C.P.rk C.P.k0
 theorem Cs.ne {x y : ident × type} (hx : x ∈ varsS) (hy : y ∈ varsS) (h : x.1 ≠ y.1) : V x.1 ≠ V y.1 := fun q => h (C.F.lcl.inj _ hx _ hy q)
 
-theorem Cs.qv {x : ident × type} (hx : x ∈ varsS) (h : x.1 ∉ [idOf 121, idOf 131, idOf 155, idOf 157, idOf 159]) : ∀ i, ¬ Qs O V (V x.1) i := by
+theorem Cs.qv {x : ident × type} (hx : x ∈ varsS) (h : x.1 ∉ [idOf 131, idOf 141, idOf 165, idOf 167, idOf 169]) : ∀ i, ¬ Qs O V (V x.1) i := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at h
   rintro i (q | q | q | q | q | q | q)
   · exact (C.F.var hx).1 q
@@ -132,7 +132,7 @@ theorem As.keep (h : As O a m₀ m₁ V rl now le m) (w : Only (Qs O V) m m') (e
 omit C in
 theorem Sy.qs (s : Sy O m m') : Only (Qs O V) m m' := s.only.mono fun _ _ h => h.elim .inl fun h => .inr (.inl h)
 omit C in
-theorem Sy'.qs {x : ident} {n} (s : Sy' O (V x) n m m') (hx : x = idOf 121 ∨ x = idOf 131 ∨ x = idOf 155 ∨ x = idOf 157 ∨ x = idOf 159) : Only (Qs O V) m m' := s.only.mono fun b i h => by
+theorem Sy'.qs {x : ident} {n} (s : Sy' O (V x) n m m') (hx : x = idOf 131 ∨ x = idOf 141 ∨ x = idOf 165 ∨ x = idOf 167 ∨ x = idOf 169) : Only (Qs O V) m m' := s.only.mono fun b i h => by
   rcases h with (h | h) | h
   · exact .inl h
   · exact .inr (.inl h)
@@ -162,14 +162,14 @@ theorem wp_place {r : Nat} (h : As O a m₀ m₁ V rl now le m) : Wp xi ge fl.fn
     · exact this.2.1 q
     · exact this.2.2.1 q.1
     · exact this.2.2.2 q.1
-  have P' : Pre O T (a.at (V (idOf 137)) rl) m := by
+  have P' : Pre O T (a.at (V (idOf 147)) rl) m := by
     refine ⟨h.real, hT, C.P.n, C.P.len, h.seen, C.P.ok, (C.P.rid.keep C.F.lcl.ent.only).keep h.I.only, (C.P.rk.keep C.F.lcl.ent.only).keep h.I.only, C.P.k0, C.P.k1, h.I.valid C.F C.F.sig, h.I.rerr C.F, h.I.er, C.P.ne, C.P.is_, C.P.ks,
       ⟨(C.F.var v137).1, (C.F.var v137).2, C.F.lcl.old C.vid v137, C.F.lcl.old C.vkb v137⟩, fun b hb => C.P.foot b ((hfo b).1 hb)⟩
   apply wp_seq
-  refine wp_calls (C.place (a.at (V (idOf 137)) rl)) (C.no (by decide)) (argsC (eval_array (C.F.lcl.get _ v137)) rfl (argsC (eval_tmp (h.tmp (idOf 85, .Vptr a.xb (ofs 0)) (by simp [baseS]))) rfl
-    (argsC (eval_tmp (h.tmp (idOf 78, .Vlong (lr a.n)) (by simp [baseS]))) rfl (argsC (eval_tmp (h.tmp (idOf 87, Val.of_bool a.dos) (by simp [baseS]))) (by cases a.dos <;> rfl)
-    (argsC (eval_tmp (h.tmp (idOf 122, .Vptr a.ib (ofs 0)) (by simp [baseS]))) rfl (argsC (eval_tmp (h.tmp (idOf 138, Val.of_bool a.force) (by simp [baseS]))) (by cases a.force <;> rfl)
-    (argsC (eval_tmp (h.tmp (idOf 139, .Vptr a.kb (ofs 0)) (by simp [baseS]))) rfl (args1 (eval_tmp (h.tmp (idOf 140, .Vlong (lr a.ksz)) (by simp [baseS]))) rfl)))))))) ⟨rfl, P'⟩ ?_
+  refine wp_calls (C.place (a.at (V (idOf 147)) rl)) (C.no (by decide)) (argsC (eval_array (C.F.lcl.get _ v137)) rfl (argsC (eval_tmp (h.tmp (idOf 92, .Vptr a.xb (ofs 0)) (by simp [baseS]))) rfl
+    (argsC (eval_tmp (h.tmp (idOf 85, .Vlong (lr a.n)) (by simp [baseS]))) rfl (argsC (eval_tmp (h.tmp (idOf 94, Val.of_bool a.dos) (by simp [baseS]))) (by cases a.dos <;> rfl)
+    (argsC (eval_tmp (h.tmp (idOf 132, .Vptr a.ib (ofs 0)) (by simp [baseS]))) rfl (argsC (eval_tmp (h.tmp (idOf 148, Val.of_bool a.force) (by simp [baseS]))) (by cases a.force <;> rfl)
+    (argsC (eval_tmp (h.tmp (idOf 149, .Vptr a.kb (ofs 0)) (by simp [baseS]))) rfl (args1 (eval_tmp (h.tmp (idOf 150, .Vlong (lr a.ksz)) (by simp [baseS]))) rfl)))))))) ⟨rfl, P'⟩ ?_
   rintro t v m1 ⟨th, er, hf, p, hp, hF⟩
   have I1 : In O varsS m₀ m₁ V (a.W O) m1 := ⟨h.I.only.trans ((Thru.only' th).mono fun _ _ q => .inr q), er, fun g hg => (hf g (by rw [h.I.fds g hg]; exact hg)).trans (h.I.fds g hg)⟩
   obtain ⟨m3, f, t3, er3, o3, u⟩ := I1.leave C.F

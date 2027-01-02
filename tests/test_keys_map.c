@@ -313,9 +313,15 @@ int main(void)
 	feed(&e, "X");                             /* no map: Space, X; the panel goes */
 	keys_draw(&e, &g);
 	CHECK(at(&e, "cb\n", 0) && wait_hint(&e, &g) < 0);
-	feed(&e, "u0v ");                          /* Visual: SPC i s only */
+	feed(&e, "u0v ");                          /* Visual: SPC i s, and in a .sql SPC m s */
+	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && row_has(&g, 20, "m \xe2\x9e\x9c +SQL"));
+	feed(&e, "\033\033");
+	char *sql = e.buf->path;
+	e.buf->path = "w.cpp";
+	feed(&e, "v ");
 	CHECK(wait_hint(&e, &g) > 0 && row_has(&g, 19, "i \xe2\x9e\x9c +insert") && !row_has(&g, 18, "\xe2\x9e\x9c") && !row_has(&g, 20, "\xe2\x9e\x9c"));
 	feed(&e, "\033\033");
+	e.buf->path = sql;
 	/* SPC m is the buffer's language's, its heading too: C++'s in a .cpp, Zig's in a .zig, .NET's
 	   in a .cs, SQL's in a .sql, Lean's in a .lean; SPC m d is C++'s only */
 	char *p0 = e.buf->path, *files[] = { "w.cpp", "w.zig", "w.cs", "w.lean", "w.sql" }, *heads[] = { "+C/C++ ", "+Zig ", "+.NET ", "+Lean ", "+SQL " }, *rows[] = { "C++: ", "Zig: ", ".NET: ", "Lean: ", "SQL: " };
@@ -594,6 +600,7 @@ int main(void)
 	Tab *first = d.tabs;
 	CHECK(d.tab != first);
 	Buf *big = first->win->buf;
+	big->id.exists = 0;   /* as theirs: a file's buffer is never filled */
 	core_buf_fill(&d, big, "x\ny\n", 4, SIZE_MAX);
 	core_draw(&d, first, &gf);
 	CHECK(first->win->line == 1 && row_has(&gf, 0, "x") && row_has(&gf, 1, "y"));

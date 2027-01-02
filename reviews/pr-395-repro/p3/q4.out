@@ -1,0 +1,115 @@
+ddd ab cd\nef gh\nij kl\nmn op\n | QjQjv:<C-u>s/a/X/<CR>
+     nvim ["Xb cd", "ef gh", "ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["ab cd", "ef gh", "ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nmn op\n | QjQjvl:<C-u>normal x<CR>
+     nvim ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["ab cd", "ef gh", "ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nmn op\n | QjQjv/<C-u>c<CR>d
+     nvim ["ab j kl", "mn op"] cur [1, 3] mc [[1, 0]]
+     drv3 ["b  kl", "mn op"] cur [1, 2] mc [[1, 0]]
+     drv2 ["b  kl", "mn op"] cur [1, 2] mc [[1, 0]]
+     drvbase ["b  kl", "mn op"] cur [1, 2] mc [[1, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjvr<C-d>
+     nvim ["\u0004b cd", "\u0004f gh", "\u0004j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["\u0004b cd", "\u0004f gh", "\u0004j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["\u0004b cd", "\u0004f gh", "\u0004j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["\u0004b cd", "\u0004f gh", "\u0004j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjvf<C-e>~
+     nvim ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjv"<C-b>d
+     nvim ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNd ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-v><C-d>d
+     nvim ["ab cd", "ef gh", "j kl", "n op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "j kl", "n op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "j kl", "n op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["b cd", " gh", "kl", "op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjiX<C-o><C-d>Y<Esc>
+     nvim ["Xab cd", "Xef gh", "Xij kl", "mYn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+     drv3 ["Xab cd", "Xef gh", "Xij kl", "mYn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+     drv2 ["Xab cd", "Xef gh", "Xij kl", "mYn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+     drvbase ["Xab cd", "Xef gh", "Xij kl", "mYn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nmn op\n | QjQjiX<C-o>v<C-y>d
+     nvim ["ab cd", "ef gh", "Xj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Xab cd", "Xef gh", "Xj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Xab cd", "Xef gh", "Xj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Xab cd", "Xef gh", "Xj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjvi<C-e>d
+     nvim ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["b cd", "f gh", "j kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjRX<C-u>Z<Esc>
+     nvim ["Zb cd", "Zf gh", "Zj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Zb cd", "Zf gh", "Zj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Zb cd", "Zf gh", "Zj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Zb cd", "Zf gh", "Zj kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjRXY<C-d>Z<Esc>
+     nvim ["XYZcd", "XYZgh", "XYZkl", "mn op"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv3 ["XYZcd", "XYZgh", "XYZkl", "mn op"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drv2 ["XYZcd", "XYZgh", "XYZkl", "mn op"] cur [3, 2] mc [[1, 2], [2, 2]]
+     drvbase ["XYZcd", "XYZgh", "XYZkl", "mn op"] cur [3, 2] mc [[1, 2], [2, 2]]
+ddd ab cd\nef gh\nij kl\nmn op\n | QjQjvcX<C-o><C-e>Z<Esc>
+     nvim ["Xb cd", "Xf gh", "Xj kl", "mZn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "Xj kl", "mZn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "Xj kl", "mZn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+     drvbase ["ab cd", "ef gh", "Xj kl", "mZn op"] cur [4, 1] mc [[1, 0], [2, 0]]
+NNd ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-e>cX<C-u>Z<Esc>
+     nvim ["ab cd", "ef gh", "Zn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "Zn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "Zn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["ZZ op"] cur [1, 2] mc [[1, 0], [1, 1]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-y>~
+     nvim ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjvt<C-u>~
+     nvim ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-o>~
+     nvim ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjgh<C-d>
+     nvim ["ab cd", "ef gh", "ij kl", "mn op"] cur [4, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "ij kl", "mn op"] cur [4, 0] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "ij kl", "mn op"] cur [4, 0] mc [[1, 0], [2, 0]]
+     drvbase ["ab cd", "ef gh", "ij kl", "mn op"] cur [4, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-g><C-u>
+     nvim ["ab cd", "ef gh", "ij kl", "mn op"] cur [1, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "ij kl", "mn op"] cur [1, 0] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "ij kl", "mn op"] cur [1, 0] mc [[1, 0], [2, 0]]
+     drvbase ["ab cd", "ef gh", "ij kl", "mn op"] cur [1, 0] mc [[1, 0], [2, 0]]
+NNd ab cd\nef gh\nij kl\nmn op\n | QjQjv1<C-d>~
+     nvim ["ab cd", "ef gh", "IJ KL", "Mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["ab cd", "ef gh", "IJ KL", "Mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["ab cd", "ef gh", "IJ KL", "Mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["AB CD", "EF GH", "ij KL", "Mn op"] cur [3, 2] mc [[1, 0], [2, 1]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjvg<C-d>~
+     nvim ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+NNN ab cd\nef gh\nij kl\nmn op\n | QjQjvz<C-d>~
+     nvim ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+ddd ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-w><C-d>~
+     nvim ["ab cd", "ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv3 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drv2 ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]
+     drvbase ["Ab cd", "Ef gh", "Ij kl", "mn op"] cur [3, 0] mc [[1, 0], [2, 0]]

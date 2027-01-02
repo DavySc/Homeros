@@ -174,6 +174,7 @@ int main(void)
 	/* a statement no list has is inside the brackets, where SQL Server takes only a query */
 	pre("update t set a = 1 where b = 2 writetext tx.c 0x00 'x'", 0, 0, "(select t.a, (1\n) as [new a], t.*\nfrom t\nwhere b = 2 writetext tx.c 0x00 'x'\n)");
 	pre("delete t from t revert", 0, 0, "(select revert.*\nfrom  t revert\n)");
+	pre("delete t from t returning join u using on using.a = returning.a", 0, 0, "(select count(*) over (partition by returning.%%physloc%%) as matches, returning.*\nfrom  t returning join u using on using.a = returning.a\n)");
 	pre("update only s.t as o set \"B\" = case when a is distinct from 3 then u.b end from u where o.i = u.i returning *", 'p', 0,
 		"select count(*) over (partition by o.tableoid, o.ctid) as matches, o.\"B\", (case when a is distinct from 3 then u.b end\n) as \"new B\", o.*\nfrom only s.t as o,  u\nwhere o.i = u.i");
 	pre("delete from t using u where t.i = u.i", 'p', 0, "select count(*) over (partition by t.tableoid, t.ctid) as matches, t.*\nfrom t,  u\nwhere t.i = u.i");
@@ -188,7 +189,7 @@ int main(void)
 		{ -4, "delete t where 1 = 1) revert (" }, { -4, "update t set a = 1) revert (" }, { -4, "delete t from t) revert (" },
 		{ -4, "delete \"x delete from u" }, { -4, "delete t where a = 'x" }, { -4, "delete t option revert)" }, { -4, "delete t with revert)" }, { -4, "delete t where a = (1" }, { -4, "delete t where a = $$ delete u where b = $$" },
 		/* what a SELECT changes or sends */
-		{ -4, "update t set a = next value for s" }, { -4, "update t set a = (select s.nextval)" }, { -4, "delete t from openquery(srv, 'delete u') q" },
+		{ -4, "update t set a = next value for s" }, { -4, "update t set a = (select s.nextval)" }, { -4, "delete t from openquery(srv, 'delete u') q" }, { -4, "delete t from openrowset('p', 's', 'delete u') q" }, { -4, "delete t from opendatasource('p', 's').a.b.c q" },
 		/* which table changes, their text does not say */
 		{ -4, "update t set a = 1 from t x join t y on 1 = 1" }, { -4, "update dbo.t set a = 1 from s2.t x" }, { -4, "update t set a = 1 from longname.t x" } };
 	for (size_t i = 0; i < sizeof no / sizeof *no; i++) pre(no[i].q, 0, no[i].r, "");

@@ -1,0 +1,4 @@
+rv1: the kind left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, pg)) || s->spec.port != c.port || s->spec.trust != c.trust) drop(s);
+rv2: the comparison stops before the database~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, db)) || s->spec.port != c.port || s->spec.trust != c.trust) drop(s);
+rv3: color= in the comparison~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, sizeof c)) drop(s);
+rv4: the port left out of :Compare's comparison~test TESTS=sql_editor~~src/sql/sql.c~if (memcmp(&s->spec, &c, offsetof(Spec, alone))) drop(s);~if (memcmp(&s->spec, &c, offsetof(Spec, port)) || s->spec.trust != c.trust) drop(s);

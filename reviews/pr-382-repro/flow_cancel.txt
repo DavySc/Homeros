@@ -1,0 +1,11 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\ndir %s pg\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select d from rv.cal\n' > s.sql
+start s.sql
+see s.sql  pg 
+keys <Space>ms
+see none on your own data
+keys ggVGcselect d, pg_sleep(1)::text from rv.cal<Esc><Space>ms
+see comparing on made-up databases
+keys <C-c>
+see cancelled
+see no difference in

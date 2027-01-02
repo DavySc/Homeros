@@ -15,7 +15,7 @@ variable {xi : ExternalCalls} {ge : genv} {f : function} {Q : Post} {e : env} {l
 abbrev HD : ident := idOf 191
 theorem iHD : (HD, tarray tV 7) ∈ bvs := by decide
 abbrev writeJ : statement := .Ssequence (skip1 (.Sset LEN (jf 17 tulong)))
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 227)) (.Evar (idOf 124) (tfun [tint, tlong] tint)) [jf 15 tint, .Ecast (tmp 17 tulong) tlong])) (.Sifthenelse (tmp 227 tint) (retS neg1) .Sskip))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 227)) (.Evar (idOf 128) (tfun [tint, tlong] tint)) [jf 15 tint, .Ecast (tmp 17 tulong) tlong])) (.Sifthenelse (tmp 227 tint) (retS neg1) .Sskip))
     (appS 228 (.Evar HD (tarray tV 7)) 7 (.Ssequence (.Ssequence (skip1 (.Sset POS (.Ecast (ci 0 tint) tulong))) loopS) tailS)))
 
 /-- All is ready to be written: `ps` the head's seven pieces. -/

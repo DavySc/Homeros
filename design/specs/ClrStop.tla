@@ -38,13 +38,18 @@
    dispatches ExitProcess only to a process that runs: its documentation of
    Terminate); every event taken after is continued without a word to the
    editor, until ExitProcess ends the engine.
+   The editor's Break All (Ctrl-C, or F9 while it runs: SESSION_HALT): while
+   the process runs, Stop, told to the editor as a stop; its Go continues it
+   once, as a stop's does (what the runtime dispatched meanwhile waits in the
+   queue for the engine's next wait).
    Broken variants that must fail: "cbcontinue" (the callback continues as
    well as the engine), "early" (the engine continues as it takes an event,
    then decides), "exitcontinue" (Continue after ExitProcess), "haltowes"
    (the Stop before Terminate without its Continue), "quitowes" (Terminate at
    a stop without its Continue), "quitrunning" (Terminate on a running
    process, not stopped first: the runtime refuses it), "quitstops" (an
-   event taken after Terminate waits for a Go that never comes). *)
+   event taken after Terminate waits for a Go that never comes), "breakowes"
+   (Break All's Stop without its Continue at the Go). *)
 EXTENDS Naturals, Sequences
 CONSTANTS MaxEv, Variant
 
@@ -61,7 +66,7 @@ VARIABLES pending,   \* events the runtime still holds back (dispatched by Conti
           conts,     \* Continue calls made
           exited,    \* ExitProcess dispatched
           made,      \* events the debuggee produced
-          halts,     \* Stop calls (before a Terminate)
+          halts,     \* Stop calls (Break All's, or before a Terminate)
           quit       \* Terminate called
 vars == <<pending, rcet, q, stop, eng, cur, disp, done, conts, exited, made, halts, quit>>
 
@@ -109,8 +114,9 @@ Cont == /\ eng = "decide"
              THEN eng' = "done" /\ UNCHANGED <<stop, conts>>
            ELSE IF Variant = "early"
              THEN eng' = "wait" /\ UNCHANGED <<stop, conts>>
-           ELSE /\ conts' = conts + 1
-                /\ stop' = IF stop > 0 THEN stop - 1 ELSE stop
+           ELSE LET c == IF cur = "halt" /\ Variant = "breakowes" THEN 0 ELSE 1 IN
+                /\ conts' = conts + c
+                /\ stop' = IF stop > 0 THEN stop - c ELSE stop
                 /\ eng' = IF cur = "exit" THEN "done" ELSE "wait"
         /\ cur' = "none"
         /\ UNCHANGED <<pending, rcet, q, disp, done, exited, made, halts, quit>>
@@ -132,13 +138,17 @@ Quit == /\ eng \in {"wait", "user"} /\ ~quit /\ ~exited
            /\ stop' = stop + (IF halt THEN 1 ELSE 0) - (IF owe THEN 1 ELSE 0)
         /\ eng' = "wait" /\ cur' = "none"
         /\ UNCHANGED <<rcet, q, disp, done, exited>>
-Engine == Take \/ Go \/ Cont \/ Detach \/ Quit
+\* the editor's Break All while the engine waits and the process may run: Stop (once more, a Continue owed at the Go)
+Halt == /\ eng = "wait" /\ ~quit /\ ~exited /\ halts < 2
+        /\ stop' = stop + 1 /\ halts' = halts + 1 /\ eng' = "user" /\ cur' = "halt"
+        /\ UNCHANGED <<pending, rcet, q, disp, done, conts, exited, made, quit>>
+Engine == Take \/ Go \/ Cont \/ Detach \/ Quit \/ Halt
 
 Next == Runtime \/ Engine \/ (eng = "done" /\ UNCHANGED vars)
 Spec == Init /\ [][Next]_vars /\ WF_vars(Dispatch \/ Return) /\ WF_vars(Take \/ Go \/ Cont)
 
 \* ---- properties ----
-TypeOK      == stop \in 0..3 /\ Len(q) <= MaxEv
+TypeOK      == stop \in 0..5 /\ Len(q) <= MaxEv
 OneContinue == /\ conts <= Len(done) + halts
                /\ conts <= Len(disp) - (IF exited THEN 1 ELSE 0) + halts
 \* the debuggee runs: not stopped, nothing held back, no callback running

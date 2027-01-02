@@ -1,0 +1,1200 @@
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><LeftMouse:2,6><End><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><PageDown><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggcc<LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<ScrollWheelUp:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:3,30><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><LeftMouse:2,6><End><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggcc<LeftMouse:3,30><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageDown><Left><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><ScrollWheelDown:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:0,4><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<PageDown><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:2,6><End>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<ScrollWheelDown:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<LeftMouse:0,4><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<ScrollWheelDown:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><PageDown><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<ScrollWheelUp:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><PageDown><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown><Left><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><PageDown><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<PageDown><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:1,8><LeftRelease:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<LeftMouse:2,6><End><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><ScrollWheelDown:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:2,6><End><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<LeftMouse:2,6><End><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><LeftMouse:2,6><End>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:2,6><End><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><LeftMouse:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><ScrollWheelDown:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<LeftMouse:2,6><End>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<ScrollWheelUp:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:2,6><End><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><ScrollWheelDown:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:3,30><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:3,30><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<ScrollWheelDown:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<LeftMouse:0,4>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<PageDown><Left><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<PageDown><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><ScrollWheelDown:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:0,4><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><ScrollWheelUp:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<PageDown><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<ScrollWheelUp:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:0,4><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:0,4>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<PageDown><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<ScrollWheelDown:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageDown><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><ScrollWheelDown:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><PageDown><Left><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><PageDown><Left><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageDown><Left><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<LeftMouse:2,6><End><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageDown><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggcc<PageDown><Left><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<ScrollWheelDown:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<LeftMouse:0,4><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:2,6><End><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:2,6><End><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<PageDown>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><ScrollWheelDown:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><ScrollWheelUp:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<PageDown><Left><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<LeftMouse:2,6><End><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><LeftMouse:0,4><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<LeftMouse:2,6><End>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<LeftMouse:3,30><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<ScrollWheelDown:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><ScrollWheelDown:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:0,4>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<PageDown><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><PageDown><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:3,30><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<ScrollWheelUp:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><ScrollWheelUp:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:0,4>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:0,4>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><LeftMouse:2,6><End><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:0,4>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><PageDown><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageDown><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<PageDown><Left><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><ScrollWheelUp:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<PageDown><Left><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageDown><PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<ScrollWheelUp:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><ScrollWheelUp:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><ScrollWheelUp:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageDown><Left><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:0,4><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><PageDown><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:3,30><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<ScrollWheelUp:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageDown><Left><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<PageDown><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:0,4><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<PageDown><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:2,6><End><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<PageDown><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:2,6><End><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<PageDown><Left><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><ScrollWheelDown:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<PageDown><Left><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:2,6><End><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<ScrollWheelUp:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageDown><Left><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><PageDown><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><ScrollWheelUp:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><LeftMouse:2,6><End><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:2,6><End><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown><Left><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:0,4>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:2,6><End><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><LeftMouse:3,30><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<ScrollWheelUp:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<ScrollWheelUp:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:2,6><End><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageDown><Left><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<ScrollWheelUp:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:2,6><End><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<ScrollWheelDown:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:0,4><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageDown><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggcc<LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<LeftMouse:0,4><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageDown><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><LeftMouse:2,6><End><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<PageDown><Left><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:0,4>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><LeftMouse:3,30><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><ScrollWheelUp:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><ScrollWheelUp:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><ScrollWheelUp:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<PageDown><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><PageDown><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<ScrollWheelDown:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<ScrollWheelUp:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:2,6><End><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><PageDown>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageDown><Left><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<PageDown><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<LeftMouse:2,6><End><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<LeftMouse:3,30><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<LeftMouse:0,4>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:0,4><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<PageDown><Left><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<PageDown><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<PageDown><Left><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><ScrollWheelUp:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageDown><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:2,6><End><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageDown><Left><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:0,4>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:2,6><End><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<PageDown>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:0,4>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<LeftMouse:2,6><End><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:2,6><End><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageDown><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<LeftMouse:1,8><LeftRelease:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<LeftMouse:2,6><End><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><ScrollWheelDown:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><PageDown><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:3,30><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><ScrollWheelDown:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggcc<LeftMouse:2,6><End><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageDown><Left><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<ScrollWheelUp:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<PageDown><Left><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageDown><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageDown><Left><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<PageDown><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><ScrollWheelUp:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><PageDown><Left><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<PageDown><Left><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<LeftMouse:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown><Left><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<LeftMouse:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:0,4><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<ScrollWheelUp:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<ScrollWheelDown:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><LeftMouse:2,6><End><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><ScrollWheelUp:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><ScrollWheelDown:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<PageDown><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:2,6><End><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:3,30><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageDown><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><LeftMouse:1,8><LeftRelease:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><ScrollWheelUp:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><PageDown><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><ScrollWheelDown:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<LeftMouse:0,4>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<LeftMouse:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<ScrollWheelUp:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><PageDown><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:2,6><End><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<ScrollWheelDown:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><ScrollWheelUp:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:0,4><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><ScrollWheelUp:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<LeftMouse:0,4><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<LeftMouse:3,30><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><PageDown><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:2,6><End><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><PageDown><Left><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><PageDown><Left><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><ScrollWheelDown:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><PageDown><Left><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<PageDown><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<PageDown><Left><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:2,6><End><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<PageDown><Left><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageDown><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><ScrollWheelDown:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:2,6><End><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><ScrollWheelDown:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><PageDown><Left><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><ScrollWheelUp:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><PageDown><Left><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<LeftMouse:0,4><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<PageDown><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<LeftMouse:3,30><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><PageDown><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:1,8><LeftRelease:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><PageDown><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><LeftMouse:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<LeftMouse:2,6><End><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><ScrollWheelDown:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<LeftMouse:3,30><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><ScrollWheelUp:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggcc<LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:2,6><End><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<PageDown><Left><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageDown><PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<ScrollWheelDown:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><LeftMouse:2,6><End><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageDown><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><ScrollWheelUp:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><ScrollWheelDown:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggox<BS><LeftMouse:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><ScrollWheelUp:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGox<BS><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><PageDown>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><LeftMouse:3,30><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageDown><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGO<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<PageDown><Left><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<ScrollWheelUp:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:2,6><End><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggS<PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:0,4><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggO<LeftMouse:1,8><LeftRelease:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<PageDown><Left><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGox<BS><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><LeftMouse:2,6><End><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:0,4><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<LeftMouse:2,6><End><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<ScrollWheelUp:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-d><LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><LeftMouse:1,8><LeftRelease:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<ScrollWheelDown:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<LeftMouse:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<LeftMouse:2,6><End><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><LeftMouse:3,30>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<LeftMouse:3,30><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageDown><PageUp><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><PageDown><PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><LeftMouse:2,6><End><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<PageDown>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><ScrollWheelUp:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><Left><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><LeftMouse:0,4><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggO<ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageDown><PageUp><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggS<LeftMouse:3,30><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggox<BS><LeftMouse:1,8><LeftRelease:1,8><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><ScrollWheelDown:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<PageDown><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<PageUp><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><PageDown><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<PageDown><Left><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<PageDown><Left><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggcc<ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:3,30>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageDown><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-d><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<LeftMouse:2,6><End><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><PageDown><Left><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<PageDown><Left><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageUp><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<ScrollWheelDown:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:2,6><End><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageDown><Left><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggcc<PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:1,8><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjox<BS><ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageDown><PageUp>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><ScrollWheelDown:1,1>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggS<ScrollWheelDown:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggO<LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:2,6><End><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><LeftMouse:1,8><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggox<BS><LeftMouse:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><PageDown><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><ScrollWheelDown:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><PageDown><PageUp><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-d><LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:3,30><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><ScrollWheelUp:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjA<CR><ScrollWheelUp:1,1><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjcc<LeftMouse:0,4>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjA<CR><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><PageDown><Left><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><PageDown><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:0,4><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggcc<ScrollWheelDown:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<LeftMouse:2,6><End><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><PageDown>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<ScrollWheelUp:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<ScrollWheelDown:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><LeftMouse:3,30><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<LeftMouse:2,6><End><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><PageDown><PageUp><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><LeftMouse:3,30><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggA<CR><LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-d><ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjO<PageDown><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<ScrollWheelDown:1,1>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-t><PageDown><Left><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggA<CR><ScrollWheelDown:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjcc<PageDown><Left><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<PageDown><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGS<LeftMouse:1,8><LeftRelease:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<PageDown><Left><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggS<LeftMouse:2,6><End>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:0,4><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:3,30><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><LeftMouse:3,30><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><ScrollWheelDown:1,1><BS><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-d><ScrollWheelDown:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggA<CR><LeftMouse:3,30><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:2,6><End><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:1,8><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:2,6><End><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggA<CR><PageUp><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:3,30><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-d><LeftMouse:0,4><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjox<BS><PageDown><Left><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><PageDown>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:1,8><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggcc<ScrollWheelUp:1,1><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjS<LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggox<BS><PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><PageUp>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<PageDown><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggo<C-t><LeftMouse:3,30><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggox<BS><ScrollWheelDown:1,1><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGA<CR><LeftMouse:1,8><LeftRelease:1,8>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggox<BS><PageDown><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggo<C-t><PageDown><PageUp><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<ScrollWheelUp:1,1><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><LeftMouse:1,8><LeftRelease:1,8><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGA<CR><ScrollWheelUp:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<C-t><LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGo<C-t><ScrollWheelUp:1,1><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-d><PageDown><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggA<CR><ScrollWheelUp:1,1><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGcc<PageDown><Left><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGo<LeftMouse:0,4><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjQggO<LeftMouse:3,30><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<C-t><LeftMouse:1,8><LeftRelease:1,8><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><LeftMouse:3,30><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggS<LeftMouse:1,8><LeftRelease:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGcc<PageDown><Left><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<ScrollWheelUp:1,1><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjGO<LeftMouse:2,6><End><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjO<LeftMouse:2,6><End><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><PageDown><Left><Left>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-t><LeftMouse:2,6><End><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggo<LeftMouse:0,4><CR>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | jQjQggS<ScrollWheelUp:1,1><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggO<PageDown><PageUp><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<LeftMouse:3,30><BS><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<LeftMouse:1,8><LeftRelease:1,8><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<LeftMouse:3,30><CR>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><LeftMouse:1,8><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-d><LeftMouse:2,6><End><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggcc<LeftMouse:1,8><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageDown><PageUp><C-w>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggA<CR><ScrollWheelUp:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageDown><PageUp><Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjo<C-d><ScrollWheelUp:1,1><C-o>xq<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjo<C-t><ScrollWheelDown:1,1><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<PageDown>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<C-d><PageDown><PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjggo<LeftMouse:0,4><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjS<LeftMouse:0,4><C-w>x<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | QjQjggo<C-t><LeftMouse:2,6><End><Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjGS<PageUp><Left>x<Esc>
+  ab\n  cd\n  ef\n\tgh\n | QjQjQggO<ScrollWheelDown:1,1><C-o>xq<Esc>
+\tab\n\tcd\n\n  ef\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n  x\n | jQjQggo<C-t><PageDown><Left>x<Esc>

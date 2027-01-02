@@ -43,6 +43,14 @@ static void fresh(const char *text)
 static int clips;
 static int clip(const char *t, size_t n) { (void)t, (void)n; clips++; return 0; }
 
+/* a press at column a of the first line, a drag to b (none where it is), a release */
+static void drag(int a, int b)
+{
+	keys_feed(&e, key_mouse(KEY_MOUSE_LEFT, 0, a), 0);
+	if (b != a) keys_feed(&e, key_mouse(KEY_MOUSE_DRAG, 0, b), 0);
+	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 0, b), 0);
+}
+
 static size_t cursor(long i) { return ((const MCursor *)e.buf->mc.s)[i].at; }
 
 int main(void)
@@ -337,6 +345,7 @@ int main(void)
 	feed("Q:e!\r");
 	CHECK(e.buf->mc.n == 0);
 	feed("Q");
+	e.buf->id.exists = 0;   /* as a buffer no file is read into: a file's is never filled */
 	core_buf_fill(&e, e.buf, "x\n", 2, 0);
 	CHECK(e.buf->mc.n == 0);
 
@@ -408,6 +417,7 @@ int main(void)
 	/* the cursors dropped while the insert runs end it there */
 	fresh("ab\nab");
 	feed("QjAx");
+	e.buf->id.exists = 0;
 	core_buf_fill(&e, e.buf, "x\n", 2, 0);
 	feed("y\x1b");
 	CHECK(!e.buf->mc.n && !e.buf->mclast.n && e.mode == MODE_NORMAL);
@@ -430,6 +440,57 @@ int main(void)
 	keys_feed(&e, key_mouse(KEY_MOUSE_RELEASE, 0, 4), 0);
 	feed("y\x1b");
 	CHECK(is("yabxy\nabxy\nabx\n", 0, 2));
+	/* a drag ends the insert, whose text stays at every cursor (Neovim
+	   0.13 loses it at the first), and begins a selection, which starts
+	   on the text: at the cursor the Tab is narrower than it was shown */
+	fresh("abc\nefgh");
+	feed("QjA\tx");
+	drag(11, 4);
+	CHECK(is("abc x\nefgh    x\n", 0, 1) && cursor(0) == 4);
+	feed("o");
+	CHECK(e.win->col == 4);
+	feed("\x1b\x1b");
+	/* and keeps to the text selected, after what the insert put there */
+	fresh("abcd\nefgh");
+	feed("QjIxy");
+	drag(8, 9);
+	feed("d");
+	CHECK(is("xyab\nxyefgh\n", 4, 1));
+	feed("\x1b");
+	/* both ends in text just typed at a cursor: what showed selected */
+	fresh("ab cd ef gh");
+	feed("QwQwiXY");
+	drag(4, 9);
+	feed("~\x1b");
+	CHECK(is("xyAB xYcd XYef gh\n", 0, e.buf->mc.n / sizeof(MCursor)));
+	fresh("ab cd ef gh");
+	feed("QwQwiXY");
+	drag(13, 10);
+	feed("~\x1b");
+	CHECK(is("XYab XyCD XYef gh\n", 5, e.buf->mc.n / sizeof(MCursor)));
+	/* an insert from Visual mode runs whole at the cursors then: a double
+	   click on the character the cursor is at, so that nothing moves */
+	fresh("a b\nd e\ng h");
+	feed("QjQjvcX");
+	drag(6, 6);
+	drag(6, 6);
+	feed("\x1bW\x1b");
+	CHECK(is("X Wb\nX e\nX h\n", 2, 2) && cursor(0) == 0 && cursor(1) == 5);
+	/* which leaves the text selected, wherever it goes */
+	fresh("abcd\nefgh");
+	feed("QjvcXY");
+	drag(7, 6);
+	feed("d\x1b");
+	CHECK(is("XYb\nXYfgh\n", 2, 1));
+	/* a click that CTRL-G took is none of its keys: with nothing else
+	   typed since CTRL-O there is none to drop */
+	fresh("a b\nd e");
+	feed("QjR\x0f");
+	drag(5, 5);
+	feed("\x07");
+	drag(6, 6);
+	feed("\x1b");
+	CHECK(e.mode == MODE_NORMAL);
 	/* CTRL-G u never reaches the cursors: their text before it is in the
 	   undo step before it */
 	fresh("ab\nab");

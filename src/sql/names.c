@@ -97,6 +97,26 @@ static const char *const db2[] = {
 	" FROM QSYS2.SYSROUTINES R LEFT JOIN QSYS2.SYSPARMS A ON A.SPECIFIC_SCHEMA = R.SPECIFIC_SCHEMA AND A.SPECIFIC_NAME = R.SPECIFIC_NAME WHERE R.ROUTINE_SCHEMA = %s ORDER BY 1, 2, 3, R.SPECIFIC_NAME, A.ORDINAL_POSITION",
 };
 
+const char *const names_keys[] = {
+	/* an alias type (CREATE TYPE, PostgreSQL's CREATE DOMAIN) as the type it
+	   is of: CAST takes no other on SQL Server */
+	[DB_TDS] = "WITH o AS (SELECT * FROM sys.objects WHERE type IN ('U', 'V') AND name IN (%s))"
+	" SELECT k, t, n, a, b, c FROM (SELECT 1 k, object_id t, 0 n, SCHEMA_NAME(schema_id) a, name b, CASE OBJECT_ID(QUOTENAME(name)) WHEN object_id THEN 1 ELSE 0 END c, 0 i FROM o"
+	" UNION ALL SELECT 2, q.t, q.i, q.c, " MS_TYPE ", 0, 0 FROM (SELECT object_id t, column_id i, name c, CASE WHEN user_type_id < 257 THEN user_type_id ELSE system_type_id END u, max_length l, precision r, scale e, is_nullable z, 0 g"
+	" FROM sys.columns WHERE object_id IN (SELECT object_id FROM o)) q"
+	" UNION ALL SELECT 3, i.object_id, i.index_id, CAST(c.column_id AS varchar), '', 1, c.key_ordinal FROM sys.indexes i JOIN sys.index_columns c ON c.object_id = i.object_id AND c.index_id = i.index_id"
+	" WHERE i.is_unique = 1 AND i.has_filter = 0 AND i.is_disabled = 0 AND c.key_ordinal > 0 AND i.object_id IN (SELECT object_id FROM o)"
+	" UNION ALL SELECT 4, parent_object_id, constraint_object_id, CAST(parent_column_id AS varchar), CAST(referenced_object_id AS varchar), referenced_column_id, constraint_column_id FROM sys.foreign_key_columns"
+	" WHERE parent_object_id IN (SELECT object_id FROM o) AND referenced_object_id IN (SELECT object_id FROM o)) x ORDER BY k, t, n, i",
+	[DB_PG] = "WITH o AS (SELECT c.oid, c.relname, n.nspname FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND c.relname IN (%s))"
+	" SELECT 1 k, oid t, 0::oid n, nspname::text a, relname::text b, pg_catalog.pg_table_is_visible(oid)::int::text c, 0 i FROM o"
+	" UNION ALL SELECT 2, attrelid, attnum::int::oid, attname::text, format_type(y.b, CASE typtype WHEN 'd' THEN typtypmod ELSE atttypmod END) || CASE WHEN attnotnull OR typnotnull THEN ' not null' ELSE '' END,"
+	" array_to_string(ARRAY(SELECT enumlabel::text FROM pg_catalog.pg_enum WHERE enumtypid = y.b ORDER BY enumsortorder), '|'), attnum"
+	" FROM pg_catalog.pg_attribute JOIN pg_catalog.pg_type p ON p.oid = atttypid, LATERAL (SELECT CASE typtype WHEN 'd' THEN typbasetype ELSE p.oid END b) y WHERE attrelid IN (SELECT oid FROM o) AND attnum > 0 AND NOT attisdropped"
+	" UNION ALL SELECT 3, indrelid, indexrelid, k::text, '', CASE to_jsonb(x)->>'indnullsnotdistinct' WHEN 'true' THEN '1' ELSE '0' END, j::int FROM pg_catalog.pg_index x, unnest(indkey::int[]) WITH ORDINALITY u(k, j) WHERE indisunique AND indpred IS NULL AND indexprs IS NULL AND j <= indnkeyatts AND indrelid IN (SELECT oid FROM o)"
+	" UNION ALL SELECT 4, conrelid, oid, k::text, confrelid::text, r::text, j::int FROM pg_catalog.pg_constraint, unnest(conkey, confkey) WITH ORDINALITY u(k, r, j) WHERE contype = 'f' AND conrelid IN (SELECT oid FROM o) AND confrelid IN (SELECT oid FROM o) ORDER BY 1, 2, 3, 7",
+};
+
 /* ClickHouse, whose databases are its schemas; its words come with the names */
 static const char *const ch[] = {
 	"SELECT s, t, k, p, c, d FROM (SELECT database s, table t, if((database, table) IN (SELECT database, name FROM system.tables WHERE engine LIKE '%View'), 'V', 'T') k, 'c' p, name c, type d, position n"

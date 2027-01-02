@@ -53,7 +53,7 @@ jobs:
           exec > >(tee nightly.log) 2>&1
           (cd design/proofs/c && lake env true && nix-build front.nix -o front && python3 export.py front && python3 renumber.py) || exit 1
           make proofs || {
-            echo 'Error: at a name with _body in it, the C of that function changed; at any other, a proof broke.  Changed since the proofs were fitted:'
+            echo 'Error: at a name with _body in it, the C of that function changed (or u16.c moved: its numbers go by hand); at any other, a proof broke.  Changed since the proofs were fitted:'
             git diff --stat design/proofs/c/c; exit 1; }
         shell: bash
         timeout-minutes: 170

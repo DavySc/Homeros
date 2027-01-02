@@ -1,0 +1,23 @@
+ab cd\nef gh\nij kl\nmn op\n | QjQjv:<C-u>s/a/X/<CR>
+ab cd\nef gh\nij kl\nmn op\n | QjQjvl:<C-u>normal x<CR>
+ab cd\nef gh\nij kl\nmn op\n | QjQjv/<C-u>c<CR>d
+ab cd\nef gh\nij kl\nmn op\n | QjQjvr<C-d>
+ab cd\nef gh\nij kl\nmn op\n | QjQjvf<C-e>~
+ab cd\nef gh\nij kl\nmn op\n | QjQjv"<C-b>d
+ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-v><C-d>d
+ab cd\nef gh\nij kl\nmn op\n | QjQjiX<C-o><C-d>Y<Esc>
+ab cd\nef gh\nij kl\nmn op\n | QjQjiX<C-o>v<C-y>d
+ab cd\nef gh\nij kl\nmn op\n | QjQjvi<C-e>d
+ab cd\nef gh\nij kl\nmn op\n | QjQjRX<C-u>Z<Esc>
+ab cd\nef gh\nij kl\nmn op\n | QjQjRXY<C-d>Z<Esc>
+ab cd\nef gh\nij kl\nmn op\n | QjQjvcX<C-o><C-e>Z<Esc>
+ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-e>cX<C-u>Z<Esc>
+ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-y>~
+ab cd\nef gh\nij kl\nmn op\n | QjQjvt<C-u>~
+ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-o>~
+ab cd\nef gh\nij kl\nmn op\n | QjQjgh<C-d>
+ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-g><C-u>
+ab cd\nef gh\nij kl\nmn op\n | QjQjv1<C-d>~
+ab cd\nef gh\nij kl\nmn op\n | QjQjvg<C-d>~
+ab cd\nef gh\nij kl\nmn op\n | QjQjvz<C-d>~
+ab cd\nef gh\nij kl\nmn op\n | QjQjv<C-w><C-d>~

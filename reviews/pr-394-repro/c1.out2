@@ -1,0 +1,123 @@
+"ab cd ab cd ab\n" ["q", "a", "v", "l", "*", "q"] 
+   nvim [1, 6] None ["ab cd ab cd ab"] 
+   head [1, 6] [] ["ab cd ab cd ab"]  
+   base [1, 6] [] ["ab cd ab cd ab"] 
+"ab cd ab cd ab\n" ["q", "a", "v", "l", "*", "q", "@", "a"] 
+   nvim [1, 12] None ["ab cd ab cd ab"] 
+   head [1, 12] [] ["ab cd ab cd ab"]  
+   base [1, 0] [] ["ab cd ab cd ab"]  <-- diff
+"ab cd ab cd ab ab\n" ["q", "a", "v", "l", "*", "q", "@", "a"] 
+   nvim [1, 12] None ["ab cd ab cd ab ab"] 
+   head [1, 12] [] ["ab cd ab cd ab ab"]  
+   base [1, 0] [] ["ab cd ab cd ab ab"]  <-- diff
+"ab cd ab cd ab ab\n" ["q", "a", "v", "l", "*", "q", "@", "a", "@", "@"] 
+   nvim [1, 15] None ["ab cd ab cd ab ab"] 
+   head [1, 15] [] ["ab cd ab cd ab ab"]  
+   base [1, 0] [] ["ab cd ab cd ab ab"]  <-- diff
+"ab cd ab cd ab ab\n" ["q", "a", "v", "l", "*", "q", "u"] 
+   nvim [1, 6] None ["ab cd ab cd ab ab"] 
+   head [1, 6] [] ["ab cd ab cd ab ab"]  
+   base [1, 6] [] ["ab cd ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["q", "a", "v", "l", "*", "q", "\"", "a", "p"] 
+   nvim [1, 9] None ["ab cd avl*b cd ab ab"] 
+   head [1, 9] [] ["ab cd avl*b cd ab ab"]  
+   base [1, 9] [] ["ab cd avl*b cd ab ab"] 
+"ab cd ab cd ab ab\n" ["q", "a", "v", "l", "#", "q", "\"", "a", "p"] 
+   nvim [1, 18] None ["ab cd ab cd ab avl#b"] 
+   head [1, 18] [] ["ab cd ab cd ab avl#b"]  
+   base [1, 18] [] ["ab cd ab cd ab avl#b"] 
+"ab cd ab cd ab ab\n" ["q", "a", "*", "q", "\"", "a", "p"] 
+   nvim [1, 7] None ["ab cd a*b cd ab ab"] 
+   head [1, 7] [] ["ab cd a*b cd ab ab"]  
+   base [1, 7] [] ["ab cd a*b cd ab ab"] 
+"ab cd ab cd ab ab\n" ["v", "l", "*", "v", "l", "*"] 
+   nvim [1, 12] None ["ab cd ab cd ab ab"] 
+   head [1, 12] [] ["ab cd ab cd ab ab"]  
+   base [1, 12] [] ["ab cd ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["v", "l", "2", "*", "v", "l", "*"] 
+   nvim [1, 15] None ["ab cd ab cd ab ab"] 
+   head [1, 15] [] ["ab cd ab cd ab ab"]  
+   base [1, 15] [] ["ab cd ab cd ab ab"] 
+"a\u0001\u0301b \u0001\n" ["/", "<PasteStart>\u0001<PasteEnd>", "<CR>"] 
+   nvim [1, 6] None ["a\u0001\u0301b \u0001"] 
+   head [1, 6] [] ["a\u0001\u0301b \u0001"]  
+   base [1, 6] [] ["a\u0001\u0301b \u0001"] 
+"a\u0001b \u0001\n" ["/", "<C-v>", "<C-a>", "<CR>"] 
+   nvim [1, 1] None ["a\u0001b \u0001"] 
+   head [1, 0] [] ["a\u0001b \u0001"]  <-- DIFF 
+   base [1, 0] [] ["a\u0001b \u0001"]  <-- diff
+"a\u0001b \u0001\n" ["/", "<PasteStart>\u0001<PasteEnd>", "<CR>"] 
+   nvim [1, 1] None ["a\u0001b \u0001"] 
+   head [1, 1] [] ["a\u0001b \u0001"]  
+   base [1, 1] [] ["a\u0001b \u0001"] 
+"a\u0001\u0301b \u0001\n" ["$", "v", "*"] 
+   nvim [1, 6] None ["a\u0001\u0301b \u0001"] 
+   head [1, 6] [] ["a\u0001\u0301b \u0001"]  
+   base [1, 6] [] ["a\u0001\u0301b \u0001"] 
+"a\t\u0301b \t\n" ["$", "v", "*"] 
+   nvim [1, 6] None ["a\t\u0301b \t"] 
+   head [1, 6] [] ["a\t\u0301b \t"]  
+   base [1, 6] [] ["a\t\u0301b \t"] 
+"a\t\u0301b \t\n" ["l", "v", "*"] 
+   nvim [1, 6] None ["a\t\u0301b \t"] 
+   head [1, 6] [] ["a\t\u0301b \t"]  
+   base [1, 6] [] ["a\t\u0301b \t"] 
+"ab cd ab cd ab ab\n" ["v", "l", "*", ":", "s", "/", "/", "X", "/", "<CR>"] 
+   nvim [1, 0] None ["X cd ab cd ab ab"] 
+   head [1, 0] [] ["X cd ab cd ab ab"]  
+   base [1, 0] [] ["X cd ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["v", "l", "*", "d", "n"] 
+   nvim [1, 6] None ["ab cd ab ab"] 
+   head [1, 6] [] ["ab cd ab ab"]  
+   base [1, 6] [] ["ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["$", "v", "h", "#", "d", "n"] 
+   nvim [1, 6] None ["ab cd ab ab"] 
+   head [1, 6] [] ["ab cd ab ab"]  
+   base [1, 6] [] ["ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["$", "v", "h", "#", "d", "N"] 
+   nvim [1, 12] None ["ab cd ab cd ab"] 
+   head [1, 12] [] ["ab cd ab cd ab"]  
+   base [1, 12] [] ["ab cd ab cd ab"] 
+"ab cd ab cd ab ab\n" ["$", "v", "h", "#", "/", "<CR>"] 
+   nvim [1, 15] None ["ab cd ab cd ab ab"] 
+   head [1, 15] [] ["ab cd ab cd ab ab"]  
+   base [1, 15] [] ["ab cd ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["$", "v", "h", "#", "?", "<CR>"] 
+   nvim [1, 6] None ["ab cd ab cd ab ab"] 
+   head [1, 6] [] ["ab cd ab cd ab ab"]  
+   base [1, 6] [] ["ab cd ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["v", "l", "*", "?", "<CR>"] 
+   nvim [1, 0] None ["ab cd ab cd ab ab"] 
+   head [1, 0] [] ["ab cd ab cd ab ab"]  
+   base [1, 0] [] ["ab cd ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["v", "l", "*", "/", "c", "d", "<CR>", "/", "<Up>", "<Up>", "<CR>"] 
+   nvim [1, 12] None ["ab cd ab cd ab ab"] 
+   head [1, 3] [] ["ab cd ab cd ab ab"]  <-- DIFF 
+   base [1, 3] [] ["ab cd ab cd ab ab"]  <-- diff
+"ab cd ab cd ab ab\n" ["/", "a", "b", "/", "e", "<CR>", "w", "v", "l", "*", "n"] 
+   nvim [1, 3] None ["ab cd ab cd ab ab"] 
+   head [1, 3] [] ["ab cd ab cd ab ab"]  
+   base [1, 3] [] ["ab cd ab cd ab ab"] 
+"ab cd ab cd ab ab\n" ["/", "a", "b", "/", "e", "<CR>", "w", "v", "l", "#", "n"] 
+   nvim [1, 3] None ["ab cd ab cd ab ab"] 
+   head [1, 3] [] ["ab cd ab cd ab ab"]  
+   base [1, 3] [] ["ab cd ab cd ab ab"] 
+Traceback (most recent call last):
+  File "/home/claude/rv/repro/p2.py", line 8, in <module>
+    gs = [conform.ours(d, c) for d in sys.argv[1:3]]
+          ~~~~~~~~~~~~^^^^^^
+  File "/home/claude/x394/tools/conform.py", line 662, in ours
+    keys = ' '.join(codes(k) for k in c['keys'])
+  File "/home/claude/x394/tools/conform.py", line 662, in <genexpr>
+    keys = ' '.join(codes(k) for k in c['keys'])
+                    ~~~~~^^^
+  File "/home/claude/x394/tools/conform.py", line 657, in codes
+    return ' '.join(code(t) for t in re.findall('<[^<>]+>|.', k))
+           ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/x394/tools/conform.py", line 657, in <genexpr>
+    return ' '.join(code(t) for t in re.findall('<[^<>]+>|.', k))
+                    ~~~~^^^
+  File "/home/claude/x394/tools/conform.py", line 651, in code
+    return str(CODES[t]) if t in CODES else str(ord(t))
+                                                ~~~^^^
+TypeError: ord() expected a character, but string of length 5 found

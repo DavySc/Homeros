@@ -221,7 +221,7 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ " m", "+Go" }, { " ma", "Go: file/its test" }, { " mm", "Go: build module" }, { " mn", "Go: test under cursor" }, { " mr", "Go: run" },
 	{ " mt", "Go: test package" }, { " mT", "Go: test module" },
 	/* F5 runs SQL, as in SSMS, so SPC m r is free for the rows (Davy's pick, 2026-12-27) */
-	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" }, { " mp", "SQL: preview UPDATE/DELETE" },
+	{ " m", "+SQL" }, { " mr", "SQL: rows after each step" }, { " mw", "SQL: why is a row missing" }, { " mp", "SQL: preview UPDATE/DELETE" }, { " ms", "SQL: same query as saved?" },
 	{ " M", "Multicursor: every match of word" },   /* my-nvim multicursor.lua's zq* */
 	{ " p", "+project" }, { " pp", "Switch project" }, { " pv", "File manager" },
 	{ " r", "SQL results" },   /* the split below the query (sql.h; Davy, 2026-11-23) */
@@ -260,12 +260,12 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
 /* maps[i] is a map of this buffer and mode: SPC m's those of its language
    (C or C++, Zig, .NET, Odin, Go, SQL, Lean: the first letter of the description after a +); in
    Visual mode only SPC i s, a snippet around the area (package 19's,
-   agreed), and its group */
+   agreed), SQL's SPC m s, its two queries the same, and their groups */
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
 	return (*m != 23 || win_mode) && (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))
-	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
+	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)) || (fmt_kind() == 1 && !strncmp(m, " ms", strlen(m))));
 }
 
 /* Neovim 0.12's LSP maps, C-] (its tagfunc: the first definition, as a
@@ -761,6 +761,7 @@ static int map(Editor *e, int k)
 			if (fmt_kind() != 1) tools_cmake(e, m[2], NULL);
 			else if (m[2] == 'w') cmdline(':', "Why ");
 			else if (m[2] == 'p') sql_preview(e);
+			else if (m[2] == 's') sql_same(e);
 			else sql_count(e, "");
 			break;
 		case 'x': diag_list(e); break;
@@ -841,10 +842,10 @@ void keys_input(Editor *e, int k, int pending)
 		return;
 	}
 	if (secret(e, k)) return;
-	/* a key while the mouse holds a line lets go of it, Esc putting the
+	/* a key while the mouse holds a line or a window lets go of it, Esc putting the
 	   line back first; KEY_FOCUS is no key: the pointer leaving the OS
 	   window during the drag can take the focus along */
-	if (e->drag && k < KEY_MOUSE && k != KEY_FOCUS) {
+	if ((e->drag || e->carry) && k < KEY_MOUSE && k != KEY_FOCUS) {
 		if (k == KEY_ESC) core_drag(e, 0);
 		core_drag_end(e);
 		if (k == KEY_ESC) return;

@@ -256,8 +256,10 @@ static const Str *mc_snap(const Buf *b)
 /* a reload or wipe leaves no place they could stand (mc_buf_clear()) */
 static void mc_drop(Buf *b) { b->mc.n = b->mclast.n = 0; }
 
+static size_t undo_at;   /* where the last change that undo or redo made is */
 static void undo_seen(void *ctx, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
+	undo_at = pos;
 	Buf *b = ctx;
 	b->tick++;
 	core_mc_follow(b, pos, ndel, nins);
@@ -422,6 +424,7 @@ static void undo_drop(Buf *b)
 
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line)
 {
+	if (b->id.exists) { core_msg(e, "%s is a file: an answer meant for another buffer was dropped", b->path); return; }
 	if (b->syn) syntax_edit(b->syn, b->text, 0, text_len(b->text), s, n);   /* the tree hears of a fill as of any change, or it colours the new text with the old one's tokens */
 	text_delete(b->text, 0, text_len(b->text));
 	text_insert(b->text, 0, s, n);
@@ -1390,7 +1393,7 @@ static int edit_file(Editor *e, const char *path, int force, int split);
    window shows, and not a tool's: Git's answer would land in the file */
 static int reusable(Editor *e, const Buf *b)
 {
-	return !b->path && !b->nofile && !b->nomodifiable && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
+	return !b->path && !b->nofile && core_buf_nwindows(e, b) <= 1 && buf_empty(b) && !core_modified(b);
 }
 
 typedef struct { Editor *e; int opened; } Crashed;
@@ -1403,7 +1406,8 @@ static void left(void *ctx, const char *path, int n)
 	unsigned st;
 	FileId id;
 	if (path) {
-		if (core_edit_file(e, path, 0)) return;
+		char name[PATH_MAX];
+		if (core_edit_file(e, session_name(path, name), 0)) return;
 	} else {
 		/* a buffer of its own: the empty one here may have a journal and undo
 		   history, and the start screen over it.  That one then goes */
@@ -1444,6 +1448,15 @@ int core_edit_file(Editor *e, const char *path, int force) { return edit_file(e,
 int core_new(Editor *e, int vertical)
 {
 	return core_split(e, vertical, 0) ? -1 : edit_split(e, "");
+}
+
+int core_tool(Editor *e, int *nr)
+{
+	if (*nr && core_buf_find(e, *nr)) return core_buf_goto(e, *nr);
+	if (core_edit_file(e, "", 0)) return -1;
+	e->buf->nofile = e->buf->nomodifiable = e->buf->nonumber = 1;
+	*nr = e->buf->nr;
+	return 0;
 }
 
 int edit_split(Editor *e, const char *path) { return edit_file(e, path, 0, 1); }
@@ -2036,7 +2049,9 @@ int core_undo(Editor *e, int redo)
 	core_clamp(e);
 	core_msg(e, "");
 	jdone(e, b, js);
-	change_mark(e, b, (Mark){ first, 0, 1 });
+	/* an undone insert that joined lines began with u_save_cursor() of its own
+	   line: u_undoredo() tells changed_lines() of each entry, that one last */
+	change_mark(e, b, (Mark){ undo_seq(b->undo) == seq ? first : text_line_of(b->text, undo_at), 0, 1 });
 	/* u_undoredo() deletes the old lines, check_cursor_lnum(), inserts the
 	   new ones, then changed_lines(): that invalidates the cached cursor
 	   column only if the clamped cursor is at or below the first changed

@@ -8,7 +8,8 @@ branch `claude/project-thread-osg6me`, which is never merged.
 | File | What |
 |---|---|
 | `net.c` | one non-blocking connection: socket, TLS on OpenSSL memory buffers, certificate check; a value's text escaped for one cell |
-| `tds.c` | SQL Server (TDS 7.4): prelogin, TLS, SQL login, batches, the token reader, cancel, every type as the server's CONVERT shows it (varchar read as code page 1252, the code page of Davy's servers: another code page shows wrong) |
+| `tds_send.c` | what goes to SQL Server apart from the login: a batch as UTF-16 and its packets (proved down to machine code, `design/proofs/c`) |
+| `tds.c` | SQL Server (TDS 7.4): prelogin, TLS, SQL login, the token reader, cancel, every type as the server's CONVERT shows it (varchar read as code page 1252, the code page of Davy's servers: another code page shows wrong) |
 | `pg.c` | PostgreSQL (protocol 3.0): SSLRequest, TLS (or plain text when the server has none and the line says `trust`, as libpq's `sslmode=prefer`), SCRAM-SHA-256, simple queries, cancel on a second connection, values in the server's own text |
 | `db2.c` | Db2 for i (the IBM i database host server, TLS on 9471): the SHA-1 password substitute, SQL naming with the line's schema as the default, prepare and fetch in blocks or execute, cancel on a second connection; values as the server's own VARCHAR shows them, character data in CCSID 37, 1140, 273, 1208, 1200 and 819 (`ccsid.inc`, recorded from an IBM i 7.5) |
 | `ora.c` | Oracle Database 12.1 and later (Oracle Net and TTC, as python-oracledb's thin mode speaks them; no Oracle client installed): a login with a 12c or 11g password verifier, the server proving its key too, statements cut as SQL*Plus cuts them, DBMS_OUTPUT, compilation errors, cancel on the same connection (`design/specs/OraCancel.tla`), every type decoded here |
@@ -221,8 +222,64 @@ rows of the join, not of the table; a view changed through a join has no
 `matches`, so the server refuses its preview. `(a, b) = ..`, `@v = ..`,
 `a.write(..)`, a cursor's row and MERGE are refused with a message, and so is
 a FROM in which SQL Server's own rule needs more than the text (`t` and
-`s2.t`; a name without a schema is taken for `dbo`'s). The row
+`s2.t`; a name without a schema is taken for `dbo`'s: with
+another default schema that has a `t` too, `UPDATE t .. FROM dbo.t` is previewed
+on `dbo.t`, while the server changes the other). The row
 counts do not read `WITH XMLNAMESPACES`.
+
+## Is it still the same query?
+
+SPC m s (Davy, 2026-12-27) compares the SELECT under the cursor with the one
+its file has on disk (the statement of the same number; both texts must have
+as many), or two selected statements with each other. A rewrite that loses a
+row often shows no difference on the data one has: no customer without
+orders today. So both queries run first on 300 tiny databases made up for
+them (`same.c`), then on the data there is, and the rows only one of them
+gives go to the results, `before` or `now`, the smallest made-up database
+that shows it with its tables above. A database on which one of them gives
+an error and the other its rows differs too, the error as its row; where both
+give one (or, on PostgreSQL, the first does, which ends the batch: each goes
+first on every other database) it is counted and said. SQL Server and
+PostgreSQL only.
+
+Nothing is created on the server: each database is a WITH in front of the
+query, whose tables hide the real ones (`flow.c`'s `flow_over()` takes the
+schema off their names). The catalog gives the columns' types, NOT NULLs,
+unique and foreign keys, and every made-up database keeps them, so a
+rewrite that is right because of a key is not called wrong; an alias type or
+a domain counts as the type it is of, an enum has its labels. The values are the
+constants each column meets in either query, those next to them (a number
+one less and more, the day before and after, a string cut short), NULL and a
+few common ones. A table has up to 4 rows or up to 12, and in half of the
+columns most rows repeat the value of another row, so that several rows meet
+the same conditions and `HAVING count(*) > 4` has a group. The number of a database
+is its seed: the same query gives the same answer.
+
+The rows are compared as a set in which each may come more than once, in
+any order. Like the preview, each query is alone in brackets on SQL Server
+and READ ONLY on PostgreSQL. In brackets SQL Server takes no ORDER BY, so it
+goes, unless TOP or OFFSET needs it: then the query stands in a FROM, which
+takes no unnamed column and no name twice, so such columns are c1, c2, … there
+(`sys.dm_exec_describe_first_result_set` counts them). Refused with a message: what is not one
+SELECT, INTO, FOR XML and FOR JSON, a table variable, a sequence's next number,
+a WITH query named as a table, two tables of one name, a transaction open.
+
+Finding no difference is no proof. **Measured** on random queries over five
+tables, each with one mistake put in: of the pairs whose rows differ on 200
+orders the made-up databases show 167 of 171 on PostgreSQL and 60 of 61 on
+SQL Server, and 20 and 4 more pairs that those orders hide.
+`tests/test_sql_same.py` holds 109 rewrites with what is known of each, 63 of
+them wrong: 0 answers differ. Not seen, or seen wrongly: CHECK constraints
+and triggers are not kept, so a rewrite that is right only because of one is
+called wrong; so is one that puts a view's text or a computed column's
+expression in its place, since both are made up as if they were a table and a
+column of their own; a NOT NULL column of a type no values are made of (`image`,
+ranges, composite types) is NULL; a foreign key the server was told not to
+check is kept; the names and the order of the columns' headings, and the order
+of the rows, are not compared; TOP or LIMIT among equal rows may take others,
+and `NEWID()` or `GETDATE()` give others, each run; a function, or a table
+written with its database (this one's too), is read for real; data others change between the two runs
+differs.
 
 Completion (package 19) asks `sql_catalog` for the names of the buffer's
 connection, or of another database on its server: one list, sorted, of the
@@ -472,7 +529,8 @@ Vim's E37 refuses). A Postgres plan's own `BEGIN` is not one, up to the
 answer to its `ROLLBACK`. Nor is one a `:Compare` run leaves open: F5 in
 the query cannot reach a comparison's sessions, so a guard there could
 only refuse; they are the comparison's, and `:Disconnect`, quitting and
-the next `:Compare` with other names end them, the server rolling back
+the next `:Compare` with other names, or the same after their lines in
+the connections file changed, end them, the server rolling back
 (a comparison is for reading: SSMS has none to copy).
 
 A line of the file that cannot be read (its second word none of the five, a

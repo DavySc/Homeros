@@ -112,7 +112,7 @@ typedef struct Buf {
 	                              line is concealed too (oil's "nvic"); NULL: "" */
 	int nomodifiable;          /* 'nomodifiable' (the quickfix buffer): the core's
 	                              edits refuse with E21; text_insert still writes */
-	int nofile;                /* 'buftype' nofile (the Racket interactions): never
+	int nofile;                /* 'buftype' nofile (a tool's, core_tool): never
 	                              modified, so :q does not ask, as Neovim's
 	                              bufIsChanged() skips bt_dontwrite() buffers; a
 	                              buffer with no undo is already never modified,
@@ -169,6 +169,7 @@ typedef struct Win {
 	                              org-toggle-pretty-entities): the core asks
 	                              syntax_conceal only when it is not 0 */
 	int y, x, h, w;
+	int name, namew;           /* the columns of its status line with the name, as drawn last; namew 0: it cannot be moved */
 	int set_want;              /* w_set_curswant left by the wheel while not current: keys takes it when it is */
 	struct Frame *frame;       /* its leaf in the layout */
 	ToolPane *pane;            /* set by core_pane(): the window keeps its width ('winfixwidth') or,
@@ -216,6 +217,8 @@ typedef struct Editor {
 	Win *wins;                 /* every window, in window order */
 	struct Frame *layout;
 	struct Frame *drag;        /* the mouse holds the line after this frame (core_drag_start()), or NULL */
+	Win *carry, *onto;         /* the window the mouse holds by its name (core_carry()) and the one it would drop on, or NULL */
+	int dock;                  /* where on onto: 'H' 'J' 'K' 'L' that side, 'x' the two swap */
 	Tab *tab;                  /* the current tab page (curtab) */
 	Tab *tabs;                 /* every tab page, in order (first_tabpage) */
 	/* the terminal: one screen for every tab page, which shows Neovim's
@@ -405,7 +408,9 @@ int  core_buf_alt(Editor *e);
 int  core_buf_delete(Editor *e, int nr, int force);   /* :bd */
 /* A buffer nobody edits (git status, Lean goals): its text becomes s[0, n)
    with no undo, and every window on it gets line (SIZE_MAX: its own line),
-   clamped to the text, at column 0, with top no further down. */
+   clamped to the text, at column 0, with top no further down.  A buffer
+   whose text came from a file on disk keeps it, and a message says so: a
+   late answer never takes its place. */
 void core_buf_fill(Editor *e, Buf *b, const char *s, size_t n, size_t line);
 /* core_edit on b, which need not be current, as Neovim's
    nvim_buf_set_text(): a group of its own for undo, the other windows'
@@ -458,9 +463,17 @@ int core_mouse_pos(Editor *e, int row, int col, size_t *line, size_t *vcol);
    (a double click) instead makes the windows along the line equal. */
 void core_drag_start(Editor *e, Win *w, int vertical, int even);
 void core_drag(Editor *e, int by);
-/* The line is let go of where it is: a tool pane beside it, if it moved,
-   has a size given by hand. */
+/* The mouse lets go of the line or the window it holds: a tool pane beside
+   a line that moved has a size given by hand. */
 void core_drag_end(Editor *e);
+/* The mouse holds window e->carry by the name on its status line, now over
+   cell row, col of the screen: e->onto and e->dock say where core_drop()
+   puts it, and drawing shows it.  sway's tiling_drag, as Davy's mockup has
+   it (Neovim's mouse moves no window): near a side of another window it
+   gets that half, by Neovim's win_splitmove() (a tool pane keeps its size);
+   in the middle the two change places, sway's container_swap().  Any change of the layout lets go (carry NULL). */
+void core_carry(Editor *e, int row, int col);
+void core_drop(Editor *e);
 /* changed_lines(): the text changed from line, byte col on, with xtra
    lines more (less when negative); every window on the buffer whose
    cursor is there or after it looks at its view again.  Each edit calls
@@ -477,10 +490,16 @@ int  core_split(Editor *e, int vertical, int size);
    step, so the new window records no position in the buffer it split from
    (do_ecmd runs with oldwin NULL). */
 int  core_new(Editor *e, int vertical);
+/* Tool buffer *nr in the current window, or a new one when *nr is 0 or gone;
+   *nr becomes its number.  The one way a tool gets a buffer: nobody's text
+   (nofile: no journal, never unsaved, never taken for a file opened in its
+   window), read-only and without line numbers.  The one exception: Racket's
+   interactions are typed in, so racket.c takes nomodifiable back.  0 ok,
+   -1 msg set. */
+int  core_tool(Editor *e, int *nr);
 /* Buffer *nr in tool pane p: the window that shows it, else a split where
-   p->how says that shows it, or a new empty buffer when *nr is 0 or gone;
-   *nr becomes the window's buffer.  The split has p's size as far as the
-   other window keeps room.
+   p->how says that shows it (core_tool).  The split has p's size as far as
+   the other window keeps room.
    go 0 comes back to the window the call started in (and a buffer already
    shown is left alone), go 1 stays in the new one; go -1 (SPC r) closes
    the window when it is shown, the cursor back where it was (above, when

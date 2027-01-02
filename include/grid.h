@@ -17,8 +17,9 @@
    hashes see a changed or reused tile with no code of their own.
    ATTR_COL_LINE and ATTR_ROW_LINE: part of a line between windows that the
    mouse moves sideways, up or down: a window backend shows the pointer
-   that says so over it; drawn as ATTR_NONE. */
-enum { ATTR_NONE, ATTR_DIM, ATTR_REV, ATTR_GUIDE, ATTR_IMAGE, ATTR_COL_LINE, ATTR_ROW_LINE };
+   that says so over it, a hand over ATTR_NAME, the name that a window is
+   moved by; drawn as ATTR_NONE. */
+enum { ATTR_NONE, ATTR_DIM, ATTR_REV, ATTR_GUIDE, ATTR_IMAGE, ATTR_COL_LINE, ATTR_ROW_LINE, ATTR_NAME };
 /* Syntax faces (package 12): Neovim's standard tree-sitter captures
    (:help treesitter-highlight-groups), in its order, "." as "_"; a capture
    with a longer name takes its longest listed prefix, as Neovim's highlight

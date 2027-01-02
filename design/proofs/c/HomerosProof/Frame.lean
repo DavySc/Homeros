@@ -77,19 +77,19 @@ theorem wp_after {s : statement} {R : trace → val → mem → Prop} (h : Wp xi
 
 /-! ## The small statements -/
 
-abbrev eno (t : Nat) : statement := skip1 (.Scall (some (idOf t)) (.Evar (idOf 96) (tfun [] (tptr tint))) [])
+abbrev eno (t : Nat) : statement := skip1 (.Scall (some (idOf t)) (.Evar (idOf 103) (tfun [] (tptr tint))) [])
 abbrev enoE (t : Nat) : expr := .Ederef (tmp t (tptr tint)) tint
 /-- `x = errno;` -/
 abbrev errG (x t : Nat) : statement := .Ssequence (eno t) (.Sset (idOf x) (enoE t))
 /-- `errno = x;` -/
 abbrev errP (x t : Nat) : statement := .Ssequence (eno t) (.Sassign (enoE t) (tmp x tint))
-abbrev closeS (c : Nat) : statement := skip1 (.Scall none (.Evar (idOf 111) (tfun [tint] tint)) [tmp c tint])
+abbrev closeS (c : Nat) : statement := skip1 (.Scall none (.Evar (idOf 121) (tfun [tint] tint)) [tmp c tint])
 abbrev retI (n : Int) : statement := skip1 (.Sreturn (some (ci n tint)))
 
 section
 variable {O : Fs xi ge}
 
-theorem wp_errG {x t : Nat} (hn : PTree.get (idOf 96) e = none) (h : Er O.err m) (hq : ∀ z, Q.normal E0 e (PTree.set (idOf x) (.Vint z) (PTree.set (idOf t) (.Vptr O.err (ofs 0)) le)) m) : Wp xi ge f (errG x t) Q e le m := by
+theorem wp_errG {x t : Nat} (hn : PTree.get (idOf 103) e = none) (h : Er O.err m) (hq : ∀ z, Q.normal E0 e (PTree.set (idOf x) (.Vint z) (PTree.set (idOf t) (.Vptr O.err (ofs 0)) le)) m) : Wp xi ge f (errG x t) Q e le m := by
   obtain ⟨z, h⟩ := h
   apply wp_seq
   refine wp_calls O.errno hn (vargs := []) rfl rfl ?_
@@ -99,7 +99,7 @@ theorem wp_errG {x t : Nat} (hn : PTree.get (idOf 96) e = none) (h : Er O.err m)
   show Exec.evalExpr ge e (PTree.set (idOf t) (.Vptr O.err (ofs 0)) le) _ _ = _
   simp only [Exec.evalExpr, this]; exact h
 
-theorem wp_errP {x t : Nat} {z : Lib.Integers.int} (hn : PTree.get (idOf 96) e = none) (hne : O.err ≠ O.sig) (hr : Room m O.err 0 4) (hx : PTree.get (idOf x) le = some (.Vint z)) (hxt : idOf x ≠ idOf t)
+theorem wp_errP {x t : Nat} {z : Lib.Integers.int} (hn : PTree.get (idOf 103) e = none) (hne : O.err ≠ O.sig) (hr : Room m O.err 0 4) (hx : PTree.get (idOf x) le = some (.Vint z)) (hxt : idOf x ≠ idOf t)
     (hq : ∀ m', Sy O m m' → O.open_ m' = O.open_ m → Q.normal E0 e (PTree.set (idOf t) (.Vptr O.err (ofs 0)) le) m') : Wp xi ge f (errP x t) Q e le m := by
   apply wp_seq
   refine wp_calls O.errno hn (vargs := []) rfl rfl ?_
@@ -112,7 +112,7 @@ theorem wp_errP {x t : Nat} {z : Lib.Integers.int} (hn : PTree.get (idOf 96) e =
     simp only [Exec.evalLvalue, Exec.evalExpr, g]
   · simp only [Exec.assignLoc, typeof, show access_mode tint = .By_value .Mint32 from rfl]; exact hs
 
-theorem wp_close (A : Ask O) {c g : Nat} (hn : PTree.get (idOf 111) e = none) (hc : PTree.get (idOf c) le = some (.Vint (ir g))) {x : Nat × Nat} (ho : O.open_ m g = some x)
+theorem wp_close (A : Ask O) {c g : Nat} (hn : PTree.get (idOf 121) e = none) (hc : PTree.get (idOf c) le = some (.Vint (ir g))) {x : Nat × Nat} (ho : O.open_ m g = some x)
     (hq : ∀ t m', O.acts t = [] → Sy O m m' → (∀ h, h ≠ g → O.open_ m' h = O.open_ m h) → Q.normal t e le m') : Wp xi ge f (closeS c) Q e le m := by
   refine wp_calls (A.close g) hn (args1 (eval_tmp hc) rfl) ⟨rfl, _, ho⟩ ?_
   rintro t v m1 ⟨s, a, -, o⟩

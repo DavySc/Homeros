@@ -1,0 +1,4 @@
+caught: 3769 sequences: 3 differ from Neovim	keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)	181s
+NOT CAUGHT	keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)	333s
+NOT CAUGHT	keys: a change while Visual mode is on (a drag in Insert mode) leaves its start past the line's end (recorded traces)	333s
+caught: 3789 sequences: 2 differ from Neovim	keys: CTRL-U after a double click in Insert mode leaves the selection's start past the line's end (recorded traces)	176s

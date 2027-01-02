@@ -333,6 +333,36 @@ static void take(void *ctx, const char *path, int n)
 
 int core_session_waits(void) { return nold && old[0].t; }
 
+/* a waiting layout's text; NULL none, or no memory */
+static char *layout_read(int i, size_t *n)
+{
+	char *s = old[i].t ? malloc((*n = text_len(old[i].t)) + 1) : NULL;
+	if (s) text_read(old[i].t, 0, s, *n);
+	return s;
+}
+
+/* A journal has the file's real name: lower case on Windows, a link's file on
+   Linux.  Opened under that, its text was in a buffer beside the one the
+   layout names, whose window showed the file as on disk (review of PR 402) */
+const char *session_name(const char *real, char *out)
+{
+	char r[PATH_MAX];
+	for (int i = 0; i < nold; i++) {
+		In in = { 0 };
+		char *s = layout_read(i, &in.n);
+		if (!(in.p = s)) continue;
+		get_name(&in, r);
+		for (uint64_t nb = get(&in); nb && in.n; nb--) {
+			get_name(&in, out);
+			if (*out && !file_real(out, r) && !strcmp(r, real)) { free(s); return out; }
+			get(&in);
+			get_name(&in, r);
+		}
+		free(s);
+	}
+	return real;
+}
+
 void core_session_open(Editor *e)
 {
 	Buf *start = e->buf;
@@ -345,9 +375,9 @@ void core_session_open(Editor *e)
 	strcpy(m, e->msg);   /* each file read says its own */
 	for (int i = 0; i < nold; i++) {
 		if (!old[i].t) continue;
-		size_t k = text_len(old[i].t);
-		char *s = malloc(k + 1);
-		if (s) any |= open_layout(e, s, text_read(old[i].t, 0, s, k), !any, cd && !any);
+		size_t k;
+		char *s = layout_read(i, &k);
+		if (s) any |= open_layout(e, s, k, !any, cd && !any);
 		free(s);
 		text_free(old[i].t);
 		old[i].t = NULL;
