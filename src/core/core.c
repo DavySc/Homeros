@@ -269,12 +269,6 @@ static void undo_seen(void *ctx, const Text *t, size_t pos, size_t ndel, const c
 	if (b->journal && journal_edit(b->journal, pos, ndel, ins, nins, jnext != (unsigned)-1 ? jnext : jstate(b))) b->jerr = 1;
 }
 
-static int same_id(const FileId *a, const FileId *b)
-{
-	return a->exists == b->exists && a->dev == b->dev && a->ino == b->ino
-	       && a->size == b->size && a->mtime_ns == b->mtime_ns;
-}
-
 static void settle(void *e);
 
 static const char NOJOURNAL[] = "E303: Unable to open journal, recovery impossible";
@@ -358,7 +352,7 @@ static int recover(Buf *b, Text *t, unsigned st, const FileId *id, size_t n)
 	b->flags = st & CORE_EMPTY;
 	b->noeol = !!(st & J_NOEOL);
 	b->dos = !!(st & J_DOS);
-	b->changed = !same_id(id, &b->id);
+	b->changed = !file_same(id, &b->id);
 	b->id = *id;
 	return 0;
 }
