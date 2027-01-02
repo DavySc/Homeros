@@ -1,0 +1,61 @@
+core wiring: 'undoreload' drops the undo step at 10000 lines, not past them~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines >= 10000 && !at) undo_drop(b);
+core wiring: :e! over changes that left the start of the file, with no undo step~test TESTS=file_core~~src/core/core.c~long long bytes = buf_reload(e, b, 0);~long long bytes = buf_reload(e, b, 1);
+core wiring: W11 again at each outside change after the warning~test TESTS=file_core~~src/core/core.c~			if (!b->changed) b->changed = 1;~			b->changed = 1;
+core wiring: a buffer once warned (W11) never read again~test TESTS=file_core~~src/core/core.c~		if (b->text && b->path && b->watch == fd && file_watch_read(~		if (b->text && b->path && b->watch == fd && !b->changed && file_watch_read(
+core wiring: a change between the load and the watch is marked, not read~test TESTS=file_core~~src/core/core.c~			b->changed = 1;¶			loop_timer(settle, e, 100);~			b->changed = 1;
+core wiring: a deleted file empties its buffer, past 10000 lines for good~test TESTS=file_core~~src/core/core.c~	if (follow && !id.exists) return -3;~
+core wiring: a deleted file keeps its old identity, so E211 is said again at each change beside it~test TESTS=file_core~~src/core/core.c~			b->id = (FileId){ 0 };¶			b->changed = 0;¶~			b->changed = 0;¶
+core wiring: a file that keeps changing never read until it pauses~test TESTS=file_core~~src/core/core.c~loop_timer(settle, e, ms < 0 ? 0 : ms < 100 ? (int)ms : 100);~loop_timer(settle, e, 100 + 0 * (int)ms);
+core wiring: a file that only grew past 10000 lines drops the history~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines > 10000) undo_drop(b);
+core wiring: a file that only grew read with an undo step~test TESTS=file_core~~src/core/core.c~if (reloading != 2 && undo_record(~if (undo_record(
+core wiring: a reload keeps the old identity, so a plain :w is refused~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);¶	b->id = id;~	if (lines > 10000 && !at) undo_drop(b);
+core wiring: a reload leaves its records in the journal~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);
+core wiring: an edit journalled with the state before it (review of PR 16, 7)~test TESTS=file_core~~src/core/core.c~	jnext = js;¶~
+core wiring: an overdue cap waits 100 ms more (review of PR 249)~test TESTS=file_core~~src/core/core.c~ms < 0 ? 0 : ms < 100~ms < 0 ? 100 : ms < 100
+core wiring: an undo back to an empty state keeps it empty with a log appended since (review of PR 275)~test TESTS=file_core~~src/core/core.c~	e->buf->flags = text_len(b->text) == 1 ? w.flags~	e->buf->flags = 1 ? w.flags
+core wiring: an undo back to no changes leaves the file it missed unread~test TESTS=file_core~~src/core/core.c~	if (b->changed && !reloading && !core_modified(b)) loop_timer(settle, e, 100);¶~
+core wiring: any longer file taken as grown, its start not compared~test TESTS=file_core~~src/core/core.c~nn >= len && text_has(b->text, 0, data, len) ? len : 0;~nn >= len ? len : 0;
+core wiring: any reload follows when the file is longer, a rewrite with no undo step (review of PR 275)~test TESTS=file_core~~src/core/core.c~		reloading = at ? 2 : 1;~		reloading = follow && nn >= len ? 2 : 1;
+core wiring: autoread off, a file changed outside only warned~test TESTS=file_core~~src/core/core.c~if (buf_reload(e, b, 1) != -3) continue;~continue;
+core wiring: autoread reads a buffer with changes again, dropping them~test TESTS=file_core~~src/core/core.c~b->path && !core_modified(b)) {~b->path) {
+core wiring: cursors past the end of a file cut short~test TESTS=file_core~~src/core/core.c~	FOR_ALL_TAB_WINDOWS(e, v) if (v->buf == b) win_check_cursor(v);¶	core_changed = 1;   /* drawn though no key came (the watch) */~	core_changed = 1;   /* drawn though no key came (the watch) */
+core wiring: flags not journalled~test TESTS=file_core~~src/core/core.c~	if (b->journal && jstate(b) != before && journal_edit~	if (0 && b->journal && jstate(b) != before && journal_edit
+core wiring: g- undoes, without undo_time()'s move~test TESTS=file_core~~src/core/core.c~	int r = (redo > 1 ? undo_step :~	int r = (redo > 2 ? undo_step :
+core wiring: journal kept after a save~test TESTS=file_core~~src/core/core.c~	b->changed = 0;¶	if (b->journal) journal_saved(b->journal);~	b->changed = 0;
+core wiring: no look after adding the watch (review of PR 16, 9)~test TESTS=file_core~~src/core/core.c~file_watch_read(b->watch, path, &b->id) == 1 && !b->changed) {~0) {
+core wiring: outside change never noted~test TESTS=file_core~~src/core/core.c~			if (!b->changed) b->changed = 1;~			if (!b->changed) b->changed = 0;
+core wiring: past 'undoreload' the reload keeps an undo step~test TESTS=file_core~~src/core/core.c~	if (lines > 10000 && !at) undo_drop(b);~	if (lines > 100000000 && !at) undo_drop(b);
+core wiring: read at the event, a writer's O_TRUNC before its data~test TESTS=file_core~~src/core/core.c~ms < 100 ? (int)ms : 100);~ms < 100 ? (int)ms : 0);
+core wiring: recovered identity replaced by the file's~test TESTS=file_core~~src/core/core.c~	b->changed = !file_same(id, &b->id);¶	b->id = *id;~	b->changed = !file_same(id, &b->id);
+core wiring: recovery compares only the length with the file's text~test TESTS=file_core~~src/core/core.c~		same = text_has(b->text, p, s, k);~		same = !!s;
+core wiring: recovery ignores noeol in the bytes a buffer saves~test TESTS=file_core~~src/core/core.c~	size_t tn = st & CORE_EMPTY ? 0 : text_len(t) - (st & J_NOEOL ? 1 : 0);~	size_t tn = st & CORE_EMPTY ? 0 : text_len(t);
+core wiring: recovery requires the old identity (review of PR 16, 3)~test TESTS=file_core~~src/core/core.c~	int same = tn == n && ~	int same = file_same(id, &b->id) && tn == n && 
+core wiring: the follow path keeps the old noeol (review of PR 275)~test TESTS=file_core~~src/core/core.c~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = noeol;~ && !at) undo_drop(b);¶	b->id = id;¶	b->noeol = at ? b->noeol : noeol;
+core wiring: the reload's own edit warns W11~test TESTS=file_core~~src/core/core.c~	else if (b->changed == 1 && !reloading) {~	else if (b->changed == 1) {
+core wiring: the start compared but for its last byte (review of PR 275)~test TESTS=file_core~~src/core/core.c~text_has(b->text, 0, data, len) ? len : 0;~text_has(b->text, 0, data, len ? len - 1 : 0) ? len : 0;
+core wiring: undo_drop keeps the old history's marks (review of PR 249)~test TESTS=file_core~~src/core/core.c~		umarks_drop(b);¶		undo_free(b->undo);~		undo_free(b->undo);
+core: E667 does not say where the other program's version is~test TESTS=file_core~~src/core/core.c~*kept ? "; another program's version is in " : "", kept);~"", "");
+core: a file whose journal another editor holds is journalled under a number~test TESTS=file_core~~src/core/core.c~!b->path && !b->nofile && b->jerr >= 0~!b->nofile && b->jerr >= 0
+core: a filled buffer's journal goes on from its old text~test TESTS=file_core~~src/core/core.c~	if (b->journal) journal_saved(b->journal);¶	b->flags &=~	b->flags &=
+core: a save whose directory would not sync counts as saved~test TESTS=file_core~~src/core/core.c~	if (r == SAVE_UNSYNCED) {~	if (r == SAVE_UNSYNCED) r = SAVE_OK;¶	if (0) {
+core: a text without a name asks for the journal it cannot have at every edit~test TESTS=file_core~~src/core/core.c~!b->nofile && b->jerr >= 0 && journal_nameless~!b->nofile && journal_nameless
+core: a text without a name comes back in place of the file shown (review of PR 352, 12)~test TESTS=file_core~~src/core/core.c~int nr = reusable(e, e->buf) ? e->buf->nr : 0;~int nr = e->buf->nr;
+core: a tool's buffer gets a journal~test TESTS=file_core~~src/core/core.c~!b->path && !b->nofile && b->jerr >= 0~!b->path && b->jerr >= 0
+core: after :w! and E667 our own text is an outside change~test TESTS=file_core~~src/core/core.c~		b->saved_seq = (unsigned long)-1;¶		b->changed = 0;~		b->saved_seq = (unsigned long)-1;
+core: an undo back to no changes reads a file its writer has only truncated~test TESTS=file_core~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
+core: the start screen's empty buffer stays in the list beside the text~test TESTS=file_core~~src/core/core.c~		if (nr) core_buf_delete(e, nr, 0);~		if (nr && 0) core_buf_delete(e, nr, 0);
+core: undone after E667, the buffer counts as saved (review of PR 378, B2)~test TESTS=file_core~~src/core/core.c~	if (r == SAVE_UNSYNCED) {¶		b->saved_seq = (unsigned long)-1;~	if (r == SAVE_UNSYNCED) {
+core: what a crash left counts as opened when its journal is not~test TESTS=file_core~~src/core/core.c~			core_msg(e, NOJOURNAL);¶			return;~			c->opened++;¶			return;
+file: a file deleted since is refused~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same~	if (!force && !file_same
+file: in place without the recheck after the copy~test TESTS=file_save~~src/file/file.c~	if (!force && !file_same(&after, &before)) { file_remove(bak); close(fd); return SAVE_CHANGED; }~
+file: no check before saving (Save_nocheck)~test TESTS=file_save~~src/file/file.c~	if (!force && now.exists && !file_same(id, &now)) return SAVE_CHANGED;~
+file: watch never reports~test TESTS=file_save~~src/file/file.c~	return file_id(path, &now) ? -1 : !file_same(id, &now);~	return file_id(path, &now) ? -1 : 0 && !file_same(id, &now);
+image: the cache ignores mtime~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.size == id.size
+image: the cache ignores the file's size~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.mtime_ns == id.mtime_ns
+image: the cache takes another file of the same size and mtime~test TESTS=image~~src/image/image.c~file_same(&s->id, &id)~s->id.size == id.size && s->id.mtime_ns == id.mtime_ns
+image: the wallpaper kept after its file changed~test TESTS=image~~src/image/image.c~!file_same(&id, &was)~!was.exists
+journal: an open does not wait for another's look~test TESTS=file_core~~src/file/journal.c~how == WAIT ? TRIES : 0;~0;
+snip: a catalogue that cannot be looked at empties the list~test TESTS=snip~~src/snip/snip.c~if (file_id(f, &now) || file_same(&id, &now))~if ((file_id(f, &now), file_same(&id, &now)))
+snip: a saved catalogue is not read again~test TESTS=snip~~src/snip/snip.c~if (file_id(f, &now) || file_same(&id, &now))~if (id.exists || file_id(f, &now) || file_same(&id, &now))
+snip: owners.txt: a changed file told apart by hand, not file_same~dupes~~src/snip/snip.c~file_same(&id, &now)) return;~id.mtime_ns == now.mtime_ns) return;
+session: a file emptied but not saved is lost in a crash (test_core_session)~test TESTS=core_session~~src/core/core.c~if (b->journal && !b->path && text_len(b->text) == 1) journal_saved~if (b->journal && text_len(b->text) == 1) journal_saved
