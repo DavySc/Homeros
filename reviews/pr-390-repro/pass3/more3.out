@@ -1,0 +1,43 @@
+caught	snip: abbreviation: no eager replacement of a unique one	FAIL test_snip_abbrev
+caught	snip: abbreviation: a character no abbreviation goes on with is taken in	FAIL test_snip_abbrev
+caught	snip: abbreviation: the last shortest one, not the first	FAIL test_snip_abbrev
+caught	snip: abbreviation: an abbreviation shorter than the text compared past its end	==19489==ERROR: AddressSanitizer: global-buffer-overflow on address 0x560c0aceed62 at pc 0x7fd04a4c9eaa bp 0x7fff14f6f780 sp 0x7fff14f6ef28
+caught	snip: abbreviation: the cursor not put at $CURSOR	FAIL test_snip_abbrev
+caught	snip: abbreviation: a change before it does not move it	FAIL test_snip_abbrev
+caught	snip: abbreviation: a change that ends at its '\' ends it	FAIL test_snip_abbrev
+caught	snip: abbreviation: kept when its '\' goes	FAIL test_snip_abbrev
+caught	snip: abbreviation: finished stays set after a change inside	FAIL test_snip_abbrev
+caught	snip: abbreviation: no change in the middle grows it	FAIL test_snip_abbrev
+caught	snip: abbreviation: another buffer's change moves it	FAIL test_snip_abbrev
+caught	snip: abbreviation: text past KMAX read into w (track)	==19937==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f115bee5860 at pc 0x7f115f6fb303 bp 0x7ffe8bd61700 sp 0x7ffe8bd60ea8
+caught	snip: abbreviation: text past KMAX read into w (after a change)	==19991==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f2c924acae0 at pc 0x7f2c95cfb303 bp 0x7ffdf2674780 sp 0x7ffdf2673f28
+caught	snip: abbreviation: text past KMAX read into w (replace)	==20046==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f9c12cb6de0 at pc 0x7f9c166fb303 bp 0x7ffe58f6f740 sp 0x7ffe58f6eee8
+caught	snip: abbreviation: a fifth tracked one overruns the table	src/snip/snip.c:1248:4: runtime error: index 4 out of bounds for type 'Abbr [4]'
+caught	snip: abbreviation: a '\' typed inside one starts another	FAIL test_snip_abbrev
+caught	snip: abbreviation: a replacement's '\' starts one	FAIL test_snip_abbrev
+caught	snip: abbreviation: a '\' in another file type starts one	FAIL test_snip_abbrev
+caught	snip: abbreviation: no abbreviation starts with the text: the first of the table	FAIL test_snip_abbrev
+caught	snip: abbreviation: the text after the matched start dropped	FAIL test_snip_abbrev
+caught	snip: abbreviation: a cursor after it does not move with it	FAIL test_snip_abbrev
+caught	snip: abbreviation: a cursor inside stays where it was	FAIL test_snip_abbrev
+caught	snip: abbreviation: kept when the cursor goes before its '\'	FAIL test_snip_abbrev
+caught	snip: abbreviation: out of Insert mode (Ctrl-O) it stays	FAIL test_snip_abbrev
+caught	snip: abbreviation: another buffer's converted after a change	FAIL test_snip_abbrev
+caught	snip: abbreviation: Replace mode keeps them	FAIL test_snip_abbrev
+caught	snip: abbreviation: its underline stays once none is left	FAIL test_snip_abbrev
+caught	snip: abbreviation: the underline starts after the '\'	FAIL test_snip_abbrev
+caught	snip: abbreviation: the underline ends one byte early	FAIL test_snip_abbrev
+caught	snip: abbreviation: leaving Insert mode converts another buffer's	FAIL test_snip_abbrev
+caught	snip: abbreviation: Esc converts after the cursor steps back	FAIL test_snip_abbrev
+caught	snip: abbreviation: Ctrl-C converts after the cursor steps back	FAIL test_snip_abbrev
+caught	snip: abbreviation: Tab in a buffer with none tracked converts and is taken	FAIL test_snip_abbrev
+caught	snip: abbreviation: Tab is typed after converting	FAIL test_snip_abbrev
+caught	snip: abbreviation: the popup stays open over a conversion	FAIL test_snip_abbrev
+caught	snip: abbreviation: the newest one underlined, not the oldest	FAIL test_snip_abbrev
+caught	snip: \\ names only the first symbol there	FAIL test_snip_abbrev
+caught	snip: \\ names a symbol again at each abbreviation	FAIL test_snip_abbrev
+caught	snip: \\ without " or "	FAIL test_snip_abbrev
+caught	snip: \\ runs its symbols together	FAIL test_snip_abbrev
+caught	snip: \\ names symbols the text does not start with	==21594==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7f92fae54468 at pc 0x7f92fe4ce693 bp 0x7ffce97bf230 sp 0x7ffce97be9c0
+caught	snip: \\ shows an empty float where no symbol is	FAIL test_snip_abbrev
+END

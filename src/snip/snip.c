@@ -28,7 +28,7 @@ typedef struct { char *name, *desc, *body; const char *head; } Snip;
 static char *cat;              /* the catalogue's bytes, cut into Snips in place */
 static Snip *sn;
 static PumItem *items;         /* the popup's, best first */
-static int nsn, loaded;
+static int nsn;
 static Match m;
 
 /* An extmark: a position and its gravity (right: text inserted at it goes
@@ -66,15 +66,19 @@ static struct {
    outlives the snippet, as Vim's mode does */
 static int sel;
 
-/* Read once, at the first key in a .sql buffer: an edit to the catalogue
-   shows after a restart (step 1; reloading on a change can come later) */
+static void catalogue(char *f, size_t n) { file_stdpath(f, n, 2, "/snippets/sql.md"); }
+
+/* Reads the catalogue, again when its file is another than last read */
 static void load(void)
 {
+	static FileId id;   /* at first none, as a missing file's */
 	char f[4096];
 	size_t n;
-	FileId id;
-	loaded = 1;
-	file_stdpath(f, sizeof f, 2, "/snippets/sql.md");
+	FileId now;
+	catalogue(f, sizeof f);
+	if (file_id(f, &now) || file_same(&id, &now)) return;   /* one that cannot be looked at: the last list stays */
+	free(cat), free(sn);
+	cat = NULL, sn = NULL, nsn = 0;
 	if (file_load(f, &cat, &n, &id)) return;
 	file_eol(cat, &n);
 	char *c = realloc(cat, n + 1);
@@ -771,7 +775,7 @@ static int rank(const char *q, size_t nq, int cmp)
 static void snippets(Editor *e, int pri)
 {
 	const char *g = group(e->buf);
-	if (!loaded) load();
+	load();
 	for (int i = 0; i < nsn; i++)
 		if (!heading_has(sn[i].head, "task") || (g && !strcmp(g, "task")))
 			cand(&cands, sn[i].name, strlen(sn[i].name), (size_t)-1, "Snippet", sn[i].desc, pri - (g && heading_has(sn[i].head, g)));
@@ -779,7 +783,6 @@ static void snippets(Editor *e, int pri)
 
 static const char *body_of(const char *name)
 {
-	if (!loaded) load();
 	for (int i = 0; i < nsn; i++) if (!strcmp(sn[i].name, name)) return sn[i].body;
 	return NULL;
 }
@@ -983,11 +986,11 @@ static int lsp_accept(Editor *e, const LspItem *it, size_t a, size_t z)
 	return 0;
 }
 
-int snip_insert(Editor *e, const char *name)
+/* The Visual area's text (malloc'd, NULL out of memory), Visual mode ended;
+   without one the cursor and no text */
+static char *area(Editor *e, size_t *ap, size_t *zp)
 {
-	const char *body = body_of(name);
 	size_t a = cursor(e), z = a;
-	if (!body) { core_msg(e, "no snippet %s", name); return -1; }
 	if (e->ks.visual) {
 		/* the Visual area (core_visual), for lines (also for a block) from
 		   the first one's indent to the last one's break; never the text's
@@ -997,13 +1000,82 @@ int snip_insert(Editor *e, const char *name)
 		if (z >= text_len(e->buf->text)) z = text_len(e->buf->text) - 1;
 		keys_feed(e, KEY_ESC, 0);
 	}
-	char *sel = malloc(z - a + 1);
-	if (!sel) return -1;
-	text_read(e->buf->text, a, sel, z - a);
+	char *t = malloc(z - a + 1);
+	if (t) text_read(e->buf->text, a, t, z - a);
+	*ap = a, *zp = z;
+	return t;
+}
+
+/* body in place of [a, z), t of n bytes at its $0 */
+static int insert(Editor *e, const char *body, size_t a, size_t z, const char *t, size_t n)
+{
 	set_cursor(e, a);
-	int r = expand(e, body, a, z, a < z ? sel : NULL, z - a);
-	free(sel);
+	int r = expand(e, body, a, z, n ? t : NULL, n);
 	if (!r && e->mode == MODE_INSERT) after(e, 1);   /* as snip_key after a key */
+	return r;
+}
+
+int snip_insert(Editor *e, const char *name)
+{
+	load();
+	const char *body = body_of(name);
+	size_t a, z;
+	if (!body) { core_msg(e, "no snippet %s", name); return -1; }
+	char *t = area(e, &a, &z);
+	int r = t ? insert(e, body, a, z, t, z - a) : -1;
+	free(t);
+	return r;
+}
+
+/* n bytes of t as a snippet's text: what the syntax would read is escaped,
+   and each line after the first loses w blanks */
+static int plain(Str *s, const char *t, size_t n, size_t w)
+{
+	size_t k = w;   /* blanks taken off this line */
+	for (size_t i = 0; i < n; i++) {
+		if (k < w && (t[i] == ' ' || t[i] == '\t')) { k++; continue; }
+		k = t[i] == '\n' ? 0 : w;
+		if ((memchr("$}\\", t[i], 3) && str_add(s, "\\", 1)) || str_add(s, t + i, 1)) return -1;
+	}
+	return 0;
+}
+
+int snip_manage(Editor *e, const char *name, int how)
+{
+	char f[4096];
+	size_t a, z, n;
+	char *t = area(e, &a, &z);
+	Str s = { 0 }, b = { 0 };
+	int r;
+	if (!t) return -1;
+	set_cursor(e, a);
+	if (how == SNIP_NEW)
+		r = plain(&s, t, z - a, indent(e, e->win->line)) || str_addz(&b, "\n```sql\n-- ${1:") || plain(&b, name, strlen(name), 0) || str_addz(&b, "} : ${2:what it does}\n$0\n```\n");
+	else r = str_addf(&s, "```sql\n-- %s", name);
+	free(t), t = NULL;
+	catalogue(f, sizeof f);
+	file_mkdirs(f);
+	if (r || (core_buf_path(e, f) != e->buf && core_edit_file(e, f, 0))) goto out;   /* :e of a changed buffer refuses */
+	n = text_len(e->buf->text);
+	if (how == SNIP_NEW) {
+		e->win->left = 0;   /* the last buffer's long line may have moved it: the name shows whole */
+		if (!(r = insert(e, b.s + (n < 2), n < 2 ? 0 : n, n, s.s, s.n))) core_msg(e, ":w keeps the snippet");
+		goto out;
+	}
+	r = -1;
+	if (!(t = malloc(n + 1))) goto out;
+	t[text_read(e->buf->text, 0, t, n)] = 0;
+	char *p = t;
+	while ((p = strstr(p, s.s)) && p[s.n] != '\n' && strncmp(p + s.n, " : ", 3)) p++;
+	char *q = p ? strstr(p, "\n```") : NULL;
+	if (!q) core_msg(e, "no snippet %s", name);
+	else if (how == SNIP_EDIT) r = 0, core_goto(e, text_line_of(e->buf->text, (size_t)(p - t)) + 1, 0);
+	else {
+		q += 4, q += strspn(q, "\n");
+		if (!(r = core_edit(e, (size_t)(p - t), (size_t)(q - p), "", 0))) core_goto(e, text_line_of(e->buf->text, (size_t)(p - t)), 0), core_msg(e, "%s is out: :w keeps it so, u brings it back", name);
+	}
+out:
+	free(t), str_free(&s), str_free(&b);
 	return r;
 }
 
@@ -1144,7 +1216,6 @@ static int key(Editor *e, int k, int pending)
 	if (!S.b && (e->mode != MODE_INSERT || e->ks.recording || !(ext(e->buf, ".sql") || e->buf->lsp))) return 0;
 	if (!k && ins && lsp_on(e->buf)) { lsp_popup(e, 0); return 1; }   /* Davy's C-Space: cmp.complete() */
 	if (!k && ins && ext(e->buf, ".sql")) { popup(e, 1); return 1; }
-	if (!loaded) load();
 	keys_feed(e, k, pending);
 	if (S.b && !pending) after(e, ins);
 	if (e->mode == MODE_INSERT && !pending && ext(e->buf, ".sql") && (word(k) || k == '.' || k == KEY_BS)) popup(e, 0);

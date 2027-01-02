@@ -66,6 +66,8 @@ mark-follow | \?\s*\w*pos\s*\+\s*\w*nins\s*:\s*\w*pos\b | include/text.h
 # on Windows.  oil.c: libuv's fs_unlink on Windows (read-only cleared, a
 # link to a directory removed as a directory)
 remove | \b(remove|_wremove|_?w?unlink(at)?|DeleteFile[AW]?)\s*\( | src/file/* src/tools/oil.c
+# whether a file is the one looked at before (file_same)
+file-same | \bmtime_ns *[!=]= | src/file/*
 # base64 (str_base64: OSC 52, Oracle's UROWID) and its digits, a ROWID's too
 base64 | \+/" | src/str/*
 # a bracket pair's colour from its level (pairs_face)

@@ -32,6 +32,8 @@ Text *file_text(const char *path, int *dos, size_t *n, FileId *id);
    lookup; on Windows only this module turns UTF-8 paths into wide ones).
    A missing file gives id->exists = 0.  0 ok, -1 error (errno set). */
 int file_id(const char *path, FileId *id);
+/* the same file, unchanged since */
+int file_same(const FileId *a, const FileId *b);
 
 /* Neovim's 'fileformats' "unix,dos" ("dos,unix" on Windows), as readfile()
    decides: dos when the data has a LF and every LF follows a CR; data with

@@ -96,7 +96,7 @@ F4.9 | partial | SPC d debug | | Visual Studio's keys instead (F5 F9 F10 F11; Ct
 F4.10 | planned | SPC a Claude | |
 F4.11 | paused | SPC o org | | cit and ciT only
 F4.12 | partial | SPC m local | | SPC m a/m/g/b/r/t in C and C++, m/r/t/n in Zig, m/r/t in Odin, a/m/r/t/T/n in Go
-F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s; no SPC b s n t q H
+F4.13 | partial | Emacs-only groups | | SPC pp and SPC i s (which also makes, edits and deletes snippets); no SPC b s n t q H
 F4.14 | built | Git UI (magit) | | P17
 F4.15 | partial | Debugger | | P23
 F4.16 | planned | Claude integration | |

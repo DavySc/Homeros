@@ -1,0 +1,1 @@
+own: the budget drops free slots too~test TESTS=image~~src/image/image.c~if ((s->used || !held_only) && (!o~if ((s->used || !held_only || held_only) && (!o
