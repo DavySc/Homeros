@@ -610,6 +610,14 @@ int main(void)
 	grid_free(&g1);
 	grid_free(&shown1);
 
+	/* Windows ends the session: only once all agreed, and then not as a
+	   close, which would be a quit; at a sign-out or shutdown too (0), not only
+	   for an update */
+	input(k, 1024);
+	CHECK(SendMessageW(win, WM_QUERYENDSESSION, 0, ENDSESSION_CLOSEAPP) && !SendMessageW(win, WM_ENDSESSION, FALSE, ENDSESSION_CLOSEAPP));
+	CHECK(b->input(k, from, 1024) >= 0);
+	CHECK(!SendMessageW(win, WM_ENDSESSION, TRUE, 0) && b->input(k, from, 1024) == -1);
+
 	b->close();
 	CHECK(!FindWindowW(L"homeros", NULL));
 	grid_free(&g);
@@ -617,7 +625,7 @@ int main(void)
 	puts("test_win: keys, mouse and clipboard; identical frame draws nothing; one change draws its row; "
 	     "text, dim, face, face background, long cluster, wide and image cells; cursor drawn, restored and at (0,0) after a whole redraw; WM_PAINT; "
 	     "resize and DPI redraw whole; wallpaper; close is a key; paced; idle quiet; minimised draws nothing; "
-	     "a second window: its focus, keys and pacing, raised back with KEY_RAISED after the focus");
+	     "a second window: its focus, keys and pacing, raised back with KEY_RAISED after the focus; the session's end is no close");
 	return 0;
 }
 #else

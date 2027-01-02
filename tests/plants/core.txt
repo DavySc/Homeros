@@ -607,6 +607,8 @@ session: a file emptied but not saved is lost in a crash (test_core_session)~tes
 session: the unsaved text of a file that is gone has no window (test_core_session)~test TESTS=core_session~~src/core/session.c~core_buf_path(e, rel) || file_id(name, &id)~file_id(name, &id)
 session: a start of which nothing is left says E784 (test_core_session)~test TESTS=core_session~~src/core/session.c~	if (spare && e->tabs->next) core_tabclose~	if (spare) core_tabclose
 session: the start screen's frame takes the letter of one of which nothing is left (test_core_session)~test TESTS=core_session~~src/core/session.c~		if (spare) continue;¶~
+session: a linked file's unsaved text is in a second buffer, in no window (test_core_session)~test TESTS=core_session~~src/core/core.c~session_name(path, name)~(session_name(path, name), path)
+session: on Windows a file's unsaved text is in a second buffer, in no window~win WIN=tools~~src/core/core.c~session_name(path, name)~(session_name(path, name), path)
 core: the float over the completion popup's side of the cursor (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	if (pum) {¶~	if (0) {¶
 core: the float cut where the popup's side had room for it (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~far = height > room && left > room;~far = 0 && height > room && left > room;
 core: the last line of a suggestion's documentation cut (test_lsp_locs)~test TESTS=lsp_locs~~src/core/core.c~	if (md && !pum) {~	if (md) {
