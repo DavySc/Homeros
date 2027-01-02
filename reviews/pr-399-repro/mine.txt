@@ -1,0 +1,12 @@
+rv1: a refused value forgets the old one~test TESTS=sql_editor~~src/sql/sql.c~	if (open || rest[untext(rest, strlen(rest))]) return core_msg(~	if (open || rest[untext(rest, strlen(rest))]) return s->vars.n = 0, core_msg(
+rv2: a value ending in a minus sign refused as an open comment~test TESTS=sql_editor~~src/sql/sql.c~(k == TQ_COMMENT && tsql_byte(&r, at) == '-')~(tsql_byte(&r, at) == '-')
+rv3: a value ending in an ended slash-star comment refused~test TESTS=sql_editor~~src/sql/sql.c~(k == TQ_COMMENT && tsql_byte(&r, at) == '-')~(k == TQ_COMMENT)
+rv4: the value's text is never freed~test TESTS=sql_editor~~src/sql/sql.c~	text_free(t);¶	if (!t) return core_msg(e, "sql: out of memory"), -1;~	if (!t) return core_msg(e, "sql: out of memory"), -1;
+rv5: the value's last byte is not read~test TESTS=sql_editor~~src/sql/sql.c~Text *t = text_new(rest, strlen(rest));~Text *t = text_new(rest, strlen(rest) - !!*rest);
+rv6: a refusal answers 0~test TESTS=sql_editor~~src/sql/sql.c~or has a byte that is not text"), -1;~or has a byte that is not text"), 0;
+rv7: F5's message shows a high byte sign-extended~test TESTS=sql_editor~~src/sql/sql.c~(unsigned char)s->text.s[i]);~s->text.s[i]);
+rv8: a refusal drops the F5 that waits~test TESTS=sql_editor~~src/sql/sql.c~	if (open || rest[untext(rest, strlen(rest))]) return core_msg(~	if (open || rest[untext(rest, strlen(rest))]) return W = NULL, core_msg(
+rv9: only the value's first token is read~test TESTS=sql_editor~~src/sql/sql.c~(z = tsql_token(&r, at, &k)) > at; at = z) open~(z = tsql_token(&r, at, &k)) > at; at = strlen(rest)) open
+rv10: the value is checked only while an F5 waits~test TESTS=sql_editor~~src/sql/sql.c~	if (open || rest[untext(rest, strlen(rest))]) return core_msg(~	if (W && (open || rest[untext(rest, strlen(rest))])) return core_msg(
+rv11: a value with a NUL-free bad byte passes when a quote is closed~test TESTS=sql_editor~~src/sql/sql.c~	if (open || rest[untext(rest, strlen(rest))]) return core_msg(~	if (open && rest[untext(rest, strlen(rest))]) return core_msg(
+rv12: untext stops at no surrogate~test TESTS=sql_editor~~src/sql/sql.c~(c >= 0xD800 && c < 0xE000) || ~
