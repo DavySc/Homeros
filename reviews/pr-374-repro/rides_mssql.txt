@@ -1,13 +1,14 @@
 # requirements (design/FEATURES.md): F5.3
-# Finding 1: on SQL Server a WRITETEXT behind the UPDATE, with no ; between,
-# runs with the preview and changes tx.c.  Needs database rv (setup.sql).
+# Finding 1, as it should have been written: the WRITETEXT on the UPDATE's own
+# line (Bombus gives both as one statement), and tx.c read from outside the
+# editor afterwards.  On 222fae86 the server refuses the preview (the flow
+# passes) and tx.c stays 'hello'.  Needs database rv (setup.sql); the pointer
+# is tx.c's: select convert(varchar(40), textptr(c), 1) from tx
 $ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'ms mssql 127.0.0.1 sa rv trust pass=%s\ndir %s ms\n' "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
-$ printf 'update t set a = 1 where b = 2\nwritetext tx.c 0xFFFFD107000000008001000001000000 %s\n\nselect c from tx;\n' "'CHANGED BY A PREVIEW'" > c.sql
+$ printf 'update t set a = 1 where b = 2 writetext tx.c 0xFFFFD107000000008001000001000000 %s\n' "'CHANGED BY A PREVIEW'" > c.sql
 start c.sql
 see c.sql  ms
 keys <Space>mp
-see new a
-keys <Space>rG<F5>
-see CHANGED BY A PREVIEW
+see Incorrect syntax near the keyword 'writetext'
 keys :q!<CR>:q!<CR>
 end

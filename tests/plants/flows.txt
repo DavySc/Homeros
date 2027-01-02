@@ -76,7 +76,19 @@ flows: SPC m r in a SQL file goes to CMake (flow_sql_counts)~flows FLOWS=tests/f
 flows: :Why no longer reaches the SQL client (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (why) sql_count(E, a);~else if (why) (void)a;
 flows: SPC m p counts rows instead of a preview (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/keys/keys.c~else if (m[2] == 'p') sql_preview(e);~else if (0) sql_preview(e);
 flows: a preview runs the statement itself (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~		s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)~		if (plan != PREVIEW) s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;¶		if (plan == PREVIEW)
-flows: row counts asked while SQL Server holds a transaction (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~if (!kind(&s->spec) && held(s)) return -1;~if (0) return -1;
+flows: a made-up database's differing rows never drawn (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~	str_free(&o), core_changed = 1;¶	if (!s->keep)~	str_free(&o);¶	if (!s->keep)
+flows: a comparison without the data there is (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~else if (versus(s, t ? MADE : OWN))~else if (s->vs == MADE) {}¶		else if (versus(s, t ? MADE : OWN))
+flows: a cancelled comparison says what the last one found (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~s->vs == MADE && s->bad <= 1~s->vs == MADE
+flows: the last comparison's count said of this one (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~		s->made = s->gave = 0;¶~
+flows: three selected statements compared as two (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~if (sel != 2) return~if (sel < 2) return
+flows: the second selected statement compared with itself (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~return copy(&s->old, b->text, u[i][0], u[i][1]) ?~return copy(&s->old, b->text, u[i + 1][0], u[i + 1][1]) ?
+flows: the databases both queries failed on not counted (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~s->made && s->made < SAME_DBS~0
+flows: a comparison while a transaction is open (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~(!kind(&s->spec) || plan == SAME) && held(s)~!kind(&s->spec) && held(s)
+flows: a query compared with itself, not with its file's (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~int bad = m == n && copy(&s->old, t, u[i][0], u[i][1]);~int bad = m == n && copy(&s->old, b->text, *a, *z);
+flows: a comparison's :Declare value never made up (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~text_new(s->text.s, s->text.n), s->decl.n ? s->decl.s : "")~text_new(s->text.s, s->text.n), "")
+flows: a comparison without its DECLAREs (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~.count = 1, .npre = s->decl.n };~.count = 1 };
+flows: SPC m s on a selection is its s (flow_sql_same)~flows FLOWS=tests/flow_sql_same.txt~~src/keys/keys.c~ || (fmt_kind() == 1 && !strncmp(m, " ms", strlen(m)))~
+flows: row counts asked while SQL Server holds a transaction (flow_sql_counts)~flows FLOWS=tests/flow_sql_counts.txt~~src/sql/sql.c~if ((!kind(&s->spec) || plan == SAME) && held(s)) return -1;~if (plan == SAME && held(s)) return -1;
 flows: K on a Db2 for i table describes a routine of its name too (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~(askof = key == 'K' ? X[f].kind : 0, 0) || ~
 flows: Db2 for i's INSERT and UPDATE name generated columns (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~ AND HAS_DEFAULT IN ('N', 'Y')~
 flows: a Db2 for i table offers no CREATE (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/sql.c~"012346", "016", "056", "056", "012346"~"12346", "016", "056", "056", "012346"
@@ -244,4 +256,5 @@ flows: zq places its cursors nowhere, as nothing runs it once its command is ove
 flow sql_ch: completion offers none of ClickHouse's own words~flows FLOWS=tests/flow_sql_ch.txt~~src/snip/scope.c~if (o->kind == 'K') name(~if (0) name(
 flow sql_ch: completion offers ClickHouse's words after a dot~flows FLOWS=tests/flow_sql_ch.txt~~src/snip/scope.c~	} else if (np) {¶		int s = np < 3~	} else if (np) {¶		words(0);¶		int s = np < 3
 flow sql_ch: completion offers ClickHouse's words in FROM~flows FLOWS=tests/flow_sql_ch.txt~~src/snip/scope.c~if (!np && (k == K_DELETE || k == K_MERGE || k == K_INSERT)) words(0)~if (!np) words(0)
+flow sql_ch: two queries compared on ClickHouse, which has no list of keys~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~plan == SAME && kind(&s->spec) && !s->spec.pg~plan == SAME && (s->spec.db2 || s->spec.ora)
 flow sql_ch: a preview that finds no row says the name is unknown~flows FLOWS=tests/flow_sql_ch.txt~~src/sql/sql.c~s->db.c.brief = (s->k && s->plan != PREVIEW) ||~s->db.c.brief = s->k ||

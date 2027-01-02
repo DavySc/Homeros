@@ -1,0 +1,19 @@
+own: a string's neighbour not tried~test TESTS=sql_same~~src/sql/same.c~ || (str && n < c->len && value(~ || (str && 0 && n < c->len && value(
+own: a foreign key's NULL where the column takes none, row kept~test TESTS=sql_same~~src/sql/same.c~if (k->to >= 0 && null >= 0) V(m, null, i) = 0;~if (k->to >= 0 && null >= -1) V(m, k->col[0], i) = 0;
+own: a decimal's largest number one digit too long~test TESTS=sql~~src/sql/same.c~	if (c->f == 'n' && b) c->hi -= c->dec ? .5 : 1;¶~
+own: a year compared with a date column makes no date~test TESTS=sql~~src/sql/same.c~if (c->f == 't' && !str) return v > 1900~if (c->f == 't' && !str) return 0 && v > 1900
+own: no foreign key pointed at a row that is there~test TESTS=sql~~src/sql/same.c~for (int pass = 0; pass < 4; pass++)~for (int pass = 0; pass < 0; pass++)
+own: keys compared with their case~test TESTS=sql~~src/sql/same.c~all = all && !strcasecmp(m->v.s + a, m->v.s + b);~all = all && !strcmp(m->v.s + a, m->v.s + b);
+own: a time constant not tried~test TESTS=sql~~src/sql/same.c~(c->f == 'h' && sscanf(s, "%2d:%2d", &y, &o) == 2) || ~
+own: a rowversion column cast from a string~test TESTS=sql~~src/sql/same.c~ : !strcasecmp(c->type, "timestamp"))) c->f = 'x';~ : 0)) c->f = 'x';
+own: an all-NULL first row gives its column no type~test TESTS=sql~~src/sql/same.c~i ? "null" : "cast(null as varchar(9))"~"null"
+own: a filtered unique index read as a key~test TESTS=sql~~src/sql/names.c~ AND i.has_filter = 0~
+own: a partial unique index read as a key~test TESTS=sql~~src/sql/names.c~indisunique AND indpred IS NULL AND~indisunique AND
+own: a foreign key's columns in any order~test TESTS=sql~~src/sql/names.c~ ORDER BY 1, 2, 3, 7"~ ORDER BY 1, 2, 3"
+own: the values of DECLAREs not made up~flows FLOWS=tests/flow_sql_same.txt~~src/sql/same.c~ || constants(m, d);~;
+own: three selected statements compared as two~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~if (sel != 2) return~if (sel < 2) return
+own: the last comparison's count said of this one~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~		s->made = s->gave = 0;¶~
+own: Visual mode stays on after SPC m s~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~core_visual(E, &x, &y), keys_feed(E, KEY_ESC, 0);~core_visual(E, &x, &y);
+own: the made-up databases' count not said~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~if (s->vs == MADE) s->made = s->ran, s->gave = s->some;~if (0) s->made = s->ran, s->gave = s->some;
+own: a comparison never freed~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~	if (!s->keep) same_free(s->same), s->same = NULL;~	if (!s->keep) s->same = NULL;
+own: the second selected statement compared with itself~flows FLOWS=tests/flow_sql_same.txt~~src/sql/sql.c~return copy(&s->old, b->text, u[i][0], u[i][1]) ?~return copy(&s->old, b->text, u[i + 1][0], u[i + 1][1]) ?

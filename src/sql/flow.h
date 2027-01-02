@@ -32,6 +32,17 @@ long flow(const Text *t, size_t a, size_t z, int kind, const char *why, Str *q, 
    brackets (flow's each count too), so one the text brings along is a syntax
    error. */
 int preview(const Text *t, size_t a, size_t z, int kind, Str *q);
+/* A table a query may read; used: flow_over found it (its name alone is
+   this one only when bare) */
+typedef struct { const char *schema, *name; int bare, used; } FlowTable;
+/* The query in t's [a, z) with made (WITH's queries, "" for none) before its
+   own, so that they take the place of the n tables h they are named after:
+   each written dbo.t becomes t.  Alone in brackets, as preview's; its ORDER
+   BY left out where it decides no rows; cols: when it goes in a FROM, its
+   columns are named c1 to c<cols> (0: their own names).  0 ok, -1 out of memory, -2 a table
+   variable, -3 not one SELECT (INTO, FOR, a sequence's next number and
+   OPENQUERY too), -4 one of its own WITH's queries has a table's name. */
+int flow_over(const Text *t, size_t a, size_t z, int kind, const char *made, FlowTable *h, size_t n, int cols, Str *q);
 /* What to show after a line: its pieces in order (core.h's Buf.eol) */
 typedef struct { size_t line; int face; char s[128]; } FlowNote;
 /* The answer o[0, n) (the clients' text, net.h) to the query flow made of

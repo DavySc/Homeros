@@ -1,0 +1,7 @@
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'pg pg 127.0.0.1 postgres postgres trust pass=%s\nms mssql 127.0.0.1 sa tempdb trust pass=%s\ndir %s ms\n' "$SQL_PG_PASSWORD" "$SQL_SA_PASSWORD" "$FLOW_DIR" > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select top 1 id, a + 1 from dbo.rvm order by id\n' > s.sql
+start s.sql
+see s.sql  ms 
+keys :s/by id/by id desc/<CR><Space>ms
+see column
+see ZZZZ

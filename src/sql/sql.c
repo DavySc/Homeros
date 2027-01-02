@@ -25,6 +25,7 @@
 #include "run.h"
 #include "plan.h"
 #include "flow.h"
+#include "same.h"
 #include "sqlfmt.h"
 #include "tsql.h"
 
@@ -76,6 +77,9 @@ typedef struct Sess {
 	Str step, note;         /* the row counts asked for (FlowSteps), shown (FlowNotes) while the text is tick's */
 	unsigned long tick;
 	char why[256];          /* and the row they follow, "" all of them */
+	Same *same;             /* two queries compared (SPC m s), old the first of them; vs: at KEYS, MADE or OWN; the */
+	Str old;                /* databases both ran on, those where they gave rows */
+	int vs, ran, some, made, gave;   /* made, gave: the same of the made-up ones */
 	Str raw, dif;           /* dif: align's marks, a row's then each cell's, read from di */
 	size_t di;
 	struct Grid *fix;
@@ -88,7 +92,8 @@ typedef struct Sess {
 	size_t nmk;
 } Sess;
 
-enum { COUNTS = 3, PREVIEW = 6 };   /* Sess.plans of their own text: plan % COUNTS is a query plan, or 0 */
+enum { KEYS, MADE, OWN };   /* Sess.vs */
+enum { COUNTS = 3, PREVIEW = 6, SAME = 9 };   /* Sess.plans of their own text: plan % COUNTS is a query plan, or 0 */
 
 static Editor *E;
 /* the session whose F5 waits for the Enter that answers its :Declare
@@ -318,7 +323,7 @@ static void take(void *ctx, char *p, size_t n)
 /* n bytes of the clients' text at the end of the results
    (core_buf_append: a window on the last line follows); with no run
    going, what is held goes out */
-static void opendef(Sess *s), counted(Sess *s);
+static void opendef(Sess *s), counted(Sess *s), compared(Sess *s);
 static ToolPane results = { .how = 'j' };   /* every query's results: one size */
 static int xbuf, askx, xsplit;   /* the object explorer's buffer, 0 none; the node a password prompt is for (below); xopen's query in a window it opened */
 static int xact(Editor *e, int key);
@@ -387,7 +392,11 @@ static void end(Sess *s)
 	int ran = s->q.n != 0;
 	s->q.n = 0, s->on = 0, put(s, "", 0);
 	if (!ran) return;   /* a connection dropped between runs: the last run's line stays */
-	if (s->keep) { s->keep(s), s->keep = NULL, s->into = 0; return; }   /* the results as they were */
+	if (s->keep) {   /* the results as they were; it may start the next run, with a keep of its own */
+		void (*keep)(Sess *) = s->keep;
+		s->keep = NULL, keep(s), s->into = 0;
+		return;
+	}
 	if (s->names && (s->fd < 0 || !db_txn(&s->db))) s->names = 0, reread(s->spec.name);   /* in a transaction nobody else sees them yet: at the end of the run that ends it */
 	for (size_t i = 0; i < s->ng; i++) rows += s->g[i].rows;
 	snprintf(s->status, sizeof s->status, "%s \xc2\xb7 %zu row%s \xc2\xb7 %02lld:%02lld:%02lld.%03lld \xc2\xb7 %.*s / %s",
@@ -1380,6 +1389,14 @@ static int go(Sess *s)
 	return 0;
 }
 
+/* why two queries cannot be compared (same.h's r), said: 1, or 0 when they can */
+static int unlike(int r)
+{
+	static const char *const no[] = { "out of memory", "a table variable is empty outside its own batch: not compared", "each must be one SELECT, without INTO, FOR, a sequence's next number or a query sent to another server",
+		"a WITH query has the name of a table: not compared", "two tables have one name: not compared" };
+	return r < 0 && (core_msg(E, "sql: %s", no[-r - 1]), 1);
+}
+
 /* the query that counts the rows of b's [a, z), or previews its change, into q */
 static int made(Sess *s, const Buf *b, size_t a, size_t z, int plan, Str *q)
 {
@@ -1398,14 +1415,22 @@ static int made(Sess *s, const Buf *b, size_t a, size_t z, int plan, Str *q)
 	return 0;
 }
 
+static int copy(Str *o, const Text *t, size_t a, size_t z)
+{
+	char b[4096];
+	int bad = 0;
+	for (size_t k; !bad && a < z; a += k) k = text_read(t, a, b, z - a < sizeof b ? z - a : sizeof b), bad = !k || str_add(o, b, k);
+	return bad;
+}
+
 static int run(Sess *s, size_t a, size_t z, int plan)
 {
 	Buf *b = core_buf_find(E, s->nr);
 	if (idle(s, b)) return -1;
 	long bad = 0;
-	static Str cq;   /* the counts' or preview's own text, made before a :Declare is asked for */
+	static Str cq;   /* the counts', preview's or keys' own text, made before a :Declare is asked for */
 	s->q.n = 0;
-	if (plan >= COUNTS && made(s, b, a, z, plan, &cq)) return -1;
+	if (plan >= COUNTS && plan != SAME && made(s, b, a, z, plan, &cq)) return -1;
 	if (plan % COUNTS && (s->spec.db2 || s->spec.ora)) return core_msg(E, "sql: %s shows no query plans yet (SPC L turns the actual plan off)", s->spec.ora ? "Oracle" : "Db2 for i"), 0;
 	if (kind(&s->spec) || plan >= COUNTS) {   /* one batch (Db2's, Oracle's and ClickHouse's clients split it); a plan's statements one by one, as EXPLAIN takes one */
 		size_t (*u)[2], nu = plan % COUNTS && !s->spec.ch ? sqlfmt_units(b->path, b->text, &u) : 0;
@@ -1424,18 +1449,23 @@ static int run(Sess *s, size_t a, size_t z, int plan)
 	}
 	s->plan = plan, s->k = 0;   /* plan kept for the run a :Declare prompt's answer starts */
 	int all = z == text_len(b->text), p = kind(&s->spec) ? 0 : params(s, b);   /* only SQL Server has @variables */
-	char t[4096];
 	int oom = p < 0;
 	if (all) z = text_len(b->text);   /* the prompt's Esc took an indent away, or typed a count's text again */
 	s->text.n = 0, s->base = a;   /* the run's own copy (SqlSess.tla's Snapshot) */
-	for (size_t p = a, k; !oom && p < z; p += k)
-		k = text_read(b->text, p, t, z - p < sizeof t ? z - p : sizeof t), oom = !k || str_add(&s->text, t, k);
+	oom = oom || copy(&s->text, b->text, a, z);
 	if (oom) { core_msg(E, "sql: out of memory"); s->q.n = 0; return -1; }
 	if (p) return s->q.n = 0, 0;   /* sql_declare runs this text again */
+	if (plan == SAME) {
+		same_free(s->same), cq.n = 0;
+		s->same = same_new(kind(&s->spec), text_new(s->old.s, s->old.n), text_new(s->text.s, s->text.n), s->decl.n ? s->decl.s : "");
+		if (unlike(s->same ? same_ask(s->same, &cq) : -1)) return s->q.n = 0, -1;
+		s->q.b[0].npre = 0, s->plan = 0, s->vs = KEYS;
+	}
 	if (plan >= COUNTS) {
 		Str was = s->text;
 		s->text = cq, cq = was, s->q.b[0].z = a + s->text.n;
 		if (plan == PREVIEW) s->k = 1, core_msg(E, "sql: a preview: nothing is changed");
+		else if (plan == SAME) s->keep = compared, core_msg(E, "sql: comparing (Ctrl-C cancels)");
 		else s->keep = counted, s->tick = b->tick, core_msg(E, "sql: counting (Ctrl-C cancels)");   /* sent as gd's: the answer into raw */
 	}
 	return go(s);
@@ -1893,7 +1923,83 @@ static void counted(Sess *s)
 	core_msg(E, s->bad > 1 ? "sql: counting cancelled" : v ? "sql: %s" : *s->why ? "sql: %s (SPC m r: every row)" : "sql: rows after each step (SPC m r takes them away)", v ? v : s->why);
 }
 
-/* the statement under the cursor, run as plan (COUNTS, why its row; PREVIEW) */
+/* the next step of a comparison: both queries on the made-up databases, or on the data there is */
+static int versus(Sess *s, int vs)
+{
+	int n = vs == OWN ? 1 : SAME_DBS, bad = 0;
+	SqlBatch *q = realloc(s->q.b, (size_t)n * sizeof *q);
+	if (!q) return -1;
+	s->q.b = q, s->q.cap = (size_t)n, s->text.n = 0, s->base = 0, s->vs = vs;
+	for (int i = 0; i < n && !bad; i++) {
+		size_t a = s->text.n;
+		bad = same_db(s->same, vs == OWN ? -1 : i, &s->text);
+		q[i] = (SqlBatch){ .a = a, .z = s->text.n, .count = 1, .npre = s->decl.n };
+	}
+	if (bad) return -1;
+	s->q.n = (size_t)n, s->keep = compared;
+	return go(s), 0;
+}
+
+/* a comparison's answer, in raw: the next step, or what it found */
+static void compared(Sess *s)
+{
+	Str o = { 0 };
+	char most[120] = "", lost[40] = "";
+	int r = s->bad > 1 ? 0 : s->vs == KEYS ? 0 : same_judge(s->same, &s->raw, &o, &s->ran, &s->some), none = !r && s->vs != KEYS && !s->ran;
+	if (s->vs == MADE && s->bad <= 1) s->made = s->ran, s->gave = s->some;
+	if (s->made && s->made < SAME_DBS) snprintf(lost, sizeof lost, ", %d more an error", SAME_DBS - s->made);
+	if (s->made) snprintf(most, sizeof most, "no difference in %d made-up databases (%d gave rows%s)", s->made, s->gave, lost);
+	const char *v = s->bad > 1 ? "cancelled" : s->vs == KEYS || none || s->fd < 0 ? failure(&s->raw) : NULL;
+	if (r > 0) {
+		s->k = 1;
+		if (!show(s, 1)) {
+			clear(s), put(s, o.s, o.n);
+			snprintf(s->status, sizeof s->status, "\xe2\x9c\x97 Not the same query \xc2\xb7 %s", s->vs == OWN ? "on your own data" : "on a made-up database, above");
+			core_msg(E, "sql: not the same: %s", s->vs == OWN ? "the rows below are in one of the two only" : "a made-up database below shows it");
+		}
+	} else if (r < 0) core_msg(E, "sql: out of memory");
+	else if (v) core_msg(E, "sql: %s%s%s", most, *most ? "; your own data: " : "", v);
+	else if (s->vs == OWN) core_msg(E, "sql: %s%s your own data (no proof)", *most ? most : "no difference", *most ? ", none on" : " on");
+	else {
+		int t = s->vs == KEYS ? same_tables(s->same, &s->raw) : 0;
+		if (unlike(t)) {}
+		else if (versus(s, t ? MADE : OWN)) core_msg(E, "sql: out of memory");
+		else if (s->keep) core_msg(E, "sql: %s%scomparing on %s (Ctrl-C cancels)", most, *most ? "; " : "", t ? "made-up databases" : "your own data");
+	}
+	str_free(&o), core_changed = 1;
+	if (!s->keep) same_free(s->same), s->same = NULL;
+}
+
+/* the two statements to compare: the selection's, else the one under the
+   cursor, at [*a, *z), and before it was changed: its file's of the same
+   number.  The first into s->old.  0 ok, -1 msg set. */
+static int pair(Sess *s, Buf *b, size_t *a, size_t *z)
+{
+	int lines = E->ks.visual;
+	size_t (*u)[2], x = *a, y = *z, i = 0, no, sel = 0;
+	if (lines) core_visual(E, &x, &y), keys_feed(E, KEY_ESC, 0);
+	size_t n = sqlfmt_units(b->path, b->text, &u);
+	s->old.n = 0;
+	if (lines) {
+		for (size_t j = 0; j < n; j++) if (u[j][1] > x && u[j][0] < y && !sel++) i = j;
+		if (sel != 2) return core_msg(E, "sql: select two statements to compare"), -1;
+		*a = u[i + 1][0], *z = u[i + 1][1];
+		return copy(&s->old, b->text, u[i][0], u[i][1]) ? core_msg(E, "sql: out of memory"), -1 : 0;
+	}
+	while (i < n && u[i][0] != x) i++;
+	int dos;
+	FileId id;
+	Text *t = file_text(b->full, &dos, &no, &id);
+	if (!t) return core_msg(E, "sql: the saved file cannot be read"), -1;
+	size_t m = sqlfmt_units(b->path, t, &u);
+	int bad = m == n && copy(&s->old, t, u[i][0], u[i][1]);
+	text_free(t);
+	if (bad) return core_msg(E, "sql: out of memory"), -1;
+	if (m != n) return core_msg(E, "sql: the saved file has %zu statements, this one %zu: select the two to compare", m, n), -1;
+	return 0;
+}
+
+/* the statement under the cursor, run as plan (COUNTS, why its row; PREVIEW; SAME) */
 static int here(Editor *e, int plan, const char *why)
 {
 	E = e;
@@ -1905,16 +2011,23 @@ static int here(Editor *e, int plan, const char *why)
 	if (idle(s, b)) return -1;
 	/* an error while it runs (a value that is no number) would roll the
 	   transaction back there, whatever XACT_ABORT says (measured) */
-	if (!kind(&s->spec) && held(s)) return -1;
+	if ((!kind(&s->spec) || plan == SAME) && held(s)) return -1;
+	if (plan == SAME && kind(&s->spec) && !s->spec.pg) return core_msg(e, "sql: two queries are compared on SQL Server and PostgreSQL only"), -1;
 	size_t (*u)[2], n = sqlfmt_units(b->path, b->text, &u), i = 0, l = e->win->line;
 	while (i < n && text_line_of(b->text, u[i][1]) < l) i++;
 	if (i == n || text_line_of(b->text, u[i][0]) > l) return core_msg(e, "sql: no statement under the cursor"), -1;
 	if (plan == COUNTS) snprintf(s->why, sizeof s->why, "%s", why);
-	return run(s, u[i][0], u[i][1], plan);
+	size_t a = u[i][0], z = u[i][1];
+	if (plan == SAME) {
+		if (pair(s, b, &a, &z)) return -1;
+		s->made = s->gave = 0;
+	}
+	return run(s, a, z, plan);
 }
 
 int sql_count(Editor *e, const char *why) { return here(e, COUNTS, why); }
 int sql_preview(Editor *e) { return here(e, PREVIEW, ""); }
+int sql_same(Editor *e) { return here(e, SAME, ""); }
 
 int sql_results(Editor *e)
 {

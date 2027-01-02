@@ -30,7 +30,7 @@ P18 | built | SQL formatting and checking | src/sqlfmt | Bombus built in: format
 P19 | built | Snippets and SQL completion | src/snip | Davy's snippet catalogue with tab stops, context-aware SQL completion, Lean's abbreviations
 P20 | built | Folds | src/fold | Neovim's fold.c with foldexpr, z keys
 P21 | built | Inline images | src/image | stb_image and nanosvg, Org LaTeX previews
-P22 | partial | SQL client | src/sql | SQL Server (named instances), PostgreSQL, Oracle and ClickHouse clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server, PostgreSQL and ClickHouse, a guard on an open transaction, K describes an object, gd opens a definition, SPC m r and :Why count the rows after each step of a query, SPC m p shows what an UPDATE or DELETE would do; Db2 for i the same without plans
+P22 | partial | SQL client | src/sql | SQL Server (named instances), PostgreSQL, Oracle and ClickHouse clients, SSMS results grid, F5, :Connect, :Declare, cancel, :Compare across databases, query plans (SPC l, SPC L) on SQL Server, PostgreSQL and ClickHouse, a guard on an open transaction, K describes an object, gd opens a definition, SPC m r and :Why count the rows after each step of a query, SPC m p shows what an UPDATE or DELETE would do, SPC m s whether a query still gives the rows its saved text gives; Db2 for i the same without plans
 P23 | partial | Debugger | src/debug | first slice: C on Windows with Visual Studio's keys (F5, F9, F10, F11), Call Stack, Locals and Watch, Memory and Disassembly (Zydis built in, pinned in src/debug/zydis.nix); on Linux the engine with DWARF (lines, functions, scopes: breakpoints by line, line steps; the call stack and Step Out from .eh_frame, checked at every instruction; measured on C, C++ and Zig programs; frames in shared libraries not unwound yet); variables and their types from DWARF (C by gcc and clang, Zig by both backends; Zig's slices, optionals and error unions as Zig's own debugger scripts show them); for C# on Linux, homeros-clr on the runtime's ICorDebug: breakpoints, steps (Just My Code), Call Stack, Locals, Watch 1, unhandled exceptions, Shift+F5
 P24 | paused | Racket | src/racket | colours, indent, DrRacket's Run with interactions
 
@@ -105,7 +105,7 @@ F4.18 | out | eshell, M-x, eval | |
 F4.19 | partial | GitHub and Azure DevOps | | P17; the inbox (SPC g i), a pull request to read and review, a story or issue to read and change, a build and its logs
 F5.1 | partial | Lean | | see the Lean row of the languages
 F5.2 | partial | C/C++ | | SPC m a/m/g/b/r/t/T, :CMake, :make, the debugger on Windows (:Debug, F5); no SPC m d or m s
-F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer, the rows after each step of a query (SPC m r, :Why), an UPDATE or DELETE before it happens (SPC m p); no statement objects
+F5.3 | partial | SQL | | SSMS's F5 and grid, K object info, F8 object explorer, the rows after each step of a query (SPC m r, :Why), an UPDATE or DELETE before it happens (SPC m p), whether a changed query is still the same (SPC m s); no statement objects
 F5.4 | partial | Markdown | | rendered view; no list continuation, sections or code-block editing
 F5.6 | paused | Racket | | P24
 F5.8 | partial | Zig | | see the Zig row of the languages

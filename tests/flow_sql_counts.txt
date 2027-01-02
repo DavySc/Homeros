@@ -57,8 +57,8 @@ see where v.n > @lim                    2  drops 1
 keys ggVGcselect * from @t t<Esc><Space>mr
 see this reads a table variable
 not :Declare @t
-keys ggVGcbegin tran;<Esc><F5>
-see Query executed
+keys ggVGcbegin tran; print 'be' + 'gun';<Esc><F5>
+see begun
 keys ggVGcselect *<CR>from (values (1)) v (n)<Esc><Space>mr
 see a transaction is open: COMMIT or ROLLBACK it first
 keys ggVGcrollback; print 'un' + 'done';<Esc><F5>
@@ -79,8 +79,8 @@ keys ggVGcupdate ##hup set credit = 1; delete from ##hup;<Esc>gg<Space>mp
 see new credit
 keys ggVGcselect sum(credit) + 2000 as total from ##hup;<Esc><F5>
 see 2030
-keys ggVGcbegin tran;<Esc><F5>
-see Query executed
+keys ggVGcbegin tran; print 'begun' + ' again';<Esc><F5>
+see begun again
 keys ggVGcdelete from ##hup<Esc><Space>mp
 see a transaction is open: COMMIT or ROLLBACK it first
 keys ggVGcrollback; drop table ##hup; print 'gone' + ' again';<Esc><F5>
@@ -91,13 +91,16 @@ see connect by level < 5)   4 rows
 see from t                                                      4 rows
 see where n > 1                                                 3  drops 1
 see group by mod(n, 2)                                          2 groups
+# (a row first: the results before had 0 rows too, and would pass for these)
+keys ggVGcselect 900 + 9 from dual;<Esc><F5>
+see 909
 keys ggVGccreate table hup (id int, credit int);<Esc><F5>
-see Query executed
+see 0 rows
 keys ggVGcinsert into hup values (1, 10);<Esc><F5>
 see 1 row
 keys ggVGcupdate hup h set h.credit = h.credit * 7 where id = 1<Esc><Space>mp
 see 70
 keys ggVGcdrop table hup;<Esc><F5>
-see Query executed
+see 0 rows
 keys :q!<CR>:q!<CR>
 end
