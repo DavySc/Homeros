@@ -1,0 +1,9 @@
+caught: 3787 sequences: 3 differ from Neovim	M1 open_line: core_changing always set	142s
+NOT CAUGHT	M8 gq: marks in the blanks move too	226s
+NOT CAUGHT	M9 gq: a mark on the first moved character stays	239s
+NOAPPLY	M10 page key: only Page Down lets { indent again
+caught: 3787 sequences: 2 differ from Neovim	M11 mouse: a drag does not move the cell a double click needs	150s
+NOT CAUGHT	M16 open_line: core_changing only in Insert mode	238s
+NOT CAUGHT	M18 wheel: only a wheel that scrolled sets the cell	271s
+NOT CAUGHT	M3 open_line: the removed special case back	242s
+NOT CAUGHT	M10 page key: only Page Down lets { indent again	217s

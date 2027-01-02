@@ -1,0 +1,14 @@
+TypeError: ord() expected a character, but string of length 7 found
+enter 11 500 {"DIFF/base diff": 3, "same/base diff": 5, "same/base same": 492}
+block 11 500 {"DIFF/base diff": 37, "DIFF/base diff known": 5, "same/base diff": 2, "same/base same": 456}
+paste 11 500 {"DIFF/base diff": 58, "nvim none": 1, "same/base diff": 1, "same/base same": 440}
+wheel 11 500 {"DIFF/base diff": 274, "DIFF/base diff known": 1, "same/base diff": 13, "same/base same": 212}
+gopage 11 500 {"same/base same": 500}
+gq 12 500 {"DIFF/base diff": 18, "same/base diff": 26, "same/base same": 456}
+enter 12 500 {"DIFF/base diff": 5, "DIFF/base diff known": 1, "same/base diff": 2, "same/base same": 492}
+block 12 500 {"DIFF/base diff": 52, "DIFF/base diff known": 4, "same/base same": 444}
+paste 12 500 {"DIFF/base diff": 46, "same/base diff": 2, "same/base same": 452}
+wheel 12 500 {"DIFF/base diff": 297, "DIFF/base diff known": 5, "same/base diff": 10, "same/base same": 188}
+gopage 12 500 {"DIFF/base diff": 3, "same/base same": 497}
+wheel 21 400 {"DIFF/base diff": 56, "same/base diff": 11, "same/base same": 333}
+gq 13 300 {"DIFF/base diff": 8, "same/base diff": 20, "same/base same": 272}
