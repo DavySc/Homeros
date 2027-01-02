@@ -1,0 +1,16 @@
+mine: a composing character of the pattern must come in the pattern's order~test TESTS=keys_regex~~src/keys/regex.c~				long k = cp;¶~				static long kk; long k = i == n->b ? cp : kk; kk = 0;¶
+mine: a character typed with composing characters matches on any base~test TESTS=keys_regex~~src/keys/regex.c~			return n->a < 0 || ch == n->a ? len : -1;~			return len;
+mine: only the first composing character of the pattern is read~test TESTS=keys_regex~~src/keys/regex.c~		for (; rp < z; rp += cplen(rp)) range(cpat(rp), 0);~		if (rp < z) range(cpat(rp), 0), rp = z;
+mine: an escaped character takes no composing characters~test TESTS=keys_regex~~src/keys/regex.c~	const char *s = at + (*at == '\\' && at[1]), *z~	const char *s = at, *z
+mine: a match may end before a composing character at a line's second byte~test TESTS=keys_regex~~src/keys/regex.c~			if (c && c < ml_len(l) && composes(~			if (c > 1 && c < ml_len(l) && composes(
+mine: V # on the selection's first column counts no extra match~test TESTS=~~src/keys/normal.c~(VIsual_mode == 'V' ? W->col > 0 : lt(VIsual, cur()))~(VIsual_mode != 'V' && lt(VIsual, cur()))
+mine: # on a selection made upwards counts an extra match~test TESTS=~~src/keys/normal.c~((long)W->line > VIsual.lnum || ~((long)W->line != VIsual.lnum || 
+mine: Visual * stops at the first line break~test TESTS=~~src/keys/normal.c~		buf[k++] = c == '\n' ? 'n' : c;~		if (c == '\n') { k--; break; }¶		buf[k++] = c;
+mine: Visual * stays in Visual mode~test TESTS=~~src/keys/normal.c~	nv_esc(cap);¶	if (k == 2)~	if (k == 2)
+mine: Visual * ignores its count~test TESTS=~~src/keys/normal.c~	search_set(buf, back ? '?' : '/');¶~	search_set(buf, back ? '?' : '/'); cap->count1 = 1;¶
+mine: after ? Visual * still searches backward~test TESTS=~~src/keys/search.c~	off.dir = dir;~	if (dir == '?') off.dir = dir;
+mine: Visual * keeps the offset of the search before~test TESTS=~~src/keys/search.c~	off_reset();¶	off.dir = dir;~	off.dir = dir;
+mine: Visual * leaves \V out~test TESTS=~~src/keys/normal.c~	char buf[sizeof E->cmd + 1] = "\\V";~	char buf[sizeof E->cmd + 1] = "\\M";
+mine: Visual g* searches for the selection too~test TESTS=~~src/keys/normal.c~	if (VIsual_active && !g && VIsual_mode != 22) {~	if (VIsual_active && VIsual_mode != 22) {
+mine: a block's * searches for the selection~test TESTS=~~src/keys/normal.c~	if (VIsual_active && !g && VIsual_mode != 22) {~	if (VIsual_active && !g) {
+mine: a selection one byte too long is searched for cut short~test TESTS=~~src/keys/normal.c~	if (a + 1 < z) { core_msg(E, "The sel~	if (a + 2 < z) { core_msg(E, "The sel

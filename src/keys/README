@@ -15,7 +15,13 @@ Not built (FEATURES.md section 2), part two of package 5:
   tests/test_keys_ex.c checks them against nvim on random keys (cursor,
   error, text); measured 2026-11-19, seed 1, 3,000 searches: 0 differ.
   Not built yet: ";" between searches (/x/;/y), 'incsearch', the search
-  history, Visual-mode * and #, register "/.
+  history, * and # on a Visual block (v and V search for the selected
+  text, Neovim's default maps, up to the 255 bytes of a pattern here),
+  . or a class with a combining mark after it as one atom, a part of a
+  character alone (a flag's first half, the man in a family, a thumb
+  without its skin tone),
+  register "/, and case folding: a search that ignores case compares lower
+  case letters, so ß finds ẞ and ς misses σ, each the other way in Neovim.
   'hlsearch' (keys_hl(), next_search_hl() from the window's top line),
   :noh[lsearch] and CTRL-L (Neovim's default map, Normal mode): the same
   test compares the cells 'hlsearch' changes on Neovim's screen (80
@@ -139,13 +145,16 @@ Neovim's own oddities, not copied:
   one matches e and leaves the accent).  Ours follows the NFA engine, which
   Neovim uses unless a pattern needs the other: a class or collection
   matches the letter by its base, a repeated character takes the e and
-  leaves the accent, a match never ends before an accent.  The random test
+  leaves the accent, a match never ends before an accent, and a character
+  typed with its accents matches one that has them all (Neovim looks at six
+  of the text's).  A combining mark is what joins a space: 553 code points
+  more than in Neovim's patterns (vowel signs of Indic scripts, U+200D, the
+  skin tones), which alone find the character that carries them.  But the NFA engine
+  misses a match whose first character comes again with an accent (a\u0301
+  after an a: /aa\u0301), which the other finds, and ours.  The random test
   takes either engine's answer (and none where Neovim loops or gives E363);
   the 4 cases neither gives have a literal e next to the accented letter,
   one listed in the test's KNOWN.
-- a search for a tab or a control character with a combining mark after it:
-  none for Neovim, whose patterns take the two as one character; l, f and x
-  take them as two there, as all of ours do, which finds it.
 - where Neovim's two engines differ elsewhere, ours gives the backtracking
   one's answer: \@> (:%s/\v @>foo// misses "  foo.bar" in the default
   engine, /z\@>\n\w\{-1,} is E486 there), and a \_[] collection under :s
