@@ -10,7 +10,7 @@
 [packages]
 P0 | built | Thin editor, headers, harness | src/str src/date src/paint src/kitten src/shada | the headers, the check (make check, make planted) and CI; shared modules: strings, dates, the window painter, the save kitten, recent files
 P1 | built | Text rope | src/text | rope, differential fuzzing against an array, Frama-C proofs of its kernels (PR 189)
-P2 | partial | Undo tree and its saved file | src/undo | the tree, matched against Neovim's; undo_write and undo_read exist but nothing calls them, so undo is not kept across restarts (F1.6); no :earlier
+P2 | partial | Undo tree and its saved file | src/undo | the tree, matched against Neovim's, kept across restarts (F1.6); no :earlier
 P3 | built | Unicode kernels | src/uni | graphemes, widths, UTF-16, with Frama-C result contracts
 P4 | built | Editor core | src/core | buffers, windows, splits, frames (SPC 5), scrolling, wrapping, folds drawn, conceal, status and command lines, completion popup, floats; traces against Neovim
 P5 | partial | Vim keys | src/keys | most of FEATURES.md section 2 against nvim --headless; missing are :g, :norm, :d, :y, :set, :earlier, :later, :sp, :vs, :b, a bar between commands, the ! = and gc operators (= only for Racket) and section 3 but multiple cursors (F3.7)
@@ -56,7 +56,7 @@ F1.2 | built | Line numbers | |
 F1.3 | partial | Wrap | | off by default; no toggle key
 F1.4 | built | Indent | |
 F1.5 | built | Search case | |
-F1.6 | partial | Undo | | the tree, 1,000 levels; not kept across restarts (P2)
+F1.6 | built | Undo | | the tree, 1,000 levels, kept across restarts
 F1.7 | built | scrolloff | |
 F1.8 | planned | :s preview | | :s works; no inccommand preview
 F1.9 | built | Visual block | |
@@ -65,7 +65,7 @@ F1.11 | built | Y | |
 F1.12 | built | Ligatures | |
 F1.13 | built | After a crash | |
 F1.14 | built | Bracket pairs | | every language with brackets; a CASE's END keeps the keyword's colour
-F1.15 | built | Session | | files, frames, splits and cursors; not undo (F1.6) nor Windows' own restart
+F1.15 | built | Session | | files, frames, splits and cursors; not Windows' own restart
 F1.16 | built | End of buffer | |
 F2.1 | partial | Core Vim | | see P5's missing commands; no digraphs (C-k), spell or :norm
 F2.2 | partial | Neovim 0.12 defaults | | [q ]q, [d ]d, [<Space>, C-w d, gO, gra gri grn grr grt, gd, K, C-]; no [b ]b, [l ]l, [a ]a, [t ]t, grx, gx, gD

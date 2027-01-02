@@ -1,6 +1,7 @@
 # Plants for src/racket/ (format in tools/planted.sh); test_racket needs racket on PATH.
 racket: an idle report is not heard, so Ctrl-C after a break is still taken (test_racket)~test TESTS=racket~~src/racket/racket.c~		if (k > R.done) R.done = k;~		(void)k;
 racket: a location names the line after its own (test_racket)~test TESTS=racket~~src/racket/racket.c~text_lines(b->text) - !!R.open, .file~text_lines(b->text), .file
+racket: a run stays hidden by a zoom (test_racket)~test TESTS=racket~~src/racket/racket.c~	core_unzoom(e);¶~
 racket: keys typed right after output that ends in a line break come before the input and are lost (test_racket)~test TESTS=racket~~src/racket/racket.c~	R.in = text_len(b->text) - 1 - sp;~	R.in = text_len(b->text) - sp;
 racket: Enter's blank line stays above the output (test_racket)~test TESTS=racket~~src/racket/racket.c~	R.open = 2;~	R.open = 1;
 racket: the error's offset counts characters, not bytes (test_racket)~test TESTS=racket~~src/racket/bridge.c~(u8 0 at) (u8 at~at (u8 at

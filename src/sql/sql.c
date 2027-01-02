@@ -1253,7 +1253,7 @@ static void dress(Sess *s)   /* the current buffer, s's results */
    2026-12-06: F5 writes there and stays put).  0 ok, -1 msg set. */
 static int show(Sess *s, int any)
 {
-	if (s->res && core_buf_shown(E, s->res)) return 0;
+	if (s->res && core_buf_shown(E, s->res)) { core_unzoom(E); return 0; }
 	if (any && s->res && core_buf_elsewhere(E, s->res)) return 0;
 	long k, one = 0;   /* one results split; the query's comparison, all of it (Davy, 2026-12-07) */
 	for (size_t i = 0; i < nS; i++)
@@ -1808,7 +1808,7 @@ int sql_key(Editor *e, int key)
 	W = NULL, *pickfor = 0;
 	if (key == KEY_F8) {   /* from any mode, ended as Esc ends it: SSMS's F8 lands ready to move */
 		E = e;
-		if (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);
+		while (e->mode != MODE_NORMAL || e->ks.visual) keys_feed(e, KEY_ESC, 0);   /* twice after Insert's CTRL-R */
 		return xtoggle(e), 1;
 	}
 	if (key == KEY_F5 && xbuf && e->buf->nr == xbuf && e->ks.visual) return E = e, xcompare(e), 1;

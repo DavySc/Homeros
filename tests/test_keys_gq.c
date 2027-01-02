@@ -462,7 +462,7 @@ static void zig(void)
 
 int main(void)
 {
-	CHECK(mkdtemp(dir));
+	CHECK(mkdtemp(dir) && !setenv("XDG_STATE_HOME", dir, 1));
 	snprintf(sub, sizeof sub, "%s/sub", dir);
 	CHECK(!mkdir(sub, 0700));
 	snprintf(file, sizeof file, "%s/a.sql", sub);
@@ -563,6 +563,16 @@ int main(void)
 	keys(&e, ":wa\n");
 	CHECK(!race && !core_modified(un) && !strcmp(disk(old), "yxxold\n") && strstr(e.msg, "another program replaced the file first"));
 	core_free(&e);
+	/* its undo is kept too (F1.6) */
+	CHECK(!core_open(&e, txt) && core_undo(&e, 0) >= 0);
+	core_free(&e);
+	/* with no place for the undo, what the formatter said still comes first */
+	CHECK((h = fopen(file, "w")) && fputs("select (\n", h) >= 0 && !fclose(h));
+	CHECK(!setenv("XDG_STATE_HOME", "/dev/null", 1) && !core_open(&e, file));
+	keys(&e, "ix\033x:w\n");
+	CHECK(strstr(e.msg, "1 statement kept as written; ") == e.msg && strstr(e.msg, " written"));
+	core_free(&e);
+	CHECK(!setenv("XDG_STATE_HOME", dir, 1));
 
 	/* a .sql file formatted by :wa: as by its own :w, where a window shows
 	   it the cursor stays on its text; hidden, u puts the cursor in it */
@@ -640,7 +650,9 @@ int main(void)
 	clang();
 	csharp();
 	zig();
-	unlink(file); unlink(txt); rmdir(sub); rmdir(dir);
+	char rm[sizeof dir + 8];
+	snprintf(rm, sizeof rm, "rm -r %s", dir);
+	CHECK(!system(rm));
 	puts("test_keys_gq: ok");
 	return 0;
 }

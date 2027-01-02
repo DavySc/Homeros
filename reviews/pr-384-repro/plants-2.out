@@ -1,0 +1,69 @@
+NOT CAUGHT	mine2: a start refused for want of memory leaves the buffer half made
+caught	mine2: the fresh tree leaks when a kept one is read
+NOT CAUGHT	mine2: undo of a crash's text forgets the file was empty
+caught	mine2: a cut undo file of 8 to 39 bytes is read past its end
+NOT CAUGHT	mine2: the undo file for everybody to read
+NOT CAUGHT	mine2: the kept tree's hook is the fresh tree's (none)
+caught	mine2: what a crash left is put on the file's text only when no undo was kept
+NOT CAUGHT	mine2: undo kept for the file as named, not the file it is (a link)
+NOT CAUGHT	mine2: a save that another program's version was kept aside from keeps no undo
+caught	core: followers hear of an edit before its memory is there
+NOT CAUGHT	main: a key the git window holds spins the loop (tests/watch.py)
+caught	undo: a failed undo counts as done
+caught	undo: a group's first edits stay undone when a later one finds no memory
+caught	journal: record sum not checked
+caught	journal: torn tail left before appending
+caught	journal: no lock
+caught	journal: no new base after a save
+caught	journal: due counted from the last record
+caught	journal: sync without fdatasync
+caught	journal: a sync the disk refuses counts as done (Journal.tla deaf)
+caught	journal: a new base behind what a refused sync may have lost
+caught	journal: a save leaves the old durable length
+caught	journal: a sync that works counts a base that failed
+caught	journal: directory never fsynced
+caught	journal: readable by others
+caught	journal: no new base after a failed append (review of PR 16, 2)
+caught	journal: a record that does not apply blocks the journal (review of PR 16, 2)
+caught	journal: an edit appended without a base (review of PR 16, 2)
+caught	journal: an older build's journal not recovered
+caught	journal: an older build's base sum not checked
+caught	journal: the base's text left out of its sum
+caught	file: stdpath reads the data variable for state
+caught	journal: a new base cuts the old one off first, so a full disk or a kill leaves neither
+caught	journal: only the first base is read back
+caught	journal: one read for the whole journal, which gives 2 GiB at most
+caught	journal: a new base after a torn piece that could not be cut off
+caught	journal: a torn second base takes the text before it along
+caught	journal: a refused sync cuts off what a crash left
+caught	journal: records go behind a torn tail that could not be cut off
+caught	journal: a journal the disk refuses when recovered counts as on it
+caught	journal: a text without a name takes the number of one a crash left (Session reuse)
+caught	journal: a file whose folder is gone has no journal
+caught	journal: what holds no text counts as left by a crash
+caught	journal: looking at what a crash left removes it (Session sweep)
+caught	journal: what a newer build wrote is cut off and removed
+caught	journal: a start keeps each journal's lock while it reads it (review of PR 352, 1)
+caught	journal: a text without a name is listed as a file
+caught	journal: a look goes on as an open and cuts what it looks at (review of PR 352, 11)
+caught	journal: the base's sum taken after a write that stopped short moved its pieces on
+caught	undo cap: 1,000 changes kept instead of 1,001
+caught	undo file: a change that does not apply is accepted
+caught	undo file test: the clock ticks between the two copies' ops
+caught	undo file: numbers from the file taken as they are
+caught	undo file: a newhead that is not the newest change accepted
+caught	undo: a count at the end of long's range overflows (review finding 5)
+caught	undo: flags after an undo are the group's after
+caught	undo file: the saved cursor is lost
+caught	undo: the span ends too early after a redo
+caught	str: base64 drops the bits left at the end (test_str)
+caught	str_lines: the unfinished tail is dropped (test_str)
+caught	str_lines: a line's earlier pieces are lost (test_str)
+caught	str: a text longer than the room is left cut
+caught	str: the text that just fills the room loses its NUL's place
+caught	str: a long text formatted again at the room's length
+caught	str: a failed str_addf leaves its cut text after the NUL's place
+caught	str_hash: another start value, so journals written before are refused (test_str)
+caught	str_hash: another prime (test_str)
+caught	str_addurl: ? goes into a URL as it is
+END

@@ -55,6 +55,15 @@ int ftruncate(int fd, off_t n)
 	cutlook |= (fcntl(fd, F_GETFL) & O_ACCMODE) == O_RDONLY;
 	return nocut ? -1 : (int)syscall(SYS_ftruncate, fd, n);
 }
+static int wrote = -1;   /* writes until the disk is full, -1 never: each takes 1 byte, a signal in between */
+ssize_t write(int fd, const void *b, size_t n)
+{
+	static int sig;
+	if (wrote < 0) return syscall(SYS_write, fd, b, n);
+	if (!wrote) { errno = ENOSPC; return -1; }
+	if ((sig = !sig)) { errno = EINTR; return -1; }
+	return wrote--, syscall(SYS_write, fd, b, 1);
+}
 int fsync(int fd) { fsyncs++; return (int)syscall(SYS_fsync, fd); }
 
 static char dir[] = "/tmp/homeros-journal-XXXXXX", path[256], jname[700];
@@ -750,6 +759,33 @@ static void durable(void)
 	puts("  durable within a second: due counts down from the first unsynced record; sync is fdatasync, the directory once; owner only; a failed append followed by a new base; a record that does not apply ends the journal");
 }
 
+/* what is kept for a file (file_keep), whatever the system says */
+static void keeps(void)
+{
+	static char longer[2 * PATH_MAX], home[PATH_MAX];
+	char *p;
+	size_t n;
+	CHECK(!file_kept("undo", path, &p, &n) && !p && !n);
+	CHECK(!file_keep("undo", path, "a longer one", 12));
+	wrote = 9;   /* the longer one is gone from the first byte on */
+	CHECK(!file_keep("undo", path, "short", 5) && wrote == 4);
+	wrote = -1;
+	CHECK(!file_kept("undo", path, &p, &n) && n == 5 && !memcmp(p, "short", 5));
+	free(p);
+	wrote = 2;
+	CHECK(file_keep("undo", path, "full", 4) == -1 && errno == ENOSPC);
+	wrote = -1;
+	nocut = 1;
+	CHECK(file_keep("undo", path, "x", 1) == -1);
+	nocut = 0;
+	CHECK(file_keep("undo", "no/such/folder", "x", 1) == -1 && file_kept("undo", "no/such/folder", &p, &n) == -1 && !p);
+	snprintf(home, sizeof home, "%s", getenv("XDG_STATE_HOME"));
+	memset(longer, 'x', sizeof longer - 1);
+	CHECK(!setenv("XDG_STATE_HOME", longer, 1) && file_keep("undo", path, "x", 1) == -1 && file_kept("undo", path, &p, &n) == -1 && !p);
+	CHECK(!setenv("XDG_STATE_HOME", home, 1));
+	puts("  kept beside a file: written whole through short writes and signals; a full disk, no cut, no folder and a name too long said");
+}
+
 int main(void)
 {
 	CHECK(mkdtemp(dir));
@@ -774,6 +810,7 @@ int main(void)
 	looked_at();
 	between();
 	durable();
+	keeps();
 	puts("test_file_journal: recovered after kill -9, torn and corrupt tails dropped, one editor per file");
 	return 0;
 }

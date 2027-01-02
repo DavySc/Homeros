@@ -1,0 +1,1 @@
+mine: the composing characters of the pattern must come in its order~test TESTS=keys_regex~~src/keys/regex.c~			for (int i = n->b; i < n->c; i++) {¶				long k = cp;~			long k = cp;¶			for (int i = n->b; i < n->c; i++) {

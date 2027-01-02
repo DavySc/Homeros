@@ -7,8 +7,6 @@ undo tree: :earlier Nf does not count changes since the last write~undo-diff UND
 undo cap: the redo branch it cannot reconnect is kept~undo-diff UNDO_N=1000~~src/undo/undo.c~if (f == old) freebranch(u, f, &old);~if (0) ;
 undo cap: 1,000 changes kept instead of 1,001~test TESTS=undo_file~~src/undo/undo.c~while (u->numhead > UNDO_LEVELS && u->oldhead) {~while (u->numhead >= UNDO_LEVELS && u->oldhead) {
 undo file: a change that does not apply is accepted~test TESTS=undo_file~~src/undo/undo.c~if (!bad) bad = check_text(c, u->oldhead);~if (!bad) bad = 0 && check_text(c, u->oldhead);
-undo file: SHA-256 with a wrong round constant~test TESTS=undo_file~~src/undo/undo.c~0x428a2f98~0x428a2f99
-undo file: SHA-256 rotates two working words in the wrong order~test TESTS=undo_file~~src/undo/undo.c~v[2] = v[1]; v[1] = v[0];~v[1] = v[0]; v[2] = v[1];
 undo hook: told after the change instead of before~fuzz FUZZERS=undo FUZZ_SECONDS=30~~src/undo/undo.c~	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);¶	text_delete(t, e->pos, nd);~	text_delete(t, e->pos, nd);¶	if (u->hook) u->hook(u->ctx, t, e->pos, nd, ins, ni);
 undo file test: the clock ticks between the two copies' ops~test TESTS=undo_file~~tests/test_undo_file.c~			rng = s;~			rng = s;¶			now++;
 undo file: numbers from the file taken as they are~test TESTS=undo_file~~src/undo/undo.c~	if (v[0] >= MAX_NR || v[1] > v[0] || v[2] >= MAX_NR || v[3] > v[2] || v[4] >= MAX_TIME) goto out;¶~
@@ -17,8 +15,27 @@ undo: flags after an undo are the group's after~test TESTS=undo_span~~src/undo/u
 undo file: the saved cursor is lost~test TESTS=undo_span~~src/undo/undo.c~h->cur = (UndoCursor){ (size_t)w[7], (size_t)w[8], (unsigned)w[9] };~h->cur = (UndoCursor){ 0, 0, 0 };
 undo: the span ends too early after a redo~test TESTS=undo_span~~src/undo/undo.c~tail = l - e->pos - e->nins;¶			l = l - e->nins + e->ndel;~tail = l - e->pos;¶			l = l - e->nins + e->ndel;
 undo: a count at the end of long's range overflows (review finding 5)~test TESTS=undo_file~~src/undo/undo.c~	if (step > MAX_TIME) step = MAX_TIME;¶	if (step < -MAX_TIME) step = -MAX_TIME;¶~
-undo: Linux's fsync called on Windows (the Windows compile check)~compilers~~src/undo/undo.c~#define fsync _commit   /* msvcrt's fsync: FlushFileBuffers on the handle */~
 undo: a count held in long, 32 bits on Windows (the Windows compile check)~compilers~~src/undo/undo.c~	long long step = n;~	long step = n;
-undo: Windows' rename() over an existing undo file (the Windows check)~compilers~~src/undo/undo.c~	if (!r && !MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {~	if (!r && rename(tmp, path)) {
 undo: a failed undo counts as done~test TESTS=core_nomem~~src/undo/undo.c~	if (undoredo(u, t, h, 1, w)) return -1;¶	u->curhead = h;¶	return 1;~	u->curhead = h;¶	return undoredo(u, t, h, 1, w) ? -1 : 1;
 undo: a group's first edits stay undone when a later one finds no memory~test TESTS=core_nomem~~src/undo/undo.c~			while (k--) step(u, t, &h->e[undo ? h->n - 1 - k : k], !undo);~
+undo file: its sum not looked at, so a torn one is believed (UndoKeep_torn, UndoKeep_nostamp)~test TESTS=undo_file~~src/undo/undo.c~	if (memcmp(p + 8, h, sizeof h) || get(&in, &tl)~	if (get(&in, &tl)
+undo file: the text left out of its sum (UndoKeep_nostamp)~test TESTS=undo_file~~src/undo/undo.c~	for (; (k = text_read(t, at, b, sizeof b)); at += k) str_sum(h, b, k);~	(void)at, (void)k, (void)t, (void)b;
+undo file: a shorter one leaves the end of the longer~test TESTS=core_undo_kept~~src/file/load.c~	int r = ftruncate(fd, 0) || file_write_all~	int r = file_write_all
+win: a file kept shorter leaves the end of the longer~win WIN=file~~src/file/load.c~	int r = ftruncate(fd, 0) || file_write_all~	int r = file_write_all
+core: :w keeps no undo (UndoKeep_nowrite)~test TESTS=core_undo_kept~~src/core/core.c~	int r = undo_keeps(b) && (undo_write~	int r = 0 && (undo_write
+core: a crash's text is shown without a change of its own (UndoKeep_ontree)~test TESTS=core_undo_kept~~src/core/core.c~	int r = !p || undo_record(b->undo, 0, p,~	int r = !p || undo_record(undo_new(), 0, p,
+core: a start with no memory for the change a crash's text becomes goes on without it~test TESTS=core_nomem~~src/core/core.c~	if (r) { text_free(t); return -1; }~	if (r) { text_free(t); return 0; }
+core: a start refused for want of memory removes the crash's journal~test TESTS=core_nomem~~src/core/core.c~			journal_leave(b->journal);¶			text_free(b->text);~			journal_close(b->journal);¶			text_free(b->text);
+core: the connections file's undo is kept, passwords and all~test TESTS=core_undo_kept~~src/core/core.c~	file_stdpath(f, sizeof f, 2, "/sql");~	file_stdpath(f, sizeof f, 2, "/sq");
+core: an undo file that cannot be written is not said~test TESTS=core_undo_kept~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (undo_keep(b) && 0) 
+core: the changes of a history read back reach nobody, the journal neither~test TESTS=core_undo_kept~~src/core/core.c~	undo_hook(b->undo, undo_seen, b);¶	if (!path) return 0;~	if (!path) return undo_hook(b->undo, undo_seen, b), 0;
+core: a history read back counts as changes to save~test TESTS=core_undo_kept~~src/core/core.c~	b->saved_seq = undo_seq(b->undo);¶	b->changed = b->jerr = 0;~	b->saved_seq = 0;¶	b->changed = b->jerr = 0;
+core: a file read again keeps no undo (UndoKeep_noreload)~test TESTS=core_undo_kept~~src/core/core.c~	if (b->saved_seq) undo_keep(b);~	(void)0;
+core: the connections file's undo is kept once the file is gone, passwords and all~test TESTS=core_undo_kept~~src/core/core.c~	return b->full && b->id.exists && ~	return b->full && 
+core: the first typing after a crash's text joins its change~test TESTS=core_undo_kept~~src/core/core.c~	undo_close(b->undo);¶	text_free(b->text);¶~	text_free(b->text);¶
+core: a crash's empty text comes back by Ctrl-R as an empty line~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~(UndoCursor){ 0, 0, b->flags }, st & CORE_EMPTY);~(UndoCursor){ 0, 0, b->flags }, 0);
+core: u below a crash's text in an empty file gives an empty line~flows FLOWS=tests/flow_undo.txt~~src/core/core.c~(UndoCursor){ 0, 0, b->flags }, st & CORE_EMPTY);~(UndoCursor){ 0, 0, 0 }, st & CORE_EMPTY);
+core: :e refused for want of memory leaves the empty buffer half made~test TESTS=core_nomem~~src/core/core.c~			*b = was;¶~			(void)was;¶
+core: an undo file that cannot be written hides what the formatter said~test TESTS=keys_gq~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (undo_keep(b)) 
+core: no undo kept when another program's version was set aside~test TESTS=keys_gq~~src/core/core.c~	if (undo_keep(b) && !*said) ~	if (r == SAVE_OK && undo_keep(b) && !*said) 
+file: an undo file in a folder there already is readable by all~test TESTS=core_undo_kept~~src/file/state.c~	int fd = open(out, flags | O_CLOEXEC, 0600);~	int fd = open(out, flags | O_CLOEXEC, 0644);

@@ -1,0 +1,156 @@
+caught	core: a window left does not end the zoom (test_core_drag)
+caught	core: a zoomed frame loses its window's line for good (test_core_drag)
+caught	core: a resized frame ends the zoom (test_core_drag)
+caught	core: a window closed while zoomed takes its neighbour's line along (test_core_drag)
+caught	core: a layout changed under a zoom keeps it (test_core_drag)
+caught	core: CTRL-W = evens a zoomed window (test_core_drag)
+caught	core: CTRL-W > works on the zoomed size (test_core_drag)
+caught	core: the only window zooms (test_core_drag)
+caught	core: the windows hidden by a zoom are drawn (test_core_drag)
+caught	core: the pointer over a zoomed window finds the hidden ones (test_core_drag)
+caught	core: a hidden line can be held (test_core_drag)
+caught	core: a double click on a status line does not zoom (test_core_drag)
+caught	core: window mode ends after a key (test_core_drag)
+caught	core: window mode takes the mouse's keys (test_core_drag)
+caught	core: Esc does not end window mode (test_core_drag)
+caught	core: CTRL-W typed in window mode counts twice (test_core_drag)
+caught	core: CTRL-W j from a zoomed window looks from the zoomed place (test_core_drag)
+caught	core: a double click that zooms keeps the hidden line held (test_core_drag)
+caught	core: a zoomed window lies over the tabline (test_core_drag)
+caught	core: the status line does not say zoomed (test_core_drag)
+caught	core: CTRL-O CTRL-W SPC starts window mode (test_core_drag)
+caught	core: window mode is not a half typed command (test_core_drag)
+caught	core: the command line from window mode keeps the panel (test_core_drag)
+caught	core: Backspace does not end window mode (test_core_drag)
+caught	core: window mode shows no keys (test_core_drag)
+caught	core: CTRL-W = leaves the sizes set (test_core_drag)
+caught	core: the line held is not lit (test_core_drag)
+caught	debug front: a program started from a zoomed window has its windows hidden (PR 388)
+caught	debug front: :Watch from a zoomed window shows nothing (PR 388)
+caught	flows: window mode's keys start a map once its panel is drawn
+caught	keys: SPC after an operator starts a map instead of being its motion (test_keys_map)
+caught	keys: a lone operator or register is not pending (test_keys_map)
+caught	keys: a double click's release selects the text the line left (test_core_drag)
+caught	racket: a run stays hidden by a zoom (test_racket)
+caught	make: a build asked for stays hidden by a zoom (test_tools_make)
+caught	core: a tool pane at the side narrows the window of one line it is asked from (test_core_drag)
+caught	core: the room a one-line tool pane gives another is a size given it by hand (test_core_drag)
+caught	core: a line stays held when the layout changes, its window freed (test_core_drag)
+caught	core: a line stays held when another tab page is entered (test_core_drag)
+caught	core: another frame drawn lets go of the line (test_core_drag)
+caught	core: a size chosen on the smaller frame is lost with its old size (test_core_drag)
+caught	core: a second resize starts from the sizes on screen (test_core_drag)
+caught	core: a click on a line of the smaller frame counts as a size (test_core_drag)
+caught	core: a drag on the smaller frame starts from the larger one's sizes (test_core_drag)
+caught	core: room made on entering a narrow window counts as a size (test_core_drag)
+caught	core: a resize forgets the room of the window entered (test_core_drag)
+caught	core: a resize of the rows fits the columns again too (test_core_drag)
+caught	core: a resize of the columns widens only a window whose kept size had room (test_core_drag)
+caught	core: a resize widens a window made narrow by hand (test_core_drag)
+caught	core: a line held still on the smaller frame counts as a size (test_core_drag)
+caught	core: a line put back leaves the sizes set (test_core_drag)
+caught	core: windows changing places on the smaller frame keep the larger one's sizes (test_core_drag)
+caught	core: CTRL-W > leaves the splits even (test_core_drag)
+caught	core: a size of the only window counts (test_core_drag)
+caught	core: a drag leaves the splits even (test_core_drag)
+caught	core: one window left still has its sizes set (test_core_drag)
+caught	core: a close evens sizes set by hand (test_core_drag)
+caught	core: a split evens sizes set by hand (test_core_drag)
+caught	core: a split with no room evens sizes set by hand (test_core_drag)
+caught	core: the command line keeps nothing after a frame too small (test_core_drag)
+caught	core: a frame below the windows' minimum (test_core_drag)
+caught	core: CTRL-W K evens sizes set by hand (test_core_drag)
+caught	core: a drag starts from the last drag's sizes, as Neovim's (test_core_drag)
+caught	core: windows inside a dragged one share it by their size now, not at the press (test_core_drag)
+caught	core: a double click that evens nothing keeps hold of the line (test_core_drag)
+caught	core: a line stays held when its windows change places (test_core_drag)
+caught	core: a share's edge is cut, not rounded (test_core_drag)
+caught	core: the status line held is not lit (test_core_drag)
+caught	core: the last status line looks movable (test_core_drag)
+caught	core: the pointer over a separator is the text's (test_core_drag)
+caught	core: CTRL-W = evens a tool pane out (test_core_drag)
+caught	core: evening the windows forgets the room a tool pane keeps (test_core_drag)
+caught	core: a tool pane shares a resized frame like any window (test_core_drag)
+caught	core: a tool pane does not give way in a narrow frame (test_core_drag)
+caught	core: a click on a tool pane's line in a smaller frame gives it that size (test_core_drag)
+caught	core: a click on a tool pane's line gives it a size (test_core_drag)
+caught	core: CTRL-W = gives a squeezed tool pane its size (test_core_drag)
+caught	core: a line dragged gives every tool pane it squeezes a size (test_core_drag)
+caught	core: a tool pane beside another window is given no height by the line above both (test_core_drag)
+caught	core: a tool pane forgets the size it was dragged to (test_core_drag)
+caught	core: a tool pane forgets the size its keys gave it (test_core_drag)
+caught	core: a tool pane has room by the window it is asked from (test_core_drag)
+caught	core: a tool pane opened evens sizes set by hand (test_core_drag)
+caught	core: a double click on a tool pane's line leaves its size (test_core_drag)
+caught	core: a double click gives a tool pane its usual size for now only (test_core_drag)
+caught	core: windows beside a new tool pane are left uneven (test_core_drag)
+caught	core: a tool pane leaves the other window no room (test_core_drag)
+caught	core: a resize leaves a tool pane no lines (test_core_drag)
+caught	core: a closed window's space goes to a tool pane (test_core_drag)
+caught	core: a closed window's space goes to the tool pane before it, not the window after it (test_core_drag)
+caught	keys: Esc leaves a dragged line where it is (test_core_drag)
+caught	keys: a press where a quick drag ended is a double click (test_core_drag)
+caught	keys: letting go of the button keeps the line held (test_core_drag)
+caught	keys: a key that ends a drag gives the tool pane no size (test_core_drag)
+caught	keys: the window losing the focus lets go of the line (test_core_drag)
+caught	racket: an idle report is not heard, so Ctrl-C after a break is still taken (test_racket)
+caught	racket: a location names the line after its own (test_racket)
+caught	racket: keys typed right after output that ends in a line break come before the input and are lost (test_racket)
+caught	racket: Enter's blank line stays above the output (test_racket)
+caught	racket: the error's offset counts characters, not bytes (test_racket)
+caught	racket: a new Run leaves the last program running (test_racket)
+caught	racket: an unfinished expression is dropped, not kept for the next Enter (test_racket)
+caught	racket: Enter while a program runs is evaluated, not the program's input (test_racket)
+caught	racket: a string's quote is sent unescaped (test_racket)
+caught	racket: a NUL in the program's output starts a record (test_racket)
+caught	racket: input the program left unread is dropped (test_racket)
+caught	racket: an error in another file is drawn in the Run's file (test_racket)
+caught	racket: the input starts after the prompt's blank, so Esc there loses the next input's first character (test_racket)
+caught	racket: u past the prompt leaves the input start past the text, so Enter is Vim's (test_racket)
+caught	racket: output while the user types lands in the input (test_racket)
+caught	racket: output before the input moves the cursor out of it (test_racket)
+caught	racket: a new Run shows what the last program printed before its shutdown (test_racket)
+caught	racket: a Run's start is not reported, so its output never shows (test_racket)
+caught	racket: a new Run leaves a flooding program running, so its output never ends (test_racket)
+caught	core: core_u_save records in a nomodifiable buffer
+caught	keys: o in a nomodifiable buffer goes on to Insert mode
+caught	keys: O in a nomodifiable buffer goes on to Insert mode
+caught	keys: i, a, A and I in a nomodifiable buffer go on to Insert mode
+caught	keys: R in a nomodifiable buffer goes on to Replace mode
+caught	keys: c, s and S in a nomodifiable buffer go on to Insert mode
+caught	keys: Insert mode in a nomodifiable buffer makes changes after E21 (stop_arrow)
+caught	keys: Enter in Insert mode opens a line after E21
+caught	keys: block A past a short line in a nomodifiable buffer goes on to Insert mode
+caught	keys: block I past the end in a nomodifiable buffer goes on to Insert mode
+caught	keys: a refused block A leaves the cursor on the NUL
+caught	keys: stop_arrow lets a typed character through (insert_key)
+caught	keys: an empty change (op_delete's empty motion) reports success after E21
+caught	keys: c in an empty nomodifiable buffer goes on
+caught	keys: stop_arrow keeps refusing after a cursor key once E21 was given
+caught	keys: a refused linewise put moves the cursor past the last line
+caught	keys: r<CR> where nothing can change goes on to Insert mode (E21 stopped its keys)
+caught	make: dotnet's path(line,col) is not an error
+caught	make: a drive letter ends the path
+caught	make: a missing file is an error
+caught	make: a write does not run it again
+caught	make: a write runs it with its buffer in no window
+caught	make: Enter in its buffer opens nothing
+caught	make: ]q is not :cnext
+caught	make: [q goes forward
+caught	make: an old run's output reaches the new one's buffer
+caught	make on Windows and Linux: a CR LF's CR kept in the message
+caught	make: the shell is not asked to run the command
+caught	make: ]q in the current file reloads it (E37 when changed)
+caught	make: its buffer is modifiable
+caught	make: SPC cc offers only "make "
+caught	make: SPC cc and SPC cC swapped
+caught	make: the window does not follow the output
+caught	make: an unended last line is dropped
+caught	make: ]q past the end stays put
+caught	make: :mak is not :make
+caught	make: a range is ignored
+caught	make: a .NET stack names no place
+caught	make: a list without its buffer opens a window
+caught	flows: the terminal's wheel scrolls the current window, not the one under the pointer
+caught	flows: the keys do not let Esc put a dragged line back
+END
