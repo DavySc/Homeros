@@ -25,10 +25,10 @@ It also fails when the verified compiler refuses one of the four programs, since
 
 ## Running it
 
-`make proofs` (Lean 4.38 through elan, `lean-toolchain`; git and network for the first run). It is not part of `make check`; a nightly job runs it
-against main, with the syntax trees made again, and files an issue when a proof no longer holds or the trees are not the ones this C makes.
+`make proofs` (Lean 4.38 through elan, `lean-toolchain`; git and network for the first run). It is not part of `make check`; a nightly job does the three steps below
+against main and files an issue when a proof no longer holds or a proved function's C changed.
 
-When C named in `c/sources.sha256` changes, `make proofs` stops there and the nightly turns red. Then, in this directory:
+When C named in `c/sources.sha256` changes, `make proofs` here stops and says so, if only for a header's new line. Then, in this directory:
 
 1. `nix-build front.nix -o front && python3 export.py front` makes the trees again.
 2. `python3 renumber.py` gives the proofs their new numbers: a struct, a function or a declaration added to a unit moves every number after it. It compares the trees with the last commit's, so run it once, before committing them (or name an older commit). `git checkout HomerosProof` undoes it. It does not do `u16.c`'s three files.

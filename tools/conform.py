@@ -20,7 +20,8 @@ Neovim (--replay).  Exit 1 on any difference.
 tests/conform-known.json lists known differences: each entry has a "why",
 a "keys" regex (and optionally a "text" regex) matched against a case's
 keys as typed (''.join) and its text, and an "example" case; with "split" 1
-it holds only where Neovim's text has a part of a character.  A live case
+it holds only where Neovim wrote a part of a character, as its example
+must, and no other's may.  A live case
 that differs and matches an entry counts as known, not as a failure; every
 example must still differ from Neovim and match its own entry, so a fixed
 difference fails the run until its entry is removed.  A driver that
@@ -124,6 +125,7 @@ def insert(r, keys, cmd=True, sure=True, typed=False):
     if cmd:
         keys.append(r.choice(['i', 'a', 'I', 'A', 'o', 'O', 'gI', 'gi', 'R', 's', 'S', 'C']))
         # 3S and 3C fail past the last line
+        if typed and keys[-1] == 'gi': keys[-1] = 'i'
         if keys[-1] in ('S', 'C') and len(keys) > 1 and keys[-2].isdigit(): sure = False
     if typed:
         keys += [r.choice(TYPED) for _ in range(r.randint(1, 5))] + ['<Esc>']
@@ -369,10 +371,10 @@ def gen_line(r):
 # cursors are compared too; zq{motion} places them too.  Not built yet,
 # so not sent: Visual mode at the cursors (so no v_zq: the cursors move
 # with a Visual motion) and v_Q (its 'follow' mode),
-# yanks and puts (each cursor's own registers), : and macros at the cursors,
+# yanks and puts (each cursor's own registers), gi (its own '^), : and macros at the cursors,
 # g- and g+ (they take the cursors back too: Q j Q j g- leaves none).
 MC = ['Q', 'Q', 'Q', '1Q', '2Q', ']C', '[C', 'gQ', '<C-l>', 'zq', 'zq']
-MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.')]
+MC_SIMPLE = [k for k in SIMPLE if k not in ('y$', 'p', 'P', 'gp', 'gP', 'yy', 'gv', 'g-', 'g+', '.', ']p', '[p', ']P')]
 def mc_command(r, keys):
     x = r.random()
     if x < .3:
@@ -400,6 +402,22 @@ def mc_command(r, keys):
         keys.append(k)
         if k in ('C', 's', 'S', 'cc'): insert(r, keys, False, False, True)
 
+# Neovim's default maps of * and # in Visual mode, by themselves: the seeds
+# chosen for the cases above would change.  Only motions that cannot fail:
+# after a beep Neovim drops the next mapped key
+def gen_star(r):
+    at = lambda: r.choice([[], [str(r.randint(1, 4)), 'G'], [str(r.randint(1, 12)), '|'], [str(r.randint(1, 4)), 'G', str(r.randint(1, 12)), '|'], ['$']])
+    keys = at() + [r.choice('vvV')] + at() + r.choice([[], ['o']])
+    count(r, keys)
+    keys.append(r.choice('*#'))
+    keys += r.choice([[], ['n'], ['N'], ['d', 'w'], ['g', 'v', 'x'], ['i', 'x', '<Esc>', 'n']])
+    # no character both with a mark and without: Neovim's NFA engine misses a
+    # pattern whose first character comes again with a mark on it; nor two
+    # cases of one letter that do not fold together there (src/keys/README)
+    t = gen_text(r).replace('\u1e9e', '\u00df')
+    bare = set(re.sub('.[\u0300\u0301]+', '', t).lower())
+    return {'text': re.sub('(.)[\u0300\u0301]+', lambda m: m[0] if m[1].lower() not in bare else m[1], t), 'keys': keys}
+
 def gen_mc(r):
     keys = []
     for _ in range(r.randint(2, 16)): mc_command(r, keys)
@@ -425,6 +443,11 @@ def gen_keys(r):
     return keys
 
 LUA = r'''
+-- an error on the screen makes Neovim wait 1 to 4 s before it draws the mode
+-- over it (os_delay(), from insert_enter() and normal_execute()); not when a
+-- UI shows the messages (ext_messages), which sets 'cmdheight' to 0
+vim.ui_attach(vim.api.nvim_create_namespace('conform'), {ext_messages = true}, function() end)
+vim.o.cmdheight = 1
 local cases = vim.json.decode(io.open(IN):read('*a'))
 local out = {}
 -- each case opens its text as a file, as the editor does (an empty file is
@@ -452,6 +475,15 @@ local function run(i)
   if old ~= b then vim.api.nvim_buf_delete(old, {force = true}) end
   vim.api.nvim_win_set_cursor(0, {1, 0})   -- :edit puts it on the first non-blank
   vim.cmd('clearjumps')                    -- and left a jump, which a file named at the start has not
+  -- a part of a character that Neovim writes: looked for at each change, as
+  -- later keys may delete or replace it (iconv() writes ?? for a byte that is
+  -- no character, and a typed ? as ?\0\0\0)
+  local split
+  vim.api.nvim_buf_attach(b, false, {on_lines = function(_, _, _, from, _, to)
+    for _, l in ipairs(vim.api.nvim_buf_get_lines(b, from, to, false)) do
+      split = split or vim.iconv(l, 'utf-8', 'ucs-4le'):find('??', 1, true)
+    end
+  end})
   -- go is gg (Davy, FEATURES.md): sent as gg, since after a beep Neovim
   -- drops the next mapped key, which a map would make go; Go's ]] [[ ][ []
   -- are its file type's maps, so a key that does nothing goes first
@@ -472,7 +504,7 @@ local function run(i)
   local ns = mouse and vim.on_key(function(_, typed) if typed ~= '' then vim.api.nvim__redraw({flush = true}) end end)
   local function done()
     if ns then vim.on_key(nil, ns) end
-    out[#out + 1] = {lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = vim.api.nvim_win_get_cursor(0)}
+    out[#out + 1] = {split = split, lines = vim.api.nvim_buf_get_lines(b, 0, -1, false), cursor = vim.api.nvim_win_get_cursor(0)}
     if c.layout then   -- tools/commands.py's
       vim.cmd('redraw')
       out[#out].layout = {vim.fn.line('w0'), vim.fn.winsaveview().leftcol, vim.fn.winnr('$'), vim.fn.winnr(), vim.fn.tabpagenr('$')}
@@ -639,7 +671,7 @@ def ours(drv, c):
     g['mc'].sort()
     return g
 
-def split(w): return any('\udc80' <= ch <= '\udcff' for l in w.get('lines', []) for ch in l)   # Neovim wrote a part of a character
+def split(w): return 'split' in w   # Neovim wrote a part of a character
 
 # a known entry with "crash" names a case where Neovim itself dies; any
 # other case Neovim gives no answer to fails the run
@@ -683,6 +715,8 @@ def main():
             cases += [gen_case(rm, '.go') for _ in range(n // 10)]
             rm = random.Random(seed * 7919 + 6)
             cases += [gen_paste(rm) for _ in range(n // 5)]
+            rm = random.Random(seed * 7919 + 7)
+            cases += [gen_star(rm) for _ in range(n // 10)]
         n = len(cases)
         want = nvim(cases + [k['example'] for k in known])
         want, kwant = want[:n], want[n:]
@@ -692,7 +726,7 @@ def main():
     got, kgot = got[:len(cases)], got[len(cases):]
     for k, w, g in zip(known, kwant, kgot):
         crash = bool(k.get('crash'))
-        if known_rule([k], k['example'], crash, w) is not k or (k.get('split') and known_rule([k], k['example'])) or crash != ('crashed' in w) or (not crash and (same(g, w) or 'error' in g)):
+        if known_rule([k], k['example'], crash, w) is not k or (k.get('split') and known_rule([k], k['example'])) or split(w) != ('split' in k) or crash != ('crashed' in w) or (not crash and (same(g, w) or 'error' in g)):
             bad += 1
             print('KNOWN ENTRY STALE (its example now matches Neovim, not its rule, or the driver failed): %s' % k['why'])
     keep, crashed, noans = [], 0, 0

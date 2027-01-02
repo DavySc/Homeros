@@ -1,7 +1,7 @@
 ------------------------------ MODULE UndoKeep ------------------------------
 (***************************************************************************)
 (* Undo across restarts (FEATURES.md F1.6): :w writes the file, then its   *)
-(* undo tree to the undo file, stamped with the hash of the text it leads  *)
+(* undo tree to the undo file, stamped with the sum of the text it leads   *)
 (* to (Neovim's u_write_undo(), src/undo undo_write).  A start reads the   *)
 (* file, takes the tree only when the stamp is the file's, and then puts a *)
 (* crash's text from the journal on top as one change (DESIGN.md           *)
@@ -28,9 +28,10 @@
 (*  "asread"   the recovered text counts as read from the file (Honest)    *)
 (*  "newer"    a journal is dropped when the file has changed since (Mine) *)
 (*  "nowrite"  :w does not write the undo file (Deep)                      *)
-(*  "torn"     an undo file a power loss cut short is believed, without a  *)
-(*             sum over its own bytes (Right)                              *)
-(*  "today"    no tree is read, main fb8bb699 (Deep)                       *)
+(*  "noreload" a file read again does not write it (Deep)                  *)
+(*  "torn"     an undo file a crash or a power loss cut short is believed, *)
+(*             without a sum over its own bytes (Right)                    *)
+(*  "today"    no tree is read, main before undo was kept (Deep)           *)
 (***************************************************************************)
 EXTENDS Naturals, Sequences
 CONSTANTS MaxText, MaxOut, MaxCrash, Variant
@@ -81,14 +82,22 @@ W2 == /\ pc = "undo" /\ pc' = "run"
            THEN file' = Text /\ fdisk' = Text /\ saved' = Text /\ jrn' = 0 /\ ghost' = 0 /\ UNCHANGED und
            ELSE und' = (IF Variant = "nowrite" THEN und ELSE Tree) /\ UNCHANGED <<file, fdisk, saved, jrn, ghost>>
       /\ UNCHANGED <<jd, udisk, base, tree, next, nout, ncrash, fresh>>
+\* somebody else's text read again (autoread, :e!): one change, and then the
+\* undo file as after a :w
+Reload == /\ pc = "run" /\ file # saved
+          /\ tree' = Append(tree, file) /\ saved' = file /\ jrn' = 0 /\ ghost' = 0
+          /\ pc' = IF Variant = "noreload" THEN "run" ELSE "undo"
+          /\ UNCHANGED <<jd, file, fdisk, und, udisk, base, next, nout, ncrash, fresh>>
 Quit == /\ pc = "run" /\ Text = saved /\ pc' = "off" /\ jrn' = 0
         /\ fresh' = IF file = Text THEN tree ELSE <<>>
         /\ UNCHANGED <<jd, file, fdisk, und, udisk, base, tree, saved, next, nout, ncrash, ghost>>
 Other == /\ nout < MaxOut /\ nout' = nout + 1 /\ next <= MaxText /\ next' = next + 1
          /\ file' = next /\ fdisk' = next /\ fresh' = <<>>
          /\ UNCHANGED <<jd, pc, und, udisk, jrn, base, tree, saved, ncrash, ghost>>
+\* the undo file is written in place (file_keep), so a crash can cut it short too
 Crash == /\ pc # "off" /\ ncrash < MaxCrash /\ ncrash' = ncrash + 1 /\ pc' = "off" /\ fresh' = <<>>
-         /\ UNCHANGED <<jd, file, fdisk, und, udisk, jrn, base, tree, saved, next, nout, ghost>>
+         /\ und' \in {und} \cup (IF pc = "undo" /\ Variant # "treefirst" THEN {[stamp |-> Text, tree |-> <<0>>, whole |-> FALSE]} ELSE {})
+         /\ UNCHANGED <<jd, file, fdisk, udisk, jrn, base, tree, saved, next, nout, ghost>>
 \* neither the undo file nor the journal is synced at once: a power loss may
 \* leave the one before, or an undo file with only some of its bytes
 Flush == udisk' = und /\ udisk # und /\ UNCHANGED <<pc, file, fdisk, und, jrn, base, jd, tree, saved, next, nout, ncrash, ghost, fresh>>
@@ -98,7 +107,7 @@ Power == /\ pc # "off" /\ ncrash < MaxCrash /\ ncrash' = ncrash + 1 /\ pc' = "of
          /\ file' = fdisk /\ und' \in {udisk} \cup (IF und = udisk THEN {} ELSE {Torn}) /\ udisk' = und'
          /\ jrn' = jd[1] /\ base' = jd[2] /\ ghost' = IF jd[1] = file THEN 0 ELSE jd[1]
          /\ UNCHANGED <<fdisk, jd, tree, saved, next, nout>>
-Next == Start \/ Type \/ Undo \/ W1 \/ W2 \/ Quit \/ Other \/ Crash \/ Flush \/ Sync \/ Power
+Next == Start \/ Type \/ Undo \/ W1 \/ W2 \/ Reload \/ Quit \/ Other \/ Crash \/ Flush \/ Sync \/ Power
 Spec == Init /\ [][Next]_vars
 
 \* the text on the screen just after a start, from the disk alone

@@ -1,0 +1,27 @@
+NOT CAUGHT	control: no change (replay)	79s
+caught: 2627 sequences: 5 differ from Neovim	own a: only Page Up leaps (replay)	64s
+caught: 2627 sequences: 5 differ from Neovim	own b: only Page Down leaps (replay)	67s
+NOT CAUGHT	own c: a click right after the insert's command runs at the cursors (replay)	69s
+NOT CAUGHT	own d: a Page Down that did nothing is not dropped (replay)	68s
+caught: 2627 sequences: 1 differ from Neovim	own e: a Page Up that did nothing is not dropped (replay)	72s
+NOT CAUGHT	own f: the leap test without nck > sp.from (replay)	70s
+caught: 2627 sequences: 4 differ from Neovim	own g: a replay sets `. but not the change list (replay)	68s
+NOT CAUGHT	own h: a replay's change is kept out only once the list has an entry (replay)	73s
+caught: 2627 sequences: 2 differ from Neovim	own i: the flag stays set after a preview (replay)	66s
+caught: FAIL test_keys_mc	own j: enter() does not set the flag (replay)	4s
+caught: FAIL test_keys_mc	own k: leave() does not clear the flag (replay)	3s
+caught: 2627 sequences: 1 differ from Neovim	own p: a leap as the first key after the command: no entry replay (replay)	71s
+NOT CAUGHT	own q: a preview's edit is in the change list only when it is the first entry (replay)	59s
+caught: 2627 sequences: 1 differ from Neovim	own r: gn after Visual zq keeps its area only for gn, by the old test (replay)	77s
+caught: 2627 sequences: 2 differ from Neovim	own s: zq with gN is still kept for . (replay)	77s
+caught: FAIL test_core_undo	core: the change list is not a list of marks (test_core_undo)	6s
+caught: 3719 sequences: 6 differ from Neovim	core: every edit is a new entry for g; (recorded traces)	106s
+caught: 3719 sequences: 26 differ from Neovim	core: the change list never grows (recorded traces)	78s
+caught: 3719 sequences: 3 differ from Neovim	core: the full change list drops its newest entry (recorded traces)	76s
+caught: 3719 sequences: 3 differ from Neovim	core: another window's place in the change list is not moved (recorded traces)	75s
+caught: 3719 sequences: 3 differ from Neovim	core: an operator's every edit counts for g; (recorded traces)	105s
+caught: 3719 sequences: 1 differ from Neovim	core: u leaves `. where the change was (recorded traces)	100s
+caught: 3719 sequences: 1 differ from Neovim	core: a change 80 columns left of the last one is no new entry for g; (recorded traces)	99s
+caught: 3719 sequences: 1 differ from Neovim	core: 79 columns off is already a new entry for g; (recorded traces)	93s
+caught: FAIL debug-dirs: across the engine thread's wall: engine_close	debug-dirs: the editor calls the engine through a prototype of its own	3s
+END

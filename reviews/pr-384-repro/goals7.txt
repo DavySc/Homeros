@@ -1,0 +1,13 @@
+$ printf '\ntheorem t (p q : Prop) (hp : p) (hq : q) : p ∧ q := by\n  constructor\n  exact hp\n  exact hq\n' > a.lean && printf 'precious\n' > b.txt
+start a.lean
+see theorem
+keys jk
+see │
+$ sleep 8
+keys <C-w>l:e b.txt<CR>
+$ sleep 1
+keys <C-w>hjj
+$ sleep 5
+keys <C-w>l:w<CR>
+$ sleep 1; cat b.txt
+see ZZZ

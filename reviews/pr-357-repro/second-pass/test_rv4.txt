@@ -1,0 +1,48 @@
+A: C-w _ in the window above a pane, then the pane closed and opened
+pane opened below                                          [180x23] 180x24  msg: "/tmp/rv4SJbKQ6" 1L, 6B
+C-w _ in the query                                         [180x46] 180x1
+pane closed                                                [180x48]
+C-w =                                                      [180x48]
+pane opened again                                          [180x23] 180x24
+  res.size 0
+B: C-w | in a window beside a left pane, then the pane closed and opened
+pane opened                                                40x48 69x48 [69x48]
+C-w | in a text window                                     1x48 1x48 [176x48]
+pane closed                                                3x48 [176x48]
+C-w =                                                      89x48 [90x48]
+pane opened again                                          40x48 69x48 [69x48]
+  left.size 0
+C: frame shrunk, a text window sized by hand, the pane closed, frame back, opened
+pane opened                                                40x48 69x48 [69x48]
+frame 70 columns                                           29x48 19x48 [20x48]
+C-w > in a text window                                     29x48 18x48 [21x48]
+pane closed                                                48x48 [21x48]
+frame 180 columns                                          125x48 [54x48]
+pane opened again                                          40x48 84x48 [54x48]
+  left.size 0
+D: opened in 60 columns, the frame grows to 180
+pane opened                                                39x48 [20x48]
+frame 180 columns                                          39x48 [140x48]
+closed and opened                                          40x48 [139x48]
+  left.size 0
+E: the only window above a pane closed, then a split, then closed and opened
+pane opened below the right window                         89x48 [90x23] 90x24
+the window above it closed                                 89x48 [90x48]
+in the pane                                                89x48 [90x48]
+split of the pane                                          89x48 90x23 [90x24]
+pane closed                                                89x48 [90x48]
+pane opened again                                          89x48 [90x48]
+  res.size 0
+F: a pane opened from a pane, closed, and again
+results, cursor in it                                      180x23 [180x24]
+cell value from it                                         180x10 180x24 [180x12]
+cell value closed                                          180x23 [180x24]
+cell value again                                           180x10 180x24 [180x12]
+closed                                                     180x23 [180x24]
+results closed                                             [180x48]
+  res.size 0 cell.size 0
+G: :enew in the pane's window, then the pane asked for
+pane, cursor in it                                         [40x48] 139x48
+:enew in it                                                [40x48] 139x48  msg: E492: Not an editor command: enew
+pane asked for again                                       40x48 [139x48]
+H: pane closed when it is the last but one, C-w o in pane

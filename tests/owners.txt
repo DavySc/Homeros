@@ -51,6 +51,8 @@ font-find | \b(FcFontSort|FcCharSetHasChar|MapCharacters|HasCharacter|CreateFont
 utf16-encode | 0xD800 *\+ | src/uni/*
 # FNV-1a: one hash (str_hash), the journal's sums, the grid's store, paint's rows (C/C++ thread, 2026-12-06)
 fnv-hash | 16777619 | src/str/*
+# XXH64's round: one sum of a long text (str_sum), the journal's and the undo file's
+text-sum | (?i)c2b2ae3d27d4eb4f | src/str/*
 # a mouse key's cell packed into the key (key_mouse() and its parts)
 mouse-cell | \* *4096 *\+|/ *32 *[/%] *4096 | include/keys.h
 # the sites' login and their requests: one place holds a secret (Davy: nothing may leak)
@@ -62,10 +64,8 @@ thread | \b(pthread_create|thrd_create|CreateThread|_beginthread(ex)?)\s*\( | sr
 mark-follow | \?\s*\w*pos\s*\+\s*\w*nins\s*:\s*\w*pos\b | include/text.h
 # removing a file (file_remove): unlink, and DeleteFileW for a UTF-8 name
 # on Windows.  oil.c: libuv's fs_unlink on Windows (read-only cleared, a
-# link to a directory removed as a directory); undo.c: its temp file is
-# made and renamed through the ANSI calls (fopen, MoveFileExA), so a
-# UTF-8 remove of it would miss a non-ASCII name
-remove | \b(remove|_wremove|_?w?unlink(at)?|DeleteFile[AW]?)\s*\( | src/file/* src/tools/oil.c src/undo/undo.c
+# link to a directory removed as a directory)
+remove | \b(remove|_wremove|_?w?unlink(at)?|DeleteFile[AW]?)\s*\( | src/file/* src/tools/oil.c
 # base64 (str_base64: OSC 52, Oracle's UROWID) and its digits, a ROWID's too
 base64 | \+/" | src/str/*
 # a bracket pair's colour from its level (pairs_face)

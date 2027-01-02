@@ -1,0 +1,19 @@
+git: a staged line shown without its mark (one_check)~test TESTS=git~~src/git/sec.c~	int r = str_addz(&t, staged ? "  " STAGED " " : "    ")~	int r = str_addz(&t, "    ")
+git: a shown hunk counts H's lines as the index's (one_check)~test TESTS=git~~src/git/sec.c~			hc += !sa; wc += !ur;~			hc += 1; wc += !ur;
+git: hunks that overlap are shown apart (one_check)~test TESTS=git~~src/git/sec.c~		while (z < nr && run[z].lo <= hi)~		while (0 && z < nr && run[z].lo <= hi)
+git: a shown line's work-tree line one too far (one_check, visit traces)~test TESTS=git~~src/git/sec.c~	v->ln[v->nln - 1].wl = *w;~	v->ln[v->nln - 1].wl = *w + 1;
+git: a sign takes the mark's face (one_check)~test TESTS=git~~src/git/sec.c~	for (; k < mark; k++) if (str_add(&v->face, (const char *)&m, 1)) return -1;¶	char c = k < n ? s[k] : 0;~	for (; k < mark; k++) if (str_add(&v->face, (const char *)&m, 1)) return -1;¶	char c = k < n ? s[k - 1] : 0;
+git: s on a line stages it and its work tree too (one_check)~test TESTS=git~~src/git/keys.c~if (resolution(e, apply(src, h, hz, un ? "--reverse" : "--cached",~if (resolution(e, apply(src, h, hz, un ? "--reverse" : "--index",
+git: s on a hunk's heading takes its first line only (one_check)~test TESTS=git~~src/git/keys.c~{ *b += 1; *z = v->sec[i].end - 1; }~{ *b += 1; *z = *b; }
+git: s on lines takes the staged ones too (one_check)~test TESTS=git~~src/git/keys.c~].type != t¶~].type == -t - 99¶
+git: x on staged lines keeps them in the work tree (one_check)~test TESTS=git~~src/git/keys.c~		} else apply(src, h, hz, "--reverse", "--index");~		} else apply(src, h, hz, "--reverse", "--cached");
+git: x on a file staged whole does nothing (one_check)~test TESTS=git~~src/git/keys.c~		discard_files(e, f, unst ? T_UNSTAGED : T_STAGED, &q);~		discard_files(e, f, T_UNSTAGED, &q);
+git: a file partly staged marked as staged (one_check)~test TESTS=git~~src/git/sec.c~part = st && wt;~part = 0;
+git: a "\ No newline" line not shown in the one list (one_check)~test TESTS=git~~src/git/sec.c~		if (s == '\\') { if (*n) (*e)[*n - 1].nl = l; continue; }~		if (s == '\\') { continue; }
+git: Commit line says "1 file staged" for any count's plural (Commit line)~test TESTS=git~~src/git/sec.c~n, n > 1 ? "s" : ""));~n, ""));
+git: the count of unlisted untracked files is the whole count (Commit line, many-untracked trace)~test TESTS=git~~src/git/sec.c~"%d untracked files not listed", b->nuntracked - 100)~"%d untracked files not listed", b->nuntracked)
+git: a deleted file's diff starts open (kinds check)~test TESTS=git~~src/git/sec.c~hide = one >= 0 && strstr(at(src, src->sec[one].start), "deleted ") == at(src, src->sec[one].start);~hide = 0;
+git: the partly-staged mark has no colour (one_check faces)~test TESTS=git~~src/git/sec.c~{ mark = 3; m = FACE_MARKUP_HEADING_3; }~{ mark = 3; m = FACE_NONE; }
+git: a hunk's heading has no colour (one_check faces)~test TESTS=git~~src/git/sec.c~s[k + 1] == '@') ? FACE_DIFF_DELTA~s[k + 1] == '@') ? FACE_NONE
+git: section headings have no colour (one_check faces)~test TESTS=git~~src/git/sec.c~unsigned char f = top ? FACE_MARKUP_HEADING : !hunk~unsigned char f = top ? FACE_NONE : !hunk
+git: the first cursor is on the Changes heading, not its first file (kinds check)~test TESTS=git~~src/git/status.c~v->sec[n].type == T_CHANGES && n + 1 < v->sec[n].after) n++;~v->sec[n].type == T_CHANGES && n + 1 < v->sec[n].after) n += 0;

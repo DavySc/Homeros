@@ -234,7 +234,7 @@ int file_full(const char *path, char *out)
 
 int state_open(const char *kind, const char *abs, char *out, size_t outsz, int flags)
 {
-	(void)flags;   /* only the journal opens here: read, write, append, create */
+	(void)flags;   /* always read, write, append, create: what the journal needs, and file_keep's own write too */
 	wchar_t w[PATH_MAX];
 	if (state_name(kind, abs, out, outsz) || wide(out, w)) return -1;
 	/* full sharing: a scanner or a backup reading a journal left by a crash

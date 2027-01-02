@@ -1,0 +1,29 @@
+git: s on a file staged whole runs git add again, no "Already staged" (kinds check)~test TESTS=git~~src/git/keys.c~: sec_file(src, tu, x) >= 0 || sec_file(src, ts, x) < 0;~: sec_file(src, tu, x) >= 0 || 1;
+git: Enter on a hunk's heading goes to its first line, not its first change (visit-hunk trace)~test TESTS=git~~src/git/keys.c~			for (t = v->sec[h].start + 1; t + 1 < v->sec[h].end && !strchr("+-", sec_sign(v, t)); t++) {}~			t = v->sec[h].start + 1;
+git: lines of a shown hunk made of two of git's hunks: only the first is sent (one_check)~test TESTS=git~~src/git/keys.c~		re = x; *hz = s->sec[k].after;~		re = x; if (n == 1) *hz = s->sec[k].after;
+git: a selection holding a mode change's line acts on lines, not the file (kinds check)~test TESTS=git~~src/git/keys.c~		files |= k >= 0 && (v->sec[k].type == T_FILE¶		         || (v->sec[k].type == T_HUNK && ln->src && !line_is(&f->r->src, f->r->src.sec[sec_at(&f->r->src, ln->src - 1)].start, '@')));~		files |= k >= 0 && (v->sec[k].type == T_FILE); (void)ln;
+git: x on lines does not ask (one_check)~test TESTS=git~~src/git/keys.c~		else confirm(e, f->r, one_discard_lines, "Discard %d %sline%s of %s? (y or n) ", n, st ? "staged " : "", n > 1 ? "s" : "",¶		             sec_value(src, src->sec[h].parent));~		else { (void)st; one_discard_lines(e, f->r, ""); }
+git: the staged mark on a file's heading has no colour (one_check faces)~test TESTS=git~~src/git/sec.c~else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_DIFF_PLUS; }~else if (file && n >= 3 && !memcmp(s, STAGED, 3)) { mark = 3; m = FACE_NONE; }
+git: g u no longer jumps to Changes (kinds check)~test TESTS=git~~src/git/keys.c~	case 'n': case 'u': case 's': jump(e, f, T_CHANGES, "Changes"); break;~	case 'n': case 's': jump(e, f, T_CHANGES, "Changes"); break;
+git: a staged change with no staged line (a mode, a rename, an empty file) marked unstaged (kinds check)~test TESTS=git~~src/git/sec.c~st = k != 'u' && x != ' ', wt~st = k != 'u' && x != ' ' && ns, wt
+git: a staged line's last line without its newline keeps its marker with lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == post) was = 0;~			if (0) was = 0;
+git: a kept last line without its newline joins the selected lines after it (one_check)~test TESTS=git~~src/git/keys.c~			if (more && t == ' ') {~			if (0 && more && t == ' ') {
+git: u takes only files with no unstaged change, not an intent to add (kinds check)~test TESTS=git~~src/git/keys.c~in = un ? sec_file(src, ts, x) >= 0 :~in = un ? sec_file(src, tu, x) < 0 :
+git: keys no longer wait for the git window's own command (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 1;¶~¶
+git: a movement does not wait for our own command (hold_check)~test TESTS=git~~src/git/keys.c~	return !r->w.slow || (~	return (
+git: the keys after a dropped command act on what was not seen (hold_check)~test TESTS=git~~src/git/write.c~	r->own = 0;                    /* the keys after~	/* the keys after
+git: a second command during a commit's message waits behind it (hold_check)~test TESTS=git~~src/git/write.c~	if (r->editing == 1 || r->editing == 2) {~	if (0) {
+git: s is held while a commit's message is written (hold_check)~test TESTS=git~~src/git/keys.c~(r->editing != 1 && r->editing != 2 && k > 0~(k > 0
+git: Ctrl-C waits like any key (hold_check)~test TESTS=git~~src/git/keys.c~P.kind || k == KEY_CTRL_C || ~P.kind || 
+git: Ctrl-C leaves the keys after it waiting for a git that hangs (hold_check)~test TESTS=git~~src/git/keys.c~		f.r->own = 0;¶~
+git: a commit's end holds every key (hold_check)~test TESTS=git~~src/git/keys.c~	W.commit = editor;¶	W.slow = 1;~	W.commit = editor;
+git: a third key after an outside change waits and acts on a list not seen (hold_check)~test TESTS=git~~src/git/write.c~	if (stale(r, w)) return -1;¶~
+git: a question takes no paste~test TESTS=git~~src/git/keys.c~if (k >= KEY_PASTE) P.n = keys_pasted(P.in, P.n, sizeof P.in - 1);~if (k >= KEY_PASTE) return;
+git: a : line's or a map's keys wait for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->mode != MODE_NORMAL || e->ks.pending || pend~pend
+git: a map's second key waits for a fetch (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~pend
+git: gs waits for a commit's end (hold_check)~test TESTS=git~~src/git/keys.c~e->ks.pending || pend~e->ks.pending
+git: movements wait for a refresh our command did not start (hold_check)~test TESTS=git~~src/git/git.c~	r->own = r->qn > 0;¶~
+git: Ctrl-C leaves a diff's git that hangs running (hold_check)~test TESTS=git~~src/git/keys.c~		if (f.a && f.a->busy) proc_kill(f.a->pid);¶~
+git: edits inside a submodule list it (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=none");
+git: a submodule at another commit is not listed (test_git)~test TESTS=git~~src/git/git.c~	cmd_add(c, "--ignore-submodules=dirty");~	cmd_add(c, "--ignore-submodules=all");
+git: git status reads every submodule's files (test_git)~test TESTS=git~~src/git/git.c~"-c", "diff.ignoreSubmodules=dirty", NULL~NULL

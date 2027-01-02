@@ -39,6 +39,8 @@ static int __cdecl few(int fd, const void *b, unsigned n)
 	return WriteFile((HANDLE)_get_osfhandle(fd), b, n < most ? n : most, &w, NULL) ? (int)w : -1;
 }
 int (__cdecl *__imp__write)(int, const void *, unsigned) = few;
+/* file_write_all calls it by its old name, which would bring in the real one too */
+int write(int fd, const void *b, unsigned n) { return few(fd, b, n); }
 
 static void put(const char *p, const char *s)
 {
@@ -475,6 +477,21 @@ static void removes(void)
 	CHECK(file_remove(p) == -1 && errno == ENOENT);
 }
 
+/* what is kept for a file: a shorter one in place of a longer, by any case of
+   the name, and nothing where nothing was kept */
+static void keeps(void)
+{
+	char *p, up[sizeof path];
+	size_t n;
+	snprintf(up, sizeof up, "%s", path);
+	CharUpperA(up);
+	CHECK(!file_kept("undo", path, &p, &n) && !n);
+	free(p);
+	CHECK(!file_keep("undo", path, big, sizeof big - 1) && !file_keep("undo", path, "a\r\n\x1a", 4));
+	CHECK(!file_kept("undo", up, &p, &n) && n == 4 && !memcmp(p, "a\r\n\x1a", 4));
+	free(p);
+}
+
 /* cut at every byte: whole records kept, the rest dropped */
 static void torn(void)
 {
@@ -544,6 +561,7 @@ int main(int argc, char **argv)
 	torn();
 	line_ends();
 	removes();
+	keeps();
 	roots();
 	puts("test_file_win: saves refuse outside changes and are never torn; the watch and the journal work; file_remove takes UTF-8");
 	return 0;

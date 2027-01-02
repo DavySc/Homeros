@@ -35,8 +35,9 @@ jobs:
         run: >
           bash tools/nightly-issue.sh "nightly: fresh-seed differences" nightly.log 'differ|DIFF|STALE|FAIL|Error'
   # the proofs down to machine code (design/proofs/c/README.md), against the C as it is now:
-  # its syntax trees made again, then every proof checked.  Red when a proof no longer
-  # holds, or when the trees in the repository are not the ones this C makes
+  # its syntax trees made again and the proofs numbered as they are, then every proof
+  # checked.  Red when one no longer holds, or when a proved function's C changed (each has
+  # its body written out in the Lean); a header's new line is no news
   proofs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
@@ -50,14 +51,14 @@ jobs:
       - run: nix-build -E '(import ./nixpkgs.nix).elan' -o elan && echo "$PWD/elan/bin" >> "$GITHUB_PATH"
       - run: |
           exec > >(tee nightly.log) 2>&1
-          (cd design/proofs/c && lake env true && nix-build front.nix -o front && python3 export.py front) || exit 1
-          a=0; make proofs || a=1
-          git diff --stat --exit-code design/proofs/c/c || { echo "STALE: the C no longer makes these"; a=1; }
-          exit $a
+          (cd design/proofs/c && lake env true && nix-build front.nix -o front && python3 export.py front && python3 renumber.py) || exit 1
+          make proofs || {
+            echo 'Error: at a name with _body in it, the C of that function changed; at any other, a proof broke.  Changed since the proofs were fitted:'
+            git diff --stat design/proofs/c/c; exit 1; }
         shell: bash
         timeout-minutes: 170
       - if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          bash tools/nightly-issue.sh "nightly: proofs down to machine code" nightly.log '^error|^✖|STALE|csyntax|sources.sha256'
+          bash tools/nightly-issue.sh "nightly: proofs down to machine code" nightly.log '^error|^✖|^Error|csyntax/.*[|]'

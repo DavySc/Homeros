@@ -13,7 +13,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <unistd.h>
 #include "undo.h"
 
 static time_t now = 1700000000;
@@ -47,8 +46,7 @@ static int at_snap(const Text *t, unsigned long s)
 
 int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 {
-	static char path[64];
-	if (!*path) snprintf(path, sizeof path, "/tmp/homeros-fuzz-undo-%d", (int)getpid());
+	static Str f;
 	Text *t = text_new("ab\ncd\n", 6);
 	Undo *u = undo_new();
 	if (!t || !u) abort();
@@ -87,8 +85,9 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		case 10: r = undo_time(u, (long)(a % (seqs + 2)), UNDO_ABS); break;
 		default: {   /* write the file, read it back, go on with the copy */
 			undo_close(u);
-			if (undo_write(u, t, path)) abort();
-			Undo *v = undo_read(t, path);
+			f.n = 0;
+			if (undo_write(u, t, &f)) abort();
+			Undo *v = undo_read(t, f.s, f.n);
 			if (!v) abort();
 			undo_free(u);
 			u = v;

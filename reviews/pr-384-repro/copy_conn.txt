@@ -1,0 +1,9 @@
+# the connections file reached through the config folder given another way (a symlinked folder)
+$ mkdir -p $XDG_CONFIG_HOME/homeros && printf 'lab mssql lab.invalid me shop\n' > $XDG_CONFIG_HOME/homeros/sql && ln -s $XDG_CONFIG_HOME/homeros cfg
+start cfg/sql
+see lab.invalid
+keys A pass=secret<Esc>:w<CR>
+$ sleep 0.5
+keys :q<CR>
+end
+$ ! grep -rq secret $XDG_STATE_HOME

@@ -167,7 +167,13 @@ int main(void)
 	CHECK(!core_win_goto(&e, 'p', 1));
 
 	/* the one it replaces is stopped, and what it still says is not shown */
+	/* asked for from a zoomed window, its output is seen; a write's is not */
+	int h = e.win->h;
+	core_zoom(&e);
+	tools_written(&e, e.buf);
+	CHECK(e.win->h > h);
 	CHECK(!tools_make(&e, "sleep 5"));
+	CHECK(e.win->h == h);
 	CHECK(!tools_make(&e, "echo x >> runs; wc -l < runs"));
 	b = until("Compilation finished");
 	CHECK(lines_of(b) == 5 && runs() == 1);

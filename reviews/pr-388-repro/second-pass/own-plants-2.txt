@@ -1,0 +1,21 @@
+rv: a zoomed window always loses its line~test TESTS=core_drag~~src/core/win.c~	t->zoom = 1 + f->vsep;~	t->zoom = 1;
+rv: a zoom keeps a line held~test TESTS=core_drag~~src/core/win.c~	if (t->zoom || t->win) { core_unzoom(e); return; }¶	e->drag = NULL;~	if (t->zoom || t->win) { core_unzoom(e); return; }
+rv: a zoomed window stays at its column~test TESTS=core_drag~~src/core/win.c~	e->win->x = 0;¶~
+rv: a zoomed window is at row 0, under a tabline too~test TESTS=core_drag~~src/core/win.c~	e->win->y = t->top;~	e->win->y = 0;
+rv: the zoom's end gives back the height only~test TESTS=core_drag~~src/core/win.c~	t->zoom = 0;¶	for (int a = ROWS; a <= COLS; a++)~	t->zoom = 0;¶	for (int a = ROWS; a < COLS; a++)
+rv: the status line does not say zoomed~test TESTS=core_drag~~src/core/draw.c~	if (e->layout->zoom) stl_add(&t, "(zoomed) ", c, 0);¶~
+rv: CTRL-O CTRL-W SPC starts window mode~test TESTS=core_drag~~src/keys/normal.c~win_mode = !win_mode && !restart_edit;~win_mode = !win_mode;
+rv: window mode outlives a reset of the keys~test TESTS=core_drag~~src/keys/normal.c~void normal_reset(void) { win_mode = 0; op_buf~void normal_reset(void) { op_buf
+rv: CTRL-W's maps are usable outside window mode~test TESTS=core_drag~~src/keys/keys.c~	return (*m != 23 || win_mode) && ~	return 
+rv: CTRL-W's maps are usable outside window mode (keys_map)~test TESTS=keys_map~~src/keys/keys.c~	return (*m != 23 || win_mode) && ~	return 
+rv: the panel leaves its lead behind~test TESTS=core_drag~~src/keys/keys.c~		panel(g);¶		nlead = 0;~		panel(g);
+rv: window mode is not a pending command~test TESTS=core_drag~~src/keys/normal.c~{ return win_mode || npend > 0 ||~{ return npend > 0 ||
+rv: window mode is not a pending command (keys_map)~test TESTS=keys_map~~src/keys/normal.c~{ return win_mode || npend > 0 ||~{ return npend > 0 ||
+rv: SPC in window mode starts a map~test TESTS=core_drag~~src/keys/normal.c~	if (win_mode || oa.op_type != OP_NOP) return 0;~	if (oa.op_type != OP_NOP) return 0;
+rv: the end of a zoom leaves the windows where they were drawn~test TESTS=core_drag~~src/core/win.c~	for (int a = ROWS; a <= COLS; a++) win_new_size(e, e->win, f->size[a] - edge(f, a), a);¶	win_comp_pos(e);~	for (int a = ROWS; a <= COLS; a++) win_new_size(e, e->win, f->size[a] - edge(f, a), a);
+rv: a count typed in window mode is not CTRL-W's~test TESTS=core_drag~~src/keys/normal.c~		else if (!npend && k != 23) pend[npend++] = 23;~		else if (!npend && k != 23 && (k < '0' || k > '9')) pend[npend++] = 23;
+rv: the window panel is drawn only with which-key's own up~test TESTS=core_drag~~src/keys/keys.c~	} else if (hint) panel(g);~	} if (hint) panel(g);
+rv: the zoom takes the frame's width less a line~test TESTS=core_drag~~src/core/win.c~	t->zoom = 1 + f->vsep;¶	f->vsep = 0;~	t->zoom = 1 + f->vsep;
+rv2: Esc in window mode keeps a half typed count~test TESTS=core_drag~~src/keys/normal.c~{ win_mode = npend = 0; return; }~{ win_mode = 0; return; }
+rv2: a neighbour is looked for from the zoomed place when the cursor is in the first column~test TESTS=core_drag~~src/core/win.c~	core_unzoom(e);   /* from its own place, not the zoomed one */~	if (e->win->col) core_unzoom(e);
+rv2: only the first Watch ends the zoom~test TESTS=debug_front~~src/debug/debug.c~	nwatch += *expression != 0;¶	core_unzoom(e);~	nwatch += *expression != 0;¶	if (nwatch < 2) core_unzoom(e);
