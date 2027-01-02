@@ -1,0 +1,6 @@
+mine2: a linewise selection starts at the cursor's column~test TESTS=~~src/keys/normal.c~	if (V) s.col = 0, e.col = ml_len(e.lnum);~	if (V) e.col = ml_len(e.lnum);
+mine2: a selection made upwards is read from the cursor to the cursor~test TESTS=~~src/keys/normal.c~Pos s = down ? VIsual : cur(), e = down ? cur() : VIsual;~Pos s = down ? VIsual : cur(), e = cur();
+mine2: the selection's last character is left out~test TESTS=~~src/keys/normal.c~(e.col < ml_len(e.lnum) ? (size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);~0;
+mine2: only the first byte of the selection's last character is taken~test TESTS=~~src/keys/normal.c~(e.col < ml_len(e.lnum) ? (size_t)clen(ml_get(e.lnum), ml_len(e.lnum), e.col) : 0);~(e.col < ml_len(e.lnum) ? 1 : 0);
+mine2: a blank before a line's end is no blank (whitechar reads past the end)~test TESTS=~~src/keys/buf.c~	if (i >= n) return 0;¶	unsigned char b~	if (i >= n) return 0x301;¶	unsigned char b
+mine2: a pattern character takes the next cluster's marks only by code point~test TESTS=keys_regex~~src/keys/regex.c~	const char *z = at + clen(at, (long)strlen(at), 0);~	const char *z = at + uni_len((const unsigned char *)at, strlen(at), 0);

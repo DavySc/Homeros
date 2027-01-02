@@ -872,8 +872,9 @@ int current_word(Oparg *oap, long count, int include, int bigword)
 		inclusive = 1;
 		if (VIsual_active && lt(cur(), VIsual)) {
 			Pos p = cur();
-			if (decl(&p) == -1) return 0;
-			setcur(p);
+			int r = decl(&p);
+			setcur(p);   /* at the buffer's start too: dec() takes coladd away */
+			if (r == -1) return 0;
 			if (include != (cls() != 0)) {
 				if (!bck_word(1, bigword, 1)) return 0;
 			} else {

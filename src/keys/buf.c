@@ -201,7 +201,7 @@ long getviscol(void) { long v; getvvcol(cur(), &v, NULL); return v; }
 void coladvance(long want)
 {
 	long l = (long)W->line;
-	W->col = (size_t)col_of_vcol(l, want, one_more());
+	W->col = (size_t)col_of_vcol(l, want, one_more() || (virtual_active() && want < MAXCOL));
 	coladd = 0;
 	long v = vcol_of(l, (long)W->col);
 	if (virtual_active() && want < MAXCOL && want > v) {

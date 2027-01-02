@@ -1,0 +1,66 @@
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQjQ"ayiw@av<C-e>oX<CR><Esc>
+a b c\nd e f\ng h i\n | QjQ<C-v>jAXY<PageDown>w<Esc><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQwvecX<CR><PageDown>xy zd<C-w><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQ<C-v>jI<C-d>X<CR>x<PageDown><Esc>
+a b c\nd e f\ng h i\n | QwQjQi<C-o>v<C-v><C-e>x<C-y><Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjkv<Esc><C-v><C-e><PageDown>c<Esc>
+a b c\nd e f\ng h i\n | QjQs<C-b><Esc>u<Esc><C-v><C-u>U<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjkV<C-f>w<C-f>X<CR>u<C-o><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjkV.<PageUp><C-f>X<CR><C-w>"ay<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjkV<C-e><C-v><C-u>jx<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQ<C-v>jAX<C-v><C-e><PageDown><C-r>a<C-y><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQjvjcxy zXY<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQjvAA<End>j<PageDown>gv<Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQjQ<C-v>jI<PageDown>J<C-v><C-e>gvpo<Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QwQwvjiZ<C-d>X<CR>@a<Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQwQjvec<PageDown><Home><C-v><C-u>X<CR><Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjve<C-u><C-t>.Ugv<C-d><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQji<C-o>v<C-u>Xx~<C-f><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQvec<C-v><C-u><PageDown>xA<Esc><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQjvc<PageDown><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQve<C-u>J.<Left><C-e><Esc>
+a b c\nd e f\ng h i\n | QwQwvc<C-r>ap<PageDown><Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjvc<C-v><C-e><PageDown><C-b><Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQjQvcXrZ<PageDown>d<Esc>
+a b c\nd e f\ng h i\n | QjQ<C-v><C-w><Tab><PageDown>c<Esc>
+a b c\nd e f\ng h i\n | QjQv<C-u>rZ<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQwV<C-d>X<C-v><C-u><End><C-v><C-u>iZ<Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQwV<C-v><C-e>d<C-u><C-o><Tab>~<Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQjv<C-f>~<Left><C-t>J<Esc>
+a b c\nd e f\ng h i\n | QwQjQ<C-v><C-r>a<Left><Tab><C-u>p<Esc>
+a b c\nd e f\ng h i\n | QjQjvjc<C-b>x<PageDown><Tab><Esc>
+a b c\nd e f\ng h i\n | QjQVc<C-d><Home><Tab><PageDown><C-b><Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQjQv<PageDown><C-v><C-u>d<Esc>
+a b c\nd e f\ng h i\n | QwQw<C-v>jAU<C-w><PageDown><C-u><Left><Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQ<C-v>jA<PageDown><C-v><C-u>@aA<Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQwQjV<C-v><C-u><C-o>U<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQwQj"ayiw@aiZ<PageDown><End><Right><Esc>
+a b c\nd e f\ng h i\n | QjQV<C-o>.<C-f><End>J<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjk<C-v>jA<PageDown><C-v><C-e><C-d>.X<CR><Esc>
+a b c\nd e f\ng h i\n | QjQjvc~<PageDown><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQwvA<Home><Home>ox<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQi<C-o>v<C-v><C-u>xy z<Tab><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQjQvA<C-y>~<PageDown>o~<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjvA<PageDown>~f XY<Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQVc<PageDown><C-r>axy z<C-w><C-y><C-v><C-u><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQjvjcgv<C-e><C-y><PageDown>Uc<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQw<C-v>jAx<C-b>iZ<PageDown><Esc>
+a b c\nd e f\ng h i\n | QjQjkV<C-v><C-e>c<C-r>a<Esc>
+a b c\nd e f\ng h i\n | QwQjQ<C-v><C-u>cU"ay<C-r>a<Esc>
+a b c\nd e f\ng h i\n | QwQjQi<C-o>v<C-f>p<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjkvs<C-w><PageDown><BS>o<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQVco<Home><C-u><PageDown><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQ<C-v>jI<PageDown><C-v><C-u>gv<End>xy z<Home><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQwQj<C-v>jA~w<PageDown><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQwcw<Esc><C-v><C-e><C-t><Home><PageDown>J<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQjQv<C-f>c<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQwve<Esc>gv<Right><C-u><C-d>X<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQwVArZw<C-d>.<PageDown><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQjvc<PageDown><End><Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QwQwVf <PageDown>pv<C-o>@a<Esc>
+ab cd\n\nef\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\nline x\n | QjQjvjc<PageDown><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQi<C-o>v<Tab>UA<PageDown><End><Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQjqaiX<Esc>q@a<C-o><C-v><C-u>d<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QwQwVc<PageDown>w<Esc>
+\tab cd\n\tef gh\n\tij kl\n | QjQjk<C-v><C-f>JX<CR>"ay<Esc>
+ab cd ef gh\nab cd ef gh\nij kl mn\n | QjQ"ayiw@a<Home>JJxy z<PageDown>XY<Esc>

@@ -20,25 +20,26 @@ static int did_drag, status_off, sep_off, prev_row = -1, prev_col = -1;
 
 /* check_multiclick(): a press on the cell of the last mouse key within
    'mousetime' of the last press is one more click, up to 4; drags and
-   releases keep the count */
-static int mrow = -1, mcol = -1;   /* mouse_row, mouse_col: the cell of the last mouse key */
+   releases keep the count, the wheel's keys are not seen */
+static int mrow = -1, mcol = -1;   /* mouse_row, mouse_col: the cell of the last mouse key, the wheel's too */
+static int orow = -1, ocol = -1;   /* orig_mouse_row, orig_mouse_col: without the wheel's */
 static long long t0;               /* the last press */
 static void multiclick(int row, int col, int press)
 {
 	if (press) {
 		long long t = loop_now();
-		clicks = row == mrow && col == mcol && t - t0 < 500000000LL && clicks != 4 ? clicks + 1 : 1;
+		clicks = row == orow && col == ocol && t - t0 < 500000000LL && clicks != 4 ? clicks + 1 : 1;
 		t0 = t;
 	}
-	mrow = row;
-	mcol = col;
+	mrow = orow = row;
+	mcol = ocol = col;
 }
 
 /* k.h: a fresh session's mouse, so a fuzz input replays alone */
 void mouse_reset(void)
 {
 	got_click = clicks = did_drag = status_off = sep_off = 0;
-	prev_row = prev_col = mrow = mcol = -1;
+	prev_row = prev_col = mrow = mcol = orow = ocol = -1;
 	t0 = 0;
 }
 
@@ -159,6 +160,7 @@ static int screen_col(int k) { return mouse_col(k) < E->cols ? mouse_col(k) : E-
 int do_mousescroll(Oparg *oap, int k)
 {
 	int what = mouse_what(k), row = screen_row(k), col = screen_col(k);
+	mrow = row, mcol = col;   /* where "." puts a click again */
 	Win *w = core_mouse_win(E, &row, &col);
 	Pos p = cur();
 	/* Insert mode's completion popup keeps its window still */

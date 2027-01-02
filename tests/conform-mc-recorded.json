@@ -100189,5 +100189,179 @@
 ]
 ]
 }
+},
+{
+"text": "ab\ncd\nef\n",
+"keys": [
+"Q",
+"j",
+"Q",
+"j",
+"\u0016",
+"j",
+"I",
+"<LeftMouse:2,13>",
+"<LeftDrag:1,6>",
+"<LeftRelease:1,6>",
+"u"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab",
+"cd",
+"ef"
+],
+"cursor": [
+2,
+1
+],
+"mc": [
+[
+1,
+0
+],
+[
+2,
+0
+]
+]
+}
+},
+{
+"text": "ab\ncd\nef\n",
+"keys": [
+"Q",
+"A",
+"<LeftMouse:1,6>",
+"<LeftDrag:2,6>",
+"<LeftRelease:2,6>",
+"u"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+2,
+1
+]
+],
+"lines": [
+"ab",
+"cd",
+"ef"
+],
+"cursor": [
+2,
+1
+]
+}
+},
+{
+"text": "  ab\n  cd\n  ef\n\nxy\n",
+"keys": [
+"Q",
+"c",
+"w",
+"<LeftMouse:0,7>",
+"<LeftDrag:2,11>",
+"<LeftRelease:2,11>",
+"P"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+"ab  ",
+"xy"
+],
+"cursor": [
+1,
+3
+],
+"mc": [
+[
+1,
+4
+]
+]
+}
+},
+{
+"text": "a b c\nd e f\ng h i\n",
+"keys": [
+"Q",
+"w",
+"Q",
+"j",
+"Q",
+"c",
+"w",
+"<LeftMouse:0,15>",
+"<LeftDrag:0,3>",
+"<LeftRelease:0,3>",
+"\u000f",
+".",
+"d",
+"j"
+],
+"mc": 1,
+"nvim": {
+"mc": [
+[
+1,
+1
+],
+[
+1,
+1
+]
+],
+"lines": [
+"jd  f",
+"g h i"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "é ü ab\n日本 cd\nef\n",
+"keys": [
+"G",
+"Q",
+"k",
+"Q",
+"k",
+"v",
+"e",
+"c",
+"<Tab>",
+"\u0015",
+"<LeftMouse:3,4>",
+"<LeftDrag:2,14>",
+"<LeftRelease:2,14>",
+"\u0015",
+"o"
+],
+"mc": 1,
+"nvim": {
+"lines": [
+" ab",
+" cd",
+""
+],
+"mc": [
+[
+2,
+0
+]
+],
+"cursor": [
+3,
+0
+]
+}
 }
 ]

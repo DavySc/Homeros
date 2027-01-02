@@ -1,0 +1,10 @@
+ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,4><LeftDrag:0,12><LeftRelease:0,12>~
+ab cd ef gh\nab cd ef gh\n | QwQwv0~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<Esc>v0~
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>gvd
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>x
+ab cd ef gh\nab cd ef gh\n | QwQwiXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc>Z
+ab cd ef gh\nab cd ef gh\n | QwQw<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc>gv~
+ab cd ef gh\nab cd ef gh\n | <LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc>gv~
+ab cd ef gh\nab cd ef gh\n | iXY<LeftMouse:0,7><LeftDrag:0,9><LeftRelease:0,9><Esc><Esc>gv~
