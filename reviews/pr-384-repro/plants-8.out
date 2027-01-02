@@ -1,0 +1,48 @@
+caught	session: only the first dead editor's layout is opened (Session first)
+caught	session: the unmarked are taken beside a marked one (Session all)
+caught	session: the old layout goes before the new one is written (Session early)
+caught	session: the marks stay while the files are opened (Session retry)
+caught	session: a quit leaves the mark (Session quitmark)
+caught	session: no layout is ever marked (Session nevermark)
+caught	session: an editor started with a file leaves its layout (Session filekeeps)
+caught	session: a second dead editor's windows go over the first's
+caught	session: a size of 0 is taken as it is
+caught	session: a buffer's place past the list
+caught	session: a name longer than the layout
+caught	session: a newer Homeros's layout is taken
+caught	session: the folder changes under a file open by its short name
+caught	session: a refused write counts as written
+caught	session: the windows' shares are not put back
+caught	session: the splits are made in the start's size
+caught	session: the start's empty buffer stays in the list
+caught	session: a layout with nothing in it stays
+caught	core: a file added to the list is read at once
+caught	session: a row with no window kept is written
+caught	session: splits written deeper than they are read (test_core_session)
+caught	session: sizes set by hand are evened by the next split (test_core_session)
+caught	session: the top line is not put back
+caught	session: the tab page in front is widened by its entering
+caught	session: a tab page's letter is not put back
+caught	session: a seventeenth layout is taken
+caught	session: a text without a name is in the layout a quit leaves
+caught	session: the start screen's selection past its last item
+caught	core: a file added that was deleted from the list stays off it
+caught	core: a buffer not read has the terminal's descriptor as its watch
+caught	session: of two texts without a name the first is shown for both
+caught	session: a file that is gone comes back as an empty window (test_core_session)
+caught	session: a window without its text shows its neighbour's (test_core_session)
+caught	session: a frame of only windows without a text stays (test_core_session)
+caught	session: the last frame stays when nothing of it is left (test_core_session)
+caught	session: a session of which nothing is left is said to be open (test_core_session)
+caught	core: a text without a name that is emptied stays in the journal (test_core_session)
+caught	core: u at the oldest change puts an empty text in the journal (test_core_session)
+caught	core: the file manager's list goes in the journal of the text before it (test_core_session)
+caught	session: a session of which nothing is left is offered again (test_core_session)
+caught	session: a file emptied but not saved is lost in a crash (test_core_session)
+caught	session: the unsaved text of a file that is gone has no window (test_core_session)
+caught	session: a start of which nothing is left says E784 (test_core_session)
+caught	session: the start screen's frame takes the letter of one of which nothing is left (test_core_session)
+caught	sql: explorer F8 leaves Insert and Visual mode on (test_sql_explore)
+caught	sql: explorer F8 leaves Visual mode on (test_sql_explore)
+caught	sql: F8 halfway Insert's CTRL-R leaves the explorer in Insert mode (test_sql_explore)
+END

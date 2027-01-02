@@ -197,6 +197,7 @@ static int run(Buf *f)
 		if ((R.proc = proc_spawn(argv, NULL, out, (void *)(intptr_t)R.gen)) < 0) { core_msg(e, "racket: cannot run racket"); return -1; }
 		if (proc_write(R.proc, racket_bridge, strlen(racket_bridge))) return -1;
 	}
+	core_unzoom(e);
 	if (show(0)) return -1;
 	Buf *b = ibuf();
 	if (text_len(b->text) > 1 && core_buf_edit(e, b, 0, text_len(b->text) - 1, "", 0)) return -1;   /* one empty line, its break ours */

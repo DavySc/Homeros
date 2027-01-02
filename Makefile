@@ -221,12 +221,13 @@ specs:
 # here, test_file_save does: Save's "nofsync", SaveInPlace's "reuse"
 follow: $(OBJS) san-objs
 	@mkdir -p build/follow
-	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
-	@for t in test_file_save follow/reload follow/undo; do \
+	cp $(addprefix design/specs/,check.sh Save.tla SaveInPlace.tla FileReload.tla Journal.tla) $(wildcard tests/follow/*.tla tests/follow/*.cfg) build/follow
+	@for t in test_file_save follow/reload follow/journal follow/undo; do \
 	  gcc $(WARN) $(CPPFLAGS) -Itests $(SAN) -o build/follow/$${t##*/} tests/$$t.c $(call o,san,$(SRCS)) $(OBJS) $(LIBS) || exit 1; done
 	@TRACE=/dev/fd/3 build/follow/test_file_save 3>build/follow/save.log >build/follow/save.out || { cat build/follow/save.out; exit 1; }
 	@for m in Save SaveInPlace; do python3 tests/follow/save.py $$m build/follow/save.log >build/follow/$${m}T.tla || exit 1; done
 	build/follow/reload 600 1 >build/follow/FileReloadT.tla
+	build/follow/journal 60 1 >build/follow/JournalT.tla
 	bash build/follow/check.sh
 	build/follow/undo 200 1 >build/follow/undo.log
 	cat design/proofs/Undo.lean tests/follow/UndoFollow.lean >build/follow/Undo.lean
@@ -237,15 +238,19 @@ lean: | build
 	for f in design/proofs/*.lean; do lean $$f || exit 1; done 2>&1 | tee build/lean.log; test $${PIPESTATUS[0]} -eq 0
 	! grep -q "sorry" build/lean.log
 
+# the proofs down to machine code (design/proofs/c/README.md); not part of check
+proofs:
+	sh design/proofs/c/check.sh
+
 # kernels with result contracts: every goal must prove, and the number of goals
 # and the contracts' text stay as they are until a change says otherwise.  A
 # meant change (or a merge of two): `make contracts` writes the new sum, and the
-# three counts below are the ones `make frama` prints.  The counts hold for the
+# four counts below are the ones `make frama` prints.  The counts hold for the
 # Frama-C and provers nixpkgs.nix pins; a bump of the pin counts them again.
 # mcdc exempts PROVED_TEXT (DO-333), not uni, whose contract admits prop's result
 FRAMA_FILES = $(call pick,uni)
 PROVED_TEXT = nls,nl_split,sum,spread,lens_up,find,text_len,text_lines,same,copied,text_read,text_chunk,text_line_start,text_line_of
-CONTRACTS = cat include/*.h $(FRAMA_FILES) src/text/text.c $(wildcard src/lsp/u16.c) | grep -ozP '(?s)/\*@.*?\*/|//@[^\n]*' | sha256sum
+CONTRACTS = cat include/*.h $(FRAMA_FILES) src/text/text.c $(wildcard src/lsp/u16.c) src/debug/engine/ppdb.c | grep -ozP '(?s)/\*@.*?\*/|//@[^\n]*' | sha256sum
 contracts:
 	$(CONTRACTS) > tests/contracts.sha256
 frama: | build
@@ -263,6 +268,9 @@ ifneq ($(wildcard src/lsp/u16.c),)
 	  -cpp-extra-args="-Iinclude" src/lsp/u16.c | tee build/frama-lsp.log
 	grep -qE "Proved goals: +57 / 57$$" build/frama-lsp.log
 endif
+	frama-c -wp -wp-rte -wp-prover z3,cvc5 -wp-timeout 20 -wp-fct cu,cs \
+	  -cpp-extra-args="-Iinclude" src/debug/engine/ppdb.c | tee build/frama-ppdb.log
+	grep -qE "Proved goals: +77 / 77$$" build/frama-ppdb.log
 
 # the Windows builds (packages 9 and 11): each package's src/<module>/check.sh
 # cross-builds its tests with zig cc and runs them under Wine (package 9's on
@@ -293,14 +301,21 @@ check: compilers test flows tsan debug-dirs win fuzz conform commands org-confor
 dupes:
 	@python3 tools/dupes.py
 
-# a function no path from main reaches, though its own tests pass: finished
-# work nobody wired in, or dead code.  The linker finds them (a function
-# whose address is in a file's data counts as reached when anything of that
-# data is, since -fdata-sections is off); tests/unused-known.txt lists them exactly
+# a function no path from a program's main reaches, though its own tests
+# pass: finished work nobody wired in, or dead code.  Each program's links
+# find them: the editor's, and each program of its own beside it, which its
+# src/<module>/build.mk adds to UNUSED_PROGS with its sources (UNUSED_<p>)
+# and libraries (UNUSED_LIBS_<p>); a function is unused when every link
+# that holds its file drops it (a function whose address is in a file's data
+# counts as reached when anything of that data is, since -fdata-sections is
+# off); tests/unused-known.txt lists them exactly
+UNUSED_PROGS += homeros
+UNUSED_homeros = $(SRCS) src/main.c
+UNUSED_LIBS_homeros = $(OBJS) $(LIBS)
 unused: $(OBJS)
-	@$(MAKE) -s -j$(J) $(call o,unused,$(SRCS) src/main.c)
-	@LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/homeros $(call o,unused,$(SRCS) src/main.c) $(OBJS) $(LIBS) 2>build/unused/log || { cat build/unused/log; exit 1; }
-	@python3 tools/unused.py $(call o,unused,$(SRCS))
+	@$(MAKE) -s -j$(J) $(sort $(foreach p,$(UNUSED_PROGS),$(call o,unused,$(UNUSED_$(p)))))
+	@$(foreach p,$(UNUSED_PROGS),LC_ALL=C gcc -Wl,--gc-sections,--print-gc-sections -o build/unused/$(p) $(call o,unused,$(UNUSED_$(p))) $(UNUSED_LIBS_$(p)) 2>build/unused/$(p).log || { cat build/unused/$(p).log; exit 1; };)
+	@python3 tools/unused.py $(foreach p,$(UNUSED_PROGS),$(p) $(call o,unused,$(filter-out src/main.c,$(UNUSED_$(p)))) --)
 
 # every requirement in design/FEATURES.md has a test that names its id, or
 # is on tests/trace-known.txt, which only shrinks (DO-178C's traceability)
@@ -368,4 +383,4 @@ install: homeros
 clean:
 	rm -rf build homeros
 
-.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs follow lean contracts frama win wincc check planted install clean
+.PHONY: san-objs fuzz-objs tsan-objs dupes unused stack cost mcdc trace index compilers test flows build/san/homeros build/san/conform_drv tsan debug-dirs fuzz conform commands org-conform undo-diff specs follow lean proofs contracts frama win wincc check planted install clean

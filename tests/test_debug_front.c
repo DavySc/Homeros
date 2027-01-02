@@ -62,6 +62,7 @@
 #include "../src/debug/debug.c"
 #define core_draw t_core_draw
 #define core_pum t_core_pum
+#define pum_side t_pum_side
 #define core_title t_core_title
 #include "../src/core/draw.c"
 
@@ -213,6 +214,8 @@ static int holds(Editor *e, int nr, const char *want, int exact)
 	if (!ok) printf("the buffer holds:\n%s", b);
 	return ok;
 }
+/* run from a zoomed window, x ends the zoom: what it shows is seen */
+#define SEEN(x) do { int h = e.win->h; core_zoom(&e); CHECK(e.win->h > h && (x) && e.win->h == h); } while (0)
 static int shows(Editor *e, const char *want, int exact) { return holds(e, pane, want, exact); }
 static void gone(void)
 {
@@ -773,7 +776,7 @@ int main(void)
 	CHECK(redrawn() && fcntl(fd, F_GETFD) == -1);   /* the wake closed */
 	CHECK(t_debug_sign(e.buf, 1) == 1 && !t_debug_sign(e.buf, 4) && !t_debug_key(&e, KEY_F10));
 	bp[1].hits = 9;
-	CHECK(t_debug_start(&e, "nothing.exe") == 0 && command() == SESSION_OPEN && !bp[1].hits && holds(&e, out, "\n", 1));   /* a session counts from 0, its Output empty */
+	SEEN(t_debug_start(&e, "nothing.exe") == 0 && command() == SESSION_OPEN && !bp[1].hits && holds(&e, out, "\n", 1));   /* a session counts from 0, its Output empty */
 	stop(TARGET_EXIT, 0);
 	CHECK(strstr(e.msg, "does not start"));
 	int had = pane;   /* as before a session's first stop: no windows, and the end still redraws */
@@ -862,7 +865,7 @@ int main(void)
 	char along[VIEW_TEXT + 1];
 	memset(along, 'x', VIEW_TEXT), along[VIEW_TEXT] = 0;
 	CHECK(t_debug_watch(&e, along) == -1 && strstr(e.msg, "too long") && command() == (uint32_t)-1);
-	CHECK(t_debug_watch(&e, "p.b") == 0 && nwatch == 1);
+	SEEN(t_debug_watch(&e, "p.b") == 0 && nwatch == 1);
 	rows(1, LOCALS, 0, NULL, (AskRow[]){n}, 1, 1), rows(1, WATCH, 0, "p.b", &pb, 1, 1);
 	CHECK(shows(&e, "Watch 1\n  p.b  'b' (98)  char\n", 0));
 	/* Delete on Locals' row takes nothing away; on the watch it takes it away */

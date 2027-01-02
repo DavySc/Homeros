@@ -1,0 +1,30 @@
+caught	core: a save leaves the outside-change flag set (test_core_contract)
+caught	flows: a start does not read the undo the last editor kept (UndoKeep_today)
+caught	undo file: its sum not looked at, so a torn one is believed (UndoKeep_torn, UndoKeep_nostamp)
+caught	undo file: the text left out of its sum (UndoKeep_nostamp)
+caught	undo file: a shorter one leaves the end of the longer
+caught	core: :w keeps no undo (UndoKeep_nowrite)
+caught	core: a crash's text is shown without a change of its own (UndoKeep_ontree)
+caught	core: a start with no memory for the change a crash's text becomes goes on without it
+caught	core: a start refused for want of memory removes the crash's journal
+caught	core: the connections file's undo is kept, passwords and all
+caught	core: an undo file that cannot be written is not said
+caught	core: the changes of a history read back reach nobody, the journal neither
+caught	core: a history read back counts as changes to save
+caught	journal: the base's last bytes left out of its sum
+caught	journal: one lane left out of the base's sum
+caught	journal: another multiplier in the base's sum, so journals on disk go unread
+caught	journal: the base's sum without its rotation, so journals on disk go unread
+NOT CAUGHT	mine: the change a crash's text becomes stays open, so the next typing joins it
+caught	mine: a recovered text never counts as the file's, as before this PR
+caught	mine: the undo file's own bytes left out of its sum
+caught	mine: the text's length in the undo file not compared
+NOT CAUGHT	mine: redo of a crash's emptied text forgets it is empty
+caught(build)	mine: a start refused for want of memory leaves the buffer half made
+caught	mine: the undo file's sum left out of what is written
+caught	mine: a failed undo write is not told to save()
+caught	mine: the undo file is read for a nameless text's empty path too / kept under kind journal
+caught	mine: the magic not looked at
+caught	mine: a write's short count loses the rest
+NOT CAUGHT	mine: E828 also hides the formatter's word
+END

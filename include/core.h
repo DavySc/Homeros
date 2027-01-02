@@ -143,7 +143,7 @@ typedef struct Buf {
    size do not count; a double click on the line at its side forgets the size */
 typedef struct {
 	char how;                  /* it opens below the current window ('j'), right of it ('l') or left of all ('H') */
-	int usual;                 /* the size it opens with until one is set by hand; 0: half the window */
+	int usual;                 /* the size it opens with until one is set by hand; 0: half the window, for one below only (core_pane() asserts it) */
 	int size;
 } ToolPane;
 
@@ -254,6 +254,9 @@ typedef struct Editor {
    list, a git refresh, a language server's reply): main.c redraws after the
    loop and clears it.  One flag for every package, defined in the core. */
 extern int core_changed;
+/* keys runs what was typed at the other cursors (Neovim's mc_replaying()):
+   those edits leave `. and the change list (changed_common()) alone */
+extern int core_mc_replay;
 /* an error message (E486: ...) came: keys.c ends a macro at it, as emsg()
    does, and clears it before each key */
 extern int core_error;
@@ -529,6 +532,14 @@ int  core_win_move(Editor *e, int how, long count);
    size n (0 = as large as possible). */
 void core_resize(Editor *e, int vertical, long n, int set);
 void core_equal(Editor *e);                   /* CTRL-W = */
+/* CTRL-W m: the current window over the whole frame, or back in its place,
+   as tmux's zoom: every other window keeps its size, and any change of the
+   layout or the current window, or a look for a neighbour (CTRL-W h j k l),
+   puts it back first.  Nothing with one window. */
+void core_zoom(Editor *e);
+/* the zoom over, if there is one: for a command whose output goes to a tool
+   pane that may be open and hidden */
+void core_unzoom(Editor *e);
 /* :set wrap (1), :set nowrap (0): even an unchanged value redoes the view
    (changed_window_setting()) and curswant, unless the cursor is after $. */
 void core_set_wrap(Editor *e, int on);
@@ -566,8 +577,11 @@ void core_pum(Editor *e, const PumItem *items, int n, int sel, size_t col);
 /* Neovim's LSP float (vim.lsp.util.open_floating_preview(), focusable
    false): the lines of s[0, n), Markdown when md (drawn as a Markdown
    buffer is) or plain text, in a window next to the cursor, replacing the
-   last one.  It closes when the cursor moves or leaves its window
-   (close_events CursorMoved, CursorMovedI, BufLeave) or s is NULL.
+   last one; on the other side of the cursor than the completion popup, or
+   beyond the popup, at that side's far end, where more rows are left, and
+   over its far half only where neither has five.  It
+   closes when the cursor moves or leaves its window (close_events
+   CursorMoved, CursorMovedI, BufLeave) or s is NULL.
    face: NULL, or one FACE_* per byte of s, 0 keeping the float's own
    (NormalFloat or Markdown's): the one way to colour a float. */
 void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char *face);

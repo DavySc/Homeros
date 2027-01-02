@@ -279,11 +279,15 @@ static void settle(void *e);
 
 static const char NOJOURNAL[] = "E303: Unable to open journal, recovery impossible";
 
+/* a text without a name that is empty again is nothing for a crash to bring back */
+static void emptied(Buf *b) { if (b->journal && !b->path && text_len(b->text) == 1) journal_saved(b->journal); }
+
 /* After a command's change: its new state for the journal, and the
    warnings (W11 for an outside change, once; E297 if the journal failed). */
 static void jdone(Editor *e, Buf *b, unsigned before)
 {
 	if (b->journal && jstate(b) != before && journal_edit(b->journal, 0, 0, "", 0, jstate(b))) b->jerr = 1;
+	emptied(b);
 	if (b->jerr > 0) { core_msg(e, b->jerr > 1 ? NOJOURNAL : "E297: Write error in journal"); b->jerr = b->jerr > 1 ? -1 : 0; }
 	else if (b->changed == 1 && !reloading) {
 		b->changed = 2;
@@ -665,8 +669,20 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 	   command line (win_float_update_position()) */
 	core_update(e);
 	win_drawn(e);
-	int wrow = w->frame->s.wrow, wcol = w->frame->s.wcol, below = w->h - wrow > wrow;
-	int room = below ? w->h - wrow : wrow;
+	int wrow = w->frame->s.wrow, wcol = w->frame->s.wcol, below = w->h - wrow > wrow, far = 0;
+	/* the other side of the cursor than the completion popup's; where the
+	   text does not fit there, the popup's side when that has more room
+	   left beside the popup, at its far end; over the popup's far half
+	   where neither has room to say anything */
+	int pum = pum_side(e), room = below ? w->h - wrow : wrow;
+	if (pum) {
+		room = pum > 0 ? wrow : w->h - wrow - 1;
+		int its = w->h - 1 - room, left = its - abs(pum);
+		if (room < 5 && left < 5) left = its / 2;
+		far = height > room && left > room;
+		below = far == (pum > 0);
+		if (far) room = left;
+	}
 	p->h = height < room ? height : room;
 	p->w = width;
 	p->lbr = 1;
@@ -676,8 +692,10 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 	   opening one without a language) of the blocks starting in its view
 	   (env.range(): the window's lines and 20 more).  open_floating_preview()'s
 	   own pass hides no more: the float's FileType attached render-markdown,
-	   whose ts.init() turned the TS highlighter's conceal_lines off */
-	if (md) {
+	   whose ts.init() turned the TS highlighter's conceal_lines off.
+	   Neovim then draws those fences all the same, so the last rows are
+	   cut (measured); beside the popup, where Neovim has no float, not */
+	if (md && !pum) {
 		SyntaxMd d;
 		height = 0;
 		for (size_t l = 0, o = 0, v = (size_t)p->h + 20; l < buf_lines(b); l++) {
@@ -689,7 +707,7 @@ void core_float(Editor *e, const char *s, size_t n, int md, const unsigned char 
 		if (height < p->h) p->h = height;
 	}
 	p->wrap = !(md && fits);   /* and 'wrap' off when no line is wider than the window */
-	p->y = below ? w->y + wrow + 1 : w->y + wrow - p->h;
+	p->y = far ? below ? w->y + w->h - p->h : w->y : below ? w->y + wrow + 1 : w->y + wrow - p->h;
 	p->x = wcol + 1 + width <= e->cols ? w->x + wcol : w->x + wcol + 1 - width;
 	if (p->y > e->rows - 1 - p->h) p->y = e->rows - 1 - p->h;
 	if (p->x > e->cols - p->w) p->x = e->cols - p->w;
@@ -1257,7 +1275,7 @@ static int enter_buffer(Editor *e, Buf *b, int how)
 	return 0;
 }
 
-int core_changed, core_changing;
+int core_changed, core_changing, core_mc_replay;
 int core_error;
 
 /* setpcmark(): the cursor becomes the '' mark and joins the window's jump
@@ -1497,7 +1515,7 @@ static int edit_file(Editor *e, const char *path, int force, int split)
 			win_folds(w, NULL);
 			w->line = w->col = w->top = w->skipcol = w->left = 0;
 			w->vc.ok = w->frame->s.sideok = 0;   /* w_valid = 0: the cached column was the empty buffer's */
-		}
+		} else journal_close(b->journal), b->journal = NULL;   /* or the file manager's list goes in it */
 		w->alt = prev_alt ? prev_alt : b;
 		beginline_white(e);
 		win_ecmd_topline(e, w);
@@ -1772,6 +1790,7 @@ void core_mark_join(Editor *e, size_t line, size_t mincol, long line_amount, lon
    the last one's line or 79 columns ('textwidth' 0) off it */
 static void change_mark(Editor *e, Buf *b, Mark m)
 {
+	if (core_mc_replay) return;
 	Mark *z = b->change + b->nchange - 1;
 	b->mark[MARK_DOT] = m;
 	if (!b->nchange || (b->change_new && (z->line != m.line || z->col + 79 < m.col || m.col + 79 < z->col))) {
@@ -1967,6 +1986,7 @@ int core_undo(Editor *e, int redo)
 	if (undo_seq(b->undo) > seq) seq = undo_seq(b->undo);   /* the group redone */
 	if (r <= 0) {
 		if (r || redo < 2) core_msg(e, r ? "out of memory" : redo ? "Already at newest change" : "Already at oldest change");
+		emptied(b);   /* based() may have written it */
 		return -1;
 	}
 	/* u_undoredo(): a step that does something marks the jump before it

@@ -1,0 +1,39 @@
+caught	file: no check before saving (Save_nocheck)
+caught	file: a file deleted since is refused
+caught	file: a deleted file made again over one that appeared meanwhile
+caught	file: in place, the backup a crash left overwritten (SaveInPlace reuse)
+caught	file: rename without fsync (Save_nofsync)
+caught	file: identity by path after the swap (review 0, finding 3)
+caught	file: load identity taken after reading (review 0, finding 3)
+caught	load: a text's identity taken after reading
+caught	file: in place without a durable backup
+caught	file: in place without the recheck after the copy
+caught	file: in place, torn file not put back
+caught	file: foreign owner lost (temp kept though fchown failed)
+caught	file: hard link split by the swap
+caught	file: read-only directory refused
+caught	file: watch on the file, not its directory
+caught	file: watch never reports
+caught	file: dangling symlink saved over the link (review of PR 16, 4)
+caught	file: no :w! without a backup (review of PR 16, 5)
+caught	file: backup's directory not fsynced (review of PR 16, 6)
+caught	save: a new file cannot be saved where rename knows no flags, as on NFS
+caught	save: a move refused by the kernel is tried again without the check
+caught	save: where rename knows no flags, a new file replaces one made meanwhile
+caught	save: a file cannot be saved where rename knows no exchange
+caught	load: a read cut short by a signal fails the load
+caught	load: a failed read taken as a text's end
+caught	load: a failed read taken as the file's end
+caught	save: a directory that would not sync goes unsaid (Save_quietdir)
+caught	save: a file system that syncs no directory cannot be saved on
+caught	save: a mount that answers ENOTSUP to a directory's sync cannot be saved on (review of PR 378, B1)
+caught	save: a mount that answers ENOSYS to a directory's sync cannot be saved on
+caught	save: a directory that is a file by now counts as synced (review of PR 378)
+caught	save: a directory that cannot be opened counts as synced
+caught	save: unsynced, the other program's version goes unsaid
+caught	file: a failed look at an open file leaves it open
+caught	save: a file in a directory we may not read cannot be saved
+caught	save: where rename knows no flags, a name that cannot be looked at is written over
+caught	file: a failed look at an open file reads what stood in memory
+END
+control2=0

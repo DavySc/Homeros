@@ -1,0 +1,15 @@
+$ printf 'int main(void) { return x; }\n' > a.c && printf 'all:\n\tgcc -c a.c\n' > Makefile && printf 'other file\n' > b.txt
+start a.c
+see int main
+keys <C-w>v:e b.txt<CR>
+see other file
+keys <C-w>h<C-w>m
+see (zoomed)
+keys :make gcc -c a.c<CR>
+see undeclared
+not (zoomed)
+keys <C-w>m
+see (zoomed)
+not other file
+keys :make gcc -c a.c<CR>
+$ sleep 2

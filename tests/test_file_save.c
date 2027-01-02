@@ -562,6 +562,8 @@ static void failures(void)
 	char gone[300];
 	snprintf(gone, sizeof gone, "%s/gone/f", dir);
 	CHECK(state_sync_dir(gone) == -1 && errno == ENOENT);
+	snprintf(gone, sizeof gone, "%s/f", path);   /* a file where the directory was */
+	CHECK(state_sync_dir(gone) == -1 && errno == ENOTDIR);
 	/* no flags to rename with, and the look at the name fails: what may be
 	   there stays */
 	put(l, OLD);

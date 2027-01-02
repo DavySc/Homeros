@@ -1,0 +1,17 @@
+$ mkdir work && printf 'alpha one\nbeta two\n' > work/a.txt && printf 'other file\n' > work/b.txt && printf 'third\n' > work/c.txt
+cd work
+window
+see Find File
+keys :e a.txt<CR>:vs b.txt<CR>:sp c.txt<CR>
+see third
+keys 20<C-w><lt>4<C-w>-
+see other file
+$ sleep 1.5
+keys <C-w>m
+see (zoomed)
+$ sleep 1.5
+kill
+window
+see Last Session
+keys s
+see alpha one

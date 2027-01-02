@@ -1,0 +1,11 @@
+# a program that writes without end: Shift+F5 must end it
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :CMake debug flood<CR>
+see flooding the output
+keys <S-F5>
+shot 5000
+$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
+keys <C-w>o:q!<CR>
+end

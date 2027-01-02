@@ -1,0 +1,17 @@
+NOT CAUGHT	mine: a composing character of the pattern must come in the pattern's order
+NOT CAUGHT	mine: a character typed with composing characters matches on any base
+caught: FAIL test_keys_regex	mine: only the first composing character of the pattern is read
+NOT CAUGHT	mine: an escaped character takes no composing characters
+caught: FAIL test_keys_regex	mine: a match may end before a composing character at a line's second byte
+NOT CAUGHT	mine: V # on the selection's first column counts no extra match
+NOT CAUGHT	mine: # on a selection made upwards counts an extra match
+caught: 3756 sequences: 1 differ from Neovim	mine: Visual * stops at the first line break
+caught: 3756 sequences: 12 differ from Neovim	mine: Visual * stays in Visual mode
+caught: 3756 sequences: 8 differ from Neovim	mine: Visual * ignores its count
+NOT CAUGHT	mine: after ? Visual * still searches backward
+caught: 3756 sequences: 1 differ from Neovim	mine: Visual * keeps the offset of the search before
+NOT CAUGHT	mine: Visual * leaves \V out
+NOT CAUGHT	mine: Visual g* searches for the selection too
+NOT CAUGHT	mine: a block's * searches for the selection
+NOT CAUGHT	mine: a selection one byte too long is searched for cut short
+control: regex-pass replay-pass

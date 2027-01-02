@@ -1,0 +1,13 @@
+# a program that runs without output: Shift+F5 while it runs must end it
+$ cp -r $FLOW_SRC/../reviews/pr-348-repro/cs/. .
+start app/Program.cs
+see class Program
+keys :CMake debug spin<CR>
+see r 15
+keys <S-F5>
+see debug: ended
+$ sleep 10; ps -o pid,stat,etime,args -C homeros-clr,dotnet | cut -c1-120 > /tmp/pr-348-spin-ps.txt; true
+shot 500
+$ for i in $(seq 100); do pgrep -x homeros-clr || pgrep -f '[A]pp.dll' || exit 0; sleep 0.1; done; exit 1
+keys <C-w>o:q!<CR>
+end

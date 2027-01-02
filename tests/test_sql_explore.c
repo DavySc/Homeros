@@ -570,6 +570,8 @@ int main(int argc, char **argv)
 	/* F8 from Insert or Visual mode: ended, as Esc ends them */
 	CHECK(key(KEY_F8) == 1 && e.win == query && (keys_input(&e, 'i', 0), e.mode == MODE_INSERT) && key(KEY_F8) == 1 && e.buf == xb && e.mode == MODE_NORMAL);
 	CHECK(key(KEY_F8) == 1 && (keys_input(&e, 'v', 0), e.ks.visual) && key(KEY_F8) == 1 && e.buf == xb && !e.ks.visual && e.mode == MODE_NORMAL);
+	/* and halfway Insert's CTRL-R, which takes one Esc for itself: typing went on in the tree, and crashed */
+	CHECK(key(KEY_F8) == 1 && (keys_input(&e, 'i', 0), keys_input(&e, 18, 0), key(KEY_F8) == 1) && e.buf == xb && e.mode == MODE_NORMAL);
 	/* F8 reads the file again: a server added since shows, the others as they were */
 	snprintf(f, sizeof f, "%smore mssql 127.0.0.1 sa master trust pass=x\n", all);
 	put("homeros/sql", f);

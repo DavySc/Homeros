@@ -3,7 +3,7 @@ flows: main.c no longer asks Lean for the goals after a key~flows FLOWS=tests/fl
 flows: the keys no longer give F5 to the SQL buffer~flows FLOWS=tests/flow_sql.txt~~src/keys/keys.c~git_key(e, k) || sql_key(e, k) ||~git_key(e, k) ||
 flows: the keys no longer reach the Git status buffer (s stages nothing)~flows FLOWS=tests/flow_project.txt~~src/keys/keys.c~tools_key(e, k) || git_key(e, k) ||~tools_key(e, k) ||
 flows: cit is offered in Markdown files, not Org ones~flows FLOWS=tests/flow_org.txt~~src/keys/keys.c~(*m != 'c' || is_ft(".org"))~(*m != 'c' || is_ft(".md"))
-flows: the editor drops the debugger engine's events~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~		} else if (!ev->asked) {   /* a run's end~		} else if (!ev->asked && 0) {   /* a run's end
+flows: the editor drops the debugger engine's events~flows FLOWS=tests/flow_project.txt~~src/debug/debug.c~	} else if (!ev->asked) {   /* a run's end~	} else if (!ev->asked && 0) {   /* a run's end
 flows: the engine reads no DWARF, so no breakpoint stops~flows FLOWS=tests/flow_project.txt~~src/debug/engine/engine.c~f ? rdi_from_dwarf(f, size, &rdi_size) : NULL;~NULL;
 flows: the editor exits with status 1 after :q! (end's check)~flows FLOWS=tests/flow_org.txt~~src/main.c~	core_free(&e);¶	return 0;~	core_free(&e);¶	return 1;
 flows: :Compare no longer reaches the SQL client~flows FLOWS=tests/flow_sql_compare.txt~~src/keys/keys.c~else if (cmp) sql_compare(E, a);~else if (cmp) (void)a;
@@ -137,6 +137,7 @@ flows: stylua looks for no stylua.toml above the file~flows FLOWS=tests/flow_lua
 flows: stylua formats a file its .styluaignore names~flows FLOWS=tests/flow_lua.txt~~src/keys/ops.c~"--respect-ignores", "--stdin-filepath"~"--syntax=All", "--stdin-filepath"
 flows: LuaLS reads the whole folder of a file with no mark above it~flows FLOWS=tests/flow_lua.txt~~src/lsp/lsp.c~s->loose = is_lua(s) && none;~s->loose = 0 && none;
 flows: :w in a .lua file does not format~flows FLOWS=tests/flow_lua.txt~~src/keys/keys.c~k == 7 || k == 8~k == 8
+flows: window mode's keys start a map once its panel is drawn~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~		panel(g);¶		nlead = 0;~		panel(g);
 flows: the keys do not let Esc put a dragged line back~flows FLOWS=tests/flow_browse.txt~~src/keys/keys.c~	if (e->drag && k < KEY_MOUSE~	if (0 && e->drag && k < KEY_MOUSE
 flows: \x, \c and \p in a Lean file do nothing~flows FLOWS=tests/flow_lean.txt~~src/keys/keys.c~			else if (m[1] != '\\') lsp_lean_key(e, m[1]);~			else if (m[1] != '\\') ;
 flows: Db2 for i: a CALL sent as any other statement (its type) (flow_sql_db2)~flows FLOWS=tests/flow_sql_db2.txt~~src/sql/db2.c~d->call ? 3 : 1~1

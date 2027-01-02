@@ -1,0 +1,8 @@
+follow: the undo hook told a change one place off~follow~~src/undo/undo.c~u->hook(u->ctx, t, e->pos, nd, ins, ni)~u->hook(u->ctx, t, e->pos + (e->pos > 0), nd, ins, ni)
+follow: undo back to the file's text reads a file half written~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) loop_timer(settle, e, 0);
+follow: undo back to the file's text leaves a file changed meanwhile unread~follow~~src/core/core.c~!core_modified(b)) loop_timer(settle, e, 100);~!core_modified(b)) (void)settle;
+follow: a Save that does not tell of a version it kept aside, as the C does~follow~~design/specs/Save.tla~told' = IF kept THEN "kept" ELSE "ok"~told' = "ok"
+follow: a SaveInPlace that forgets the file was moved away while it wrote~follow~~design/specs/SaveInPlace.tla~ELSE seen' = 0 /\~ELSE seen' = id /\
+F1 follow: a Save model where a failed directory sync still tells ok~follow~~design/specs/Save.tla~told' = (IF Variant = "quietdir" THEN told ELSE "unsynced")~told' = told
+F2 follow: the C says saved though the directory would not sync~follow~~src/file/file.c~	return state_sync_dir(real) ? SAVE_UNSYNCED : r;~	return state_sync_dir(real), r;
+F3 follow: in place, the C goes on though the backup's directory would not sync~follow~~src/file/file.c~if (copy_fd(fd, b) || fsync(b) || state_sync_dir(bak)) {~if (copy_fd(fd, b) || fsync(b) || (state_sync_dir(bak), 0)) {

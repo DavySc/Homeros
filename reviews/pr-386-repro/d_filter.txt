@@ -1,0 +1,10 @@
+# typing in the picker: do the Line headings stay
+$ mkdir -p "$XDG_CONFIG_HOME/homeros" && printf 'k5 pg 127.0.0.1 u d trust\nabc pg 127.0.0.1 u d trust\nk9 ora h u\n' > "$XDG_CONFIG_HOME/homeros/sql" && chmod 600 "$XDG_CONFIG_HOME/homeros/sql"
+$ printf 'select 1\n' > a.sql
+start a.sql
+see a.sql
+keys :Connect<CR>
+see Edit connections
+keys abc
+not k5
+see ZZZ-NEVER

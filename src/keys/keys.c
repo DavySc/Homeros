@@ -114,7 +114,7 @@ static int next(int *k)
 	if (!q) return 0;
 	*k = q->k[q->head++];
 	q->n--;
-	key_stuffed = q != &tb || mc_replay;   /* a replay's keys are not mapped (feedkeys(…, "n")) */
+	key_stuffed = q != &tb || core_mc_replay;   /* a replay's keys are not mapped (feedkeys(…, "n")) */
 	key_typed = 0;   /* an executed register's keys are not typed either */
 	return 1;
 }
@@ -238,6 +238,17 @@ static const struct { const char *lhs, *desc; } maps[] = {
 	{ "grc", "vim.lsp.buf.incoming_calls()" }, { "grC", "vim.lsp.buf.outgoing_calls()" },   /* Davy's (2026-12-06) */
 	{ "grn", "vim.lsp.buf.rename()" }, { "grr", "vim.lsp.buf.references()" }, { "grt", "vim.lsp.buf.type_definition()" },
 	{ "cit", "org next todo state" }, { "ciT", "org prev todo state" },  /* nvim-orgmode's, buffer-local to .org */
+	/* window mode's (CTRL-W SPC), with which-key's own descriptions where
+	   it has them; normal.c runs the keys */
+	{ "\x17", "+window" },
+	{ "\x17" "h", "Go to the left window" }, { "\x17" "j", "Go to the down window" }, { "\x17" "k", "Go to the up window" },
+	{ "\x17" "l", "Go to the right window" }, { "\x17" "H", "Move window far left" }, { "\x17" "J", "Move window to the bottom" },
+	{ "\x17" "K", "Move window to the top" }, { "\x17" "L", "Move window far right" }, { "\x17" "s", "Split window" },
+	{ "\x17" "v", "Split window vertically" }, { "\x17" "c", "Close window" }, { "\x17" "o", "Close all other windows" },
+	{ "\x17" "x", "Swap current with next" }, { "\x17" "m", "Zoom (toggle)" }, { "\x17" "w", "Switch windows" },
+	{ "\x17" "<", "Decrease width" }, { "\x17" ">", "Increase width" }, { "\x17" "+", "Increase height" },
+	{ "\x17" "-", "Decrease height" }, { "\x17" "=", "Equally high and wide" }, { "\x17" "_", "Max out the height" },
+	{ "\x17" "|", "Max out the width" },
 	{ "\x0e", "Multicursor: add at word, go to next match" },   /* my-nvim multicursor.lua's <C-n> */
 };
 enum { NMAPS = sizeof maps / sizeof *maps };
@@ -253,7 +264,7 @@ static int wtop, wh, wmax;   /* its first line shown, its height, the last first
 static int usable(int i)
 {
 	const char *m = maps[i].lhs, *d = maps[i].desc;
-	return (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))
+	return (*m != 23 || win_mode) && (*m != 'c' || is_ft(".org")) && (*m != '\\' || is_ft(".lean")) && (strncmp(m, " m", 2) || d[*d == '+'] == (is_ft(".lean") ? 'L' : "\0S\0ZC.O\0G"[fmt_kind()]))
 	    && (!E->ks.visual || !strncmp(m, " is", strlen(m)));
 }
 
@@ -269,13 +280,14 @@ static int usable(int i)
 static const char *const what[] = { "locations", "references", "document symbols", "calls", "locations", "hover", "signature help" };
 static void unsupported(const char *method);
 static char tagname[256];
-static struct { Buf *b; size_t line, col; } asked;
+static struct { Buf *b; size_t line, col; int k, turn; } asked;   /* turn: C-s pressed again, for the next overload */
 
 static void found(void *ctx, const LspLoc *v, int n)
 {
 	int k = (int)((const char *const *)ctx - what);
 	if (k >= 5 && (E->buf != asked.b || E->win->line != asked.line || E->win->col != asked.col)) return;
 	if (k >= 5 && n > 0) {
+		v += asked.turn % n;   /* C-s again: the next signature */
 		/* the active parameter in LspSignatureActiveParameter */
 		size_t len = strlen(v->text);
 		unsigned char *f = v->a < v->z && v->z <= len ? calloc(len, 1) : NULL;
@@ -321,7 +333,10 @@ void lsp_go(const char *method, const char *tag)
 	if (!strcmp(method, "textDocument/definition") && sql_def(E)) return;   /* SSMS's Modify (sql.h) */
 	int k = tag ? 4 : !strcmp(method, "textDocument/references") ? 1 : !strcmp(method, "textDocument/documentSymbol") ? 2
 	      : !strncmp(method, "callHierarchy/", 14) ? 3 : !strcmp(method, "textDocument/hover") ? 5 : !strcmp(method, "textDocument/signatureHelp") ? 6 : 0;
-	if (k >= 5) asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col;
+	if (k >= 5) {
+		int again = k == 6 && asked.k == 6 && E->pop && asked.b == E->buf && asked.line == E->win->line && asked.col == E->win->col;
+		asked.b = E->buf, asked.line = E->win->line, asked.col = E->win->col, asked.k = k, asked.turn = again ? asked.turn + 1 : 0;
+	}
 	if (tag) snprintf(tagname, sizeof tagname, "%s", tag);
 	if (lsp_locs(E->buf->lsp, method, core_line_start(E, E->win->line) + E->win->col, tag != NULL, found, (void *)(what + k))) {
 		if (tag) found((void *)(what + 4), NULL, 0);
@@ -543,10 +558,8 @@ static int rank(int i)
    blank row, then the trail of keys typed (a group by its name) and the
    help, centred.  Only after Space, so a c pausing in an Org buffer is
    Vim's c with nothing over it.  No allocation. */
-void keys_draw(Editor *e, Grid *g)
+static void panel(Grid *g)
 {
-	if (!hint) return;
-	E = e;
 	int n = 0, w = 20;
 	for (int i = 0; i < NMAPS; i++)
 		if (child(i)) {
@@ -609,6 +622,16 @@ void keys_draw(Editor *e, Grid *g)
 	for (int i = top * g->cols; i < (last + 1) * g->cols; i++) g->c[i].bg = FACE_NORMAL_FLOAT;
 }
 
+void keys_draw(Editor *e, Grid *g)
+{
+	E = e;
+	if (win_mode) {
+		lead[0] = 23, nlead = 1;
+		panel(g);
+		nlead = 0;
+	} else if (hint) panel(g);
+}
+
 /* snacks' :Dashboard, also SPC D: the start screen on a new empty buffer
    (:enew) (package 5's, agreed) */
 static void dashboard(Editor *e) { if (!core_edit_file(e, "", 0)) tools_dash(e, 0); }
@@ -656,7 +679,7 @@ static int map(Editor *e, int k)
 	}
 	if (!nlead && (e->mode != MODE_NORMAL || !normal_mappable(0))) return 0;
 	E = e;   /* for is_ft() and the maps that edit */
-	if (!nlead && k == KEY_F5 && fmt_kind() == 4) return tools_cmake(e, 'd', NULL), 1;   /* Visual Studio's F5 with no session: build, then debug */
+	if (!nlead && k == KEY_F5 && (fmt_kind() == 4 || fmt_kind() == 5)) return tools_cmake(e, 'd', NULL), 1;   /* Visual Studio's F5 with no session: build, then debug */
 	/* which-key's <c-d> and <c-u> scroll the panel half its height
 	   (state.lua); any other key shows a list from its top */
 	if (hint && (k == 4 || k == 21)) {
