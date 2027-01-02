@@ -1,0 +1,6 @@
+mine2: names compared as texts~test TESTS=core_session~~src/core/session.c~if (*out && !file_real(out, r) && !strcmp(r, real))~if (*out && !strcmp(out, real))
+mine2: the first named file of a layout is taken~test TESTS=core_session~~src/core/session.c~if (*out && !file_real(out, r) && !strcmp(r, real))~if (*out)
+mine2: a buffer's number and connection not read past~test TESTS=core_session~~src/core/session.c~			get(&in);¶			get_name(&in, r);¶		}¶		free(s);¶	}¶	return real;~		}¶		free(s);¶	}¶	return real;
+mine2: only the first waiting layout is looked in~test TESTS=core_session~~src/core/session.c~	for (int i = 0; i < nold; i++) {¶		In in = { 0 };~	for (int i = 0; i < nold && i < 1; i++) {¶		In in = { 0 };
+mine2: a file that cannot be resolved counts as the one~test TESTS=core_session~~src/core/session.c~if (*out && !file_real(out, r) && !strcmp(r, real))~if (*out && (file_real(out, r) || !strcmp(r, real)))
+mine2: the layout's text not freed on a match~test TESTS=core_session~~src/core/session.c~!strcmp(r, real)) { free(s); return out; }~!strcmp(r, real)) { return out; }
