@@ -595,7 +595,7 @@ static void change_indent(long n)
 		new_cursor_col = i;
 		if (vcol != end_vcol) {
 			W->col = (size_t)i;
-			for (long k = vcol; k < end_vcol; k++) ins_bytes(" ", 1);
+			ins_bytes("       ", end_vcol - vcol);   /* inside a Tab: 7 at most, and one change, for '. */
 			new_cursor_col += end_vcol - vcol;
 		}
 		insstart_less = MAXCOL;

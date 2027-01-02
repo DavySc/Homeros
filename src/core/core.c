@@ -256,8 +256,10 @@ static const Str *mc_snap(const Buf *b)
 /* a reload or wipe leaves no place they could stand (mc_buf_clear()) */
 static void mc_drop(Buf *b) { b->mc.n = b->mclast.n = 0; }
 
+static size_t undo_at;   /* where the last change that undo or redo made is */
 static void undo_seen(void *ctx, const Text *t, size_t pos, size_t ndel, const char *ins, size_t nins)
 {
+	undo_at = pos;
 	Buf *b = ctx;
 	b->tick++;
 	core_mc_follow(b, pos, ndel, nins);
@@ -2047,7 +2049,9 @@ int core_undo(Editor *e, int redo)
 	core_clamp(e);
 	core_msg(e, "");
 	jdone(e, b, js);
-	change_mark(e, b, (Mark){ first, 0, 1 });
+	/* an undone insert that joined lines began with u_save_cursor() of its own
+	   line: u_undoredo() tells changed_lines() of each entry, that one last */
+	change_mark(e, b, (Mark){ undo_seq(b->undo) == seq ? first : text_line_of(b->text, undo_at), 0, 1 });
 	/* u_undoredo() deletes the old lines, check_cursor_lnum(), inserts the
 	   new ones, then changed_lines(): that invalidates the cached cursor
 	   column only if the clamped cursor is at or below the first changed

@@ -195786,5 +195786,170 @@
 "\tx := 1"
 ]
 }
+},
+{
+"text": "a b\nc d\n",
+"keys": [
+"l",
+"gq",
+"j",
+"`["
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"a b c d"
+]
+}
+},
+{
+"text": "short line\n\n",
+"keys": [
+"J",
+"gq",
+"q",
+"`]"
+],
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"short line"
+]
+}
+},
+{
+"text": "a b\n\nc d\n",
+"keys": [
+"l",
+"gq",
+"G",
+"`[",
+"x"
+],
+"nvim": {
+"cursor": [
+1,
+1
+],
+"lines": [
+"ab",
+"",
+"c d"
+]
+}
+},
+{
+"text": "ab  cd\n\n",
+"keys": [
+"j",
+"A",
+"<C-w>",
+"<Esc>",
+"u",
+"g;"
+],
+"nvim": {
+"cursor": [
+2,
+0
+],
+"lines": [
+"ab  cd",
+""
+]
+}
+},
+{
+"text": "ab\ncd\nef\n",
+"keys": [
+"j",
+"j",
+"i",
+"<BS>",
+"x",
+"<Esc>",
+"u",
+"`."
+],
+"nvim": {
+"lines": [
+"ab",
+"cd",
+"ef"
+],
+"cursor": [
+3,
+0
+]
+}
+},
+{
+"text": "ab\ncd\nef\n",
+"keys": [
+"V",
+"j",
+">",
+"u",
+"G",
+"<C-r>",
+"`."
+],
+"nvim": {
+"lines": [
+"    ab",
+"    cd",
+"ef"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "    \n",
+"keys": [
+"<C-v>",
+"I",
+"<C-t>",
+"<Esc>",
+"g;"
+],
+"ext": ".go",
+"nvim": {
+"lines": [
+"    \t"
+],
+"cursor": [
+1,
+0
+]
+}
+},
+{
+"text": "    \n",
+"keys": [
+"l",
+"i",
+"<C-t>",
+"<Esc>",
+"`."
+],
+"ext": ".go",
+"nvim": {
+"cursor": [
+1,
+0
+],
+"lines": [
+"     \t"
+]
+}
 }
 ]

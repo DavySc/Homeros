@@ -1,0 +1,9 @@
+M1 open_line: core_changing always set~test TESTS=~~src/keys/edit.c~			core_changing = splice;   /* changed()~			core_changing = 1;   /* changed()
+M8 gq: marks in the blanks move too~test TESTS=~~src/keys/ops.c~core_mark_join(E, (size_t)l, (size_t)q, 1, b.n - 1 - q, 0);~core_mark_join(E, (size_t)l, (size_t)foundcol, 1, b.n - 1 - q, 0);
+M9 gq: a mark on the first moved character stays~test TESTS=~~src/keys/ops.c~core_mark_join(E, (size_t)l, (size_t)q, 1, b.n - 1 - q, 0);~core_mark_join(E, (size_t)l, (size_t)q + 1, 1, b.n - 1 - q, 0);
+M10 page key: only Page Down lets { indent again~test TESTS=~~src/keys/edit.c~start_arrow(t), can_cindent = 1;~start_arrow(t), can_cindent = c == KEY_PGDN;
+M11 mouse: a drag does not move the cell a double click needs~test TESTS=~~src/keys/mouse.c~	mrow = orow = row;¶	mcol = ocol = col;~	mrow = row;¶	mcol = col;¶	if (press) orow = row, ocol = col;
+M16 open_line: core_changing only in Insert mode~test TESTS=~~src/keys/edit.c~			core_changing = splice;   /* changed()~			core_changing = insert;   /* changed()
+M18 wheel: only a wheel that scrolled sets the cell~test TESTS=~~src/keys/mouse.c~	mrow = row, mcol = col;   /* where "." puts a click again */¶	Win *w = core_mouse_win(E, &row, &col);~	Win *w = core_mouse_win(E, &row, &col);¶	mrow = row, mcol = col;
+M3 open_line: the removed special case back~test TESTS=~~src/keys/edit.c~			if (rest == len) {~			if (rest == len && !(insert && len)) {
+M10 page key: only Page Down lets { indent again~test TESTS=~~src/keys/edit.c~1 : -1, 1))) start_arrow(t), can_cindent = 1;~1 : -1, 1))) start_arrow(t), can_cindent = c == KEY_PGDN;
