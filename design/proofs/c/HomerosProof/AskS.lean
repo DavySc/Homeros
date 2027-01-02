@@ -56,7 +56,7 @@ structure AskS (O : Fs xi ge) : Prop where
     { pre := fun args m => args = [.Vptr ab (ofs 0), .Vptr bb (ofs 0)] ∧ Str m ab a ∧ Str m bb b
       post := fun _ m t v m' => Sy O m m' ∧ O.open_ m' = O.open_ m ∧ ((good v ∧ O.acts t = [.ren a b]) ∨ (bad v ∧ O.acts t = [.fail])) }
   /-- state.c: a new file next to `p` -/
-  temp : ∀ (pb tb : block) (p : FPath), Calls xi ge (idOf 80) [tptr tschar, tptr tschar, tulong] tint
+  temp : ∀ (pb tb : block) (p : FPath), Calls xi ge (idOf 81) [tptr tschar, tptr tschar, tulong] tint
     { pre := fun args m => args = [.Vptr pb (ofs 0), .Vptr tb (ofs 0), .Vlong (lr (4128 : Nat))] ∧ Str m pb p ∧ Room m tb 0 4128 ∧ tb ≠ pb ∧ tb ≠ O.sig ∧ tb ≠ O.err
       post := fun _ m t v m' => Sy' O tb 4128 m m' ∧ ((bad v ∧ (∃ b, O.acts t = [.make b none]) ∧ O.open_ m' = O.open_ m) ∨
         ∃ (fd i : Nat) (b : FPath), v = .Vint (ir fd) ∧ New O fd i m m' ∧ O.acts t = [.make b (some i)] ∧ b ≠ p ∧ Str m' tb b) }

@@ -73,7 +73,7 @@ end
 
 /-! ## The copy -/
 
-abbrev sameE (b1 b2 : expr) (r : Nat) : statement := skip1 (.Scall (some (idOf r)) (.Evar (idOf 83) (tfun [tptr tFid, tptr tFid] tint)) [b1, b2])
+abbrev sameE (b1 b2 : expr) (r : Nat) : statement := skip1 (.Scall (some (idOf r)) (.Evar (idOf 75) (tfun [tptr tFid, tptr tFid] tint)) [b1, b2])
 abbrev notC (x : Nat) : expr := .Ecast (.Eunop .Onotbool (tmp x tint) tint) tbool
 /-- `!force && !file_same(b1, b2)` -/
 abbrev diffS (b1 b2 : expr) (r Y : Nat) : statement := skip1 (.Sifthenelse (.Eunop .Onotbool (tmp 148 tint) tint) (.Ssequence (sameE b1 b2 r) (.Sset (idOf Y) (notC r))) (.Sset (idOf Y) (ci 0 tint)))
@@ -81,7 +81,7 @@ abbrev fidE (x : Nat) : expr := .Eaddrof (.Evar (idOf x) tFid) (tptr tFid)
 abbrev statS (r : Nat) : statement := skip1 (.Scall (some (idOf r)) (.Evar (idOf 115) (tfun [tint, tptr tSt] tint)) [tmp 136 tint, stE])
 abbrev copyS : statement := .Ssequence (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 223)) (.Evar (idOf 146) (tfun [tint, tint] tint)) [tmp 136 tint, tmp 95 tint]))
   (.Sifthenelse (tmp 223 tint) (.Sset (idOf 224) (ci 1 tint)) (.Ssequence (skip1 (.Scall (some (idOf 225)) (.Evar (idOf 129) (tfun [tint] tint)) [tmp 95 tint])) (.Sset (idOf 224) (.Ecast (tmp 225 tint) tbool)))))
-  (.Sifthenelse (tmp 224 tint) (.Sset (idOf 226) (ci 1 tint)) (.Ssequence (skip1 (.Scall (some (idOf 227)) (.Evar (idOf 82) (tfun [tptr tschar] tint)) [bakE])) (.Sset (idOf 226) (.Ecast (tmp 227 tint) tbool)))))
+  (.Sifthenelse (tmp 224 tint) (.Sset (idOf 226) (ci 1 tint)) (.Ssequence (skip1 (.Scall (some (idOf 227)) (.Evar (idOf 83) (tfun [tptr tschar] tint)) [bakE])) (.Sset (idOf 226) (.Ecast (tmp 227 tint) tbool)))))
   (.Sifthenelse (tmp 226 tint) (.Ssequence (errG 86 221) (.Ssequence (closeS 95) (.Ssequence rmBak (shut3 86 222)))) .Sskip)
 abbrev lookS : statement := .Ssequence (statS 230) (.Sifthenelse (tmp 230 tint) (.Ssequence (errG 155 228) (.Ssequence rmBak (shut3 155 229))) .Sskip)
 abbrev againS : statement := .Ssequence (diffS (fidE 153) (fidE 152) 232 231) (.Sifthenelse (tmp 231 tint) (.Ssequence rmBak shut1) .Sskip)

@@ -159,7 +159,7 @@ abbrev renS (r : Nat) : statement := skip1 (.Scall (some (idOf r)) (.Evar (idOf 
 abbrev noexS : statement := .Ssequence (.Ssequence (noFlag 247 249 248) (.Sifthenelse (tmp 248 tint) (dropE 155 245 246) .Sskip)) (.Ssequence (renS 252) (.Sifthenelse (tmp 252 tint) (dropE 156 250 251) .Sskip))
 abbrev cameS : statement := .Ssequence (.Ssequence (skip1 (.Scall (some (idOf 253)) (.Evar (idOf 116) (tfun [tptr tschar, tptr tSt] tint)) [tmpE, stE])) (.Sifthenelse (.Eunop .Onotbool (tmp 253 tint) tint) (identS (fidE 169)) .Sskip))
   (.Ssequence (sameE (fidE 169) (fidE 166) 254) (.Sifthenelse (tmp 254 tint) rmTmp (.Ssequence (skip1 (.Sset (idOf 145) (ci 2 tint)))
-    (skip1 (.Scall none (.Evar (idOf 81) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 149 (tptr tschar), tmp 150 tulong, tmpE])))))
+    (skip1 (.Scall none (.Evar (idOf 82) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 149 (tptr tschar), tmp 150 tulong, tmpE])))))
 abbrev exchS : statement := .Ssequence (skip1 (.Scall (some (idOf 255)) (.Evar (idOf 107) (tfun [tint, tptr tschar, tint, tptr tschar, tuint] tint)) [at100, tmpE, at100, realE, .Ebinop .Oshl (ci 1 tint) (ci 1 tint) tint])) (.Sifthenelse (tmp 255 tint) noexS (zeroS 169 cameS))
 abbrev lostS : statement := .Ssequence (errG 170 256) (.Ssequence rmTmp (.Ssequence (errP 170 257) (.Ssequence (skip1 (.Sifthenelse (.Ebinop .Oeq (tmp 170 tint) (ci 17 tint) tint) (skip1 (.Sset (idOf 258) (.Ecast (ci 1 tint) tint))) (skip1 (.Sset (idOf 258) (.Ecast (ci 3 tint) tint))))) (.Sreturn (some (tmp 258 tint))))))
 abbrev newS : statement := .Ssequence (skip1 (.Sifthenelse (tmp 148 tint) (.Ssequence (renS 260) (.Sset (idOf 259) (.Ecast (tmp 260 tint) tint)))
@@ -224,7 +224,7 @@ theorem wp_came {t : FPath} {i : Nat} {x y : Fid} (h : As O a m₀ m₁ V rl (so
   have mid : ∀ {le1 m1 t1 o r}, As O a m₀ m₁ V rl (some y) le1 m1 → Str m1 (V (idOf 165)) t → IdAt m1 (V (idOf 167)) (some x) → IdAt m1 (V (idOf 169)) o → (∀ z, o = some z → FidOk z) → PTree.get (idOf 145) le1 = some (.Vint (ir 0)) →
       O.acts t1 = [.look t r] → (o = some y ↔ r = some (some y)) →
       Wp xi ge fl.fn.file_save (.Ssequence (sameE (fidE 169) (fidE 166) 254) (.Sifthenelse (tmp 254 tint) rmTmp (.Ssequence (skip1 (.Sset (idOf 145) (ci 2 tint)))
-        (skip1 (.Scall none (.Evar (idOf 81) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 149 (tptr tschar), tmp 150 tulong, tmpE])))))
+        (skip1 (.Scall none (.Evar (idOf 82) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 149 (tptr tschar), tmp 150 tulong, tmpE])))))
         { normal := fun t' e' le' m' => Wp xi ge fl.fn.file_save endS { normal := fun _ _ _ _ => False, ret := fun t'' v m'' => ResS O a m₀ rl (.out y t i x) (t1 ++ (t' ++ t'')) v m'' } e' le' m', ret := fun _ _ _ => False } e le1 m1 := by
     intro le1 m1 t1 o r h1 hs1 hm1 hz1 ho hc1 a1 hor
     apply wp_seq

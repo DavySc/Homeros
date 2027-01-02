@@ -72,7 +72,7 @@ def placeSpec (O : Fs xi ge) (T : FText xi ge) (a : Arg) : FunSpec where
 /-! ## The body -/
 
 abbrev bakE : expr := .Evar (idOf 151) (.Tarray tschar (zOfInt 4096) at0)
-abbrev rmBak : statement := skip1 (.Scall none (.Evar (idOf 75) (tfun [tptr tschar] tint)) [bakE])
+abbrev rmBak : statement := skip1 (.Scall none (.Evar (idOf 76) (tfun [tptr tschar] tint)) [bakE])
 abbrev bIf (s : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Oge (tmp 95 tint) (ci 0 tint) tint) s .Sskip)
 abbrev tailS : statement := .Ssequence (bIf (closeS 95)) (.Ssequence (closeS 136) (.Ssequence (errP 156 250) (.Ssequence (retI 3)
   (.Ssequence (.Slabel (idOf 158) (.Ssequence (errG 157 251) (.Ssequence (closeS 136) (errP 157 252)))) (retI 3)))))

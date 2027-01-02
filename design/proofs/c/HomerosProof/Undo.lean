@@ -135,7 +135,7 @@ theorem Sy.qt (s : Sy O m m') : Only (Qt O V) m m' := s.only.mono fun _ _ h => h
 
 abbrev errno146 : statement := errG 156 240
 abbrev reopen : statement := skip1 (.Sifthenelse (tmp 154 tint) (.Ssequence (skip1 (.Scall (some (idOf 241)) (.Evar (idOf 104) (vfun [tptr tschar, tint] tint)) [bakE, .Ebinop .Oor (ci 0 tint) (ci 524288 tint) tint])) (.Sset (idOf 95) (tmp 241 tint))) .Sskip)
-abbrev keepS : statement := skip1 (.Sifthenelse (tmp 154 tint) (skip1 (.Scall none (.Evar (idOf 81) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 149 (tptr tschar), tmp 150 tulong, bakE])) .Sskip)
+abbrev keepS : statement := skip1 (.Sifthenelse (tmp 154 tint) (skip1 (.Scall none (.Evar (idOf 82) (tfun [tptr tschar, tulong, tptr tschar] .Tvoid)) [tmp 149 (tptr tschar), tmp 150 tulong, bakE])) .Sskip)
 abbrev bGe (s1 s2 : statement) : statement := skip1 (.Sifthenelse (.Ebinop .Oge (tmp 95 tint) (ci 0 tint) tint) s1 s2)
 abbrev chainU : statement := .Ssequence (.Ssequence (.Ssequence (.Ssequence
   (bGe (.Ssequence (skip1 (.Scall (some (idOf 243)) (.Evar (idOf 120) (tfun [tint, tlong, tint] tlong)) [tmp 136 tint, ci 0 tint, ci 0 tint])) (.Sset (idOf 242) (is0 243 tlong))) (.Sset (idOf 242) (ci 0 tint)))

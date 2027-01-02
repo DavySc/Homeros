@@ -158,7 +158,7 @@ abbrev nowA : expr := .Eaddrof (.Evar (idOf 166) tFid) (tptr tFid)
 kernel_rfl watch_body : fl.body.file_watch_read = .Ssequence (.Sloop drainB .Sskip) (.Ssequence
   (.Ssequence (skip1 (.Scall (some (idOf 220)) (.Evar (idOf 135) (tfun [tptr tschar, tptr tFid] tint)) [tmp 134 (tptr tschar), nowA]))
     (.Sifthenelse (tmp 220 tint) (skip1 (.Sset (idOf 221) (.Ecast neg1 tint)))
-      (.Ssequence (skip1 (.Scall (some (idOf 222)) (.Evar (idOf 83) (tfun [tptr tFid, tptr tFid] tint)) [tmp 132 (tptr tFid), nowA]))
+      (.Ssequence (skip1 (.Scall (some (idOf 222)) (.Evar (idOf 75) (tfun [tptr tFid, tptr tFid] tint)) [tmp 132 (tptr tFid), nowA]))
         (.Sset (idOf 221) (.Ecast (.Eunop .Onotbool (tmp 222 tint) tint) tint)))))
   (.Sreturn (some (tmp 221 tint))))
 

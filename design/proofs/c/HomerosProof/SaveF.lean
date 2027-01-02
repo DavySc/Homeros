@@ -71,11 +71,11 @@ structure As (O : Fs xi ge) (a : Arg) (m₀ m₁ : mem) (V : ident → block) (r
 
 abbrev realE : expr := .Evar (idOf 147) (.Tarray tschar (zOfInt 4096) at0)
 abbrev tmpE : expr := .Evar (idOf 165) (.Tarray tschar (zOfInt 4128) at0)
-abbrev rmTmp : statement := skip1 (.Scall none (.Evar (idOf 75) (tfun [tptr tschar] tint)) [tmpE])
+abbrev rmTmp : statement := skip1 (.Scall none (.Evar (idOf 76) (tfun [tptr tschar] tint)) [tmpE])
 abbrev placeS (r : Nat) : statement := .Ssequence (skip1 (.Scall (some (idOf r)) (.Evar (idOf 159) (tfun inplaceTy tint)) [realE, tmp 92 (tptr tTx), tmp 85 tulong, tmp 94 tint, tmp 132 (tptr tFid), tmp 148 tint, tmp 149 (tptr tschar), tmp 150 tulong]))
   (.Sreturn (some (tmp r tint)))
 abbrev endS : statement := .Ssequence (skip1 (.Sassign (.Ederef (tmp 132 (tptr tFid)) tFid) (.Evar (idOf 167) tFid)))
-  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 262)) (.Evar (idOf 82) (tfun [tptr tschar] tint)) [realE]))
+  (.Ssequence (.Ssequence (skip1 (.Scall (some (idOf 262)) (.Evar (idOf 83) (tfun [tptr tschar] tint)) [realE]))
     (.Sifthenelse (tmp 262 tint) (skip1 (.Sset (idOf 263) (.Ecast (ci 4 tint) tint))) (skip1 (.Sset (idOf 263) (.Ecast (tmp 145 tint) tint))))) (.Sreturn (some (tmp 263 tint))))
 
 section

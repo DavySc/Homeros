@@ -125,14 +125,14 @@ follow: a new journal base goes behind what a refused sync may have lost~follow~
 follow: a new journal base goes over the old one~follow~~src/file/journal.c~	if (ftruncate(j->fd, (off_t)len)) return -1;~	if (ftruncate(j->fd, 0)) return -1;
 follow: a torn record stays in the journal, before the next base~follow~~src/file/journal.c~	j->len = len;¶	j->based = 0;¶	return -1;~	(void)len;¶	j->based = 0;¶	return -1;
 follow: a Journal that keeps what a refused sync may have lost~follow~~design/specs/Journal.tla~ELSE IF bad /\ Variant # "behind" THEN safe ELSE mem~ELSE mem
-follow: the next batch goes out while the server has not answered a cancel~follow~~src/sql/sql.c~		if (s->cancel) s->cancel = 0, s->i = s->q.n;   /* the server~		if (s->cancel) s->cancel = 0;   /* the server
+follow: the next batch goes out while the server has not answered a cancel~follow~~src/sql/sql.c~		if (s->cancel) s->cancel = 0, s->i = s->q.n, core_changed = 1;~		if (s->cancel) s->cancel = 0, core_changed = 1;
 follow: a prompt's answer sends a text that changed meanwhile~follow~~src/sql/sql.c~	if (!text_has(core_buf_find(e, s->nr)->text, s->base, s->text.s, s->text.n))~	if (s->base + s->text.n > text_len(core_buf_find(e, s->nr)->text))
 follow: a prompt's answer forgets the plan that was asked for~follow~~src/sql/sql.c~	return run(s, s->base, s->base + s->text.n, s->plan);~	return run(s, s->base, s->base + s->text.n, 0);
 follow: a :Connect runs on over the old connection~follow~~src/sql/sql.c~	drop(s);¶	int was = dialect(&s->spec);~	if (s->fd < 0) drop(s);¶	int was = dialect(&s->spec);
 follow: text that is not UTF-8 is sent~follow~~src/sql/sql.c~ || (size_t)uni_put(enc, c) != k) break;~ || (size_t)uni_put(enc, c) > k) break;
 follow: F5 while a run is on starts another~follow~~src/sql/sql.c~	if (s->q.n) { core_msg(E, s->cancel~	if (s->q.n && s->cancel) { core_msg(E, s->cancel
 follow: after a lost connection the rest of the run goes to a new one~follow~~src/sql/sql.c~	hang(s), end(s);¶}~	size_t i = s->i + 1;¶	hang(s);¶	if (i < s->q.n && (s->fd = dial(&s->db, &s->spec, wake, s)) >= 0) s->i = i, s->left = s->q.b[i].count;¶	else end(s);¶}
-follow: a batch is the text of now, not of F5~follow~~src/sql/sql.c~	s->sql.n = 0;¶	if (s->spec.pg) s->db.g.skip~	s->sql.n = 0, text_read(core_buf_find(E, s->nr)->text, s->base, s->text.s, s->text.n);¶	if (s->spec.pg) s->db.g.skip
+follow: a batch is the text of now, not of F5~follow~~src/sql/sql.c~	s->sql.n = 0;¶	if (s->spec.ch)~	s->sql.n = 0, text_read(core_buf_find(E, s->nr)->text, s->base, s->text.s, s->text.n);¶	if (s->spec.ch)
 follow: the plan's SET stays on after the run~follow~~src/sql/sql.c~		if (set(s, 0)) return;¶~		s->on = 0;¶
 follow: GO 3 runs a batch twice at most~follow~~src/sql/sql.c~	while (s->i < s->q.n && s->left <= 0)~	while (s->i < s->q.n && s->left <= (s->q.b[s->i].count > 2))
-follow: text after a NUL is not sent, and no word of it~follow~~src/sql/sql.c~	if (i < n) {¶		core_msg(E, "sql: line %zu has the byte~	if (i < n && u[i]) {¶		core_msg(E, "sql: line %zu has the byte
+follow: text after a NUL is not sent, and no word of it~follow~~src/sql/sql.c~	if (i < n) {¶		core_msg(E, "sql: line %zu has the byte~	if (i < n && s->text.s[i]) {¶		core_msg(E, "sql: line %zu has the byte
