@@ -1,0 +1,6 @@
+FAILED OTHERWISE  core: the float cut where the popup's side had room for it (test_lsp_locs)   (make test TESTS=lsp_locs): make: *** [Makefile:74: san-objs] Error 2
+FAILED OTHERWISE  keys: C-s again shows the same signature (test_lsp_locs)   (make test TESTS=lsp_locs): make: *** [Makefile:74: san-objs] Error 2
+plant does not apply: '\tif (doc >= 0 && !(dv >= 0 && tk[dv].type == \'s\' && tk[dv].z == tk[dv].a)) str_lit(&o, "---\\n");'
+BROKEN PLANT  lsp: signature help: "---" before empty documentation (test_lsp_locs)
+caught        lsp: completion: one request out at most (test_lsp_locs)   (make test TESTS=lsp_locs): test_lsp_locs: 4 of 336 cases differ from Neovim
+FAILED OTHERWISE  lsp: completion: another language's type before the name (test_lsp_locs)   (make test TESTS=lsp_locs): make: *** [Makefile:74: san-objs] Error 2

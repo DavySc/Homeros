@@ -1,0 +1,16 @@
+own: the float below a list above takes a row more than the window has~test TESTS=lsp_locs~~src/core/core.c~room = pum > 0 ? wrow : w->h - wrow - 1;~room = pum > 0 ? wrow : w->h - wrow;
+own: the float on the list's side when it fits on the other~test TESTS=lsp_locs~~src/core/core.c~below = far == (pum > 0);~below = far != (pum > 0);
+own: the list's side read the wrong way round~test TESTS=lsp_locs~~src/core/draw.c~? pum.height : -pum.height;~? -pum.height : pum.height;
+own: the float beyond the list keeps the other side's rows~test TESTS=lsp_locs~~src/core/core.c~		if (far) room = left;¶~
+own: an answer taken after all were called off~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!d || !d->compid || a->id < d->compid) { ask_free(a); return; }~	if (!d || a->id < d->compid) { ask_free(a); return; }
+own: a question about the grown word makes the older ones unwanted~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!more || !d->compid) d->compid = a->id;~	d->compid = a->id;
+own: calling off leaves the oldest wanted~test TESTS=lsp_locs~~src/lsp/lsp.c~	if (!fn) return d ? d->compid = 0 : 0;~	if (!fn) return 0;
+own: another file's questions counted and cancelled~test TESTS=lsp_locs~~src/lsp/lsp.c~r->id >= d->compid && !strcmp(((Ask *)r->ctx)->uri, d->uri)) {~r->id >= d->compid && (strcmp(((Ask *)r->ctx)->uri, d->uri) || 1)) {
+own: a new word after a complete list asks once only~test TESTS=lsp_locs~~src/snip/snip.c~!k || col < from) linc = 1, lsp_ask~!k || col < from) lsp_ask
+own: the float is the first item's whatever is picked~test TESTS=lsp_locs~~src/snip/snip.c~pick[e->pumsel < 0 ? 0 : e->pumsel]~pick[0]
+own: a suggestion's info is never freed~test TESTS=lsp_locs~~src/lsp/lsp.c~free(items[i].insert); free(items[i].info); free(items[i].edits);~free(items[i].insert); free(items[i].edits);
+own: a hover's answer list is never freed~test TESTS=lsp_locs~~src/lsp/lsp.c~		for (int i = 0; i < k; i++) free(v[i].text);¶		free(v);¶		ask_free(w);~		for (int i = 0; i < k; i++) free(v[i].text);¶		ask_free(w);
+own: only the first signature's text is freed~test TESTS=lsp_locs~~src/lsp/lsp.c~		for (int i = 0; i < k; i++) free(v[i].text);¶		free(v);¶		ask_free(w);~		for (int i = 0; i < k && i < 1; i++) free(v[i].text);¶		free(v);¶		ask_free(w);
+own: the far half is taken though the other side has five rows~test TESTS=lsp_locs~~src/core/core.c~if (room < 5 && left < 5) left = its / 2;~if (left < 5) left = its / 2;
+own: the float over the whole list's side where nowhere has room~test TESTS=lsp_locs~~src/core/core.c~if (room < 5 && left < 5) left = its / 2;~if (room < 5 && left < 5) left = its;
+own: the float drawn twice, under the list too~test TESTS=lsp_locs~~src/core/draw.c~	if (cur && !e->pum) draw_pop(e, g);~	if (cur) draw_pop(e, g);
