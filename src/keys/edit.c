@@ -321,6 +321,7 @@ static int open_line(int dir)
 		size_t a = core_line_start(E, (size_t)l) + (size_t)rest;
 		if (splice) mc_hold(1);
 		if (b) {
+			core_changing = splice;   /* changed() below is its one place in the change list */
 			if (rest == len && !(insert && len)) {
 				memcpy(b, nl, (size_t)nl_len);
 				b[nl_len] = '\n';
@@ -339,12 +340,11 @@ static int open_line(int dir)
 				   moves this line's marks down: its text goes and comes
 				   back as a line appended below (ml_append() after this
 				   line: m' on "  " then r<CR> `` stays on line 1) */
-				core_changing = 1;   /* changed() below is its one place in the change list */
 				replace_bytes(l, 0, len, "", 0);
 				append_lines(l, nl, nl_len);
 			}
 			free(b);
-			if (rest != len || insert || trunc) changed(l, insert ? c : rest);   /* the line cut short */
+			if (splice) changed(l, insert ? c : rest);   /* the line cut short */
 		}
 		if (splice) mc_hold(0), core_mc_follow(B, a, (size_t)(extra - rest), (size_t)(1 + ind + lead));
 		l++;
