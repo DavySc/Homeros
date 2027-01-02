@@ -1,0 +1,6 @@
+review: only the password's first byte cleared at AuthenticationOk~test TESTS=sql~~src/sql/pg.c~		memset(p->pass, 0, sizeof p->pass);~		memset(p->pass, 0, 1);
+review: the password cleared at every authentication message~test TESTS=sql~~src/sql/pg.c~		if (n < 4) return dead(p, "bad message");~		if (n < 4) return dead(p, "bad message");¶		memset(p->pass, 0, sizeof p->pass);
+review: the server's SCRAM proof not read~test TESTS=sql~~src/sql/pg.c~		if (be(s, 4)) return sasl(p, be(s, 4), s + 4, n - 4);~		if (be(s, 4) && be(s, 4) != 12) return sasl(p, be(s, 4), s + 4, n - 4);
+review: AuthenticationOk read as a SASL step~test TESTS=sql~~src/sql/pg.c~		if (be(s, 4)) return sasl(p, be(s, 4), s + 4, n - 4);~		return sasl(p, be(s, 4), s + 4, n - 4);
+review: only the SCRAM path clears (the base's behaviour)~test TESTS=sql~~src/sql/pg.c~		memset(p->pass, 0, sizeof p->pass);   /* logged in~		/* logged in
+review: an authentication message of 3 bytes read as 4~fuzz FUZZERS=sql_pg FUZZ_SECONDS=60~~src/sql/pg.c~		if (n < 4) return dead(p, "bad message");~		if (n < 3) return dead(p, "bad message");
